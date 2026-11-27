@@ -328,10 +328,12 @@
 
         [data-element="header"]:is([data-collapse="2xl"])[data-state="open"]:not([data-mobile]) > [data-part="bar"] > [data-part="nav"] {
             display: flex;
+            animation: fl-fade-in var(--fl-duration-base) var(--fl-ease-out);
         }
 
         [data-element="header"]:is([data-collapse="2xl"])[data-state="open"] > [data-part="bar"] > [data-part="mobile"] {
             display: flex;
+            animation: fl-fade-in var(--fl-duration-base) var(--fl-ease-out);
         }
 
         [data-element="header"]:is([data-collapse="2xl"])
@@ -657,6 +659,12 @@
         [data-element="header"] > [data-part="bar"] > [data-part="toggle"] > [data-part="toggle-icon"],
         [data-element="header"] > [data-part="bar"] > [data-part="toggle"] > [data-part="toggle-icon"]::before,
         [data-element="header"] > [data-part="bar"] > [data-part="toggle"] > [data-part="toggle-icon"]::after {
+            transition: none;
+        }
+
+        /* Raise the specificity to outrank the breakpoint panel rules. */
+        [data-element="header"][data-state] > [data-part="bar"] > :is([data-part="nav"], [data-part="mobile"])[id][data-state] {
+            animation: none;
             transition: none;
         }
     }

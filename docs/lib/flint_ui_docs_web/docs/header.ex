@@ -85,13 +85,18 @@ defmodule FlintUIDocsWeb.Docs.Header do
   def render_section(%{section: :usage, id: :mobile} = assigns) do
     ~H"""
     <.prose content={
-      ~s|Below the breakpoint the navigation expands into a full-width sheet under the bar. The sheet stays in the header flow, so it pushes the page down instead of floating over it and cannot be clipped by a scrolling ancestor. Put the mobile content in `:mobile` and keep `:nav` for the desktop navigation; the panel then follows the toggle in reading order.|
+      ~s|Below the breakpoint the navigation expands into a full-width sheet under the bar. The sheet stays in the header flow,
+      so it pushes the page down instead of floating over it and cannot be clipped by a scrolling ancestor.
+      Put the mobile content in `:mobile` and keep `:nav` for the desktop navigation; the panel then
+      follows the toggle in reading order.|
     } />
     <.prose content={
-      ~s|`toggle_position` chooses the toggle edge. The preview uses `collapse="always"` so the mobile layout stays visible at any width; open the toggle to see the sheet. The default hamburger morphs into a close mark. Set `toggle_icon` and `toggle_icon_open` to use your own icon set instead.|
+      ~s|`toggle_position` chooses the toggle edge. The preview uses `collapse="always"` so the mobile layout stays visible at any width;
+      open the toggle to see the sheet. The default hamburger morphs into a close mark.
+      Set `toggle_icon` and `toggle_icon_open` to use your own icon set instead.|
     } />
 
-    <.preview :let={props} {assigns} code={&mobile_code/1} canvas_class="min-h-48" flush>
+    <.preview :let={props} {assigns} code={&mobile_code/1} canvas_class="min-h-48" flush collapsed>
       <div class="fl-w-full">
         <Components.header
           id={"#{@preview_id}-mobile-header"}
@@ -153,7 +158,8 @@ defmodule FlintUIDocsWeb.Docs.Header do
   def render_section(%{section: :usage, id: :regions} = assigns) do
     ~H"""
     <.prose content={
-      ~s|The regions are grid items with named areas, so hiding one at a breakpoint leaves the rest in place. There is no styling API for this; target the documented `data-part` hook from your app CSS (or hide the slot's content with the responsive `fl-*` display utilities).|
+      ~s|The regions are grid items with named areas, so hiding one at a breakpoint leaves the rest in place. There is no styling API for this;
+      target the documented `data-part` hook from your app CSS (or hide the slot's content with the responsive `fl-*` display utilities).|
     } />
 
     <.preview {assigns} code={responsive_css()} code_lang={:css} code_only />
@@ -163,13 +169,17 @@ defmodule FlintUIDocsWeb.Docs.Header do
   def render_section(%{section: :usage, id: :surface} = assigns) do
     ~H"""
     <.prose content={
-      ~s|A header paints a neutral surface. `solid` is the page surface, `soft` and `strong` step up the tint, and `transparent` drops the fill while keeping the bottom border. Set `--fl-header-border: transparent` to remove the border as well.|
+      ~s|A header paints a neutral surface. `solid` is the page surface, `soft` and `strong` step up the tint, and `transparent` drops the
+      fill while keeping the bottom border. Set `--fl-header-border: transparent` to remove the border as well.|
     } />
     <.prose content={
-      ~s|Add `blur` to frost the selected surface: the fill becomes translucent and content scrolling behind the sticky bar softens. `surface="solid" blur` is the common glass header, while `surface="transparent" blur` is a clear overlay. When backdrop blur is unavailable or the user prefers reduced transparency, the header falls back to the opaque surface. The mobile sheet inherits the header surface, so it stays readable while it expands the header. Scroll the preview to see the effect.|
+      ~s|Add `blur` to frost the selected surface: the fill becomes translucent and content scrolling behind the sticky bar softens.
+      `surface="solid" blur` is the common glass header, while `surface="transparent" blur` is a clear overlay.
+      When backdrop blur is unavailable or the user prefers reduced transparency, the header falls back to the opaque surface.
+      The mobile sheet inherits the header surface, so it stays readable while it expands the header. Scroll the preview to see the effect.|
     } />
 
-    <.preview :let={props} {assigns} code={&surface_code/1} canvas_class="h-80" flush>
+    <.preview :let={props} {assigns} code={&surface_code/1} canvas_class="h-64" flush collapsed>
       <div class="fl-h-full fl-overflow-y-auto">
         <Components.header
           id={"#{@preview_id}-surface-header"}
@@ -197,15 +207,14 @@ defmodule FlintUIDocsWeb.Docs.Header do
           </:actions>
         </Components.header>
 
-        <div
-          class="h-96 fl-stack fl-gap-md fl-p-lg"
-          style="background-image: repeating-linear-gradient(135deg, color-mix(in oklab, var(--fl-color-primary) 16%, transparent) 0 18px, transparent 18px 36px), repeating-linear-gradient(45deg, color-mix(in oklab, var(--fl-color-info) 12%, transparent) 0 18px, transparent 18px 36px)"
-        >
-          <p class="fl-m-0 fl-text-lg fl-font-semibold">Scroll behind the header</p>
-          <p class="fl-m-0 fl-text-sm fl-text-toned">
+        <div class="h-96 fl-stack fl-items-center fl-gap-md fl-p-lg">
+          <Components.alert class="fl-w-fit fl-mt-lg" color="sky" border="dashed">
+            Scroll behind the header!
+          </Components.alert>
+          <p class="fl-mt-md fl-text-sm fl-text-toned">
             The selected surface frosts the content as it passes under the sticky bar.
           </p>
-          <p class="fl-m-0 fl-text-sm fl-text-muted">
+          <p class="fl-text-sm fl-text-muted">
             Use the controls to compare the neutral steps, transparency, and blur.
           </p>
         </div>
