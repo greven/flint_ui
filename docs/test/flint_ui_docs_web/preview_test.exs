@@ -119,6 +119,33 @@ defmodule FlintUIDocsWeb.PreviewTest do
     assert count(document, "#test-preview-source-toggle") == 1
   end
 
+  test "code_lang labels a single code string" do
+    document =
+      render_preview(%{
+        code_only: true,
+        code_lang: :css,
+        code: ~s([data-element="header"] { display: none; })
+      })
+
+    assert count(document, "[data-code-header] [title='CSS']") == 1
+  end
+
+  test "code_lang defaults flavors that do not set a lang" do
+    document =
+      render_preview(%{
+        code_only: true,
+        code_lang: :css,
+        codes: [
+          ~s([data-element="header"] { display: none; }),
+          heex: "<.header />"
+        ]
+      })
+
+    assert document
+           |> LazyHTML.query("[role='tab']")
+           |> Enum.map(&(LazyHTML.text(&1) |> String.trim())) == ["CSS", "HEEx"]
+  end
+
   test "code-only requires code" do
     assert_raise ArgumentError, ~r/code-only preview needs/, fn ->
       render_preview(%{code_only: true, code: nil})

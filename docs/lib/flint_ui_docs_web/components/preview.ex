@@ -32,8 +32,9 @@ defmodule FlintUIDocsWeb.Preview do
 
   `code` and `codes` accept a string, a list of code flavors, or a 1-arity
   function that receives the current props. A flavor is either a map with
-  `:label`, `:lang`, and `:code`, or a `{lang, code}` pair. Each flavor becomes a
-  tab; the CSS tab is just another flavor:
+  `:label`, `:lang`, and `:code`, or a `{lang, code}` pair. A flavor without a
+  `:lang` uses `code_lang`, which defaults to `:heex`. Each flavor becomes a tab;
+  the CSS tab is just another flavor:
 
       codes={[
         heex: "<.button color=\\"#009966\\">Common</.button>",
@@ -581,12 +582,14 @@ defmodule FlintUIDocsWeb.Preview do
   end
 
   defp resolve_flavors(assigns, props) do
+    lang = assigns[:code_lang] || :heex
+
     cond do
-      is_function(assigns[:codes], 1) -> assigns[:codes].(props) |> normalize_codes()
-      assigns[:codes] not in [nil, []] -> normalize_codes(assigns[:codes])
-      is_function(assigns[:code], 1) -> assigns[:code].(props) |> normalize_codes()
-      is_binary(assigns[:code]) -> normalize_codes(assigns[:code])
-      is_list(assigns[:code]) -> normalize_codes(assigns[:code])
+      is_function(assigns[:codes], 1) -> assigns[:codes].(props) |> normalize_codes(lang)
+      assigns[:codes] not in [nil, []] -> normalize_codes(assigns[:codes], lang)
+      is_function(assigns[:code], 1) -> assigns[:code].(props) |> normalize_codes(lang)
+      is_binary(assigns[:code]) -> normalize_codes(assigns[:code], lang)
+      is_list(assigns[:code]) -> normalize_codes(assigns[:code], lang)
       true -> nil
     end
   end
@@ -603,24 +606,26 @@ defmodule FlintUIDocsWeb.Preview do
 
   defp code_caption(_source, _view), do: nil
 
-  defp normalize_codes(nil), do: nil
-  defp normalize_codes(code) when is_binary(code), do: [flavor(%{code: code})]
+  defp normalize_codes(nil, _lang), do: nil
 
-  defp normalize_codes(codes) when is_list(codes) do
+  defp normalize_codes(code, lang) when is_binary(code),
+    do: [flavor(%{code: code}, lang)]
+
+  defp normalize_codes(codes, lang) when is_list(codes) do
     Enum.map(codes, fn
-      {lang, code} when is_atom(lang) and is_binary(code) ->
-        flavor(%{lang: lang, code: code})
+      {pair_lang, code} when is_atom(pair_lang) and is_binary(code) ->
+        flavor(%{lang: pair_lang, code: code}, lang)
 
       %{} = code ->
-        flavor(code)
+        flavor(code, lang)
 
       code when is_binary(code) ->
-        flavor(%{code: code})
+        flavor(%{code: code}, lang)
     end)
   end
 
-  defp flavor(%{} = flavor) do
-    lang = Map.get(flavor, :lang) || :heex
+  defp flavor(%{} = flavor, default_lang) do
+    lang = Map.get(flavor, :lang) || default_lang
 
     %{
       label: Map.get(flavor, :label) || Highlight.label(lang),

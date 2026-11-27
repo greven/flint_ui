@@ -18,6 +18,28 @@
         display: contents;
     }
 
+    /* The native control owns the inset and fills the box,
+     * so the whole surface is clickable. */
+    [data-element="input"][data-input] {
+        --_input-field-padding: var(--fl-field-padding-x-md);
+    }
+
+    [data-element="input"][data-size="xs"][data-input] {
+        --_input-field-padding: var(--fl-field-padding-x-xs);
+    }
+
+    [data-element="input"][data-size="sm"][data-input] {
+        --_input-field-padding: var(--fl-field-padding-x-sm);
+    }
+
+    [data-element="input"][data-size="lg"][data-input] {
+        --_input-field-padding: var(--fl-field-padding-x-lg);
+    }
+
+    [data-element="input"][data-size="xl"][data-input] {
+        --_input-field-padding: var(--fl-field-padding-x-xl);
+    }
+
     [data-element="input"][data-input] > [data-part="row"] > [data-part="label"] > [data-part="label_text"] {
         grid-column: 1 / -1;
         grid-row: 1;
@@ -146,16 +168,21 @@
         gap: var(--fl-spacing-sm);
         inline-size: 100%;
         min-inline-size: 0;
+        /* The control paints the inset and fills the box instead. */
+        padding-inline: 0;
     }
 
     [data-element="input"][data-input] > [data-part="row"] > [data-part="label"] > [data-part="box"] > :is(input, select, textarea) {
         box-sizing: border-box;
         flex: 1 1 auto;
+        align-self: stretch;
         inline-size: 100%;
         min-inline-size: 0;
-        block-size: 100%;
+        min-block-size: 0;
+        block-size: auto;
         margin: 0;
-        padding: 0;
+        padding-block: 0;
+        padding-inline: var(--_input-field-padding);
         border: 0;
         border-radius: 0;
         background-color: transparent;
@@ -179,6 +206,33 @@
         color: var(--fl-color-text-muted);
     }
 
+    /* An inner slot takes over the box inset it sits against. */
+    [data-element="input"][data-input] > [data-part="row"] > [data-part="label"] > [data-part="box"] > [data-part="inner_prefix"] {
+        margin-inline-start: var(--_input-field-padding);
+    }
+
+    [data-element="input"][data-input] > [data-part="row"] > [data-part="label"] > [data-part="box"] > [data-part="inner_suffix"] {
+        margin-inline-end: var(--_input-field-padding);
+    }
+
+    /* A side occupied by an inner slot already carries the inset, so the
+     * control does not add it again. */
+    [data-element="input"][data-input]
+        > [data-part="row"]
+        > [data-part="label"]
+        > [data-part="box"]:has(> [data-part="inner_prefix"])
+        > :is(input, select, textarea) {
+        padding-inline-start: 0;
+    }
+
+    [data-element="input"][data-input]
+        > [data-part="row"]
+        > [data-part="label"]
+        > [data-part="box"]:has(> [data-part="inner_suffix"])
+        > :is(input, select, textarea) {
+        padding-inline-end: 0;
+    }
+
     /* Lift the focused segment above its neighbours so its ring is never
      * clipped where the segments meet. */
     [data-element="input"][data-input] > [data-part="row"] > [data-part="label"] > [data-part="box"]:has(> [data-part="control"]:focus-visible),
@@ -200,7 +254,7 @@
     [data-element="input"][data-input] > [data-part="row"] > [data-part="label"] > [data-part="box"] > select:not([multiple]) {
         appearance: none;
         -webkit-appearance: none;
-        padding-inline-end: calc(var(--fl-control-icon-md) + var(--fl-spacing-sm));
+        padding-inline-end: calc(var(--_input-field-padding) + var(--fl-control-icon-md) + var(--fl-spacing-sm));
     }
 
     [data-element="input"][data-input] > [data-part="row"] > [data-part="label"] > [data-part="box"] > [data-part="select_indicator"] {
@@ -239,7 +293,7 @@
         > [data-part="label"]
         > [data-part="box"]:has(> select:not([multiple])):has(> [data-part="inner_suffix"])
         > [data-part="inner_suffix"] {
-        margin-inline-end: calc(var(--fl-control-icon-md) + var(--fl-spacing-sm));
+        margin-inline-end: calc(var(--_input-field-padding) + var(--fl-control-icon-md) + var(--fl-spacing-sm));
     }
 
     [data-element="input"][data-input] > [data-part="row"] > [data-part="label"] > [data-part="box"] > select[multiple] {
@@ -447,8 +501,10 @@
         padding: 0.25rem;
     }
 
+    /* File and color controls keep the box's own inset; their native chrome
+     * must not inherit the text-control padding. */
     [data-element="input"][data-input][data-type="file"] > [data-part="row"] > [data-part="label"] > [data-part="box"] > input[type="file"] {
-        block-size: auto;
+        padding-inline: 0;
         cursor: pointer;
     }
 
@@ -474,6 +530,7 @@
     }
 
     [data-element="input"][data-input][data-type="color"] > [data-part="row"] > [data-part="label"] > [data-part="box"] > input[type="color"] {
+        padding-inline: 0;
         cursor: pointer;
     }
 
