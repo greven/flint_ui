@@ -47,6 +47,18 @@ defmodule FlintUI.Styled.HeaderTest do
         </.header>
         """
       end
+
+      def slot_classes(assigns) do
+        ~H"""
+        <.header id="slot-classes-header">
+          <:brand class="brand-class">Acme</:brand>
+          <:nav class="nav-class"><a href="/">Home</a></:nav>
+          <:actions class="actions-class"><button type="button">Sign in</button></:actions>
+          <:mobile class="mobile-class"><a href="/mobile">Mobile</a></:mobile>
+          <:secondary class="secondary-class"><p>Secondary row</p></:secondary>
+        </.header>
+        """
+      end
       ''')
 
     %{wrapper: wrapper}
@@ -113,6 +125,20 @@ defmodule FlintUI.Styled.HeaderTest do
 
     assert part(document, "secondary") |> LazyHTML.text() |> String.trim() ==
              "Secondary row"
+  end
+
+  test "forwards region slot classes to the headless wrappers", %{wrapper: wrapper} do
+    document = render(wrapper, :slot_classes)
+
+    for {part, class} <- [
+          {"brand", "brand-class"},
+          {"nav", "nav-class"},
+          {"actions", "actions-class"},
+          {"mobile", "mobile-class"},
+          {"secondary", "secondary-class"}
+        ] do
+      assert part_attr(document, part, "class") == [class]
+    end
   end
 
   test "keeps only the closed icon when toggle_icon_open is empty", %{wrapper: wrapper} do

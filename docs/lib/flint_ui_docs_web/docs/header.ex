@@ -32,7 +32,7 @@ defmodule FlintUIDocsWeb.Docs.Header do
         tab: :styled,
         section: :usage,
         id: :mobile,
-        title: "Mobile menu",
+        title: "Mobile Menu",
         controls: [
           %{key: :toggle_position, type: :select, default: "end", label: "Toggle"},
           %{key: :collapse, type: :select, default: "always", label: "Collapse"}
@@ -42,7 +42,7 @@ defmodule FlintUIDocsWeb.Docs.Header do
         tab: :styled,
         section: :usage,
         id: :regions,
-        title: "Responsive regions"
+        title: "Responsive Regions"
       }
     ]
   end
@@ -118,7 +118,7 @@ defmodule FlintUIDocsWeb.Docs.Header do
             </Components.navbar>
           </:nav>
 
-          <:actions>
+          <:actions class="fl-hidden fl-md-flex">
             <Components.button variant="ghost" size="sm">Sign in</Components.button>
             <Components.button size="sm">Get started</Components.button>
           </:actions>
@@ -131,9 +131,9 @@ defmodule FlintUIDocsWeb.Docs.Header do
             </Components.navbar>
 
             <div class="fl-border-t fl-border-default fl-pt-md fl-stack fl-gap-sm">
-              <div class="fl-cluster fl-items-center fl-gap-sm">
-                <Components.avatar alt="Tom Cook" color="initials" size="md" />
-                <div class="fl-stack fl-gap-xs">
+              <div class="fl-my-sm fl-cluster fl-items-center fl-gap-sm">
+                <Components.avatar alt="Tim Cook" color="initials" size="sm" />
+                <div class="fl-stack fl-gap-0">
                   <span class="fl-text-sm fl-font-semibold">Tom Cook</span>
                   <span class="fl-text-xs fl-text-muted">tom@example.com</span>
                 </div>
@@ -158,11 +158,12 @@ defmodule FlintUIDocsWeb.Docs.Header do
   def render_section(%{section: :usage, id: :regions} = assigns) do
     ~H"""
     <.prose content={
-      ~s|The regions are grid items with named areas, so hiding one at a breakpoint leaves the rest in place. There is no styling API for this;
-      target the documented `data-part` hook from your app CSS (or hide the slot's content with the responsive `fl-*` display utilities).|
+      ~s|The header regions (slots) are grid items with named areas, so hiding one at a breakpoint leaves the rest in place. Each region slot accepts a
+      `class` that lands on its wrapper, so you can hide or restyle a region with the responsive `fl-*` display utilities (or other utility frameworks
+      like TailwindCSS) without wrapping its content. For anything the utilities cannot express, target the documented `data-part` hook from your app CSS.|
     } />
 
-    <.preview {assigns} code={responsive_css()} code_lang={:css} code_only />
+    <.preview {assigns} codes={[heex: responsive_heex(), css: responsive_css()]} code_only />
     """
   end
 
@@ -286,6 +287,7 @@ defmodule FlintUIDocsWeb.Docs.Header do
     (header_body_code() <>
        """
 
+
        <:mobile>
          <.navbar label="Mobile">
            <.navbar_item navigate="/">Home</.navbar_item>
@@ -294,25 +296,50 @@ defmodule FlintUIDocsWeb.Docs.Header do
          </.navbar>
 
          <div class="fl-border-t fl-border-default fl-pt-md fl-stack fl-gap-sm">
-           <div class="fl-cluster fl-items-center fl-gap-sm">
-             <.avatar alt="Tom Cook" color="initials" size="md" />
-             <div class="fl-stack fl-gap-xs">
+           <div class="fl-my-sm fl-cluster fl-items-center fl-gap-sm">
+             <.avatar alt="Tim Cook" color="initials" size="sm" />
+             <div class="fl-stack fl-gap-0">
                <span class="fl-text-sm fl-font-semibold">Tom Cook</span>
                <span class="fl-text-xs fl-text-muted">tom@example.com</span>
              </div>
            </div>
-           <.button variant="ghost" size="sm" class="fl-w-full fl-justify-start">Your profile</.button>
-           <.button variant="ghost" size="sm" class="fl-w-full fl-justify-start">Settings</.button>
-           <.button variant="ghost" size="sm" class="fl-w-full fl-justify-start">Sign out</.button>
+           <.button variant="ghost" size="sm" class="fl-w-full fl-justify-start">
+             Your profile
+           </.button>
+           <.button variant="ghost" size="sm" class="fl-w-full fl-justify-start">
+             Settings
+           </.button>
+           <.button variant="ghost" size="sm" class="fl-w-full fl-justify-start">
+             Sign out
+           </.button>
          </div>
        </:mobile>
        """)
     |> String.trim()
   end
 
+  defp responsive_heex do
+    """
+    <.header>
+      <:brand>Acme</:brand>
+
+      <:nav>
+        <.navbar label="Primary">
+          <.navbar_item navigate="/">Home</.navbar_item>
+        </.navbar>
+      </:nav>
+
+      <:actions class="fl-hidden fl-md-flex">
+        <.button>Sign in</.button>
+      </:actions>
+    </.header>
+    """
+    |> String.trim()
+  end
+
   defp responsive_css do
     """
-    /* Hide the actions below md without moving the brand or navigation. */
+    /* Or hide the actions below md from your app CSS. */
     @media (max-width: 47.999rem) {
       [data-element="header"] [data-part="actions"] {
         display: none;

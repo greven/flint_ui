@@ -75,6 +75,20 @@ defmodule FlintUI.Base.HeaderTest do
       </.header>
       """
     end
+
+    def slot_classes(assigns) do
+      ~H"""
+      <.header id="site-header">
+        <:brand class="brand-class">Acme</:brand>
+        <:nav class="nav-class"><a href="/docs">Docs</a></:nav>
+        <:actions class="actions-class"><button type="button">Sign in</button></:actions>
+        <:mobile class="mobile-class"><a href="/mobile">Mobile</a></:mobile>
+        <:secondary class="secondary-class">
+          <p>Secondary row</p>
+        </:secondary>
+      </.header>
+      """
+    end
   end
 
   defp render(fun, assigns \\ %{}) do
@@ -113,6 +127,20 @@ defmodule FlintUI.Base.HeaderTest do
     assert part(document, "nav") |> LazyHTML.text() |> String.trim() == "Docs"
     assert part(document, "actions") |> LazyHTML.text() |> String.trim() == "Sign in"
     assert part(document, "secondary") |> LazyHTML.to_html() == ""
+  end
+
+  test "merges region slot classes onto their wrappers" do
+    document = render(&TestComponent.slot_classes/1)
+
+    for {part, class} <- [
+          {"brand", "brand-class"},
+          {"nav", "nav-class"},
+          {"actions", "actions-class"},
+          {"mobile", "mobile-class"},
+          {"secondary", "secondary-class"}
+        ] do
+      assert part(document, part) |> LazyHTML.attribute("class") == [class]
+    end
   end
 
   test "places the toggle after the actions by default" do

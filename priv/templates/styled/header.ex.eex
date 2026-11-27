@@ -8,8 +8,9 @@ maps `sticky`, `surface`, `blur`, `nav_position`, `toggle_position`,
 `toggle_icon_open`; otherwise the base header's built-in hamburger-to-close mark
 is used.
 `:brand`, `:nav`, `:actions`, `:mobile`, and `:secondary` map onto the headless
-zones. Headless structure and the mobile disclosure come from
-`FlintUI.header`.
+zones. Each region slot accepts a `class` that is merged onto its wrapper so
+you can hide or restyle a region without an extra element. Headless structure
+and the mobile disclosure come from `FlintUI.header`.
 """
 <%= @attrs %>
 <%= @slots %>
@@ -30,7 +31,7 @@ def <%= @name %>(assigns) do
     class={@class}
     {@rest}
   >
-    <:brand :if={@brand != []}>{render_slot(@brand)}</:brand>
+    <:brand :if={@brand != []} class={header_slot_class(@brand)}>{render_slot(@brand)}</:brand>
     <:toggle :if={@toggle != [] or @toggle_icon != ""}>
       {render_slot(@toggle)}
       <FlintUI.icon
@@ -46,10 +47,15 @@ def <%= @name %>(assigns) do
         hidden={!@open?}
       />
     </:toggle>
-    <:nav :if={@nav != []}>{render_slot(@nav)}</:nav>
-    <:actions :if={@actions != []}>{render_slot(@actions)}</:actions>
-    <:mobile :if={@mobile != []}>{render_slot(@mobile)}</:mobile>
-    <:secondary :if={@secondary != []}>{render_slot(@secondary)}</:secondary>
+    <:nav :if={@nav != []} class={header_slot_class(@nav)}>{render_slot(@nav)}</:nav>
+    <:actions :if={@actions != []} class={header_slot_class(@actions)}>{render_slot(@actions)}</:actions>
+    <:mobile :if={@mobile != []} class={header_slot_class(@mobile)}>{render_slot(@mobile)}</:mobile>
+    <:secondary :if={@secondary != []} class={header_slot_class(@secondary)}>
+      {render_slot(@secondary)}
+    </:secondary>
   </FlintUI.header>
   """
 end
+
+defp header_slot_class([slot | _]), do: Map.get(slot, :class)
+defp header_slot_class(_), do: nil

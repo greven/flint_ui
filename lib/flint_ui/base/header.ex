@@ -318,7 +318,7 @@ defmodule FlintUI.Base.Header do
         "data-toggle-position" => assigns.toggle_position
       },
       bar: %{"data-part" => "bar"},
-      brand: %{"data-part" => "brand"},
+      brand: slot_class(%{"data-part" => "brand"}, assigns, :brand),
       toggle: %{
         "type" => "button",
         "data-part" => "toggle",
@@ -331,22 +331,44 @@ defmodule FlintUI.Base.Header do
         "data-default" => "",
         "aria-hidden" => "true"
       },
-      nav: %{
-        "id" => "#{id}-nav",
-        "data-part" => "nav",
-        "data-state" => state,
-        "tabindex" => "-1"
-      },
-      actions: %{"data-part" => "actions"},
-      mobile: %{
-        "id" => "#{id}-mobile",
-        "data-part" => "mobile",
-        "data-state" => state,
-        "tabindex" => "-1"
-      },
-      secondary: %{"data-part" => "secondary"}
+      nav:
+        slot_class(
+          %{
+            "id" => "#{id}-nav",
+            "data-part" => "nav",
+            "data-state" => state,
+            "tabindex" => "-1"
+          },
+          assigns,
+          :nav
+        ),
+      actions: slot_class(%{"data-part" => "actions"}, assigns, :actions),
+      mobile:
+        slot_class(
+          %{
+            "id" => "#{id}-mobile",
+            "data-part" => "mobile",
+            "data-state" => state,
+            "tabindex" => "-1"
+          },
+          assigns,
+          :mobile
+        ),
+      secondary: slot_class(%{"data-part" => "secondary"}, assigns, :secondary)
     }
   end
+
+  # A region slot's `class` styles its wrapper, so a caller can hide or adjust
+  # a region without wrapping its content in another element.
+  defp slot_class(attrs, assigns, slot) do
+    case Map.get(assigns, slot) do
+      [entry | _] -> put_class(attrs, Map.get(entry, :class))
+      _ -> attrs
+    end
+  end
+
+  defp put_class(attrs, nil), do: attrs
+  defp put_class(attrs, class), do: Map.put(attrs, "class", class)
 
   @doc false
 
@@ -380,21 +402,31 @@ defmodule FlintUI.Base.Header do
   attr :rest, :global, doc: "Additional HTML attributes."
 
   slot :brand,
-    doc: "The start region, usually a logo link with the product name."
+    doc: "The start region, usually a logo link with the product name." do
+    attr :class, :any, doc: "Additional classes for the brand region wrapper."
+  end
 
   slot :nav,
     doc:
-      "The desktop navigation region, normally a `FlintUI.navbar`. It becomes the mobile panel when `:mobile` is not set."
+      "The desktop navigation region, normally a `FlintUI.navbar`. It becomes the mobile panel when `:mobile` is not set." do
+    attr :class, :any, doc: "Additional classes for the navigation region wrapper."
+  end
 
   slot :actions,
-    doc: "The end region for account controls, theme toggles, and primary actions."
+    doc: "The end region for account controls, theme toggles, and primary actions." do
+    attr :class, :any, doc: "Additional classes for the actions region wrapper."
+  end
 
   slot :mobile,
     doc:
-      "Content for the mobile panel. When set, `:nav` stays inline on larger screens and this slot fills the panel on smaller ones."
+      "Content for the mobile panel. When set, `:nav` stays inline on larger screens and this slot fills the panel on smaller ones." do
+    attr :class, :any, doc: "Additional classes for the mobile panel wrapper."
+  end
 
   slot :secondary,
-    doc: "A full-width row below the bar, such as a section nav, filters, or an announcement."
+    doc: "A full-width row below the bar, such as a section nav, filters, or an announcement." do
+    attr :class, :any, doc: "Additional classes for the secondary row wrapper."
+  end
 
   slot :toggle,
     validate_attrs: false,
