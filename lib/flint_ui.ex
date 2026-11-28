@@ -28,6 +28,7 @@ defmodule FlintUI do
   - `collapsible`
   - `container`
   - `copy_button`
+  - `drawer`
   - `dropdown`
   - `dropdown_group`
   - `dropdown_header`
@@ -61,6 +62,7 @@ defmodule FlintUI do
   - `radio`
   - `radio_group`
   - `separator`
+  - `shell`
   - `slider`
   - `stack`
   - `switch`
@@ -99,6 +101,7 @@ defmodule FlintUI do
     {:collapsible, [:open_collapsible, :close_collapsible, :toggle_collapsible]},
     {:container, []},
     {:copy_button, []},
+    {:drawer, [:open_drawer, :close_drawer, :toggle_drawer]},
     {:dropdown, [:open_dropdown, :close_dropdown, :toggle_dropdown]},
     {:dropdown_group, []},
     {:dropdown_header, []},
@@ -132,6 +135,7 @@ defmodule FlintUI do
     {:radio, []},
     {:radio_group, []},
     {:separator, []},
+    {:shell, []},
     {:slider, []},
     {:stack, []},
     {:switch, []},

@@ -21,6 +21,14 @@ defmodule FlintUIDocsWeb.Docs.Page do
       versa, using the demo returned by `parts_demo/1`. State selectors are
       rendered only when the component declares `states/0`.
 
+  ## Wide pages
+
+  Pass `wide: true` to `use FlintUIDocsWeb.Docs.Page` when a page needs more
+  horizontal room. The docs shell then hides the on-this-page rail and widens
+  the content cap, leaving the section sidebar and the page content.
+
+      use FlintUIDocsWeb.Docs.Page, component: :shell, wide: true
+
   ## Section outline
 
   `sections/0` is the outline: it defines the order, tabs, group keys, anchors,
@@ -154,9 +162,11 @@ defmodule FlintUIDocsWeb.Docs.Page do
   @callback parts_demo(assigns :: map()) :: Phoenix.LiveView.Rendered.t() | nil
   @callback styling() :: map() | nil
   @callback api_only?() :: boolean()
+  @callback wide?() :: boolean()
 
   defmacro __using__(opts) do
     component = Keyword.fetch!(opts, :component)
+    wide = Keyword.get(opts, :wide, false)
 
     quote do
       @behaviour FlintUIDocsWeb.Docs.Page
@@ -215,6 +225,9 @@ defmodule FlintUIDocsWeb.Docs.Page do
       """
       def api_only?, do: false
 
+      @doc "Whether the page hides the on-this-page rail and uses a wider content cap."
+      def wide?, do: unquote(wide)
+
       defoverridable component: 0,
                      title: 0,
                      subtitle: 0,
@@ -224,7 +237,8 @@ defmodule FlintUIDocsWeb.Docs.Page do
                      anatomy: 0,
                      parts_demo: 1,
                      styling: 0,
-                     api_only?: 0
+                     api_only?: 0,
+                     wide?: 0
     end
   end
 end

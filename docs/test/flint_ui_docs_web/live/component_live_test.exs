@@ -64,6 +64,15 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
            )
   end
 
+  test "wide component pages hide the on-this-page rail", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/components/button")
+    assert has_element?(view, "#on-this-page")
+
+    {:ok, view, _html} = live(conn, ~p"/components/shell")
+    refute has_element?(view, "#on-this-page")
+    assert has_element?(view, "#component-sections")
+  end
+
   test "component page defaults to the styled tab", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/components/button")
 
@@ -294,6 +303,19 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
     refute has_element?(view, "#api code", "data-variant")
     assert has_element?(view, "#api a[href='/components/button?tab=base#data-attributes']")
     refute has_element?(view, "#theme")
+  end
+
+  test "the styled attributes table lists each name once", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/components/drawer")
+
+    names =
+      view
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("#attributes tbody tr > td:first-child > code")
+      |> Enum.map(&LazyHTML.text/1)
+
+    assert names == Enum.uniq(names)
   end
 
   test "the styled API links related components and dependencies", %{conn: conn} do

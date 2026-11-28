@@ -1,5 +1,6 @@
 import { FlintHook } from "../lib/core";
 import { focusFirst } from "../lib/focus";
+import { registerOverlay, unregisterOverlay } from "../lib/overlay";
 import { lockScroll, unlockScroll } from "../lib/scroll-lock";
 import { awaitAnimationsPromise } from "../lib/util";
 
@@ -154,6 +155,7 @@ export class Modal extends FlintHook {
       return;
     }
 
+    registerOverlay(this.el, true);
     this.generation += 1;
     this.state = "open";
     this.setState("open");
@@ -168,11 +170,13 @@ export class Modal extends FlintHook {
 
     if (this.state !== "open") {
       this.releaseScroll();
+      unregisterOverlay(this.el);
       return;
     }
 
     this.state = "closed";
     this.setState("closed");
+    unregisterOverlay(this.el);
     this.emitChange("closed");
     this.pushStateEvents("closed", emit);
 
@@ -203,6 +207,8 @@ export class Modal extends FlintHook {
   };
 
   private handleNativeClose = (): void => {
+    unregisterOverlay(this.el);
+
     if (this.state === "open") {
       // The dialog was closed outside the hook, for example by a form with
       // `method="dialog"` or by application code calling `close()`.
@@ -281,6 +287,7 @@ export class Modal extends FlintHook {
     if (this.state === "open" && !this.el.hasAttribute("open")) {
       this.state = "closed";
       this.setState("closed");
+      unregisterOverlay(this.el);
       this.releaseScroll();
     }
 
@@ -309,6 +316,7 @@ export class Modal extends FlintHook {
 
     this.releaseScroll();
     this.opener = null;
+    unregisterOverlay(this.el);
 
     try {
       if (this.el.hasAttribute("open")) this.dialog().close();

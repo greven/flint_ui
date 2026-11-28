@@ -1,57 +1,82 @@
-let locks = 0;
-let previousOverflow = "";
-let previousPaddingRight = "";
+interface LockState {
+  count: number;
+  overflow: string;
+  paddingRight: string;
+}
+
+const locks = new Map<HTMLElement, LockState>();
+
+function targetFor(target?: HTMLElement): HTMLElement | null {
+  if (typeof document === "undefined") return null;
+
+  return target ?? document.documentElement;
+}
 
 /**
- * Locks page scroll. The lock is reference-counted so nested modals keep the
- * page locked until the last one closes.
+ * Locks scroll on the page, or on a specific scrolling region. The lock is
+ * reference-counted per target so nested overlays keep it locked until the last
+ * holder releases it.
  *
- * The scrollbar width is compensated with inline padding on the root element so
+ * Scrollbar width is compensated with inline padding on the document element so
  * the page does not shift horizontally when the scrollbar disappears.
  */
-export function lockScroll(): void {
-  if (typeof document === "undefined") return;
+export function lockScroll(target?: HTMLElement): void {
+  const element = targetFor(target);
+  if (!element) return;
 
-  if (locks === 0) {
-    const root = document.documentElement;
-    const scrollbar = window.innerWidth - root.clientWidth;
+  const existing = locks.get(element);
 
-    previousOverflow = root.style.overflow;
-    previousPaddingRight = root.style.paddingRight;
-
-    root.style.overflow = "hidden";
-
-    if (scrollbar > 0) {
-      root.style.paddingRight = `${scrollbar}px`;
-    }
+  if (existing) {
+    existing.count += 1;
+    return;
   }
 
-  locks += 1;
-}
-
-/**
- * Releases one scroll lock. The page unlocks when the last holder releases it.
- */
-export function unlockScroll(): void {
-  if (locks === 0) return;
-
-  locks -= 1;
-
-  if (locks > 0) return;
-
   const root = document.documentElement;
+  const scrollbar = element === root ? window.innerWidth - root.clientWidth : 0;
 
-  root.style.overflow = previousOverflow;
-  root.style.paddingRight = previousPaddingRight;
+  locks.set(element, {
+    count: 1,
+    overflow: element.style.overflow,
+    paddingRight: element.style.paddingRight,
+  });
+
+  element.style.overflow = "hidden";
+
+  if (scrollbar > 0) {
+    element.style.paddingRight = `${scrollbar}px`;
+  }
 }
 
 /**
- * Drops every lock and restores the page. Intended for tests and teardown.
+ * Releases one scroll lock. The target unlocks when its last holder releases
+ * it.
+ */
+export function unlockScroll(target?: HTMLElement): void {
+  const element = targetFor(target);
+  if (!element) return;
+
+  const state = locks.get(element);
+  if (!state) return;
+
+  state.count -= 1;
+
+  if (state.count > 0) return;
+
+  element.style.overflow = state.overflow;
+  element.style.paddingRight = state.paddingRight;
+  locks.delete(element);
+}
+
+/**
+ * Drops every lock and restores every target. Intended for tests and teardown.
  */
 export function resetScrollLock(): void {
-  locks = 0;
-  previousOverflow = "";
-  previousPaddingRight = "";
+  for (const [element, state] of locks) {
+    element.style.overflow = state.overflow;
+    element.style.paddingRight = state.paddingRight;
+  }
+
+  locks.clear();
 
   if (typeof document === "undefined") return;
 

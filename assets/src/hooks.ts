@@ -1,5 +1,6 @@
 import { Accordion } from "./components/accordion";
 import { Collapsible } from "./components/collapsible";
+import { Drawer } from "./components/drawer";
 import { Dropdown } from "./components/dropdown";
 import { Header } from "./components/header";
 import { KnownDate } from "./components/known_date";
@@ -13,6 +14,7 @@ import { Tooltip } from "./components/tooltip";
 export const hooks = {
   "FlintUI.Accordion": Accordion,
   "FlintUI.Collapsible": Collapsible,
+  "FlintUI.Drawer": Drawer,
   "FlintUI.Dropdown": Dropdown,
   "FlintUI.Header": Header,
   "FlintUI.KnownDate": KnownDate,

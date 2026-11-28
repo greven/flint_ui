@@ -23,6 +23,10 @@ defmodule FlintUIDocsWeb.Layouts do
   attr :section, :atom, default: nil, doc: "the active top-level documentation section"
   attr :page, :atom, default: nil, doc: "the active page id, highlighted in the sidebar"
 
+  attr :wide, :boolean,
+    default: false,
+    doc: "hides the on-this-page rail so the content can use the extra width"
+
   attr :current_scope, :map,
     default: nil,
     doc: "the current [scope](https://hexdocs.pm/phoenix/scopes.html)"
@@ -64,7 +68,7 @@ defmodule FlintUIDocsWeb.Layouts do
           {render_slot(@inner_block)}
         </main>
 
-        <.toc :if={@section} />
+        <.toc :if={@section && !@wide} />
       </div>
 
       <.flash_group flash={@flash} />

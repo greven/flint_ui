@@ -30,6 +30,7 @@ defmodule FlintUIDocsWeb.Docs do
     Container,
     CopyButton,
     Default,
+    Drawer,
     Dropdown,
     DropdownGroup,
     DropdownHeader,
@@ -63,6 +64,7 @@ defmodule FlintUIDocsWeb.Docs do
     Radio,
     RadioGroup,
     Separator,
+    Shell,
     Slider,
     Source,
     Stack,
@@ -92,6 +94,7 @@ defmodule FlintUIDocsWeb.Docs do
     collapsible: Collapsible,
     container: Container,
     copy_button: CopyButton,
+    drawer: Drawer,
     dropdown: Dropdown,
     dropdown_group: DropdownGroup,
     dropdown_header: DropdownHeader,
@@ -125,6 +128,7 @@ defmodule FlintUIDocsWeb.Docs do
     radio: Radio,
     radio_group: RadioGroup,
     separator: Separator,
+    shell: Shell,
     slider: Slider,
     stack: Stack,
     switch: Switch,
@@ -141,6 +145,9 @@ defmodule FlintUIDocsWeb.Docs do
 
   @doc "The page module for a component."
   def page(name), do: Map.get(@modules, name, Default)
+
+  @doc "Whether the page needs the wider content cap and no on-this-page rail."
+  def wide?(name), do: page(name).wide?()
 
   def title(name) do
     case page(name) do

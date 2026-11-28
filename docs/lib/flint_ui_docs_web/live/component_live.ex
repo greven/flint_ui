@@ -11,8 +11,8 @@ defmodule FlintUIDocsWeb.ComponentLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} active={@active} section={:components}>
-      <div class="max-w-4xl">
+    <Layouts.app flash={@flash} active={@active} section={:components} wide={@wide}>
+      <div class={if @wide, do: "max-w-6xl", else: "max-w-4xl"}>
         <DocsComponents.component_header
           title={@title}
           subtitle={@subtitle}
@@ -462,6 +462,7 @@ defmodule FlintUIDocsWeb.ComponentLive do
       active: name,
       page_title: Docs.title(name),
       title: Docs.title(name),
+      wide: Docs.wide?(name),
       subtitle: Docs.subtitle(name),
       links: Docs.links(name),
       meta: Docs.meta(name),
@@ -529,7 +530,10 @@ defmodule FlintUIDocsWeb.ComponentLive do
   defp styled_attribute_rows(attrs, entry) do
     styled = if entry, do: Enum.map(entry.props, &styled_attribute_row/1), else: []
     content = if entry, do: Enum.map(entry.content_attrs, &content_attribute_row/1), else: []
-    Enum.sort_by(base_attribute_rows(attrs) ++ styled ++ content, & &1.name)
+
+    (styled ++ content ++ base_attribute_rows(attrs))
+    |> Enum.uniq_by(& &1.name)
+    |> Enum.sort_by(& &1.name)
   end
 
   defp base_attribute_row(attr) do

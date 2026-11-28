@@ -10,6 +10,7 @@ installCopy();
 
 export { Accordion } from "./components/accordion";
 export { Collapsible } from "./components/collapsible";
+export { Drawer } from "./components/drawer";
 export { Dropdown } from "./components/dropdown";
 export { Header } from "./components/header";
 export { KnownDate } from "./components/known_date";
