@@ -25,7 +25,7 @@ defmodule FlintUIDocsWeb.Docs.Header do
         title: "Surface",
         controls: [
           %{key: :surface, type: :select, default: "solid", label: "Surface"},
-          %{key: :blur, type: :boolean, default: false, label: "Blur"}
+          %{key: :blur, type: :boolean, default: true, label: "Blur"}
         ]
       },
       %{
@@ -125,17 +125,21 @@ defmodule FlintUIDocsWeb.Docs.Header do
 
           <:mobile>
             <Components.navbar label="Mobile">
-              <Components.navbar_item navigate="/">Home</Components.navbar_item>
-              <Components.navbar_item navigate="/pricing">Pricing</Components.navbar_item>
-              <Components.navbar_item navigate="/docs">Docs</Components.navbar_item>
+              <Components.navbar_item navigate="/" icon="lucide-house">Home</Components.navbar_item>
+              <Components.navbar_item navigate="/pricing" icon="lucide-dollar-sign">
+                Pricing
+              </Components.navbar_item>
+              <Components.navbar_item navigate="/docs" icon="lucide-file-text">
+                Docs
+              </Components.navbar_item>
             </Components.navbar>
 
             <div class="fl-border-t fl-border-default fl-pt-md fl-stack fl-gap-sm">
               <div class="fl-my-sm fl-cluster fl-items-center fl-gap-sm">
-                <Components.avatar alt="Tim Cook" color="initials" size="sm" />
+                <Components.avatar alt="Tim Apple" color="initials" size="sm" />
                 <div class="fl-stack fl-gap-0">
-                  <span class="fl-text-sm fl-font-semibold">Tom Cook</span>
-                  <span class="fl-text-xs fl-text-muted">tom@example.com</span>
+                  <span class="fl-text-sm fl-font-semibold">Tim Apple</span>
+                  <span class="fl-text-xs fl-text-muted">tim@apple.com</span>
                 </div>
               </div>
               <Components.button variant="ghost" size="sm" class="fl-w-full fl-justify-start">
@@ -210,7 +214,10 @@ defmodule FlintUIDocsWeb.Docs.Header do
 
         <div class="h-96 fl-stack fl-items-center fl-gap-md fl-p-lg">
           <Components.alert class="fl-w-fit fl-mt-lg" color="sky" border="dashed">
-            Scroll behind the header!
+            <div class="fl-cluster fl-gap-sm">
+              <Components.icon name="ph-mouse-duotone" class="fl-animate-pulse" />
+              Scroll behind the header!
+            </div>
           </Components.alert>
           <p class="fl-mt-md fl-text-sm fl-text-toned">
             The selected surface frosts the content as it passes under the sticky bar.
@@ -290,17 +297,17 @@ defmodule FlintUIDocsWeb.Docs.Header do
 
        <:mobile>
          <.navbar label="Mobile">
-           <.navbar_item navigate="/">Home</.navbar_item>
-           <.navbar_item navigate="/pricing">Pricing</.navbar_item>
-           <.navbar_item navigate="/docs">Docs</.navbar_item>
+           <.navbar_item navigate="/" icon="lucide-house">Home</.navbar_item>
+           <.navbar_item navigate="/pricing" icon="lucide-dollar-sign">Pricing</.navbar_item>
+           <.navbar_item navigate="/docs" icon="lucide-file-text">Docs</.navbar_item>
          </.navbar>
 
          <div class="fl-border-t fl-border-default fl-pt-md fl-stack fl-gap-sm">
            <div class="fl-my-sm fl-cluster fl-items-center fl-gap-sm">
-             <.avatar alt="Tim Cook" color="initials" size="sm" />
+             <.avatar alt="Tim Apple" color="initials" size="sm" />
              <div class="fl-stack fl-gap-0">
-               <span class="fl-text-sm fl-font-semibold">Tom Cook</span>
-               <span class="fl-text-xs fl-text-muted">tom@example.com</span>
+               <span class="fl-text-sm fl-font-semibold">Tim Apple</span>
+               <span class="fl-text-xs fl-text-muted">tim@apple.com</span>
              </div>
            </div>
            <.button variant="ghost" size="sm" class="fl-w-full fl-justify-start">
