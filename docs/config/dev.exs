@@ -18,7 +18,7 @@ config :flint_ui_docs, dev_tools: true
 config :flint_ui_docs, FlintUIDocsWeb.Endpoint,
   # Binding to loopback ipv4 address prevents access from other machines.
   # Change to `ip: {0, 0, 0, 0}` to allow access from other machines.
-  http: [ip: {127, 0, 0, 1}],
+  http: [ip: {0, 0, 0, 0}],
   check_origin: false,
   code_reloader: true,
   reloadable_apps: [:flint_ui_docs, :flint_ui],
