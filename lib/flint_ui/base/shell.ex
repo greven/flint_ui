@@ -37,8 +37,10 @@ defmodule FlintUI.Base.Shell do
   ## Layout
 
   The base shell is a structural scaffold. The styled layer adds `layout`:
-  `page` keeps the document flow, while `app` fills the viewport and lets the
-  middle regions scroll independently.
+  `page` keeps the document flow, so the page scrollbar moves everything and
+  the rails stick under the configured offset. `app` fills the viewport, keeps
+  the header and footer in place, and lets the main region and rails scroll
+  independently.
 
   ## Responsive sidebar
 

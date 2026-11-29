@@ -52,9 +52,13 @@ defmodule FlintUIDocsWeb.Docs.Shell do
             values: ~w(sm md lg)
           },
           %{key: :gap, type: :select, default: "md", label: "Gap", values: ~w(none sm md lg)},
-          %{key: :inset, type: :boolean, default: false, label: "Inset"}
+          %{key: :inset, type: :boolean, default: false, label: "Inset"},
+          %{key: :dividers, type: :boolean, default: true, label: "Dividers"},
+          %{key: :outline, type: :boolean, default: true, label: "Outline"}
         ]
       },
+      %{tab: :styled, section: :usage, id: :layout, title: "Page vs app"},
+      %{tab: :styled, section: :usage, id: :surfaces, title: "Surfaces"},
       %{tab: :styled, section: :usage, id: :header, title: "Banner and header"},
       %{
         tab: :styled,
@@ -91,11 +95,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
       The shell renders `main`, `aside`, and `footer`; the header and sidebar wrappers stay plain so those components can supply their own landmarks.|
     } />
     <.prose content={
-      ~s|`layout="app"` fills the viewport and lets the main and side rails scroll independently.
-      `layout="page"` follows the document and makes the rails sticky under `--fl-shell-offset`.
-      `inset` keeps the shell off the page edges and wraps the middle regions in one rounded panel,
-      and `sidebar_position` moves the whole sidebar column, including its DOM order, to the start
-      or end.|
+      ~s|`layout` chooses how the shell relates to the page. `inset` turns the whole shell into one rounded surface with a gutter around it, and `sidebar_position` moves the whole sidebar column, including its DOM order, to the start or end.|
     } />
 
     <.preview :let={props} {assigns} code={&basic_code/1} canvas_class="h-96 p-4" flush fullscreen>
@@ -107,12 +107,20 @@ defmodule FlintUIDocsWeb.Docs.Shell do
         aside_size={props.aside_size}
         gap={props.gap}
         inset={props.inset}
+        dividers={props.dividers}
+        outline={props.outline}
         main_as="div"
         class={[
           "fl-rounded-lg fl-overflow-hidden",
           !props.inset && "fl-border fl-border-default"
         ]}
-        style="block-size: 100%; min-block-size: 0"
+        style={
+          if props.layout == "app" do
+            if props.inset,
+              do: "block-size: calc(100% - (2 * var(--fl-shell-inset))); min-block-size: 0",
+              else: "block-size: 100%; min-block-size: 0"
+          end
+        }
       >
         <:banner :if={props.show_banner}>
           <div class="fl-bg-subtle fl-border-b fl-border-default fl-px-lg fl-py-sm fl-text-sm fl-font-medium">
@@ -172,21 +180,67 @@ defmodule FlintUIDocsWeb.Docs.Shell do
     """
   end
 
+  def render_section(%{section: :usage, id: :layout} = assigns) do
+    ~H"""
+    <.prose content={
+      ~s|`layout="page"` is the default. The shell follows the document flow: the main column sets the page height, the page scrollbar moves everything, and the sidebar and aside stick under `--fl-shell-offset`. Use it for documentation, marketing pages, and any shell that lives inside an existing page.|
+    } />
+    <.prose content={
+      ~s|`page` expects the shell to grow in block size, so leave its height unconstrained. The sticky rails are viewport-sized; inside a height-constrained box they outgrow the body and paint over the footer. That bounded case is what `app` is for.|
+    } />
+    <.prose content={
+      ~s|`layout="app"` makes the shell a viewport-sized app frame (`100dvh`). The header and footer stay in place while the main region and side rails scroll independently. Use it for dashboards, editors, and tools, and give it a bounded height when it is embedded in normal flow.|
+    } />
+    <.prose content={
+      ~s|In both layouts the sidebar is the same `FlintUI.drawer`: above `collapse` it is an in-flow rail, and below it the rail becomes an off-canvas panel. `page` keeps the rail sticky; `app` lets the rail scroll inside the frame.|
+    } />
+    """
+  end
+
+  def render_section(%{section: :usage, id: :surfaces} = assigns) do
+    ~H"""
+    <.prose content={
+      ~s|`surface` sets the neutral fill behind the shell content. `sidebar_surface` and `aside_surface` override the fill for their rails, so a page that already has a background can opt the rails out with `transparent`. The in-flow rail becomes transparent; the off-canvas drawer keeps its own opaque surface. Borders stay in place unless you remove them.|
+    } />
+    <.prose content={
+      ~s|Use `solid` for the page surface, `soft` and `strong` for the next neutral steps, and `transparent` to let the surrounding page show through. The docs site uses transparent shell and rail surfaces because the app shell already paints the page.|
+    } />
+    <.prose content={
+      ~s|`dividers={false}` removes the hairlines between the in-flow sidebar, main content, aside, and footer without changing any surface; the off-canvas drawer keeps its border. `outline={false}` removes only the outer border of an inset shell, leaving the rail and footer dividers alone.|
+    } />
+    """
+  end
+
+  def render_section(%{section: :usage, id: :header} = assigns) do
+    ~H"""
+    <.prose content={
+      ~s|The header slot is a plain wrapper. To make a page-layout header stick, put the sticky positioning on the slot itself, for example `<:header class="sticky top-0 z-20">`. A sticky component inside the slot cannot outlive its wrapper, so the wrapper is the element that must stick. The docs site uses this pattern for its two-row site header.|
+    } />
+    """
+  end
+
   def render_section(%{section: :usage, id: :inset} = assigns) do
     ~H"""
     <.prose content={
-      ~s|`inset` keeps the whole shell off the page edges, header included, and puts the sidebar, main content, and aside on one surface. The rounded border wraps every middle region, so the content always reads as one card. Set `--fl-shell-inset` to change the gap from the edges; it defaults to `0.25rem`.|
+      ~s|`inset` turns the whole shell into one rounded surface with a gutter around it. The border, radius, and surface wrap the header, sidebar, main content, aside, and footer together, so every outer corner follows the same shape. Set `--fl-shell-inset` to change the gutter; it defaults to `0.25rem`. Use `outline={false}` to keep the rounded surface without its outer border.|
     } />
 
-    <.preview {assigns} code={&inset_code/1} canvas_class="h-72 p-4" flush fullscreen>
+    <.preview {assigns} code={&inset_code/1} canvas_class="h-96 p-4" flush fullscreen>
       <Components.shell
         id={"#{@preview_id}-inset-shell"}
         layout="app"
         collapse="never"
         inset
         main_as="div"
-        style="block-size: 100%; min-block-size: 0"
+        style="block-size: calc(100% - (2 * var(--fl-shell-inset))); min-block-size: 0"
       >
+        <:header>
+          <div class="fl-flex fl-items-center fl-justify-between fl-border-b fl-border-default fl-px-lg fl-py-sm">
+            <span class="fl-text-sm fl-font-semibold">Acme</span>
+            <span class="fl-text-xs fl-text-muted">Workspace</span>
+          </div>
+        </:header>
+
         <:sidebar>
           <Components.navlist label="Workspace" rail>
             <Components.navlist_item navigate="/dashboard" active>Dashboard</Components.navlist_item>
@@ -199,8 +253,8 @@ defmodule FlintUIDocsWeb.Docs.Shell do
           <Components.stack gap="sm">
             <Components.heading as="h2" size="lg">Dashboard</Components.heading>
             <p class="fl-text-toned">
-              The shell sits off the page edges and the panel wraps the sidebar, main content,
-              and aside.
+              The whole shell sits off the page edges as one rounded surface, header and footer
+              included.
             </p>
           </Components.stack>
         </Components.container>
@@ -211,6 +265,10 @@ defmodule FlintUIDocsWeb.Docs.Shell do
             <p class="fl-text-sm fl-text-toned">Inside the same panel.</p>
           </div>
         </:aside>
+
+        <:footer>
+          <p class="fl-text-sm fl-text-muted">Acme workspace</p>
+        </:footer>
       </Components.shell>
     </.preview>
     """
@@ -353,7 +411,9 @@ defmodule FlintUIDocsWeb.Docs.Shell do
         Snippet.attr("sidebar_size", props.sidebar_size, "md"),
         Snippet.attr("aside_size", props.aside_size, "md"),
         Snippet.attr("gap", props.gap, "md"),
-        Snippet.flag("inset", props.inset)
+        Snippet.flag("inset", props.inset),
+        Snippet.attr("dividers", props.dividers, true),
+        Snippet.attr("outline", props.outline, true)
       ],
       basic_body_code(props)
     )
@@ -410,6 +470,10 @@ defmodule FlintUIDocsWeb.Docs.Shell do
 
   defp inset_body_code do
     """
+    <:header>
+      <div class="app-header">Acme</div>
+    </:header>
+
     <:sidebar>
       <.navlist label="Workspace" rail>
         <.navlist_item navigate="/dashboard" active>Dashboard</.navlist_item>
@@ -419,12 +483,14 @@ defmodule FlintUIDocsWeb.Docs.Shell do
 
     <.container size="md">
       <h1>Dashboard</h1>
-      <p>The panel spans the page and wraps the rails.</p>
+      <p>The whole shell is one rounded surface.</p>
     </.container>
 
     <:aside>
       <p>On this page</p>
     </:aside>
+
+    <:footer>Acme workspace</:footer>
     """
     |> String.trim()
   end

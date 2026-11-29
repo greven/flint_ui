@@ -375,16 +375,27 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
   } do
     {:ok, view, _html} = live(conn, ~p"/components/avatar")
 
-    assert has_element?(view, "aside a[href='/components/avatar'][data-nav-depth='0']")
-    assert has_element?(view, "aside a[href='/components/avatar_group'][data-nav-depth='1']")
+    assert has_element?(
+             view,
+             "[data-part='sidebar'] a[href='/components/avatar'][data-nav-depth='0']"
+           )
 
     assert has_element?(
              view,
-             "aside a[href='/components/avatar_group'] .lucide-corner-down-right"
+             "[data-part='sidebar'] a[href='/components/avatar_group'][data-nav-depth='1']"
+           )
+
+    assert has_element?(
+             view,
+             "[data-part='sidebar'] a[href='/components/avatar_group'] .lucide-corner-down-right"
            )
 
     {:ok, view, _html} = live(conn, ~p"/components/button")
-    assert has_element?(view, "aside a[href='/components/group'][data-nav-depth='0']")
+
+    assert has_element?(
+             view,
+             "[data-part='sidebar'] a[href='/components/group'][data-nav-depth='0']"
+           )
   end
 
   test "sidebar subpages are collapsed until their parent holds the active page", %{
@@ -392,7 +403,7 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
   } do
     {:ok, view, _html} = live(conn, ~p"/components")
 
-    refute has_element?(view, "aside [data-nav-group][data-nav-open='true']")
+    refute has_element?(view, "[data-part='sidebar'] [data-nav-group][data-nav-open='true']")
 
     # A shared component leaves every group closed, but the children stay in the
     # markup so deep links still resolve.
@@ -400,17 +411,17 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
 
     assert has_element?(
              view,
-             "aside [data-nav-group][data-nav-open='false'] [data-nav-row] a[href='/components/dropdown']"
+             "[data-part='sidebar'] [data-nav-group][data-nav-open='false'] [data-nav-row] a[href='/components/dropdown']"
            )
 
     assert has_element?(
              view,
-             "aside [data-nav-group][data-nav-open='false'] [data-nav-panel] a[href='/components/dropdown_item']"
+             "[data-part='sidebar'] [data-nav-group][data-nav-open='false'] [data-nav-panel] a[href='/components/dropdown_item']"
            )
 
     assert has_element?(
              view,
-             "aside [data-nav-group] button[data-nav-toggle][aria-expanded='false'][aria-controls='nav-dropdown-subpages']"
+             "[data-part='sidebar'] [data-nav-group] button[data-nav-toggle][aria-expanded='false'][aria-controls='nav-dropdown-subpages']"
            )
 
     # The parent page opens its own group.
@@ -418,17 +429,17 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
 
     assert has_element?(
              view,
-             "aside [data-nav-group][data-nav-open='true'] [data-nav-row] a[href='/components/dropdown']"
+             "[data-part='sidebar'] [data-nav-group][data-nav-open='true'] [data-nav-row] a[href='/components/dropdown']"
            )
 
     assert has_element?(
              view,
-             "aside [data-nav-group][data-nav-open='true'] [data-nav-row] a[href='/components/dropdown'][aria-current='page']"
+             "[data-part='sidebar'] [data-nav-group][data-nav-open='true'] [data-nav-row] a[href='/components/dropdown'][aria-current='page']"
            )
 
     assert has_element?(
              view,
-             "aside [data-nav-group][data-nav-open='true'] button[data-nav-toggle][aria-expanded='true'][aria-controls='nav-dropdown-subpages']"
+             "[data-part='sidebar'] [data-nav-group][data-nav-open='true'] button[data-nav-toggle][aria-expanded='true'][aria-controls='nav-dropdown-subpages']"
            )
 
     # A subpage opens the group that contains it.
@@ -436,7 +447,7 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
 
     assert has_element?(
              view,
-             "aside [data-nav-group][data-nav-open='true'] a[href='/components/dropdown_item'][aria-current='page']"
+             "[data-part='sidebar'] [data-nav-group][data-nav-open='true'] a[href='/components/dropdown_item'][aria-current='page']"
            )
   end
 

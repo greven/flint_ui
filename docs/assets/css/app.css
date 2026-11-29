@@ -244,6 +244,43 @@ html[data-flint-sound="on"] [data-sound-icon="off"] {
     border-block-end: 0;
 }
 
+/* Dogfood the shell as the docs scaffold. The rails keep their fixed widths,
+ * the body aligns with the header container, and the on-this-page rail waits
+ * until extra-large so the content keeps its reading measure. */
+.docs-shell {
+    --fl-shell-sidebar-size: 15rem;
+    --fl-shell-aside-size: 16rem;
+    --fl-shell-gap: 2.5rem;
+    --fl-shell-padding: 1rem;
+    --fl-shell-offset: 6rem;
+}
+
+.docs-shell > [data-part="body"] {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 90rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+}
+
+@media (min-width: 40rem) {
+    .docs-shell > [data-part="body"] {
+        padding-inline: 1.5rem;
+    }
+}
+
+@media (min-width: 64rem) {
+    .docs-shell > [data-part="body"] {
+        padding-inline: 2rem;
+    }
+}
+
+@media (min-width: 64rem) and (max-width: 79.999rem) {
+    .docs-shell[data-aside] > [data-part="body"] {
+        grid-template-columns: var(--fl-shell-sidebar-size) minmax(0, 1fr);
+    }
+}
+
 [data-nav-group] [data-nav-toggle] .lucide-chevron-right {
     transition: transform 150ms var(--fl-ease-out);
 }

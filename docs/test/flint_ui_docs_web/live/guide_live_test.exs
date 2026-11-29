@@ -91,7 +91,7 @@ defmodule FlintUIDocsWeb.GuideLiveTest do
     assert has_element?(view, "#accessibility")
     assert has_element?(view, "#licenses")
     assert has_element?(view, "#section-guides a[aria-current='page']")
-    assert has_element?(view, "aside a[href='/guides/icons']")
+    assert has_element?(view, "[data-part='sidebar'] a[href='/guides/icons']")
 
     # Every class-based set links to its upstream source, straight from the
     # set metadata so the table cannot drift from what the task installs.
@@ -126,7 +126,7 @@ defmodule FlintUIDocsWeb.GuideLiveTest do
     assert has_element?(view, "#accessibility")
     assert has_element?(view, "#licenses")
     assert has_element?(view, "#section-guides a[aria-current='page']")
-    assert has_element?(view, "aside a[href='/guides/flags']")
+    assert has_element?(view, "[data-part='sidebar'] a[href='/guides/flags']")
 
     text = page_text(view)
     assert text =~ "--assets"
@@ -143,7 +143,11 @@ defmodule FlintUIDocsWeb.GuideLiveTest do
     assert has_element?(view, "#how")
     assert has_element?(view, "#layers")
     assert has_element?(view, "#start")
-    assert has_element?(view, "aside a[href='/guides/theming'][aria-current='page']")
+
+    assert has_element?(
+             view,
+             "[data-part='sidebar'] a[href='/guides/theming'][aria-current='page']"
+           )
 
     for path <- [
           "/guides/theming/color",
@@ -167,7 +171,11 @@ defmodule FlintUIDocsWeb.GuideLiveTest do
     assert has_element?(view, "#palette-colors")
     assert has_element?(view, "#semantic-colors")
     assert has_element?(view, "#absolute")
-    assert has_element?(view, "aside a[href='/guides/theming/color'][aria-current='page']")
+
+    assert has_element?(
+             view,
+             "[data-part='sidebar'] a[href='/guides/theming/color'][aria-current='page']"
+           )
 
     # The default palette is the Tailwind source, listed once as "default".
     assert has_element?(view, "[data-phx-palette='default']")
@@ -230,7 +238,11 @@ defmodule FlintUIDocsWeb.GuideLiveTest do
       {:ok, view, _html} = live(conn, page.path)
 
       assert has_element?(view, "h1", page.title)
-      assert has_element?(view, "aside a[href='#{page.path}'][aria-current='page']")
+
+      assert has_element?(
+               view,
+               "[data-part='sidebar'] a[href='#{page.path}'][aria-current='page']"
+             )
 
       token_prefix = String.replace(page.namespace, "*", "")
       assert page_text(view) =~ token_prefix
@@ -353,9 +365,22 @@ defmodule FlintUIDocsWeb.GuideLiveTest do
     {:ok, view, _html} = live(conn, ~p"/guides/theming")
 
     assert has_element?(view, "#section-guides a[aria-current='page']")
-    assert has_element?(view, "aside a[href='/guides/theming']")
-    refute has_element?(view, "aside a[href='/components/button']")
-    refute has_element?(view, "aside a[href='/getting-started/introduction']")
+    assert has_element?(view, "[data-part='sidebar'] a[href='/guides/theming']")
+    refute has_element?(view, "[data-part='sidebar'] a[href='/components/button']")
+    refute has_element?(view, "[data-part='sidebar'] a[href='/getting-started/introduction']")
+  end
+
+  test "docs pages are wrapped in the page shell", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/guides/theming")
+
+    assert has_element?(
+             view,
+             "#docs-shell[data-element='shell'][data-layout='page'][data-surface='transparent'][data-sidebar-surface='transparent'][data-aside-surface='transparent']:not([data-dividers])"
+           )
+
+    assert has_element?(view, "#docs-shell [data-part='header'].sticky #docs-primary-nav")
+    assert has_element?(view, "#docs-shell [data-part='sidebar'] a[href='/guides/theming']")
+    assert has_element?(view, "[data-drawer-toggle='docs-shell-sidebar']")
   end
 
   test "section roots redirect to their first page", %{conn: conn} do

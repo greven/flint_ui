@@ -21,8 +21,23 @@
         display: flex;
         flex-direction: column;
         min-block-size: 100%;
+        background: var(--fl-color-surface);
         color: var(--fl-color-text);
         font-family: var(--fl-font-sans);
+    }
+
+    /* Surface is the neutral fill ladder for the shell canvas. Rails can opt
+     * out separately so an existing page background can show through. */
+    [data-element="shell"][data-surface="soft"] {
+        background: var(--fl-color-surface-subtle);
+    }
+
+    [data-element="shell"][data-surface="strong"] {
+        background: var(--fl-color-surface-strong);
+    }
+
+    [data-element="shell"][data-surface="transparent"] {
+        background: transparent;
     }
 
     [data-element="shell"][data-layout="app"] {
@@ -135,9 +150,19 @@
         background: var(--fl-color-surface);
     }
 
+    [data-element="shell"][data-sidebar-surface="transparent"] > [data-part="body"] > [data-part="sidebar"][data-state="closed"] {
+        background: transparent;
+    }
+
     [data-element="shell"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
         border-block: 0;
         background: var(--fl-color-surface);
+    }
+
+    /* Only the in-flow rail borrows the shell surface. The off-canvas drawer
+     * keeps its own opaque panel so content cannot show through it. */
+    [data-element="shell"][data-collapse="never"][data-sidebar-surface="transparent"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+        background: transparent;
     }
 
     [data-element="shell"][data-sidebar-position="start"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
@@ -150,6 +175,10 @@
         border-inline-end: 0;
     }
 
+    [data-element="shell"][data-collapse="never"]:not([data-dividers]) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+        border-inline: 0;
+    }
+
     /* The aside is a plain rail, so it keeps its own scroll container. */
     [data-element="shell"] > [data-part="body"] > [data-part="aside"] {
         box-sizing: border-box;
@@ -158,6 +187,18 @@
         padding: var(--fl-shell-padding);
         background: var(--fl-color-surface-subtle);
         overflow-y: auto;
+    }
+
+    [data-element="shell"][data-aside-surface="solid"] > [data-part="body"] > [data-part="aside"] {
+        background: var(--fl-color-surface);
+    }
+
+    [data-element="shell"][data-aside-surface="strong"] > [data-part="body"] > [data-part="aside"] {
+        background: var(--fl-color-surface-strong);
+    }
+
+    [data-element="shell"][data-aside-surface="transparent"] > [data-part="body"] > [data-part="aside"] {
+        background: transparent;
     }
 
     [data-element="shell"][data-sidebar-position="start"] > [data-part="body"] > [data-part="aside"] {
@@ -169,6 +210,10 @@
         border-inline-end: 1px solid var(--fl-color-border);
     }
 
+    [data-element="shell"]:not([data-dividers]) > [data-part="body"] > [data-part="aside"] {
+        border-inline: 0;
+    }
+
     [data-element="shell"] > [data-part="body"] > [data-part="main"] {
         min-block-size: 0;
         min-inline-size: 0;
@@ -178,42 +223,58 @@
         overflow-y: auto;
     }
 
-    /* In page flow the rails follow the scroll container. In app layout the
-     * grid stretches them and each rail scrolls on its own. */
+    /* In app layout the drawer root is the grid cell, so the panel has to fill
+     * it for the rail chrome to reach the bottom of the shell. */
+    [data-element="shell"][data-layout="app"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+        block-size: 100%;
+    }
+
+    /* In page flow the rails follow the scroll container and fill at least the
+     * viewport below the sticky offset. In app layout the grid stretches them
+     * and each rail scrolls on its own. */
     [data-element="shell"][data-layout="page"] > [data-part="body"] > [data-part="aside"] {
         position: sticky;
         inset-block-start: var(--fl-shell-offset);
         align-self: start;
+        min-block-size: calc(100dvh - var(--fl-shell-offset));
         max-block-size: calc(100dvh - var(--fl-shell-offset));
     }
 
     [data-element="shell"][data-collapse="never"][data-layout="page"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
         position: sticky;
         inset-block-start: var(--fl-shell-offset);
+        min-block-size: calc(100dvh - var(--fl-shell-offset));
         max-block-size: calc(100dvh - var(--fl-shell-offset));
         overflow-y: auto;
     }
 
-    /* Inset keeps the whole scaffold off the page edges, header included, then
-     * wraps the middle regions in one panel. The sidebar, main content, and
-     * aside sit inside it, so the content keeps a single bordered, rounded
-     * surface instead of a panel inside the grid. */
+    /* Inset turns the whole scaffold into one rounded surface with a gutter
+     * around it. The root clips the header, middle regions, and footer, so
+     * every outer corner follows the same radius. */
     [data-element="shell"][data-inset] {
         box-sizing: border-box;
-        padding: var(--fl-shell-inset);
-    }
-
-    [data-element="shell"][data-inset] > [data-part="body"] {
+        margin: var(--fl-shell-inset);
         border: 1px solid var(--fl-color-border);
         border-radius: var(--fl-radius-lg);
-        background: var(--fl-color-surface);
         overflow: clip;
+    }
+
+    [data-element="shell"][data-inset][data-layout="app"] {
+        block-size: calc(100dvh - (2 * var(--fl-shell-inset)));
+    }
+
+    [data-element="shell"]:not([data-outline])[data-inset] {
+        border-color: transparent;
     }
 
     [data-element="shell"] > [data-part="footer"] {
         padding: var(--fl-spacing-md) var(--fl-shell-padding);
         border-block-start: 1px solid var(--fl-color-border);
         background: var(--fl-color-surface);
+    }
+
+    [data-element="shell"]:not([data-dividers]) > [data-part="footer"] {
+        border-block-start: 0;
     }
 
     /* While a modal drawer is open inside the app layout, stop the main region
@@ -233,13 +294,24 @@
         display: none;
     }
 
-    /* Page-layout rails stay sticky above each collapse breakpoint. */
+    /* Page-layout rails stay sticky above each collapse breakpoint. The
+     * in-flow rail also picks up a transparent sidebar surface there; below
+     * the breakpoint the drawer panel keeps its default opaque fill. */
     @media (min-width: 40rem) {
         [data-element="shell"][data-collapse="sm"][data-layout="page"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
             position: sticky;
             inset-block-start: var(--fl-shell-offset);
+            min-block-size: calc(100dvh - var(--fl-shell-offset));
             max-block-size: calc(100dvh - var(--fl-shell-offset));
             overflow-y: auto;
+        }
+
+        [data-element="shell"][data-collapse="sm"][data-sidebar-surface="transparent"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            background: transparent;
+        }
+
+        [data-element="shell"][data-collapse="sm"]:not([data-dividers]) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            border-inline: 0;
         }
     }
 
@@ -247,8 +319,17 @@
         [data-element="shell"][data-collapse="md"][data-layout="page"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
             position: sticky;
             inset-block-start: var(--fl-shell-offset);
+            min-block-size: calc(100dvh - var(--fl-shell-offset));
             max-block-size: calc(100dvh - var(--fl-shell-offset));
             overflow-y: auto;
+        }
+
+        [data-element="shell"][data-collapse="md"][data-sidebar-surface="transparent"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            background: transparent;
+        }
+
+        [data-element="shell"][data-collapse="md"]:not([data-dividers]) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            border-inline: 0;
         }
     }
 
@@ -256,8 +337,17 @@
         [data-element="shell"][data-collapse="lg"][data-layout="page"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
             position: sticky;
             inset-block-start: var(--fl-shell-offset);
+            min-block-size: calc(100dvh - var(--fl-shell-offset));
             max-block-size: calc(100dvh - var(--fl-shell-offset));
             overflow-y: auto;
+        }
+
+        [data-element="shell"][data-collapse="lg"][data-sidebar-surface="transparent"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            background: transparent;
+        }
+
+        [data-element="shell"][data-collapse="lg"]:not([data-dividers]) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            border-inline: 0;
         }
     }
 
@@ -265,8 +355,17 @@
         [data-element="shell"][data-collapse="xl"][data-layout="page"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
             position: sticky;
             inset-block-start: var(--fl-shell-offset);
+            min-block-size: calc(100dvh - var(--fl-shell-offset));
             max-block-size: calc(100dvh - var(--fl-shell-offset));
             overflow-y: auto;
+        }
+
+        [data-element="shell"][data-collapse="xl"][data-sidebar-surface="transparent"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            background: transparent;
+        }
+
+        [data-element="shell"][data-collapse="xl"]:not([data-dividers]) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            border-inline: 0;
         }
     }
 
@@ -274,8 +373,17 @@
         [data-element="shell"][data-collapse="2xl"][data-layout="page"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
             position: sticky;
             inset-block-start: var(--fl-shell-offset);
+            min-block-size: calc(100dvh - var(--fl-shell-offset));
             max-block-size: calc(100dvh - var(--fl-shell-offset));
             overflow-y: auto;
+        }
+
+        [data-element="shell"][data-collapse="2xl"][data-sidebar-surface="transparent"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            background: transparent;
+        }
+
+        [data-element="shell"][data-collapse="2xl"]:not([data-dividers]) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            border-inline: 0;
         }
     }
 

@@ -40,22 +40,40 @@ defmodule FlintUIDocsWeb.Layouts do
       |> assign(:breadcrumbs, breadcrumb_trail(assigns))
 
     ~H"""
-    <div class="min-h-screen bg-default text-default antialiased">
+    <div class="bg-default text-default antialiased">
       <%!-- One provider per document, mounted with the shared layout. --%>
       <FlintUI.sound_provider enabled={false} theme="default" />
 
-      <.site_header sections={@sections} section={@section} page={@page} />
+      <Components.shell
+        id="docs-shell"
+        layout="page"
+        collapse="lg"
+        surface="transparent"
+        sidebar_surface="transparent"
+        aside_surface="transparent"
+        dividers={false}
+        sidebar_label="Documentation"
+        close_label="Close documentation navigation"
+        aside_label="On this page"
+        class="docs-shell"
+      >
+        <:header class="sticky top-0 z-20">
+          <.site_header sections={@sections} section={@section} page={@page} />
+        </:header>
 
-      <div class="mx-auto flex max-w-360 gap-10 px-4 sm:px-6 lg:px-8">
-        <.sidebar
-          :if={@section}
-          active={@active}
-          page={@page}
-          section={FlintUIDocsWeb.Nav.get!(@section)}
-          class="sticky top-24"
-        />
+        <:sidebar :if={@section}>
+          <.sidebar
+            active={@active}
+            page={@page}
+            section={FlintUIDocsWeb.Nav.get!(@section)}
+          />
+        </:sidebar>
 
-        <main class="min-w-0 flex-1 py-8">
+        <:aside :if={@section && !@wide} class="hidden xl:block">
+          <.toc />
+        </:aside>
+
+        <div class="min-w-0 py-8">
           <Components.breadcrumbs :if={@breadcrumbs != []} class="mb-4">
             <Components.breadcrumbs_item
               :for={{crumb, index} <- Enum.with_index(@breadcrumbs)}
@@ -66,10 +84,8 @@ defmodule FlintUIDocsWeb.Layouts do
             </Components.breadcrumbs_item>
           </Components.breadcrumbs>
           {render_slot(@inner_block)}
-        </main>
-
-        <.toc :if={@section && !@wide} />
-      </div>
+        </div>
+      </Components.shell>
 
       <.flash_group flash={@flash} />
     </div>
@@ -97,15 +113,27 @@ defmodule FlintUIDocsWeb.Layouts do
 
   def site_header(assigns) do
     ~H"""
-    <div class="sticky top-0 z-20 border-b border-default bg-default/85 backdrop-blur">
+    <div class="border-b border-default bg-default/85 backdrop-blur">
       <header>
         <div class="mx-auto grid h-14 max-w-360 grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 sm:gap-4 sm:px-6 lg:px-8">
-          <.link navigate={~p"/"} class="flex items-center gap-2 justify-self-start">
-            <span class="grid size-6 place-items-center rounded-md bg-inverted text-xs font-bold text-inverted">
-              F
-            </span>
-            <span class="font-semibold tracking-tight">FlintUI</span>
-          </.link>
+          <div class="flex items-center gap-1 justify-self-start">
+            <Components.button
+              :if={@section}
+              variant="ghost"
+              size="xs"
+              square
+              icon="lucide-menu"
+              class="lg:hidden"
+              data-drawer-toggle="docs-shell-sidebar"
+              aria-label="Open documentation navigation"
+            />
+            <.link navigate={~p"/"} class="flex items-center gap-2">
+              <span class="grid size-6 place-items-center rounded-md bg-inverted text-xs font-bold text-inverted">
+                F
+              </span>
+              <span class="font-semibold tracking-tight">FlintUI</span>
+            </.link>
+          </div>
 
           <Components.navbar
             id="docs-primary-nav"
@@ -179,34 +207,28 @@ defmodule FlintUIDocsWeb.Layouts do
 
   @doc false
 
-  attr :class, :string, default: nil
   attr :active, :atom, default: nil
   attr :page, :atom, default: nil
   attr :section, :map, required: true
 
   def sidebar(assigns) do
     ~H"""
-    <aside class={[
-      @class,
-      "hidden max-h-[calc(100vh-6rem)] w-52 shrink-0 self-start overflow-y-auto py-8 lg:block"
-    ]}>
-      <div :for={group <- @section.groups} class="mb-6 last:mb-0">
-        <div class="flex items-center gap-2.5 text-default">
-          <.icon name={group.icon} class="size-4 text-muted" />
-          <p class="text-xs font-semibold tracking-wider uppercase">
-            {group.label}
-          </p>
-        </div>
-        <nav class="mt-2 ml-2 mr-2 flex flex-col gap-px border-l border-default">
-          <.sidebar_page
-            :for={item <- group.pages}
-            item={item}
-            active={@active}
-            page={@page}
-          />
-        </nav>
+    <div :for={group <- @section.groups} class="mb-6 last:mb-0">
+      <div class="flex items-center gap-2.5 text-default">
+        <.icon name={group.icon} class="size-4 text-muted" />
+        <p class="text-xs font-semibold tracking-wider uppercase">
+          {group.label}
+        </p>
       </div>
-    </aside>
+      <nav class="mt-2 ml-2 mr-2 flex flex-col gap-px border-l border-default">
+        <.sidebar_page
+          :for={item <- group.pages}
+          item={item}
+          active={@active}
+          page={@page}
+        />
+      </nav>
+    </div>
     """
   end
 
@@ -351,10 +373,7 @@ defmodule FlintUIDocsWeb.Layouts do
 
   def toc(assigns) do
     ~H"""
-    <aside
-      id="on-this-page"
-      class="sticky top-24 hidden max-h-[calc(100vh-6rem)] w-56 shrink-0 self-start overflow-y-auto py-8 pl-6 xl:block"
-    >
+    <div id="on-this-page">
       <div class="-ml-1 flex items-center gap-2.5 text-default">
         <.icon name="lucide-menu" class="size-4 text-current/50" />
         <p class="text-xs font-semibold tracking-wider uppercase">{@title}</p>
@@ -573,7 +592,7 @@ defmodule FlintUIDocsWeb.Layouts do
           },
         }
       </script>
-    </aside>
+    </div>
     """
   end
 

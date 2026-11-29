@@ -26,7 +26,12 @@ defmodule FlintUI.Styled.ShellTest do
           sidebar_size="sm"
           aside_size="lg"
           gap="none"
+          surface="soft"
+          sidebar_surface="transparent"
+          aside_surface="strong"
           inset
+          dividers={false}
+          outline={false}
           collapse="always"
           main_as="div"
           skip={false}
@@ -83,6 +88,11 @@ defmodule FlintUI.Styled.ShellTest do
     assert attr(document, :shell, "data-sidebar-size") == ["md"]
     assert attr(document, :shell, "data-aside-size") == ["md"]
     assert attr(document, :shell, "data-gap") == ["md"]
+    assert attr(document, :shell, "data-surface") == ["solid"]
+    assert attr(document, :shell, "data-sidebar-surface") == ["solid"]
+    assert attr(document, :shell, "data-aside-surface") == ["soft"]
+    assert attr(document, :shell, "data-dividers") == [""]
+    assert attr(document, :shell, "data-outline") == [""]
     assert attr(document, :shell, "data-inset") == []
     assert attr(document, :shell, "data-state") == []
     assert attr(document, :drawer, "data-state") == ["closed"]
@@ -100,6 +110,11 @@ defmodule FlintUI.Styled.ShellTest do
     assert attr(document, :shell, "data-sidebar-size") == ["sm"]
     assert attr(document, :shell, "data-aside-size") == ["lg"]
     assert attr(document, :shell, "data-gap") == ["none"]
+    assert attr(document, :shell, "data-surface") == ["soft"]
+    assert attr(document, :shell, "data-sidebar-surface") == ["transparent"]
+    assert attr(document, :shell, "data-aside-surface") == ["strong"]
+    assert attr(document, :shell, "data-dividers") == []
+    assert attr(document, :shell, "data-outline") == []
     assert attr(document, :shell, "data-inset") == [""]
     assert attr(document, :shell, "data-collapse") == ["always"]
     assert attr(document, :drawer, "data-side") == ["end"]

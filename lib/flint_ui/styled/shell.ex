@@ -18,7 +18,7 @@ defmodule FlintUI.Styled.Shell do
           values: ~w(page app),
           default: "page",
           doc:
-            "How the shell fills its container. `page` follows the document flow; `app` fills the viewport and keeps the header and footer in place while the middle regions scroll independently."
+            "How the shell relates to the page. `page` keeps the document flow, so the page scrollbar moves everything and the rails stick under `--fl-shell-offset`; use it for docs and long-form pages, and leave the shell free to grow in block size. `app` fills the viewport (`100dvh`), keeps the header and footer in place, and lets the main region and rails scroll independently; use it for dashboards and tools, and give it a bounded height when it is embedded in normal flow."
         ),
         Prop.new(
           name: :sidebar_position,
@@ -46,11 +46,46 @@ defmodule FlintUI.Styled.Shell do
           doc: "The space between the sidebar, main content, and aside."
         ),
         Prop.new(
+          name: :surface,
+          values: ~w(solid soft strong transparent),
+          default: "solid",
+          doc:
+            "The neutral surface behind the shell's content. `solid` is the page surface, `soft` and `strong` step up the neutral tint, and `transparent` lets the page show through. The sidebar and aside can override it with their own surface props."
+        ),
+        Prop.new(
+          name: :sidebar_surface,
+          values: ~w(solid transparent),
+          default: "solid",
+          doc:
+            "The fill of the in-flow sidebar rail. `transparent` lets the shell surface show through while keeping the rail border; the off-canvas drawer keeps its own opaque surface."
+        ),
+        Prop.new(
+          name: :aside_surface,
+          values: ~w(solid soft strong transparent),
+          default: "soft",
+          doc:
+            "The fill of the aside rail. `solid` matches the shell surface, `soft` and `strong` step up the neutral tint, and `transparent` lets the shell surface show through while keeping the rail border."
+        ),
+        Prop.new(
           name: :inset,
           values: [true, false],
           default: false,
           doc:
             "Wraps the sidebar, main content, and aside in one bordered, rounded panel, and keeps the whole scaffold off the page edges."
+        ),
+        Prop.new(
+          name: :dividers,
+          values: [true, false],
+          default: true,
+          doc:
+            "Draws the hairline separators between the sidebar, main content, aside, and footer. Disable it when adjacent surfaces already separate the regions; the off-canvas drawer keeps its own border."
+        ),
+        Prop.new(
+          name: :outline,
+          values: [true, false],
+          default: true,
+          doc:
+            "Draws the outer border around an inset shell. Disable it to keep the rounded surface and gutter without a border; it does not affect the rail or footer dividers."
         ),
         Prop.new(
           name: :collapse,
@@ -98,7 +133,8 @@ defmodule FlintUI.Styled.Shell do
         Var.new(
           name: "--fl-shell-inset",
           default: "0.25rem",
-          doc: "The gap between the shell and the page edges when `inset` is on."
+          doc:
+            "The gutter between the inset shell and the page edges. The whole shell shares one rounded, bordered surface."
         )
       ],
       related: [:header, :navlist, :container]
