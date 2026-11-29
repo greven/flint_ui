@@ -173,16 +173,20 @@ defmodule FlintUIDocsWeb.Docs.Shell do
   def render_section(%{section: :usage, id: :layout} = assigns) do
     ~H"""
     <.prose content={
-      ~s|`layout="page"` is the default. The shell follows the document flow: the main column sets the page height, the page scrollbar moves everything, and the sidebar and aside stick under `--fl-shell-offset`. Use it for documentation, marketing pages, and any shell that lives inside an existing page.|
+      ~s|`layout="page"` is the default. The shell follows the document flow: the main column sets the page height, the page scrollbar moves everything, and the sidebar and
+      aside stick under `--fl-shell-offset`. Use it for documentation, marketing pages, and any shell that lives inside an existing page.|
     } />
     <.prose content={
-      ~s|`page` expects the shell to grow in block size, so leave its height unconstrained. The sticky rails are viewport-sized; inside a height-constrained box they outgrow the body and paint over the footer. That bounded case is what `app` is for.|
+      ~s|`page` expects the shell to grow in block size, so leave its height unconstrained. The sticky rails are viewport-sized; inside a height-constrained box
+      they outgrow the body and paint over the footer. That bounded case is what `app` is for.|
     } />
     <.prose content={
-      ~s|`layout="app"` makes the shell a viewport-sized app frame (`100dvh`). The header and footer stay in place while the main region and side rails scroll independently. Use it for dashboards, editors, and tools, and give it a bounded height when it is embedded in normal flow.|
+      ~s|`layout="app"` makes the shell a viewport-sized app frame (`100dvh`). The header and footer stay in place while the main region and side rails scroll independently.
+      Use it for dashboards, editors, and tools, and give it a bounded height when it is embedded in normal flow.|
     } />
     <.prose content={
-      ~s|In both layouts the sidebar is the same `FlintUI.drawer`: above `collapse` it is an in-flow rail, and below it the rail becomes an off-canvas panel. `page` keeps the rail sticky; `app` lets the rail scroll inside the frame.|
+      ~s|In both layouts the sidebar is the same `FlintUI.drawer`: above `collapse` it is an in-flow rail, and below it the rail becomes an off-canvas panel.
+      `page` keeps the rail sticky; `app` lets the rail scroll inside the frame.|
     } />
     """
   end
@@ -190,13 +194,17 @@ defmodule FlintUIDocsWeb.Docs.Shell do
   def render_section(%{section: :usage, id: :surfaces} = assigns) do
     ~H"""
     <.prose content={
-      ~s|`surface` sets the neutral fill behind the shell content, or behind the body panel when `inset` is set. `sidebar_surface` and `aside_surface` override the fill for their rails, so a page that already has a background can opt the rails out with `transparent`. The in-flow rail becomes transparent; the off-canvas drawer keeps its own opaque surface. Borders stay in place unless you remove them.|
+      ~s|`surface` sets the neutral fill behind the shell content, or behind the body panel when `inset` is set. `sidebar_surface` and `aside_surface` override the fill for
+      their rails, so a page that already has a background can opt the rails out with `transparent`. The in-flow rail becomes transparent;
+      the off-canvas drawer keeps its own opaque surface. Borders stay in place unless you remove them.|
     } />
     <.prose content={
-      ~s|Use `solid` for the page surface, `soft` and `strong` for the next neutral steps, and `transparent` to let the surrounding page show through. The docs site uses transparent shell and rail surfaces because the app shell already paints the page.|
+      ~s|Use `solid` for the page surface, `soft` and `strong` for the next neutral steps, and `transparent` to let the surrounding page show through.
+      The docs site uses transparent shell and rail surfaces because the app shell already paints the page.|
     } />
     <.prose content={
-      ~s|`dividers={false}` removes the hairlines between the in-flow sidebar, main content, aside, and footer without changing any surface; the off-canvas drawer keeps its border. `outline={false}` removes only the outer border of the inset panel, leaving the rail and footer dividers alone.|
+      ~s|`dividers={false}` removes the hairlines between the in-flow sidebar, main content, aside, and footer without changing any surface;
+      the off-canvas drawer keeps its border. `outline={false}` removes only the outer border of the inset panel, leaving the rail and footer dividers alone.|
     } />
     """
   end
@@ -204,10 +212,13 @@ defmodule FlintUIDocsWeb.Docs.Shell do
   def render_section(%{section: :usage, id: :header} = assigns) do
     ~H"""
     <.prose content={
-      ~s|The header slot is a plain wrapper. To make a page-layout header stick, put the sticky positioning on the slot itself, for example `<:header class="sticky top-0 z-20">`. A sticky component inside the slot cannot outlive its wrapper, so the wrapper is the element that must stick. The docs site uses this pattern for its two-row site header.|
+      ~s|The header slot is a plain wrapper. To make a page-layout header stick, put the sticky positioning on the slot itself, for example
+      `<:header class="sticky top-0 z-20">`. A sticky component inside the slot cannot outlive its wrapper, so the wrapper is the element that must stick.
+      The docs site uses this pattern for its two-row site header.|
     } />
     <.prose content={
-      ~s|The header keeps its own bottom border. Pass `outline={false}` to the header when the bar should blend into the body; shell's `outline` prop only controls the inset panel edge.|
+      ~s|The header keeps its own bottom border. Pass `outline={false}` to the header when the bar should blend into the body; shell's `outline`
+      prop only controls the inset panel edge.|
     } />
     """
   end
@@ -215,10 +226,14 @@ defmodule FlintUIDocsWeb.Docs.Shell do
   def render_section(%{section: :usage, id: :inset} = assigns) do
     ~H"""
     <.prose content={
-      ~s|`inset` moves the body — sidebar, main content, and aside — into one rounded, bordered panel with a gutter around it, and the footer joins the bottom edge of the same panel. The banner and header stay outside on the page background, so the shell reads as an app frame rather than a single boxed page.|
+      ~s|`inset` moves the body — sidebar, main content, and aside — into one rounded, bordered panel with a gutter around it, and the footer joins the bottom edge of the same panel.
+      The banner and header stay outside on the page background, so the shell reads as an app frame rather than a single boxed page.|
     } />
     <.prose content={
-      ~s|The shell canvas becomes transparent in this mode: the page supplies the color around the panel and `surface` picks the panel fill, so `transparent` keeps the outline without a fill. Set `--fl-shell-inset` to change the gutter; it defaults to `0.5rem`. Use `outline={false}` to keep the rounded surface without its outer border. In the `app` layout the panel keeps its border in view while the main region scrolls inside it.|
+      ~s|The shell canvas becomes transparent in this mode: the page supplies the color around the panel and `surface` picks the panel fill,
+      so `transparent` keeps the outline without a fill. Set `--fl-shell-inset` to change the gutter; it defaults to `0.5rem`.
+      Use `outline={false}` to keep the rounded surface without its outer border. In the `app` layout the panel keeps its border in view while
+      the main region scrolls inside it.|
     } />
 
     <.preview {assigns} code={&inset_code/1} canvas_class="h-96" chrome fullscreen>
@@ -273,10 +288,14 @@ defmodule FlintUIDocsWeb.Docs.Shell do
   def render_section(%{section: :usage, id: :drawer} = assigns) do
     ~H"""
     <.prose content={
-      ~s|The sidebar is a `FlintUI.drawer`. Below the `collapse` breakpoint it becomes an off-canvas panel; above it, the same markup sits in the grid as a rail. Put `data-drawer-toggle` on any control and point it at the generated sidebar id, `"<shell-id>-sidebar"`. The drawer wires `aria-controls` and `aria-expanded`, moves focus into the panel, makes the other regions inert, and restores focus when it closes.|
+      ~s|The sidebar is a `FlintUI.drawer`. Below the `collapse` breakpoint it becomes an off-canvas panel; above it, the same markup sits in the grid as a rail.
+      Put `data-drawer-toggle` on any control and point it at the generated sidebar id, `"<shell-id>-sidebar"`. The drawer wires `aria-controls` and `aria-expanded`,
+      moves focus into the panel, makes the other regions inert, and restores focus when it closes.|
     } />
     <.prose content={
-      ~s|The built-in close button, the backdrop, Escape, following a link, live navigation, and crossing back above the breakpoint all close it. Drawer styles apply before hydration, so the sidebar never flashes in flow; with scripting disabled CSS keeps it in flow instead of hiding it. Use the `FlintUI.drawer` page when you need a standalone drawer or a bottom sheet with snap points.|
+      ~s|The built-in close button, the backdrop, Escape, following a link, live navigation, and crossing back above the breakpoint all close it.
+      Drawer styles apply before hydration, so the sidebar never flashes in flow; with scripting disabled CSS keeps it in flow instead of hiding it.
+      Use the `FlintUI.drawer` page when you need a standalone drawer or a bottom sheet with snap points.|
     } />
 
     <.preview :let={props} {assigns} code={&drawer_code/1} canvas_class="h-96" chrome fullscreen>
