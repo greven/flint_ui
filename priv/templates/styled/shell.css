@@ -15,6 +15,7 @@
         --fl-shell-gap: var(--fl-spacing-md);
         --fl-shell-padding: var(--fl-spacing-lg);
         --fl-shell-offset: 0px;
+        --fl-shell-inset: 0.25rem;
 
         position: relative;
         display: flex;
@@ -193,15 +194,20 @@
         overflow-y: auto;
     }
 
-    /* Inset turns the main region into a panel with a gutter around it. */
-    [data-element="shell"][data-inset] > [data-part="body"] {
-        padding: var(--fl-shell-gap);
+    /* Inset keeps the whole scaffold off the page edges, header included, then
+     * wraps the middle regions in one panel. The sidebar, main content, and
+     * aside sit inside it, so the content keeps a single bordered, rounded
+     * surface instead of a panel inside the grid. */
+    [data-element="shell"][data-inset] {
+        box-sizing: border-box;
+        padding: var(--fl-shell-inset);
     }
 
-    [data-element="shell"][data-inset] > [data-part="body"] > [data-part="main"] {
+    [data-element="shell"][data-inset] > [data-part="body"] {
         border: 1px solid var(--fl-color-border);
         border-radius: var(--fl-radius-lg);
         background: var(--fl-color-surface);
+        overflow: clip;
     }
 
     [data-element="shell"] > [data-part="footer"] {

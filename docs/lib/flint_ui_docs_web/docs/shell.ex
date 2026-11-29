@@ -18,6 +18,11 @@ defmodule FlintUIDocsWeb.Docs.Shell do
         id: :basic,
         title: "Usage",
         controls: [
+          %{key: :show_banner, type: :checkbox, default: false, label: "Show banner"},
+          %{key: :show_header, type: :checkbox, default: true, label: "Show header"},
+          %{key: :show_sidebar, type: :checkbox, default: true, label: "Show sidebar"},
+          %{key: :show_aside, type: :checkbox, default: false, label: "Show aside"},
+          %{key: :show_footer, type: :checkbox, default: false, label: "Show footer"},
           %{
             key: :layout,
             type: :select,
@@ -73,7 +78,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
           }
         ]
       },
-      %{tab: :styled, section: :usage, id: :inset, title: "Inset main"},
+      %{tab: :styled, section: :usage, id: :inset, title: "Inset panel"},
       %{tab: :css, section: :layout_inputs, id: :inputs, title: "Layout inputs"}
     ]
   end
@@ -88,11 +93,12 @@ defmodule FlintUIDocsWeb.Docs.Shell do
     <.prose content={
       ~s|`layout="app"` fills the viewport and lets the main and side rails scroll independently.
       `layout="page"` follows the document and makes the rails sticky under `--fl-shell-offset`.
-      `inset` turns main into a rounded panel, and `sidebar_position` moves the whole sidebar column,
-      including its DOM order, to the start or end.|
+      `inset` keeps the shell off the page edges and wraps the middle regions in one rounded panel,
+      and `sidebar_position` moves the whole sidebar column, including its DOM order, to the start
+      or end.|
     } />
 
-    <.preview :let={props} {assigns} code={&basic_code/1} canvas_class="h-96 p-4" flush>
+    <.preview :let={props} {assigns} code={&basic_code/1} canvas_class="h-96 p-4" flush fullscreen>
       <Components.shell
         id={"#{@preview_id}-shell"}
         layout={props.layout}
@@ -102,10 +108,18 @@ defmodule FlintUIDocsWeb.Docs.Shell do
         gap={props.gap}
         inset={props.inset}
         main_as="div"
-        class="fl-rounded-lg fl-border fl-border-default fl-overflow-hidden"
+        class={[
+          "fl-rounded-lg fl-overflow-hidden",
+          !props.inset && "fl-border fl-border-default"
+        ]}
         style="block-size: 100%; min-block-size: 0"
       >
-        <:header>
+        <:banner :if={props.show_banner}>
+          <div class="fl-bg-subtle fl-border-b fl-border-default fl-px-lg fl-py-sm fl-text-sm fl-font-medium">
+            Banner
+          </div>
+        </:banner>
+        <:header :if={props.show_header}>
           <Components.header sticky={false} collapse="never">
             <:brand>
               <span class="fl-cluster fl-items-center fl-gap-sm fl-font-semibold">
@@ -118,7 +132,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
           </Components.header>
         </:header>
 
-        <:sidebar>
+        <:sidebar :if={props.show_sidebar}>
           <Components.navlist label="Workspace" rail>
             <Components.navlist_item navigate="/dashboard" active>Dashboard</Components.navlist_item>
             <Components.navlist_item navigate="/projects">Projects</Components.navlist_item>
@@ -141,7 +155,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
           </Components.stack>
         </Components.container>
 
-        <:aside>
+        <:aside :if={props.show_aside}>
           <div class="fl-stack fl-gap-sm">
             <p class="fl-text-sm fl-font-semibold">On this page</p>
             <a class="docs-link fl-text-sm" href="#usage">Usage</a>
@@ -150,9 +164,53 @@ defmodule FlintUIDocsWeb.Docs.Shell do
           </div>
         </:aside>
 
-        <:footer>
+        <:footer :if={props.show_footer}>
           <p class="fl-text-sm fl-text-muted">Acme workspace</p>
         </:footer>
+      </Components.shell>
+    </.preview>
+    """
+  end
+
+  def render_section(%{section: :usage, id: :inset} = assigns) do
+    ~H"""
+    <.prose content={
+      ~s|`inset` keeps the whole shell off the page edges, header included, and puts the sidebar, main content, and aside on one surface. The rounded border wraps every middle region, so the content always reads as one card. Set `--fl-shell-inset` to change the gap from the edges; it defaults to `0.25rem`.|
+    } />
+
+    <.preview {assigns} code={&inset_code/1} canvas_class="h-72 p-4" flush fullscreen>
+      <Components.shell
+        id={"#{@preview_id}-inset-shell"}
+        layout="app"
+        collapse="never"
+        inset
+        main_as="div"
+        style="block-size: 100%; min-block-size: 0"
+      >
+        <:sidebar>
+          <Components.navlist label="Workspace" rail>
+            <Components.navlist_item navigate="/dashboard" active>Dashboard</Components.navlist_item>
+            <Components.navlist_item navigate="/projects">Projects</Components.navlist_item>
+            <Components.navlist_item navigate="/settings">Settings</Components.navlist_item>
+          </Components.navlist>
+        </:sidebar>
+
+        <Components.container size="md" class="fl-py-lg">
+          <Components.stack gap="sm">
+            <Components.heading as="h2" size="lg">Dashboard</Components.heading>
+            <p class="fl-text-toned">
+              The shell sits off the page edges and the panel wraps the sidebar, main content,
+              and aside.
+            </p>
+          </Components.stack>
+        </Components.container>
+
+        <:aside>
+          <div class="fl-stack fl-gap-sm">
+            <p class="fl-text-sm fl-font-semibold">On this page</p>
+            <p class="fl-text-sm fl-text-toned">Inside the same panel.</p>
+          </div>
+        </:aside>
       </Components.shell>
     </.preview>
     """
@@ -167,7 +225,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
       ~s|The built-in close button, the backdrop, Escape, following a link, live navigation, and crossing back above the breakpoint all close it. Drawer styles apply before hydration, so the sidebar never flashes in flow; with scripting disabled CSS keeps it in flow instead of hiding it. Use the `FlintUI.drawer` page when you need a standalone drawer or a bottom sheet with snap points.|
     } />
 
-    <.preview :let={props} {assigns} code={&drawer_code/1} canvas_class="h-96">
+    <.preview :let={props} {assigns} code={&drawer_code/1} canvas_class="h-96" fullscreen>
       <Components.shell
         id={"#{@preview_id}-drawer-shell"}
         layout="app"
@@ -297,19 +355,61 @@ defmodule FlintUIDocsWeb.Docs.Shell do
         Snippet.attr("gap", props.gap, "md"),
         Snippet.flag("inset", props.inset)
       ],
-      basic_body_code()
+      basic_body_code(props)
     )
   end
 
-  defp basic_body_code do
-    """
-    <:header>
-      <.header sticky={false} collapse="never">
-        <:brand>Acme</:brand>
-        <:actions><.button size="sm">Sign in</.button></:actions>
-      </.header>
-    </:header>
+  defp basic_body_code(props) do
+    [
+      props.show_banner &&
+        """
+        <:banner>
+          <p>Announcement</p>
+        </:banner>
+        """,
+      props.show_header &&
+        """
+        <:header>
+          <.header sticky={false} collapse="never">
+            <:brand>Acme</:brand>
+            <:actions><.button size="sm">Sign in</.button></:actions>
+          </.header>
+        </:header>
+        """,
+      props.show_sidebar &&
+        """
+        <:sidebar>
+          <.navlist label="Workspace" rail>
+            <.navlist_item navigate="/dashboard" active>Dashboard</.navlist_item>
+            <.navlist_item navigate="/projects">Projects</.navlist_item>
+          </.navlist>
+        </:sidebar>
+        """,
+      """
+      <.container size="md">
+        <h1>Dashboard</h1>
+        <p>The main region owns the page content.</p>
+      </.container>
+      """,
+      props.show_aside &&
+        """
+        <:aside>
+          <p>On this page</p>
+          <a href="#usage">Usage</a>
+        </:aside>
+        """,
+      props.show_footer && "<:footer>Acme workspace</:footer>"
+    ]
+    |> Enum.reject(&(&1 in [nil, false]))
+    |> Enum.map_join("\n\n", &String.trim/1)
+  end
 
+  defp inset_code(_props) do
+    Snippet.tag(".shell", ["inset", ~s(collapse="never")], inset_body_code())
+  end
+
+  defp inset_body_code do
+    """
     <:sidebar>
       <.navlist label="Workspace" rail>
         <.navlist_item navigate="/dashboard" active>Dashboard</.navlist_item>
@@ -319,15 +419,12 @@ defmodule FlintUIDocsWeb.Docs.Shell do
 
     <.container size="md">
       <h1>Dashboard</h1>
-      <p>The main region owns the page content.</p>
+      <p>The panel spans the page and wraps the rails.</p>
     </.container>
 
     <:aside>
       <p>On this page</p>
-      <a href="#usage">Usage</a>
     </:aside>
-
-    <:footer>Acme workspace</:footer>
     """
     |> String.trim()
   end

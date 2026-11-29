@@ -75,8 +75,8 @@ defmodule FlintUIDocsWeb.Docs.Page do
   `assigns` carries the outline metadata plus `:name`, `:tab`, `:preview_id`, and
   `:state`. Pass the whole map to `<.preview {assigns}>` and the preview inherits
   its id, component name, controls, source, and state. Explicit attributes
-  override it; pass `code`, `codes`, `collapsed`, `resizable`, `canvas_class`,
-  `preview_only`, and `code_only` on the preview call. Use
+  override it; pass `code`, `codes`, `collapsed`, `resizable`, `fullscreen`,
+  `canvas_class`, `preview_only`, and `code_only` on the preview call. Use
   `<DocsComponents.features>` and `<DocsComponents.snippets>` for structured
   blocks that used to live in the section map.
 
@@ -131,7 +131,8 @@ defmodule FlintUIDocsWeb.Docs.Page do
 
   A flavor map can override the auto-generated label with `label`, and set
   `lang` for highlighting. The code panel is expandable by default; pass
-  `collapsed` to start it closed. Pass `resizable` to add the resize handle, or
+  `collapsed` to start it closed. Pass `resizable` to add the resize handle,
+  `fullscreen` to expand the demo and its controls to the screen, or
   `canvas_class` to give the demo a surface other than the page background.
 
   When a section only needs to show a snippet, pass `code_only` to drop the demo

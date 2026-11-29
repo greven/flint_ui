@@ -503,7 +503,9 @@ defmodule FlintUIDocsWeb.ComponentLive do
     end
   end
 
-  defp coerce(%{type: :boolean}, value), do: value in [true, "true", "on", "1"]
+  defp coerce(%{type: type}, value) when type in [:boolean, :checkbox],
+    do: value in [true, "true", "on", "1"]
+
   defp coerce(_control, value), do: value
 
   defp find_component(name) do

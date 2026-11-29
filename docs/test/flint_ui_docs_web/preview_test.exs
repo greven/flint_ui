@@ -146,6 +146,68 @@ defmodule FlintUIDocsWeb.PreviewTest do
            |> Enum.map(&(LazyHTML.text(&1) |> String.trim())) == ["CSS", "HEEx"]
   end
 
+  test "fullscreen adds a stage and enter/exit controls around the canvas and controls" do
+    document =
+      render_preview(%{
+        fullscreen: true,
+        controls: [
+          %{
+            key: :color,
+            type: :select,
+            default: "neutral",
+            label: "Color",
+            values: ["neutral", "primary"]
+          }
+        ],
+        inner_block: [
+          %{
+            inner_block: fn _changed, _props ->
+              Phoenix.HTML.raw(~s(<span data-demo>Demo</span>))
+            end
+          }
+        ]
+      })
+
+    assert count(
+             document,
+             "[data-preview-stage] [data-preview-fullscreen-controls][phx-hook='FlintUIDocsWeb.Preview.PreviewFullscreen']"
+           ) == 1
+
+    assert count(document, "[data-preview-stage] [data-preview-canvas] [data-demo]") == 1
+    assert count(document, "[data-preview-stage] [data-preview-controls]") == 1
+
+    assert count(document, "[data-preview-fullscreen-enter][aria-label='Enter fullscreen']") ==
+             1
+
+    assert count(
+             document,
+             "[data-preview-fullscreen-exit][aria-label='Exit fullscreen'][hidden]"
+           ) == 1
+  end
+
+  test "fullscreen is off by default" do
+    document =
+      render_preview(%{
+        inner_block: [
+          %{
+            inner_block: fn _changed, _props ->
+              Phoenix.HTML.raw(~s(<span data-demo>Demo</span>))
+            end
+          }
+        ]
+      })
+
+    assert count(document, "[data-preview-fullscreen-controls]") == 0
+    assert count(document, "[data-preview-fullscreen-enter]") == 0
+  end
+
+  test "fullscreen is ignored by code-only previews" do
+    document = render_preview(%{code_only: true, fullscreen: true})
+
+    assert count(document, "[data-preview-stage]") == 0
+    assert count(document, "[data-preview-fullscreen-enter]") == 0
+  end
+
   test "code-only requires code" do
     assert_raise ArgumentError, ~r/code-only preview needs/, fn ->
       render_preview(%{code_only: true, code: nil})

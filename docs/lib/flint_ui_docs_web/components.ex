@@ -4778,7 +4778,7 @@ defmodule FlintUIDocsWeb.Components do
   defp header_slot_class([slot | _]), do: Map.get(slot, :class)
   defp header_slot_class(_), do: nil
 
-  # flint_ui: component=shell wrapper_api=10 lib=0.1.0 nodes=20 hash=6387cf8fe825ef90
+  # flint_ui: component=shell wrapper_api=10 lib=0.1.0 nodes=20 hash=ed24e6c570d01cac
   @doc """
   Renders a styled shell.
 
@@ -4825,14 +4825,13 @@ defmodule FlintUIDocsWeb.Components do
   attr(:gap, :string,
     values: ~w(none sm md lg),
     default: "md",
-    doc:
-      "The space between the sidebar, main content, and aside. It also sets the outer inset when `inset` is on."
+    doc: "The space between the sidebar, main content, and aside."
   )
 
   attr(:inset, :boolean,
     default: false,
     doc:
-      "Paints main as a bordered, rounded panel with internal padding, separated from the surrounding regions by the gap."
+      "Wraps the sidebar, main content, and aside in one bordered, rounded panel, and keeps the whole scaffold off the page edges."
   )
 
   attr(:collapse, :string,

@@ -47,6 +47,11 @@ defmodule FlintUIDocsWeb.Preview do
   `resizable` to add the resize handle, and `canvas_class` to give the demo a
   surface other than the page background.
 
+  Set `fullscreen` to offer a control that expands the demo into the browser's
+  fullscreen mode. The canvas and its controls move together, with the controls
+  pinned below the demo; the code panel stays out of the fullscreen view.
+  Fullscreen is ignored by `code_only` previews because they have no canvas.
+
   Set `code_only` to drop the demo canvas and controls and keep just the code
   panel: the header, flavors, source toggle, copy button, and collapse still
   work. A code-only preview needs `code` or `codes` and cannot be combined with
@@ -76,6 +81,7 @@ defmodule FlintUIDocsWeb.Preview do
   attr :collapsible, :boolean, default: true
   attr :collapsed, :boolean, default: false
   attr :resizable, :boolean, default: false
+  attr :fullscreen, :boolean, default: false
   attr :flush, :boolean, default: false
   attr :canvas_class, :any, default: nil
   attr :class, :any, default: nil
@@ -151,68 +157,111 @@ defmodule FlintUIDocsWeb.Preview do
       <div class="rounded-lg shadow-lg/3">
         <div
           :if={@show_canvas?}
-          id={"#{@preview_id}-canvas"}
-          data-preview-canvas
+          id={"#{@preview_id}-stage"}
+          data-preview-stage
           data-preview-id={@preview_id}
-          phx-hook=".PreviewResize"
-          class={[
-            "group relative grid overflow-auto border border-solid border-default bg-transparent",
-            if(@below?, do: "rounded-t-lg", else: "rounded-lg"),
-            !@flush && "p-6 min-h-24 place-items-center",
-            @canvas_class
-          ]}
         >
-          {render_slot(@inner_block, @props)}
-
           <div
-            :if={@resizable}
-            class="absolute right-2 bottom-2 z-10 flex items-center gap-1"
+            id={"#{@preview_id}-canvas"}
+            data-preview-canvas
+            data-preview-id={@preview_id}
+            phx-hook=".PreviewResize"
+            class={[
+              "group relative grid overflow-auto border border-solid border-default bg-transparent",
+              if(@below?, do: "rounded-t-lg", else: "rounded-lg"),
+              !@flush && "p-6 min-h-24 place-items-center",
+              @canvas_class
+            ]}
           >
-            <Components.button
-              type="button"
-              data-preview-resize-reset
-              aria-label="Reset preview size"
-              title="Reset preview size"
-              hidden
-              variant="surface"
-              size="xs"
-              square
-              depth={false}
-              icon="lucide-rotate-ccw"
-              class="bg-surface/80 opacity-50 shadow-sm backdrop-blur hover:opacity-100 focus-visible:opacity-100"
-            />
+            {render_slot(@inner_block, @props)}
 
-            <Components.button
-              type="button"
-              data-preview-resize-handle
-              aria-label="Resize preview"
-              title="Drag to resize. Use the arrow keys to resize, or double-click to reset."
-              variant="surface"
-              size="xs"
-              square
-              depth={false}
-              icon="lucide-move-diagonal-2"
-              class="cursor-nwse-resize touch-none bg-surface/80 opacity-50 shadow-sm backdrop-blur hover:opacity-100 focus-visible:opacity-100"
-            />
+            <div
+              :if={@resizable or @fullscreen}
+              class="absolute right-2 bottom-2 z-10 flex items-center gap-1"
+            >
+              <Components.button
+                :if={@resizable}
+                type="button"
+                data-preview-resize-reset
+                aria-label="Reset preview size"
+                title="Reset preview size"
+                hidden
+                variant="surface"
+                size="xs"
+                square
+                depth={false}
+                icon="lucide-rotate-ccw"
+                class="bg-surface/80 opacity-50 shadow-sm backdrop-blur hover:opacity-100 focus-visible:opacity-100"
+              />
+
+              <Components.button
+                :if={@resizable}
+                type="button"
+                data-preview-resize-handle
+                aria-label="Resize preview"
+                title="Drag to resize. Use the arrow keys to resize, or double-click to reset."
+                variant="surface"
+                size="xs"
+                square
+                depth={false}
+                icon="lucide-move-diagonal-2"
+                class="cursor-nwse-resize touch-none bg-surface/80 opacity-50 shadow-sm backdrop-blur hover:opacity-100 focus-visible:opacity-100"
+              />
+
+              <div
+                :if={@fullscreen}
+                id={"#{@preview_id}-fullscreen"}
+                data-preview-fullscreen-controls
+                phx-hook=".PreviewFullscreen"
+                class="flex items-center gap-1"
+              >
+                <Components.button
+                  type="button"
+                  data-preview-fullscreen-enter
+                  aria-label="Enter fullscreen"
+                  title="Enter fullscreen"
+                  variant="surface"
+                  size="xs"
+                  square
+                  depth={false}
+                  icon="lucide-expand"
+                  class="bg-surface/80 opacity-50 shadow-sm backdrop-blur hover:opacity-100 focus-visible:opacity-100"
+                />
+
+                <Components.button
+                  type="button"
+                  data-preview-fullscreen-exit
+                  aria-label="Exit fullscreen"
+                  title="Exit fullscreen (Esc)"
+                  hidden
+                  variant="surface"
+                  size="xs"
+                  square
+                  depth={false}
+                  icon="lucide-shrink"
+                  class="bg-surface/80 opacity-50 shadow-sm backdrop-blur hover:opacity-100 focus-visible:opacity-100"
+                />
+              </div>
+            </div>
+
+            <span
+              :if={@resizable}
+              data-preview-size
+              hidden
+              class="pointer-events-none absolute bottom-2 left-2 rounded bg-surface/80 px-1.5 py-0.5 font-mono text-[10px] text-muted shadow-sm backdrop-blur"
+            ></span>
           </div>
 
-          <span
-            :if={@resizable}
-            data-preview-size
-            hidden
-            class="pointer-events-none absolute bottom-2 left-2 rounded bg-surface/80 px-1.5 py-0.5 font-mono text-[10px] text-muted shadow-sm backdrop-blur"
-          ></span>
+          <.controls
+            :if={@controls != []}
+            id={@preview_id}
+            name={@name}
+            layer={@layer}
+            controls={@controls}
+            props={@props}
+            last={!@show_code?}
+          />
         </div>
-
-        <.controls
-          :if={@show_canvas? and @controls != []}
-          id={@preview_id}
-          name={@name}
-          layer={@layer}
-          controls={@controls}
-          props={@props}
-          last={!@show_code?}
-        />
 
         <div
           :if={@show_code?}
@@ -312,6 +361,60 @@ defmodule FlintUIDocsWeb.Preview do
         </div>
       </div>
 
+      <script :type={Phoenix.LiveView.ColocatedHook} name=".PreviewFullscreen">
+        export default {
+          mounted() {
+            this.stage = this.el.closest("[data-preview-stage]")
+            this.onFullscreenChange = () => this.sync()
+            this.onEnterClick = () => this.enter()
+            this.onExitClick = () => this.exit()
+
+            document.addEventListener("fullscreenchange", this.onFullscreenChange)
+            this.bind()
+            this.sync()
+          },
+
+          updated() {
+            this.bind()
+            this.sync()
+          },
+
+          destroyed() {
+            document.removeEventListener("fullscreenchange", this.onFullscreenChange)
+            this.enterButton?.removeEventListener("click", this.onEnterClick)
+            this.exitButton?.removeEventListener("click", this.onExitClick)
+          },
+
+          bind() {
+            this.enterButton = this.el.querySelector("[data-preview-fullscreen-enter]")
+            this.exitButton = this.el.querySelector("[data-preview-fullscreen-exit]")
+
+            this.enterButton?.addEventListener("click", this.onEnterClick)
+            this.exitButton?.addEventListener("click", this.onExitClick)
+          },
+
+          active() {
+            return this.stage !== null && document.fullscreenElement === this.stage
+          },
+
+          enter() {
+            if (!this.stage || typeof this.stage.requestFullscreen !== "function") return
+            this.stage.requestFullscreen().catch(() => {})
+          },
+
+          exit() {
+            if (this.active()) document.exitFullscreen()
+          },
+
+          sync() {
+            const active = this.active()
+            this.stage?.toggleAttribute("data-preview-fullscreen", active)
+            if (this.enterButton) this.enterButton.hidden = active
+            if (this.exitButton) this.exitButton.hidden = !active
+          }
+        }
+      </script>
+
       <script :type={Phoenix.LiveView.ColocatedHook} name=".PreviewResize">
         export default {
           mounted() {
@@ -324,6 +427,9 @@ defmodule FlintUIDocsWeb.Preview do
             this.key = "flint-preview-size:" + (this.canvas.dataset.previewId || this.canvas.id)
             this.size = this.read()
             this.apply()
+
+            this.onFullscreenChange = () => this.apply()
+            document.addEventListener("fullscreenchange", this.onFullscreenChange)
 
             this.onPointerDown = (event) => {
               if (event.button !== 0) return
@@ -398,6 +504,9 @@ defmodule FlintUIDocsWeb.Preview do
             this.handle?.removeEventListener("keydown", this.onKeydown)
             this.handle?.removeEventListener("dblclick", this.onDoubleClick)
             this.resetButton?.removeEventListener("click", this.onResetClick)
+            if (this.onFullscreenChange) {
+              document.removeEventListener("fullscreenchange", this.onFullscreenChange)
+            }
             this.removeDragListeners()
           },
 
@@ -426,7 +535,10 @@ defmodule FlintUIDocsWeb.Preview do
           },
 
           apply() {
-            if (this.size) {
+            if (this.inFullscreen()) {
+              this.canvas.style.removeProperty("width")
+              this.canvas.style.removeProperty("height")
+            } else if (this.size) {
               this.canvas.style.width = `${this.size.width}px`
               this.canvas.style.height = `${this.size.height}px`
             } else {
@@ -460,6 +572,11 @@ defmodule FlintUIDocsWeb.Preview do
           currentSize() {
             const rect = this.canvas.getBoundingClientRect()
             return {width: rect.width, height: rect.height}
+          },
+
+          inFullscreen() {
+            const stage = this.canvas.closest("[data-preview-stage]")
+            return stage !== null && document.fullscreenElement === stage
           },
 
           clampWidth(width) {
@@ -500,69 +617,86 @@ defmodule FlintUIDocsWeb.Preview do
         id={"#{@id}-controls"}
         phx-change="preview_change"
         phx-submit="preview_change"
-        class="flex flex-wrap items-center gap-2.5"
+        class="flex flex-col gap-2.5"
       >
         <input type="hidden" name="preview_id" value={@id} />
-        <%= for control <- @controls do %>
-          <%= case control_kind(control) do %>
-            <% :select -> %>
-              <Components.input
-                id={"#{@id}-control-#{control.key}"}
-                type="select"
-                size="sm"
-                name={control.key}
-                value={Map.get(@props, control.key)}
-                options={select_options(control, @name, @layer)}
-              >
-                <:outer_prefix class="bg-default/75">
-                  <label
-                    for={"#{@id}-control-#{control.key}"}
-                    class="text-xs font-medium whitespace-nowrap"
-                  >
-                    {control.label}
-                  </label>
-                </:outer_prefix>
-              </Components.input>
-            <% :number -> %>
-              <Components.input
-                id={"#{@id}-control-#{control.key}"}
-                type="number"
-                size="sm"
-                name={control.key}
-                value={Map.get(@props, control.key)}
-                class={control_class(control)}
-                {FlintUI.Autofill.ignore_attributes()}
-              >
-                <:outer_prefix class="bg-default/75">
-                  <label
-                    for={"#{@id}-control-#{control.key}"}
-                    class="text-xs font-medium whitespace-nowrap"
-                  >
-                    {control.label}
-                  </label>
-                </:outer_prefix>
-              </Components.input>
-            <% _ -> %>
-              <Components.input
-                id={"#{@id}-control-#{control.key}"}
-                type="text"
-                size="sm"
-                name={control.key}
-                value={Map.get(@props, control.key)}
-                class={control_class(control)}
-                {FlintUI.Autofill.ignore_attributes()}
-              >
-                <:outer_prefix class="bg-default/75">
-                  <label
-                    for={"#{@id}-control-#{control.key}"}
-                    class="text-xs font-medium whitespace-nowrap"
-                  >
-                    {control.label}
-                  </label>
-                </:outer_prefix>
-              </Components.input>
+        <% {checkbox_controls, controls} =
+          Enum.split_with(@controls, &(control_kind(&1) == :checkbox)) %>
+        <div
+          :if={checkbox_controls != []}
+          class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-default pb-2.5"
+        >
+          <Components.checkbox
+            :for={control <- checkbox_controls}
+            id={"#{@id}-control-#{control.key}"}
+            name={control.key}
+            label={control.label}
+            checked={Map.get(@props, control.key)}
+            size="sm"
+          />
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <%= for control <- controls do %>
+            <%= case control_kind(control) do %>
+              <% :select -> %>
+                <Components.input
+                  id={"#{@id}-control-#{control.key}"}
+                  type="select"
+                  size="sm"
+                  name={control.key}
+                  value={Map.get(@props, control.key)}
+                  options={select_options(control, @name, @layer)}
+                >
+                  <:outer_prefix class="bg-default/75">
+                    <label
+                      for={"#{@id}-control-#{control.key}"}
+                      class="text-xs font-medium whitespace-nowrap"
+                    >
+                      {control.label}
+                    </label>
+                  </:outer_prefix>
+                </Components.input>
+              <% :number -> %>
+                <Components.input
+                  id={"#{@id}-control-#{control.key}"}
+                  type="number"
+                  size="sm"
+                  name={control.key}
+                  value={Map.get(@props, control.key)}
+                  class={control_class(control)}
+                  {FlintUI.Autofill.ignore_attributes()}
+                >
+                  <:outer_prefix class="bg-default/75">
+                    <label
+                      for={"#{@id}-control-#{control.key}"}
+                      class="text-xs font-medium whitespace-nowrap"
+                    >
+                      {control.label}
+                    </label>
+                  </:outer_prefix>
+                </Components.input>
+              <% _ -> %>
+                <Components.input
+                  id={"#{@id}-control-#{control.key}"}
+                  type="text"
+                  size="sm"
+                  name={control.key}
+                  value={Map.get(@props, control.key)}
+                  class={control_class(control)}
+                  {FlintUI.Autofill.ignore_attributes()}
+                >
+                  <:outer_prefix class="bg-default/75">
+                    <label
+                      for={"#{@id}-control-#{control.key}"}
+                      class="text-xs font-medium whitespace-nowrap"
+                    >
+                      {control.label}
+                    </label>
+                  </:outer_prefix>
+                </Components.input>
+            <% end %>
           <% end %>
-        <% end %>
+        </div>
       </form>
     </div>
     """
@@ -680,7 +814,9 @@ defmodule FlintUIDocsWeb.Preview do
 
   defp base_attr_values(_control, _name), do: []
 
-  # Booleans render as a `true`/`false` select, so a single branch covers both.
+  # A checkbox control renders on its own row above the other controls. Plain
+  # booleans keep the compact `true`/`false` select.
+  defp control_kind(%{type: :checkbox}), do: :checkbox
   defp control_kind(%{type: type}) when type in [:select, :boolean], do: :select
   defp control_kind(%{type: type}), do: type
 

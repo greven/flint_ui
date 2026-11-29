@@ -415,6 +415,39 @@ html[data-flint-sound="on"] [data-sound-icon="off"] {
     }
 }
 
+/* Preview fullscreen. The stage wraps the canvas and its controls so both
+   travel together. These rules stay unlayered on purpose: they must beat the
+   canvas's utility-layer sizing (`canvas_class` heights), borders, and radius. */
+[data-preview-stage]:fullscreen {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: var(--fl-color-background);
+    color: var(--fl-color-text);
+}
+
+[data-preview-stage]:fullscreen > [data-preview-canvas] {
+    flex: 1 1 auto;
+    inline-size: 100%;
+    block-size: auto;
+    min-block-size: 0;
+    border: 0;
+    border-radius: 0;
+}
+
+[data-preview-stage]:fullscreen > [data-preview-controls] {
+    flex: 0 0 auto;
+    border: 0;
+    border-block-start: 1px solid var(--fl-color-border);
+    border-radius: 0;
+}
+
+[data-preview-stage]:fullscreen [data-preview-resize-handle],
+[data-preview-stage]:fullscreen [data-preview-resize-reset],
+[data-preview-stage]:fullscreen [data-preview-size] {
+    display: none;
+}
+
 /* CSS parts. */
 @layer components {
     [data-parts-preview] {

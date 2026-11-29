@@ -43,15 +43,14 @@ defmodule FlintUI.Styled.Shell do
           name: :gap,
           values: ~w(none sm md lg),
           default: "md",
-          doc:
-            "The space between the sidebar, main content, and aside. It also sets the outer inset when `inset` is on."
+          doc: "The space between the sidebar, main content, and aside."
         ),
         Prop.new(
           name: :inset,
           values: [true, false],
           default: false,
           doc:
-            "Paints main as a bordered, rounded panel with internal padding, separated from the surrounding regions by the gap."
+            "Wraps the sidebar, main content, and aside in one bordered, rounded panel, and keeps the whole scaffold off the page edges."
         ),
         Prop.new(
           name: :collapse,
@@ -83,18 +82,23 @@ defmodule FlintUI.Styled.Shell do
         Var.new(
           name: "--fl-shell-gap",
           default: "var(--fl-spacing-md)",
-          doc: "The space between the shell regions, and the outer inset when `inset` is on."
+          doc: "The space between the shell regions."
         ),
         Var.new(
           name: "--fl-shell-padding",
           default: "var(--fl-spacing-lg)",
-          doc: "The internal padding of the sidebar, aside, footer, and an inset main panel."
+          doc: "The internal padding of the sidebar, aside, and footer."
         ),
         Var.new(
           name: "--fl-shell-offset",
           default: "0px",
           doc:
             "The sticky top offset for the sidebar and aside in the `page` layout, and the scroll offset for the fixed header."
+        ),
+        Var.new(
+          name: "--fl-shell-inset",
+          default: "0.25rem",
+          doc: "The gap between the shell and the page edges when `inset` is on."
         )
       ],
       related: [:header, :navlist, :container]

@@ -73,6 +73,43 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
     assert has_element?(view, "#component-sections")
   end
 
+  test "the shell preview hides slots from its own checkbox row", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/components/shell")
+
+    assert has_element?(
+             view,
+             "#usage-shell-basic-controls div:first-of-type input[name='show_sidebar'][type='checkbox']"
+           )
+
+    assert has_element?(view, "#usage-shell-basic [data-part='sidebar']")
+    assert has_element?(view, "#usage-shell-basic [data-part='header']")
+    refute has_element?(view, "#usage-shell-basic [data-part='aside']")
+
+    view
+    |> element("#usage-shell-basic-controls")
+    |> render_change(%{"show_sidebar" => "false", "show_aside" => "true"})
+
+    refute has_element?(view, "#usage-shell-basic [data-part='sidebar']")
+    assert has_element?(view, "#usage-shell-basic [data-part='header']")
+    assert has_element?(view, "#usage-shell-basic [data-part='aside']")
+  end
+
+  test "shell previews offer fullscreen", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/components/shell")
+
+    for id <- ["#usage-shell-basic", "#usage-shell-inset", "#usage-shell-drawer"] do
+      assert has_element?(
+               view,
+               "#{id} [data-preview-fullscreen-controls][phx-hook='FlintUIDocsWeb.Preview.PreviewFullscreen']"
+             )
+
+      assert has_element?(
+               view,
+               "#{id} [data-preview-fullscreen-enter][aria-label='Enter fullscreen']"
+             )
+    end
+  end
+
   test "component page defaults to the styled tab", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/components/button")
 
