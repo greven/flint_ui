@@ -21,6 +21,7 @@ defmodule FlintUI.Styled.HeaderTest do
           open
           sticky={false}
           surface="strong"
+          outline={false}
           blur
           nav_position="start"
           toggle_position="start"
@@ -70,6 +71,7 @@ defmodule FlintUI.Styled.HeaderTest do
     assert attr(document, :header, "data-header") == [""]
     assert attr(document, :header, "data-sticky") == [""]
     assert attr(document, :header, "data-surface") == ["solid"]
+    assert attr(document, :header, "data-outline") == [""]
     assert attr(document, :header, "data-blur") == []
     assert attr(document, :header, "data-nav-position") == ["center"]
     assert attr(document, :header, "data-toggle-position") == ["end"]
@@ -94,6 +96,7 @@ defmodule FlintUI.Styled.HeaderTest do
 
     assert attr(document, :header, "data-sticky") == []
     assert attr(document, :header, "data-surface") == ["strong"]
+    assert attr(document, :header, "data-outline") == []
     assert attr(document, :header, "data-blur") == [""]
     assert attr(document, :header, "data-nav-position") == ["start"]
     assert attr(document, :header, "data-toggle-position") == ["start"]

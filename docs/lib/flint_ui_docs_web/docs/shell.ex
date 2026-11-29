@@ -26,7 +26,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
           %{
             key: :layout,
             type: :select,
-            default: "app",
+            default: "page",
             label: "Layout",
             values: ~w(page app)
           },
@@ -51,7 +51,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
             label: "Aside size",
             values: ~w(sm md lg)
           },
-          %{key: :gap, type: :select, default: "md", label: "Gap", values: ~w(none sm md lg)},
+          %{key: :gap, type: :select, default: "none", label: "Gap", values: ~w(none sm md lg)},
           %{key: :inset, type: :boolean, default: false, label: "Inset"},
           %{key: :dividers, type: :boolean, default: true, label: "Dividers"},
           %{key: :outline, type: :boolean, default: true, label: "Outline"}
@@ -98,7 +98,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
       ~s|`layout` chooses how the shell relates to the page. `inset` moves the body into one rounded surface with a gutter around it while the banner and header stay on the page background, and `sidebar_position` moves the whole sidebar column, including its DOM order, to the start or end.|
     } />
 
-    <.preview :let={props} {assigns} code={&basic_code/1} canvas_class="h-96" flush fullscreen>
+    <.preview :let={props} {assigns} code={&basic_code/1} canvas_class="h-96" chrome fullscreen>
       <Components.shell
         id={"#{@preview_id}-shell"}
         layout={props.layout}
@@ -110,11 +110,6 @@ defmodule FlintUIDocsWeb.Docs.Shell do
         dividers={props.dividers}
         outline={props.outline}
         main_as="div"
-        class={
-          if props.inset,
-            do: nil,
-            else: "fl-rounded-lg fl-border fl-border-default fl-overflow-hidden"
-        }
         style={if props.layout == "app", do: "block-size: 100%; min-block-size: 0"}
       >
         <:banner :if={props.show_banner}>
@@ -143,14 +138,14 @@ defmodule FlintUIDocsWeb.Docs.Shell do
           </Components.navlist>
         </:sidebar>
 
-        <Components.container size="md" class="fl-py-lg">
+        <Components.container size="3xl" class="fl-py-lg">
           <Components.stack gap="sm">
             <Components.heading as="h2" size="lg">Dashboard</Components.heading>
             <p class="fl-text-toned">
               Main, aside, and footer are semantic regions. The header and sidebar wrappers stay
               plain so Header and Navlist provide the banner and navigation landmarks.
             </p>
-            <Components.card>
+            <Components.card variant="strong">
               <:title>Deployments</:title>
               <:description>Everything is running normally.</:description>
               <p class="fl-text-sm fl-text-toned">No incidents in the last 24 hours.</p>
@@ -211,6 +206,9 @@ defmodule FlintUIDocsWeb.Docs.Shell do
     <.prose content={
       ~s|The header slot is a plain wrapper. To make a page-layout header stick, put the sticky positioning on the slot itself, for example `<:header class="sticky top-0 z-20">`. A sticky component inside the slot cannot outlive its wrapper, so the wrapper is the element that must stick. The docs site uses this pattern for its two-row site header.|
     } />
+    <.prose content={
+      ~s|The header keeps its own bottom border. Pass `outline={false}` to the header when the bar should blend into the body; shell's `outline` prop only controls the inset panel edge.|
+    } />
     """
   end
 
@@ -223,7 +221,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
       ~s|The shell canvas becomes transparent in this mode: the page supplies the color around the panel and `surface` picks the panel fill, so `transparent` keeps the outline without a fill. Set `--fl-shell-inset` to change the gutter; it defaults to `0.5rem`. Use `outline={false}` to keep the rounded surface without its outer border. In the `app` layout the panel keeps its border in view while the main region scrolls inside it.|
     } />
 
-    <.preview {assigns} code={&inset_code/1} canvas_class="h-96 p-4" flush fullscreen>
+    <.preview {assigns} code={&inset_code/1} canvas_class="h-96" chrome fullscreen>
       <Components.shell
         id={"#{@preview_id}-inset-shell"}
         layout="app"
@@ -281,14 +279,13 @@ defmodule FlintUIDocsWeb.Docs.Shell do
       ~s|The built-in close button, the backdrop, Escape, following a link, live navigation, and crossing back above the breakpoint all close it. Drawer styles apply before hydration, so the sidebar never flashes in flow; with scripting disabled CSS keeps it in flow instead of hiding it. Use the `FlintUI.drawer` page when you need a standalone drawer or a bottom sheet with snap points.|
     } />
 
-    <.preview :let={props} {assigns} code={&drawer_code/1} canvas_class="h-96" fullscreen>
+    <.preview :let={props} {assigns} code={&drawer_code/1} canvas_class="h-96" chrome fullscreen>
       <Components.shell
         id={"#{@preview_id}-drawer-shell"}
         layout="app"
         collapse={props.collapse}
         sidebar_position={props.sidebar_position}
         main_as="div"
-        class="fl-rounded-lg fl-border fl-border-default fl-overflow-hidden"
         style="block-size: 100%; min-block-size: 0"
       >
         <:header>

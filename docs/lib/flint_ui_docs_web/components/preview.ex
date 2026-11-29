@@ -52,10 +52,17 @@ defmodule FlintUIDocsWeb.Preview do
   pinned below the demo; the code panel stays out of the fullscreen view.
   Fullscreen is ignored by `code_only` previews because they have no canvas.
 
+  Set `chrome` to frame the demo as a window: a decorative title bar with
+  macOS-style traffic lights sits above the canvas. It implies `flush`, so the
+  demo is edge-to-edge — use it for app shells and headers that should meet the
+  frame instead of floating in a padded card. The title bar is decoration, so
+  fullscreen hides it along with the border and radius.
+
   Set `code_only` to drop the demo canvas and controls and keep just the code
   panel: the header, flavors, source toggle, copy button, and collapse still
   work. A code-only preview needs `code` or `codes` and cannot be combined with
-  `preview_only`; `controls`, `resizable`, and `canvas_class` are ignored.
+  `preview_only`; `controls`, `resizable`, `chrome`, and `canvas_class` are
+  ignored.
   """
 
   use FlintUIDocsWeb, :html
@@ -83,6 +90,7 @@ defmodule FlintUIDocsWeb.Preview do
   attr :resizable, :boolean, default: false
   attr :fullscreen, :boolean, default: false
   attr :flush, :boolean, default: false
+  attr :chrome, :boolean, default: false
   attr :canvas_class, :any, default: nil
   attr :class, :any, default: nil
   slot :inner_block, required: false
@@ -156,6 +164,17 @@ defmodule FlintUIDocsWeb.Preview do
     >
       <div class="rounded-lg shadow-lg/3">
         <div
+          :if={@chrome and @show_canvas?}
+          data-preview-chrome
+          aria-hidden="true"
+          class="flex items-center gap-2 rounded-t-lg border-x border-t border-default bg-subtle px-3 py-2"
+        >
+          <span data-preview-chrome-dot class="size-3 rounded-full bg-[#ff5f57]"></span>
+          <span data-preview-chrome-dot class="size-3 rounded-full bg-[#febc2e]"></span>
+          <span data-preview-chrome-dot class="size-3 rounded-full bg-[#28c840]"></span>
+        </div>
+
+        <div
           :if={@show_canvas?}
           id={"#{@preview_id}-stage"}
           data-preview-stage
@@ -168,8 +187,11 @@ defmodule FlintUIDocsWeb.Preview do
             phx-hook=".PreviewResize"
             class={[
               "group relative grid overflow-auto border border-solid border-default bg-transparent",
-              if(@below?, do: "rounded-t-lg", else: "rounded-lg"),
-              !@flush && "p-6 min-h-24 place-items-center",
+              if(@chrome,
+                do: !@below? && "rounded-b-lg",
+                else: if(@below?, do: "rounded-t-lg", else: "rounded-lg")
+              ),
+              !@flush && !@chrome && "p-6 min-h-24 place-items-center",
               @canvas_class
             ]}
           >

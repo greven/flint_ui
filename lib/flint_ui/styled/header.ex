@@ -25,7 +25,14 @@ defmodule FlintUI.Styled.Header do
           values: ~w(solid soft strong transparent),
           default: "solid",
           doc:
-            "The header's background surface. `solid` is the page surface, `soft` and `strong` step up the neutral tint, and `transparent` drops the fill while keeping the bottom border. Set `--fl-header-border: transparent` to remove the border too."
+            "The header's background surface. `solid` is the page surface, `soft` and `strong` step up the neutral tint, and `transparent` drops the fill while keeping the bottom border. Set `outline={false}` to drop the bottom border, or `--fl-header-border: transparent` to remove every rule."
+        ),
+        Prop.new(
+          name: :outline,
+          values: [true, false],
+          default: true,
+          doc:
+            "Draws the header's bottom border. Disable it to let the header blend into the content below; the rules above the secondary row and the mobile panel are internal dividers and stay. Set `--fl-header-border: transparent` to remove those as well."
         ),
         Prop.new(
           name: :blur,

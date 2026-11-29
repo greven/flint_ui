@@ -27,7 +27,7 @@
 
     /* Surface is the neutral fill ladder. `transparent` clears the fill only;
      * the hairline stays, so a hero overlay can keep its edge or set
-     * `--fl-header-border: transparent` to remove it. */
+     * `outline={false}` / `--fl-header-border: transparent` to remove it. */
     [data-element="header"][data-surface="soft"] {
         --fl-header-surface: var(--fl-color-surface-subtle);
         --fl-header-border: var(--fl-color-border-subtle);
@@ -40,6 +40,13 @@
 
     [data-element="header"][data-surface="transparent"] {
         --fl-header-surface: transparent;
+    }
+
+    /* `outline` removes the header's outer bottom hairline. The rule above the
+     * secondary row and the mobile-panel divider are internal separators and
+     * survive; set `--fl-header-border: transparent` to remove every rule. */
+    [data-element="header"]:not([data-outline]) {
+        border-block-end-color: transparent;
     }
 
     /* `blur` frosts the selected surface. The 85% fill keeps the text contrast

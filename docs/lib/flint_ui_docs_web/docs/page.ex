@@ -76,8 +76,8 @@ defmodule FlintUIDocsWeb.Docs.Page do
   `:state`. Pass the whole map to `<.preview {assigns}>` and the preview inherits
   its id, component name, controls, source, and state. Explicit attributes
   override it; pass `code`, `codes`, `collapsed`, `resizable`, `fullscreen`,
-  `canvas_class`, `preview_only`, and `code_only` on the preview call. Use
-  `<DocsComponents.features>` and `<DocsComponents.snippets>` for structured
+  `chrome`, `canvas_class`, `preview_only`, and `code_only` on the preview call.
+  Use `<DocsComponents.features>` and `<DocsComponents.snippets>` for structured
   blocks that used to live in the section map.
 
   Keep the `render_section/1` clauses together; Elixir warns when clauses of the
@@ -134,6 +134,10 @@ defmodule FlintUIDocsWeb.Docs.Page do
   `collapsed` to start it closed. Pass `resizable` to add the resize handle,
   `fullscreen` to expand the demo and its controls to the screen, or
   `canvas_class` to give the demo a surface other than the page background.
+
+  Pass `chrome` to frame the demo as a window with a decorative title bar and
+  no canvas padding. It implies `flush`, so app shells and headers meet the
+  frame instead of floating inside it; the title bar is left out of fullscreen.
 
   When a section only needs to show a snippet, pass `code_only` to drop the demo
   canvas and controls while keeping the header, flavors, source toggle, copy

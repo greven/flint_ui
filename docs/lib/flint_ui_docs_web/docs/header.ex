@@ -25,6 +25,7 @@ defmodule FlintUIDocsWeb.Docs.Header do
         title: "Surface",
         controls: [
           %{key: :surface, type: :select, default: "solid", label: "Surface"},
+          %{key: :outline, type: :boolean, default: true, label: "Outline"},
           %{key: :blur, type: :boolean, default: true, label: "Blur"}
         ]
       },
@@ -175,7 +176,8 @@ defmodule FlintUIDocsWeb.Docs.Header do
     ~H"""
     <.prose content={
       ~s|A header paints a neutral surface. `solid` is the page surface, `soft` and `strong` step up the tint, and `transparent` drops the
-      fill while keeping the bottom border. Set `--fl-header-border: transparent` to remove the border as well.|
+      fill while keeping the bottom border. Set `outline={false}` to drop the bottom border so the header can blend into the content below;
+      the rules above the secondary row and the mobile panel are internal dividers and stay. Set `--fl-header-border: transparent` to remove every rule.|
     } />
     <.prose content={
       ~s|Add `blur` to frost the selected surface: the fill becomes translucent and content scrolling behind the sticky bar softens.
@@ -189,6 +191,7 @@ defmodule FlintUIDocsWeb.Docs.Header do
         <Components.header
           id={"#{@preview_id}-surface-header"}
           surface={props.surface}
+          outline={props.outline}
           blur={props.blur}
           collapse="never"
         >
@@ -273,6 +276,7 @@ defmodule FlintUIDocsWeb.Docs.Header do
       ".header",
       [
         Snippet.attr("surface", props.surface, "solid"),
+        Snippet.attr("outline", props.outline, true),
         Snippet.flag("blur", props.blur)
       ],
       header_body_code()

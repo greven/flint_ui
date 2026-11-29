@@ -208,6 +208,47 @@ defmodule FlintUIDocsWeb.PreviewTest do
     assert count(document, "[data-preview-fullscreen-enter]") == 0
   end
 
+  test "chrome frames the canvas with a window title bar" do
+    document =
+      render_preview(%{
+        chrome: true,
+        inner_block: [
+          %{
+            inner_block: fn _changed, _props ->
+              Phoenix.HTML.raw(~s(<span data-demo>Demo</span>))
+            end
+          }
+        ]
+      })
+
+    assert count(document, "[data-preview-chrome]") == 1
+    assert count(document, "[data-preview-chrome] [data-preview-chrome-dot]") == 3
+    assert count(document, "[data-preview-chrome] + [data-preview-stage]") == 1
+    assert count(document, "[data-preview-chrome] [data-demo]") == 0
+  end
+
+  test "chrome is off by default" do
+    document =
+      render_preview(%{
+        inner_block: [
+          %{
+            inner_block: fn _changed, _props ->
+              Phoenix.HTML.raw(~s(<span data-demo>Demo</span>))
+            end
+          }
+        ]
+      })
+
+    assert count(document, "[data-preview-chrome]") == 0
+  end
+
+  test "code-only ignores chrome" do
+    document = render_preview(%{code_only: true, chrome: true})
+
+    assert count(document, "[data-preview-chrome]") == 0
+    assert count(document, "[data-preview-canvas]") == 0
+  end
+
   test "code-only requires code" do
     assert_raise ArgumentError, ~r/code-only preview needs/, fn ->
       render_preview(%{code_only: true, code: nil})

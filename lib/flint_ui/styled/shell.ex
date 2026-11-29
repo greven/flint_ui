@@ -42,7 +42,7 @@ defmodule FlintUI.Styled.Shell do
         Prop.new(
           name: :gap,
           values: ~w(none sm md lg),
-          default: "md",
+          default: "none",
           doc: "The space between the sidebar, main content, and aside."
         ),
         Prop.new(
