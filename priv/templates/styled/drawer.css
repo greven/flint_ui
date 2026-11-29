@@ -571,11 +571,11 @@
 
     /* In flow the close control is hidden, so the panel does not need the
      * reserved gutter that keeps content clear of it in overlay mode. */
-    [data-element="drawer"][data-collapse="never"] > [data-part="panel"] > [data-part="header"] {
+    [data-element="drawer"][data-collapse="never"] > [data-part="panel"]:has(> [data-part="close"]) > [data-part="header"] {
         padding-inline-end: var(--fl-drawer-padding);
     }
 
-    [data-element="drawer"][data-collapse="never"] > [data-part="panel"] > [data-part="body"] {
+    [data-element="drawer"][data-collapse="never"] > [data-part="panel"]:has(> [data-part="close"]):not(:has(> [data-part="header"])) > [data-part="body"] {
         padding-block-start: var(--fl-drawer-padding);
     }
 
@@ -584,11 +584,11 @@
     }
 
     @media (min-width: 40rem) {
-        [data-element="drawer"][data-collapse="sm"] > [data-part="panel"] > [data-part="header"] {
+        [data-element="drawer"][data-collapse="sm"] > [data-part="panel"]:has(> [data-part="close"]) > [data-part="header"] {
             padding-inline-end: var(--fl-drawer-padding);
         }
 
-        [data-element="drawer"][data-collapse="sm"] > [data-part="panel"] > [data-part="body"] {
+        [data-element="drawer"][data-collapse="sm"] > [data-part="panel"]:has(> [data-part="close"]):not(:has(> [data-part="header"])) > [data-part="body"] {
             padding-block-start: var(--fl-drawer-padding);
         }
 
@@ -598,11 +598,11 @@
     }
 
     @media (min-width: 48rem) {
-        [data-element="drawer"][data-collapse="md"] > [data-part="panel"] > [data-part="header"] {
+        [data-element="drawer"][data-collapse="md"] > [data-part="panel"]:has(> [data-part="close"]) > [data-part="header"] {
             padding-inline-end: var(--fl-drawer-padding);
         }
 
-        [data-element="drawer"][data-collapse="md"] > [data-part="panel"] > [data-part="body"] {
+        [data-element="drawer"][data-collapse="md"] > [data-part="panel"]:has(> [data-part="close"]):not(:has(> [data-part="header"])) > [data-part="body"] {
             padding-block-start: var(--fl-drawer-padding);
         }
 
@@ -612,11 +612,11 @@
     }
 
     @media (min-width: 64rem) {
-        [data-element="drawer"][data-collapse="lg"] > [data-part="panel"] > [data-part="header"] {
+        [data-element="drawer"][data-collapse="lg"] > [data-part="panel"]:has(> [data-part="close"]) > [data-part="header"] {
             padding-inline-end: var(--fl-drawer-padding);
         }
 
-        [data-element="drawer"][data-collapse="lg"] > [data-part="panel"] > [data-part="body"] {
+        [data-element="drawer"][data-collapse="lg"] > [data-part="panel"]:has(> [data-part="close"]):not(:has(> [data-part="header"])) > [data-part="body"] {
             padding-block-start: var(--fl-drawer-padding);
         }
 
@@ -626,11 +626,11 @@
     }
 
     @media (min-width: 80rem) {
-        [data-element="drawer"][data-collapse="xl"] > [data-part="panel"] > [data-part="header"] {
+        [data-element="drawer"][data-collapse="xl"] > [data-part="panel"]:has(> [data-part="close"]) > [data-part="header"] {
             padding-inline-end: var(--fl-drawer-padding);
         }
 
-        [data-element="drawer"][data-collapse="xl"] > [data-part="panel"] > [data-part="body"] {
+        [data-element="drawer"][data-collapse="xl"] > [data-part="panel"]:has(> [data-part="close"]):not(:has(> [data-part="header"])) > [data-part="body"] {
             padding-block-start: var(--fl-drawer-padding);
         }
 
@@ -640,11 +640,11 @@
     }
 
     @media (min-width: 96rem) {
-        [data-element="drawer"][data-collapse="2xl"] > [data-part="panel"] > [data-part="header"] {
+        [data-element="drawer"][data-collapse="2xl"] > [data-part="panel"]:has(> [data-part="close"]) > [data-part="header"] {
             padding-inline-end: var(--fl-drawer-padding);
         }
 
-        [data-element="drawer"][data-collapse="2xl"] > [data-part="panel"] > [data-part="body"] {
+        [data-element="drawer"][data-collapse="2xl"] > [data-part="panel"]:has(> [data-part="close"]):not(:has(> [data-part="header"])) > [data-part="body"] {
             padding-block-start: var(--fl-drawer-padding);
         }
 

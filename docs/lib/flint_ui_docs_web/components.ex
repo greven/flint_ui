@@ -4615,7 +4615,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=header wrapper_api=11 lib=0.1.0 nodes=22 hash=5a78678a2d8af7e3
+  # flint_ui: component=header wrapper_api=11 lib=0.1.0 nodes=22 hash=e41c57a1f108fe25
   @doc """
   Renders a styled header.
 
@@ -4645,7 +4645,7 @@ defmodule FlintUIDocsWeb.Components do
   attr(:sticky, :boolean,
     default: true,
     doc:
-      "Whether the header sticks to the top of the scroll container. Set the top offset with `--fl-header-offset` when a banner sits above it."
+      "Whether the header sticks to the top of the scroll container. Set the top offset with `--fl-header-offset` when a banner sits above it. Inside a shell, the `:header` slot is a plain wrapper, so put the sticky positioning on the slot and keep the header itself static."
   )
 
   attr(:surface, :string,
@@ -4785,7 +4785,7 @@ defmodule FlintUIDocsWeb.Components do
   defp header_slot_class([slot | _]), do: Map.get(slot, :class)
   defp header_slot_class(_), do: nil
 
-  # flint_ui: component=shell wrapper_api=11 lib=0.1.0 nodes=25 hash=c7c89bf0a8022e15
+  # flint_ui: component=shell wrapper_api=11 lib=0.1.0 nodes=25 hash=af6387892b57666d
   @doc """
   Renders a styled shell.
 
@@ -4808,7 +4808,7 @@ defmodule FlintUIDocsWeb.Components do
     values: ~w(page app),
     default: "page",
     doc:
-      "How the shell relates to the page. `page` keeps the document flow, so the page scrollbar moves everything and the rails stick under `--fl-shell-offset`; use it for docs and long-form pages, and leave the shell free to grow in block size. `app` fills the viewport (`100dvh`), keeps the header and footer in place, and lets the main region and rails scroll independently; use it for dashboards and tools, and give it a bounded height when it is embedded in normal flow."
+      "How the shell relates to the page. `page` keeps the document flow, so the page scrollbar moves everything and the rails stick under `--fl-shell-offset`; use it for docs and long-form pages, and leave the shell free to grow in block size. `app` fills the viewport (`100dvh`), keeps the header and footer in place, and lets the main region and rails scroll independently; use it for dashboards and tools, and give it a bounded height when it is embedded in normal flow. This is the usual document-flow versus viewport-frame split used by app shells."
   )
 
   attr(:sidebar_position, :string,
@@ -4832,7 +4832,7 @@ defmodule FlintUIDocsWeb.Components do
 
   attr(:gap, :string,
     values: ~w(none sm md lg),
-    default: "md",
+    default: "none",
     doc: "The space between the sidebar, main content, and aside."
   )
 

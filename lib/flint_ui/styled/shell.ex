@@ -18,7 +18,7 @@ defmodule FlintUI.Styled.Shell do
           values: ~w(page app),
           default: "page",
           doc:
-            "How the shell relates to the page. `page` keeps the document flow, so the page scrollbar moves everything and the rails stick under `--fl-shell-offset`; use it for docs and long-form pages, and leave the shell free to grow in block size. `app` fills the viewport (`100dvh`), keeps the header and footer in place, and lets the main region and rails scroll independently; use it for dashboards and tools, and give it a bounded height when it is embedded in normal flow."
+            "How the shell relates to the page. `page` keeps the document flow, so the page scrollbar moves everything and the rails stick under `--fl-shell-offset`; use it for docs and long-form pages, and leave the shell free to grow in block size. `app` fills the viewport (`100dvh`), keeps the header and footer in place, and lets the main region and rails scroll independently; use it for dashboards and tools, and give it a bounded height when it is embedded in normal flow. This is the usual document-flow versus viewport-frame split used by app shells."
         ),
         Prop.new(
           name: :sidebar_position,
@@ -122,13 +122,14 @@ defmodule FlintUI.Styled.Shell do
         Var.new(
           name: "--fl-shell-padding",
           default: "var(--fl-spacing-lg)",
-          doc: "The internal padding of the sidebar, aside, and footer."
+          doc:
+            "The internal padding of the sidebar, aside, and footer. The main content has no padding of its own; match this value on the content wrapper so the regions start on the same line."
         ),
         Var.new(
           name: "--fl-shell-offset",
           default: "0px",
           doc:
-            "The sticky top offset for the sidebar and aside in the `page` layout, and the scroll offset for the fixed header."
+            "The sticky top offset for the sidebar and aside in the `page` layout, and the scroll offset for the fixed header. When the `:header` slot is sticky, set it to the header's block size so the rails stop below it."
         ),
         Var.new(
           name: "--fl-shell-inset",

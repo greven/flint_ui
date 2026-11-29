@@ -16,7 +16,7 @@ defmodule FlintUIDocsWeb.ComponentsLive do
           subtitle="Accessible components for Phoenix LiveView, with a headless base and a generated styled layer you own."
         />
 
-        <section :for={group <- @groups} id={"components-#{group.type}"} class="mt-10">
+        <section :for={group <- @groups} id={"components-#{group.type}"} class="mt-10 scroll-mt-28">
           <h2
             data-toc="section"
             class="flex items-center gap-2.5 text-xl font-semibold tracking-tight"

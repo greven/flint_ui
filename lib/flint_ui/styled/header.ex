@@ -18,7 +18,7 @@ defmodule FlintUI.Styled.Header do
           values: [true, false],
           default: true,
           doc:
-            "Whether the header sticks to the top of the scroll container. Set the top offset with `--fl-header-offset` when a banner sits above it."
+            "Whether the header sticks to the top of the scroll container. Set the top offset with `--fl-header-offset` when a banner sits above it. Inside a shell, the `:header` slot is a plain wrapper, so put the sticky positioning on the slot and keep the header itself static."
         ),
         Prop.new(
           name: :surface,

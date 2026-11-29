@@ -66,6 +66,10 @@
         --fl-shell-gap: 0px;
     }
 
+    [data-element="shell"][data-gap="md"] {
+        --fl-shell-gap: var(--fl-spacing-md);
+    }
+
     [data-element="shell"][data-gap="sm"] {
         --fl-shell-gap: var(--fl-spacing-sm);
     }

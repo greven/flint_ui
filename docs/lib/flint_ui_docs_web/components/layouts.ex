@@ -73,7 +73,7 @@ defmodule FlintUIDocsWeb.Layouts do
           <.toc />
         </:aside>
 
-        <div class="min-w-0 py-8">
+        <div class="min-w-0 docs-content">
           <Components.breadcrumbs :if={@breadcrumbs != []} class="mb-4">
             <Components.breadcrumbs_item
               :for={{crumb, index} <- Enum.with_index(@breadcrumbs)}

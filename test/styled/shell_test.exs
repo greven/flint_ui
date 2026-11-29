@@ -87,7 +87,7 @@ defmodule FlintUI.Styled.ShellTest do
     assert attr(document, :shell, "data-layout") == ["page"]
     assert attr(document, :shell, "data-sidebar-size") == ["md"]
     assert attr(document, :shell, "data-aside-size") == ["md"]
-    assert attr(document, :shell, "data-gap") == ["md"]
+    assert attr(document, :shell, "data-gap") == ["none"]
     assert attr(document, :shell, "data-surface") == ["solid"]
     assert attr(document, :shell, "data-sidebar-surface") == ["solid"]
     assert attr(document, :shell, "data-aside-surface") == ["soft"]

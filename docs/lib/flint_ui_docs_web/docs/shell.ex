@@ -59,7 +59,15 @@ defmodule FlintUIDocsWeb.Docs.Shell do
       },
       %{tab: :styled, section: :usage, id: :layout, title: "Page vs app"},
       %{tab: :styled, section: :usage, id: :surfaces, title: "Surfaces"},
-      %{tab: :styled, section: :usage, id: :header, title: "Banner and header"},
+      %{
+        tab: :styled,
+        section: :usage,
+        id: :header,
+        title: "Banner and header",
+        controls: [
+          %{key: :sticky_header, type: :checkbox, default: true, label: "Sticky header"}
+        ]
+      },
       %{
         tab: :styled,
         section: :usage,
@@ -95,12 +103,25 @@ defmodule FlintUIDocsWeb.Docs.Shell do
       The shell renders `main`, `aside`, and `footer`; the header and sidebar wrappers stay plain so those components can supply their own landmarks.|
     } />
     <.prose content={
-      ~s|`layout` chooses how the shell relates to the page. `inset` moves the body into one rounded surface with a gutter around it while the banner and header stay on the page background, and `sidebar_position` moves the whole sidebar column, including its DOM order, to the start or end.|
+      ~s|`layout` chooses how the shell relates to the page. `inset` moves the body into one rounded surface with a gutter around it while the banner and header stay on the
+      page background, and `sidebar_position` moves the whole sidebar column, including its DOM order, to the start or end.|
+    } />
+    <.prose content={
+      ~s|The sidebar, aside, and footer share `--fl-shell-padding`; the main content owns its own padding. Use the same value on the content wrapper so all three regions
+      start on the same line.|
     } />
 
-    <.preview :let={props} {assigns} code={&basic_code/1} canvas_class="h-96" chrome fullscreen>
+    <.preview
+      :let={props}
+      {assigns}
+      code={&basic_code/1}
+      canvas_class="h-96"
+      chrome
+      fullscreen
+    >
       <Components.shell
         id={"#{@preview_id}-shell"}
+        class="preview-shell"
         layout={props.layout}
         sidebar_position={props.sidebar_position}
         sidebar_size={props.sidebar_size}
@@ -177,6 +198,10 @@ defmodule FlintUIDocsWeb.Docs.Shell do
       aside stick under `--fl-shell-offset`. Use it for documentation, marketing pages, and any shell that lives inside an existing page.|
     } />
     <.prose content={
+      ~s|This document-flow versus viewport-frame split is the common app-shell pattern: `page` lets the document scroll, while `app` gives the shell its own
+      viewport frame and scroll region.|
+    } />
+    <.prose content={
       ~s|`page` expects the shell to grow in block size, so leave its height unconstrained. The sticky rails are viewport-sized; inside a height-constrained box
       they outgrow the body and paint over the footer. That bounded case is what `app` is for.|
     } />
@@ -213,13 +238,59 @@ defmodule FlintUIDocsWeb.Docs.Shell do
     ~H"""
     <.prose content={
       ~s|The header slot is a plain wrapper. To make a page-layout header stick, put the sticky positioning on the slot itself, for example
-      `<:header class="sticky top-0 z-20">`. A sticky component inside the slot cannot outlive its wrapper, so the wrapper is the element that must stick.
-      The docs site uses this pattern for its two-row site header.|
+      `<:header class="fl-sticky fl-top-0 fl-z-20">`, and keep the header static with `sticky={false}`. A sticky component inside the slot cannot outlive its wrapper,
+      so the wrapper is the element that must stick. Set `--fl-shell-offset` to the header's block size (the default bar is `3.5rem`) so the sidebar and aside rails
+      stop below it. The docs site uses this pattern for its two-row site header.|
     } />
     <.prose content={
       ~s|The header keeps its own bottom border. Pass `outline={false}` to the header when the bar should blend into the body; shell's `outline`
       prop only controls the inset panel edge.|
     } />
+
+    <.preview
+      :let={props}
+      {assigns}
+      code={&sticky_header_code/1}
+      canvas_class="h-96"
+      chrome
+      fullscreen
+    >
+      <Components.shell
+        id={"#{@preview_id}-sticky-shell"}
+        class="preview-shell"
+        layout="page"
+        collapse="never"
+        main_as="div"
+        style="--fl-shell-offset: 3.5rem"
+      >
+        <:header class={props.sticky_header && "fl-sticky fl-top-0 fl-z-20"}>
+          <Components.header sticky={false} collapse="never">
+            <:brand>
+              <span class="fl-cluster fl-items-center fl-gap-sm fl-font-semibold">
+                <Components.icon name="lucide-box" class="fl-text-toned" /> Acme
+              </span>
+            </:brand>
+            <:actions>
+              <Components.button variant="ghost" size="sm">Sign in</Components.button>
+            </:actions>
+          </Components.header>
+        </:header>
+
+        <Components.container size="md" class="fl-py-lg">
+          <Components.stack gap="sm">
+            <Components.heading as="h2" size="lg">Sticky header</Components.heading>
+            <p class="fl-text-toned">
+              Scroll this panel. The slot wrapper owns the sticky positioning, so it stays at the
+              top of the scroll container.
+            </p>
+            <p :for={n <- 1..8} class="fl-text-toned">
+              Section {n}. The header inside the wrapper stays static because a sticky child cannot
+              leave its parent.
+            </p>
+          </Components.stack>
+        </Components.container>
+      </Components.shell>
+    </.preview>
     """
   end
 
@@ -424,7 +495,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
         Snippet.attr("sidebar_position", props.sidebar_position, "start"),
         Snippet.attr("sidebar_size", props.sidebar_size, "md"),
         Snippet.attr("aside_size", props.aside_size, "md"),
-        Snippet.attr("gap", props.gap, "md"),
+        Snippet.attr("gap", props.gap, "none"),
         Snippet.flag("inset", props.inset),
         Snippet.attr("dividers", props.dividers, true),
         Snippet.attr("outline", props.outline, true)
@@ -476,6 +547,42 @@ defmodule FlintUIDocsWeb.Docs.Shell do
     ]
     |> Enum.reject(&(&1 in [nil, false]))
     |> Enum.map_join("\n\n", &String.trim/1)
+  end
+
+  defp sticky_header_code(props) do
+    Snippet.tag(
+      ".shell",
+      [
+        Snippet.attr("layout", "page", "page"),
+        ~s(collapse="never"),
+        Snippet.attr("style", "--fl-shell-offset: 3.5rem")
+      ],
+      sticky_header_body_code(props)
+    )
+  end
+
+  defp sticky_header_body_code(props) do
+    header =
+      if props.sticky_header do
+        ~s(<:header class="fl-sticky fl-top-0 fl-z-20">)
+      else
+        "<:header>"
+      end
+
+    """
+    #{header}
+      <.header sticky={false} collapse="never">
+        <:brand>Acme</:brand>
+        <:actions><.button size="sm">Sign in</.button></:actions>
+      </.header>
+    </:header>
+
+    <.container size="md">
+      <h1>Sticky header</h1>
+      <p>Scroll the panel: the slot wrapper stays put and the header inside stays static.</p>
+    </.container>
+    """
+    |> String.trim()
   end
 
   defp inset_code(_props) do

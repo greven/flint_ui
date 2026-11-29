@@ -99,7 +99,7 @@ defmodule FlintUIDocsWeb.SoundLive do
         </DocsComponents.page_header>
       </div>
 
-      <DocsComponents.section title="Setup" id="setup" class="mt-10">
+      <DocsComponents.section title="Setup" id="setup">
         <DocsComponents.content_paragraph class="mt-3">
           Sounds are a second, optional bundle. Apps that never use them never download it:
           the core <code class="docs-code font-mono">flint.js</code>
@@ -126,7 +126,7 @@ defmodule FlintUIDocsWeb.SoundLive do
         </DocsComponents.content_paragraph>
       </DocsComponents.section>
 
-      <DocsComponents.section title="Where the provider goes" id="provider" class="mt-10">
+      <DocsComponents.section title="Where the provider goes" id="provider">
         <DocsComponents.content_paragraph class="mt-3">
           Mount the provider <strong>once per document</strong>, in the shared layout. In a
           default Phoenix app that is
@@ -165,7 +165,7 @@ defmodule FlintUIDocsWeb.SoundLive do
         </DocsComponents.content_paragraph>
       </DocsComponents.section>
 
-      <DocsComponents.section title="A sound language" id="catalog" class="mt-10">
+      <DocsComponents.section title="A sound language" id="catalog">
         <DocsComponents.content_paragraph class="mt-3">
           Cues are grouped by the job they do, not by their timbre. Pick a family, audition the
           cues, then attach the name that fits. Sounds are off until you turn them on:
@@ -232,7 +232,7 @@ defmodule FlintUIDocsWeb.SoundLive do
         </div>
       </DocsComponents.section>
 
-      <DocsComponents.section title="Hear it where it lives" id="in-place" class="mt-10">
+      <DocsComponents.section title="Hear it where it lives" id="in-place">
         <DocsComponents.content_paragraph class="mt-3">
           The attributes compose: a control can own a press and a release, a toggle picks its cue
           from the resulting state, and an element can sound when it enters or leaves the DOM.
@@ -350,7 +350,7 @@ defmodule FlintUIDocsWeb.SoundLive do
         </div>
       </DocsComponents.section>
 
-      <DocsComponents.section title="The four dials" id="dials" class="mt-10">
+      <DocsComponents.section title="The four dials" id="dials">
         <DocsComponents.content_paragraph class="mt-3">
           Every cue is data. Four perceptual macros reshape it per play, and the same four are
           available as attributes. Move a slider to hear the cue change:
@@ -423,7 +423,7 @@ defmodule FlintUIDocsWeb.SoundLive do
         </script>
       </DocsComponents.section>
 
-      <DocsComponents.section title="Attributes" id="attributes" class="mt-10">
+      <DocsComponents.section title="Attributes" id="attributes">
         <DocsComponents.content_paragraph class="mt-3">
           Every trigger is opt-in. An empty value uses the default cue; set a name to override it.
           Add the macros (<code class="docs-code font-mono">data-sound-pitch</code>, <code class="docs-code font-mono">-length</code>, <code class="docs-code font-mono">-air</code>, <code class="docs-code font-mono">-space</code>, <code class="docs-code font-mono">-volume</code>, <code class="docs-code font-mono">-pan</code>) to any trigger to tune that play.
@@ -459,7 +459,7 @@ defmodule FlintUIDocsWeb.SoundLive do
         </DocsComponents.content_paragraph>
       </DocsComponents.section>
 
-      <DocsComponents.section title="From the server" id="server" class="mt-10">
+      <DocsComponents.section title="From the server" id="server">
         <DocsComponents.content_paragraph class="mt-3">
           Results often arrive after the click. The gesture itself still gets the two-part press,
           the pending state announces itself when it appears — even when LiveView updates the
@@ -517,7 +517,7 @@ defmodule FlintUIDocsWeb.SoundLive do
         <DocsComponents.code_block code={snippet(:server)} lang={:elixir} />
       </DocsComponents.section>
 
-      <DocsComponents.section title="Bring your own" id="custom" class="mt-10">
+      <DocsComponents.section title="Bring your own" id="custom">
         <DocsComponents.content_paragraph class="mt-3">
           A cue is a list of tone, noise, and cluster layers. Register or replace one at runtime;
           no build step and no assets:
@@ -540,7 +540,7 @@ defmodule FlintUIDocsWeb.SoundLive do
         </DocsComponents.content_paragraph>
       </DocsComponents.section>
 
-      <DocsComponents.section title="Accessibility" id="accessibility" class="mt-10">
+      <DocsComponents.section title="Accessibility" id="accessibility">
         <DocsComponents.content_paragraph as="ul" class="mt-3">
           <li>Sounds are off by default and persist the user's choice.</li>
           <li>

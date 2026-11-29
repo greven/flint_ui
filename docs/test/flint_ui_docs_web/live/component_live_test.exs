@@ -94,10 +94,35 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
     assert has_element?(view, "#usage-shell-basic [data-part='aside']")
   end
 
+  test "the shell header preview puts sticky on the slot wrapper", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/components/shell")
+
+    assert has_element?(
+             view,
+             "#usage-shell-header [data-part='header'].fl-sticky > [data-element='header']:not([data-sticky])"
+           )
+
+    view
+    |> element("#usage-shell-header-controls")
+    |> render_change(%{"sticky_header" => "false"})
+
+    refute has_element?(view, "#usage-shell-header [data-part='header'].fl-sticky")
+
+    assert has_element?(
+             view,
+             "#usage-shell-header [data-part='header'] > [data-element='header']:not([data-sticky])"
+           )
+  end
+
   test "shell previews offer fullscreen", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/components/shell")
 
-    for id <- ["#usage-shell-basic", "#usage-shell-inset", "#usage-shell-drawer"] do
+    for id <- [
+          "#usage-shell-basic",
+          "#usage-shell-header",
+          "#usage-shell-inset",
+          "#usage-shell-drawer"
+        ] do
       assert has_element?(
                view,
                "#{id} [data-preview-fullscreen-controls][phx-hook='FlintUIDocsWeb.Preview.PreviewFullscreen']"

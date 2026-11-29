@@ -45,7 +45,8 @@ defmodule FlintUIDocsWeb.Preview do
 
   Set `collapsed` to start the code panel closed; it remains expandable. Set
   `resizable` to add the resize handle, and `canvas_class` to give the demo a
-  surface other than the page background.
+  surface other than the page background. `canvas_class` also accepts a 1-arity
+  function that receives the current props, so the canvas can follow a control.
 
   Set `fullscreen` to offer a control that expands the demo into the browser's
   fullscreen mode. The canvas and its controls move together, with the controls
@@ -109,6 +110,7 @@ defmodule FlintUIDocsWeb.Preview do
 
     defaults = Map.new(controls, &{&1.key, &1.default})
     props = Map.merge(defaults, state.props)
+    canvas_class = canvas_class(assigns[:canvas_class], props)
     flavors = resolve_flavors(assigns, props)
     index = clamp_index(state.code_index, flavors)
     active_flavor = flavors && Enum.at(flavors, index)
@@ -144,6 +146,7 @@ defmodule FlintUIDocsWeb.Preview do
         code_index: index,
         active_flavor: active_flavor,
         source: source,
+        canvas_class: canvas_class,
         code_view: code_view,
         show_code?: show_code?,
         code_only?: code_only?,
@@ -180,22 +183,24 @@ defmodule FlintUIDocsWeb.Preview do
           data-preview-stage
           data-preview-id={@preview_id}
         >
-          <div
-            id={"#{@preview_id}-canvas"}
-            data-preview-canvas
-            data-preview-id={@preview_id}
-            phx-hook=".PreviewResize"
-            class={[
-              "group relative grid overflow-auto border border-solid border-default bg-transparent",
-              if(@chrome,
-                do: !@below? && "rounded-b-lg",
-                else: if(@below?, do: "rounded-t-lg", else: "rounded-lg")
-              ),
-              !@flush && !@chrome && "p-6 min-h-24 place-items-center",
-              @canvas_class
-            ]}
-          >
-            {render_slot(@inner_block, @props)}
+          <div data-preview-frame class="relative">
+            <div
+              id={"#{@preview_id}-canvas"}
+              data-preview-canvas
+              data-preview-id={@preview_id}
+              phx-hook=".PreviewResize"
+              class={[
+                "group relative grid overflow-auto border border-solid border-default bg-transparent",
+                if(@chrome,
+                  do: !@below? && "rounded-b-lg",
+                  else: if(@below?, do: "rounded-t-lg", else: "rounded-lg")
+                ),
+                !@flush && !@chrome && "p-6 min-h-24 place-items-center",
+                @canvas_class
+              ]}
+            >
+              {render_slot(@inner_block, @props)}
+            </div>
 
             <div
               :if={@resizable or @fullscreen}
@@ -441,9 +446,10 @@ defmodule FlintUIDocsWeb.Preview do
         export default {
           mounted() {
             this.canvas = this.el
-            this.handle = this.canvas.querySelector("[data-preview-resize-handle]")
-            this.resetButton = this.canvas.querySelector("[data-preview-resize-reset]")
-            this.badge = this.canvas.querySelector("[data-preview-size]")
+            this.frame = this.canvas.closest("[data-preview-frame]") || this.canvas
+            this.handle = this.frame.querySelector("[data-preview-resize-handle]")
+            this.resetButton = this.frame.querySelector("[data-preview-resize-reset]")
+            this.badge = this.frame.querySelector("[data-preview-size]")
             if (!this.handle) return
 
             this.key = "flint-preview-size:" + (this.canvas.dataset.previewId || this.canvas.id)
@@ -503,9 +509,10 @@ defmodule FlintUIDocsWeb.Preview do
 
           updated() {
             this.canvas = this.el
-            this.handle = this.canvas.querySelector("[data-preview-resize-handle]")
-            this.resetButton = this.canvas.querySelector("[data-preview-resize-reset]")
-            this.badge = this.canvas.querySelector("[data-preview-size]")
+            this.frame = this.canvas.closest("[data-preview-frame]") || this.canvas
+            this.handle = this.frame.querySelector("[data-preview-resize-handle]")
+            this.resetButton = this.frame.querySelector("[data-preview-resize-reset]")
+            this.badge = this.frame.querySelector("[data-preview-size]")
             if (!this.handle) return
 
             this.bindHandle()
@@ -646,7 +653,7 @@ defmodule FlintUIDocsWeb.Preview do
           Enum.split_with(@controls, &(control_kind(&1) == :checkbox)) %>
         <div
           :if={checkbox_controls != []}
-          class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-default pb-2.5"
+          class="flex flex-wrap items-center gap-x-4 gap-y-25"
         >
           <Components.checkbox
             :for={control <- checkbox_controls}
@@ -657,7 +664,7 @@ defmodule FlintUIDocsWeb.Preview do
             size="sm"
           />
         </div>
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div :if={controls != []} class="flex flex-wrap items-center gap-2.5">
           <%= for control <- controls do %>
             <%= case control_kind(control) do %>
               <% :select -> %>
@@ -736,6 +743,9 @@ defmodule FlintUIDocsWeb.Preview do
       Enum.map(controls, &Map.put(&1, :layer, layer))
     end
   end
+
+  defp canvas_class(fun, props) when is_function(fun, 1), do: fun.(props)
+  defp canvas_class(class, _props), do: class
 
   defp resolve_flavors(assigns, props) do
     lang = assigns[:code_lang] || :heex

@@ -245,14 +245,19 @@ html[data-flint-sound="on"] [data-sound-icon="off"] {
 }
 
 /* Dogfood the shell as the docs scaffold. The rails keep their fixed widths,
- * the body aligns with the header container, and the on-this-page rail waits
- * until extra-large so the content keeps its reading measure. */
+ * the body aligns with the header container, the content uses the shell
+ * padding so the rails and body start on the same line, and the on-this-page
+ * rail waits until extra-large so the content keeps its reading measure. */
 .docs-shell {
     --fl-shell-sidebar-size: 15rem;
     --fl-shell-aside-size: 16rem;
     --fl-shell-gap: 2.5rem;
-    --fl-shell-padding: 1rem;
+    --fl-shell-padding: 2rem;
     --fl-shell-offset: 6rem;
+}
+
+.docs-shell > [data-part="body"] > [data-part="main"] > .docs-content {
+    padding-block: var(--fl-shell-padding);
 }
 
 .docs-shell > [data-part="body"] {
@@ -279,6 +284,26 @@ html[data-flint-sound="on"] [data-sound-icon="off"] {
     .docs-shell[data-aside] > [data-part="body"] {
         grid-template-columns: var(--fl-shell-sidebar-size) minmax(0, 1fr);
     }
+}
+
+/* The usage preview is a bounded canvas. Page-layout rails are sized to the
+ * viewport, so inside the canvas they would outgrow the shell. Size them to
+ * the preview instead. Align the shell to the start so a tall page grows past
+ * the canvas instead of overflowing its background. */
+.preview-shell[data-layout="page"] {
+    align-self: start;
+}
+
+.preview-shell[data-layout="page"] > [data-part="body"] > [data-part="aside"] {
+    align-self: stretch;
+    min-block-size: 0;
+    max-block-size: none;
+}
+
+.preview-shell[data-layout="page"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+    block-size: 100%;
+    min-block-size: 0;
+    max-block-size: none;
 }
 
 [data-nav-group] [data-nav-toggle] .lucide-chevron-right {
@@ -463,10 +488,14 @@ html[data-flint-sound="on"] [data-sound-icon="off"] {
     color: var(--fl-color-text);
 }
 
-[data-preview-stage]:fullscreen > [data-preview-canvas] {
+[data-preview-stage]:fullscreen > [data-preview-frame] {
     flex: 1 1 auto;
+    min-block-size: 0;
+}
+
+[data-preview-stage]:fullscreen > [data-preview-frame] > [data-preview-canvas] {
     inline-size: 100%;
-    block-size: auto;
+    block-size: 100%;
     min-block-size: 0;
     border: 0;
     border-radius: 0;
