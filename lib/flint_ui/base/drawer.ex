@@ -61,10 +61,11 @@ defmodule FlintUI.Base.Drawer do
   ## Accessibility
 
   The dialog is labelled by `:title`, `aria_label`, or `aria_labelledby`, and
-  described by `:description` or `aria_describedby`. When it is an open modal,
-  the root carries `aria-modal="true"` and the browser supplies modal dialog
-  semantics; in flow, the root gets `role="none"` because the panel is part of
-  the page.
+  described by `:description` or `aria_describedby`. A drawer that can be in
+  flow (`collapse` other than `always`) renders with `role="none"`, because the
+  panel is part of the page until a breakpoint makes it an overlay; the hook
+  then restores dialog semantics. When it is an open modal, the root carries
+  `aria-modal="true"` and the browser supplies modal dialog semantics.
 
   Opening with `modal` focuses the first focusable element, then the panel
   itself. Closing returns focus to the element that opened it. While a modal is
@@ -441,7 +442,7 @@ defmodule FlintUI.Base.Drawer do
     description_id = "#{id}-description"
     title? = slot_present?(assigns, :title)
     description? = slot_present?(assigns, :description)
-    modal? = assigns.modal and assigns.opened and assigns.collapse != "never"
+    modal? = assigns.modal and assigns.opened and assigns.collapse == "always"
 
     labelledby =
       assigns.aria_labelledby ||
@@ -475,7 +476,7 @@ defmodule FlintUI.Base.Drawer do
           "data-open-event" => assigns.open_event,
           "data-close-event" => assigns.close_event,
           "data-toggle-event" => assigns.toggle_event,
-          "role" => if(assigns.collapse == "never", do: "none", else: nil),
+          "role" => if(assigns.collapse == "always", do: nil, else: "none"),
           "aria-modal" => modal? && "true",
           "aria-label" => assigns.aria_label,
           "aria-labelledby" => labelledby,

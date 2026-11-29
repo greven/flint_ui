@@ -15,7 +15,7 @@
         --fl-shell-gap: var(--fl-spacing-md);
         --fl-shell-padding: var(--fl-spacing-lg);
         --fl-shell-offset: 0px;
-        --fl-shell-inset: 0.25rem;
+        --fl-shell-inset: 0.5rem;
 
         position: relative;
         display: flex;
@@ -248,23 +248,34 @@
         overflow-y: auto;
     }
 
-    /* Inset turns the whole scaffold into one rounded surface with a gutter
-     * around it. The root clips the header, middle regions, and footer, so
-     * every outer corner follows the same radius. */
+    /* Inset moves the body into its own rounded panel, so the banner and
+     * header stay on the page background. The root stops painting a fill: the
+     * panel is the only surface, the page supplies the color around it, and
+     * `surface` picks the panel fill. `overflow: clip` rounds the rails and
+     * main content without turning the body into a scroll container. */
     [data-element="shell"][data-inset] {
+        background: transparent;
+    }
+
+    [data-element="shell"][data-inset] > [data-part="body"] {
         box-sizing: border-box;
         margin: var(--fl-shell-inset);
         border: 1px solid var(--fl-color-border);
         border-radius: var(--fl-radius-lg);
+        background: var(--fl-color-surface);
         overflow: clip;
     }
 
-    [data-element="shell"][data-inset][data-layout="app"] {
-        block-size: calc(100dvh - (2 * var(--fl-shell-inset)));
+    [data-element="shell"][data-inset][data-surface="soft"] > [data-part="body"] {
+        background: var(--fl-color-surface-subtle);
     }
 
-    [data-element="shell"]:not([data-outline])[data-inset] {
-        border-color: transparent;
+    [data-element="shell"][data-inset][data-surface="strong"] > [data-part="body"] {
+        background: var(--fl-color-surface-strong);
+    }
+
+    [data-element="shell"][data-inset][data-surface="transparent"] > [data-part="body"] {
+        background: transparent;
     }
 
     [data-element="shell"] > [data-part="footer"] {
@@ -275,6 +286,51 @@
 
     [data-element="shell"]:not([data-dividers]) > [data-part="footer"] {
         border-block-start: 0;
+    }
+
+    /* The footer joins the bottom edge of the inset panel, so the body and
+     * footer share one rounded outline. The footer keeps its own hairline as
+     * the divider between the two regions. */
+    [data-element="shell"][data-inset] > [data-part="footer"] {
+        margin-inline: var(--fl-shell-inset);
+        margin-block-end: var(--fl-shell-inset);
+        border-inline: 1px solid var(--fl-color-border);
+        border-block-end: 1px solid var(--fl-color-border);
+        border-end-start-radius: var(--fl-radius-lg);
+        border-end-end-radius: var(--fl-radius-lg);
+        background: var(--fl-color-surface);
+    }
+
+    [data-element="shell"][data-inset][data-surface="soft"] > [data-part="footer"] {
+        background: var(--fl-color-surface-subtle);
+    }
+
+    [data-element="shell"][data-inset][data-surface="strong"] > [data-part="footer"] {
+        background: var(--fl-color-surface-strong);
+    }
+
+    [data-element="shell"][data-inset][data-surface="transparent"] > [data-part="footer"] {
+        background: transparent;
+    }
+
+    /* Without a footer the body closes the panel on its own, so it keeps the
+     * bottom gutter and radius. */
+    [data-element="shell"][data-inset] > [data-part="body"]:not(:last-child) {
+        margin-block-end: 0;
+        border-block-end: 0;
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    /* `outline` removes only the panel's outer border. The footer's top
+     * hairline is a region divider and survives. */
+    [data-element="shell"]:not([data-outline])[data-inset] > [data-part="body"] {
+        border-color: transparent;
+    }
+
+    [data-element="shell"]:not([data-outline])[data-inset] > [data-part="footer"] {
+        border-inline-color: transparent;
+        border-block-end-color: transparent;
     }
 
     /* While a modal drawer is open inside the app layout, stop the main region

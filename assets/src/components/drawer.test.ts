@@ -522,6 +522,26 @@ describe("Drawer hook", () => {
     expect(el.hasAttribute("open")).toBe(false);
   });
 
+  it("uses role none above a collapse breakpoint", () => {
+    const media = {
+      matches: false,
+      media: "(max-width: 63.999rem)",
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    };
+
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => media),
+    );
+
+    const { el } = setup({ collapse: "lg" });
+
+    expect(el.getAttribute("role")).toBe("none");
+    expect(el.hasAttribute("aria-modal")).toBe(false);
+    vi.unstubAllGlobals();
+  });
+
   it("accounts for offset when calculating snap heights", () => {
     const { panel, toggle } = setup({
       side: "bottom",

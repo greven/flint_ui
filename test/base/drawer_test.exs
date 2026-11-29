@@ -79,6 +79,14 @@ defmodule FlintUI.Base.DrawerTest do
       </.drawer>
       """
     end
+
+    def opened_overlay(assigns) do
+      ~H"""
+      <.drawer id="filters" opened aria_label="Filters">
+        Body
+      </.drawer>
+      """
+    end
   end
 
   defp render(fun) do
@@ -188,7 +196,8 @@ defmodule FlintUI.Base.DrawerTest do
     assert attr(document, "data-close-event") == ["drawer_closed"]
     assert attr(document, "data-toggle-event") == ["drawer_toggled"]
     assert attr(document, "aria-label") == ["Filters"]
-    assert attr(document, "aria-modal") == ["true"]
+    assert attr(document, "role") == ["none"]
+    assert attr(document, "aria-modal") == []
     assert attr(document, "class") == ["custom"]
     assert attr(document, "data-testid") == ["drawer"]
 
@@ -205,6 +214,21 @@ defmodule FlintUI.Base.DrawerTest do
     assert attr(document, "data-collapse") == ["never"]
     assert attr(document, "role") == ["none"]
     assert attr(document, "aria-modal") == []
+  end
+
+  test "uses role none for a breakpoint drawer before the hook picks a mode" do
+    document = render(&TestComponent.opened/1)
+
+    assert attr(document, "data-collapse") == ["md"]
+    assert attr(document, "role") == ["none"]
+    assert attr(document, "aria-modal") == []
+  end
+
+  test "renders an open overlay-only drawer as a dialog" do
+    document = render(&TestComponent.opened_overlay/1)
+
+    assert attr(document, "role") == []
+    assert attr(document, "aria-modal") == ["true"]
   end
 
   test "can hide the grab handle" do

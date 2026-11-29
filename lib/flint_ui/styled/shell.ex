@@ -71,7 +71,7 @@ defmodule FlintUI.Styled.Shell do
           values: [true, false],
           default: false,
           doc:
-            "Wraps the sidebar, main content, and aside in one bordered, rounded panel, and keeps the whole scaffold off the page edges."
+            "Moves the body — sidebar, main content, and aside — plus the footer into one bordered, rounded panel with a gutter around it. The banner and header stay outside the panel on the page background, and the panel fill follows `surface`."
         ),
         Prop.new(
           name: :dividers,
@@ -85,7 +85,7 @@ defmodule FlintUI.Styled.Shell do
           values: [true, false],
           default: true,
           doc:
-            "Draws the outer border around an inset shell. Disable it to keep the rounded surface and gutter without a border; it does not affect the rail or footer dividers."
+            "Draws the outer border around the inset panel. Disable it to keep the rounded surface and gutter without a border; it does not affect the rail or footer dividers."
         ),
         Prop.new(
           name: :collapse,
@@ -132,9 +132,9 @@ defmodule FlintUI.Styled.Shell do
         ),
         Var.new(
           name: "--fl-shell-inset",
-          default: "0.25rem",
+          default: "0.5rem",
           doc:
-            "The gutter between the inset shell and the page edges. The whole shell shares one rounded, bordered surface."
+            "The gutter between the inset panel and the page edges. The body and footer share one rounded, bordered surface; the banner and header stay outside it."
         )
       ],
       related: [:header, :navlist, :container]

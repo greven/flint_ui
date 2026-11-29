@@ -4778,7 +4778,7 @@ defmodule FlintUIDocsWeb.Components do
   defp header_slot_class([slot | _]), do: Map.get(slot, :class)
   defp header_slot_class(_), do: nil
 
-  # flint_ui: component=shell wrapper_api=10 lib=0.1.0 nodes=25 hash=6ac42aeb25e0641c
+  # flint_ui: component=shell wrapper_api=10 lib=0.1.0 nodes=25 hash=c7c89bf0a8022e15
   @doc """
   Renders a styled shell.
 
@@ -4853,7 +4853,7 @@ defmodule FlintUIDocsWeb.Components do
   attr(:inset, :boolean,
     default: false,
     doc:
-      "Wraps the sidebar, main content, and aside in one bordered, rounded panel, and keeps the whole scaffold off the page edges."
+      "Moves the body — sidebar, main content, and aside — plus the footer into one bordered, rounded panel with a gutter around it. The banner and header stay outside the panel on the page background, and the panel fill follows `surface`."
   )
 
   attr(:dividers, :boolean,
@@ -4865,7 +4865,7 @@ defmodule FlintUIDocsWeb.Components do
   attr(:outline, :boolean,
     default: true,
     doc:
-      "Draws the outer border around an inset shell. Disable it to keep the rounded surface and gutter without a border; it does not affect the rail or footer dividers."
+      "Draws the outer border around the inset panel. Disable it to keep the rounded surface and gutter without a border; it does not affect the rail or footer dividers."
   )
 
   attr(:collapse, :string,

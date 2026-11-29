@@ -123,6 +123,7 @@ defmodule FlintUI.Base.ShellTest do
     assert LazyHTML.attribute(sidebar, "data-state") == ["closed"]
     assert LazyHTML.attribute(sidebar, "data-side") == ["start"]
     assert LazyHTML.attribute(sidebar, "data-collapse") == ["lg"]
+    assert LazyHTML.attribute(sidebar, "role") == ["none"]
 
     panel = part(document, "panel")
     assert LazyHTML.attribute(panel, "id") == ["app-shell-sidebar-panel"]
