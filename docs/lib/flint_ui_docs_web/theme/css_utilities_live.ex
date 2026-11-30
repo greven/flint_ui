@@ -97,7 +97,7 @@ defmodule FlintUIDocsWeb.Theme.CssUtilitiesLive do
             available width on its own.
           </DocsComponents.content_paragraph>
           <DocsComponents.content_paragraph class="mt-3">
-            Each primitive exposes public inputs for one-offs: <code class="docs-code font-mono">--fl-stack-gap</code>, <code class="docs-code font-mono">--fl-cluster-gap</code>, <code class="docs-code font-mono">--fl-split-gap</code>, <code class="docs-code font-mono">--fl-flank-gap</code>, <code class="docs-code font-mono">--fl-flank-size</code>, <code class="docs-code font-mono">--fl-flank-content</code>, <code class="docs-code font-mono">--fl-frame-ratio</code>, <code class="docs-code font-mono">--fl-grid-min</code>, and <code class="docs-code font-mono">--fl-grid-gap</code>. Set them on the
+            Each primitive exposes public inputs for one-offs: <code class="docs-code font-mono">--fl-stack-gap</code>, <code class="docs-code font-mono">--fl-cluster-gap</code>, <code class="docs-code font-mono">--fl-split-gap</code>, <code class="docs-code font-mono">--fl-flank-gap</code>, <code class="docs-code font-mono">--fl-flank-size</code>, <code class="docs-code font-mono">--fl-flank-content</code>, <code class="docs-code font-mono">--fl-frame-ratio</code>, <code class="docs-code font-mono">--fl-grid-min</code>, <code class="docs-code font-mono">--fl-grid-gap</code>, <code class="docs-code font-mono">--fl-fill-size</code>, <code class="docs-code font-mono">--fl-reel-gap</code>, <code class="docs-code font-mono">--fl-reel-inset</code>, and <code class="docs-code font-mono">--fl-center-size</code>. Set them on the
             element with <code class="docs-code font-mono">style</code> or in a
             custom class.
           </DocsComponents.content_paragraph>
@@ -222,6 +222,51 @@ defmodule FlintUIDocsWeb.Theme.CssUtilitiesLive do
             <DocsComponents.code_block code={snippet(:grid)} />
           </DocsComponents.subsection>
 
+          <DocsComponents.subsection title="Fill" id="fill">
+            <DocsComponents.content_paragraph>
+              A column that is at least as tall as the viewport, with the
+              principal child centered in the space that is left. Give that
+              child <code class="docs-code font-mono">fl-my-auto</code>; the
+              others keep their natural height. Set
+              <code class="docs-code font-mono">--fl-fill-size</code>
+              when the block should fill something other than the viewport —
+              <code class="docs-code font-mono">100%</code>
+              makes it fill its parent instead.
+            </DocsComponents.content_paragraph>
+            <div
+              class="fl-fill mt-4 fl-rounded-lg fl-bg-subtle fl-p-sm"
+              style="--fl-fill-size: 12rem;"
+            >
+              <p class="fl-text-sm fl-text-muted">Top</p>
+              <p class="fl-my-auto fl-text-sm fl-font-semibold fl-text-highlighted">
+                Principal content
+              </p>
+              <p class="fl-text-sm fl-text-muted">Bottom</p>
+            </div>
+            <DocsComponents.code_block code={snippet(:fill)} />
+          </DocsComponents.subsection>
+
+          <DocsComponents.subsection title="Reel" id="reel">
+            <DocsComponents.content_paragraph>
+              A horizontally scrolling, snapping track. Children keep their own
+              width and never shrink, so the row overflows instead of squashing.
+              Set <code class="docs-code font-mono">--fl-reel-gap</code>
+              for the spacing and <code class="docs-code font-mono">--fl-reel-inset</code>
+              to line the first and last item up with surrounding content. The
+              track scrolls with a trackpad swipe, shift + wheel, or touch, so
+              give it <code class="docs-code font-mono">tabindex="0"</code>
+              and an accessible name for keyboard users.
+            </DocsComponents.content_paragraph>
+            <div class="fl-reel mt-4 fl-pb-xs" tabindex="0" aria-label="Example reel">
+              <div
+                :for={_ <- 1..10}
+                class="fl-frame fl-frame-landscape fl-rounded-lg fl-bg-strong"
+                style="inline-size: 12rem;"
+              />
+            </div>
+            <DocsComponents.code_block code={snippet(:reel)} />
+          </DocsComponents.subsection>
+
           <DocsComponents.subsection title="Container" id="container">
             <DocsComponents.content_paragraph>
               A centered, padded page wrapper. Use
@@ -237,6 +282,27 @@ defmodule FlintUIDocsWeb.Theme.CssUtilitiesLive do
               </div>
             </div>
             <DocsComponents.code_block code={snippet(:container)} />
+          </DocsComponents.subsection>
+
+          <DocsComponents.subsection title="Center" id="center">
+            <DocsComponents.content_paragraph>
+              Caps a measure and centers it without adding padding. Reach for
+              <code class="docs-code font-mono">fl-center</code>
+              when the padding comes from elsewhere — a parent container, a
+              padded card, or a stack with its own gap. Set
+              <code class="docs-code font-mono">--fl-center-size</code>
+              to change the cap; it defaults to the <code class="docs-code font-mono">6xl</code>
+              container token.
+            </DocsComponents.content_paragraph>
+            <div
+              class="fl-center mt-4 fl-rounded-lg fl-bg-subtle fl-p-sm"
+              style="--fl-center-size: 20rem;"
+            >
+              <p class="fl-text-sm fl-text-toned">
+                Capped and centered, without padding of its own.
+              </p>
+            </div>
+            <DocsComponents.code_block code={snippet(:center)} />
           </DocsComponents.subsection>
         </DocsComponents.section>
 
@@ -400,7 +466,8 @@ defmodule FlintUIDocsWeb.Theme.CssUtilitiesLive do
           </div>
 
           <DocsComponents.content_paragraph class="mt-4">
-            Tune a one-shot with <code class="docs-code font-mono">fl-duration-fast</code>, <code class="docs-code font-mono">fl-duration-base</code>, <code class="docs-code font-mono">fl-duration-slow</code>, or <code class="docs-code font-mono">fl-ease-*</code>. The duration and
+            Tune a one-shot with <code class="docs-code font-mono">fl-duration-fast</code>, <code class="docs-code font-mono">fl-duration-base</code>, <code class="docs-code font-mono">fl-duration-slow</code>,
+            or <code class="docs-code font-mono">fl-ease-*</code>. The duration and
             easing classes are emitted after the animation classes, so they win
             regardless of class order. The looping classes set their own timing
             to stay aligned with Tailwind; an explicit duration class overrides
@@ -647,6 +714,34 @@ defmodule FlintUIDocsWeb.Theme.CssUtilitiesLive do
     """
     <div class="fl-container">
       <p>Centered, padded page content.</p>
+    </div>
+    """
+  end
+
+  defp snippet(:fill) do
+    """
+    <div class="fl-fill">
+      <header>Top</header>
+      <main class="fl-my-auto">Principal content</main>
+      <footer>Bottom</footer>
+    </div>
+    """
+  end
+
+  defp snippet(:reel) do
+    """
+    <div class="fl-reel" tabindex="0" aria-label="Recent posts">
+      <article style="inline-size: 12rem;">One</article>
+      <article style="inline-size: 12rem;">Two</article>
+      <article style="inline-size: 12rem;">Three</article>
+    </div>
+    """
+  end
+
+  defp snippet(:center) do
+    """
+    <div class="fl-center">
+      <p>A capped, centered measure.</p>
     </div>
     """
   end

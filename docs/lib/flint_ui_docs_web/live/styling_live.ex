@@ -218,7 +218,7 @@ defmodule FlintUIDocsWeb.StylingLive do
             by <code class="docs-code font-mono">mix flint.setup</code>
             and included by default. It uses the <code class="docs-code font-mono">fl-</code>
             prefix, so it composes with Tailwind or another utility layer. Start with the
-            layout primitives (<code class="docs-code font-mono">fl-stack</code>, <code class="docs-code font-mono">fl-cluster</code>, <code class="docs-code font-mono">fl-split</code>, <code class="docs-code font-mono">fl-flank</code>, <code class="docs-code font-mono">fl-frame</code>, <code class="docs-code font-mono">fl-grid</code>) and reach for the atomic classes for the rest. The
+            layout primitives (<code class="docs-code font-mono">fl-stack</code>, <code class="docs-code font-mono">fl-cluster</code>, <code class="docs-code font-mono">fl-split</code>, <code class="docs-code font-mono">fl-flank</code>, <code class="docs-code font-mono">fl-frame</code>, <code class="docs-code font-mono">fl-grid</code>, <code class="docs-code font-mono">fl-fill</code>, <code class="docs-code font-mono">fl-reel</code>) and reach for the atomic classes for the rest. The
             <.link navigate={~p"/guides/theming/css-utilities"} class="docs-link">CSS Utilities</.link>
             guide has the full reference.
           </DocsComponents.content_paragraph>

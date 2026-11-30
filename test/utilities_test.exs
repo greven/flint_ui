@@ -52,6 +52,9 @@ defmodule FlintUI.UtilitiesTest do
           fl-frame-portrait
           fl-grid
           fl-grid-span-full
+          fl-fill
+          fl-reel
+          fl-center
           fl-container
           fl-container-fluid
           fl-container-7xl
@@ -65,6 +68,10 @@ defmodule FlintUI.UtilitiesTest do
     assert css =~ "--fl-flank-size"
     assert css =~ "--fl-grid-min"
     assert css =~ "--fl-frame-ratio"
+    assert css =~ "--fl-fill-size"
+    assert css =~ "--fl-reel-gap"
+    assert css =~ "--fl-reel-inset"
+    assert css =~ "--fl-center-size"
   end
 
   test "spacing, sizing, type, and radius read the tokens", %{css: css} do

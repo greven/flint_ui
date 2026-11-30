@@ -14,7 +14,8 @@ defmodule FlintUI.Utilities do
 
   There is no JIT and no arbitrary-value syntax. Every class in this module is
   emitted into the generated stylesheet. The semantic layout primitives
-  (`fl-stack`, `fl-cluster`, `fl-split`, `fl-flank`, `fl-frame`, `fl-grid`)
+  (`fl-stack`, `fl-cluster`, `fl-split`, `fl-flank`, `fl-frame`, `fl-grid`,
+  `fl-fill`, `fl-reel`)
   handle the layouts that would otherwise need breakpoint variants; the atomic
   utilities are the escape hatch.
 
@@ -188,8 +189,8 @@ defmodule FlintUI.Utilities do
   defp layout_description do
     desc("""
     Named layouts for the shapes that would otherwise need a flex or grid
-    recipe. Stack, cluster, split, flank, and grid adapt to the available width
-    without breakpoint classes.
+    recipe. Stack, cluster, split, flank, grid, fill, and reel adapt to the
+    available space without breakpoint classes.
     """)
   end
 
@@ -227,7 +228,15 @@ defmodule FlintUI.Utilities do
         "fl-grid",
         "display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--fl-grid-min, 20ch)), 1fr)); gap: var(--fl-grid-gap, var(--fl-spacing-md))"
       ),
-      util("fl-grid-span-full", "grid-column: 1 / -1")
+      util("fl-grid-span-full", "grid-column: 1 / -1"),
+      util(
+        "fl-fill",
+        "display: flex; flex-direction: column; min-block-size: var(--fl-fill-size, 100dvh); the principal child uses margin-block: auto"
+      ),
+      util(
+        "fl-reel",
+        "horizontally scrolling, snapping track; overscroll stays contained and children never shrink; --fl-reel-gap, --fl-reel-inset"
+      )
     ]
   end
 
@@ -321,6 +330,28 @@ defmodule FlintUI.Utilities do
       .fl-grid-span-full {
         grid-column: 1 / -1;
       }
+
+      .fl-fill {
+        display: flex;
+        flex-direction: column;
+        min-block-size: var(--fl-fill-size, 100dvh);
+      }
+
+      .fl-reel {
+        display: flex;
+        gap: var(--fl-reel-gap, var(--fl-spacing-md));
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: var(--fl-reel-inset, 0);
+      }
+
+      .fl-reel > * {
+        flex: 0 0 auto;
+        scroll-snap-align: start;
+        scroll-margin-inline: var(--fl-reel-inset, 0);
+      }
     """
     |> String.trim_trailing()
   end
@@ -329,7 +360,7 @@ defmodule FlintUI.Utilities do
 
   defp container_description do
     desc(
-      "Centered, padded page wrappers. `fl-container` follows the breakpoints; the named variants cap the width at a container token."
+      "Centered, padded page wrappers. `fl-container` follows the breakpoints; the named variants cap the width at a container token. `fl-center` caps and centers without the padding."
     )
   end
 
@@ -338,6 +369,10 @@ defmodule FlintUI.Utilities do
       "inline-size: 100%; margin-inline: auto; padding-inline: var(--fl-spacing-lg);"
 
     [
+      util(
+        "fl-center",
+        "max-inline-size: var(--fl-center-size, var(--fl-container-6xl)); margin-inline: auto; no padding"
+      ),
       util("fl-container", base <> " responsive max-inline-size at each breakpoint"),
       util("fl-container-fluid", base <> " max-inline-size: none")
       | Enum.map(@container_sizes, fn size ->
@@ -375,6 +410,11 @@ defmodule FlintUI.Utilities do
 
       .fl-container-fluid {
         max-inline-size: none;
+      }
+
+      .fl-center {
+        max-inline-size: var(--fl-center-size, var(--fl-container-6xl));
+        margin-inline: auto;
       }
     """
 

@@ -7,6 +7,7 @@ import { KnownDate } from "./components/known_date";
 import { Modal } from "./components/modal";
 import { Navbar } from "./components/navbar";
 import { Popover } from "./components/popover";
+import { ScrollArea } from "./components/scroll_area";
 import { Slider } from "./components/slider";
 import { Tabs } from "./components/tabs";
 import { Tooltip } from "./components/tooltip";
@@ -21,6 +22,7 @@ export const hooks = {
   "FlintUI.Modal": Modal,
   "FlintUI.Navbar": Navbar,
   "FlintUI.Popover": Popover,
+  "FlintUI.ScrollArea": ScrollArea,
   "FlintUI.Slider": Slider,
   "FlintUI.Tabs": Tabs,
   "FlintUI.Tooltip": Tooltip,

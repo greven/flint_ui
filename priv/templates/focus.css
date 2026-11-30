@@ -45,6 +45,13 @@
         outline-offset: var(--fl-focus-ring-offset);
     }
 
+    /* The scroll viewport fills the root, so an inset ring keeps the outline
+     * visible inside the root's overflow clipping. */
+    [data-element="scroll_area"] > [data-part="viewport"]:focus-visible {
+        outline: var(--fl-focus-ring-width) var(--fl-focus-ring-style) color-mix(in oklab, var(--fl-focus-ring-color) var(--fl-focus-ring-alpha), transparent);
+        outline-offset: calc(var(--fl-focus-ring-offset) * -1);
+    }
+
     /* A switch hides its native input under the track, so the ring is drawn on
      * the track the input sits over. */
     [data-element="switch"][data-switch] > [data-part="label"] > [data-part="indicator"]:has(> [data-part="control"]:focus-visible) {

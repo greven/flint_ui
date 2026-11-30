@@ -34,4 +34,5 @@ Repository guidance for FlintUI. **NEVER append session logs, progress notes, or
 ## Docs (`docs/AGENTS.md` + `docs/lib/flint_ui_docs_web/docs/<name>.ex`)
 
 - Implement `FlintUIDocsWeb.Docs.Page` (`base_docs/0`, `sections/0`, `render_section/1`, `parts_demo/1` using `@parts_id`). Start pages with `<DocsComponents.page_header ...>`; use `<Markdown.prose>` or `class="docs-link"` (never bare `underline`).
+- **Previews & snippets use `fl-*` utilities, never Tailwind classes** (`h-64`, `p-4`, `text-sm`, `border-default`, …). Copied examples must not depend on the docs app's Tailwind build; use the layout primitives (`fl-stack`, `fl-cluster`, `fl-grid`) and atomics, and a `style` only for a value no utility covers (such as a fixed `block-size`).
 - **CoreComponents parity:** When shipping a `CoreComponents` replacement (`flash`, `table`, `list`), delete it from `docs/lib/flint_ui_docs_web/components/core_components.ex` and migrate all usages in the same change.

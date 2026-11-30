@@ -134,6 +134,7 @@ defmodule FlintUI do
     {:progress_ring, []},
     {:radio, []},
     {:radio_group, []},
+    {:scroll_area, [:scroll_to]},
     {:separator, []},
     {:shell, []},
     {:slider, []},

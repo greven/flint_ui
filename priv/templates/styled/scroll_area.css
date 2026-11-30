@@ -1,0 +1,237 @@
+@layer components {
+    /* Scroll area. Public inputs: thickness, thumb, track, and fade length.
+     * The root is the stable frame; the viewport is the only native scroller.
+     * Overlay bars are decorative siblings so they never enter the tab order. */
+    [data-element="scroll_area"] {
+        --fl-scroll-area-size: var(--fl-spacing-md);
+        --fl-scroll-area-thumb: var(--fl-tone, var(--fl-color-border-strong));
+        --fl-scroll-area-track: transparent;
+        --fl-scroll-area-fade-size: var(--fl-spacing-xl);
+
+        position: relative;
+        display: block;
+        overflow: hidden;
+        isolation: isolate;
+    }
+
+    [data-element="scroll_area"] > [data-part="viewport"] {
+        --_fl-scroll-area-fade-block-start: 0px;
+        --_fl-scroll-area-fade-block-end: 0px;
+        --_fl-scroll-area-fade-inline-start: 0px;
+        --_fl-scroll-area-fade-inline-end: 0px;
+
+        box-sizing: border-box;
+        display: block;
+        block-size: 100%;
+        inline-size: 100%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        overscroll-behavior: contain;
+    }
+
+    [data-element="scroll_area"][data-orientation="vertical"] > [data-part="viewport"] {
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    [data-element="scroll_area"][data-orientation="horizontal"] > [data-part="viewport"] {
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    [data-element="scroll_area"][data-orientation="both"] > [data-part="viewport"] {
+        overflow: auto;
+    }
+
+    [data-element="scroll_area"] > [data-part="content"] {
+        display: flow-root;
+        min-inline-size: 100%;
+    }
+
+    /* Bars and thumbs ----------------------------------------------------- */
+    [data-element="scroll_area"] > [data-part="scrollbar"] {
+        position: absolute;
+        z-index: 2;
+        display: none;
+        border-radius: var(--fl-radius-full);
+        background: var(--fl-scroll-area-track);
+        touch-action: none;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="scroll_area"] > [data-part="scrollbar"][data-orientation="vertical"] {
+        inset-block: 0;
+        inset-inline-end: 0;
+        inline-size: var(--fl-scroll-area-size);
+    }
+
+    [data-element="scroll_area"] > [data-part="scrollbar"][data-orientation="horizontal"] {
+        inset-inline: 0;
+        inset-block-end: 0;
+        block-size: var(--fl-scroll-area-size);
+    }
+
+    [data-element="scroll_area"] > [data-part="scrollbar"] > [data-part="thumb"] {
+        position: absolute;
+        border-radius: var(--fl-radius-full);
+        background: var(--fl-scroll-area-thumb);
+        opacity: 0.72;
+        transition: opacity var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="scroll_area"] > [data-part="scrollbar"][data-orientation="vertical"] > [data-part="thumb"] {
+        inset-block-start: 0;
+        inset-inline: 0;
+        min-block-size: 1.5rem;
+    }
+
+    [data-element="scroll_area"] > [data-part="scrollbar"][data-orientation="horizontal"] > [data-part="thumb"] {
+        inset-block: 0;
+        inset-inline-start: 0;
+        min-inline-size: 1.5rem;
+    }
+
+    [data-element="scroll_area"] > [data-part="scrollbar"]:hover > [data-part="thumb"] {
+        opacity: 1;
+    }
+
+    /* The corner covers the intersection when both axes overflow. */
+    [data-element="scroll_area"] > [data-part="corner"] {
+        position: absolute;
+        z-index: 3;
+        inset-block-end: 0;
+        inset-inline-end: 0;
+        display: none;
+        inline-size: var(--fl-scroll-area-size);
+        block-size: var(--fl-scroll-area-size);
+        background: var(--fl-color-surface);
+        pointer-events: none;
+    }
+
+    [data-element="scroll_area"][data-enhanced][data-overflow-x][data-overflow-y] > [data-part="corner"] {
+        display: block;
+    }
+
+    /* Enhancement is additive: without the hook, or on a coarse pointer,
+     * the native scrollbars remain. */
+    @media (pointer: fine) {
+        [data-element="scroll_area"][data-enhanced] > [data-part="viewport"] {
+            scrollbar-width: none;
+        }
+
+        [data-element="scroll_area"][data-enhanced] > [data-part="viewport"]::-webkit-scrollbar {
+            display: none;
+        }
+
+        [data-element="scroll_area"][data-enhanced] > [data-part="scrollbar"] {
+            display: block;
+        }
+
+        [data-element="scroll_area"][data-enhanced]:not([data-overflow-y]) > [data-part="scrollbar"][data-orientation="vertical"] {
+            display: none;
+        }
+
+        [data-element="scroll_area"][data-enhanced]:not([data-overflow-x]) > [data-part="scrollbar"][data-orientation="horizontal"] {
+            display: none;
+        }
+
+        [data-element="scroll_area"][data-enhanced][data-visible] > [data-part="scrollbar"],
+        [data-element="scroll_area"][data-enhanced][data-visibility="always"] > [data-part="scrollbar"] {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        [data-element="scroll_area"][data-enhanced][data-visible] > [data-part="scrollbar"] > [data-part="thumb"],
+        [data-element="scroll_area"][data-enhanced][data-visibility="always"] > [data-part="scrollbar"] > [data-part="thumb"] {
+            pointer-events: auto;
+        }
+    }
+
+    /* Visibility modes: scroll and always are explicit; hover is the base. */
+    [data-element="scroll_area"][data-visibility="scroll"][data-visible] > [data-part="scrollbar"] {
+        opacity: 1;
+    }
+
+    [data-element="scroll_area"][data-visibility="always"] > [data-part="scrollbar"] {
+        opacity: 1;
+    }
+
+    [data-element="scroll_area"][data-visibility="native"] > [data-part="scrollbar"] {
+        display: none;
+    }
+
+    /* Orientation is orthogonal to the bars; `both` simply enables each axis. */
+    [data-element="scroll_area"][data-orientation="both"] > [data-part="viewport"] {
+        overflow: auto;
+    }
+
+    /* Thickness scale. A numeric size writes the public input inline and
+     * omits `data-size`. */
+    [data-element="scroll_area"][data-size="xs"] {
+        --fl-scroll-area-size: 4px;
+    }
+
+    [data-element="scroll_area"][data-size="sm"] {
+        --fl-scroll-area-size: 6px;
+    }
+
+    [data-element="scroll_area"][data-size="md"] {
+        --fl-scroll-area-size: 8px;
+    }
+
+    [data-element="scroll_area"][data-size="lg"] {
+        --fl-scroll-area-size: 10px;
+    }
+
+    [data-element="scroll_area"][data-size="xl"] {
+        --fl-scroll-area-size: 12px;
+    }
+
+    [data-element="scroll_area"][data-color="neutral"] {
+        --fl-scroll-area-thumb: var(--fl-color-border-strong);
+    }
+
+    /* Edge fades are driven by the hook's overflow hooks. Two mask layers keep
+     * the horizontal and vertical axes independent; browsers without mask
+     * compositing simply keep crisp edges. */
+    @supports (mask-composite: intersect) {
+        [data-element="scroll_area"][data-fade] > [data-part="viewport"] {
+            mask-image:
+                linear-gradient(
+                    to bottom,
+                    transparent 0,
+                    #000 var(--_fl-scroll-area-fade-block-start),
+                    #000 calc(100% - var(--_fl-scroll-area-fade-block-end)),
+                    transparent 100%
+                ),
+                linear-gradient(
+                    to right,
+                    transparent 0,
+                    #000 var(--_fl-scroll-area-fade-inline-start),
+                    #000 calc(100% - var(--_fl-scroll-area-fade-inline-end)),
+                    transparent 100%
+                );
+            mask-composite: intersect;
+        }
+
+        [data-element="scroll_area"][data-fade][data-overflow-y-start] > [data-part="viewport"] {
+            --_fl-scroll-area-fade-block-start: var(--fl-scroll-area-fade-size);
+        }
+
+        [data-element="scroll_area"][data-fade][data-overflow-y-end] > [data-part="viewport"] {
+            --_fl-scroll-area-fade-block-end: var(--fl-scroll-area-fade-size);
+        }
+
+        [data-element="scroll_area"][data-fade][data-overflow-x-start] > [data-part="viewport"] {
+            --_fl-scroll-area-fade-inline-start: var(--fl-scroll-area-fade-size);
+        }
+
+        [data-element="scroll_area"][data-fade][data-overflow-x-end] > [data-part="viewport"] {
+            --_fl-scroll-area-fade-inline-end: var(--fl-scroll-area-fade-size);
+        }
+    }
+}

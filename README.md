@@ -152,8 +152,9 @@ Start with the layout primitives:
 </div>
 ```
 
-`fl-stack`, `fl-cluster`, `fl-split`, `fl-flank`, `fl-frame`, and `fl-grid`
-adapt to the available width without breakpoint classes. The atomic utilities
+`fl-stack`, `fl-cluster`, `fl-split`, `fl-flank`, `fl-frame`, `fl-grid`,
+`fl-fill`, and `fl-reel` adapt to the available space without breakpoint
+classes. The atomic utilities
 (`fl-p-md`, `fl-gap-sm`, `fl-text-lg`, `fl-bg-primary`, `fl-rounded-lg`, …) are
 the escape hatch. Named motion utilities (`fl-animate-pulse`, `fl-animate-spin`,
 `fl-animate-pop-in`, …) wrap the shared keyframes and turn off under reduced

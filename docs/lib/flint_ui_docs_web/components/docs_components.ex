@@ -610,8 +610,16 @@ defmodule FlintUIDocsWeb.DocsComponents do
 
             for (const row of this.rows) {
               this.byHook.set(row.dataset.partHook, row)
-              row.addEventListener("mouseenter", () => this.activate(row.dataset.partHook))
-              row.addEventListener("focus", () => this.activate(row.dataset.partHook))
+              // Parts may only get a box after their own hook runs (for example
+              // an overlay thumb sized on mount), so measure before activating.
+              row.addEventListener("mouseenter", () => {
+                this.measure()
+                this.activate(row.dataset.partHook)
+              })
+              row.addEventListener("focus", () => {
+                this.measure()
+                this.activate(row.dataset.partHook)
+              })
               row.addEventListener("mouseleave", () => this.clear())
               row.addEventListener("blur", () => this.clear())
             }
@@ -636,6 +644,7 @@ defmodule FlintUIDocsWeb.DocsComponents do
             }
 
             this.canvas.addEventListener("mousemove", this.onMove)
+            this.canvas.addEventListener("pointerenter", () => this.measure())
             this.canvas.addEventListener("mouseleave", () => this.clear())
             this.el.addEventListener("keydown", this.onKeydown)
 

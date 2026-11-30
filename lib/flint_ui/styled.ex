@@ -243,6 +243,7 @@ defmodule FlintUI.Styled do
     FlintUI.Styled.ProgressRing,
     FlintUI.Styled.Radio,
     FlintUI.Styled.RadioGroup,
+    FlintUI.Styled.ScrollArea,
     FlintUI.Styled.Separator,
     FlintUI.Styled.Shell,
     FlintUI.Styled.Slider,

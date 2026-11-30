@@ -17,6 +17,7 @@ export { KnownDate } from "./components/known_date";
 export { Modal } from "./components/modal";
 export { Navbar } from "./components/navbar";
 export { Popover } from "./components/popover";
+export { ScrollArea } from "./components/scroll_area";
 export { Slider } from "./components/slider";
 export { Tabs } from "./components/tabs";
 export { Tooltip } from "./components/tooltip";
