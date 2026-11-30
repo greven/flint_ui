@@ -44,3 +44,35 @@ Contributor reference for settled decisions not yet shipped (excluded from Hex).
 
 - How should a field root join an attached `Group` when the border is on the nested control rather than the wrapper (e.g., `display: contents` breaks the box holding label/hint/errors)?
 - Should native `<input>` inherit Group `size`, or only `[data-element="input"]`?
+
+---
+
+## Pro templates and docs split (`deferred`)
+
+**Settled decisions:**
+
+- **Two repos, not one per artifact.** Keep the public `flint_ui` repo (library, public docs core, free docs app) and a private `flint_ui_pro` repo (Pro template HEEx/CSS, `mix flint.pro.add`, Pro docs app/auth/catalog). Modules and deployables are not repositories; split further only for a concrete release or access boundary.
+- **No Pro source in the public repo.** The public repo must not contain Pro template markup or CSS. Hiding code behind a login inside a public app is not enough: the source would still ship in the repo and deployment.
+- **The docs core stays public.** `flint_ui_docs` (layouts, preview card, code block, markdown/docs page, nav primitives, assets) contains no paid content. Only the Pro templates and the Pro docs app/entitlement layer are private. A private app may depend on the public core.
+- **The free docs keep the preview/marketing surface.** Paid source lives in the Pro docs app and the Pro package. The Pro docs app authenticates and server-renders code only for entitled users; unauthenticated clients must not receive the source in the payload.
+- **Template CSS stays a copied file in user land.** The Pro installer writes `<name>.html.heex` and `<name>.css` into the host app, then appends the stylesheet import. Do not inline structural template CSS into `style` attributes, and do not resolve the stylesheet from `deps/`; import the copy in the host's asset pipeline.
+- **The paywall protects access to source and installation artifacts, not rendered CSS/HTML.** A public preview may expose the visual design; that is accepted. Do not distort the component architecture to hide it.
+- **If one docs deployment is preferred over two apps,** build the Pro-enabled deployment from a private build/overlay that includes the private package. Keep the public docs build free of Pro assets; do not maintain two independent docs UIs.
+
+**Deferred:**
+
+- [ ] After the current template organization work ships, extract the public docs core and create the private Pro docs app.
+- [ ] Move the dashboard template HEEx/CSS, and future templates, out of the public docs app into `flint_ui_pro`.
+- [ ] Add `mix flint.pro.add <template>` with copy, import, required-components output, `--force`, and no-overwrite-by-default behavior.
+- [ ] Add a per-template manifest for source files, destination paths, import lines, required components, and version.
+- [ ] Add entitlement/auth to the Pro docs app and gate template source/CSS; the public docs links to it.
+- [ ] Reuse the public docs core from the Pro docs app instead of copying `Preview`, `CodeBlock`, `Markdown`, layouts, or nav primitives.
+- [ ] Parameterize the public docs template catalog so free and Pro catalogs are configured per app/deployment.
+- [ ] Decide the public preview surface once Pro source leaves the public repo (screenshot, teaser, or live preview from a private service).
+- [ ] Document Pro licensing, installation, updates, and the public/private boundary.
+
+**Open questions:**
+
+- Private delivery: private Git dependency, private Hex repository, or licensed archive/download?
+- Should `flint_ui_docs` become an actual package now, or stay internal to the public repo until the Pro app needs it?
+- Does the Pro docs app live on the same domain behind a route, or on a subdomain?
