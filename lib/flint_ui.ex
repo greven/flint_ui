@@ -55,7 +55,9 @@ defmodule FlintUI do
   - `navlist`
   - `navlist_group`
   - `navlist_item`
+  - `page_content`
   - `page_header`
+  - `page_section`
   - `popover`
   - `progress`
   - `progress_group`
@@ -129,7 +131,9 @@ defmodule FlintUI do
     {:navlist, []},
     {:navlist_group, []},
     {:navlist_item, []},
+    {:page_content, []},
     {:page_header, []},
+    {:page_section, []},
     {:popover, [:open_popover, :close_popover, :toggle_popover]},
     {:progress, []},
     {:progress_group, []},

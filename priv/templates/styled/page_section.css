@@ -1,0 +1,108 @@
+@layer components {
+    /* Page section. A named region under its own heading: a header row with an
+     * optional leading mark, the headline, title, and description, then the
+     * content. The heading tag comes from `title_as`; the root takes its
+     * accessible name from the title. `orientation="horizontal"` puts the text
+     * beside the content above the `md` breakpoint, which mirrors
+     * `FlintUI.Utilities.breakpoints/0`; media queries cannot read custom
+     * properties, so the width is literal.
+     *
+     * Public inputs: the gap around the header, the title size, and the two
+     * column tracks of the horizontal orientation. */
+    [data-element="page_section"][data-page_section] {
+        --fl-page-section-gap: var(--fl-spacing-lg);
+        --fl-page-section-heading-gap: var(--fl-spacing-xs);
+        --fl-page-section-title-size: var(--fl-font-size-lg);
+        --fl-page-section-columns: minmax(14rem, 2fr) minmax(0, 3fr);
+
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        gap: var(--fl-page-section-gap);
+        min-inline-size: 0;
+        color: var(--fl-color-text);
+        font-family: var(--fl-font-sans);
+    }
+
+    [data-element="page_section"][data-orientation="horizontal"] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+    }
+
+    @media (min-width: 48rem) {
+        [data-element="page_section"][data-orientation="horizontal"] {
+            grid-template-columns: var(--fl-page-section-columns);
+        }
+    }
+
+    [data-element="page_section"][data-page_section] > [data-part="header"] {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--fl-spacing-md);
+        min-inline-size: 0;
+    }
+
+    [data-element="page_section"][data-page_section] > [data-part="header"] > [data-part="leading"] {
+        display: flex;
+        flex: none;
+        align-items: center;
+    }
+
+    [data-element="page_section"][data-page_section] > [data-part="header"] > [data-part="heading"] {
+        display: flex;
+        flex: 1 1 20rem;
+        flex-direction: column;
+        gap: var(--fl-page-section-heading-gap);
+        min-inline-size: 0;
+    }
+
+    [data-element="page_section"][data-page_section]
+        > [data-part="header"]
+        > [data-part="heading"]
+        > [data-part="headline"] {
+        margin: 0;
+        color: var(--fl-color-text-muted);
+        font-size: var(--fl-font-size-sm);
+        font-weight: var(--fl-font-weight-medium);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="page_section"][data-page_section]
+        > [data-part="header"]
+        > [data-part="heading"]
+        > [data-part="title"] {
+        margin: 0;
+        color: var(--fl-color-text-highlighted);
+        font-size: var(--fl-page-section-title-size);
+        font-weight: var(--fl-font-weight-semibold);
+        letter-spacing: -0.01em;
+        line-height: var(--fl-line-height-md);
+        text-wrap: balance;
+    }
+
+    [data-element="page_section"][data-page_section]
+        > [data-part="header"]
+        > [data-part="heading"]
+        > [data-part="description"] {
+        margin: 0;
+        max-inline-size: 60ch;
+        color: var(--fl-color-text-toned);
+        font-size: var(--fl-font-size-sm);
+        line-height: var(--fl-line-height-sm);
+        text-wrap: pretty;
+    }
+
+    [data-element="page_section"][data-page_section] > [data-part="header"] > [data-part="actions"] {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--fl-spacing-sm);
+    }
+
+    [data-element="page_section"][data-page_section] > [data-part="body"] {
+        min-inline-size: 0;
+    }
+}

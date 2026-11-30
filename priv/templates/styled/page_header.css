@@ -1,11 +1,13 @@
 @layer components {
     /* Page header. A local header inside the page body: breadcrumbs, a title
      * row, and optional tabs. Public inputs: surface, border, padding, and the
-     * sticky offset. */
+     * sticky offset. The inline padding defaults to the page-level
+     * `--fl-page-padding-inline`, so the header aligns with the page content
+     * region when both read it. */
     [data-element="page_header"] {
         --fl-page-header-surface: var(--fl-color-surface);
         --fl-page-header-border: var(--fl-color-border);
-        --fl-page-header-padding-inline: var(--fl-spacing-lg);
+        --fl-page-header-padding-inline: var(--fl-page-padding-inline, var(--fl-spacing-lg));
         --fl-page-header-padding-block: var(--fl-spacing-md);
         --fl-page-header-offset: 0px;
 

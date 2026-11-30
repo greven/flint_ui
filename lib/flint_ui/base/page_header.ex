@@ -27,6 +27,13 @@ defmodule FlintUI.Base.PageHeader do
   the inline end of the title row, `:meta` renders under the description, and
   `:tabs` spans the full width below the row. Each slot is optional.
 
+  ## Page padding
+
+  The inline padding follows `--fl-page-padding-inline`, which the page content
+  region also reads. Set that variable once on an ancestor of both, such as the
+  shell, and the title and the content stay aligned across breakpoints.
+  `--fl-page-header-padding-inline` overrides it for the header alone.
+
   ## Title level
 
   `title_as` chooses the heading element. It defaults to `h1`, which is right

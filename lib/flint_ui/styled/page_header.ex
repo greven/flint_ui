@@ -47,8 +47,9 @@ defmodule FlintUI.Styled.PageHeader do
         ),
         Var.new(
           name: "--fl-page-header-padding-inline",
-          default: "var(--fl-spacing-lg)",
-          doc: "The inline padding of the header. Match it to the content wrapper."
+          default: "var(--fl-page-padding-inline, var(--fl-spacing-lg))",
+          doc:
+            "The inline padding of the header. It reads the page-level `--fl-page-padding-inline` first, so the header stays aligned with the page content region; set this variable to override the header alone."
         ),
         Var.new(
           name: "--fl-page-header-padding-block",

@@ -49,7 +49,7 @@ defmodule FlintUIDocsWeb.Templates do
         }
       ],
       tags: ["Sidebar", "App shell", "Responsive"],
-      components: ~w(shell page_header navlist navlist_group navlist_item avatar
+      components: ~w(shell page_header page_content navlist navlist_group navlist_item avatar
         dropdown dropdown_header dropdown_item dropdown_separator icon button),
       module: Dashboard,
       view: :dashboard

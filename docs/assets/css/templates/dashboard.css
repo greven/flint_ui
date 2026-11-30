@@ -49,20 +49,21 @@
     margin-block-start: 1.5rem;
 }
 
-/* Page header ------------------------------------------------------------ */
+/* Page frame ------------------------------------------------------------- */
 
 [data-template="dashboard"] .td-main {
+    /* `--fl-page-padding-inline` is the page-level input: the header and the
+     * content region both read it, so one value aligns the title, the actions,
+     * and the content. */
+    --fl-page-padding-inline: 2.5rem;
+
     display: flex;
     flex-direction: column;
     block-size: 100%;
     min-block-size: 0;
 }
 
-[data-template="dashboard"] .td-page {
-    --fl-page-header-padding-inline: 2.5rem;
-}
-
-[data-template="dashboard"] .td-page > [data-part="leading"] {
+[data-template="dashboard"] .td-page > [data-part="row"] > [data-part="leading"] {
     display: none;
 }
 
@@ -87,10 +88,7 @@
 /* Content ---------------------------------------------------------------- */
 
 [data-template="dashboard"] .td-body {
-    display: flex;
-    flex: 1 1 auto;
-    min-block-size: 0;
-    padding: 2.5rem;
+    --fl-page-content-padding-block: 2.5rem;
 }
 
 [data-template="dashboard"] .td-canvas {
@@ -115,11 +113,11 @@
         --fl-shell-padding: 1.5rem;
     }
 
-    [data-template="dashboard"] .td-page {
-        --fl-page-header-padding-inline: 1.25rem;
+    [data-template="dashboard"] .td-main {
+        --fl-page-padding-inline: 1.25rem;
     }
 
-    [data-template="dashboard"] .td-page > [data-part="leading"] {
+    [data-template="dashboard"] .td-page > [data-part="row"] > [data-part="leading"] {
         display: flex;
     }
 
@@ -128,7 +126,7 @@
     }
 
     [data-template="dashboard"] .td-body {
-        padding: 1.25rem;
+        --fl-page-content-padding-block: 1.25rem;
     }
 }
 

@@ -1,0 +1,53 @@
+@layer components {
+    /* Page content. The block region under a page header: it carries the
+     * page's block and inline padding, gaps its top-level regions, and fills a
+     * flex parent. `--fl-page-padding-inline` is the page-level input it shares
+     * with `[data-element="page_header"]`, so the title and the content align.
+     * Public inputs: the two padding vars and `--fl-page-content-gap`. */
+    [data-element="page_content"][data-page_content] {
+        --fl-page-content-padding-inline: var(--fl-page-padding-inline, var(--fl-spacing-lg));
+        --fl-page-content-padding-block: var(--fl-spacing-lg);
+        --fl-page-content-gap: var(--fl-spacing-xl);
+
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        gap: var(--fl-page-content-gap);
+        inline-size: 100%;
+        min-block-size: 0;
+        min-inline-size: 0;
+        padding-block: var(--fl-page-content-padding-block);
+        padding-inline: var(--fl-page-content-padding-inline);
+        color: var(--fl-color-text);
+        font-family: var(--fl-font-sans);
+    }
+
+    [data-element="page_content"][data-gap="0"] {
+        --fl-page-content-gap: 0;
+    }
+
+    [data-element="page_content"][data-gap="xs"] {
+        --fl-page-content-gap: var(--fl-spacing-xs);
+    }
+
+    [data-element="page_content"][data-gap="sm"] {
+        --fl-page-content-gap: var(--fl-spacing-sm);
+    }
+
+    [data-element="page_content"][data-gap="md"] {
+        --fl-page-content-gap: var(--fl-spacing-md);
+    }
+
+    [data-element="page_content"][data-gap="lg"] {
+        --fl-page-content-gap: var(--fl-spacing-lg);
+    }
+
+    [data-element="page_content"][data-gap="2xl"] {
+        --fl-page-content-gap: var(--fl-spacing-2xl);
+    }
+
+    [data-element="page_content"][data-gap="3xl"] {
+        --fl-page-content-gap: var(--fl-spacing-3xl);
+    }
+}
