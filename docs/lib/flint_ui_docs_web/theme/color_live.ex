@@ -44,7 +44,7 @@ defmodule FlintUIDocsWeb.Theme.ColorLive do
         data-active-palette={@active_palette}
         class="max-w-3xl"
       >
-        <DocsComponents.page_header
+        <DocsComponents.docs_page_header
           title="Color"
           subtitle="Color has three layers: a palette of raw hues, semantic roles that point at those hues, and a color prop that selects either one."
         />

@@ -91,6 +91,13 @@ defmodule FlintUIDocsWeb.Docs.Shell do
         ]
       },
       %{tab: :styled, section: :usage, id: :inset, title: "Inset panel"},
+      %{
+        tab: :styled,
+        section: :usage,
+        id: :sidebar_chrome,
+        title: "Sidebar header and footer"
+      },
+      %{tab: :styled, section: :usage, id: :main_inset, title: "Main content panel"},
       %{tab: :css, section: :layout_inputs, id: :inputs, title: "Layout inputs"}
     ]
   end
@@ -142,7 +149,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
           <Components.header sticky={false} collapse="never" surface="transparent">
             <:brand>
               <span class="fl-cluster fl-items-center fl-gap-sm fl-font-semibold">
-                <Components.icon name="lucide-box" class="fl-text-toned" /> Acme
+                <Components.icon name="lucide-box" class="fl-text-toned" /> BoxInc
               </span>
             </:brand>
             <:actions>
@@ -184,7 +191,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
         </:aside>
 
         <:footer :if={props.show_footer}>
-          <p class="fl-text-sm fl-text-muted">Acme workspace</p>
+          <p class="fl-text-sm fl-text-muted">BoxInc workspace</p>
         </:footer>
       </Components.shell>
     </.preview>
@@ -267,7 +274,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
           <Components.header sticky={false} collapse="never">
             <:brand>
               <span class="fl-cluster fl-items-center fl-gap-sm fl-font-semibold">
-                <Components.icon name="lucide-box" class="fl-text-toned" /> Acme
+                <Components.icon name="lucide-box" class="fl-text-toned" /> BoxInc
               </span>
             </:brand>
             <:actions>
@@ -318,7 +325,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
       >
         <:header>
           <div class="fl-flex fl-items-center fl-justify-between fl-gap-lg fl-px-lg fl-py-sm">
-            <span class="fl-text-sm fl-font-semibold">Acme</span>
+            <span class="fl-text-sm fl-font-semibold">BoxInc</span>
             <span class="fl-text-xs fl-text-muted">Workspace</span>
           </div>
         </:header>
@@ -349,8 +356,81 @@ defmodule FlintUIDocsWeb.Docs.Shell do
         </:aside>
 
         <:footer>
-          <p class="fl-text-sm fl-text-muted">Acme workspace</p>
+          <p class="fl-text-sm fl-text-muted">BoxInc workspace</p>
         </:footer>
+      </Components.shell>
+    </.preview>
+    """
+  end
+
+  def render_section(%{section: :usage, id: :sidebar_chrome} = assigns) do
+    ~H"""
+    <.prose content={
+      ~s|`:sidebar_header` and `:sidebar_footer` are pinned regions inside the sidebar drawer: the header sits above the scrolling nav and the footer stays at the bottom. Use them for a brand row, a workspace switcher, or a user menu; both stay in place while a long nav scrolls.|
+    } />
+
+    <.preview {assigns} code={sidebar_chrome_code()} canvas_class="preview-app" chrome fullscreen>
+      <Components.shell
+        id={"#{@preview_id}-chrome-shell"}
+        layout="app"
+        collapse="never"
+        main_as="div"
+      >
+        <:sidebar_header>
+          <div class="fl-flex fl-items-center fl-gap-sm fl-font-semibold">
+            <Components.icon name="lucide-box" class="fl-text-toned" /> BoxInc
+          </div>
+        </:sidebar_header>
+
+        <:sidebar>
+          <Components.navlist label="Workspace" rail>
+            <Components.navlist_item navigate="/dashboard" active>Dashboard</Components.navlist_item>
+            <Components.navlist_item navigate="/projects">Projects</Components.navlist_item>
+            <Components.navlist_item navigate="/team">Team</Components.navlist_item>
+          </Components.navlist>
+        </:sidebar>
+
+        <:sidebar_footer>
+          <div class="fl-text-sm fl-text-muted">ada@lovelace.io</div>
+        </:sidebar_footer>
+
+        <div class="fl-p-lg">
+          <p class="fl-text-sm fl-text-toned">
+            The header and footer stay pinned while the sidebar navigation scrolls.
+          </p>
+        </div>
+      </Components.shell>
+    </.preview>
+    """
+  end
+
+  def render_section(%{section: :usage, id: :main_inset} = assigns) do
+    ~H"""
+    <.prose content={
+      ~s|`main_inset` panels the main region only, leaving the sidebar and aside flush. The gutter follows `--fl-shell-inset` and the border follows `--fl-shell-divider`; `outline={false}` keeps the rounded surface without the border. It is ignored when the whole-body `inset` is also set.|
+    } />
+
+    <.preview {assigns} code={main_inset_code()} canvas_class="preview-app" chrome fullscreen>
+      <Components.shell
+        id={"#{@preview_id}-main-inset-shell"}
+        layout="app"
+        main_inset
+        collapse="never"
+        main_as="div"
+      >
+        <:sidebar>
+          <Components.navlist label="Workspace" rail>
+            <Components.navlist_item navigate="/dashboard" active>Dashboard</Components.navlist_item>
+            <Components.navlist_item navigate="/projects">Projects</Components.navlist_item>
+          </Components.navlist>
+        </:sidebar>
+
+        <div class="fl-p-lg">
+          <h2 class="fl-text-lg fl-font-semibold">Main panel</h2>
+          <p class="fl-mt-sm fl-text-sm fl-text-toned">
+            Only the main region gets the gutter, border, and rounded corners.
+          </p>
+        </div>
       </Components.shell>
     </.preview>
     """
@@ -368,6 +448,12 @@ defmodule FlintUIDocsWeb.Docs.Shell do
       Drawer styles apply before hydration, so the sidebar never flashes in flow; with scripting disabled CSS keeps it in flow instead of hiding it.
       Use the `FlintUI.drawer` page when you need a standalone drawer or a bottom sheet with snap points.|
     } />
+    <.prose content={
+      ~s|The in-flow rail uses `--fl-shell-sidebar-size`; the off-canvas drawer uses `--fl-shell-sidebar-drawer-size`, which defaults to the rail size. Set the drawer size when the rail is fluid, such as `clamp(15rem, 24%, 22rem)`, so the mobile panel keeps a usable width.|
+    } />
+    <.prose content={
+      ~s|The `collapse` value and the CSS breakpoint are the same contract. Custom CSS must use the matching media query: `sm` is 40rem, `md` is 48rem, `lg` is 64rem, `xl` is 80rem, and `2xl` is 96rem; `always` overlays at every width and `never` stays in flow. The shell publishes `data-collapse` so custom selectors can stay scoped to the mode.|
+    } />
 
     <.preview :let={props} {assigns} code={&drawer_code/1} canvas_class="h-96" chrome fullscreen>
       <Components.shell
@@ -382,7 +468,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
           <Components.header sticky={false} collapse="never">
             <:brand>
               <span class="fl-cluster fl-items-center fl-gap-sm fl-font-semibold">
-                <Components.icon name="lucide-box" class="fl-text-toned" /> Acme
+                <Components.icon name="lucide-box" class="fl-text-toned" /> BoxInc
               </span>
             </:brand>
             <:actions>
@@ -417,7 +503,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
         </Components.container>
 
         <:footer>
-          <p class="fl-text-sm fl-text-muted">Acme workspace</p>
+          <p class="fl-text-sm fl-text-muted">BoxInc workspace</p>
         </:footer>
       </Components.shell>
     </.preview>
@@ -444,7 +530,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
         <Components.header sticky={false} collapse="never">
           <:brand>
             <span class="fl-cluster fl-items-center fl-gap-sm fl-font-semibold">
-              <Components.icon name="lucide-box" class="fl-text-toned" /> Acme
+              <Components.icon name="lucide-box" class="fl-text-toned" /> BoxInc
             </span>
           </:brand>
           <:nav>
@@ -516,7 +602,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
         """
         <:header>
           <.header sticky={false} collapse="never" surface="transparent">
-            <:brand>Acme</:brand>
+            <:brand>BoxInc</:brand>
             <:actions><.button size="sm">Sign in</.button></:actions>
           </.header>
         </:header>
@@ -543,7 +629,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
           <a href="#usage">Usage</a>
         </:aside>
         """,
-      props.show_footer && "<:footer>Acme workspace</:footer>"
+      props.show_footer && "<:footer>BoxInc workspace</:footer>"
     ]
     |> Enum.reject(&(&1 in [nil, false]))
     |> Enum.map_join("\n\n", &String.trim/1)
@@ -572,7 +658,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
     """
     #{header}
       <.header sticky={false} collapse="never">
-        <:brand>Acme</:brand>
+        <:brand>BoxInc</:brand>
         <:actions><.button size="sm">Sign in</.button></:actions>
       </.header>
     </:header>
@@ -585,6 +671,52 @@ defmodule FlintUIDocsWeb.Docs.Shell do
     |> String.trim()
   end
 
+  defp sidebar_chrome_code do
+    Snippet.tag(
+      ".shell",
+      [~s(layout="app"), ~s(collapse="never")],
+      """
+      <:sidebar_header>
+        <div class="brand">BoxInc</div>
+      </:sidebar_header>
+
+      <:sidebar>
+        <.navlist label="Workspace" rail>
+          <.navlist_item navigate="/dashboard" active>Dashboard</.navlist_item>
+          <.navlist_item navigate="/projects">Projects</.navlist_item>
+        </.navlist>
+      </:sidebar>
+
+      <:sidebar_footer>
+        <div class="account">ada@lovelace.io</div>
+      </:sidebar_footer>
+
+      <.container size="md">
+        <h1>Dashboard</h1>
+      </.container>
+      """
+    )
+  end
+
+  defp main_inset_code do
+    Snippet.tag(
+      ".shell",
+      [~s(layout="app"), "main_inset", ~s(collapse="never")],
+      """
+      <:sidebar>
+        <.navlist label="Workspace" rail>
+          <.navlist_item navigate="/dashboard" active>Dashboard</.navlist_item>
+          <.navlist_item navigate="/projects">Projects</.navlist_item>
+        </.navlist>
+      </:sidebar>
+
+      <.container size="md">
+        <h1>Main panel</h1>
+      </.container>
+      """
+    )
+  end
+
   defp inset_code(_props) do
     Snippet.tag(".shell", ["inset", ~s(collapse="never")], inset_body_code())
   end
@@ -592,7 +724,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
   defp inset_body_code do
     """
     <:header>
-      <div class="app-header">Acme</div>
+      <div class="app-header">BoxInc</div>
     </:header>
 
     <:sidebar>
@@ -611,7 +743,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
       <p>On this page</p>
     </:aside>
 
-    <:footer>Acme workspace</:footer>
+    <:footer>BoxInc workspace</:footer>
     """
     |> String.trim()
   end
@@ -633,7 +765,7 @@ defmodule FlintUIDocsWeb.Docs.Shell do
     """
     <:header>
       <.header sticky={false} collapse="never">
-        <:brand>Acme</:brand>
+        <:brand>BoxInc</:brand>
         <:actions>
           <button data-drawer-toggle="app-shell-sidebar">Menu</button>
         </:actions>

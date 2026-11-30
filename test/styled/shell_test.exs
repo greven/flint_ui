@@ -30,6 +30,7 @@ defmodule FlintUI.Styled.ShellTest do
           sidebar_surface="transparent"
           aside_surface="strong"
           inset
+          main_inset
           dividers={false}
           outline={false}
           collapse="always"
@@ -68,7 +69,9 @@ defmodule FlintUI.Styled.ShellTest do
         <.shell id="app-shell">
           <:banner class="banner-class">Banner</:banner>
           <:header class="header-class">Header</:header>
+          <:sidebar_header class="sidebar-header-class">Sidebar header</:sidebar_header>
           <:sidebar class="sidebar-class">Sidebar</:sidebar>
+          <:sidebar_footer class="sidebar-footer-class">Sidebar footer</:sidebar_footer>
           <:aside class="aside-class">Aside</:aside>
           Main
           <:footer class="footer-class">Footer</:footer>
@@ -116,6 +119,7 @@ defmodule FlintUI.Styled.ShellTest do
     assert attr(document, :shell, "data-dividers") == []
     assert attr(document, :shell, "data-outline") == []
     assert attr(document, :shell, "data-inset") == [""]
+    assert attr(document, :shell, "data-main-inset") == [""]
     assert attr(document, :shell, "data-collapse") == ["always"]
     assert attr(document, :drawer, "data-side") == ["end"]
     assert attr(document, :drawer, "data-collapse") == ["always"]
@@ -137,8 +141,29 @@ defmodule FlintUI.Styled.ShellTest do
           {"aside", "aside-class"},
           {"footer", "footer-class"}
         ] do
-      assert part_attr(document, part, "class") == [class]
+      node =
+        if part in ["banner", "header", "footer"],
+          do: LazyHTML.query(document, ~s([data-element="shell"] > [data-part="#{part}"])),
+          else: part(document, part)
+
+      assert LazyHTML.attribute(node, "class") == [class]
     end
+  end
+
+  test "renders the sidebar header and footer regions", %{wrapper: wrapper} do
+    document = render(wrapper, :slot_classes)
+    sidebar = root(document, :drawer)
+
+    assert attr(document, :shell, "data-sidebar-header") == [""]
+    assert attr(document, :shell, "data-sidebar-footer") == [""]
+
+    header = LazyHTML.query(sidebar, ~s([data-part="header"]))
+    footer = LazyHTML.query(sidebar, ~s([data-part="footer"]))
+
+    assert LazyHTML.attribute(header, "class") == ["sidebar-header-class"]
+    assert LazyHTML.attribute(footer, "class") == ["sidebar-footer-class"]
+    assert LazyHTML.text(header) |> String.trim() == "Sidebar header"
+    assert LazyHTML.text(footer) |> String.trim() == "Sidebar footer"
   end
 
   test "omits the drawer when there is no sidebar", %{wrapper: wrapper} do

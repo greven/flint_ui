@@ -15,13 +15,13 @@ defmodule FlintUIDocsWeb.ThemesLive do
     ~H"""
     <Layouts.app flash={@flash} page={:themes}>
       <div class="mx-auto max-w-2xl py-10">
-        <DocsComponents.page_header title="Themes">
+        <DocsComponents.docs_page_header title="Themes">
           <:description>
             A visual theme editor is on the way. For now, the
             <.link navigate={~p"/guides/theming"} class="docs-link">Theming guide</.link>
             covers tokens, presets, and full color scales.
           </:description>
-        </DocsComponents.page_header>
+        </DocsComponents.docs_page_header>
       </div>
     </Layouts.app>
     """

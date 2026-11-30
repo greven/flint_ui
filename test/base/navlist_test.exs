@@ -41,6 +41,7 @@ defmodule FlintUI.Base.NavlistTest do
       ~H"""
       <.navlist>
         <.navlist_group label="Overview" collapsible={false}>
+          <:action><button type="button">Add</button></:action>
           <.navlist_item navigate="/docs">Introduction</.navlist_item>
         </.navlist_group>
       </.navlist>
@@ -162,6 +163,14 @@ defmodule FlintUI.Base.NavlistTest do
     assert LazyHTML.attribute(header, "aria-expanded") == []
     assert LazyHTML.attribute(content, "hidden") == []
     assert LazyHTML.query(content, "button") |> Enum.count() == 0
+
+    assert LazyHTML.text(LazyHTML.query(group, ~s([data-part="action"]))) |> String.trim() ==
+             "Add"
+
+    assert LazyHTML.query(group, ~s([data-part="row"] > [data-part="action"]))
+           |> LazyHTML.to_html() =~ "Add"
+
+    refute LazyHTML.query(header, "button") |> LazyHTML.to_html() =~ "Add"
   end
 
   test "a disabled item renders non-focusable text and drops its destination" do

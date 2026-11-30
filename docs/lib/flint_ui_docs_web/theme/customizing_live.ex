@@ -16,7 +16,7 @@ defmodule FlintUIDocsWeb.Theme.CustomizingLive do
     ~H"""
     <Layouts.app flash={@flash} section={:guides} page={:theming_customizing}>
       <div class="max-w-3xl">
-        <DocsComponents.page_header
+        <DocsComponents.docs_page_header
           title="Customizing"
           subtitle="Change the token that owns the decision. Start with a shared token, then remap a hue or override a single instance only when the broader change is wrong."
         />

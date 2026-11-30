@@ -13,11 +13,20 @@ slot is empty. Headless link and active behavior comes from
 def <%= @name %>(assigns) do
   ~H"""
   <FlintUI.navlist_item data-navlist_item class={@class} {@rest}>
-    {render_slot(@leading)}
-    <FlintUI.icon :if={@icon} name={@icon} />
-    {render_slot(@inner_block) || @text}
-    {render_slot(@trailing)}
-    <FlintUI.icon :if={@trailing_icon} name={@trailing_icon} />
+    <span :if={@leading != [] or @icon} data-part="leading">
+      {render_slot(@leading)}
+      <FlintUI.icon :if={@icon && !@tooltip} name={@icon} />
+      <FlintUI.tooltip :if={@icon && @tooltip} text={@tooltip} placement="right">
+        <FlintUI.icon name={@icon} />
+      </FlintUI.tooltip>
+    </span>
+
+    <span data-part="label">{render_slot(@inner_block) || @text}</span>
+
+    <span :if={@trailing != [] or @trailing_icon} data-part="trailing">
+      {render_slot(@trailing)}
+      <FlintUI.icon :if={@trailing_icon} name={@trailing_icon} />
+    </span>
   </FlintUI.navlist_item>
   """
 end

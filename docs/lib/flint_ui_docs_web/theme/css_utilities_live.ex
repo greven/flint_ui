@@ -41,7 +41,7 @@ defmodule FlintUIDocsWeb.Theme.CssUtilitiesLive do
     ~H"""
     <Layouts.app flash={@flash} section={:guides} page={:theming_css_utilities}>
       <div class="max-w-3xl">
-        <DocsComponents.page_header
+        <DocsComponents.docs_page_header
           title="CSS Utilities"
           subtitle="A small, fixed utility layer for layout, spacing, motion, and theme-aware styling. It is included by default and reads the same --fl-* tokens as the components."
         />

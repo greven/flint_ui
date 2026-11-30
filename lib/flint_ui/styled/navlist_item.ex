@@ -33,6 +33,12 @@ defmodule FlintUI.Styled.NavlistItem do
             "An icon CSS class rendered after the item's content, such as a badge or chevron. The icon is decorative."
         ),
         Attr.new(
+          name: :tooltip,
+          type: :string,
+          doc:
+            "A label for the item's icon, rendered as a tooltip on hover and focus. Use it when the item is icon-only."
+        ),
+        Attr.new(
           name: :text,
           type: :string,
           fills_content: true,

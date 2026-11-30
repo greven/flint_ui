@@ -19,6 +19,8 @@
 
 @import "./flint-utilities.css";
 
+@import "./templates/dashboard.css";
+
 @import "./highlight.css";
 
 /* Docs typefaces. `font-sans` is the default body face; `font-display` is the
@@ -304,6 +306,103 @@ html[data-flint-sound="on"] [data-sound-icon="off"] {
     block-size: 100%;
     min-block-size: 0;
     max-block-size: none;
+}
+
+/* Bounded app-shell previews. The canvas keeps a fixed height; the shell fills
+ * it. Fullscreen drops the fixed height. */
+.preview-app {
+    block-size: 24rem;
+}
+
+.preview-app [data-element="shell"][data-layout="app"] {
+    block-size: 100%;
+    min-block-size: 0;
+}
+
+/* Template previews. The canvas is a bounded app frame; the preview root fills
+ * it and the app shell fills the root. Fullscreen drops the fixed height. */
+.template-stage {
+    block-size: 58rem;
+}
+
+.template-stage .td-preview {
+    block-size: 100%;
+    min-block-size: 0;
+}
+
+.template-stage .td-preview > [data-element="shell"][data-layout="app"] {
+    block-size: 100%;
+    min-block-size: 0;
+}
+
+@media (max-width: 47.999rem) {
+    .template-stage {
+        block-size: 40rem;
+    }
+}
+
+/* Template card thumbnail. A miniature of the shell, drawn with tokens so it
+ * follows the docs theme. */
+.template-thumb {
+    display: grid;
+    grid-template-columns: 30% minmax(0, 1fr);
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 1px solid var(--fl-color-border-strong);
+    border-radius: var(--fl-radius-md);
+    background: var(--fl-color-surface);
+}
+
+.template-thumb-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border-inline-end: 1px solid var(--fl-color-border-strong);
+}
+
+.template-thumb-brand {
+    display: block;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border-radius: var(--fl-radius-sm);
+    background: var(--fl-color-primary);
+}
+
+.template-thumb-row {
+    display: block;
+    block-size: 0.375rem;
+    border-radius: var(--fl-radius-full);
+    background: var(--fl-color-surface-strong);
+}
+
+.template-thumb-row[data-short] {
+    inline-size: 70%;
+}
+
+.template-thumb-main {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+}
+
+.template-thumb-header {
+    display: block;
+    block-size: 1.75rem;
+    border-block-end: 1px solid var(--fl-color-border-strong);
+}
+
+.template-thumb-canvas {
+    display: block;
+    flex: 1 1 auto;
+    margin: 0.75rem;
+    border: 1px dashed var(--fl-color-border-strong);
+    border-radius: var(--fl-radius-sm);
+    background-image: repeating-linear-gradient(
+        45deg,
+        var(--fl-color-border) 0 1px,
+        transparent 1px 8px
+    );
 }
 
 [data-nav-group] [data-nav-toggle] .lucide-chevron-right {

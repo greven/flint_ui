@@ -21,6 +21,7 @@ def <%= @name %>(assigns) do
   ~H"""
   <FlintUI.header
     data-header
+    data-size={@size}
     data-sticky={@sticky}
     data-surface={@surface}
     data-outline={@outline}

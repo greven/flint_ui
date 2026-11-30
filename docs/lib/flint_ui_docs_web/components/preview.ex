@@ -59,6 +59,10 @@ defmodule FlintUIDocsWeb.Preview do
   frame instead of floating in a padded card. The title bar is decoration, so
   fullscreen hides it along with the border and radius.
 
+  Set `inert_links` when the demo contains real destinations that should not
+  navigate in the docs, such as a template's sidebar. The wrapper blocks anchor
+  activation while the demo stays interactive.
+
   Set `code_only` to drop the demo canvas and controls and keep just the code
   panel: the header, flavors, source toggle, copy button, and collapse still
   work. A code-only preview needs `code` or `codes` and cannot be combined with
@@ -92,6 +96,7 @@ defmodule FlintUIDocsWeb.Preview do
   attr :fullscreen, :boolean, default: false
   attr :flush, :boolean, default: false
   attr :chrome, :boolean, default: false
+  attr :inert_links, :boolean, default: false
   attr :canvas_class, :any, default: nil
   attr :class, :any, default: nil
   slot :inner_block, required: false
@@ -199,7 +204,16 @@ defmodule FlintUIDocsWeb.Preview do
                 @canvas_class
               ]}
             >
-              {render_slot(@inner_block, @props)}
+              <FlintUIDocsWeb.InertLinks.inert_links
+                :if={@inert_links}
+                id={"#{@preview_id}-inert-links"}
+              >
+                {render_slot(@inner_block, @props)}
+              </FlintUIDocsWeb.InertLinks.inert_links>
+
+              <div :if={!@inert_links} class="fl-contents">
+                {render_slot(@inner_block, @props)}
+              </div>
             </div>
 
             <div

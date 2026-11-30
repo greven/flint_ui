@@ -15,7 +15,7 @@ defmodule FlintUIDocsWeb.FlagsLive do
     ~H"""
     <Layouts.app flash={@flash} section={:guides} page={:flags}>
       <div class="max-w-3xl">
-        <DocsComponents.page_header title="Flags">
+        <DocsComponents.docs_page_header title="Flags">
           <:description>
             <code class="docs-code font-mono">&lt;.flag&gt;</code>
             loads a copied SVG from <code class="docs-code font-mono">/images/flags</code>
@@ -24,7 +24,7 @@ defmodule FlintUIDocsWeb.FlagsLive do
             runtime, the code can be dynamic and the same markup works with
             Tailwind or plain CSS. No class scanning or safelist is involved.
           </:description>
-        </DocsComponents.page_header>
+        </DocsComponents.docs_page_header>
 
         <DocsComponents.section title="Install assets" id="install">
           <DocsComponents.content_paragraph>

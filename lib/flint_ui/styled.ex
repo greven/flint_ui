@@ -237,6 +237,7 @@ defmodule FlintUI.Styled do
     FlintUI.Styled.Navlist,
     FlintUI.Styled.NavlistGroup,
     FlintUI.Styled.NavlistItem,
+    FlintUI.Styled.PageHeader,
     FlintUI.Styled.Popover,
     FlintUI.Styled.Progress,
     FlintUI.Styled.ProgressGroup,

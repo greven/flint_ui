@@ -27,7 +27,7 @@ defmodule FlintUIDocsWeb.DocsComponents do
   slot :description, doc: "Rich intro content used instead of `subtitle`."
   slot :meta, doc: "Badges or metadata rendered below the intro."
 
-  def page_header(assigns) do
+  def docs_page_header(assigns) do
     ~H"""
     <header class={@class}>
       <div class="flex flex-wrap items-start justify-between gap-4">
@@ -54,7 +54,7 @@ defmodule FlintUIDocsWeb.DocsComponents do
 
   def component_header(assigns) do
     ~H"""
-    <.page_header title={@title} subtitle={@subtitle} class="mb-16">
+    <.docs_page_header title={@title} subtitle={@subtitle} class="mb-16">
       <:actions :if={@links != []}>
         <div class="flex flex-wrap items-center gap-2">
           <Components.button
@@ -93,7 +93,7 @@ defmodule FlintUIDocsWeb.DocsComponents do
           </Components.badge>
         </div>
       </:meta>
-    </.page_header>
+    </.docs_page_header>
     """
   end
 

@@ -78,7 +78,7 @@ defmodule FlintUIDocsWeb.SoundLive do
     ~H"""
     <Layouts.app flash={@flash} section={:guides} page={:sound}>
       <div class="max-w-3xl">
-        <DocsComponents.page_header
+        <DocsComponents.docs_page_header
           title="Sounds"
           subtitle="FlintUI can give interaction a voice: short cues synthesized in the browser with the Web Audio API. There are no audio files, no network requests, and nothing plays until you ask for it."
         >
@@ -96,7 +96,7 @@ defmodule FlintUIDocsWeb.SoundLive do
               (MIT) — the same seven families, four themes, and four dials.
             </p>
           </:meta>
-        </DocsComponents.page_header>
+        </DocsComponents.docs_page_header>
       </div>
 
       <DocsComponents.section title="Setup" id="setup">

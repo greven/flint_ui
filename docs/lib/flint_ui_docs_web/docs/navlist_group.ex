@@ -20,7 +20,7 @@ defmodule FlintUIDocsWeb.Docs.NavlistGroup do
   def render_section(%{section: :usage, id: :basic} = assigns) do
     ~H"""
     <.prose content={
-      ~S|This component is used inside `<.navlist>` and contains `<.navlist_item>` links. Please see the [Navlist docs](/components/navlist) for the static and collapsible group patterns and more examples.|
+      ~S|This component is used inside `<.navlist>` and contains `<.navlist_item>` links. A group is an uppercase section label by default; `variant="label"` keeps it as a section label in sentence case, and `variant="nav"` renders the header like a nav item for collapsible branches and favorites. Please see the [Navlist docs](/components/navlist) for the static, collapsible, and variant patterns and more examples.|
     } />
     """
   end

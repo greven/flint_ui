@@ -11,11 +11,13 @@
      * properties, so the widths are literal. */
     [data-element="shell"] {
         --fl-shell-sidebar-size: 16rem;
+        --fl-shell-sidebar-drawer-size: var(--fl-shell-sidebar-size);
         --fl-shell-aside-size: 16rem;
         --fl-shell-gap: var(--fl-spacing-md);
         --fl-shell-padding: var(--fl-spacing-lg);
         --fl-shell-offset: 0px;
         --fl-shell-inset: 0.5rem;
+        --fl-shell-divider: var(--fl-color-border);
 
         position: relative;
         display: flex;
@@ -141,7 +143,7 @@
     /* The sidebar is a Drawer. Give it the shell rail width and let the drawer
      * body carry the rail padding, so overlay and in-flow modes match. */
     [data-element="shell"] > [data-part="body"] > [data-part="sidebar"] {
-        --fl-drawer-size: var(--fl-shell-sidebar-size);
+        --fl-drawer-size: var(--fl-shell-sidebar-drawer-size);
         --fl-drawer-padding: var(--fl-shell-padding);
 
         min-block-size: 0;
@@ -171,12 +173,22 @@
 
     [data-element="shell"][data-sidebar-position="start"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
         border-inline-start: 0;
-        border-inline-end: 1px solid var(--fl-color-border);
+        border-inline-end: 1px solid var(--fl-shell-divider);
     }
 
     [data-element="shell"][data-sidebar-position="end"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
-        border-inline-start: 1px solid var(--fl-color-border);
+        border-inline-start: 1px solid var(--fl-shell-divider);
         border-inline-end: 0;
+    }
+
+    /* The sidebar header and footer are drawer regions, so they stay fixed
+     * while the nav body scrolls. The footer keeps the shell's chrome line. */
+    [data-element="shell"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] > [data-part="footer"] {
+        border-block-start-color: var(--fl-shell-divider);
+    }
+
+    [data-element="shell"]:not([data-dividers]) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] > [data-part="footer"] {
+        border-block-start: 0;
     }
 
     [data-element="shell"][data-collapse="never"]:not([data-dividers]) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
@@ -206,12 +218,12 @@
     }
 
     [data-element="shell"][data-sidebar-position="start"] > [data-part="body"] > [data-part="aside"] {
-        border-inline-start: 1px solid var(--fl-color-border);
+        border-inline-start: 1px solid var(--fl-shell-divider);
     }
 
     [data-element="shell"]:not([data-sidebar]) > [data-part="body"] > [data-part="aside"],
     [data-element="shell"][data-sidebar-position="end"] > [data-part="body"] > [data-part="aside"] {
-        border-inline-end: 1px solid var(--fl-color-border);
+        border-inline-end: 1px solid var(--fl-shell-divider);
     }
 
     [data-element="shell"]:not([data-dividers]) > [data-part="body"] > [data-part="aside"] {
@@ -225,6 +237,20 @@
 
     [data-element="shell"][data-layout="app"] > [data-part="body"] > [data-part="main"] {
         overflow-y: auto;
+    }
+
+    /* `main_inset` panels the main region only, leaving the rails flush. The
+     * whole-body `inset` wins when both are set. */
+    [data-element="shell"][data-main-inset]:not([data-inset]) > [data-part="body"] > [data-part="main"] {
+        box-sizing: border-box;
+        margin: var(--fl-shell-inset);
+        border: 1px solid var(--fl-shell-divider);
+        border-radius: var(--fl-radius-lg);
+        background: var(--fl-color-surface);
+    }
+
+    [data-element="shell"]:not([data-outline])[data-main-inset]:not([data-inset]) > [data-part="body"] > [data-part="main"] {
+        border-color: transparent;
     }
 
     /* In app layout the drawer root is the grid cell, so the panel has to fill
@@ -264,7 +290,7 @@
     [data-element="shell"][data-inset] > [data-part="body"] {
         box-sizing: border-box;
         margin: var(--fl-shell-inset);
-        border: 1px solid var(--fl-color-border);
+        border: 1px solid var(--fl-shell-divider);
         border-radius: var(--fl-radius-lg);
         background: var(--fl-color-surface);
         overflow: clip;
@@ -284,7 +310,7 @@
 
     [data-element="shell"] > [data-part="footer"] {
         padding: var(--fl-spacing-md) var(--fl-shell-padding);
-        border-block-start: 1px solid var(--fl-color-border);
+        border-block-start: 1px solid var(--fl-shell-divider);
         background: var(--fl-color-surface);
     }
 
@@ -298,8 +324,8 @@
     [data-element="shell"][data-inset] > [data-part="footer"] {
         margin-inline: var(--fl-shell-inset);
         margin-block-end: var(--fl-shell-inset);
-        border-inline: 1px solid var(--fl-color-border);
-        border-block-end: 1px solid var(--fl-color-border);
+        border-inline: 1px solid var(--fl-shell-divider);
+        border-block-end: 1px solid var(--fl-shell-divider);
         border-end-start-radius: var(--fl-radius-lg);
         border-end-end-radius: var(--fl-radius-lg);
         background: var(--fl-color-surface);

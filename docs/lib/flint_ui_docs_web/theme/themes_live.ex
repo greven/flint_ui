@@ -21,7 +21,7 @@ defmodule FlintUIDocsWeb.Theme.ThemesLive do
     ~H"""
     <Layouts.app flash={@flash} section={:guides} page={:theming_themes}>
       <div class="max-w-3xl">
-        <DocsComponents.page_header
+        <DocsComponents.docs_page_header
           title="Themes"
           subtitle="Presets override tokens only, so they compose with the selected palette and the light or dark scheme."
         />

@@ -16,7 +16,7 @@ defmodule FlintUIDocsWeb.IconsLive do
     ~H"""
     <Layouts.app flash={@flash} section={:guides} page={:icons}>
       <div class="max-w-3xl">
-        <DocsComponents.page_header title="Icons">
+        <DocsComponents.docs_page_header title="Icons">
           <:description>
             <code class="docs-code font-mono">&lt;.icon&gt;</code>
             applies <code class="docs-code font-mono">name</code>
@@ -25,7 +25,7 @@ defmodule FlintUIDocsWeb.IconsLive do
             plain CSS. Flags have their own guide because they load copied SVG
             files instead of CSS classes.
           </:description>
-        </DocsComponents.page_header>
+        </DocsComponents.docs_page_header>
 
         <DocsComponents.section title="Install assets" id="install">
           <DocsComponents.content_paragraph>

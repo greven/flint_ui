@@ -151,7 +151,7 @@ defmodule FlintUIDocsWeb.Docs.Input do
           </:inner_suffix>
         </Components.input>
 
-        <Components.input name="domain" label="Domain" value="acme">
+        <Components.input name="domain" label="Domain" value="boxinc">
           <:outer_prefix>https://</:outer_prefix>
           <:outer_suffix>.example.com</:outer_suffix>
         </Components.input>
@@ -165,7 +165,7 @@ defmodule FlintUIDocsWeb.Docs.Input do
           id="invite-link"
           name="invite"
           label="Invite link"
-          value="acme.test/join/42"
+          value="boxinc.test/join/42"
         >
           <:outer_suffix>
             <Components.copy_button
@@ -528,7 +528,7 @@ defmodule FlintUIDocsWeb.Docs.Input do
       <:inner_suffix><.kbd size="xs" variant="outline" aria-hidden="true">⌘K</.kbd></:inner_suffix>
     </.input>
 
-    <.input name="domain" label="Domain" value="acme">
+    <.input name="domain" label="Domain" value="boxinc">
       <:outer_prefix>https://</:outer_prefix>
       <:outer_suffix>.example.com</:outer_suffix>
     </.input>
@@ -538,7 +538,7 @@ defmodule FlintUIDocsWeb.Docs.Input do
       <:inner_suffix class="fl-text-muted">USD</:inner_suffix>
     </.input>
 
-    <.input id="invite-link" name="invite" label="Invite link" value="acme.test/join/42">
+    <.input id="invite-link" name="invite" label="Invite link" value="boxinc.test/join/42">
       <:outer_suffix>
         <.copy_button from="invite-link" property="value" size="md" variant="surface">
           Copy

@@ -19,6 +19,7 @@ defmodule FlintUI.Styled.HeaderTest do
         <.header
           id="site-header"
           open
+          size="lg"
           sticky={false}
           surface="strong"
           outline={false}
@@ -69,6 +70,7 @@ defmodule FlintUI.Styled.HeaderTest do
     document = render(wrapper, :defaults)
 
     assert attr(document, :header, "data-header") == [""]
+    assert attr(document, :header, "data-size") == ["md"]
     assert attr(document, :header, "data-sticky") == [""]
     assert attr(document, :header, "data-surface") == ["solid"]
     assert attr(document, :header, "data-outline") == [""]
@@ -94,6 +96,7 @@ defmodule FlintUI.Styled.HeaderTest do
   test "maps every styled prop and forwards the base attributes", %{wrapper: wrapper} do
     document = render(wrapper, :props)
 
+    assert attr(document, :header, "data-size") == ["lg"]
     assert attr(document, :header, "data-sticky") == []
     assert attr(document, :header, "data-surface") == ["strong"]
     assert attr(document, :header, "data-outline") == []

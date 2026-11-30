@@ -1,0 +1,139 @@
+/* Dashboard template
+ *
+ * Copy this file into your app (or import it next to `flint.css`) and keep the
+ * `data-template="dashboard"` attribute on the shell. Every rule is scoped so
+ * the template does not leak into the rest of the app.
+ */
+
+[data-template="dashboard"] {
+    --fl-shell-sidebar-size: clamp(15rem, 24%, 22rem);
+    --fl-shell-sidebar-drawer-size: 20rem;
+    --fl-shell-padding: 2rem;
+}
+
+/* Sidebar ---------------------------------------------------------------- */
+
+[data-template="dashboard"] .td-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--fl-spacing-sm);
+    padding-inline: 0.75rem;
+    color: var(--fl-color-text-highlighted);
+    font-size: 1.25rem;
+    font-weight: var(--fl-font-weight-bold);
+    letter-spacing: -0.01em;
+    text-decoration: none;
+}
+
+[data-template="dashboard"] .td-brand-mark {
+    display: grid;
+    flex: none;
+    inline-size: 2rem;
+    block-size: 2rem;
+    place-items: center;
+    border-radius: var(--fl-radius-md);
+    background: var(--fl-color-primary);
+    color: var(--fl-color-primary-on);
+}
+
+[data-template="dashboard"] .td-brand-mark [data-element="icon"] {
+    --fl-icon-size: 1.125rem;
+}
+
+[data-template="dashboard"] .td-nav {
+    --fl-navlist-group-indent: 0px;
+    --fl-navlist-rail-color: transparent;
+}
+
+[data-template="dashboard"] .td-nav-group {
+    margin-block-start: 1.5rem;
+}
+
+/* Page header ------------------------------------------------------------ */
+
+[data-template="dashboard"] .td-main {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    min-block-size: 0;
+}
+
+[data-template="dashboard"] .td-page {
+    --fl-page-header-padding-inline: 2.5rem;
+}
+
+[data-template="dashboard"] .td-page > [data-part="leading"] {
+    display: none;
+}
+
+[data-template="dashboard"] .td-mobile-menu {
+    display: none;
+}
+
+[data-template="dashboard"] .td-user-menu {
+    padding-inline: var(--fl-spacing-sm);
+}
+
+[data-template="dashboard"] .td-user-name {
+    font-size: var(--fl-font-size-md);
+    font-weight: var(--fl-font-weight-medium);
+}
+
+[data-template="dashboard"] .td-user-chevron {
+    --fl-icon-size: 1rem;
+    color: var(--fl-color-text-muted);
+}
+
+/* Content ---------------------------------------------------------------- */
+
+[data-template="dashboard"] .td-body {
+    display: flex;
+    flex: 1 1 auto;
+    min-block-size: 0;
+    padding: 2.5rem;
+}
+
+[data-template="dashboard"] .td-canvas {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    border: 1px dashed var(--fl-color-border);
+    border-radius: var(--fl-radius-md);
+    background-color: var(--fl-color-surface-subtle);
+    background-image: repeating-linear-gradient(
+        45deg,
+        color-mix(in oklab, var(--fl-color-border) 70%, transparent) 0 1px,
+        transparent 1px 8px
+    );
+}
+
+/* Responsive ------------------------------------------------------------- */
+
+/* Matches `collapse="md"` on the shell (48rem). If you change the shell's
+ * collapse breakpoint, change this query too. */
+@media (max-width: 47.999rem) {
+    [data-template="dashboard"] {
+        --fl-shell-padding: 1.5rem;
+    }
+
+    [data-template="dashboard"] .td-page {
+        --fl-page-header-padding-inline: 1.25rem;
+    }
+
+    [data-template="dashboard"] .td-page > [data-part="leading"] {
+        display: flex;
+    }
+
+    [data-template="dashboard"] .td-mobile-menu {
+        display: inline-flex;
+    }
+
+    [data-template="dashboard"] .td-body {
+        padding: 1.25rem;
+    }
+}
+
+@media (max-width: 29.999rem) {
+    [data-template="dashboard"] .td-user-name {
+        display: none;
+    }
+}

@@ -3,6 +3,8 @@ defmodule FlintUIDocsWeb.Nav do
   The single source of truth for the docs navigation.
   """
 
+  alias FlintUIDocsWeb.Templates
+
   @type page :: %{
           required(:id) => atom(),
           required(:label) => String.t(),
@@ -30,7 +32,19 @@ defmodule FlintUIDocsWeb.Nav do
     [
       %{id: :getting_started, label: "Get Started", groups: getting_started_groups()},
       %{id: :guides, label: "Guides", groups: guide_groups()},
-      %{id: :components, label: "Components", groups: component_groups()}
+      %{id: :components, label: "Components", groups: component_groups()},
+      %{id: :templates, label: "Templates", groups: template_groups()}
+    ]
+  end
+
+  defp template_groups do
+    [
+      %{
+        label: "Application",
+        icon: "lucide-layout-dashboard",
+        pages:
+          Templates.nav_pages() ++ [%{id: :blocks, label: "Blocks", path: "/templates/blocks"}]
+      }
     ]
   end
 
@@ -195,6 +209,8 @@ defmodule FlintUIDocsWeb.Nav do
   """
   def first_page_path(%{id: :components} = section), do: section_path(section)
 
+  def first_page_path(%{id: :templates} = section), do: section_path(section)
+
   def first_page_path(%{groups: [%{pages: [%{path: path} | _]} | _]}), do: path
 
   @doc """
@@ -203,7 +219,21 @@ defmodule FlintUIDocsWeb.Nav do
   Every crumb points at a LiveView route, not a section-root redirect, so
   clicking one keeps the current LiveView session alive.
   """
-  def breadcrumbs(section_id, page_id \\ nil) do
+  def breadcrumbs(section_id, page_id \\ nil)
+
+  def breadcrumbs(:templates, nil), do: []
+
+  def breadcrumbs(:templates, page_id) do
+    page =
+      get!(:templates).groups
+      |> Enum.flat_map(& &1.pages)
+      |> Enum.find(&(&1.id == page_id))
+
+    [%{label: "Templates", path: "/templates"}] ++
+      if page, do: [%{label: page.label, path: page.path}], else: []
+  end
+
+  def breadcrumbs(section_id, page_id) do
     section = get!(section_id)
     [%{label: section.label, path: first_page_path(section)} | group_crumbs(section, page_id)]
   end

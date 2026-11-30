@@ -1,7 +1,7 @@
 defmodule FlintUI.Styled.NavlistGroup do
   @moduledoc false
 
-  alias FlintUI.Styled.{Attr, Entry, Var}
+  alias FlintUI.Styled.{Attr, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -14,7 +14,22 @@ defmodule FlintUI.Styled.NavlistGroup do
       related: [:navlist],
       dependencies: [:icon],
       slots: [],
-      props: [],
+      props: [
+        Prop.new(
+          name: :variant,
+          values: ~w(section label nav),
+          default: "section",
+          doc:
+            "The header treatment. `section` is the uppercase section label used to group links, `label` is the same label in sentence case with a softer weight, and `nav` renders the header like a nav item so a collapsible branch or a favorites group reads as another row."
+        ),
+        Prop.new(
+          name: :divider,
+          values: [true, false],
+          default: false,
+          doc:
+            "Draws a top rule above the group and adds section spacing. Use it between groups in settings and account navigation."
+        )
+      ],
       content_attrs: [
         Attr.new(
           name: :icon,

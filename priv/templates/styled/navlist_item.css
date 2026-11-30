@@ -44,6 +44,54 @@
         opacity: var(--fl-disabled-opacity, 0.5);
     }
 
+    /* Slots are wrapped so the label can truncate and the trailing content can
+     * settle at the inline end without a caller utility. */
+    [data-element="navlist_item"][data-navlist_item]
+        > [data-part="content"]
+        > [data-part="leading"],
+    [data-element="navlist_item"][data-navlist_item]
+        > [data-part="content"]
+        > [data-part="trailing"] {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: var(--fl-control-gap-sm);
+        min-inline-size: 0;
+    }
+
+    [data-element="navlist_item"][data-navlist_item]
+        > [data-part="content"]
+        > [data-part="trailing"] {
+        margin-inline-start: auto;
+    }
+
+    [data-element="navlist_item"][data-navlist_item]
+        > [data-part="content"]
+        > [data-part="label"] {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Icon-only rails hide the top-level labels and center the icon. Nested
+     * groups keep their labels because they are a secondary navigation level. */
+    [data-element="navlist"][data-icon-only]
+        > [data-part="list"]
+        > [data-element="navlist_item"]
+        > [data-part="content"] {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    [data-element="navlist"][data-icon-only]
+        > [data-part="list"]
+        > [data-element="navlist_item"]
+        [data-part="label"] {
+        display: none;
+    }
+
     [data-element="navlist_item"][data-navlist_item] [data-element="icon"] {
         flex: none;
         --fl-icon-size: var(--fl-control-icon-sm);
@@ -56,5 +104,39 @@
         [data-element="icon"],
     [data-element="navlist_item"][data-navlist_item][data-active] [data-element="icon"] {
         color: currentcolor;
+    }
+
+    /* The list size scales the row and the icon; the default medium row stays
+     * on the base rules above. */
+    [data-element="navlist"][data-size="sm"]
+        [data-element="navlist_item"][data-navlist_item]
+        > [data-part="content"] {
+        min-block-size: var(--fl-control-height-sm);
+        gap: var(--fl-control-gap-xs);
+        padding: var(--fl-spacing-xs) var(--fl-spacing-sm);
+        font-size: var(--fl-control-font-size-xs);
+        line-height: var(--fl-control-line-height-xs);
+    }
+
+    [data-element="navlist"][data-size="sm"]
+        [data-element="navlist_item"][data-navlist_item]
+        [data-element="icon"] {
+        --fl-icon-size: var(--fl-control-icon-xs);
+    }
+
+    [data-element="navlist"][data-size="lg"]
+        [data-element="navlist_item"][data-navlist_item]
+        > [data-part="content"] {
+        min-block-size: 2.75rem;
+        gap: var(--fl-control-gap-lg);
+        padding: var(--fl-spacing-sm) var(--fl-spacing-md);
+        font-size: var(--fl-font-size-md);
+        line-height: var(--fl-line-height-md);
+    }
+
+    [data-element="navlist"][data-size="lg"]
+        [data-element="navlist_item"][data-navlist_item]
+        [data-element="icon"] {
+        --fl-icon-size: var(--fl-control-icon-xl);
     }
 }

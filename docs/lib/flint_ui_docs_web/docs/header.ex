@@ -21,6 +21,15 @@ defmodule FlintUIDocsWeb.Docs.Header do
       %{
         tab: :styled,
         section: :usage,
+        id: :size,
+        title: "Size",
+        controls: [
+          %{key: :size, type: :select, default: "md", label: "Size", values: ~w(sm md lg)}
+        ]
+      },
+      %{
+        tab: :styled,
+        section: :usage,
         id: :surface,
         title: "Surface",
         controls: [
@@ -76,6 +85,39 @@ defmodule FlintUIDocsWeb.Docs.Header do
           <:actions>
             <Components.button variant="ghost">Sign in</Components.button>
             <Components.button>Get started</Components.button>
+          </:actions>
+        </Components.header>
+      </div>
+    </.preview>
+    """
+  end
+
+  def render_section(%{section: :usage, id: :size} = assigns) do
+    ~H"""
+    <.prose content={
+      ~s|`size` controls the height of the bar. `sm` is a slim utility bar, `md` is the default site header, and `lg` gives a page title and its actions more room. The surface, border, and mobile panel do not change.|
+    } />
+
+    <.preview :let={props} {assigns} code={&size_code/1} flush>
+      <div class="fl-w-full">
+        <Components.header size={props.size} sticky={false}>
+          <:brand>
+            <.link navigate="/" class="fl-cluster fl-items-center fl-gap-sm">
+              <Components.icon name="lucide-box" class="fl-text-toned" /> Box Inc.
+            </.link>
+          </:brand>
+
+          <:nav>
+            <Components.navbar label="Primary">
+              <Components.navbar_item navigate="/">Home</Components.navbar_item>
+              <Components.navbar_item navigate="/pricing">Pricing</Components.navbar_item>
+              <Components.navbar_item navigate="/docs">Docs</Components.navbar_item>
+            </Components.navbar>
+          </:nav>
+
+          <:actions>
+            <Components.button variant="ghost" size="sm">Sign in</Components.button>
+            <Components.button size="sm">Get started</Components.button>
           </:actions>
         </Components.header>
       </div>
@@ -245,7 +287,7 @@ defmodule FlintUIDocsWeb.Docs.Header do
         class="fl-rounded-lg"
       >
         <:brand>
-          <span class="fl-font-semibold">Acme</span>
+          <span class="fl-font-semibold">BoxInc</span>
         </:brand>
 
         <:nav>
@@ -280,6 +322,23 @@ defmodule FlintUIDocsWeb.Docs.Header do
         Snippet.flag("blur", props.blur)
       ],
       header_body_code()
+    )
+  end
+
+  defp size_code(props) do
+    Snippet.tag(
+      ".header",
+      [Snippet.attr("size", props.size, "md")],
+      """
+      <:brand>BoxInc</:brand>
+      <:nav>
+        <.navbar label="Primary">
+          <.navbar_item navigate="/">Home</.navbar_item>
+          <.navbar_item navigate="/pricing">Pricing</.navbar_item>
+        </.navbar>
+      </:nav>
+      <:actions><.button size="sm">Sign in</.button></:actions>
+      """
     )
   end
 
@@ -332,7 +391,7 @@ defmodule FlintUIDocsWeb.Docs.Header do
   defp responsive_heex do
     """
     <.header>
-      <:brand>Acme</:brand>
+      <:brand>BoxInc</:brand>
 
       <:nav>
         <.navbar label="Primary">

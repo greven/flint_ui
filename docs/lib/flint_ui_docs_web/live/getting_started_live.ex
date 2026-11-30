@@ -30,7 +30,7 @@ defmodule FlintUIDocsWeb.GettingStartedLive do
     ~H"""
     <Layouts.app flash={@flash} section={:getting_started} page={:installation}>
       <div class="max-w-3xl">
-        <DocsComponents.page_header
+        <DocsComponents.docs_page_header
           title="Installation"
           subtitle="FlintUI ships accessible, unstyled components, plus a styled layer you generate into your own app. Theming is plain CSS, so Tailwind is optional."
         />

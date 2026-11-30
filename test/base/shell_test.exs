@@ -15,9 +15,15 @@ defmodule FlintUI.Base.ShellTest do
         <:header class="header-class">
           <p>Header</p>
         </:header>
+        <:sidebar_header class="sidebar-header-class">
+          <p>Sidebar header</p>
+        </:sidebar_header>
         <:sidebar class="sidebar-class">
           <p>Sidebar</p>
         </:sidebar>
+        <:sidebar_footer class="sidebar-footer-class">
+          <p>Sidebar footer</p>
+        </:sidebar_footer>
         <:aside class="aside-class">
           <p>Aside</p>
         </:aside>
@@ -32,7 +38,9 @@ defmodule FlintUI.Base.ShellTest do
     def sidebar_end(assigns) do
       ~H"""
       <.shell id="app-shell" sidebar_position="end">
+        <:sidebar_header>End header</:sidebar_header>
         <:sidebar>Sidebar</:sidebar>
+        <:sidebar_footer>End footer</:sidebar_footer>
         <:aside>Aside</:aside>
         Main
       </.shell>
@@ -86,6 +94,9 @@ defmodule FlintUI.Base.ShellTest do
   defp attr(document, name), do: document |> root() |> LazyHTML.attribute(name)
   defp part(document, name), do: LazyHTML.query(document, ~s([data-part="#{name}"]))
 
+  defp region_part(document, name),
+    do: LazyHTML.query(document, ~s([data-element="shell"] > [data-part="#{name}"]))
+
   defp body_parts(document) do
     document
     |> LazyHTML.query(~s([data-part="body"] > [data-part]))
@@ -100,6 +111,8 @@ defmodule FlintUI.Base.ShellTest do
     assert attr(document, "data-part") == ["root"]
     assert attr(document, "data-state") == []
     assert attr(document, "data-sidebar") == [""]
+    assert attr(document, "data-sidebar-header") == [""]
+    assert attr(document, "data-sidebar-footer") == [""]
     assert attr(document, "data-aside") == [""]
     assert attr(document, "data-sidebar-position") == ["start"]
     assert attr(document, "data-collapse") == ["lg"]
@@ -133,9 +146,15 @@ defmodule FlintUI.Base.ShellTest do
     assert LazyHTML.tag(aside) == ["aside"]
     assert LazyHTML.attribute(aside, "aria-label") == ["On this page"]
 
-    assert part(document, "banner") |> LazyHTML.text() |> String.trim() == "Banner"
-    assert part(document, "header") |> LazyHTML.text() |> String.trim() == "Header"
-    assert part(document, "footer") |> LazyHTML.text() |> String.trim() == "Footer"
+    sidebar_header = LazyHTML.query(sidebar, ~s([data-part="header"]))
+    sidebar_footer = LazyHTML.query(sidebar, ~s([data-part="footer"]))
+
+    assert LazyHTML.text(sidebar_header) |> String.trim() == "Sidebar header"
+    assert LazyHTML.text(sidebar_footer) |> String.trim() == "Sidebar footer"
+
+    assert region_part(document, "banner") |> LazyHTML.text() |> String.trim() == "Banner"
+    assert region_part(document, "header") |> LazyHTML.text() |> String.trim() == "Header"
+    assert region_part(document, "footer") |> LazyHTML.text() |> String.trim() == "Footer"
   end
 
   test "merges region slot classes onto their wrappers" do
@@ -148,14 +167,37 @@ defmodule FlintUI.Base.ShellTest do
           {"aside", "aside-class"},
           {"footer", "footer-class"}
         ] do
-      assert part(document, part) |> LazyHTML.attribute("class") == [class]
+      node =
+        if part in ["banner", "header", "footer"],
+          do: region_part(document, part),
+          else: part(document, part)
+
+      assert node |> LazyHTML.attribute("class") == [class]
     end
+
+    sidebar = part(document, "sidebar")
+    sidebar_header = LazyHTML.query(sidebar, ~s([data-part="header"]))
+    sidebar_footer = LazyHTML.query(sidebar, ~s([data-part="footer"]))
+
+    assert LazyHTML.attribute(sidebar_header, "class") == ["sidebar-header-class"]
+    assert LazyHTML.attribute(sidebar_footer, "class") == ["sidebar-footer-class"]
   end
 
   test "keeps DOM order in step with the sidebar position" do
     assert render(&TestComponent.full/1) |> body_parts() == ["sidebar", "main", "aside"]
 
     assert render(&TestComponent.sidebar_end/1) |> body_parts() == ["aside", "main", "sidebar"]
+  end
+
+  test "renders sidebar chrome on an end-positioned sidebar" do
+    document = render(&TestComponent.sidebar_end/1)
+    sidebar = part(document, "sidebar")
+
+    assert LazyHTML.query(sidebar, ~s([data-part="header"])) |> LazyHTML.text() |> String.trim() ==
+             "End header"
+
+    assert LazyHTML.query(sidebar, ~s([data-part="footer"])) |> LazyHTML.text() |> String.trim() ==
+             "End footer"
   end
 
   test "omits the drawer when there is no sidebar" do

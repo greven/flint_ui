@@ -15,6 +15,20 @@ defmodule FlintUI.Styled.Navlist do
       slots: [],
       props: [
         Prop.new(
+          name: :size,
+          values: ~w(sm md lg),
+          default: "md",
+          doc:
+            "The row scale of the list. `sm` tightens the rows, `md` is the default, and `lg` gives the labels, icons, and padding more room. Group headers follow the scale when they use the `nav` appearance."
+        ),
+        Prop.new(
+          name: :icon_only,
+          values: [true, false],
+          default: false,
+          doc:
+            "Hides the labels of the top-level items and centers their icons, for a compact rail. Give each item an `aria-label` (or visible tooltip) so the icon keeps an accessible name."
+        ),
+        Prop.new(
           name: :rail,
           values: [true, false],
           default: false,

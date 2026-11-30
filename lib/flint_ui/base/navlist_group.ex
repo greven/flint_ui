@@ -20,6 +20,10 @@ defmodule FlintUI.Base.NavlistGroup do
   per-item arrow; the header keeps a default disclosure chevron, which the
   `:indicator` slot can replace or remove.
 
+  Put a trailing control in the `:action` slot. The action renders beside the
+  header button rather than inside it, so a kebab menu or an add button stays a
+  valid interactive element even when the group is collapsible.
+
   ## Accessibility
 
   A collapsible header is a native button with `aria-expanded` and
@@ -91,6 +95,13 @@ defmodule FlintUI.Base.NavlistGroup do
           description: "Current open/closed state, present only on a collapsible group."
         }
       ],
+      row: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "row",
+          description: "The header row that holds the group header and its action."
+        }
+      ],
       header: [
         %Meta.PartAttr{
           name: "[data-part]",
@@ -146,6 +157,13 @@ defmodule FlintUI.Base.NavlistGroup do
           name: "aria-hidden",
           value: "true",
           description: "The indicator is decorative."
+        }
+      ],
+      action: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "action",
+          description: "The trailing action region beside the group header."
         }
       ],
       content: [
@@ -239,8 +257,10 @@ defmodule FlintUI.Base.NavlistGroup do
 
       %{
         root: root,
+        row: %{"data-part" => "row"},
         trigger: Map.put(collapsible.trigger, "data-part", "trigger"),
         indicator: indicator,
+        action: %{"data-part" => "action"},
         content: Map.put(collapsible.content, "data-part", "content"),
         list: %{"data-part" => "list"}
       }
@@ -252,7 +272,9 @@ defmodule FlintUI.Base.NavlistGroup do
           "data-part" => "group",
           "data-static" => true
         },
+        row: %{"data-part" => "row"},
         header: %{"data-part" => "header"},
+        action: %{"data-part" => "action"},
         content: %{"data-part" => "content"},
         list: %{"data-part" => "list"}
       }
@@ -294,6 +316,11 @@ defmodule FlintUI.Base.NavlistGroup do
     validate_attrs: false,
     doc: "Optional content rendered after the header label."
 
+  slot :action,
+    doc: "An optional control beside the header, such as a kebab menu or an add button." do
+    attr :class, :any, doc: "Additional classes for the action region."
+  end
+
   slot :indicator,
     validate_attrs: false,
     doc:
@@ -303,41 +330,47 @@ defmodule FlintUI.Base.NavlistGroup do
   def render(assigns) do
     ~H"""
     <li {@rest} {@flint_parts[:root]}>
-      <%= if @collapsible do %>
-        <button {@flint_parts[:trigger]}>
-          {render_slot(@leading)}
-          {@label}
-          {render_slot(@trailing)}
-          <%= if @indicator == [] do %>
-            <svg
-              {@flint_parts[:indicator]}
-              data-default
-              viewBox="0 0 24 24"
-              fill="none"
-              focusable="false"
-            >
-              <path
-                d="m6 9 6 6 6-6"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-              />
-            </svg>
-          <% else %>
-            <% indicator = render_slot(@indicator) %>
-            <%= if present?(indicator) do %>
-              <span {@flint_parts[:indicator]}>{indicator}</span>
+      <div {@flint_parts[:row]}>
+        <%= if @collapsible do %>
+          <button {@flint_parts[:trigger]}>
+            {render_slot(@leading)}
+            {@label}
+            {render_slot(@trailing)}
+            <%= if @indicator == [] do %>
+              <svg
+                {@flint_parts[:indicator]}
+                data-default
+                viewBox="0 0 24 24"
+                fill="none"
+                focusable="false"
+              >
+                <path
+                  d="m6 9 6 6 6-6"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                />
+              </svg>
+            <% else %>
+              <% indicator = render_slot(@indicator) %>
+              <%= if present?(indicator) do %>
+                <span {@flint_parts[:indicator]}>{indicator}</span>
+              <% end %>
             <% end %>
-          <% end %>
-        </button>
-      <% else %>
-        <div {@flint_parts[:header]}>
-          {render_slot(@leading)}
-          {@label}
-          {render_slot(@trailing)}
+          </button>
+        <% else %>
+          <div {@flint_parts[:header]}>
+            {render_slot(@leading)}
+            {@label}
+            {render_slot(@trailing)}
+          </div>
+        <% end %>
+
+        <div :if={@action != []} {@flint_parts[:action]} class={action_class(@action)}>
+          {render_slot(@action)}
         </div>
-      <% end %>
+      </div>
 
       <div {@flint_parts[:content]}>
         <ul {@flint_parts[:list]}>{render_slot(@inner_block)}</ul>
@@ -345,6 +378,9 @@ defmodule FlintUI.Base.NavlistGroup do
     </li>
     """
   end
+
+  defp action_class([entry | _]), do: Map.get(entry, :class)
+  defp action_class(_), do: nil
 
   defp present?(nil), do: false
 

@@ -46,10 +46,14 @@ def <%= @name %>(assigns) do
     style={@style}
     {@rest}
   >
-    <:header :if={@header not in [nil, []]}>{render_slot(@header)}</:header>
+    <:header :if={@header not in [nil, []]} class={drawer_slot_class(@header)}>
+      {render_slot(@header)}
+    </:header>
     <:title :if={@title not in [nil, []]}>{render_slot(@title)}</:title>
     <:description :if={@description not in [nil, []]}>{render_slot(@description)}</:description>
-    <:footer :if={@footer not in [nil, []]}>{render_slot(@footer)}</:footer>
+    <:footer :if={@footer not in [nil, []]} class={drawer_slot_class(@footer)}>
+      {render_slot(@footer)}
+    </:footer>
     <:close>
       {render_slot(@close)}
       <FlintUI.icon :if={@close in [nil, []]} name="lucide-x" />
@@ -58,3 +62,6 @@ def <%= @name %>(assigns) do
   </FlintUI.drawer>
   """
 end
+
+defp drawer_slot_class([slot | _]), do: Map.get(slot, :class)
+defp drawer_slot_class(_), do: nil

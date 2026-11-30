@@ -71,7 +71,14 @@ defmodule FlintUI.Styled.Shell do
           values: [true, false],
           default: false,
           doc:
-            "Moves the body — sidebar, main content, and aside — plus the footer into one bordered, rounded panel with a gutter around it. The banner and header stay outside the panel on the page background, and the panel fill follows `surface`."
+            "Moves the body — sidebar, main content, and aside — plus the footer into one bordered, rounded panel with a gutter around it. The banner and header stay outside the panel on the page background, and the panel fill follows `surface`. Use `main_inset` when only the main region should become a panel."
+        ),
+        Prop.new(
+          name: :main_inset,
+          values: [true, false],
+          default: false,
+          doc:
+            "Wraps only the main region in a bordered, rounded panel, leaving the sidebar and aside flush. The gutter follows `--fl-shell-inset` and the border follows `--fl-shell-divider`. Ignored when the whole-body `inset` is also set."
         ),
         Prop.new(
           name: :dividers,
@@ -110,6 +117,12 @@ defmodule FlintUI.Styled.Shell do
           doc: "The inline size of the sidebar column."
         ),
         Var.new(
+          name: "--fl-shell-sidebar-drawer-size",
+          default: "var(--fl-shell-sidebar-size)",
+          doc:
+            "The inline size of the off-canvas sidebar drawer. It defaults to the rail size; set it when the rail is fluid so the mobile panel keeps a readable width."
+        ),
+        Var.new(
           name: "--fl-shell-aside-size",
           default: "16rem",
           doc: "The inline size of the aside column."
@@ -124,6 +137,12 @@ defmodule FlintUI.Styled.Shell do
           default: "var(--fl-spacing-lg)",
           doc:
             "The internal padding of the sidebar, aside, and footer. The main content has no padding of its own; match this value on the content wrapper so the regions start on the same line."
+        ),
+        Var.new(
+          name: "--fl-shell-divider",
+          default: "var(--fl-color-border)",
+          doc:
+            "The color of the shell's region dividers, the inset panel border, and the sidebar footer rule. Set it when a layout needs a stronger or softer chrome line."
         ),
         Var.new(
           name: "--fl-shell-offset",

@@ -26,6 +26,7 @@ def <%= @name %>(assigns) do
     data-sidebar-surface={@sidebar_surface}
     data-aside-surface={@aside_surface}
     data-inset={@inset}
+    data-main-inset={@main_inset}
     data-dividers={@dividers}
     data-outline={@outline}
     sidebar_position={@sidebar_position}
@@ -40,9 +41,15 @@ def <%= @name %>(assigns) do
     <:header :if={@header != []} class={shell_slot_class(@header)}>
       {render_slot(@header)}
     </:header>
+    <:sidebar_header :if={@sidebar_header != []} class={shell_slot_class(@sidebar_header)}>
+      {render_slot(@sidebar_header)}
+    </:sidebar_header>
     <:sidebar :if={@sidebar != []} class={shell_slot_class(@sidebar)}>
       {render_slot(@sidebar)}
     </:sidebar>
+    <:sidebar_footer :if={@sidebar_footer != []} class={shell_slot_class(@sidebar_footer)}>
+      {render_slot(@sidebar_footer)}
+    </:sidebar_footer>
     <:aside :if={@aside != []} class={shell_slot_class(@aside)}>
       {render_slot(@aside)}
     </:aside>

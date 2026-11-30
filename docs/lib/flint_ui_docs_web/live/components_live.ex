@@ -11,7 +11,7 @@ defmodule FlintUIDocsWeb.ComponentsLive do
     ~H"""
     <Layouts.app flash={@flash} section={:components}>
       <div class="max-w-5xl">
-        <DocsComponents.page_header
+        <DocsComponents.docs_page_header
           title="Components"
           subtitle="Accessible components for Phoenix LiveView, with a headless base and a generated styled layer you own."
         />

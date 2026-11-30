@@ -644,7 +644,9 @@ defmodule FlintUI.Base.Drawer do
 
   slot :inner_block, doc: "The drawer body."
 
-  slot :footer, doc: "Actions rendered in the footer region."
+  slot :footer, doc: "Actions rendered in the footer region." do
+    attr :class, :any, doc: "Additional classes for the footer region."
+  end
 
   slot :close,
     doc:
@@ -663,7 +665,7 @@ defmodule FlintUI.Base.Drawer do
       <div {@flint_parts[:panel]}>
         <div :if={handle?} {@flint_parts[:handle]}></div>
 
-        <div :if={header?} {@flint_parts[:header]}>
+        <div :if={header?} {@flint_parts[:header]} class={slot_class(@header)}>
           {render_slot(@header)}
           <h2 :if={@title != []} {@flint_parts[:title]}>{render_slot(@title)}</h2>
           <p :if={@description != []} {@flint_parts[:description]}>{render_slot(@description)}</p>
@@ -679,7 +681,9 @@ defmodule FlintUI.Base.Drawer do
 
         <div {@flint_parts[:body]}>{render_slot(@inner_block)}</div>
 
-        <div :if={@footer != []} {@flint_parts[:footer]}>{render_slot(@footer)}</div>
+        <div :if={@footer != []} {@flint_parts[:footer]} class={slot_class(@footer)}>
+          {render_slot(@footer)}
+        </div>
       </div>
     </dialog>
     """
@@ -713,6 +717,9 @@ defmodule FlintUI.Base.Drawer do
   defp close_click do
     JS.dispatch(%JS{}, "fl:drawer:close", to: {:closest, ~s([data-element="drawer"])})
   end
+
+  defp slot_class([entry | _]), do: Map.get(entry, :class)
+  defp slot_class(_), do: nil
 
   defp slot_present?(assigns, name) do
     case Map.get(assigns, name) do

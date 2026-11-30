@@ -37,6 +37,16 @@ defmodule FlintUI.Styled.DrawerTest do
         """
       end
 
+      def slot_classes(assigns) do
+        ~H"""
+        <.drawer id="filters">
+          <:header class="header-class">Header</:header>
+          <:footer class="footer-class">Footer</:footer>
+          Body
+        </.drawer>
+        """
+      end
+
       def custom_close(assigns) do
         ~H"""
         <.drawer id="filters">
@@ -98,6 +108,13 @@ defmodule FlintUI.Styled.DrawerTest do
     # must forward both as real component attrs, not only as `data-*` hooks.
     assert LazyHTML.to_html(part(render(wrapper, :configured), "handle")) != ""
     assert LazyHTML.to_html(part(render(wrapper, :defaults), "handle")) == ""
+  end
+
+  test "merges header and footer slot classes", %{wrapper: wrapper} do
+    document = render(wrapper, :slot_classes)
+
+    assert part_attr(document, "header", "class") == ["header-class"]
+    assert part_attr(document, "footer", "class") == ["footer-class"]
   end
 
   test "forwards show_handle to the base drawer", %{wrapper: wrapper} do

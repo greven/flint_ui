@@ -31,6 +31,12 @@ defmodule FlintUI.Base.Shell do
   `sidebar_position="start"` the aside sits at the end; with `"end"` it sits at
   the start. Without a sidebar the aside sits at the end.
 
+  `:sidebar_header` and `:sidebar_footer` are pinned regions inside the sidebar
+  drawer: the header sits above the scrolling nav, and the footer stays at the
+  bottom of the panel. Use them for a brand row, a workspace switcher, or a user
+  menu. They only render when `:sidebar` is present, and they use the drawer's
+  own header and footer parts so the nav can scroll between them.
+
   `:footer` is optional. The inner block is the main content and is always
   rendered.
 
@@ -107,6 +113,16 @@ defmodule FlintUI.Base.Shell do
           name: "[data-sidebar]",
           value: "boolean",
           description: "Present when a `:sidebar` slot is supplied."
+        },
+        %Meta.PartAttr{
+          name: "[data-sidebar-header]",
+          value: "boolean",
+          description: "Present when a `:sidebar_header` slot is supplied."
+        },
+        %Meta.PartAttr{
+          name: "[data-sidebar-footer]",
+          value: "boolean",
+          description: "Present when a `:sidebar_footer` slot is supplied."
         },
         %Meta.PartAttr{
           name: "[data-aside]",
@@ -272,6 +288,8 @@ defmodule FlintUI.Base.Shell do
         "data-element" => "shell",
         "data-part" => "root",
         "data-sidebar" => sidebar?,
+        "data-sidebar-header" => assigns.sidebar_header != [],
+        "data-sidebar-footer" => assigns.sidebar_footer != [],
         "data-aside" => aside?,
         "data-sidebar-position" => assigns.sidebar_position,
         "data-collapse" => assigns.collapse
@@ -311,6 +329,9 @@ defmodule FlintUI.Base.Shell do
 
   defp put_class(attrs, nil), do: attrs
   defp put_class(attrs, class), do: Map.put(attrs, "class", class)
+
+  defp slot_class_value([entry | _]), do: Map.get(entry, :class)
+  defp slot_class_value(_), do: nil
 
   @doc false
 
@@ -383,8 +404,18 @@ defmodule FlintUI.Base.Shell do
     attr :class, :any, doc: "Additional classes for the header wrapper."
   end
 
+  slot :sidebar_header,
+    doc: "A pinned region above the scrolling sidebar body, such as a brand row or switcher." do
+    attr :class, :any, doc: "Additional classes for the sidebar header region."
+  end
+
   slot :sidebar, doc: "The primary navigation rail, normally a `FlintUI.navlist`." do
     attr :class, :any, doc: "Additional classes for the sidebar wrapper."
+  end
+
+  slot :sidebar_footer,
+    doc: "A pinned region below the scrolling sidebar body, such as a user menu." do
+    attr :class, :any, doc: "Additional classes for the sidebar footer region."
   end
 
   slot :aside,
@@ -428,7 +459,13 @@ defmodule FlintUI.Base.Shell do
           close_label={@close_label}
           aria_label={@sidebar_label}
         >
+          <:header :if={@sidebar_header != []} class={slot_class_value(@sidebar_header)}>
+            {render_slot(@sidebar_header)}
+          </:header>
           {render_slot(@sidebar)}
+          <:footer :if={@sidebar_footer != []} class={slot_class_value(@sidebar_footer)}>
+            {render_slot(@sidebar_footer)}
+          </:footer>
         </FlintUI.drawer>
 
         <.dynamic_tag tag_name={@main_as} {@flint_parts[:main]}>
@@ -455,7 +492,13 @@ defmodule FlintUI.Base.Shell do
           close_label={@close_label}
           aria_label={@sidebar_label}
         >
+          <:header :if={@sidebar_header != []} class={slot_class_value(@sidebar_header)}>
+            {render_slot(@sidebar_header)}
+          </:header>
           {render_slot(@sidebar)}
+          <:footer :if={@sidebar_footer != []} class={slot_class_value(@sidebar_footer)}>
+            {render_slot(@sidebar_footer)}
+          </:footer>
         </FlintUI.drawer>
       </div>
 

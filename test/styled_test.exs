@@ -50,6 +50,7 @@ defmodule FlintUI.StyledTest do
                :navlist,
                :navlist_group,
                :navlist_item,
+               :page_header,
                :popover,
                :progress,
                :progress_group,

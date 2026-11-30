@@ -17,7 +17,7 @@ defmodule FlintUIDocsWeb.Theme.TokensLive do
     ~H"""
     <Layouts.app flash={@flash} section={:guides} page={:theming_tokens}>
       <div class="max-w-3xl">
-        <DocsComponents.page_header
+        <DocsComponents.docs_page_header
           title="Design Tokens"
           subtitle="Tokens are the styling API. Override a token once and every component that reads it follows, in both color schemes."
         />

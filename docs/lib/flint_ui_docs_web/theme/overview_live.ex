@@ -64,7 +64,7 @@ defmodule FlintUIDocsWeb.Theme.OverviewLive do
     ~H"""
     <Layouts.app flash={@flash} section={:guides} page={:theming}>
       <div class="max-w-3xl">
-        <DocsComponents.page_header
+        <DocsComponents.docs_page_header
           title="Theming"
           subtitle="Themes are plain CSS. Components read prefixed --fl-* custom properties, so FlintUI works with or without Tailwind."
         />

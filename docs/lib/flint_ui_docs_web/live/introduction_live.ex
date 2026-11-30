@@ -15,7 +15,7 @@ defmodule FlintUIDocsWeb.IntroductionLive do
     ~H"""
     <Layouts.app flash={@flash} section={:getting_started} page={:introduction}>
       <div class="max-w-3xl">
-        <DocsComponents.page_header
+        <DocsComponents.docs_page_header
           title="Introduction"
           subtitle="FlintUI gives Phoenix LiveView the two layers modern component libraries ship: a headless base you import, and a styled layer you generate into your own app and own outright."
         />

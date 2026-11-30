@@ -84,6 +84,18 @@
         position: static;
     }
 
+    /* `size` scales the bar while keeping the three-column arrangement. The
+     * content row is centered in the taller bar. */
+    [data-element="header"][data-size="sm"] > [data-part="bar"] {
+        min-block-size: 3rem;
+        align-content: center;
+    }
+
+    [data-element="header"][data-size="lg"] > [data-part="bar"] {
+        min-block-size: 5.5rem;
+        align-content: center;
+    }
+
     [data-element="header"] > [data-part="bar"] {
         box-sizing: border-box;
         display: grid;

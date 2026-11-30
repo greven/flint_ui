@@ -187,7 +187,7 @@ defmodule FlintUIDocsWeb.Theme.TokenLive do
     ~H"""
     <Layouts.app flash={@flash} section={:guides} page={@token_page.id}>
       <div class="max-w-3xl">
-        <DocsComponents.page_header
+        <DocsComponents.docs_page_header
           title={@token_page.title}
           subtitle={@token_page.subtitle}
         />

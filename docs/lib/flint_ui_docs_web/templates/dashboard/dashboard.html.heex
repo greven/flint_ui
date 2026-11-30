@@ -1,0 +1,85 @@
+<.shell
+  id="template-dashboard"
+  data-template="dashboard"
+  layout="app"
+  collapse="md"
+  surface="solid"
+  sidebar_surface="solid"
+  sidebar_label="Main navigation"
+  close_label="Close navigation"
+  dividers
+>
+  <:sidebar_header>
+    <.link navigate="/" class="td-brand">
+      <span class="td-brand-mark">
+        <.icon name="lucide-box" />
+      </span>
+      <span class="td-brand-name">BoxInc</span>
+    </.link>
+  </:sidebar_header>
+
+  <:sidebar>
+    <.navlist label="Main" class="td-nav">
+      <.navlist_item icon="lucide-house" navigate="/" text="Home" />
+      <.navlist_item icon="lucide-inbox" navigate="/inbox" text="Inbox" />
+      <.navlist_item icon="lucide-chart-column" navigate="/reports" text="Reports" />
+      <.navlist_item icon="lucide-users" navigate="/teams" text="Teams" />
+
+      <.navlist_group label="Workspaces" variant="label" collapsible={false} class="td-nav-group">
+        <.navlist_item icon="lucide-files" navigate="/files" text="Files" />
+        <.navlist_item icon="lucide-folder" navigate="/projects" text="Projects" />
+        <.navlist_item icon="lucide-copy" navigate="/templates" text="Templates" />
+      </.navlist_group>
+    </.navlist>
+  </:sidebar>
+
+  <:sidebar_footer>
+    <.navlist label="Support" class="td-nav">
+      <.navlist_item icon="lucide-settings" navigate="/settings" text="Settings" />
+      <.navlist_item icon="lucide-message-circle" navigate="/support" text="Support" />
+    </.navlist>
+  </:sidebar_footer>
+
+  <div class="td-main">
+    <.page_header title="Dashboard" sticky class="td-page">
+      <:leading>
+        <.button
+          class="td-mobile-menu"
+          variant="ghost"
+          size="sm"
+          square
+          icon="lucide-menu"
+          aria-label="Open navigation"
+          data-drawer-toggle="template-dashboard-sidebar"
+        />
+      </:leading>
+
+      <:actions>
+        <.dropdown placement="bottom" align="end">
+          <:trigger :let={attrs}>
+            <.button {attrs} variant="ghost" size="lg" class="td-user-menu">
+              <:leading>
+                <.avatar text="AL" alt="" size="xs" shape="square" radius="sm" />
+              </:leading>
+              <span class="td-user-name">Ada Lovelace</span>
+              <:trailing>
+                <.icon name="lucide-chevron-down" class="td-user-chevron" />
+              </:trailing>
+            </.button>
+          </:trigger>
+
+          <.dropdown_header>ada@lovelace.io</.dropdown_header>
+          <.dropdown_item icon="lucide-user">Profile</.dropdown_item>
+          <.dropdown_item icon="lucide-settings">Settings</.dropdown_item>
+          <.dropdown_separator />
+          <.dropdown_item icon="lucide-log-out">Sign out</.dropdown_item>
+        </.dropdown>
+      </:actions>
+    </.page_header>
+
+    <div class="td-body">
+      <%!-- Replace the placeholder with your dashboard content. --%>
+      <div class="td-canvas" aria-hidden="true"></div>
+    </div>
+  </div>
+</.shell>

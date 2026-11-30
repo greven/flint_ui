@@ -10,7 +10,7 @@ the theme targets. Headless behavior comes from `FlintUI.navlist`.
 
 def <%= @name %>(assigns) do
   ~H"""
-  <FlintUI.navlist data-navlist data-rail={@rail} class={@class} {@rest}>
+  <FlintUI.navlist data-navlist data-size={@size} data-icon-only={@icon_only} data-rail={@rail} class={@class} {@rest}>
     {render_slot(@inner_block)}
   </FlintUI.navlist>
   """

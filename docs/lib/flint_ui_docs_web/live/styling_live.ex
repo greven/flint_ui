@@ -24,7 +24,7 @@ defmodule FlintUIDocsWeb.StylingLive do
     ~H"""
     <Layouts.app flash={@flash} section={:getting_started} page={:styling}>
       <div class="max-w-3xl">
-        <DocsComponents.page_header
+        <DocsComponents.docs_page_header
           title="Styling"
           subtitle="FlintUI has two layers: headless base components that ship behavior and data-* hooks, and a generated styled layer that is plain CSS you own. Both accept the same small set of styling tools, so a change works the same way whichever layer you render."
         />

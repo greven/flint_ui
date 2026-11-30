@@ -4,6 +4,7 @@ defmodule FlintUIDocsWeb.NavTest do
   import Phoenix.LiveViewTest
 
   alias FlintUIDocsWeb.Nav
+  alias FlintUIDocsWeb.Templates
 
   test "every section page path is unique and routable", %{conn: conn} do
     pages =
@@ -22,6 +23,12 @@ defmodule FlintUIDocsWeb.NavTest do
 
   # The sidebar covers the whole registry; the order inside a type group follows
   # each component's `related` list, which is a docs choice, not a contract.
+  test "the templates section mirrors the template catalog" do
+    pages = Nav.get!(:templates).groups |> Enum.flat_map(& &1.pages)
+
+    assert Enum.map(pages, & &1.id) == Enum.map(Templates.all(), & &1.id) ++ [:blocks]
+  end
+
   test "the components section mirrors the component registry" do
     groups =
       Nav.get!(:components).groups

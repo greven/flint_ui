@@ -14,6 +14,13 @@ defmodule FlintUI.Styled.Header do
       slots: [],
       props: [
         Prop.new(
+          name: :size,
+          values: ~w(sm md lg),
+          default: "md",
+          doc:
+            "The height of the header bar. `sm` is a slim bar, `md` is the default, and `lg` gives a page title and its actions more room. The surface, border, and mobile panel are unaffected."
+        ),
+        Prop.new(
           name: :sticky,
           values: [true, false],
           default: true,
