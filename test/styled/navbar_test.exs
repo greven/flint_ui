@@ -74,6 +74,7 @@ defmodule FlintUI.Styled.NavbarTest do
         ~H"""
         <.navbar
           variant="outlined"
+          outline={false}
           color="primary"
           size="lg"
           gap="lg"
@@ -108,6 +109,7 @@ defmodule FlintUI.Styled.NavbarTest do
     assert attr(document, :navbar, "data-navbar") == [""]
     assert attr(document, :navbar, "aria-label") == ["Primary"]
     assert attr(document, :navbar, "data-gap") == ["xs"]
+    assert attr(document, :navbar, "data-outline") == [""]
 
     assert attr(document, :navbar_item, "data-navbar_item") == ["", ""]
     assert List.last(attr(document, :navbar_item, "data-active")) == ""
@@ -169,6 +171,7 @@ defmodule FlintUI.Styled.NavbarTest do
     root = root(document, :navbar)
 
     assert LazyHTML.attribute(root, "data-variant") == ["outlined"]
+    assert LazyHTML.attribute(root, "data-outline") == []
     assert LazyHTML.attribute(root, "data-color") == ["primary"]
     assert LazyHTML.attribute(root, "data-size") == ["lg"]
     assert LazyHTML.attribute(root, "data-gap") == ["lg"]

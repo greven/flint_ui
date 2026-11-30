@@ -241,9 +241,25 @@ html[data-flint-sound="on"] [data-sound-icon="off"] {
     display: none;
 }
 
-/* The docs header owns its full-width bottom rule. */
-.docs-section-nav > [data-part="list"] {
-    border-block-end: 0;
+/* The docs header caps its bar and section row at the shell's page width and
+ * matches the shell's responsive padding, so the brand, navigation, and
+ * actions line up with the rails and body. The surface and every rule stay
+ * full width. */
+.docs-header {
+    --fl-header-container-size: 90rem;
+    --fl-header-padding-inline: 1rem;
+}
+
+@media (min-width: 40rem) {
+    .docs-header {
+        --fl-header-padding-inline: 1.5rem;
+    }
+}
+
+@media (min-width: 64rem) {
+    .docs-header {
+        --fl-header-padding-inline: 2rem;
+    }
 }
 
 /* Dogfood the shell as the docs scaffold. The rails keep their fixed widths,
@@ -398,11 +414,7 @@ html[data-flint-sound="on"] [data-sound-icon="off"] {
     margin: 0.75rem;
     border: 1px dashed var(--fl-color-border-strong);
     border-radius: var(--fl-radius-sm);
-    background-image: repeating-linear-gradient(
-        45deg,
-        var(--fl-color-border) 0 1px,
-        transparent 1px 8px
-    );
+    background-image: repeating-linear-gradient(45deg, var(--fl-color-border) 0 1px, transparent 1px 8px);
 }
 
 [data-nav-group] [data-nav-toggle] .lucide-chevron-right {

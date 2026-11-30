@@ -41,7 +41,7 @@ defmodule FlintUIDocsWeb.Nav do
     [
       %{
         label: "Application",
-        icon: "lucide-layout-dashboard",
+        icon: "lucide-layout-grid",
         pages:
           Templates.nav_pages() ++ [%{id: :blocks, label: "Blocks", path: "/templates/blocks"}]
       }

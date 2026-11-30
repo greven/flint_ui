@@ -379,6 +379,13 @@ defmodule FlintUIDocsWeb.GuideLiveTest do
            )
 
     assert has_element?(view, "#docs-shell [data-part='header'].sticky #docs-primary-nav")
+
+    assert has_element?(
+             view,
+             "#docs-shell [data-element='header'][data-container][data-surface='transparent'][data-blur]"
+           )
+
+    assert has_element?(view, "#docs-section-nav:not([data-outline])")
     assert has_element?(view, "#docs-shell [data-part='sidebar'] a[href='/guides/theming']")
     assert has_element?(view, "[data-drawer-toggle='docs-shell-sidebar']")
   end

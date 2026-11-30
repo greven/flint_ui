@@ -113,73 +113,45 @@ defmodule FlintUIDocsWeb.Layouts do
 
   def site_header(assigns) do
     ~H"""
-    <div class="border-b border-default bg-default/85 backdrop-blur">
-      <header>
-        <div class="mx-auto grid h-14 max-w-360 grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 sm:gap-4 sm:px-6 lg:px-8">
-          <div class="flex items-center gap-1 justify-self-start">
-            <Components.button
-              :if={@section}
-              variant="ghost"
-              size="xs"
-              square
-              icon="lucide-menu"
-              class="lg:hidden"
-              data-drawer-toggle="docs-shell-sidebar"
-              aria-label="Open documentation navigation"
-            />
-            <.link navigate={~p"/"} class="flex items-center gap-2">
-              <span class="grid size-6 place-items-center rounded-md bg-inverted text-xs font-bold text-inverted">
-                F
-              </span>
-              <span class="font-semibold tracking-tight">FlintUI</span>
-            </.link>
-          </div>
+    <Components.header class="docs-header" surface="transparent" container blur>
+      <:brand>
+        <Components.button
+          :if={@section}
+          variant="ghost"
+          size="xs"
+          square
+          icon="lucide-menu"
+          class="lg:hidden"
+          data-drawer-toggle="docs-shell-sidebar"
+          aria-label="Open documentation navigation"
+        />
+        <.link navigate={~p"/"} class="flex items-center gap-2">
+          <span class="grid size-6 place-items-center rounded-md bg-inverted text-xs font-bold text-inverted">
+            F
+          </span>
+          <span class="font-semibold tracking-tight">FlintUI</span>
+        </.link>
+      </:brand>
 
-          <Components.navbar
-            id="docs-primary-nav"
-            label="Primary"
+      <:nav>
+        <Components.navbar id="docs-primary-nav" label="Primary">
+          <Components.navbar_item
+            navigate="/getting-started/introduction"
+            active={@section in ~w(getting_started guides components)a}
           >
-            <Components.navbar_item navigate={~p"/themes"} active={@page == :themes}>
-              Themes
-            </Components.navbar_item>
-          </Components.navbar>
+            Docs
+          </Components.navbar_item>
+          <Components.navbar_item navigate="/themes" active={@page == :themes}>
+            Themes
+          </Components.navbar_item>
+        </Components.navbar>
+      </:nav>
 
-          <div class="flex items-center gap-1 justify-self-end">
-            <Components.button
-              variant="ghost"
-              size="sm"
-              aria-label="FlintUI on GitHub"
-              href="https://github.com/greven/flint_ui"
-              target="_blank"
-              rel="noopener"
-            >
-              <span class="hidden sm:inline">GitHub</span>
-              <Components.icon name="lucide-arrow-up-right" />
-            </Components.button>
-            <.theme_toggle />
-          </div>
-        </div>
-
-        <.section_nav sections={@sections} section={@section} />
-      </header>
-    </div>
-    """
-  end
-
-  @doc """
-  Renders the section switcher shown beneath the brand bar.
-  """
-  attr :sections, :list, required: true, doc: "the sections from `FlintUIDocsWeb.Nav.sections/0`"
-  attr :section, :atom, default: nil, doc: "the active section id"
-
-  def section_nav(assigns) do
-    ~H"""
-    <div class="border-t border-default">
-      <div class="mx-auto max-w-360 px-4 sm:px-6 lg:px-8">
+      <:secondary>
         <Components.navbar
           id="docs-section-nav"
           variant="outlined"
-          size="lg"
+          outline={false}
           label="Documentation sections"
           class="docs-section-nav"
         >
@@ -192,8 +164,23 @@ defmodule FlintUIDocsWeb.Layouts do
             {section.label}
           </Components.navbar_item>
         </Components.navbar>
-      </div>
-    </div>
+      </:secondary>
+
+      <:actions>
+        <Components.button
+          variant="ghost"
+          size="sm"
+          aria-label="FlintUI on GitHub"
+          href="https://github.com/greven/flint_ui"
+          target="_blank"
+          rel="noopener"
+        >
+          <span class="hidden sm:inline">GitHub</span>
+          <Components.icon name="lucide-arrow-up-right" />
+        </Components.button>
+        <.theme_toggle />
+      </:actions>
+    </Components.header>
     """
   end
 

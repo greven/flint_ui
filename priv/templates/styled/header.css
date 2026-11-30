@@ -51,11 +51,17 @@
 
     /* `blur` frosts the selected surface. The 85% fill keeps the text contrast
      * near the opaque surface while the page shows through, and the backdrop
-     * filter softens the content scrolling behind the sticky bar. */
+     * filter softens the content scrolling behind the sticky bar. A transparent
+     * surface has no fill of its own, so the frost falls back to the page color
+     * instead of blurring with no tint at all. */
     [data-element="header"][data-blur] {
         background-color: color-mix(in oklab, var(--fl-header-surface) 85%, transparent);
         -webkit-backdrop-filter: blur(8px);
         backdrop-filter: blur(8px);
+    }
+
+    [data-element="header"][data-blur][data-surface="transparent"] {
+        background-color: color-mix(in oklab, var(--fl-color-background) 85%, transparent);
     }
 
     /* Without the filter, paint the selected surface opaquely so the header
@@ -64,10 +70,14 @@
         [data-element="header"][data-blur] {
             background-color: var(--fl-header-surface);
         }
+
+        [data-element="header"][data-blur][data-surface="transparent"] {
+            background-color: var(--fl-color-background);
+        }
     }
 
     /* A reduced-transparency preference wins over the glass effect; a
-     * transparent surface becomes the opaque page surface. */
+     * transparent surface becomes the opaque page background. */
     @media (prefers-reduced-transparency: reduce) {
         [data-element="header"][data-blur] {
             background-color: var(--fl-header-surface);
@@ -76,7 +86,7 @@
         }
 
         [data-element="header"][data-blur][data-surface="transparent"] {
-            background-color: var(--fl-color-surface);
+            background-color: var(--fl-color-background);
         }
     }
 
@@ -232,12 +242,19 @@
         justify-self: end;
     }
 
+    /* `container` centers the row content at the container size while keeping
+     * the rows themselves full width, so the surface, the secondary divider,
+     * and the bottom border all span the page. The outer padding is the
+     * minimum gutter. */
     [data-element="header"][data-container] > :is([data-part="bar"], [data-part="secondary"]) {
-        max-inline-size: var(--fl-header-container-size);
-        margin-inline: auto;
+        padding-inline: max(
+            var(--fl-header-padding-inline),
+            calc((100% - var(--fl-header-container-size)) / 2 + var(--fl-header-padding-inline))
+        );
     }
 
     [data-element="header"] > [data-part="secondary"] {
+        box-sizing: border-box;
         border-block-start: 1px solid var(--fl-header-border);
         padding-inline: var(--fl-header-padding-inline);
     }

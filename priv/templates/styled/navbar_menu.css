@@ -84,6 +84,12 @@
         transform: rotate(180deg);
     }
 
+    /* Minimal paints plain links: the trigger drops its fill for every state,
+     * including an open menu, and the label and indicator carry the state. */
+    [data-element="navbar"][data-variant="minimal"] [data-element="navbar_menu"][data-navbar_menu] > [data-part="trigger"] {
+        background-color: transparent;
+    }
+
     /* The panel is a raised surface built from the elevation primitive;
      * `--fl-navbar-menu-surface` and `--fl-navbar-menu-border` feed the fill and
      * trim. The level sits above a resting card. */

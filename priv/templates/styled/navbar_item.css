@@ -55,4 +55,10 @@
     [data-element="navbar_item"][data-navbar_item][data-active] [data-element="icon"] {
         color: currentcolor;
     }
+
+    /* Minimal paints plain links: no fill in any state, so the label and icon
+     * carry the hover and active treatment. */
+    [data-element="navbar"][data-variant="minimal"] [data-element="navbar_item"][data-navbar_item] > [data-part="content"] {
+        background-color: transparent;
+    }
 }

@@ -46,7 +46,7 @@ defmodule FlintUI.Styled.Header do
           values: [true, false],
           default: false,
           doc:
-            "Frosts the selected surface: the fill turns translucent and a backdrop blur softens the content scrolling behind it. It is most useful on the default sticky header. When backdrop blur is unavailable or the user prefers reduced transparency, the header falls back to the opaque surface."
+            "Frosts the selected surface: the fill turns translucent and a backdrop blur softens the content scrolling behind it. It is most useful on the default sticky header. A transparent surface frosts the page background instead, so the bar keeps a readable tint without painting a separate card surface. When backdrop blur is unavailable or the user prefers reduced transparency, the header falls back to the opaque surface (the page background for a transparent surface)."
         ),
         Prop.new(
           name: :nav_position,
@@ -74,7 +74,7 @@ defmodule FlintUI.Styled.Header do
           values: [true, false],
           default: false,
           doc:
-            "Caps the bar and the secondary row at `--fl-header-container-size` and centers them. The header surface and border stay full width."
+            "Caps the bar and secondary row content at `--fl-header-container-size` and centers it. The rows, the surface, the divider above the secondary row, and the bottom border stay full width, so the header can span the viewport while its content lines up with a page container. Match the page by setting `--fl-header-container-size` and `--fl-header-padding-inline` on the header."
         )
       ],
       content_attrs: [
@@ -113,7 +113,8 @@ defmodule FlintUI.Styled.Header do
         Var.new(
           name: "--fl-header-container-size",
           default: "var(--fl-container-7xl)",
-          doc: "The maximum inline size when `container` is set."
+          doc:
+            "The maximum inline size of the centered row content when `container` is set. The rows and their borders stay full width."
         ),
         Var.new(
           name: "--fl-header-offset",

@@ -19,7 +19,14 @@ defmodule FlintUI.Styled.Navbar do
           values: ["segmented", "outlined", "minimal"],
           default: "segmented",
           doc:
-            "The visual treatment of the navbar. Choose from `segmented`, `outlined` or `minimal`."
+            "The visual treatment of the navbar. `segmented` paints an inset fill behind the active item; `outlined` keeps that fill and adds a shared rule below the list with the active indicator on it; `minimal` renders plain links with no fill or rule."
+        ),
+        Prop.new(
+          name: :outline,
+          values: [true, false],
+          default: true,
+          doc:
+            "Draws the shared rule below the list in the outlined variant. Set it to `false` when the navbar sits on an edge that another element already draws, such as a header's bottom border: the rule becomes transparent and the active indicator paints over the shared edge, leaving one border. The active fill and indicator are unchanged; other variants ignore it."
         ),
         Prop.new(
           name: :color,
@@ -78,18 +85,19 @@ defmodule FlintUI.Styled.Navbar do
           name: "--fl-navbar-text-active",
           default: "var(--fl-color-text)",
           doc:
-            "The label color of an active item or an open menu trigger. The selected color's on-soft tone is used in the minimal variant; neutral keeps the plain foreground text."
+            "The label color of an active item or an open menu trigger. The selected color's on-soft tone is used; neutral keeps the plain foreground text."
         ),
         Var.new(
           name: "--fl-navbar-highlight",
           default: "var(--fl-color-surface-subtle)",
-          doc: "The hover background behind an item or menu trigger."
+          doc:
+            "The hover background behind an item or menu trigger in the segmented and outlined variants."
         ),
         Var.new(
           name: "--fl-navbar-active",
           default: "var(--fl-color-surface-strong)",
           doc:
-            "The background behind an active item in the minimal variant. The selected color's soft tone is used; neutral keeps `surface-strong`."
+            "The background behind an active item or open menu trigger in the segmented and outlined variants. The selected color's soft tone is used; neutral keeps `surface-strong`. The minimal variant paints no background."
         ),
         Var.new(
           name: "--fl-navbar-color",

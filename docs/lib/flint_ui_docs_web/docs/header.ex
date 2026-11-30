@@ -30,6 +30,12 @@ defmodule FlintUIDocsWeb.Docs.Header do
       %{
         tab: :styled,
         section: :usage,
+        id: :container,
+        title: "Container"
+      },
+      %{
+        tab: :styled,
+        section: :usage,
         id: :surface,
         title: "Surface",
         controls: [
@@ -70,7 +76,7 @@ defmodule FlintUIDocsWeb.Docs.Header do
         <Components.header>
           <:brand>
             <.link navigate="/" class="fl-cluster fl-items-center fl-gap-sm">
-              <Components.icon name="lucide-box" class="text-toned" /> Box Inc.
+              <Components.icon name="lucide-box" class="text-toned" /> Box
             </.link>
           </:brand>
 
@@ -103,7 +109,7 @@ defmodule FlintUIDocsWeb.Docs.Header do
         <Components.header size={props.size} sticky={false}>
           <:brand>
             <.link navigate="/" class="fl-cluster fl-items-center fl-gap-sm">
-              <Components.icon name="lucide-box" class="fl-text-toned" /> Box Inc.
+              <Components.icon name="lucide-box" class="fl-text-toned" /> Box
             </.link>
           </:brand>
 
@@ -118,6 +124,48 @@ defmodule FlintUIDocsWeb.Docs.Header do
           <:actions>
             <Components.button variant="ghost" size="sm">Sign in</Components.button>
             <Components.button size="sm">Get started</Components.button>
+          </:actions>
+        </Components.header>
+      </div>
+    </.preview>
+    """
+  end
+
+  def render_section(%{section: :usage, id: :container} = assigns) do
+    ~H"""
+    <.prose content={
+      ~s|Set `container` to cap the bar and secondary row content at `--fl-header-container-size` and center it. The rows, the surface, the divider above the secondary row, and the bottom border stay full width, so a sticky bar can span the viewport while its content lines up with the page container below.|
+    } />
+    <.prose content={
+      ~s|The default cap is `--fl-container-7xl` and the default padding is `--fl-spacing-lg`. Set `--fl-header-container-size` and `--fl-header-padding-inline` on the header to match the page container, including its responsive padding. The preview uses a narrow cap so the effect is visible.|
+    } />
+
+    <.preview {assigns} code={container_code()} canvas_class="fl-p-0">
+      <div class="fl-w-full fl-bg-subtle fl-p-md">
+        <Components.header
+          id={"#{@preview_id}-container-header"}
+          container
+          surface="solid"
+          sticky={false}
+          size="sm"
+          collapse="never"
+          class="fl-rounded-md fl-overflow-hidden"
+          style="--fl-header-container-size: 32rem; --fl-header-padding-inline: var(--fl-spacing-md)"
+        >
+          <:brand>
+            <Components.icon name="lucide-box" class="fl-text-toned" /> FlintUI
+          </:brand>
+
+          <:nav>
+            <Components.navbar label="Primary">
+              <Components.navbar_item navigate="/">Home</Components.navbar_item>
+              <Components.navbar_item navigate="/docs" active>Docs</Components.navbar_item>
+              <Components.navbar_item navigate="/pricing">Pricing</Components.navbar_item>
+            </Components.navbar>
+          </:nav>
+
+          <:actions>
+            <Components.button size="xs">Sign in</Components.button>
           </:actions>
         </Components.header>
       </div>
@@ -149,7 +197,7 @@ defmodule FlintUIDocsWeb.Docs.Header do
         >
           <:brand>
             <.link navigate="/" class="fl-cluster fl-items-center fl-gap-sm">
-              <Components.icon name="lucide-box" class="text-toned" /> Box Inc.
+              <Components.icon name="lucide-box" class="text-toned" /> Box
             </.link>
           </:brand>
 
@@ -223,8 +271,8 @@ defmodule FlintUIDocsWeb.Docs.Header do
     } />
     <.prose content={
       ~s|Add `blur` to frost the selected surface: the fill becomes translucent and content scrolling behind the sticky bar softens.
-      `surface="solid" blur` is the common glass header, while `surface="transparent" blur` is a clear overlay.
-      When backdrop blur is unavailable or the user prefers reduced transparency, the header falls back to the opaque surface.
+      `surface="solid" blur` is the common glass header. `surface="transparent"` has no fill of its own, so its frost uses the page background instead; use it for a bar that sits directly on the page.
+      When backdrop blur is unavailable or the user prefers reduced transparency, the header falls back to the opaque surface (the page background for a transparent surface).
       The mobile sheet inherits the header surface, so it stays readable while it expands the header. Scroll the preview to see the effect.|
     } />
 
@@ -239,7 +287,7 @@ defmodule FlintUIDocsWeb.Docs.Header do
         >
           <:brand>
             <.link navigate="/" class="fl-cluster fl-items-center fl-gap-sm">
-              <Components.icon name="lucide-box" class="text-toned" /> Box Inc.
+              <Components.icon name="lucide-box" class="text-toned" /> Box
             </.link>
           </:brand>
 
@@ -342,6 +390,27 @@ defmodule FlintUIDocsWeb.Docs.Header do
     )
   end
 
+  defp container_code do
+    Snippet.tag(
+      ".header",
+      [
+        "container",
+        ~s|style="--fl-header-container-size: 32rem; --fl-header-padding-inline: var(--fl-spacing-md)"|
+      ],
+      """
+      <:brand><.icon name="lucide-box" class="fl-text-toned" /> FlintUI</:brand>
+      <:nav>
+        <.navbar label="Primary">
+          <.navbar_item navigate="/">Home</.navbar_item>
+          <.navbar_item navigate="/docs" active>Docs</.navbar_item>
+          <.navbar_item navigate="/pricing">Pricing</.navbar_item>
+        </.navbar>
+      </:nav>
+      <:actions><.button size="xs">Sign in</.button></:actions>
+      """
+    )
+  end
+
   defp mobile_code(props) do
     Snippet.tag(
       ".header",
@@ -423,7 +492,7 @@ defmodule FlintUIDocsWeb.Docs.Header do
     """
     <:brand>
       <.link navigate="/" class="fl-cluster fl-items-center fl-gap-sm">
-        <.icon name="lucide-box" class="text-toned" /> Box Inc.
+        <.icon name="lucide-box" class="text-toned" /> Box
       </.link>
     </:brand>
 

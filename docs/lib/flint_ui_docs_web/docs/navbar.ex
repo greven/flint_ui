@@ -41,6 +41,12 @@ defmodule FlintUIDocsWeb.Docs.Navbar do
         id: :outlined,
         title: "Outlined and Disabled",
         group_title: "Examples"
+      },
+      %{
+        tab: :styled,
+        section: :examples,
+        id: :edge,
+        title: "Attached to an Edge"
       }
     ]
   end
@@ -49,6 +55,7 @@ defmodule FlintUIDocsWeb.Docs.Navbar do
   def render_section(%{section: :usage, id: :basic} = assigns) do
     ~H"""
     <.prose content="A navbar is a horizontal navigation landmark. Use `navbar_item` for direct links and `navbar_menu` for an item that reveals a menu of links. Mark the current page with `active`." />
+    <.prose content="`variant` chooses the treatment: `segmented` paints an inset fill behind the active item, `outlined` keeps that fill and adds a rail below the list, and `minimal` renders plain links with no fill or rail." />
     <.preview :let={props} {assigns} code={&main_code/1}>
       <div class="fl-w-full">
         <Components.navbar
@@ -87,8 +94,9 @@ defmodule FlintUIDocsWeb.Docs.Navbar do
   def render_section(%{section: :examples, id: :outlined} = assigns) do
     ~H"""
     <.prose content={
-      ~S|Set `variant="outlined"` for the minimal treatment plus the tabs-style rail: a shared rule under the list and a bottom indicator on the active item or open menu trigger. `color` builds the indicator and tints the active fill. The variant adds no height, so it is the minimal navbar with the rail on top. The outlined variant stays on one row; pair it with `scrollable` or `fadable` when the items can overflow.|
+      ~S|Set `variant="outlined"` for the segmented treatment with a tabs-style rail: the active fill sits inset from a shared rule below the list, and the active item or open menu trigger carries an inset indicator on the rule. `color` builds the indicator and tints the active fill. The rail adds a little vertical padding, so the fill never touches it. The outlined variant stays on one row; pair it with `scrollable` or `fadable` when the items can overflow.|
     } />
+    <.prose content="When another element already draws the edge, set `outline={false}` so the rail does not stack a second border; see Attached to an Edge." />
     <.prose content="Set `disabled` on an item to render it as non-focusable text, even when it has a destination. Set `disabled` on the navbar to make the whole landmark inert." />
     <.preview {assigns} code={outlined_code()}>
       <div class="fl-w-full">
@@ -104,6 +112,45 @@ defmodule FlintUIDocsWeb.Docs.Navbar do
             <Components.navbar_menu_item disabled>API reference</Components.navbar_menu_item>
           </Components.navbar_menu>
         </Components.navbar>
+      </div>
+    </.preview>
+    """
+  end
+
+  def render_section(%{section: :examples, id: :edge} = assigns) do
+    ~H"""
+    <.prose content={
+      ~s|An outlined navbar can own the bottom edge of its container, or borrow one that is already there. Set `outline={false}` when the container draws the edge—such as a header's bottom border. The rule becomes transparent, the active indicator paints over the shared border, and the two rules never stack. The header below keeps its full-width bottom border and caps its content with `container`.|
+    } />
+
+    <.preview {assigns} code={edge_code()} canvas_class="fl-p-0">
+      <div class="fl-w-full fl-bg-subtle fl-p-md">
+        <Components.header
+          id={"#{@preview_id}-edge-header"}
+          container
+          surface="solid"
+          sticky={false}
+          size="sm"
+          collapse="never"
+          class="fl-rounded-md fl-overflow-hidden"
+          style="--fl-header-container-size: 32rem; --fl-header-padding-inline: var(--fl-spacing-md)"
+        >
+          <:brand>
+            <Components.icon name="lucide-box" class="fl-text-toned" /> FlintUI
+          </:brand>
+
+          <:secondary>
+            <Components.navbar
+              variant="outlined"
+              outline={false}
+              label="Documentation sections"
+            >
+              <Components.navbar_item navigate="/" active>Overview</Components.navbar_item>
+              <Components.navbar_item navigate="/api">API</Components.navbar_item>
+              <Components.navbar_item navigate="/themes">Themes</Components.navbar_item>
+            </Components.navbar>
+          </:secondary>
+        </Components.header>
       </div>
     </.preview>
     """
@@ -146,7 +193,7 @@ defmodule FlintUIDocsWeb.Docs.Navbar do
     Snippet.tag(
       ".navbar",
       [
-        Snippet.attr("variant", props.variant, "minimal"),
+        Snippet.attr("variant", props.variant, "segmented"),
         Snippet.attr("color", props.color, "neutral"),
         Snippet.attr("size", props.size, "md"),
         Snippet.attr("gap", props.gap, "xs"),
@@ -162,6 +209,26 @@ defmodule FlintUIDocsWeb.Docs.Navbar do
         <.navbar_menu_item navigate="/guides/theming">Theming</.navbar_menu_item>
         <.navbar_menu_item navigate="/guides/icons">Icons</.navbar_menu_item>
       </.navbar_menu>
+      """
+    )
+  end
+
+  defp edge_code do
+    Snippet.tag(
+      ".header",
+      [
+        "container",
+        ~s|style="--fl-header-container-size: 32rem; --fl-header-padding-inline: var(--fl-spacing-md)"|
+      ],
+      """
+      <:brand><.icon name="lucide-box" class="fl-text-toned" /> FlintUI</:brand>
+      <:secondary>
+        <.navbar variant="outlined" outline={false} label="Documentation sections">
+          <.navbar_item navigate="/" active>Overview</.navbar_item>
+          <.navbar_item navigate="/api">API</.navbar_item>
+          <.navbar_item navigate="/themes">Themes</.navbar_item>
+        </.navbar>
+      </:secondary>
       """
     )
   end
