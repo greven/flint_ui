@@ -160,8 +160,14 @@ defmodule FlintUIDocsWeb.Layouts do
             id={section_dom_id(section.id)}
             navigate={FlintUIDocsWeb.Nav.first_page_path(section)}
             active={@section == section.id}
+            icon={section.icon}
           >
             {section.label}
+            <:trailing :if={Map.get(section, :badge)}>
+              <Components.badge color="primary" size="xs">
+                {section.badge}
+              </Components.badge>
+            </:trailing>
           </Components.navbar_item>
         </Components.navbar>
       </:secondary>

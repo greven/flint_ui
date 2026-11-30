@@ -22,6 +22,8 @@ defmodule FlintUIDocsWeb.Nav do
   @type section :: %{
           required(:id) => atom(),
           required(:label) => String.t(),
+          required(:icon) => String.t(),
+          optional(:badge) => String.t(),
           required(:groups) => [group()]
         }
 
@@ -30,10 +32,26 @@ defmodule FlintUIDocsWeb.Nav do
   """
   def sections do
     [
-      %{id: :getting_started, label: "Get Started", groups: getting_started_groups()},
-      %{id: :guides, label: "Guides", groups: guide_groups()},
-      %{id: :components, label: "Components", groups: component_groups()},
-      %{id: :templates, label: "Templates", groups: template_groups()}
+      %{
+        id: :getting_started,
+        label: "Get Started",
+        icon: "lucide-square-play",
+        groups: getting_started_groups()
+      },
+      %{id: :guides, label: "Guides", icon: "lucide-map", groups: guide_groups()},
+      %{
+        id: :components,
+        label: "Components",
+        icon: "lucide-atom",
+        groups: component_groups()
+      },
+      %{
+        id: :templates,
+        label: "Templates",
+        icon: "lucide-layout-panel-top",
+        badge: "Pro",
+        groups: template_groups()
+      }
     ]
   end
 
