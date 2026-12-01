@@ -48,6 +48,11 @@ defmodule FlintUI.Base.Shell do
   the header and footer in place, and lets the main region and rails scroll
   independently.
 
+  Rails chain scroll gestures into the page in `page` layout, so reaching the
+  end of a rail continues into the content. In `app` layout each region
+  contains its own scroll, so a rail never moves an adjacent pane. Overlay
+  drawers, modals, menus, and scroll areas always contain.
+
   ## Responsive sidebar
 
   The sidebar is a `FlintUI.drawer` with `collapse`, so it is an in-flow rail

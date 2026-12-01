@@ -220,6 +220,10 @@ defmodule FlintUIDocsWeb.Docs.Shell do
       ~s|In both layouts the sidebar is the same `FlintUI.drawer`: above `collapse` it is an in-flow rail, and below it the rail becomes an off-canvas panel.
       `page` keeps the rail sticky; `app` lets the rail scroll inside the frame.|
     } />
+    <.prose content={
+      ~s|Rails chain scroll gestures into the page in `page` layout: once a rail reaches its end, the rest of the gesture continues into the content. In `app` layout
+      each region contains its own scroll, so a rail never moves an adjacent pane. Overlay drawers, modals, menus, and scroll areas always contain.|
+    } />
     """
   end
 

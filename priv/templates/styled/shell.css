@@ -278,6 +278,15 @@
         overflow-y: auto;
     }
 
+    /* Page flow scrolls the document, so a rail that reaches its end hands the
+     * rest of the gesture to the page. App layout is a viewport frame: the
+     * rails keep the drawer body's containment so a gesture never moves an
+     * adjacent pane. */
+    [data-element="shell"][data-layout="page"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] > [data-part="body"],
+    [data-element="shell"][data-layout="page"] > [data-part="body"] > [data-part="aside"] {
+        overscroll-behavior: auto;
+    }
+
     /* Inset moves the body into its own rounded panel, so the banner and
      * header stay on the page background. The root stops painting a fill: the
      * panel is the only surface, the page supplies the color around it, and

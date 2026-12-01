@@ -48,16 +48,14 @@ defmodule FlintUIDocsWeb.Preview do
   surface other than the page background. `canvas_class` also accepts a 1-arity
   function that receives the current props, so the canvas can follow a control.
 
-  Set `fullscreen` to offer a control that expands the demo into the browser's
-  fullscreen mode. The canvas and its controls move together, with the controls
-  pinned below the demo; the code panel stays out of the fullscreen view.
-  Fullscreen is ignored by `code_only` previews because they have no canvas.
+  Set `fullscreen` to offer a control that expands the demo to fill the
+  browser window.
 
   Set `chrome` to frame the demo as a window: a decorative title bar with
   macOS-style traffic lights sits above the canvas. It implies `flush`, so the
   demo is edge-to-edge — use it for app shells and headers that should meet the
   frame instead of floating in a padded card. The title bar is decoration, so
-  fullscreen hides it along with the border and radius.
+  the expanded view hides it along with the border and radius.
 
   Set `inert_links` when the demo contains real destinations that should not
   navigate in the docs, such as a template's sidebar. The wrapper blocks anchor
@@ -277,11 +275,12 @@ defmodule FlintUIDocsWeb.Preview do
                   hidden
                   variant="surface"
                   size="xs"
-                  square
                   depth={false}
                   icon="lucide-shrink"
-                  class="bg-surface/80 opacity-50 shadow-sm backdrop-blur hover:opacity-100 focus-visible:opacity-100"
-                />
+                  class="bg-surface/80 opacity-70 shadow-sm backdrop-blur hover:opacity-100 focus-visible:opacity-100"
+                >
+                  Exit fullscreen
+                </Components.button>
               </div>
             </div>
 
@@ -405,53 +404,205 @@ defmodule FlintUIDocsWeb.Preview do
       <script :type={Phoenix.LiveView.ColocatedHook} name=".PreviewFullscreen">
         export default {
           mounted() {
+            this.expandedState = false
             this.stage = this.el.closest("[data-preview-stage]")
-            this.onFullscreenChange = () => this.sync()
             this.onEnterClick = () => this.enter()
             this.onExitClick = () => this.exit()
+            this.onKeydown = (event) => {
+              if (event.key !== "Escape" || event.defaultPrevented) return
+              if (!this.expanded()) return
 
-            document.addEventListener("fullscreenchange", this.onFullscreenChange)
+              event.preventDefault()
+              this.exit()
+            }
+
+            document.addEventListener("keydown", this.onKeydown)
             this.bind()
             this.sync()
           },
 
           updated() {
+            this.stage = this.el.closest("[data-preview-stage]")
+            if (this.expanded()) this.applyOverlay()
+
             this.bind()
             this.sync()
           },
 
           destroyed() {
-            document.removeEventListener("fullscreenchange", this.onFullscreenChange)
+            document.removeEventListener("keydown", this.onKeydown)
             this.enterButton?.removeEventListener("click", this.onEnterClick)
             this.exitButton?.removeEventListener("click", this.onExitClick)
+
+            this.expandedState = false
+            this.clearOverlay()
           },
 
           bind() {
-            this.enterButton = this.el.querySelector("[data-preview-fullscreen-enter]")
-            this.exitButton = this.el.querySelector("[data-preview-fullscreen-exit]")
+            const enterButton = this.el.querySelector("[data-preview-fullscreen-enter]")
+            const exitButton = this.el.querySelector("[data-preview-fullscreen-exit]")
 
-            this.enterButton?.addEventListener("click", this.onEnterClick)
-            this.exitButton?.addEventListener("click", this.onExitClick)
+            if (enterButton !== this.enterButton) {
+              this.enterButton?.removeEventListener("click", this.onEnterClick)
+              this.enterButton = enterButton
+              this.enterButton?.addEventListener("click", this.onEnterClick)
+            }
+
+            if (exitButton !== this.exitButton) {
+              this.exitButton?.removeEventListener("click", this.onExitClick)
+              this.exitButton = exitButton
+              this.exitButton?.addEventListener("click", this.onExitClick)
+            }
           },
 
-          active() {
-            return this.stage !== null && document.fullscreenElement === this.stage
+          expanded() {
+            return this.expandedState === true
+          },
+
+          nestedOverlayOpen() {
+            return (
+              this.topLayerOpen(":modal") ||
+              this.topLayerOpen(":popover-open") ||
+              document.querySelector("dialog[open]") !== null
+            )
+          },
+
+          topLayerOpen(selector) {
+            try {
+              return document.querySelector(selector) !== null
+            } catch (_error) {
+              return false
+            }
           },
 
           enter() {
-            if (!this.stage || typeof this.stage.requestFullscreen !== "function") return
-            this.stage.requestFullscreen().catch(() => {})
+            if (!this.stage || this.expanded()) return
+
+            this.savedFocus = document.activeElement
+            this.savedScroll = {x: window.scrollX, y: window.scrollY}
+            this.expandedState = true
+
+            this.applyOverlay()
+            this.stage.focus({preventScroll: true})
+            this.setExpanded(true)
+            this.sync()
           },
 
           exit() {
-            if (this.active()) document.exitFullscreen()
+            this.collapse({restoreFocus: true})
+          },
+
+          collapse({restoreFocus}) {
+            if (!this.expanded()) {
+              this.sync()
+              return
+            }
+
+            this.expandedState = false
+            this.clearOverlay()
+            this.setExpanded(false)
+            this.sync()
+
+            if (restoreFocus) {
+              const target =
+                this.savedFocus && this.savedFocus !== document.body
+                  ? this.savedFocus
+                  : this.enterButton
+              const scroll = this.savedScroll
+              this.savedFocus = null
+
+              requestAnimationFrame(() => {
+                if (target?.isConnected) target.focus({preventScroll: true})
+                if (scroll) window.scrollTo(scroll.x, scroll.y)
+              })
+            }
+          },
+
+          applyOverlay() {
+            if (!this.stage) return
+
+            this.stage.setAttribute("data-preview-expanded", "")
+            this.stage.setAttribute("role", "dialog")
+            this.stage.setAttribute("aria-modal", "true")
+            this.stage.setAttribute("aria-label", "Preview")
+            this.stage.setAttribute("tabindex", "-1")
+            this.lockScroll()
+            this.inertSiblings(true)
+          },
+
+          clearOverlay() {
+            this.stage?.removeAttribute("data-preview-expanded")
+            this.stage?.removeAttribute("role")
+            this.stage?.removeAttribute("aria-modal")
+            this.stage?.removeAttribute("aria-label")
+            this.stage?.removeAttribute("tabindex")
+            this.inertSiblings(false)
+            this.unlockScroll()
+          },
+
+          // The resize hook watches for this event so the canvas drops its
+          // stored inline size while expanded and reapplies it on exit.
+          setExpanded(expanded) {
+            this.stage?.dispatchEvent(
+              new CustomEvent("preview-toggle", {bubbles: true, detail: {expanded}})
+            )
+          },
+
+          lockScroll() {
+            if (this.locked) return
+
+            const root = document.documentElement
+            const gap = window.innerWidth - root.clientWidth
+            this.lockedPadding = document.body.style.paddingRight
+
+            if (gap > 0) {
+              const padding = parseFloat(getComputedStyle(document.body).paddingRight) || 0
+              document.body.style.paddingRight = `${padding + gap}px`
+            }
+
+            root.setAttribute("data-preview-scroll-lock", "")
+            this.locked = true
+          },
+
+          unlockScroll() {
+            if (!this.locked) return
+
+            document.documentElement.removeAttribute("data-preview-scroll-lock")
+            if (this.lockedPadding !== undefined) {
+              document.body.style.paddingRight = this.lockedPadding
+            }
+
+            this.locked = false
+          },
+
+          inertSiblings(on) {
+            this.inerted = this.inerted || []
+
+            if (!on) {
+              for (const element of this.inerted) element.removeAttribute("inert")
+              this.inerted = []
+              return
+            }
+
+            let node = this.stage
+
+            while (node && node.parentElement && node !== document.body) {
+              for (const sibling of node.parentElement.children) {
+                if (sibling === node || sibling.tagName === "SCRIPT") continue
+                if (sibling.hasAttribute("inert")) continue
+
+                sibling.setAttribute("inert", "")
+                this.inerted.push(sibling)
+              }
+
+              node = node.parentElement
+            }
           },
 
           sync() {
-            const active = this.active()
-            this.stage?.toggleAttribute("data-preview-fullscreen", active)
-            if (this.enterButton) this.enterButton.hidden = active
-            if (this.exitButton) this.exitButton.hidden = !active
+            const expanded = this.expanded()
+            if (this.enterButton) this.enterButton.hidden = expanded
+            if (this.exitButton) this.exitButton.hidden = !expanded
           }
         }
       </script>
@@ -470,8 +621,9 @@ defmodule FlintUIDocsWeb.Preview do
             this.size = this.read()
             this.apply()
 
-            this.onFullscreenChange = () => this.apply()
-            document.addEventListener("fullscreenchange", this.onFullscreenChange)
+            this.stage = this.canvas.closest("[data-preview-stage]")
+            this.onPreviewToggle = () => this.apply()
+            this.stage?.addEventListener("preview-toggle", this.onPreviewToggle)
 
             this.onPointerDown = (event) => {
               if (event.button !== 0) return
@@ -547,8 +699,8 @@ defmodule FlintUIDocsWeb.Preview do
             this.handle?.removeEventListener("keydown", this.onKeydown)
             this.handle?.removeEventListener("dblclick", this.onDoubleClick)
             this.resetButton?.removeEventListener("click", this.onResetClick)
-            if (this.onFullscreenChange) {
-              document.removeEventListener("fullscreenchange", this.onFullscreenChange)
+            if (this.onPreviewToggle) {
+              this.stage?.removeEventListener("preview-toggle", this.onPreviewToggle)
             }
             this.removeDragListeners()
           },
@@ -578,7 +730,7 @@ defmodule FlintUIDocsWeb.Preview do
           },
 
           apply() {
-            if (this.inFullscreen()) {
+            if (this.expanded()) {
               this.canvas.style.removeProperty("width")
               this.canvas.style.removeProperty("height")
             } else if (this.size) {
@@ -617,9 +769,9 @@ defmodule FlintUIDocsWeb.Preview do
             return {width: rect.width, height: rect.height}
           },
 
-          inFullscreen() {
+          expanded() {
             const stage = this.canvas.closest("[data-preview-stage]")
-            return stage !== null && document.fullscreenElement === stage
+            return stage !== null && stage.hasAttribute("data-preview-expanded")
           },
 
           clampWidth(width) {
