@@ -43,19 +43,14 @@ defmodule FlintUIDocsWeb.Preview do
 
   The demo slot receives the same props.
 
-  Set `collapsed` to start the code panel closed; it remains expandable. Set
-  `resizable` to add the resize handle, and `canvas_class` to give the demo a
-  surface other than the page background. `canvas_class` also accepts a 1-arity
-  function that receives the current props, so the canvas can follow a control.
+  Set `collapsed` to start the code panel closed; it remains expandable.
 
   Set `fullscreen` to offer a control that expands the demo to fill the
   browser window.
 
   Set `chrome` to frame the demo as a window: a decorative title bar with
   macOS-style traffic lights sits above the canvas. It implies `flush`, so the
-  demo is edge-to-edge — use it for app shells and headers that should meet the
-  frame instead of floating in a padded card. The title bar is decoration, so
-  the expanded view hides it along with the border and radius.
+  demo is edge-to-edge.
 
   Set `inert_links` when the demo contains real destinations that should not
   navigate in the docs, such as a template's sidebar. The wrapper blocks anchor
@@ -187,68 +182,69 @@ defmodule FlintUIDocsWeb.Preview do
           data-preview-id={@preview_id}
         >
           <div data-preview-frame class="relative">
-            <div
-              id={"#{@preview_id}-canvas"}
-              data-preview-canvas
-              data-preview-id={@preview_id}
-              phx-hook=".PreviewResize"
-              class={[
-                "group relative grid overflow-auto border border-solid border-default bg-transparent",
-                if(@chrome,
-                  do: !@below? && "rounded-b-lg",
-                  else: if(@below?, do: "rounded-t-lg", else: "rounded-lg")
-                ),
-                !@flush && !@chrome && "p-6 min-h-24 place-items-center",
-                @canvas_class
-              ]}
-            >
-              <FlintUIDocsWeb.InertLinks.inert_links
-                :if={@inert_links}
-                id={"#{@preview_id}-inert-links"}
+            <div data-preview-resize-shell class="relative max-w-full">
+              <div
+                id={"#{@preview_id}-canvas"}
+                data-preview-canvas
+                data-preview-id={@preview_id}
+                phx-hook=".PreviewResize"
+                class={[
+                  "group relative grid overflow-auto border border-solid border-default bg-transparent",
+                  if(@chrome,
+                    do: !@below? && "rounded-b-lg",
+                    else: if(@below?, do: "rounded-t-lg", else: "rounded-lg")
+                  ),
+                  !@flush && !@chrome && "p-6 min-h-24 place-items-center",
+                  @canvas_class
+                ]}
               >
-                {render_slot(@inner_block, @props)}
-              </FlintUIDocsWeb.InertLinks.inert_links>
+                <FlintUIDocsWeb.InertLinks.inert_links
+                  :if={@inert_links}
+                  id={"#{@preview_id}-inert-links"}
+                >
+                  {render_slot(@inner_block, @props)}
+                </FlintUIDocsWeb.InertLinks.inert_links>
 
-              <div :if={!@inert_links} class="fl-contents">
-                {render_slot(@inner_block, @props)}
+                <div :if={!@inert_links} class="fl-contents">
+                  {render_slot(@inner_block, @props)}
+                </div>
+              </div>
+
+              <div
+                :if={@resizable}
+                data-preview-resize-rail
+                role="separator"
+                aria-orientation="vertical"
+                aria-controls={"#{@preview_id}-canvas"}
+                aria-label="Resize preview width"
+                aria-valuemin="240"
+                tabindex="0"
+                title="Drag to resize. Use the left and right arrow keys, or double-click to reset."
+                class="group/rail absolute inset-y-0 -right-4 z-10 flex w-4 cursor-col-resize touch-none items-center justify-center rounded-full select-none outline-none"
+              >
+                <span
+                  aria-hidden="true"
+                  class="absolute inset-y-4 left-1/2 w-px -translate-x-1/2 bg-foreground/5 transition-colors group-hover/rail:bg-foreground/10 group-focus-visible/rail:bg-foreground/10"
+                ></span>
+                <span
+                  aria-hidden="true"
+                  class={[
+                    "relative flex h-8 w-2.5 flex-col items-center justify-center gap-1 rounded-full border border-default bg-surface/90 px-px shadow-sm backdrop-blur",
+                    "transition-colors group-hover/rail:border-strong group-focus-visible/rail:border-strong group-focus-visible/rail:ring-2 group-focus-visible/rail:ring-primary"
+                  ]}
+                >
+                  <span class="size-0.5 rounded-full bg-foreground/30"></span>
+                  <span class="size-0.5 rounded-full bg-foreground/30"></span>
+                  <span class="size-0.5 rounded-full bg-foreground/30"></span>
+                </span>
               </div>
             </div>
 
             <div
-              :if={@resizable or @fullscreen}
+              :if={@fullscreen}
               class="absolute right-2 bottom-2 z-10 flex items-center gap-1"
             >
-              <Components.button
-                :if={@resizable}
-                type="button"
-                data-preview-resize-reset
-                aria-label="Reset preview size"
-                title="Reset preview size"
-                hidden
-                variant="surface"
-                size="xs"
-                square
-                depth={false}
-                icon="lucide-rotate-ccw"
-                class="bg-surface/80 opacity-50 shadow-sm backdrop-blur hover:opacity-100 focus-visible:opacity-100"
-              />
-
-              <Components.button
-                :if={@resizable}
-                type="button"
-                data-preview-resize-handle
-                aria-label="Resize preview"
-                title="Drag to resize. Use the arrow keys to resize, or double-click to reset."
-                variant="surface"
-                size="xs"
-                square
-                depth={false}
-                icon="lucide-move-diagonal-2"
-                class="cursor-nwse-resize touch-none bg-surface/80 opacity-50 shadow-sm backdrop-blur hover:opacity-100 focus-visible:opacity-100"
-              />
-
               <div
-                :if={@fullscreen}
                 id={"#{@preview_id}-fullscreen"}
                 data-preview-fullscreen-controls
                 phx-hook=".PreviewFullscreen"
@@ -612,33 +608,24 @@ defmodule FlintUIDocsWeb.Preview do
           mounted() {
             this.canvas = this.el
             this.frame = this.canvas.closest("[data-preview-frame]") || this.canvas
-            this.handle = this.frame.querySelector("[data-preview-resize-handle]")
-            this.resetButton = this.frame.querySelector("[data-preview-resize-reset]")
+            this.shell = this.canvas.closest("[data-preview-resize-shell]") || this.canvas
+            this.handle = null
             this.badge = this.frame.querySelector("[data-preview-size]")
-            if (!this.handle) return
-
-            this.key = "flint-preview-size:" + (this.canvas.dataset.previewId || this.canvas.id)
-            this.size = this.read()
-            this.apply()
-
-            this.stage = this.canvas.closest("[data-preview-stage]")
-            this.onPreviewToggle = () => this.apply()
-            this.stage?.addEventListener("preview-toggle", this.onPreviewToggle)
 
             this.onPointerDown = (event) => {
-              if (event.button !== 0) return
+              if (event.button !== 0 || !this.handle) return
 
-              const rect = this.canvas.getBoundingClientRect()
-              this.drag = {x: event.clientX, y: event.clientY, width: rect.width, height: rect.height}
+              const rect = this.shell.getBoundingClientRect()
+              this.drag = {x: event.clientX, width: rect.width}
               this.handle.setPointerCapture?.(event.pointerId)
+              this.handle.focus({preventScroll: true})
+              document.documentElement.setAttribute("data-preview-resizing", "")
               event.preventDefault()
 
               this.onPointerMove = (moveEvent) => {
                 if (!this.drag) return
 
-                const width = this.clampWidth(this.drag.width + moveEvent.clientX - this.drag.x)
-                const height = this.clampHeight(this.drag.height + moveEvent.clientY - this.drag.y)
-                this.setSize(width, height)
+                this.setWidth(this.clampWidth(this.drag.width + moveEvent.clientX - this.drag.x))
               }
 
               this.onPointerUp = () => {
@@ -650,16 +637,15 @@ defmodule FlintUIDocsWeb.Preview do
               window.addEventListener("pointermove", this.onPointerMove)
               window.addEventListener("pointerup", this.onPointerUp)
               window.addEventListener("pointercancel", this.onPointerUp)
+              window.addEventListener("blur", this.onPointerUp)
             }
 
             this.onKeydown = (event) => {
               const step = event.shiftKey ? 64 : 16
-              const current = this.currentSize()
+              const width = this.currentWidth()
 
-              if (event.key === "ArrowLeft") this.setSize(this.clampWidth(current.width - step), current.height)
-              else if (event.key === "ArrowRight") this.setSize(this.clampWidth(current.width + step), current.height)
-              else if (event.key === "ArrowUp") this.setSize(current.width, this.clampHeight(current.height - step))
-              else if (event.key === "ArrowDown") this.setSize(current.width, this.clampHeight(current.height + step))
+              if (event.key === "ArrowLeft") this.setWidth(this.clampWidth(width - step))
+              else if (event.key === "ArrowRight") this.setWidth(this.clampWidth(width + step))
               else if (event.key === "Home") this.reset()
               else return
 
@@ -668,37 +654,66 @@ defmodule FlintUIDocsWeb.Preview do
             }
 
             this.onDoubleClick = () => this.reset()
-            this.onResetClick = () => this.reset()
 
-            this.bindHandle()
+            this.bind()
+
+            if (!this.handle) return
+
+            this.key = "flint-preview-size:" + (this.canvas.dataset.previewId || this.canvas.id)
+            this.size = this.read()
+            this.stage = this.canvas.closest("[data-preview-stage]")
+            this.onPreviewToggle = () => this.apply()
+            this.stage?.addEventListener("preview-toggle", this.onPreviewToggle)
+            this.apply()
           },
 
           updated() {
             this.canvas = this.el
             this.frame = this.canvas.closest("[data-preview-frame]") || this.canvas
-            this.handle = this.frame.querySelector("[data-preview-resize-handle]")
-            this.resetButton = this.frame.querySelector("[data-preview-resize-reset]")
+            this.shell = this.canvas.closest("[data-preview-resize-shell]") || this.canvas
             this.badge = this.frame.querySelector("[data-preview-size]")
-            if (!this.handle) return
+            this.bind()
 
-            this.bindHandle()
+            if (!this.handle) {
+              this.shell.style.removeProperty("width")
+              return
+            }
+
+            if (!this.stage) {
+              this.stage = this.canvas.closest("[data-preview-stage]")
+              this.onPreviewToggle = () => this.apply()
+              this.stage?.addEventListener("preview-toggle", this.onPreviewToggle)
+            }
+
+            if (this.size === undefined) {
+              this.key = "flint-preview-size:" + (this.canvas.dataset.previewId || this.canvas.id)
+              this.size = this.read()
+            }
+
             this.apply()
           },
 
-          bindHandle() {
+          bind() {
+            const handle = this.frame.querySelector("[data-preview-resize-rail]")
+            if (handle === this.handle) return
+
+            this.unbind()
+            this.handle = handle
             if (!this.handle) return
 
             this.handle.addEventListener("pointerdown", this.onPointerDown)
             this.handle.addEventListener("keydown", this.onKeydown)
             this.handle.addEventListener("dblclick", this.onDoubleClick)
-            this.resetButton?.addEventListener("click", this.onResetClick)
           },
 
-          destroyed() {
+          unbind() {
             this.handle?.removeEventListener("pointerdown", this.onPointerDown)
             this.handle?.removeEventListener("keydown", this.onKeydown)
             this.handle?.removeEventListener("dblclick", this.onDoubleClick)
-            this.resetButton?.removeEventListener("click", this.onResetClick)
+          },
+
+          destroyed() {
+            this.unbind()
             if (this.onPreviewToggle) {
               this.stage?.removeEventListener("preview-toggle", this.onPreviewToggle)
             }
@@ -709,12 +724,14 @@ defmodule FlintUIDocsWeb.Preview do
             window.removeEventListener("pointermove", this.onPointerMove)
             window.removeEventListener("pointerup", this.onPointerUp)
             window.removeEventListener("pointercancel", this.onPointerUp)
+            window.removeEventListener("blur", this.onPointerUp)
+            document.documentElement.removeAttribute("data-preview-resizing")
           },
 
           read() {
             try {
               const value = JSON.parse(sessionStorage.getItem(this.key))
-              return value && value.width ? value : null
+              return value && Number.isFinite(value.width) ? {width: value.width} : null
             } catch (_error) {
               return null
             }
@@ -722,7 +739,7 @@ defmodule FlintUIDocsWeb.Preview do
 
           save() {
             try {
-              if (this.size) sessionStorage.setItem(this.key, JSON.stringify(this.size))
+              if (this.size) sessionStorage.setItem(this.key, JSON.stringify({width: this.size.width}))
               else sessionStorage.removeItem(this.key)
             } catch (_error) {
               // Storage can be unavailable in private browsing; resizing still works.
@@ -730,27 +747,18 @@ defmodule FlintUIDocsWeb.Preview do
           },
 
           apply() {
-            if (this.expanded()) {
-              this.canvas.style.removeProperty("width")
-              this.canvas.style.removeProperty("height")
-            } else if (this.size) {
-              this.canvas.style.width = `${this.size.width}px`
-              this.canvas.style.height = `${this.size.height}px`
+            if (this.expanded() || !this.size) {
+              this.shell.style.removeProperty("width")
             } else {
-              this.canvas.style.removeProperty("width")
-              this.canvas.style.removeProperty("height")
-            }
-
-            if (this.resetButton) {
-              this.resetButton.hidden = !this.size
+              this.shell.style.width = `${Math.round(this.size.width)}px`
             }
 
             if (this.badge) {
               this.badge.hidden = !this.size
-              this.badge.textContent = this.size
-                ? `${Math.round(this.size.width)} × ${Math.round(this.size.height)}`
-                : ""
+              this.badge.textContent = this.size ? `${Math.round(this.size.width)}px` : ""
             }
+
+            this.updateAria()
           },
 
           reset() {
@@ -759,14 +767,13 @@ defmodule FlintUIDocsWeb.Preview do
             this.apply()
           },
 
-          setSize(width, height) {
-            this.size = {width, height}
+          setWidth(width) {
+            this.size = {width}
             this.apply()
           },
 
-          currentSize() {
-            const rect = this.canvas.getBoundingClientRect()
-            return {width: rect.width, height: rect.height}
+          currentWidth() {
+            return this.shell.getBoundingClientRect().width
           },
 
           expanded() {
@@ -774,13 +781,22 @@ defmodule FlintUIDocsWeb.Preview do
             return stage !== null && stage.hasAttribute("data-preview-expanded")
           },
 
-          clampWidth(width) {
-            const available = this.canvas.parentElement?.clientWidth || this.canvas.clientWidth || width
-            return Math.max(240, Math.min(width, available))
+          maxWidth() {
+            const available = this.frame?.clientWidth || this.canvas.parentElement?.clientWidth || 0
+            return Math.max(240, available)
           },
 
-          clampHeight(height) {
-            return Math.max(120, Math.min(height, 1200))
+          clampWidth(width) {
+            return Math.max(240, Math.min(width, this.maxWidth()))
+          },
+
+          updateAria() {
+            if (!this.handle) return
+
+            const width = Math.round(this.currentWidth())
+            this.handle.setAttribute("aria-valuemax", String(Math.round(this.maxWidth())))
+            this.handle.setAttribute("aria-valuenow", String(width))
+            this.handle.setAttribute("aria-valuetext", `${width} pixels wide`)
           }
         }
       </script>

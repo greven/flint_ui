@@ -95,7 +95,7 @@ defmodule FlintUIDocsWeb.PreviewTest do
     assert count(document, "code#test-preview-code") == 1
     assert count(document, "button[aria-label='Copy code']") == 1
     assert count(document, "[phx-hook='FlintUIDocsWeb.Preview.PreviewResize']") == 0
-    assert count(document, "[data-preview-resize-handle]") == 0
+    assert count(document, "[data-preview-resize-rail]") == 0
   end
 
   test "code-only keeps code flavors and the source toggle" do
@@ -144,6 +144,60 @@ defmodule FlintUIDocsWeb.PreviewTest do
     assert document
            |> LazyHTML.query("[role='tab']")
            |> Enum.map(&(LazyHTML.text(&1) |> String.trim())) == ["CSS", "HEEx"]
+  end
+
+  test "resizable adds a vertical rail outside the canvas's right edge" do
+    document =
+      render_preview(%{
+        resizable: true,
+        inner_block: [
+          %{
+            inner_block: fn _changed, _props ->
+              Phoenix.HTML.raw(~s(<span data-demo>Demo</span>))
+            end
+          }
+        ]
+      })
+
+    assert count(
+             document,
+             "[data-preview-frame] > [data-preview-resize-shell] > [data-preview-canvas]"
+           ) == 1
+
+    assert count(
+             document,
+             "[data-preview-resize-shell] > [data-preview-resize-rail][role='separator']" <>
+               "[aria-orientation='vertical'][aria-controls='test-preview-canvas']" <>
+               "[aria-label='Resize preview width'][aria-valuemin='240'][tabindex='0']"
+           ) == 1
+
+    assert count(document, "[data-preview-resize-handle]") == 0
+    assert count(document, "[data-preview-resize-reset]") == 0
+    assert count(document, "[data-preview-size][hidden]") == 1
+  end
+
+  test "resizable is off by default" do
+    document =
+      render_preview(%{
+        inner_block: [
+          %{
+            inner_block: fn _changed, _props ->
+              Phoenix.HTML.raw(~s(<span data-demo>Demo</span>))
+            end
+          }
+        ]
+      })
+
+    assert count(document, "[data-preview-resize-rail]") == 0
+    assert count(document, "[data-preview-size]") == 0
+  end
+
+  test "code-only ignores resizable" do
+    document = render_preview(%{code_only: true, resizable: true})
+
+    assert count(document, "[data-preview-resize-shell]") == 0
+    assert count(document, "[data-preview-resize-rail]") == 0
+    assert count(document, "[data-preview-size]") == 0
   end
 
   test "fullscreen adds a stage and enter/exit controls around the canvas and controls" do

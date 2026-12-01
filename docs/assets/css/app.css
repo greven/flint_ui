@@ -691,7 +691,13 @@ html[data-preview-scroll-lock] {
     min-block-size: 0;
 }
 
-[data-preview-stage][data-preview-expanded] > [data-preview-frame] > [data-preview-canvas] {
+[data-preview-stage][data-preview-expanded] > [data-preview-frame] > [data-preview-resize-shell] {
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+}
+
+[data-preview-stage][data-preview-expanded] > [data-preview-frame] > [data-preview-resize-shell] > [data-preview-canvas] {
     inline-size: 100%;
     block-size: 100%;
     min-block-size: 0;
@@ -706,10 +712,20 @@ html[data-preview-scroll-lock] {
     border-radius: 0;
 }
 
-[data-preview-stage][data-preview-expanded] [data-preview-resize-handle],
-[data-preview-stage][data-preview-expanded] [data-preview-resize-reset],
+[data-preview-stage][data-preview-expanded] [data-preview-resize-rail],
 [data-preview-stage][data-preview-expanded] [data-preview-size] {
     display: none;
+}
+
+/* Keep the pointer feedback stable while a resize drag is in progress. */
+html[data-preview-resizing] {
+    cursor: col-resize;
+    user-select: none;
+}
+
+html[data-preview-resizing] * {
+    cursor: col-resize !important;
+    user-select: none;
 }
 
 /* CSS parts. */

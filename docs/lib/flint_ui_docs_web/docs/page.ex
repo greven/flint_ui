@@ -131,9 +131,12 @@ defmodule FlintUIDocsWeb.Docs.Page do
 
   A flavor map can override the auto-generated label with `label`, and set
   `lang` for highlighting. The code panel is expandable by default; pass
-  `collapsed` to start it closed. Pass `resizable` to add the resize handle,
-  `fullscreen` to expand the demo and its controls to fill the browser window,
-  or `canvas_class` to give the demo a surface other than the page background.
+  `collapsed` to start it closed. Pass `resizable` to add a rail outside the
+  canvas's right edge that sets the demo's width, `fullscreen` to expand the
+  demo and its controls to fill the browser window, or `canvas_class` to give
+  the demo a surface other than the page background. The rail changes only the
+  width: drag it, use the left and right arrow keys, or double-click it to
+  reset.
 
   The expanded view restores through its `Exit fullscreen` control or Escape.
   Escape goes to a demo overlay first, so an open drawer, modal, popover, or
