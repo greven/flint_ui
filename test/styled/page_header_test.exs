@@ -30,6 +30,7 @@ defmodule FlintUI.Styled.PageHeaderTest do
           sticky={false}
           surface="transparent"
           outline={false}
+          align="start"
           class="custom"
           data-testid="page-header"
         >
@@ -51,6 +52,7 @@ defmodule FlintUI.Styled.PageHeaderTest do
     assert attr(document, :page_header, "data-sticky") == [""]
     assert attr(document, :page_header, "data-surface") == ["solid"]
     assert attr(document, :page_header, "data-outline") == [""]
+    assert attr(document, :page_header, "data-align") == ["center"]
     assert attr(document, :page_header, "id") == ["page-header"]
   end
 
@@ -60,6 +62,7 @@ defmodule FlintUI.Styled.PageHeaderTest do
     assert attr(document, :page_header, "data-sticky") == []
     assert attr(document, :page_header, "data-surface") == ["transparent"]
     assert attr(document, :page_header, "data-outline") == []
+    assert attr(document, :page_header, "data-align") == ["start"]
     assert attr(document, :page_header, "class") == ["custom"]
     assert attr(document, :page_header, "data-testid") == ["page-header"]
 

@@ -19,6 +19,13 @@ defmodule FlintUI.Styled.PageSection do
           default: "vertical",
           doc:
             "Where the content sits relative to the heading row. `vertical` stacks the content below the row; `horizontal` puts the text beside the content in two columns, which stacks back to one column below the `md` breakpoint."
+        ),
+        Prop.new(
+          name: :justify,
+          values: ~w(between start),
+          default: "between",
+          doc:
+            "Where the actions sit in the heading row. `between` puts them at the inline end, opposite the heading; `start` keeps them beside the heading, which suits a hover anchor or a single icon action that belongs to the title."
         )
       ],
       vars: [

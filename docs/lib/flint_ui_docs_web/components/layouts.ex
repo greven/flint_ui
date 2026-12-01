@@ -73,7 +73,7 @@ defmodule FlintUIDocsWeb.Layouts do
           <.toc />
         </:aside>
 
-        <div class="min-w-0 docs-content">
+        <Components.page_content class="min-w-0 docs-content" gap="0">
           <Components.breadcrumbs :if={@breadcrumbs != []} class="mb-4">
             <Components.breadcrumbs_item
               :for={{crumb, index} <- Enum.with_index(@breadcrumbs)}
@@ -84,7 +84,7 @@ defmodule FlintUIDocsWeb.Layouts do
             </Components.breadcrumbs_item>
           </Components.breadcrumbs>
           {render_slot(@inner_block)}
-        </div>
+        </Components.page_content>
       </Components.shell>
 
       <.flash_group flash={@flash} />
@@ -356,8 +356,9 @@ defmodule FlintUIDocsWeb.Layouts do
   @doc """
   Renders the "On this page" outline for the current page's sections.
 
-  The list is built in the browser from the `[data-toc]` headings rendered by
-  `DocsComponents.section/1` and `DocsComponents.subsection/1`.
+  The list is built in the browser from the `[data-toc]` regions rendered by
+  `DocsComponents.section/1` and the `[data-toc]` headings rendered by
+  `DocsComponents.subsection/1`.
   Scanning the rendered page keeps the outline in step with the Styled/Base/CSS
   tabs without duplicating each page's section structure here.
   """
@@ -510,7 +511,10 @@ defmodule FlintUIDocsWeb.Layouts do
               if (!target || target === this.main || !this.main.contains(target)) continue
               if (!target.id || seen.has(target.id)) continue
 
-              const label = (heading.textContent || "").trim()
+              // A page section carries the hook on the region and renders the
+              // heading through its title part, so read the label there.
+              const labelElement = heading.querySelector('[data-part="title"]') || heading
+              const label = (labelElement.textContent || "").trim()
               if (!label) continue
 
               seen.add(target.id)

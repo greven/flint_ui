@@ -45,8 +45,8 @@ defmodule FlintUI.Base.PageSectionTest do
     assert LazyHTML.attribute(root, "data-element") == ["page_section"]
     assert LazyHTML.attribute(root, "data-part") == ["root"]
     assert LazyHTML.attribute(root, "id") == ["orders"]
-    assert LazyHTML.attribute(root, "aria-labelledby") == ["orders-title"]
-    assert part(document, "title") |> LazyHTML.attribute("id") == ["orders-title"]
+    title_id = part(document, "title") |> LazyHTML.attribute("id") |> List.first()
+    assert LazyHTML.attribute(root, "aria-labelledby") == [title_id]
   end
 
   test "renders the headline, title, description, leading, actions, and body" do
@@ -84,12 +84,12 @@ defmodule FlintUI.Base.PageSectionTest do
   test "supports a nested heading level and generates the naming ids" do
     document = render(&TestComponent.minimal/1)
     root = root(document)
-    root_id = root |> LazyHTML.attribute("id") |> List.first()
+    title_id = part(document, "title") |> LazyHTML.attribute("id") |> List.first()
 
     assert LazyHTML.tag(part(document, "title")) == ["h3"]
     assert LazyHTML.text(part(document, "title")) |> String.trim() == "Activity"
-    assert LazyHTML.attribute(root, "aria-labelledby") == ["#{root_id}-title"]
-    assert part(document, "title") |> LazyHTML.attribute("id") == ["#{root_id}-title"]
+    assert LazyHTML.attribute(root, "aria-labelledby") == [title_id]
+    assert root |> LazyHTML.attribute("id") |> List.first() =~ "fl-page-section-"
     assert part(document, "headline") |> LazyHTML.to_html() == ""
     assert part(document, "description") |> LazyHTML.to_html() == ""
     assert part(document, "leading") |> LazyHTML.to_html() == ""

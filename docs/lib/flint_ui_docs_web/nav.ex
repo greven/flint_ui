@@ -48,7 +48,7 @@ defmodule FlintUIDocsWeb.Nav do
       %{
         id: :templates,
         label: "Templates",
-        icon: "lucide-layout-panel-top",
+        icon: "lucide-layers",
         badge: "Pro",
         groups: template_groups()
       }

@@ -48,7 +48,7 @@ defmodule FlintUIDocsWeb.Templates do
             "Built on FlintUI tokens, so it follows the active theme and color scheme without hard-coded colors."
         }
       ],
-      tags: ["Sidebar", "App shell", "Responsive"],
+      tags: ["Sidebar", "App Shell", "Responsive"],
       components: ~w(shell page_header page_content navlist navlist_group navlist_item avatar
         dropdown dropdown_header dropdown_item dropdown_separator icon button),
       module: Dashboard,

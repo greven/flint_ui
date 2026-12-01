@@ -16,17 +16,25 @@ defmodule FlintUIDocsWeb.ComponentsLive do
           subtitle="Accessible components for Phoenix LiveView, with a headless base and a generated styled layer you own."
         />
 
-        <section :for={group <- @groups} id={"components-#{group.type}"} class="mt-10 scroll-mt-28">
-          <h2
-            data-toc="section"
-            class="flex items-center gap-2.5 text-xl font-semibold tracking-tight"
-          >
+        <Components.page_section
+          :for={group <- @groups}
+          id={"components-#{group.type}"}
+          title={group.label}
+          data-toc="section"
+          justify="start"
+          class="docs-index-section group mt-10 scroll-mt-28"
+        >
+          <:leading>
             <.icon name={group.icon} class="size-5 shrink-0 text-muted" />
-            <DocsComponents.heading_link
-              title={group.label}
+          </:leading>
+
+          <:actions>
+            <DocsComponents.heading_anchor
               id={"components-#{group.type}"}
+              title={group.label}
             />
-          </h2>
+          </:actions>
+
           <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Components.card
               :for={component <- group.components}
@@ -47,7 +55,7 @@ defmodule FlintUIDocsWeb.ComponentsLive do
               </span>
             </Components.card>
           </div>
-        </section>
+        </Components.page_section>
       </div>
     </Layouts.app>
     """

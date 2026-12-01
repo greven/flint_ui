@@ -21,6 +21,7 @@ defmodule FlintUI.Styled.PageSectionTest do
           title_as="h3"
           headline="Workspace"
           orientation="horizontal"
+          justify="start"
           class="custom"
           data-testid="section"
         >
@@ -40,6 +41,7 @@ defmodule FlintUI.Styled.PageSectionTest do
 
     assert attr(document, :page_section, "data-page_section") == [""]
     assert attr(document, :page_section, "data-orientation") == ["vertical"]
+    assert attr(document, :page_section, "data-justify") == ["between"]
     assert attr(document, :page_section, "id") == ["section"]
     assert part(document, "title") |> LazyHTML.tag() == ["h2"]
     assert LazyHTML.text(part(document, "body")) |> String.trim() == "Rows"
@@ -50,6 +52,7 @@ defmodule FlintUI.Styled.PageSectionTest do
     document = render(wrapper, :props)
 
     assert attr(document, :page_section, "data-orientation") == ["horizontal"]
+    assert attr(document, :page_section, "data-justify") == ["start"]
     assert attr(document, :page_section, "class") == ["custom"]
     assert attr(document, :page_section, "data-testid") == ["section"]
     assert part(document, "title") |> LazyHTML.tag() == ["h3"]

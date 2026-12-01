@@ -13,7 +13,7 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
 
       assert has_element?(
                view,
-               "#components-#{type} h2 a[href='#components-#{type}']"
+               "#components-#{type} [data-part='actions'] a[href='#components-#{type}']"
              )
 
       for name <- components, not FlintUIDocsWeb.Nav.sub_component?(name) do
@@ -177,10 +177,10 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
 
     assert has_element?(view, "#component-sections-tab-base[aria-selected='true']")
     assert has_element?(view, "#component-sections-panel-base")
-    assert has_element?(view, "#overview h2[data-toc='section']", "Overview")
-    assert has_element?(view, "#examples h2[data-toc='section']", "Examples")
-    assert has_element?(view, "#accessibility h2[data-toc='section']", "Accessibility")
-    assert has_element?(view, "#keyboard h2[data-toc='section']", "Keyboard")
+    assert has_element?(view, "#overview[data-toc='section'] h2", "Overview")
+    assert has_element?(view, "#examples[data-toc='section'] h2", "Examples")
+    assert has_element?(view, "#accessibility[data-toc='section'] h2", "Accessibility")
+    assert has_element?(view, "#keyboard[data-toc='section'] h2", "Keyboard")
     assert has_element?(view, "#api")
     assert has_element?(view, "#data-attributes")
     refute has_element?(view, "#css-variables")
@@ -190,13 +190,16 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
   test "section headings link to their anchors", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/components/button")
 
-    assert has_element?(view, "#api h2 a[href='#api']", "API")
-    assert has_element?(view, "#api #attributes h3 a[href='#attributes']", "Attributes")
+    assert has_element?(view, "#api [data-part='actions'] a[href='#api']")
+    assert has_element?(view, "#api #attributes [data-part='actions'] a[href='#attributes']")
+    assert has_element?(view, "#api #attributes h3", "Attributes")
 
     {:ok, base, _html} = live(conn, ~p"/components/button?tab=base")
 
-    assert has_element?(base, "#accessibility h2 a[href='#accessibility']", "Accessibility")
-    assert has_element?(base, "#keyboard h2 a[href='#keyboard']", "Keyboard")
+    assert has_element?(base, "#accessibility [data-part='actions'] a[href='#accessibility']")
+    assert has_element?(base, "#accessibility h2", "Accessibility")
+    assert has_element?(base, "#keyboard [data-part='actions'] a[href='#keyboard']")
+    assert has_element?(base, "#keyboard h2", "Keyboard")
   end
 
   test "the css tab holds the styling contract tables", %{conn: conn} do
@@ -1016,17 +1019,17 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
     {:ok, view, _html} = live(conn, ~p"/components/button")
 
     assert has_element?(view, "#on-this-page", "On this page")
-    assert has_element?(view, "#api h2[data-toc='section']", "API")
-    assert has_element?(view, "#api #attributes h3[data-toc='subsection']", "Attributes")
+    assert has_element?(view, "#api[data-toc='section'] h2", "API")
+    assert has_element?(view, "#api #attributes[data-toc='subsection'] h3", "Attributes")
 
     assert has_element?(
              view,
-             "#example-button-interactions h3 a[href='#example-button-interactions']"
+             "#example-button-interactions [data-part='actions'] a[href='#example-button-interactions']"
            )
 
     {:ok, base, _html} = live(conn, ~p"/components/button?tab=base")
 
-    assert has_element?(base, "#accessibility h2[data-toc='section']", "Accessibility")
+    assert has_element?(base, "#accessibility[data-toc='section'] h2", "Accessibility")
   end
 
   test "the components index has no breadcrumb", %{conn: conn} do

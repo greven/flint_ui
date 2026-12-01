@@ -7,8 +7,8 @@
      * `FlintUI.Utilities.breakpoints/0`; media queries cannot read custom
      * properties, so the width is literal.
      *
-     * Public inputs: the gap around the header, the title size, and the two
-     * column tracks of the horizontal orientation. */
+     * Public inputs: the gap around the header, the title size, the row
+     * alignment, and the two column tracks of the horizontal orientation. */
     [data-element="page_section"][data-page_section] {
         --fl-page-section-gap: var(--fl-spacing-lg);
         --fl-page-section-heading-gap: var(--fl-spacing-xs);
@@ -45,6 +45,16 @@
         min-inline-size: 0;
     }
 
+    /* `justify="start"` keeps the actions beside the heading instead of opposite
+     * it: the heading hugs its text and the row sorts from the inline start, with
+     * the smaller gap so the mark, the heading, and the actions read as one
+     * line. The heading rule follows the base one so it wins on specificity. */
+    [data-element="page_section"][data-justify="start"] > [data-part="header"] {
+        align-items: center;
+        justify-content: flex-start;
+        gap: var(--fl-spacing-sm);
+    }
+
     [data-element="page_section"][data-page_section] > [data-part="header"] > [data-part="leading"] {
         display: flex;
         flex: none;
@@ -57,6 +67,12 @@
         flex-direction: column;
         gap: var(--fl-page-section-heading-gap);
         min-inline-size: 0;
+    }
+
+    [data-element="page_section"][data-justify="start"]
+        > [data-part="header"]
+        > [data-part="heading"] {
+        flex: 0 1 auto;
     }
 
     [data-element="page_section"][data-page_section]

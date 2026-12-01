@@ -56,7 +56,7 @@ defmodule FlintUIDocsWeb.TemplatesLive do
           class="mb-12"
         >
           <:meta>
-            <div class="mt-5 flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <Components.badge variant="subtle" size="sm">Pro</Components.badge>
               <Components.badge variant="subtle" size="sm">Phoenix LiveView</Components.badge>
             </div>
@@ -149,7 +149,7 @@ defmodule FlintUIDocsWeb.TemplatesLive do
           class="mb-12"
         >
           <:meta>
-            <div class="mt-5 flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <Components.badge variant="subtle" size="sm">Pro</Components.badge>
               <Components.badge variant="subtle" size="sm">Composition</Components.badge>
             </div>
@@ -289,7 +289,7 @@ defmodule FlintUIDocsWeb.TemplatesLive do
           class="mb-10"
         >
           <:meta>
-            <div class="mt-5 flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <Components.badge variant="subtle" size="sm">Pro</Components.badge>
               <Components.badge variant="subtle" size="sm">{@template.category}</Components.badge>
               <Components.badge

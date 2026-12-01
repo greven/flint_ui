@@ -83,7 +83,7 @@ defmodule FlintUIDocsWeb.SoundLive do
           subtitle="FlintUI can give interaction a voice: short cues synthesized in the browser with the Web Audio API. There are no audio files, no network requests, and nothing plays until you ask for it."
         >
           <:meta>
-            <p class="mt-2 text-sm text-muted">
+            <p class="text-sm text-muted">
               The palette is adapted from
               <a
                 href="https://github.com/eakbulut/foley"

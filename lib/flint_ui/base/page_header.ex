@@ -25,7 +25,10 @@ defmodule FlintUI.Base.PageHeader do
   `:breadcrumbs` renders above the title, `:leading` sits before the heading in
   the title row (for a mobile menu button or a back control), `:actions` sits at
   the inline end of the title row, `:meta` renders under the description, and
-  `:tabs` spans the full width below the row. Each slot is optional.
+  `:tabs` spans the full width below the row. Each slot is optional. A
+  description or metadata makes the heading column taller than the title, so the
+  styled component's `align` keeps the actions on the title line instead of
+  centring them against the whole column.
 
   ## Page padding
 
@@ -51,6 +54,21 @@ defmodule FlintUI.Base.PageHeader do
   Each slot is a plain region. Put a `breadcrumbs` landmark or a `tabs` widget
   inside the matching slot; the page header does not add roles or labels to its
   children.
+
+  ## Theming
+
+  The theme styles the parts through their `data-part` hooks. Reach for a
+  component variable first, such as `--fl-page-header-padding-inline`; when the
+  theme does not expose a value, target the part in the app stylesheet. The
+  title's type scale is the usual case, because it belongs to the app:
+
+      .app-page-header [data-part="title"] {
+          font-size: 2.25rem;
+          line-height: 2.5rem;
+      }
+
+  The part hooks are the public anatomy and stay stable; the theme itself is
+  built from them.
 
   ## Keyboard
 

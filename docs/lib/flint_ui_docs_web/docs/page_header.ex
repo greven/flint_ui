@@ -20,7 +20,14 @@ defmodule FlintUIDocsWeb.Docs.PageHeader do
         controls: [
           %{key: :sticky, type: :boolean, default: true, label: "Sticky"},
           %{key: :surface, type: :select, default: "solid", label: "Surface"},
-          %{key: :outline, type: :boolean, default: true, label: "Outline"}
+          %{key: :outline, type: :boolean, default: true, label: "Outline"},
+          %{
+            key: :align,
+            type: :select,
+            default: "center",
+            label: "Align",
+            values: ~w(center start)
+          }
         ]
       }
     ]
@@ -31,6 +38,10 @@ defmodule FlintUIDocsWeb.Docs.PageHeader do
     ~H"""
     <.prose content={
       ~s|A page header belongs to the page inside `main`, not to the site. Use it for the page title, description, breadcrumbs, actions, metadata, and a tab row; use the `.header` component for the global brand and account bar.|
+    } />
+
+    <.prose content={
+      ~s|`align` sets where the actions sit in the title row. `center` centres them against the heading column; when a description or metadata makes that column taller than the title, `start` keeps the actions on the title line. Toggle it below.|
     } />
 
     <.preview :let={props} {assigns} code={&usage_code/1} canvas_class="fl-p-0" flush>
@@ -44,6 +55,7 @@ defmodule FlintUIDocsWeb.Docs.PageHeader do
           sticky={props.sticky}
           surface={props.surface}
           outline={props.outline}
+          align={props.align}
         >
           <:breadcrumbs>
             <Components.breadcrumbs>
@@ -111,7 +123,8 @@ defmodule FlintUIDocsWeb.Docs.PageHeader do
         ~s(description="Everything happening in your workspace today."),
         Snippet.attr("sticky", props.sticky, true),
         Snippet.attr("surface", props.surface, "solid"),
-        Snippet.attr("outline", props.outline, true)
+        Snippet.attr("outline", props.outline, true),
+        Snippet.attr("align", props.align, "center")
       ],
       """
       <:breadcrumbs>

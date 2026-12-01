@@ -34,6 +34,7 @@ defmodule FlintUIDocsWeb.Docs.PageSection do
         title: "Horizontal",
         group_title: "Examples"
       },
+      %{tab: :styled, section: :examples, id: :actions, title: "Inline actions"},
       %{tab: :styled, section: :examples, id: :page, title: "Sections in a page"},
       %{tab: :css, section: :layout_inputs, id: :inputs, title: "Layout inputs"}
     ]
@@ -122,6 +123,35 @@ defmodule FlintUIDocsWeb.Docs.PageSection do
             </Components.stack>
           </Components.page_section>
         </Components.page_content>
+      </div>
+    </.preview>
+    """
+  end
+
+  def render_section(%{section: :examples, id: :actions} = assigns) do
+    ~H"""
+    <.prose content={
+      ~s|`:actions` sits at the inline end of the heading row by default, which suits a region action such as "Export" or "View all". Set `justify="start"` when the action belongs to the title itself, such as a link anchor: the heading keeps its own width, the row sorts from the inline start, and the action sits beside the title.|
+    } />
+
+    <.preview {assigns} code={actions_code()}>
+      <div class="fl-w-full fl-max-w-lg">
+        <Components.page_section
+          title="Recent orders"
+          justify="start"
+          class="fl-p-lg fl-rounded-md fl-border fl-border-default"
+        >
+          <:actions>
+            <Components.button size="sm" variant="ghost" icon="lucide-link">
+              Copy link
+            </Components.button>
+          </:actions>
+
+          <Components.stack gap="sm">
+            <div class="fl-rounded-lg fl-border fl-border-default fl-p-md">#1042</div>
+            <div class="fl-rounded-lg fl-border fl-border-default fl-p-md">#1041</div>
+          </Components.stack>
+        </Components.page_section>
       </div>
     </.preview>
     """
@@ -251,6 +281,22 @@ defmodule FlintUIDocsWeb.Docs.PageSection do
       <.stack gap="sm">
         <div class="fl-rounded-lg fl-border fl-p-md">Weekly digest</div>
         <div class="fl-rounded-lg fl-border fl-p-md">Product updates</div>
+      </.stack>
+    </.page_section>
+    """
+    |> String.trim()
+  end
+
+  defp actions_code do
+    """
+    <.page_section title="Recent orders" justify="start">
+      <:actions>
+        <.button size="sm" variant="ghost" icon="lucide-link">Copy link</.button>
+      </:actions>
+
+      <.stack gap="sm">
+        <div class="fl-rounded-lg fl-border fl-p-md">#1042</div>
+        <div class="fl-rounded-lg fl-border fl-p-md">#1041</div>
       </.stack>
     </.page_section>
     """

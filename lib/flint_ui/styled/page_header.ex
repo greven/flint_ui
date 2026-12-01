@@ -32,6 +32,13 @@ defmodule FlintUI.Styled.PageHeader do
           values: [true, false],
           default: true,
           doc: "Draws the bottom hairline. Set `--fl-page-header-border` to change its color."
+        ),
+        Prop.new(
+          name: :align,
+          values: ~w(center start),
+          default: "center",
+          doc:
+            "How the actions line up with the heading. `center` centres them against the heading column, which suits a single-line title; `start` pins them to the top of the row, so they line up with the title when the header has a description or metadata."
         )
       ],
       vars: [

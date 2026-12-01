@@ -35,9 +35,11 @@ defmodule FlintUI.Base.PageSection do
 
   ## Actions
 
-  `:actions` renders opposite the heading. Keep the actions related to the
-  region, such as "Export" or "View all"; the section does not label them, so
-  give icon-only controls an accessible name.
+  `:actions` renders at the inline end of the heading row, opposite the heading.
+  Keep the actions related to the region, such as "Export" or "View all"; the
+  section does not label them, so give icon-only controls an accessible name.
+  Set the styled component's `justify` to `start` when the action belongs to the
+  title, such as a hover anchor, so it stays beside the heading.
 
   ## Orientation
 
@@ -65,6 +67,21 @@ defmodule FlintUI.Base.PageSection do
   first, then the content. `headline` and `:leading` sit before the title but
   stay outside the heading outline, so they never compete with the region's
   name.
+
+  ## Theming
+
+  The theme styles the parts through their `data-part` hooks. The component
+  variables cover the gap and the title size; for a value they do not expose,
+  such as the title's line height or tracking, target the part in the app
+  stylesheet:
+
+      .app-section [data-part="title"] {
+          line-height: 1.2;
+          letter-spacing: normal;
+      }
+
+  The part hooks are the public anatomy and stay stable; the theme itself is
+  built from them.
 
   ## Keyboard
 
@@ -171,7 +188,10 @@ defmodule FlintUI.Base.PageSection do
   @impl true
   def build_attrs(assigns) do
     id = assigns.id || FlintUI.API.use_id("fl-page-section")
-    title_id = "#{id}-title"
+    # The title id names the landmark, so it is generated on its own rather than
+    # derived from the region id: an authored id such as `usage` must not collide
+    # with an element the caller names `usage-title`.
+    title_id = FlintUI.API.use_id("fl-page-section-title")
 
     %{
       root: %{
@@ -219,7 +239,9 @@ defmodule FlintUI.Base.PageSection do
     attr :class, :any, doc: "Additional classes for the leading region."
   end
 
-  slot :actions, doc: "Actions at the inline end of the header row." do
+  slot :actions,
+    doc:
+      "Actions in the heading row. The styled component's `justify` decides whether they sit opposite the heading or beside it." do
     attr :class, :any, doc: "Additional classes for the actions region."
   end
 

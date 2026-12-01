@@ -63,14 +63,14 @@ defmodule FlintUIDocsWeb.GuideLiveTest do
     assert has_element?(view, "#on-this-page", "On this page")
     assert has_element?(view, "#on-this-page .lucide-menu")
     assert has_element?(view, "#on-this-page-nav[phx-hook]")
-    assert has_element?(view, "#install h2[data-toc='section']", "1. Add the dependency")
+    assert has_element?(view, "#install[data-toc='section'] h2", "1. Add the dependency")
   end
 
   test "styling page maps needs onto the available mechanisms", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/getting-started/styling")
 
     assert has_element?(view, "#scope")
-    assert has_element?(view, "#scope h2 a[href='#scope']", "Where a change belongs")
+    assert has_element?(view, "#scope [data-part='actions'] a[href='#scope']")
     assert has_element?(view, "#class")
     assert has_element?(view, "#style")
     assert has_element?(view, "#parts")

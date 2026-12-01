@@ -1,9 +1,9 @@
 @layer components {
     /* Page header. A local header inside the page body: breadcrumbs, a title
-     * row, and optional tabs. Public inputs: surface, border, padding, and the
-     * sticky offset. The inline padding defaults to the page-level
-     * `--fl-page-padding-inline`, so the header aligns with the page content
-     * region when both read it. */
+     * row, and optional tabs. Public inputs: surface, border, padding, the
+     * sticky offset, and the row alignment. The inline padding defaults to the
+     * page-level `--fl-page-padding-inline`, so the header aligns with the page
+     * content region when both read it. */
     [data-element="page_header"] {
         --fl-page-header-surface: var(--fl-color-surface);
         --fl-page-header-border: var(--fl-color-border);
@@ -34,7 +34,13 @@
     }
 
     [data-element="page_header"]:not([data-outline]) {
-        border-block-end-color: transparent;
+        border-block-end-width: 0;
+    }
+
+    /* The actions line up with the title instead of the centre of the heading
+     * column, which is what a header with a description or metadata needs. */
+    [data-element="page_header"][data-align="start"] > [data-part="row"] {
+        align-items: flex-start;
     }
 
     [data-element="page_header"] > [data-part="breadcrumbs"] {

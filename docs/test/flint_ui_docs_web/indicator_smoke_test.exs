@@ -17,7 +17,8 @@ defmodule FlintUIDocsWeb.IndicatorSmokeTest do
              "3"
            )
 
-    assert has_element?(view, "#usage-label h3 a[href='#usage-label']", "Label")
+    assert has_element?(view, "#usage-label [data-part='actions'] a[href='#usage-label']")
+    assert has_element?(view, "#usage-label h3", "Label")
     assert has_element?(view, "#usage-indicator-label [data-element='badge']", "68")
 
     assert has_element?(

@@ -6,10 +6,12 @@ defmodule FlintUIDocsWeb.ComponentLiveSectionsTest do
   test "renders authored sections from the outline and render clauses", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/components/button")
 
-    assert has_element?(view, "#usage h2 a[href='#usage']", "Usage")
+    assert has_element?(view, "#usage [data-part='actions'] a[href='#usage']")
+    assert has_element?(view, "#usage h2", "Usage")
     assert has_element?(view, "#usage-button-basic [data-element='button']", "Button")
     assert has_element?(view, "#usage-button-basic-code")
-    assert has_element?(view, "#usage-color h3 a[href='#usage-color']", "Color")
+    assert has_element?(view, "#usage-color [data-part='actions'] a[href='#usage-color']")
+    assert has_element?(view, "#usage-color h3", "Color")
   end
 
   test "renders the progress example idle with a reset affordance", %{conn: conn} do

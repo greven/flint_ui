@@ -28,20 +28,29 @@ defmodule FlintUIDocsWeb.DocsComponents do
   slot :meta, doc: "Badges or metadata rendered below the intro."
 
   def docs_page_header(assigns) do
+    assigns = assign(assigns, :meta?, assigns.description != [] or assigns.meta != [])
+
     ~H"""
-    <header class={@class}>
-      <div class="flex flex-wrap items-start justify-between gap-4">
-        <div class="min-w-0">
-          <h1 class="text-4xl font-semibold tracking-tight">{@title}</h1>
-          <p :if={@subtitle} class="mt-4 max-w-2xl text-lg text-muted">{@subtitle}</p>
-          <div :if={@description != []} class="mt-4 max-w-2xl text-lg text-muted">
-            {render_slot(@description)}
-          </div>
-        </div>
+    <Components.page_header
+      title={@title}
+      description={@subtitle}
+      sticky={false}
+      surface="transparent"
+      outline={false}
+      align="start"
+      class={["docs-page-header", @class]}
+    >
+      <:actions :if={@actions != []}>
         {render_slot(@actions)}
-      </div>
-      {render_slot(@meta)}
-    </header>
+      </:actions>
+
+      <:meta :if={@meta?}>
+        <div :if={@description != []} class="docs-page-header-intro">
+          {render_slot(@description)}
+        </div>
+        {render_slot(@meta)}
+      </:meta>
+    </Components.page_header>
     """
   end
 
@@ -72,7 +81,7 @@ defmodule FlintUIDocsWeb.DocsComponents do
       </:actions>
 
       <:meta>
-        <div class="mt-4 flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-2">
           <.status_badge status={@meta.status} />
           <Components.badge
             variant="subtle"
@@ -167,23 +176,17 @@ defmodule FlintUIDocsWeb.DocsComponents do
   @doc false
 
   attr :title, :string, required: true
-  attr :id, :string, default: nil
+  attr :id, :string, required: true
 
-  def heading_link(assigns) do
+  def heading_anchor(assigns) do
     ~H"""
     <a
-      :if={@id}
       href={"##{@id}"}
-      class="group inline-flex items-center gap-2 rounded-sm decoration-1 underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-strong"
+      aria-label={"Link to #{@title}"}
+      class="inline-flex rounded-sm p-1 text-muted opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-strong"
     >
-      {@title}
-      <FlintUI.icon
-        name="lucide-link"
-        class="size-3.5 text-muted opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-      />
+      <.icon name="lucide-link" class="size-4" />
     </a>
-
-    <span :if={!@id}>{@title}</span>
     """
   end
 
@@ -194,15 +197,31 @@ defmodule FlintUIDocsWeb.DocsComponents do
   attr :title, :string, default: nil
   slot :inner_block, required: true
 
+  # A titled section is the page section component: one named region with the
+  # docs heading scale. `data-toc` sits on the region because the title is
+  # rendered by the component; the on-this-page hook reads its title part.
+  def section(%{title: title} = assigns) when is_binary(title) and title != "" do
+    ~H"""
+    <Components.page_section
+      id={@id}
+      title={@title}
+      data-toc="section"
+      justify="start"
+      class={["docs-section group scroll-mt-28", @class || "mt-12"]}
+    >
+      <:actions :if={@id}>
+        <.heading_anchor id={@id} title={@title} />
+      </:actions>
+      {render_slot(@inner_block)}
+    </Components.page_section>
+    """
+  end
+
+  # An unnamed group is not a region worth announcing, so it stays a plain
+  # wrapper without a heading.
   def section(assigns) do
     ~H"""
-    <section
-      id={@id}
-      class={[@class || if(@title, do: "mt-12"), "scroll-mt-28"]}
-    >
-      <h2 :if={@title} data-toc="section" class="mb-6 font-semibold text-3xl text-highlighted">
-        <.heading_link title={@title} id={@id} />
-      </h2>
+    <section id={@id} class={[@class, "scroll-mt-28"]}>
       {render_slot(@inner_block)}
     </section>
     """
@@ -216,12 +235,19 @@ defmodule FlintUIDocsWeb.DocsComponents do
 
   def subsection(assigns) do
     ~H"""
-    <div id={@id} class="mt-8 scroll-mt-28">
-      <h3 data-toc="subsection" class="mt-8 mb-3 font-semibold text-xl text-highlighted">
-        <.heading_link title={@title} id={@id} />
-      </h3>
+    <Components.page_section
+      id={@id}
+      title={@title}
+      title_as="h3"
+      data-toc="subsection"
+      justify="start"
+      class="docs-subsection group scroll-mt-28"
+    >
+      <:actions :if={@id}>
+        <.heading_anchor id={@id} title={@title} />
+      </:actions>
       {render_slot(@inner_block)}
-    </div>
+    </Components.page_section>
     """
   end
 

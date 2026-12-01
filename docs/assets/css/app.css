@@ -274,8 +274,87 @@ html[data-flint-sound="on"] [data-sound-icon="off"] {
     --fl-shell-offset: 6rem;
 }
 
+/* The docs body is a page content region. The shell already supplies the
+ * inline padding, so the region adds only the block padding. */
 .docs-shell > [data-part="body"] > [data-part="main"] > .docs-content {
-    padding-block: var(--fl-shell-padding);
+    --fl-page-content-padding-inline: 0;
+    --fl-page-content-padding-block: var(--fl-shell-padding);
+}
+
+/* Docs page header: the page header anatomy with the docs heading scale. The
+ * wrapper owns the row alignment and the hairline, so this sets the padding and
+ * the type only. */
+.docs-page-header {
+    --fl-page-header-padding-block: 0;
+    --fl-page-header-padding-inline: 0;
+}
+
+.docs-page-header [data-part="title"] {
+    font-size: var(--fl-font-size-4xl);
+    line-height: 2.5rem;
+    letter-spacing: -0.025em;
+}
+
+.docs-page-header [data-part="description"] {
+    margin-block-start: var(--fl-spacing-md);
+}
+
+.docs-page-header [data-part="description"],
+.docs-page-header-intro {
+    max-inline-size: 42rem;
+    color: var(--fl-color-text-muted);
+    font-size: var(--fl-font-size-lg);
+    line-height: var(--fl-line-height-lg);
+}
+
+/* The meta slot is a row in the theme and the docs passes one element, so it
+ * only needs the space above it. */
+.docs-page-header [data-part="meta"] {
+    margin-block-start: var(--fl-spacing-md);
+}
+
+/* Docs sections: one named region each, with the docs heading scale. The
+ * section gap replaces the old heading margin; the region body is a flex item,
+ * so drop the first child's margin that used to collapse with it. */
+.docs-section {
+    --fl-page-section-gap: 1.5rem;
+    --fl-page-section-title-size: var(--fl-font-size-3xl);
+}
+
+.docs-section [data-part="title"] {
+    line-height: 1.2;
+    letter-spacing: normal;
+}
+
+.docs-section > [data-part="body"] > :first-child {
+    margin-block-start: 0;
+}
+
+/* Docs subsections: a named `h3` region inside a page section. */
+.docs-subsection {
+    --fl-page-section-gap: 0.75rem;
+    --fl-page-section-title-size: var(--fl-font-size-xl);
+    margin-block-start: 2rem;
+}
+
+.docs-subsection [data-part="title"] {
+    line-height: var(--fl-line-height-lg);
+    letter-spacing: normal;
+}
+
+.docs-subsection > [data-part="body"] > :first-child {
+    margin-block-start: 0;
+}
+
+/* Components index groups: a named region with a leading icon. */
+.docs-index-section {
+    --fl-page-section-gap: 0;
+    --fl-page-section-title-size: var(--fl-font-size-xl);
+}
+
+.docs-index-section [data-part="title"] {
+    line-height: var(--fl-line-height-lg);
+    letter-spacing: -0.025em;
 }
 
 .docs-shell > [data-part="body"] {
