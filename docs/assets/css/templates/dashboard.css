@@ -40,6 +40,10 @@
     --fl-icon-size: 1.125rem;
 }
 
+[data-template="dashboard"] .td-brand-dot {
+    color: var(--fl-color-primary);
+}
+
 [data-template="dashboard"] .td-nav {
     --fl-navlist-group-indent: 0px;
     --fl-navlist-rail-color: transparent;
@@ -97,11 +101,7 @@
     border: 1px dashed var(--fl-color-border);
     border-radius: var(--fl-radius-md);
     background-color: var(--fl-color-surface-subtle);
-    background-image: repeating-linear-gradient(
-        45deg,
-        color-mix(in oklab, var(--fl-color-border) 70%, transparent) 0 1px,
-        transparent 1px 8px
-    );
+    background-image: repeating-linear-gradient(45deg, color-mix(in oklab, var(--fl-color-border) 70%, transparent) 0 1px, transparent 1px 8px);
 }
 
 /* Responsive ------------------------------------------------------------- */

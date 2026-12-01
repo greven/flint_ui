@@ -26,7 +26,7 @@ defmodule FlintUIDocsWeb.TemplatesLive do
       :blocks ->
         {:noreply, assign(socket, template: nil, page_title: "Blocks")}
 
-      action when action in [:show, :preview] ->
+      :show ->
         case Templates.get(params["name"]) do
           nil ->
             {:noreply, push_navigate(socket, to: ~p"/templates")}
@@ -271,14 +271,6 @@ defmodule FlintUIDocsWeb.TemplatesLive do
     """
   end
 
-  def render(%{live_action: :preview} = assigns) do
-    ~H"""
-    <FlintUIDocsWeb.InertLinks.inert_links id="template-preview-links">
-      {Templates.render(@template)}
-    </FlintUIDocsWeb.InertLinks.inert_links>
-    """
-  end
-
   def render(%{live_action: :show} = assigns) do
     ~H"""
     <Layouts.app flash={@flash} section={:templates} page={@template.id} wide>
@@ -304,16 +296,21 @@ defmodule FlintUIDocsWeb.TemplatesLive do
           </:meta>
           <:actions>
             <div class="flex flex-wrap items-center gap-2">
-              <Components.button
-                href={Templates.preview_path(@template)}
-                target="_blank"
-                rel="noopener"
-                variant="surface"
-                size="sm"
-                icon="lucide-maximize"
+              <div
+                id="template-preview-expand"
+                data-preview-expand={Templates.preview_id(@template)}
+                phx-hook=".TemplatePreviewExpand"
+                class="contents"
               >
-                Full preview
-              </Components.button>
+                <Components.button
+                  type="button"
+                  variant="surface"
+                  size="sm"
+                  icon="lucide-maximize"
+                >
+                  Full preview
+                </Components.button>
+              </div>
               <Components.button
                 href={"##{Templates.code_id(@template)}"}
                 variant="surface"
@@ -330,6 +327,7 @@ defmodule FlintUIDocsWeb.TemplatesLive do
           id={Templates.preview_id(@template)}
           chrome
           fullscreen
+          resizable
           inert_links
           canvas_class="template-stage"
         >
@@ -337,6 +335,23 @@ defmodule FlintUIDocsWeb.TemplatesLive do
             {Templates.render(@template)}
           </div>
         </.preview>
+
+        <script :type={Phoenix.LiveView.ColocatedHook} name=".TemplatePreviewExpand">
+          export default {
+            mounted() {
+              this.onClick = () => {
+                const preview = document.getElementById(this.el.dataset.previewExpand)
+                preview?.querySelector("[data-preview-fullscreen-enter]")?.click()
+              }
+
+              this.el.addEventListener("click", this.onClick)
+            },
+
+            destroyed() {
+              this.el.removeEventListener("click", this.onClick)
+            }
+          }
+        </script>
 
         <DocsComponents.section title="About this template" id="template-about">
           <p class="mt-4 max-w-3xl text-toned">{@template.summary}</p>

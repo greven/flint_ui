@@ -54,7 +54,6 @@ defmodule FlintUIDocsWeb.Router do
     live("/templates", TemplatesLive, :index)
     live("/templates/blocks", TemplatesLive, :blocks)
     live("/templates/:name", TemplatesLive, :show)
-    live("/templates/:name/preview", TemplatesLive, :preview)
   end
 
   # Enable Swoosh mailbox preview in development

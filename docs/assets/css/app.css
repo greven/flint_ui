@@ -691,6 +691,10 @@ html[data-preview-scroll-lock] {
     min-block-size: 0;
 }
 
+[data-preview-stage][data-preview-expanded] [data-preview-chrome] {
+    display: none;
+}
+
 [data-preview-stage][data-preview-expanded] > [data-preview-frame] > [data-preview-resize-shell] {
     inline-size: 100%;
     block-size: 100%;

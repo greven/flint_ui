@@ -66,9 +66,6 @@ defmodule FlintUIDocsWeb.Templates do
   @doc "The show route for a template."
   def path(template), do: "/templates/#{template.name}"
 
-  @doc "The full-page preview route for a template."
-  def preview_path(template), do: path(template) <> "/preview"
-
   @doc "The stylesheet copied alongside the template."
   def stylesheet(template), do: "#{template.name}.css"
 

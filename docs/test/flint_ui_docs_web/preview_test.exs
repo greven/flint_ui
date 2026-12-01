@@ -277,7 +277,12 @@ defmodule FlintUIDocsWeb.PreviewTest do
 
     assert count(document, "[data-preview-chrome]") == 1
     assert count(document, "[data-preview-chrome] [data-preview-chrome-dot]") == 3
-    assert count(document, "[data-preview-chrome] + [data-preview-stage]") == 1
+
+    assert count(
+             document,
+             "[data-preview-resize-shell] > [data-preview-chrome] + [data-preview-canvas]"
+           ) == 1
+
     assert count(document, "[data-preview-chrome] [data-demo]") == 0
   end
 

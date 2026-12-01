@@ -9,7 +9,6 @@ defmodule FlintUIDocsWeb.TemplatesLiveTest do
     template = Templates.get(:dashboard)
 
     assert Templates.path(template) == "/templates/dashboard"
-    assert Templates.preview_path(template) == "/templates/dashboard/preview"
     assert Templates.stylesheet(template) == "dashboard.css"
     assert Templates.preview_id(template) == "template-dashboard-preview"
     assert Templates.code_id(template) == "template-dashboard-code"
@@ -56,8 +55,23 @@ defmodule FlintUIDocsWeb.TemplatesLiveTest do
              "#template-dashboard-preview [phx-hook='FlintUIDocsWeb.InertLinks.InertLinks']"
            )
 
+    assert has_element?(
+             view,
+             "#template-dashboard-preview [data-preview-resize-rail][role='separator']"
+           )
+
+    assert has_element?(
+             view,
+             "#template-dashboard-preview [data-preview-resize-shell] > [data-preview-chrome]"
+           )
+
     assert has_element?(view, "#template-dashboard-code")
     assert has_element?(view, "#template-dashboard-code-preview")
+
+    assert has_element?(
+             view,
+             "#template-preview-expand[data-preview-expand='template-dashboard-preview']"
+           )
   end
 
   test "code preview switches between the template and its styles", %{conn: conn} do
@@ -79,19 +93,6 @@ defmodule FlintUIDocsWeb.TemplatesLiveTest do
     assert has_element?(view, "#block-user-menu")
     assert has_element?(view, "#block-empty-state")
     assert has_element?(view, "#block-empty-state", "No projects yet")
-  end
-
-  test "the full preview renders the template without the docs shell", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/templates/dashboard/preview")
-
-    assert has_element?(view, "#template-dashboard[data-element='shell']")
-
-    assert has_element?(
-             view,
-             "#template-preview-links[phx-hook='FlintUIDocsWeb.InertLinks.InertLinks']"
-           )
-
-    refute has_element?(view, "#docs-shell")
   end
 
   test "unknown templates redirect to the index", %{conn: conn} do

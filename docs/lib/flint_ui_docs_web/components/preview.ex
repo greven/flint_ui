@@ -165,17 +165,6 @@ defmodule FlintUIDocsWeb.Preview do
     >
       <div class="rounded-lg shadow-lg/3">
         <div
-          :if={@chrome and @show_canvas?}
-          data-preview-chrome
-          aria-hidden="true"
-          class="flex items-center gap-2 rounded-t-lg border-x border-t border-default bg-subtle px-3 py-2"
-        >
-          <span data-preview-chrome-dot class="size-3 rounded-full bg-[#ff5f57]"></span>
-          <span data-preview-chrome-dot class="size-3 rounded-full bg-[#febc2e]"></span>
-          <span data-preview-chrome-dot class="size-3 rounded-full bg-[#28c840]"></span>
-        </div>
-
-        <div
           :if={@show_canvas?}
           id={"#{@preview_id}-stage"}
           data-preview-stage
@@ -183,6 +172,17 @@ defmodule FlintUIDocsWeb.Preview do
         >
           <div data-preview-frame class="relative">
             <div data-preview-resize-shell class="relative max-w-full">
+              <div
+                :if={@chrome}
+                data-preview-chrome
+                aria-hidden="true"
+                class="flex items-center gap-2 rounded-t-lg border-x border-t border-default bg-subtle px-3 py-2"
+              >
+                <span data-preview-chrome-dot class="size-3 rounded-full bg-[#ff5f57]"></span>
+                <span data-preview-chrome-dot class="size-3 rounded-full bg-[#febc2e]"></span>
+                <span data-preview-chrome-dot class="size-3 rounded-full bg-[#28c840]"></span>
+              </div>
+
               <div
                 id={"#{@preview_id}-canvas"}
                 data-preview-canvas
@@ -275,7 +275,7 @@ defmodule FlintUIDocsWeb.Preview do
                   icon="lucide-shrink"
                   class="bg-surface/80 opacity-70 shadow-sm backdrop-blur hover:opacity-100 focus-visible:opacity-100"
                 >
-                  Exit fullscreen
+                  Exit
                 </Components.button>
               </div>
             </div>
