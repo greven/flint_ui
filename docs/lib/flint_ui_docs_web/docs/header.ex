@@ -114,8 +114,8 @@ defmodule FlintUIDocsWeb.Docs.Header do
           </:brand>
 
           <:nav>
-            <Components.navbar label="Primary">
-              <Components.navbar_item navigate="/">Home</Components.navbar_item>
+            <Components.navbar label="Primary" variant="minimal" color="primary">
+              <Components.navbar_item navigate="/" active>Home</Components.navbar_item>
               <Components.navbar_item navigate="/pricing">Pricing</Components.navbar_item>
               <Components.navbar_item navigate="/docs">Docs</Components.navbar_item>
             </Components.navbar>
@@ -383,8 +383,8 @@ defmodule FlintUIDocsWeb.Docs.Header do
       """
       <:brand>BoxInc</:brand>
       <:nav>
-        <.navbar label="Primary">
-          <.navbar_item navigate="/">Home</.navbar_item>
+        <.navbar label="Primary" variant="minimal" color="primary">
+          <.navbar_item navigate="/" active>Home</.navbar_item>
           <.navbar_item navigate="/pricing">Pricing</.navbar_item>
         </.navbar>
       </:nav>

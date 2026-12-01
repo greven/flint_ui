@@ -224,7 +224,10 @@ defmodule FlintUIDocsWeb.Preview do
               >
                 <span
                   aria-hidden="true"
-                  class="absolute inset-y-4 left-1/2 w-px -translate-x-1/2 bg-foreground/5 transition-colors group-hover/rail:bg-foreground/10 group-focus-visible/rail:bg-foreground/10"
+                  class={[
+                    "absolute inset-y-1/4 left-1/2 w-px -translate-x-1/2 bg-radial from-foreground/15 to-transparent transition-colors",
+                    "group-hover/rail:from-foreground/20 group-focus-visible/rail:from-foreground/20"
+                  ]}
                 ></span>
                 <span
                   aria-hidden="true"

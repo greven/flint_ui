@@ -31,9 +31,11 @@
     inline-size: 2rem;
     block-size: 2rem;
     place-items: center;
+    box-shadow: var(--fl-shadow-sm);
+    border: 1px solid color-mix(in oklab, var(--fl-color-primary), black 15%);
     border-radius: var(--fl-radius-md);
-    background: var(--fl-color-primary);
-    color: var(--fl-color-primary-on);
+    background: radial-gradient(color-mix(in oklab, var(--fl-color-primary), white 10%), var(--fl-color-primary));
+    color: color-mix(in oklab, var(--fl-color-primary-on), transparent 5%);
 }
 
 [data-template="dashboard"] .td-brand-mark [data-element="icon"] {
