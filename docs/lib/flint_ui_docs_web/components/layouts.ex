@@ -152,8 +152,8 @@ defmodule FlintUIDocsWeb.Layouts do
           id="docs-section-nav"
           variant="outlined"
           outline={false}
+          bleed
           label="Documentation sections"
-          class="docs-section-nav"
         >
           <Components.navbar_item
             :for={section <- @sections}

@@ -80,6 +80,7 @@ defmodule FlintUI.Styled.NavbarTest do
           gap="lg"
           grow
           justify="between"
+          bleed
           disabled
           loop={false}
           scrollable
@@ -110,6 +111,7 @@ defmodule FlintUI.Styled.NavbarTest do
     assert attr(document, :navbar, "aria-label") == ["Primary"]
     assert attr(document, :navbar, "data-gap") == ["xs"]
     assert attr(document, :navbar, "data-outline") == [""]
+    assert attr(document, :navbar, "data-bleed") == []
 
     assert attr(document, :navbar_item, "data-navbar_item") == ["", ""]
     assert List.last(attr(document, :navbar_item, "data-active")) == ""
@@ -166,7 +168,7 @@ defmodule FlintUI.Styled.NavbarTest do
     assert LazyHTML.text(indicator) |> String.trim() == "v"
   end
 
-  test "maps the variant, color, size, gap, grow, and justify props", %{wrapper: wrapper} do
+  test "maps the variant, color, size, gap, grow, justify, and bleed props", %{wrapper: wrapper} do
     document = render(wrapper, :props)
     root = root(document, :navbar)
 
@@ -177,6 +179,7 @@ defmodule FlintUI.Styled.NavbarTest do
     assert LazyHTML.attribute(root, "data-gap") == ["lg"]
     assert LazyHTML.attribute(root, "data-grow") == [""]
     assert LazyHTML.attribute(root, "data-justify") == ["between"]
+    assert LazyHTML.attribute(root, "data-bleed") == [""]
   end
 
   test "forwards disabled base attributes and item state", %{wrapper: wrapper} do

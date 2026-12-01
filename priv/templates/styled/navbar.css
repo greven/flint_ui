@@ -17,6 +17,11 @@
 
         --__fl-navbar-indicator-padding: 6px;
 
+        /* The item's inline content padding, before its transparent 1px border.
+         * The size rules below keep it in step with the item metrics, and
+         * `bleed` derives the item inset from it. */
+        --__fl-navbar-item-padding-inline: var(--fl-control-padding-x-sm);
+
         font-family: var(--fl-font-sans);
         color: var(--fl-navbar-text, var(--fl-color-text-muted));
     }
@@ -148,8 +153,29 @@
         mask-image: linear-gradient(to right, transparent, #000 var(--fl-spacing-xl), #000 calc(100% - var(--fl-spacing-xl)), transparent);
     }
 
-    /* Sizes drive the item, menu trigger, and menu item metrics. `md` is the
-     * baseline in each component's own part. */
+    /* `bleed` moves the item's inline inset outside the navbar box. */
+    [data-element="navbar"][data-bleed] {
+        margin-inline: calc(-1 * (var(--__fl-navbar-item-padding-inline) + 1px));
+    }
+
+    /* The inline padding lives on the navbar root so `bleed` can derive the
+     * item inset from the same value. */
+    [data-element="navbar"][data-navbar][data-size="xs"] {
+        --__fl-navbar-item-padding-inline: var(--fl-control-padding-x-xs);
+    }
+
+    [data-element="navbar"][data-navbar][data-size="sm"] {
+        --__fl-navbar-item-padding-inline: var(--fl-control-padding-x-sm);
+    }
+
+    [data-element="navbar"][data-navbar][data-size="lg"] {
+        --__fl-navbar-item-padding-inline: var(--fl-control-padding-x-md);
+    }
+
+    [data-element="navbar"][data-navbar][data-size="xl"] {
+        --__fl-navbar-item-padding-inline: var(--fl-control-padding-x-lg);
+    }
+
     [data-element="navbar"][data-size="xs"]
         :is(
             [data-element="navbar_item"] > [data-part="content"],
@@ -157,7 +183,7 @@
             [data-element="navbar_menu_item"] > [data-part="content"]
         ) {
         min-block-size: var(--fl-control-height-xs);
-        padding-inline: var(--fl-control-padding-x-xs);
+        padding-inline: var(--__fl-navbar-item-padding-inline);
         font-size: var(--fl-control-font-size-xs);
         line-height: var(--fl-control-line-height-xs);
     }
@@ -174,7 +200,7 @@
             [data-element="navbar_menu_item"] > [data-part="content"]
         ) {
         min-block-size: var(--fl-control-height-sm);
-        padding-inline: var(--fl-control-padding-x-sm);
+        padding-inline: var(--__fl-navbar-item-padding-inline);
         font-size: var(--fl-control-font-size-xs);
         line-height: var(--fl-control-line-height-sm);
     }
@@ -191,7 +217,7 @@
             [data-element="navbar_menu_item"] > [data-part="content"]
         ) {
         min-block-size: var(--fl-control-height-lg);
-        padding-inline: var(--fl-control-padding-x-md);
+        padding-inline: var(--__fl-navbar-item-padding-inline);
         font-size: var(--fl-control-font-size-md);
         line-height: var(--fl-control-line-height-lg);
     }
@@ -208,7 +234,7 @@
             [data-element="navbar_menu_item"] > [data-part="content"]
         ) {
         min-block-size: var(--fl-control-height-xl);
-        padding-inline: var(--fl-control-padding-x-lg);
+        padding-inline: var(--__fl-navbar-item-padding-inline);
         font-size: var(--fl-control-font-size-lg);
         line-height: var(--fl-control-line-height-xl);
     }

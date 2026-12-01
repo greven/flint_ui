@@ -62,6 +62,13 @@ defmodule FlintUI.Styled.Navbar do
           default: "start",
           doc:
             "Where the items sit in the list. `between` uses space-between. Ignored when `grow` fills the row."
+        ),
+        Prop.new(
+          name: :bleed,
+          values: [true, false],
+          default: false,
+          doc:
+            "Whether the item inline padding sits outside the navbar box, so the first and last items start on the content edge of the container the navbar is placed in. Use it for a section nav in a header's secondary row or under a page header, where the items should line up with the brand and the page content. The inset follows `size`; the variant, fill, and gap are unchanged."
         )
       ],
       color_vars: [

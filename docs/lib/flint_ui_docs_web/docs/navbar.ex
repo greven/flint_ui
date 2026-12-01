@@ -47,6 +47,12 @@ defmodule FlintUIDocsWeb.Docs.Navbar do
         section: :examples,
         id: :edge,
         title: "Attached to an Edge"
+      },
+      %{
+        tab: :styled,
+        section: :examples,
+        id: :bleed,
+        title: "Aligned to the Content Edge"
       }
     ]
   end
@@ -156,6 +162,54 @@ defmodule FlintUIDocsWeb.Docs.Navbar do
     """
   end
 
+  def render_section(%{section: :examples, id: :bleed} = assigns) do
+    ~H"""
+    <.prose content={
+      ~s|Set `bleed` to move the items' inline padding outside the navbar box, so the first and last items start on the content edge of the container the navbar sits in. The inset is the item padding plus its transparent border, and it follows `size`, so the icons stay on that line at every scale.|
+    } />
+    <.prose content={
+      ~s|Use it for a section nav in a header's secondary row, or under a page header, where the items should line up with the brand and the page content. Other navbars keep their padding inside the box. `bleed` only moves the inline edges; the variant, fill, and gap are unchanged.|
+    } />
+
+    <.preview {assigns} code={bleed_code()} canvas_class="fl-p-0">
+      <div class="fl-w-full fl-bg-subtle fl-p-md">
+        <Components.header
+          id={"#{@preview_id}-bleed-header"}
+          container
+          surface="solid"
+          sticky={false}
+          collapse="never"
+          class="fl-rounded-md fl-overflow-hidden"
+          style="--fl-header-container-size: 32rem; --fl-header-padding-inline: var(--fl-spacing-md)"
+        >
+          <:brand>
+            <Components.icon name="lucide-box" class="fl-text-toned" /> FlintUI
+          </:brand>
+
+          <:secondary>
+            <Components.navbar
+              bleed
+              variant="outlined"
+              outline={false}
+              label="Documentation sections"
+            >
+              <Components.navbar_item navigate="/" icon="lucide-square-play" active>
+                Overview
+              </Components.navbar_item>
+              <Components.navbar_item navigate="/api" icon="lucide-square-code">
+                API
+              </Components.navbar_item>
+              <Components.navbar_item navigate="/themes" icon="lucide-palette">
+                Themes
+              </Components.navbar_item>
+            </Components.navbar>
+          </:secondary>
+        </Components.header>
+      </div>
+    </.preview>
+    """
+  end
+
   @impl true
   def parts_demo(assigns) do
     ~H"""
@@ -227,6 +281,26 @@ defmodule FlintUIDocsWeb.Docs.Navbar do
           <.navbar_item navigate="/" active>Overview</.navbar_item>
           <.navbar_item navigate="/api">API</.navbar_item>
           <.navbar_item navigate="/themes">Themes</.navbar_item>
+        </.navbar>
+      </:secondary>
+      """
+    )
+  end
+
+  defp bleed_code do
+    Snippet.tag(
+      ".header",
+      [
+        "container",
+        ~s|style="--fl-header-container-size: 32rem; --fl-header-padding-inline: var(--fl-spacing-md)"|
+      ],
+      """
+      <:brand><.icon name="lucide-box" class="fl-text-toned" /> FlintUI</:brand>
+      <:secondary>
+        <.navbar bleed variant="outlined" outline={false} label="Documentation sections">
+          <.navbar_item navigate="/" icon="lucide-square-play" active>Overview</.navbar_item>
+          <.navbar_item navigate="/api" icon="lucide-square-code">API</.navbar_item>
+          <.navbar_item navigate="/themes" icon="lucide-palette">Themes</.navbar_item>
         </.navbar>
       </:secondary>
       """

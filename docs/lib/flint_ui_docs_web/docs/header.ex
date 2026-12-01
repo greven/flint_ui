@@ -139,6 +139,9 @@ defmodule FlintUIDocsWeb.Docs.Header do
     <.prose content={
       ~s|The default cap is `--fl-container-7xl` and the default padding is `--fl-spacing-lg`. Set `--fl-header-container-size` and `--fl-header-padding-inline` on the header to match the page container, including its responsive padding. The preview uses a narrow cap so the effect is visible.|
     } />
+    <.prose content={
+      ~s|When the secondary row holds a section navbar, set `bleed` on it so the first item's icon lines up with the brand on the container edge; the item padding moves into the gutter instead of sitting inside the content line.|
+    } />
 
     <.preview {assigns} code={container_code()} canvas_class="fl-p-0">
       <div class="fl-w-full fl-bg-subtle fl-p-md">
