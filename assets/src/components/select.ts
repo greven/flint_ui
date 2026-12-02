@@ -66,6 +66,8 @@ export class Select extends FlintHook {
   private multiple = false;
   private searchable = false;
   private display: SelectionDisplay = "text";
+  private max = 0;
+  private searchThreshold = 0;
   private disabled = false;
   private placement: Side = DEFAULT_PLACEMENT;
   private align: Align = DEFAULT_ALIGN;
@@ -133,6 +135,8 @@ export class Select extends FlintHook {
     this.multiple = this.el.hasAttribute("data-multiple");
     this.searchable = this.el.hasAttribute("data-searchable");
     this.display = this.multiple && this.el.dataset.display === "tags" ? "tags" : "text";
+    this.max = Math.max(0, readNumber(this.el.dataset.max, 0));
+    this.searchThreshold = Math.max(0, readNumber(this.el.dataset.searchThreshold, 0));
     this.disabled = this.el.hasAttribute("data-disabled");
     this.placement = (this.el.dataset.placement as Side | undefined) ?? DEFAULT_PLACEMENT;
     this.align = (this.el.dataset.align as Align | undefined) ?? DEFAULT_ALIGN;
@@ -283,6 +287,7 @@ export class Select extends FlintHook {
     this.updateHiddenInputs();
     this.renderChips();
     this.applySelection();
+    this.applyAvailability();
     this.applyFilter();
     this.updateClear();
     this.updateInputValue();
@@ -335,6 +340,27 @@ export class Select extends FlintHook {
     for (const option of this.optionElements()) {
       const selected = this.values.includes(this.optionValue(option));
       option.setAttribute("aria-selected", selected ? "true" : "false");
+    }
+  }
+
+  private atMax(): boolean {
+    return this.multiple && this.max > 0 && this.values.length >= this.max;
+  }
+
+  private applyAvailability(): void {
+    const maxed = this.atMax();
+
+    this.el.toggleAttribute("data-maxed", maxed);
+
+    for (const option of this.optionElements()) {
+      // `data-disabled` is the server-owned disabled option; `aria-disabled` is
+      // also used transiently for options blocked by the cap.
+      if (option.hasAttribute("data-disabled")) continue;
+
+      const blocked = maxed && !this.values.includes(this.optionValue(option));
+
+      if (blocked) option.setAttribute("aria-disabled", "true");
+      else option.removeAttribute("aria-disabled");
     }
   }
 
@@ -462,11 +488,13 @@ export class Select extends FlintHook {
   }
 
   private applyFilter(): void {
-    const query = this.searchable ? normalize(this.query) : "";
+    const query = this.searchable ? this.query.trim() : "";
+    const filtering = query.length >= this.searchThreshold;
+    const needle = filtering ? normalize(query) : "";
     let visible = 0;
 
     for (const option of this.optionElements()) {
-      const match = query === "" || this.matches(option, query);
+      const match = needle === "" || this.matches(option, needle);
       option.hidden = !match;
       if (match) visible++;
     }
@@ -710,8 +738,12 @@ export class Select extends FlintHook {
     const value = option.dataset.value;
     if (value === undefined) return;
 
+    const selected = this.values.includes(value);
+
     if (this.multiple) {
-      this.values = this.values.includes(value)
+      if (!selected && this.atMax()) return;
+
+      this.values = selected
         ? this.values.filter((candidate) => candidate !== value)
         : [...this.values, value];
       this.query = "";

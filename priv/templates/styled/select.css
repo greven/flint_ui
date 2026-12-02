@@ -283,7 +283,7 @@
         display: none;
     }
 
-    [data-element="select"][data-select] > [data-part="content"] > [data-part="listbox"] > [data-part="option"]:not([data-disabled]):is(:hover, [data-active]) {
+    [data-element="select"][data-select] > [data-part="content"] > [data-part="listbox"] > [data-part="option"]:not([data-disabled], [aria-disabled="true"]):is(:hover, [data-active]) {
         background-color: var(--fl-color-surface-subtle);
         color: var(--fl-color-text);
     }
@@ -325,7 +325,7 @@
         opacity: 1;
     }
 
-    [data-element="select"][data-select] > [data-part="content"] > [data-part="listbox"] > [data-part="option"][data-disabled] {
+    [data-element="select"][data-select] > [data-part="content"] > [data-part="listbox"] > [data-part="option"]:is([data-disabled], [aria-disabled="true"]) {
         opacity: var(--fl-disabled-opacity, 0.4);
         cursor: not-allowed;
         pointer-events: none;

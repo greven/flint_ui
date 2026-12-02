@@ -21,7 +21,9 @@ defmodule FlintUI.Base.SelectTest do
         errors={@errors}
         multiple={@multiple}
         display={@display}
+        max={@max}
         searchable={@searchable}
+        search_threshold={@search_threshold}
         clearable={@clearable}
         disabled={@disabled}
         required={@required}
@@ -85,7 +87,9 @@ defmodule FlintUI.Base.SelectTest do
     errors: [],
     multiple: false,
     display: "text",
+    max: nil,
     searchable: false,
+    search_threshold: 0,
     clearable: false,
     disabled: false,
     required: false,
@@ -110,6 +114,9 @@ defmodule FlintUI.Base.SelectTest do
     assert attr(html, root(html), "data-values") == ~s(["pt"])
     assert attr(html, root(html), "data-multiple") == nil
     assert attr(html, root(html), "data-searchable") == nil
+    assert attr(html, root(html), "data-search-threshold") == "0"
+    assert attr(html, root(html), "data-max") == nil
+    assert attr(html, root(html), "data-maxed") == nil
 
     assert attr(html, ~s([data-part="search"]), "role") == "combobox"
     assert attr(html, ~s([data-part="search"]), "aria-controls") == "country-listbox"
@@ -215,6 +222,30 @@ defmodule FlintUI.Base.SelectTest do
     assert TestDOM.empty?(html, ~s(input[type="hidden"][data-select-value]))
     assert attr(html, root(html), "data-values") == "[]"
     assert attr(html, ~s([data-part="search"]), "aria-required") == nil
+  end
+
+  test "marks unselected options unavailable when multiple reaches max" do
+    html = render(multiple: true, max: 1, value: ["pt"])
+
+    assert attr(html, root(html), "data-max") == "1"
+    assert attr(html, root(html), "data-maxed") == ""
+    assert attr(html, ~s([data-part="option"][data-value="pt"]), "aria-disabled") == nil
+    assert attr(html, ~s([data-part="option"][data-value="us"]), "aria-disabled") == "true"
+    assert attr(html, ~s([data-part="option"][data-value="us"]), "data-disabled") == nil
+    assert attr(html, ~s([data-part="option"][data-value="aq"]), "data-disabled") == ""
+  end
+
+  test "keeps options available below the max" do
+    html = render(multiple: true, max: 2, value: ["pt"])
+
+    assert attr(html, root(html), "data-maxed") == nil
+    assert attr(html, ~s([data-part="option"][data-value="us"]), "aria-disabled") == nil
+  end
+
+  test "exposes the search threshold" do
+    html = render(searchable: true, search_threshold: 3)
+
+    assert attr(html, root(html), "data-search-threshold") == "3"
   end
 
   test "derives id, name, and value from a form field" do

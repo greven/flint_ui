@@ -125,7 +125,9 @@ with the base component):
 | `remove_label` | string | `"Remove"` | Prefix for each tag remove button: `"Remove <label>"`. |
 | `multiple` | boolean | `false` | List value. Keeps the popup open after a selection. |
 | `display` | string | `"text"` | `text` joins labels with commas; `tags` renders removable tags. Only affects `multiple`. |
+| `max` | integer | `nil` | Caps selected values. At the cap, unselected options are unavailable. Only affects `multiple`. |
 | `searchable` | boolean | `false` | Editable combobox input with client-side filtering. |
+| `search_threshold` | integer | `0` | Minimum query length before filtering starts; below it the full list stays visible. |
 | `clearable` | boolean | `false` | Renders the clear button when a value exists. |
 | `disabled` | boolean | `false` | Disables the combobox and hidden inputs. |
 | `required` | boolean | `false` | `aria-required`; server validation remains the source of truth. |
@@ -273,6 +275,8 @@ Elixir's built-in `JSON.encode!/1`, never a third-party encoder.
 - Client-side filtering matches the normalized query against label, value,
   description, and keywords. Normalize by lowercasing and stripping diacritics (`NFD` +
   combining-mark removal), so `"sao"` matches `"São"`.
+- `search_threshold` keeps every option visible below the minimum query length;
+  filtering starts only once the trimmed query reaches it.
 - Hide non-matching options with the native `hidden` attribute. Do not render a
   second filtered list.
 - If the active option becomes hidden, move the active option to the first
@@ -303,6 +307,9 @@ Elixir's built-in `JSON.encode!/1`, never a third-party encoder.
 - Tag order follows selection order.
 - Each tag's remove button is a native `<button type="button">` with an
   `aria-label` of `"<remove_label> <label>"`.
+- `max` caps the number of selected values. At the cap, unselected options get
+  `aria-disabled` and are skipped by pointer and keyboard until a value is
+  removed; selected options stay available for deselection.
 - `Backspace` in an empty search input removes the last tag in tag display mode.
 - Removing an unknown value (one not in `options`) still works; the tag label is
   the raw value.
@@ -412,8 +419,8 @@ Shape:
 - `class Select extends FlintHook`.
 - Cached parts: root, input, trigger, control, chips, listbox, content, empty,
   clear, options.
-- Config from root data: multiple, display, searchable, clearable, placement,
-  align, offset, max height.
+- Config from root data: multiple, display, max, searchable, search threshold,
+  clearable, placement, align, offset, max height.
 - State: `open`, `values: string[]`, `query`, `activeId`, `typeahead`, option
   metadata, positioner, timers, `generation` for async close.
 - `mounted()`: read config, reconcile `data-values`, bind listeners, start

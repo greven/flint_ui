@@ -54,9 +54,13 @@ defmodule FlintUI.Base.Select do
   ## Search and typeahead
 
   `searchable` turns the trigger into an editable combobox and filters options
-  against their label, value, description, and keywords as the user types. Matching ignores
-  case and diacritics, so `"sao"` finds `"São"`. Filtering is client-side and
-  does not round-trip.
+  against their label, value, description, and keywords as the user types.
+  Matching ignores case and diacritics, so `"sao"` finds `"São"`. Filtering is
+  client-side and does not round-trip.
+
+  `search_threshold` requires a minimum query length before filtering starts.
+  Below the threshold the full list stays visible. It defaults to `0`, which
+  filters as soon as the user types.
 
   Without `searchable`, the combobox input stays read-only and typing runs native
   select-style typeahead over the option labels.
@@ -65,10 +69,11 @@ defmodule FlintUI.Base.Select do
 
   `multiple` keeps the popup open while the user toggles options. Selected
   values render as a comma-separated list by default. Set `display="tags"` to
-  render each value as a removable tag instead. Each selected value submits as a
-  repeated hidden input named with a `[]` suffix. When nothing is selected, no
-  hidden input is rendered, matching a native `<select multiple>`: use
-  `params["tags"] || []` on the server.
+  render each value as a removable tag instead. `max` caps the number of values:
+  once reached, unselected options become unavailable until a value is removed.
+  Each selected value submits as a repeated hidden input named with a `[]`
+  suffix. When nothing is selected, no hidden input is rendered, matching a
+  native `<select multiple>`: use `params["tags"] || []` on the server.
 
   ## Forms and LiveView
 
@@ -170,10 +175,25 @@ defmodule FlintUI.Base.Select do
           description: "Present when the combobox input filters options as the user types."
         },
         %Meta.PartAttr{
+          name: "[data-search-threshold]",
+          value: "number",
+          description: "Minimum query length before client-side filtering starts."
+        },
+        %Meta.PartAttr{
           name: "[data-display]",
           value: ~s("text" | "tags"),
           description:
             "How selected values render for `multiple`: a comma-separated list or removable tags."
+        },
+        %Meta.PartAttr{
+          name: "[data-max]",
+          value: "number",
+          description: "Maximum number of values a multiple select accepts, when set."
+        },
+        %Meta.PartAttr{
+          name: "[data-maxed]",
+          value: "boolean",
+          description: "Present when a multiple select has reached its `max`."
         },
         %Meta.PartAttr{
           name: "[data-clearable]",
@@ -636,6 +656,12 @@ defmodule FlintUI.Base.Select do
         selector: ~s([data-element="select"][data-multiple])
       },
       %Meta.State{
+        name: "maxed",
+        description:
+          "The multiple select has reached its `max`; unselected options are unavailable.",
+        selector: ~s([data-element="select"][data-maxed])
+      },
+      %Meta.State{
         name: "disabled",
         description: "The select is disabled.",
         selector: ~s([data-element="select"][data-disabled])
@@ -694,7 +720,10 @@ defmodule FlintUI.Base.Select do
     multiple = Map.get(assigns, :multiple, false)
     searchable = Map.get(assigns, :searchable, false)
     display = selection_display(assigns, multiple)
+    max = max_value(assigns)
+    search_threshold = search_threshold(assigns)
     values = normalize_values(value_of(assigns), multiple)
+    maxed = cap_reached?(values, multiple, max)
     errors = field_errors(assigns)
     label = Map.get(assigns, :label)
     label_id = "#{id}-label"
@@ -718,7 +747,10 @@ defmodule FlintUI.Base.Select do
         "data-values" => JSON.encode!(values),
         "data-filled" => values != [],
         "data-multiple" => multiple,
+        "data-max" => max,
+        "data-maxed" => maxed,
         "data-searchable" => searchable,
+        "data-search-threshold" => search_threshold,
         "data-display" => display,
         "data-clearable" => Map.get(assigns, :clearable, false),
         "data-disabled" => Map.get(assigns, :disabled, false),
@@ -916,9 +948,19 @@ defmodule FlintUI.Base.Select do
     doc:
       "How selected values render when `multiple`: `text` joins labels with commas, `tags` renders removable tags. Ignored for a single select."
 
+  attr :max, :integer,
+    default: nil,
+    doc:
+      "Maximum number of values a multiple select accepts. Once reached, unselected options are unavailable until a value is removed. Ignored for a single select."
+
   attr :searchable, :boolean,
     default: false,
     doc: "Whether the combobox input is editable and filters options as the user types."
+
+  attr :search_threshold, :integer,
+    default: 0,
+    doc:
+      "Minimum query length before client-side filtering starts. Below the threshold the full list stays visible. `0` filters immediately."
 
   attr :clearable, :boolean,
     default: false,
@@ -1063,7 +1105,7 @@ defmodule FlintUI.Base.Select do
             {@flint_parts[:option]}
             id={option.id}
             aria-selected={to_string(option.selected)}
-            aria-disabled={option.disabled && "true"}
+            aria-disabled={(option.disabled or option.blocked) && "true"}
             aria-label={option.label}
             aria-describedby={option.description && @option == [] && option.description_id}
             data-value={option.value}
@@ -1149,7 +1191,9 @@ defmodule FlintUI.Base.Select do
     multiple = Map.get(assigns, :multiple, false)
     searchable = Map.get(assigns, :searchable, false)
     display = selection_display(assigns, multiple)
+    max = max_value(assigns)
     values = normalize_values(value_of(assigns), multiple)
+    maxed = cap_reached?(values, multiple, max)
     errors = Field.translate_errors(Map.get(assigns, :errors) || [])
     options = normalize_options(Map.get(assigns, :options) || [])
 
@@ -1157,10 +1201,13 @@ defmodule FlintUI.Base.Select do
       options
       |> Enum.with_index()
       |> Enum.map(fn {option, index} ->
+        selected = option.value in values
+
         option
         |> Map.put(:index, index)
         |> Map.put(:id, "#{root_id}-option-#{index}")
-        |> Map.put(:selected, option.value in values)
+        |> Map.put(:selected, selected)
+        |> Map.put(:blocked, maxed and not selected)
         |> Map.put(:description_id, "#{root_id}-option-#{index}-description")
       end)
 
@@ -1301,6 +1348,24 @@ defmodule FlintUI.Base.Select do
   end
 
   defp selection_display(_assigns, false), do: "text"
+
+  defp max_value(assigns) do
+    case Map.get(assigns, :max) do
+      max when is_integer(max) and max > 0 -> max
+      _ -> nil
+    end
+  end
+
+  defp search_threshold(assigns) do
+    case Map.get(assigns, :search_threshold, 0) do
+      threshold when is_integer(threshold) and threshold > 0 -> threshold
+      _ -> 0
+    end
+  end
+
+  defp cap_reached?(_values, false, _max), do: false
+  defp cap_reached?(_values, _multiple, nil), do: false
+  defp cap_reached?(values, true, max), do: length(values) >= max
 
   defp normalize_values(nil, _multiple), do: []
 

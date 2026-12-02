@@ -83,6 +83,9 @@ defmodule FlintUIDocsWeb.Docs.Select do
       description, and keywords. Matching ignores case and diacritics, so `sao` finds `São`. Filtering is client-side and does not
       round-trip, which keeps a local list responsive." />
 
+    <.prose content="`search_threshold` waits for a minimum query length before filtering starts. Below the threshold the
+      full list stays visible; the default `0` filters as soon as the user types." />
+
     <.prose content="Without `searchable`, the input is read-only and printable characters run native select-style
       typeahead. The selected value stays visible while the popup is closed." />
 
@@ -170,6 +173,7 @@ defmodule FlintUIDocsWeb.Docs.Select do
       placeholder="Add countries"
       multiple
       display="tags"
+      max={3}
       searchable
       clearable
     />|}
@@ -184,11 +188,15 @@ defmodule FlintUIDocsWeb.Docs.Select do
           placeholder="Add countries"
           multiple
           display="tags"
+          max={3}
           searchable
           clearable
         />
       </div>
     </.preview>
+
+    <.prose content="`max` caps how many values can be selected. Once the cap is reached, the remaining options are
+      marked unavailable until a value is removed. It is ignored for a single select." />
 
     <.prose content="With tags, `Backspace` in an empty search input removes the last tag. The tag remove buttons
       are native buttons with their own accessible names, so pointer and keyboard users share one removal path.

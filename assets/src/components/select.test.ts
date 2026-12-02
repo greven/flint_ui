@@ -9,6 +9,8 @@ const create = vi.mocked(createPositioner);
 interface SetupOptions {
   multiple?: boolean;
   display?: "text" | "tags";
+  max?: number;
+  searchThreshold?: number;
   searchable?: boolean;
   clearable?: boolean;
   disabled?: boolean;
@@ -40,6 +42,8 @@ function setup(options: SetupOptions = {}) {
   const {
     multiple = false,
     display = "text",
+    max = 0,
+    searchThreshold = 0,
     searchable = false,
     clearable = true,
     disabled = false,
@@ -49,6 +53,7 @@ function setup(options: SetupOptions = {}) {
 
   const values = JSON.stringify(selected);
   const tags = multiple && display === "tags";
+  const maxed = multiple && max > 0 && selected.length >= max;
   const chips = multiple ? `<span data-part="chips"></span>` : "";
   const labels: Record<string, string> = {
     pt: "Portugal",
@@ -81,6 +86,9 @@ function setup(options: SetupOptions = {}) {
         data-align="start"
         data-offset="4"
         data-display="${tags ? "tags" : "text"}"
+        data-search-threshold="${searchThreshold}"
+        ${max > 0 ? `data-max="${max}"` : ""}
+        ${maxed ? "data-maxed" : ""}
         ${multiple ? "data-multiple" : ""}
         ${searchable ? "data-searchable" : ""}
         ${clearable ? "data-clearable" : ""}
@@ -328,6 +336,28 @@ describe("Select hook", () => {
     expect(document.activeElement).toBe(search);
   });
 
+  it("blocks new selections at max and re-enables options after removal", async () => {
+    const { el } = setup({ multiple: true, display: "tags", max: 1, selected: ["pt"] });
+
+    expect(el.hasAttribute("data-maxed")).toBe(true);
+    expect(option(el, "us").getAttribute("aria-disabled")).toBe("true");
+
+    click(option(el, "us"));
+    await flush();
+    expect(hiddenValues(el)).toEqual(["pt"]);
+
+    click(el.querySelector('[data-part="chip_remove"][data-value="pt"]') as HTMLElement);
+    await flush();
+
+    expect(hiddenValues(el)).toEqual([]);
+    expect(el.hasAttribute("data-maxed")).toBe(false);
+    expect(option(el, "us").hasAttribute("aria-disabled")).toBe(false);
+
+    click(option(el, "us"));
+    await flush();
+    expect(hiddenValues(el)).toEqual(["us"]);
+  });
+
   it("filters searchable options and selects a filtered result", async () => {
     const { el, search } = setup({ searchable: true, selected: [] });
 
@@ -356,6 +386,23 @@ describe("Select hook", () => {
 
     expect(option(el, "us").hidden).toBe(false);
     expect(option(el, "pt").hidden).toBe(true);
+  });
+
+  it("waits for the search threshold before filtering", async () => {
+    const { el, search } = setup({ searchable: true, selected: [], searchThreshold: 3 });
+
+    search.focus();
+    type(search, "un");
+    await flush();
+
+    expect(option(el, "pt").hidden).toBe(false);
+    expect(option(el, "us").hidden).toBe(false);
+
+    type(search, "uni");
+    await flush();
+
+    expect(option(el, "pt").hidden).toBe(true);
+    expect(option(el, "us").hidden).toBe(false);
   });
 
   it("shows the empty state when no option matches", async () => {
