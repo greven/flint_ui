@@ -1,0 +1,43 @@
+defmodule FlintUI.Styled.Select do
+  @moduledoc false
+
+  alias FlintUI.Styled.{Entry, Prop, Var}
+
+  def entry do
+    %Entry{
+      name: :select,
+      base: FlintUI.Base.Select,
+      target: "lib/my_app_web/components.ex",
+      install: "mix flint.add select",
+      css: "styled/select.css",
+      primitives: [:field],
+      tokens: [:color, :radius, :font, :spacing, :control, :field, :duration, :ease, :elevation],
+      related: [:input],
+      props: [
+        Prop.new(
+          name: :size,
+          primitive: :field,
+          values: ["xs", "sm", "md", "lg", "xl"],
+          default: "md",
+          doc: "The control size, from `xs` to `xl`, following the shared control scale."
+        ),
+        Prop.new(
+          name: :radius,
+          primitive: :field,
+          values: ["none", "xs", "sm", "md", "lg", "xl"],
+          default: "md",
+          doc:
+            "The corner radius of the control, from `none` for square corners to `xl`, following the shared radius scale."
+        )
+      ],
+      vars: [
+        Var.new(
+          name: "--fl-select-max-height",
+          default: "20rem",
+          doc:
+            "Maximum height of the listbox. The `max_height` attribute writes it in pixels; the listbox scrolls when its content exceeds it."
+        )
+      ]
+    }
+  end
+end

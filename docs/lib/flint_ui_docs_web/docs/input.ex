@@ -213,8 +213,8 @@ defmodule FlintUIDocsWeb.Docs.Input do
     ~H"""
     <.prose content="`select` takes `options` in the shape `options_for_select/2` accepts, an optional `prompt`,
       and `multiple`. The native control keeps its popup and keyboard behavior; the styled theme replaces
-      the platform arrow with a decorative chevron. A richer Select component will cover custom option
-      lists later." />
+      the platform arrow with a decorative chevron. For custom option content, filtering, or multiple
+      chips, use [select](/components/select) instead." />
 
     <.preview {assigns} code={&code_select/1}>
       <div class="fl-grid-cols-1 fl-w-full fl-max-w-sm fl-gap-lg">

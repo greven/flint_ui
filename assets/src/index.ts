@@ -20,6 +20,7 @@ export { Navbar } from "./components/navbar";
 export { Number } from "./components/number";
 export { Popover } from "./components/popover";
 export { ScrollArea } from "./components/scroll_area";
+export { Select } from "./components/select";
 export { Slider } from "./components/slider";
 export { Tabs } from "./components/tabs";
 export { Tooltip } from "./components/tooltip";

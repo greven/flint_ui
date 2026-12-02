@@ -1,0 +1,295 @@
+defmodule FlintUI.Base.SelectTest do
+  use ExUnit.Case, async: true
+
+  import Phoenix.LiveViewTest, only: [render_component: 2]
+
+  alias FlintUI.TestDOM
+
+  defmodule TestComponent do
+    use FlintUI
+
+    def basic(assigns) do
+      ~H"""
+      <.select
+        id={@id}
+        name={@name}
+        label={@label}
+        hint={@hint}
+        placeholder={@placeholder}
+        options={@options}
+        value={@value}
+        errors={@errors}
+        multiple={@multiple}
+        searchable={@searchable}
+        clearable={@clearable}
+        disabled={@disabled}
+        required={@required}
+        max_height={@max_height}
+        placement={@placement}
+      />
+      """
+    end
+
+    def field_select(assigns) do
+      ~H"""
+      <.select field={@field} label="Tags" options={@options} multiple />
+      """
+    end
+
+    def field_error(assigns) do
+      ~H"""
+      <.select field={@field} label="Country" options={@options} />
+      """
+    end
+
+    def custom_option(assigns) do
+      ~H"""
+      <.select id="member" name="member" label="Member" options={[%{value: "ada", label: "Ada"}]}>
+        <:option :let={option}>
+          <span data-test="custom">{option.label}</span>
+        </:option>
+      </.select>
+      """
+    end
+
+    def empty_slot(assigns) do
+      ~H"""
+      <.select id="empty" name="empty" label="Empty" options={[]}>
+        <:empty>Nothing here</:empty>
+      </.select>
+      """
+    end
+
+    def generated(assigns) do
+      ~H"""
+      <.select name="user[country]" label="Country" options={[]} />
+      """
+    end
+  end
+
+  @options [
+    %{value: "pt", label: "Portugal", keywords: ["lisbon"]},
+    %{value: "us", label: "United States", description: "Americas"},
+    %{value: "aq", label: "Antarctica", disabled: true}
+  ]
+
+  @defaults %{
+    id: "country",
+    name: "user[country]",
+    label: "Country",
+    hint: nil,
+    placeholder: "Select a country",
+    options: @options,
+    value: "pt",
+    errors: [],
+    multiple: false,
+    searchable: false,
+    clearable: false,
+    disabled: false,
+    required: false,
+    max_height: nil,
+    placement: "bottom"
+  }
+
+  defp render(overrides \\ %{}) do
+    assigns = Map.merge(@defaults, Map.new(overrides))
+    render_component(&TestComponent.basic/1, assigns) |> TestDOM.parse()
+  end
+
+  defp root(_html), do: ~s([data-element="select"][data-part="root"])
+  defp attr(html, selector, name), do: TestDOM.attr(html, selector, name)
+
+  test "renders the root, combobox, listbox, and options" do
+    html = render()
+
+    assert attr(html, root(html), "id") == "country"
+    assert attr(html, root(html), "phx-hook") == "FlintUI.Select"
+    assert attr(html, root(html), "data-state") == "closed"
+    assert attr(html, root(html), "data-values") == ~s(["pt"])
+    assert attr(html, root(html), "data-multiple") == nil
+    assert attr(html, root(html), "data-searchable") == nil
+
+    assert attr(html, ~s([data-part="search"]), "role") == "combobox"
+    assert attr(html, ~s([data-part="search"]), "aria-controls") == "country-listbox"
+    assert attr(html, ~s([data-part="search"]), "readonly") == ""
+    assert attr(html, ~s([data-part="search"]), "value") == "Portugal"
+
+    assert attr(html, ~s([data-part="listbox"]), "role") == "listbox"
+    assert attr(html, ~s([data-part="listbox"]), "aria-labelledby") == "country-label"
+    assert attr(html, ~s([data-part="listbox"]), "aria-multiselectable") == nil
+
+    options = TestDOM.query(html, ~s([data-part="option"]))
+    assert Enum.count(options) == 3
+    assert attr(html, ~s([data-part="option"][data-value="pt"]), "aria-selected") == "true"
+    assert attr(html, ~s([data-part="option"][data-value="us"]), "aria-selected") == "false"
+    assert attr(html, ~s([data-part="option"][data-value="aq"]), "aria-disabled") == "true"
+    assert attr(html, ~s([data-part="option"][data-value="aq"]), "data-disabled") == ""
+    assert attr(html, ~s([data-part="option"][data-value="pt"]), "data-label") == "Portugal"
+    assert attr(html, ~s([data-part="option"][data-value="pt"]), "data-keywords") == "lisbon"
+  end
+
+  test "renders the label, hint, and errors with linked ids" do
+    html = render(hint: "Pick one.", errors: ["is required"])
+
+    assert attr(html, ~s([data-part="label"]), "for") == "country-combobox"
+    assert attr(html, ~s([data-part="label"]), "id") == "country-label"
+    assert TestDOM.text(html, ~s([data-part="label"])) == "Country"
+
+    assert attr(html, ~s([data-part="hint"]), "id") == "country-hint"
+    assert TestDOM.text(html, ~s([data-part="hint"])) == "Pick one."
+    assert attr(html, ~s([data-part="error"]), "id") == "country-error-1"
+    assert TestDOM.text(html, ~s([data-part="error"])) =~ "is required"
+
+    assert attr(html, ~s([data-part="search"]), "aria-describedby") ==
+             "country-hint country-error-1"
+
+    assert attr(html, ~s([data-part="search"]), "aria-invalid") == "true"
+    assert attr(html, root(html), "data-invalid") == ""
+  end
+
+  test "renders a hidden input for the selected value" do
+    html = render()
+
+    hidden = TestDOM.query(html, ~s(input[type="hidden"][data-select-value]))
+    assert Enum.count(hidden) == 1
+    assert attr(html, ~s(input[type="hidden"][data-select-value]), "name") == "user[country]"
+    assert attr(html, ~s(input[type="hidden"][data-select-value]), "value") == "pt"
+  end
+
+  test "renders an empty hidden value for a single select without a value" do
+    html = render(value: nil)
+
+    assert attr(html, root(html), "data-values") == "[]"
+    assert attr(html, ~s([data-part="search"]), "value") == ""
+    assert attr(html, ~s(input[type="hidden"][data-select-value]), "value") == ""
+  end
+
+  test "renders multiple values as chips and repeated hidden inputs" do
+    html = render(multiple: true, name: "user[tags]", value: ["pt", "us"])
+
+    assert attr(html, root(html), "data-multiple") == ""
+    assert attr(html, root(html), "data-values") == ~s(["pt","us"])
+    assert attr(html, ~s([data-part="listbox"]), "aria-multiselectable") == "true"
+
+    chips = TestDOM.query(html, ~s([data-part="chip"]))
+    assert Enum.count(chips) == 2
+    assert TestDOM.text(html, ~s([data-part="chips"])) =~ "Portugal"
+    assert attr(html, ~s([data-part="chip_remove"]), "aria-label") == "Remove Portugal"
+
+    hidden = TestDOM.query(html, ~s(input[type="hidden"][data-select-value]))
+    assert Enum.count(hidden) == 2
+    assert attr(html, ~s(input[name="user[tags][]"]), "name") == "user[tags][]"
+    assert TestDOM.attrs(html, ~s(input[name="user[tags][]"]), "value") == ["pt", "us"]
+  end
+
+  test "renders no hidden input for an empty multiple select" do
+    html = render(multiple: true, name: "user[tags]", value: [])
+
+    assert TestDOM.empty?(html, ~s(input[type="hidden"][data-select-value]))
+    assert attr(html, root(html), "data-values") == "[]"
+    assert attr(html, ~s([data-part="search"]), "aria-required") == nil
+  end
+
+  test "derives id, name, and value from a form field" do
+    form = Phoenix.Component.to_form(%{"tags" => ["elixir"]}, as: :user)
+
+    html =
+      render_component(&TestComponent.field_select/1, %{field: form[:tags], options: @options})
+      |> TestDOM.parse()
+
+    assert attr(html, root(html), "id") == "user_tags"
+    assert attr(html, ~s([data-part="search"]), "id") == "user_tags-combobox"
+    assert attr(html, ~s(input[type="hidden"][data-select-value]), "name") == "user[tags][]"
+    assert attr(html, ~s(input[type="hidden"][data-select-value]), "value") == "elixir"
+  end
+
+  test "uses a field's errors and links them from the combobox" do
+    form =
+      Phoenix.Component.to_form(
+        %{"country" => "pt"},
+        as: :user,
+        errors: [country: {"is not supported", []}]
+      )
+
+    html =
+      render_component(&TestComponent.field_error/1, %{field: form[:country], options: @options})
+      |> TestDOM.parse()
+
+    assert attr(html, root(html), "data-invalid") == ""
+    assert attr(html, ~s([data-part="search"]), "aria-invalid") == "true"
+
+    assert attr(html, ~s([data-part="search"]), "aria-describedby") ==
+             "user_country-error-1"
+
+    assert TestDOM.text(html, ~s([data-part="error"])) =~ "is not supported"
+  end
+
+  test "derives a stable id from the name when no id is given" do
+    html = render_component(&TestComponent.generated/1, %{}) |> TestDOM.parse()
+
+    assert attr(html, root(html), "id") == "fl-select-user-country"
+  end
+
+  test "searchable makes the input editable and advertises autocomplete" do
+    html = render(searchable: true)
+
+    assert attr(html, ~s([data-part="search"]), "readonly") == nil
+    assert attr(html, ~s([data-part="search"]), "aria-autocomplete") == "list"
+    assert attr(html, root(html), "data-searchable") == ""
+  end
+
+  test "renders the custom option slot while keeping the option roles" do
+    html = render_component(&TestComponent.custom_option/1, %{}) |> TestDOM.parse()
+
+    assert TestDOM.text(html, ~s([data-part="option"])) == "Ada"
+    assert attr(html, ~s([data-part="option"]), "role") == "option"
+    assert attr(html, ~s([data-part="option"]), "aria-label") == "Ada"
+    assert attr(html, ~s([data-part="option"]), "aria-selected") == "false"
+  end
+
+  test "renders the empty slot and the default empty message" do
+    html = render_component(&TestComponent.empty_slot/1, %{}) |> TestDOM.parse()
+
+    assert TestDOM.text(html, ~s([data-part="empty"])) == "Nothing here"
+    refute attr(html, ~s([data-part="empty"]), "hidden")
+
+    html = render(options: [])
+    assert TestDOM.text(html, ~s([data-part="empty"])) == "No options"
+  end
+
+  test "shows an unknown selected value as its raw value" do
+    html = render(value: "unknown")
+
+    assert attr(html, ~s([data-part="search"]), "value") == "unknown"
+    assert attr(html, ~s(input[type="hidden"][data-select-value]), "value") == "unknown"
+  end
+
+  test "marks disabled and required state" do
+    html = render(disabled: true, required: true)
+
+    assert attr(html, root(html), "data-disabled") == ""
+    assert attr(html, root(html), "data-required") == ""
+    assert attr(html, ~s([data-part="search"]), "disabled") == ""
+    assert attr(html, ~s([data-part="search"]), "aria-required") == "true"
+    assert attr(html, ~s(input[type="hidden"][data-select-value]), "disabled") == ""
+    assert TestDOM.empty?(html, ~s([data-part="chip_remove"]))
+  end
+
+  test "maps max_height to the listbox and placement to the root" do
+    html = render(max_height: 280, placement: "top")
+
+    assert TestDOM.style_var(html, ~s([data-part="listbox"]), "--fl-select-max-height") == "280px"
+    assert attr(html, root(html), "data-placement") == "top"
+    assert attr(html, ~s([data-part="content"]), "data-side") == "top"
+  end
+
+  test "renders a hidden clear button when clearable and empty" do
+    html = render(clearable: true, value: nil)
+
+    assert attr(html, ~s([data-part="clear"]), "aria-label") == "Clear"
+    assert attr(html, ~s([data-part="clear"]), "hidden") == ""
+
+    html = render(clearable: true)
+    assert attr(html, ~s([data-part="clear"]), "hidden") == nil
+  end
+end

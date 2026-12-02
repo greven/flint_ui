@@ -10,6 +10,7 @@ import { Navbar } from "./components/navbar";
 import { Number } from "./components/number";
 import { Popover } from "./components/popover";
 import { ScrollArea } from "./components/scroll_area";
+import { Select } from "./components/select";
 import { Slider } from "./components/slider";
 import { Tabs } from "./components/tabs";
 import { Tooltip } from "./components/tooltip";
@@ -27,6 +28,7 @@ export const hooks = {
   "FlintUI.Number": Number,
   "FlintUI.Popover": Popover,
   "FlintUI.ScrollArea": ScrollArea,
+  "FlintUI.Select": Select,
   "FlintUI.Slider": Slider,
   "FlintUI.Tabs": Tabs,
   "FlintUI.Tooltip": Tooltip,

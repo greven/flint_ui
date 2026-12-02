@@ -1,0 +1,90 @@
+defmodule FlintUI.Styled.SelectTest do
+  use FlintUI.StyledCase, async: true
+
+  alias FlintUI.TestDOM
+
+  setup_all do
+    wrapper =
+      compile_wrapper!(:select, ~S'''
+      def defaults(assigns) do
+        ~H"""
+        <.select
+          id="tags"
+          name="tags"
+          label="Tags"
+          options={[%{value: "a", label: "A"}, %{value: "b", label: "B"}]}
+          value={["a"]}
+          multiple
+        />
+        """
+      end
+
+      def configured(assigns) do
+        ~H"""
+        <.select
+          id="country"
+          name="country"
+          label="Country"
+          hint="Pick one"
+          options={[%{value: "pt", label: "Portugal"}]}
+          value="pt"
+          size="lg"
+          radius="xl"
+          max_height={280}
+          searchable
+          clearable
+          class="extra"
+          data-role="test"
+        />
+        """
+      end
+
+      def custom(assigns) do
+        ~H"""
+        <.select id="member" name="member" label="Member" options={[%{value: "ada", label: "Ada"}]}>
+          <:option :let={option}>
+            <span data-test="custom-option">{option.label}</span>
+          </:option>
+          <:empty>Nothing here</:empty>
+        </.select>
+        """
+      end
+      ''')
+
+    %{wrapper: wrapper}
+  end
+
+  test "adds the select and field hooks and the size and radius props", %{wrapper: wrapper} do
+    document = render(wrapper, :defaults)
+
+    assert attr(document, :select, "data-select") == [""]
+    assert attr(document, :select, "data-field") == [""]
+    assert attr(document, :select, "data-size") == ["md"]
+    assert attr(document, :select, "data-radius") == ["md"]
+    assert attr(document, :select, "data-element") == ["select"]
+    assert attr(document, :select, "data-multiple") == [""]
+  end
+
+  test "forwards configured attributes, class, and rest", %{wrapper: wrapper} do
+    document = render(wrapper, :configured)
+
+    assert attr(document, :select, "data-size") == ["lg"]
+    assert attr(document, :select, "data-radius") == ["xl"]
+    assert attr(document, :select, "data-searchable") == [""]
+    assert attr(document, :select, "data-clearable") == [""]
+    assert attr(document, :select, "class") == ["extra"]
+    assert attr(document, :select, "data-role") == ["test"]
+    assert attr(document, :select, "data-name") == ["country"]
+
+    assert TestDOM.style_var(document, ~s([data-part="listbox"]), "--fl-select-max-height") ==
+             "280px"
+  end
+
+  test "forwards the option and empty slots", %{wrapper: wrapper} do
+    document = render(wrapper, :custom)
+
+    assert TestDOM.text(document, ~s([data-part="option"])) == "Ada"
+    assert attr(document, :select, "data-element") == ["select"]
+    assert TestDOM.text(document, ~s([data-part="empty"])) == "Nothing here"
+  end
+end

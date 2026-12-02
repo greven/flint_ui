@@ -1,0 +1,392 @@
+defmodule FlintUIDocsWeb.Docs.Select do
+  @moduledoc false
+
+  use FlintUIDocsWeb.Docs.Page, component: :select
+
+  alias FlintUIDocsWeb.Components
+  alias FlintUIDocsWeb.Docs.Snippet
+
+  @impl true
+  def base_docs, do: :all
+
+  @impl true
+  def sections do
+    [
+      %{
+        tab: :styled,
+        section: :usage,
+        id: :basic,
+        title: "Usage",
+        controls: [
+          %{key: :size, type: :select, default: "md", label: "Size"},
+          %{key: :radius, type: :select, default: "md", label: "Radius"},
+          %{key: :searchable, type: :boolean, default: true, label: "Searchable"},
+          %{key: :clearable, type: :boolean, default: true, label: "Clearable"}
+        ]
+      },
+      %{tab: :styled, section: :usage, id: :searchable, title: "Searchable"},
+      %{tab: :styled, section: :usage, id: :multiple, title: "Multiple"},
+      %{tab: :styled, section: :usage, id: :option, title: "Custom Options"},
+      %{tab: :styled, section: :usage, id: :field, title: "Form Fields and Errors"},
+      %{tab: :styled, section: :usage, id: :disabled, title: "Disabled and Clearable"},
+      %{tab: :styled, section: :usage, id: :native, title: "Select or Native Select"},
+      %{
+        tab: :styled,
+        section: :examples,
+        id: :form,
+        title: "A Complete Form",
+        group_title: "Examples"
+      }
+    ]
+  end
+
+  @impl true
+  def render_section(%{section: :usage, id: :basic} = assigns) do
+    assigns = Map.put(assigns, :options, options())
+
+    ~H"""
+    <.prose content="`select` is the custom select for option content a native `<select>` cannot render, client-side
+      filtering, and chips for multiple values. It keeps the ARIA combobox pattern: the input keeps focus, options
+      are never focusable, and the active option is announced through `aria-activedescendant`." />
+
+    <.prose content="`options` is a list of maps or keyword lists. `value` is required; `label` defaults to the value,
+      `description` renders a second line, `keywords` joins filtering, and `disabled` skips an option. `placeholder`
+      shows while nothing is selected, and `hint` or `errors` follow the same contract as the other fields." />
+
+    <.preview :let={props} {assigns} code={&code_basic/1}>
+      <div class="fl-w-full fl-max-w-sm">
+        <Components.select
+          id="select-basic-country"
+          name="country"
+          label="Country"
+          hint="Where you pay tax."
+          placeholder="Select a country"
+          options={@options}
+          value="pt"
+          size={props.size}
+          radius={props.radius}
+          searchable={props.searchable}
+          clearable={props.clearable}
+        />
+      </div>
+    </.preview>
+    """
+  end
+
+  def render_section(%{section: :usage, id: :searchable} = assigns) do
+    assigns = Map.put(assigns, :options, options())
+
+    ~H"""
+    <.prose content="`searchable` makes the trigger editable and filters options against their label, value, and
+      keywords. Matching ignores case and diacritics, so `sao` finds `São`. Filtering is client-side and does not
+      round-trip, which keeps a local list responsive." />
+
+    <.prose content="Without `searchable`, the input is read-only and printable characters run native select-style
+      typeahead. The selected value stays visible while the popup is closed." />
+
+    <.preview
+      {assigns}
+      code={~S|<.select
+      id="timezone"
+      name="timezone"
+      label="Country"
+      options={@countries}
+      placeholder="Search countries"
+      searchable
+    />|}
+    >
+      <div class="fl-w-full fl-max-w-sm">
+        <Components.select
+          id="select-searchable-timezone"
+          name="timezone"
+          label="Country"
+          options={@options}
+          placeholder="Search countries"
+          searchable
+          clearable
+        />
+      </div>
+    </.preview>
+    """
+  end
+
+  def render_section(%{section: :usage, id: :multiple} = assigns) do
+    assigns = Map.put(assigns, :options, options())
+
+    ~H"""
+    <.prose content={
+      ~S{`multiple` renders selected values as chips and keeps the popup open while the user toggles
+      options. Each value submits as a repeated hidden input with a `[]` suffix. When nothing is selected, no hidden
+      input is rendered, matching a native `<select multiple>`; use `params["countries"] || []` on the server.}
+    } />
+
+    <.preview
+      {assigns}
+      code={~S|<.select
+      id="countries"
+      name="countries"
+      label="Countries"
+      options={@countries}
+      value={["pt", "br"]}
+      placeholder="Add countries"
+      multiple
+      searchable
+      clearable
+    />|}
+    >
+      <div class="fl-w-full fl-max-w-sm">
+        <Components.select
+          id="select-multiple-countries"
+          name="countries"
+          label="Countries"
+          options={@options}
+          value={["pt", "br"]}
+          placeholder="Add countries"
+          multiple
+          searchable
+          clearable
+        />
+      </div>
+    </.preview>
+
+    <.prose content="`Backspace` in an empty search input removes the last chip. The chip remove buttons are native
+      buttons with their own accessible names, so pointer and keyboard users share one removal path." />
+    """
+  end
+
+  def render_section(%{section: :usage, id: :option} = assigns) do
+    assigns = Map.put(assigns, :options, options())
+
+    ~H"""
+    <.prose content="The `:option` slot replaces the inner content of every option. The base still owns the option
+      wrapper, roles, selection, keyboard, and pointer behavior, so a custom renderer only supplies the visual body.
+      Keep it non-interactive: options are not focusable, and a nested button or link would break the combobox." />
+
+    <.preview {assigns} code={&code_option/1}>
+      <div class="fl-w-full fl-max-w-sm">
+        <Components.select
+          id="select-option-country"
+          name="country"
+          label="Country"
+          options={@options}
+          value="pt"
+          searchable
+          clearable
+        >
+          <:option :let={option}>
+            <span class="fl-inline-flex fl-items-center fl-gap-sm">
+              <Components.icon name="lucide-globe" class="fl-size-lg fl-text-muted" />
+              <span>
+                {option.label}
+                <span :if={option.description} class="fl-block fl-text-xs fl-text-muted">
+                  {option.description}
+                </span>
+              </span>
+            </span>
+          </:option>
+          <:empty>No countries match that search.</:empty>
+        </Components.select>
+      </div>
+    </.preview>
+    """
+  end
+
+  def render_section(%{section: :usage, id: :field} = assigns) do
+    assigns = Map.put(assigns, :options, options())
+
+    ~H"""
+    <.prose content="Pass a `Phoenix.HTML.FormField` to derive `id`, `name`, `value`, and errors. Errors only show
+      after the field has been used. The label points at the combobox with `for`, and hint and errors are linked
+      with `aria-describedby`." />
+
+    <.preview
+      {assigns}
+      code={~S|<.select
+      id="country"
+      name="country"
+      label="Country"
+      options={@countries}
+      errors={["is not supported in your region"]}
+    />|}
+    >
+      <div class="fl-w-full fl-max-w-sm">
+        <Components.select
+          id="select-field-country"
+          name="country"
+          label="Country"
+          hint="We use this to calculate tax."
+          options={@options}
+          errors={["is not supported in your region"]}
+        />
+      </div>
+    </.preview>
+
+    <.prose content="Use `required` to expose `aria-required`. The component does not add a native `required` to the
+      hidden inputs; server-side validation remains the source of truth." />
+    """
+  end
+
+  def render_section(%{section: :usage, id: :disabled} = assigns) do
+    assigns = Map.put(assigns, :options, options())
+
+    ~H"""
+    <.prose content="`disabled` disables the input and the hidden inputs and removes the popup from interaction.
+      `clearable` adds a clear button that appears only while a value is selected; clearing a multiple select removes
+      every chip." />
+
+    <.preview
+      {assigns}
+      code={
+        ~S|<.select id="country" name="country" label="Country" options={@countries} value="pt" disabled />
+    <.select id="countries" name="countries" label="Countries" options={@countries} multiple clearable />|
+      }
+    >
+      <div class="fl-grid-cols-1 fl-w-full fl-max-w-sm fl-gap-xl">
+        <Components.select
+          id="select-disabled-plan"
+          name="plan"
+          label="Plan"
+          options={@options}
+          value="pt"
+          disabled
+        />
+
+        <Components.select
+          id="select-clearable-roles"
+          name="roles"
+          label="Roles"
+          options={@options}
+          multiple
+          clearable
+        />
+      </div>
+    </.preview>
+    """
+  end
+
+  def render_section(%{section: :usage, id: :native} = assigns) do
+    ~H"""
+    <.prose content={
+      ~S{Use `input type="select"` for a native menu when the options are simple, when the form must
+      work without JavaScript, or when the platform picker is the right experience on touch devices. The native
+      control keeps its popup, keyboard behavior, and form semantics for free.}
+    } />
+
+    <.prose content="Use this component when you need custom option content, filtering, chips, or a popup that
+      matches the rest of the system. The custom select needs its JavaScript hook; the native select does not." />
+
+    <.prose content="The two share the field contract: `field`, `label`, `hint`, `errors`, `disabled`, `required`,
+      and `name`. See the [input page](/components/input) for the native select." />
+    """
+  end
+
+  def render_section(%{section: :examples, id: :form} = assigns) do
+    assigns = Map.put(assigns, :options, options())
+
+    ~H"""
+    <.prose content="A complete form binds two fields. `phx-change` belongs on the form; the select dispatches a
+      form change through its combobox input, so the server receives the current hidden values." />
+
+    <.preview
+      {assigns}
+      code={~S|<.form for={@form} phx-change="validate">
+      <.select field={@form[:country]} label="Country" options={@countries} searchable clearable />
+      <.select field={@form[:countries]} label="Countries" options={@countries} multiple searchable clearable />
+    </.form>|}
+    >
+      <form class="fl-w-full fl-max-w-sm fl-stack fl-gap-lg">
+        <Components.select
+          id="select-form-country"
+          name="profile[country]"
+          label="Country"
+          options={@options}
+          value="pt"
+          searchable
+          clearable
+        />
+        <Components.select
+          id="select-form-countries"
+          name="profile[countries]"
+          label="Countries"
+          options={@options}
+          value={["pt"]}
+          multiple
+          searchable
+          clearable
+        />
+      </form>
+    </.preview>
+    """
+  end
+
+  @impl true
+  def parts_demo(assigns) do
+    ~H"""
+    <div class="fl-w-full fl-max-w-sm">
+      <Components.select
+        id={"#{@parts_id}-country"}
+        name={"#{@parts_id}-country"}
+        label="Country"
+        hint="Where you pay tax."
+        placeholder="Select a country"
+        options={options()}
+        value="pt"
+        searchable
+        clearable
+      />
+    </div>
+    """
+  end
+
+  defp options do
+    [
+      %{value: "pt", label: "Portugal", description: "Lisbon", keywords: ["lisboa"]},
+      %{value: "us", label: "United States", description: "Americas"},
+      %{value: "br", label: "Brazil", description: "São Paulo", keywords: ["sao paulo"]},
+      %{value: "jp", label: "Japan", description: "Tokyo"},
+      %{value: "aq", label: "Antarctica", disabled: true}
+    ]
+  end
+
+  defp code_basic(props) do
+    Snippet.component(
+      ".select",
+      [
+        ~s(id="country"),
+        ~s(name="country"),
+        ~s(label="Country"),
+        ~s(hint="Where you pay tax."),
+        ~s(placeholder="Select a country"),
+        ~s(options={@countries}),
+        ~s(value="pt"),
+        Snippet.attr("size", props.size, "md"),
+        Snippet.attr("radius", props.radius, "md"),
+        Snippet.flag("searchable", props.searchable),
+        Snippet.flag("clearable", props.clearable)
+      ]
+    )
+  end
+
+  defp code_option(_props) do
+    Snippet.tag(
+      ".select",
+      [
+        ~s(id="country"),
+        ~s(name="country"),
+        ~s(label="Country"),
+        ~s(options={@countries}),
+        ~s(searchable),
+        ~s(clearable)
+      ],
+      """
+      <:option :let={option}>
+        <span class="fl-inline-flex fl-items-center fl-gap-sm">
+          <.icon name="lucide-globe" class="fl-size-lg fl-text-muted" />
+          {option.label}
+        </span>
+      </:option>
+      <:empty>No countries match that search.</:empty>
+      """
+    )
+  end
+end

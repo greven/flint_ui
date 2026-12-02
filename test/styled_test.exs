@@ -66,6 +66,7 @@ defmodule FlintUI.StyledTest do
                :radio_group,
                :relative_time,
                :scroll_area,
+               :select,
                :separator,
                :shell,
                :slider,

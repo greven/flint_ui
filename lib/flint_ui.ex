@@ -69,6 +69,7 @@ defmodule FlintUI do
   - `radio`
   - `radio_group`
   - `relative_time`
+  - `select`
   - `separator`
   - `shell`
   - `slider`
@@ -158,6 +159,7 @@ defmodule FlintUI do
     {:radio_group, []},
     {:relative_time, []},
     {:scroll_area, [:scroll_to]},
+    {:select, [:open_select, :close_select, :toggle_select]},
     {:separator, []},
     {:shell, []},
     {:slider, []},

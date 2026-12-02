@@ -1,0 +1,454 @@
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
+import { createPositioner } from "../lib/position";
+import { Select } from "./select";
+
+vi.mock("../lib/position", () => ({ createPositioner: vi.fn() }));
+
+const create = vi.mocked(createPositioner);
+
+interface SetupOptions {
+  multiple?: boolean;
+  searchable?: boolean;
+  clearable?: boolean;
+  disabled?: boolean;
+  selected?: string[];
+  changeEvent?: string;
+}
+
+const mounted: Select[] = [];
+
+interface PositionerMock {
+  start: Mock;
+  stop: Mock;
+}
+
+let positioners: PositionerMock[];
+
+function makePositioner(): PositionerMock {
+  const positioner = {
+    start: vi.fn(() => Promise.resolve()),
+    stop: vi.fn(),
+  };
+
+  positioners.push(positioner);
+
+  return positioner;
+}
+
+function setup(options: SetupOptions = {}) {
+  const {
+    multiple = false,
+    searchable = false,
+    clearable = true,
+    disabled = false,
+    selected = ["pt"],
+    changeEvent = "",
+  } = options;
+
+  const values = JSON.stringify(selected);
+  const chips = multiple ? `<span data-part="chips"></span>` : "";
+
+  document.body.innerHTML = `
+    <form id="form">
+      <div
+        id="select"
+        data-element="select"
+        data-part="root"
+        data-state="closed"
+        data-values='${values}'
+        ${selected.length > 0 ? "data-filled" : ""}
+        data-name="tags"
+        data-form=""
+        data-placeholder="Select"
+        data-search-placeholder="Search"
+        data-remove-label="Remove"
+        data-placement="bottom"
+        data-align="start"
+        data-offset="4"
+        ${multiple ? "data-multiple" : ""}
+        ${searchable ? "data-searchable" : ""}
+        ${clearable ? "data-clearable" : ""}
+        ${disabled ? "data-disabled" : ""}
+        ${changeEvent ? `data-change-event="${changeEvent}"` : ""}
+      >
+        <label data-part="label" id="select-label" for="select-combobox">Tags</label>
+        <div data-part="control" data-field-control>
+          <div data-part="trigger">
+            ${chips}
+            <input
+              data-part="search"
+              id="select-combobox"
+              type="text"
+              role="combobox"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-controls="select-listbox"
+              ${searchable ? "" : "readonly"}
+              ${disabled ? "disabled" : ""}
+              value="${!multiple && selected.length > 0 ? "Portugal" : ""}"
+            />
+            <span data-part="indicator"></span>
+          </div>
+          ${
+            clearable
+              ? `<button data-part="clear" type="button" aria-label="Clear" ${selected.length === 0 || disabled ? "hidden" : ""} ${disabled ? "disabled" : ""}>×</button>`
+              : ""
+          }
+        </div>
+        <div data-part="content" data-state="closed" popover="manual" data-side="bottom" data-align="start">
+          <div data-part="listbox" id="select-listbox" role="listbox" ${multiple ? 'aria-multiselectable="true"' : ""}>
+            <div
+              data-part="option"
+              id="select-option-0"
+              role="option"
+              data-value="pt"
+              data-label="Portugal"
+              data-keywords="lisbon"
+              aria-selected="${selected.includes("pt")}"
+            >
+              <span data-part="option_label">Portugal</span>
+            </div>
+            <div
+              data-part="option"
+              id="select-option-1"
+              role="option"
+              data-value="us"
+              data-label="United States"
+              data-keywords="america"
+              aria-selected="${selected.includes("us")}"
+            >
+              <span data-part="option_label">United States</span>
+            </div>
+            <div
+              data-part="option"
+              id="select-option-2"
+              role="option"
+              data-value="aq"
+              data-label="Antarctica"
+              data-disabled
+              aria-disabled="true"
+              aria-selected="${selected.includes("aq")}"
+            >
+              <span data-part="option_label">Antarctica</span>
+            </div>
+          </div>
+          <div data-part="empty" hidden>No options</div>
+        </div>
+        ${
+          multiple
+            ? selected
+                .map(
+                  (value) =>
+                    `<input type="hidden" data-select-value name="tags[]" value="${value}" ${disabled ? "disabled" : ""}>`,
+                )
+                .join("")
+            : `<input type="hidden" data-select-value name="tags" value="${selected[0] ?? ""}" ${disabled ? "disabled" : ""}>`
+        }
+      </div>
+    </form>
+    <div id="outside">Outside</div>
+  `;
+
+  const el = document.getElementById("select") as HTMLElement;
+  const search = document.getElementById("select-combobox") as HTMLInputElement;
+  const content = el.querySelector('[data-part="content"]') as HTMLElement;
+  const clear = el.querySelector('[data-part="clear"]') as HTMLButtonElement | null;
+  const form = document.getElementById("form") as HTMLFormElement;
+
+  const view = {
+    isDead: false,
+    liveSocket: { transitions: { addAsyncTransition: vi.fn() } },
+    pushEvent: vi.fn(),
+  };
+
+  const hook = new Select(view as never, el);
+  hook.mounted();
+  mounted.push(hook);
+
+  return { el, search, content, clear, form, hook, view };
+}
+
+const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+function click(element: HTMLElement): void {
+  element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
+}
+
+function key(element: EventTarget, key: string): void {
+  element.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+}
+
+function type(input: HTMLInputElement, value: string): void {
+  input.value = value;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function option(el: HTMLElement, value: string): HTMLElement {
+  return el.querySelector(`[data-part="option"][data-value="${value}"]`) as HTMLElement;
+}
+
+function hiddenValues(el: HTMLElement): string[] {
+  return Array.from(el.querySelectorAll<HTMLInputElement>("input[data-select-value]")).map(
+    (input) => input.value,
+  );
+}
+
+beforeEach(() => {
+  positioners = [];
+  create.mockReset();
+  create.mockImplementation(() => makePositioner() as never);
+});
+
+afterEach(() => {
+  mounted.splice(0).forEach((hook) => hook.destroyed());
+  document.body.innerHTML = "";
+  vi.restoreAllMocks();
+});
+
+describe("Select hook", () => {
+  it("opens on click and positions the listbox against the control", async () => {
+    const { el, content, search } = setup();
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    expect(el.dataset.state).toBe("open");
+    expect(content.dataset.state).toBe("open");
+    expect(content.dataset.popover).toBe("open");
+    expect(search.getAttribute("aria-expanded")).toBe("true");
+    expect(document.activeElement).toBe(search);
+    expect(create).toHaveBeenCalledWith(
+      el.querySelector('[data-part="control"]'),
+      content,
+      expect.objectContaining({ placement: "bottom", align: "start", offset: 4 }),
+    );
+  });
+
+  it("closes on Escape and on an outside pointerdown", async () => {
+    const { el, content, search } = setup();
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+    key(search, "Escape");
+    await flush();
+
+    expect(el.dataset.state).toBe("closed");
+    expect(content.dataset.state).toBe("closed");
+    expect(document.activeElement).toBe(search);
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+    document
+      .getElementById("outside")!
+      .dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true }));
+    await flush();
+
+    expect(el.dataset.state).toBe("closed");
+  });
+
+  it("selects a single option, updates the hidden input, and closes", async () => {
+    const { el, search, form } = setup();
+    const inputEvent = vi.fn();
+    form.addEventListener("input", inputEvent);
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    click(option(el, "us"));
+    await flush();
+
+    expect(el.dataset.state).toBe("closed");
+    expect(hiddenValues(el)).toEqual(["us"]);
+    expect(search.value).toBe("United States");
+    expect(option(el, "us").getAttribute("aria-selected")).toBe("true");
+    expect(option(el, "pt").getAttribute("aria-selected")).toBe("false");
+    expect(inputEvent).toHaveBeenCalled();
+    expect(document.activeElement).toBe(search);
+  });
+
+  it("toggles multiple values, keeps the listbox open, and removes chips", async () => {
+    const { el, search } = setup({ multiple: true });
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    click(option(el, "us"));
+    await flush();
+
+    expect(el.dataset.state).toBe("open");
+    expect(hiddenValues(el)).toEqual(["pt", "us"]);
+    expect(el.querySelectorAll('[data-part="chip"]')).toHaveLength(2);
+    expect(el.querySelector('[data-part="chip"][data-value="us"]')?.textContent).toContain(
+      "United States",
+    );
+
+    click(el.querySelector('[data-part="chip_remove"][data-value="pt"]') as HTMLElement);
+    await flush();
+
+    expect(hiddenValues(el)).toEqual(["us"]);
+    expect(el.querySelectorAll('[data-part="chip"]')).toHaveLength(1);
+    expect(document.activeElement).toBe(search);
+  });
+
+  it("filters searchable options and selects a filtered result", async () => {
+    const { el, search } = setup({ searchable: true, selected: [] });
+
+    search.focus();
+    type(search, "uni");
+    await flush();
+
+    expect(el.dataset.state).toBe("open");
+    expect(option(el, "us").hidden).toBe(false);
+    expect(option(el, "pt").hidden).toBe(true);
+    expect((el.querySelector('[data-part="empty"]') as HTMLElement).hidden).toBe(true);
+
+    click(option(el, "us"));
+    await flush();
+
+    expect(hiddenValues(el)).toEqual(["us"]);
+    expect(el.dataset.state).toBe("closed");
+  });
+
+  it("shows the empty state when no option matches", async () => {
+    const { el, search } = setup({ searchable: true, selected: [] });
+
+    search.focus();
+    type(search, "zzz");
+    await flush();
+
+    expect((el.querySelector('[data-part="empty"]') as HTMLElement).hidden).toBe(false);
+    expect(el.querySelector('[data-part="content"]')?.hasAttribute("data-empty")).toBe(true);
+  });
+
+  it("moves the active option with the keyboard and selects it", async () => {
+    const { el, search } = setup();
+
+    key(search, "ArrowDown");
+    await flush();
+
+    expect(el.dataset.state).toBe("open");
+    expect(option(el, "pt").hasAttribute("data-active")).toBe(true);
+    expect(search.getAttribute("aria-activedescendant")).toBe("select-option-0");
+
+    key(search, "ArrowDown");
+    expect(option(el, "us").hasAttribute("data-active")).toBe(true);
+    expect(search.getAttribute("aria-activedescendant")).toBe("select-option-1");
+
+    key(search, "Enter");
+    await flush();
+
+    expect(hiddenValues(el)).toEqual(["us"]);
+    expect(el.dataset.state).toBe("closed");
+  });
+
+  it("skips disabled options and supports Home and End", async () => {
+    const { el, search } = setup();
+
+    key(search, "ArrowDown");
+    await flush();
+
+    key(search, "End");
+    expect(option(el, "us").hasAttribute("data-active")).toBe(true);
+
+    key(search, "ArrowDown");
+    expect(option(el, "pt").hasAttribute("data-active")).toBe(true);
+
+    key(search, "Home");
+    expect(option(el, "pt").hasAttribute("data-active")).toBe(true);
+  });
+
+  it("clears the selection", async () => {
+    const { el, clear, search } = setup({ clearable: true });
+
+    click(clear as HTMLElement);
+    await flush();
+
+    expect(hiddenValues(el)).toEqual([""]);
+    expect(el.hasAttribute("data-filled")).toBe(false);
+    expect((clear as HTMLElement).hasAttribute("hidden")).toBe(true);
+    expect(document.activeElement).toBe(search);
+  });
+
+  it("removes the last chip with Backspace in an empty multiple input", async () => {
+    const { el, search } = setup({ multiple: true, selected: ["pt", "us"] });
+
+    search.focus();
+    key(search, "Backspace");
+    await flush();
+
+    expect(hiddenValues(el)).toEqual(["pt"]);
+    expect(el.querySelectorAll('[data-part="chip"]')).toHaveLength(1);
+  });
+
+  it("runs typeahead on a non-searchable select", async () => {
+    const { el, search } = setup();
+
+    search.focus();
+    key(search, "u");
+    await flush();
+
+    expect(el.dataset.state).toBe("open");
+    expect(option(el, "us").hasAttribute("data-active")).toBe(true);
+
+    key(search, "Enter");
+    await flush();
+
+    expect(hiddenValues(el)).toEqual(["us"]);
+  });
+
+  it("pushes the configured change event", async () => {
+    const { el, hook } = setup({ changeEvent: "select_changed" });
+    const pushEvent = vi.spyOn(hook, "pushEvent").mockImplementation(async () => {});
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+    click(option(el, "us"));
+    await flush();
+
+    expect(pushEvent).toHaveBeenCalledWith("select_changed", {
+      id: "select",
+      value: "us",
+      values: ["us"],
+    });
+  });
+
+  it("reconciles server values on update", async () => {
+    const { el, search, hook } = setup();
+
+    el.dataset.values = '["us"]';
+    hook.updated();
+    await flush();
+
+    expect(hiddenValues(el)).toEqual(["us"]);
+    expect(search.value).toBe("United States");
+    expect(option(el, "us").getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("keeps a local selection across an unrelated server update", async () => {
+    const { el, hook } = setup();
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+    click(option(el, "us"));
+    await flush();
+
+    expect(hiddenValues(el)).toEqual(["us"]);
+
+    // The server still renders its original value while patching an unrelated
+    // part of the page.
+    hook.updated();
+    await flush();
+
+    expect(hiddenValues(el)).toEqual(["us"]);
+    expect(el.dataset.values).toBe('["pt"]');
+  });
+
+  it("ignores interaction while disabled", async () => {
+    const { el } = setup({ disabled: true });
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    expect(el.dataset.state).toBe("closed");
+  });
+});

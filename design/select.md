@@ -1,0 +1,624 @@
+# Select / Combobox implementation plan
+
+Status: v1 implemented in source and docs; pending release. Keep this file until
+the component ships, then delete it (the contract now lives in `@moduledoc` and
+the docs page).
+
+## Decision summary
+
+- Ship one component named **`select`**. It is the custom, JS-enhanced select.
+  The native `<select>` remains `FlintUI.input type="select"` and stays the
+  progressive-enhancement option.
+- Use a **data-driven `options` list**, not a compound `select_option` family.
+  Filtering, typeahead, roving active state, and form value serialization all
+  need one owner of the option list. A `:option` slot covers custom option
+  content without splitting behavior across modules.
+- One component covers single, multiple, searchable/typeahead, clearable, and
+  (later) creatable modes. Do not ship separate `combobox`, `autocomplete`, and
+  `multiselect` components.
+- Follow the [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)
+  with a single focus owner and `aria-activedescendant`; options are never
+  focusable.
+- Keep the server as the source of truth. Render a `data-values` state hook plus
+  hidden inputs; the hook mutates the hidden inputs and dispatches a form change
+  so LiveView sees the value.
+- Scope v1 to single/multiple + search + clear + disabled options + custom option
+  rendering. `searchable` covers the typeahead/autocomplete-filtering use case;
+  `creatable` is only for accepting values that are not in the option list.
+  Defer groups, creatable options, server-side filtering, async loading, and
+  virtualization.
+
+## Why `select`
+
+Users ask for "a select", and every reference implementation exposes it under
+that name. "Combobox" is the ARIA mechanism, not the product concept. The native
+control keeps the name `input type="select"` because it is an input type, and the
+docs cross-link the two: use the native control for simple forms and no-JS
+fallbacks; use `FlintUI.select` when you need custom option content, filtering,
+chips, or a fully styled popup.
+
+Do not add a `combobox` alias. It would create two names for one API and force
+the docs to explain the difference.
+
+### What the prior art implies
+
+- **Flux UI / Fluxon UI** keep the authoring surface small: one root, options as
+  children or a list, `searchable`/`clearable` flags. That is the ergonomics
+  target.
+- **Nuxt UI / Mantine** are data-driven (`items`/`data`) and expose `multiple`,
+  `searchable`, `clearable`, `nothingFound`, and option metadata. That confirms
+  `options` as the primary API rather than a fully compound one.
+- **Bits UI** is the compound primitive (`Root`, `Trigger`, `Content`, `Item`).
+  It is excellent for headless React/Vue, but in a server-rendered Phoenix
+  component it would spread selection, filtering, and form state across modules
+  that cannot easily share context. The `:option` render slot gets most of the
+  composition benefit without that cost.
+- **Web Awesome** is a custom element with light-DOM options. The web-component
+  packaging is not applicable here, but its `multiple`/`filter`/`allow-create`
+  split matches the phased scope.
+- **Tailwind Plus** is a styled recipe, not a behavior contract. It reinforces
+  that the value here is the keyboard/ARIA/form behavior, not another visual
+  skin.
+
+## Public API
+
+```heex
+<FlintUI.select
+  field={@form[:country]}
+  label="Country"
+  hint="Where you pay tax."
+  placeholder="Select a country"
+  options={@countries}
+  searchable
+  clearable
+  max_height={320}
+/>
+```
+
+Multiple with chips:
+
+```heex
+<FlintUI.select
+  field={@form[:tags]}
+  label="Tags"
+  options={@tags}
+  multiple
+  searchable
+  clearable
+  placeholder="Add tags"
+/>
+```
+
+Custom option body (the wrapper, roles, selection, and keyboard behavior stay
+with the base component):
+
+```heex
+<FlintUI.select field={@form[:member]} label="Member" options={@members}>
+  <:option :let={option}>
+    <span class="fl-inline-flex fl-items-center fl-gap-sm">
+      <FlintUI.avatar name={option.label} size="xs" />
+      {option.label}
+    </span>
+  </:option>
+  <:empty>No matches</:empty>
+</FlintUI.select>
+```
+
+### Attributes (v1)
+
+| Attribute | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `field` | `Phoenix.HTML.FormField` | — | Derives `id`, `name`, `value`, and errors. |
+| `id` | string | generated | Root id. The combobox is `<id>-combobox`, the listbox `<id>-listbox`, options `<id>-option-<index>`. |
+| `name` | any | from `field` | Hidden input name. `multiple` appends `[]` when missing. |
+| `value` | any | from `field` | Single value, or a list when `multiple`. |
+| `options` | list | `[]` | See the options contract below. |
+| `label` | string | `nil` | Rendered as `<label for="<id>-combobox">`. |
+| `hint` | string | `nil` | Linked with `aria-describedby`. |
+| `errors` | list | `[]` | Same translation contract as `FlintUI.input`. |
+| `placeholder` | string | `nil` | Shown when nothing is selected. |
+| `search_placeholder` | string | falls back to `placeholder` | Shown while searching. |
+| `empty_message` | string | `"No options"` | Shown when the list has no visible options. |
+| `clear_label` | string | `"Clear"` | Accessible name of the clear button. |
+| `remove_label` | string | `"Remove"` | Prefix for each chip remove button: `"Remove <label>"`. |
+| `multiple` | boolean | `false` | Chips + a list value. Keeps the popup open after a selection. |
+| `searchable` | boolean | `false` | Editable combobox input with client-side filtering. |
+| `clearable` | boolean | `false` | Renders the clear button when a value exists. |
+| `disabled` | boolean | `false` | Disables the combobox and hidden inputs. |
+| `required` | boolean | `false` | `aria-required`; server validation remains the source of truth. |
+| `max_height` | integer | `nil` | Cap in pixels; the styled theme defaults it to `20rem`. |
+| `placement` | string | `"bottom"` | `top`, `bottom`, `left`, `right`. |
+| `align` | string | `"start"` | `start`, `center`, `end`. |
+| `offset` | integer | `4` | Gap in pixels. |
+| `form` | string | `nil` | Forwarded to the hidden inputs for selects outside their form. |
+| `change_event` | string | `nil` | Optional server event pushed with `%{id, value, values}`. |
+| `rest` | global | — | Root HTML/LiveView attributes plus `class`. |
+
+### Planned attributes (not v1)
+
+- `filter="client" | "server"` and `filter_event` for server-side option lists.
+- `creatable`, `create_label`, `create_event` for free-text autocomplete.
+- Grouping via an optional `group` key on each option.
+- `loading` for async option lists.
+
+Design the root attributes for these now (`data-filter`, `data-creatable`), but
+do not declare or document them until they work.
+
+### Slots
+
+- `:option` (`:let={option}`) — replaces the inner content of every option. The
+  base still renders the `<div role="option">`, id, `aria-selected`,
+  `aria-disabled`, and pointer selection. The slot data is a map:
+  `%{value, label, description, disabled, keywords, selected, index, id}`.
+  Keep the slot content non-interactive (icons, avatars, text): options are not
+  focusable, and nested controls would break the combobox focus model.
+- `:empty` — content shown when the list has no visible options.
+
+No custom trigger slot in v1. The trigger owns the combobox input, chips, ARIA,
+and search state; exposing it would hand those invariants to callers. Add a
+`:trigger` slot only if a concrete need appears.
+
+### Options contract
+
+`options` is a list of maps or keyword lists. `value` is required; `label`
+defaults to `to_string(value)`. All values are compared and submitted as
+strings, matching native form behavior.
+
+```elixir
+[
+  %{value: "pt", label: "Portugal", keywords: ["lisbon", "lisboa"]},
+  %{value: "us", label: "United States", description: "Americas"},
+  %{value: "aq", label: "Antarctica", disabled: true}
+]
+```
+
+- `description` renders a second line and is linked with `aria-describedby`.
+- `keywords` participates in filtering but is not rendered.
+- Unknown keys are ignored.
+- A selected value that is no longer present in `options` still shows its raw
+  value (and stays selected). This is required for paginated, filtered, or
+  server-loaded option lists.
+- Grouping is deferred. Add `group` later without breaking existing options.
+
+Do not accept `{label, value}` tuples alongside maps: keyword lists and tuples
+are ambiguous, and metadata is central to the component.
+
+## Anatomy
+
+DOM order and `data-part` names:
+
+```text
+root                     [data-element="select"][data-part="root"]
+  label                  [data-part="label"]
+    label_text           [data-part="label_text"]
+  control                [data-part="control"][data-field-control]
+    trigger              [data-part="trigger"]
+      chips              [data-part="chips"]        (multiple only)
+        chip             [data-part="chip"]
+          chip_remove    [data-part="chip_remove"]  (native button)
+      search             [data-part="search"]       (native input role="combobox")
+      indicator          [data-part="indicator"]    (decorative chevron)
+    clear                [data-part="clear"]        (native button)
+  content                [data-part="content"][popover="manual"]
+    listbox              [data-part="listbox"][role="listbox"]
+      option             [data-part="option"][role="option"]
+        option_label     [data-part="option_label"]
+        option_description [data-part="option_description"]
+        option_indicator [data-part="option_indicator"]
+    empty                [data-part="empty"]
+  hint                   [data-part="hint"]
+  error                  [data-part="error"]
+    error_icon           [data-part="error_icon"]
+  hidden inputs          (no part; `data-select-value`)
+```
+
+Notes:
+
+- The `control` element carries `data-field-control` and the field primitive's
+  border, fill, height, padding, radius, disabled, invalid, and hover state.
+- The `search` input is always present. It is `readonly` when `!searchable`;
+  typeahead still works from its `keydown` handler. This keeps one focus owner,
+  one `label for` target, and one place for `aria-activedescendant`.
+- The `trigger` wrapper contains the chips, input, and indicator; clicking it
+  focuses the input and opens. Clear and chip-remove clicks stop propagation.
+- `content` is a manual popover in the top layer so overflow and z-index cannot
+  clip it. It uses the elevation primitive.
+- `content` is hidden by the popover until the hook opens it, so no-JS leaves
+  the popup closed. That is acceptable; the native select is the no-JS path.
+
+### Root data hooks
+
+```text
+id, phx-hook="FlintUI.Select", data-element="select", data-part="root"
+data-state="closed" | "open"
+data-values="<JSON array of selected strings>"
+data-filled (present when at least one value is selected)
+data-multiple, data-searchable, data-clearable, data-disabled
+data-invalid, data-required
+data-placement, data-align, data-offset
+```
+
+`data-values` is the server-owned state the hook reconciles against. Hidden
+inputs are the form-facing copy of the same state. The JSON is produced with
+Elixir's built-in `JSON.encode!/1`, never a third-party encoder.
+
+## Behavior
+
+### State machine
+
+- Closed: the input shows the selected label (single) or the placeholder
+  (multiple), chips are visible, content is hidden.
+- Open: the listbox is positioned below/above the trigger, the active option is
+  tracked with `aria-activedescendant`, and the input keeps focus.
+- Searchable: opening clears the input to the search query (and shows
+  `search_placeholder`); closing without a selection restores the selected
+  label. Focusing a closed searchable select selects the label text so typing
+  replaces it instead of appending.
+- Single selection: choose option -> update value -> close -> focus the input.
+- Multiple selection: choose option -> toggle value -> keep open -> clear the
+  query (if searchable) so the next value can be typed.
+- Clear: single clears and keeps focus; multiple clears every value. Do not open
+  the popup as a side effect.
+- Disabled: no focus, no open, hidden inputs are `disabled`.
+
+### Filtering and typeahead
+
+- Client-side filtering matches the normalized query against label, value, and
+  keywords. Normalize by lowercasing and stripping diacritics (`NFD` +
+  combining-mark removal), so `"sao"` matches `"São"`.
+- Hide non-matching options with the native `hidden` attribute. Do not render a
+  second filtered list.
+- If the active option becomes hidden, move the active option to the first
+  visible one (or clear `aria-activedescendant` when none are visible).
+- Show `:empty`/`empty_message` when no visible options remain.
+- Do not filter during IME composition; listen for `compositionstart` and
+  `compositionend`.
+- Non-searchable selects get native-select-like typeahead over option labels
+  with a 500 ms buffer and wrap-around, reusing the dropdown hook's approach.
+- Server-side filtering (later) uses `filter_event` and keeps the query in the
+  hook across `updated()`; it must not locally hide options.
+
+### Pointer behavior
+
+- `pointerdown` on the control focuses the input without selecting text.
+- `pointerdown` on an option calls `preventDefault()` so the input keeps focus;
+  `click` commits the selection. This avoids the blur-close race.
+- Outside `pointerdown` closes without stealing focus from the clicked element.
+- Active option follows pointer hover so keyboard and pointer share one
+  highlighted row.
+
+### Multiple selection requirements
+
+- Chips are rebuilt by the hook from the single `values` array. Server renders
+  the initial chips for SSR; the hook reconciles them on mount/update.
+- Chip order follows selection order.
+- Each chip's remove button is a native `<button type="button">` with an
+  `aria-label` of `"<remove_label> <label>"`.
+- `Backspace` in an empty search input removes the last chip.
+- Removing an unknown value (one not in `options`) still works; the chip label is
+  the raw value.
+- Multiple values submit as repeated hidden inputs named `<name>[]`. Do not add
+  an empty sentinel input; document that the server should use
+  `params["tags"] || []` (unlike `checkbox_group`, a multi-select has no
+  "unchecked" semantic).
+
+## Accessibility
+
+- The `search` input is the combobox: `role="combobox"`, `aria-haspopup="listbox"`,
+  `aria-expanded`, `aria-controls="<id>-listbox"`, `aria-autocomplete="list"`
+  when searchable, `aria-activedescendant` while open, and
+  `aria-required`/`aria-invalid` as needed.
+- The listbox is `role="listbox"` with `aria-labelledby` pointing at the label.
+  Multiple adds `aria-multiselectable="true"`.
+- Options are `role="option"` with stable ids, `aria-selected`, `aria-disabled`,
+  and `aria-label` from the option label. If a description is rendered, link it
+  with `aria-describedby`.
+- Hint and errors are linked with `aria-describedby`; invalid uses
+  `aria-invalid="true"`, never color alone.
+- Do not move DOM focus into options. `aria-activedescendant` plus the input's
+  retained focus is the pattern.
+- Announce filtering changes through the active option, not a live region in v1.
+  Add a visually hidden `role="status"` later only if user testing shows a gap.
+- Decorative chevron/check icons are `aria-hidden="true"`.
+
+### Keyboard (v1)
+
+- `Enter` / `Space` on a closed non-searchable select open the list.
+- `ArrowDown` / `ArrowUp` open and move the active option (wrapping), or move it
+  while open. Disabled and hidden options are skipped.
+- `Home` / `End` move to the first/last visible option.
+- `Enter` selects the active option. Single closes; multiple stays open.
+- `Space` selects/toggles the active option only on a non-searchable select; on
+  a searchable select it types a space.
+- `Escape` closes, restores the search input to the selected label, and keeps
+  focus on the input.
+- `Tab` / `Shift+Tab` close without preventing focus movement.
+- Printable characters on a non-searchable select run label typeahead.
+- `Backspace` removes the last chip in an empty multiple search input.
+
+## Form integration and LiveView
+
+### Hidden inputs
+
+Single:
+
+```html
+<input type="hidden" name="user[country]" value="pt" data-select-value />
+```
+
+Multiple:
+
+```html
+<input type="hidden" name="user[tags][]" value="elixir" data-select-value />
+<input type="hidden" name="user[tags][]" value="rust" data-select-value />
+```
+
+- No `name` means no hidden inputs; the select still works visually but does not
+  submit.
+- `disabled` adds `disabled` to every hidden input.
+- `form` is forwarded to every hidden input.
+- `field` derives the name and value. `multiple` appends `[]` when missing.
+- Use `Phoenix.HTML.Form.normalize_value("select", value)` and `List.wrap` for
+  multiple values.
+
+### How the hook notifies LiveView
+
+The hook's `values` array is the local state. On every commit it:
+
+1. Rebuilds the hidden inputs (single: one; multiple: one per value).
+2. Dispatches `input` and `change` on the **search input**, which is always
+   present and form-associated, so removing a hidden input never removes the
+   event target. A form-level `phx-change` sees the updated serialized form.
+3. Dispatches `fl:select:change` on the root with
+   `%{value: value_or_nil, values: values}`.
+4. Pushes `change_event` when configured.
+
+Document that `phx-change` belongs on the enclosing `<form>`, not on
+`<.select>`. Use `change_event` for standalone selects that are not inside a
+form; do not combine a form-level `phx-change` with `change_event` unless the
+handler is idempotent, because both will fire on every selection.
+
+### Server round-trip
+
+- On mount, remember the server's `data-values`. On `updated()`, compare the new
+  `data-values` with the previous server value, not with the local selection. If
+  the server changed it, adopt it without dispatching another change; otherwise
+  keep the optimistic local selection across unrelated patches.
+- If the server normalizes or replaces a selection with a different value, the
+  re-render changes `data-values` and the hook rebuilds chips and selected
+  state.
+- Preserve the current search query across `updated()` unless the server
+  explicitly clears the value; do not reset the input on every option patch.
+- Listen for the closest form's `reset` event and re-sync from the last server
+  values on the next microtask, so a native form reset restores the
+  server-rendered selection.
+
+## JavaScript hook
+
+New `assets/src/components/select.ts`, registered as `"FlintUI.Select"` in
+`assets/src/hooks.ts`.
+
+Shape:
+
+- `class Select extends FlintHook`.
+- Cached parts: root, input, trigger, control, chips, listbox, content, empty,
+  clear, options.
+- Config from root data: multiple, searchable, clearable, placement, align,
+  offset, max height.
+- State: `open`, `values: string[]`, `query`, `activeId`, `typeahead`, option
+  metadata, positioner, timers, `generation` for async close.
+- `mounted()`: read config, reconcile `data-values`, bind listeners, start
+  positioner lazily on first open.
+- Mirror `data-state`, `data-filled`, and the content's `data-empty` on every
+  local change so CSS can react without a server round-trip. `data-values`
+  remains server-owned; the local `values` array is the live client state.
+- `updated()`: refresh parts, re-read config, rebuild option metadata, reconcile
+  server values, reapply selection/filter/active, reposition if open. Do not
+  close an open popup just because options changed.
+- `destroyed()`: stop positioner, clear timers, remove document listeners.
+
+Reuse `createPositioner` from `lib/position` and the dropdown's top-layer
+open/close/animation pattern. Reuse `FlintHook` parts and `util` helpers. Do not
+extract a shared overlay abstraction in this change; the duplication with
+dropdown/popover is already accepted, and a refactor would widen the diff.
+
+Set the content's minimum inline size to the control width (an internal
+`--_fl-select-anchor-width` custom property) so the popup aligns with the
+trigger. Recompute it on open and on positioner updates.
+
+## Styled layer
+
+The base declares the usual internal `:flint_parts` connector plus a
+`:root_attrs` connector (like `FlintUI.Base.Input`) so the styled wrapper can add
+`data-select`, `data-field`, `data-size`, and `data-radius` without putting those
+hooks on the caller's global attributes.
+
+New entry `FlintUI.Styled.Select` with:
+
+- `base: FlintUI.Base.Select`
+- `css: "styled/select.css"`
+- `primitives: [:field]`
+- `tokens: [:color, :radius, :font, :spacing, :control, :field, :duration, :ease, :elevation]`
+- Props: `size` (`xs`..`xl`, default `md`) and `radius` (`none`..`xl`, default
+  `md`), both owned by the `:field` primitive. Numeric `size` is not meaningful
+  for this component; keep it a scale.
+- One public var in v1: `--fl-select-max-height` (default `20rem`). The
+  `max_height` attribute writes it in pixels on the listbox.
+- Wrapper template forwards `class`, `rest`, `:option`, and `:empty`; it adds
+  `data-select`, `data-field`, `data-size`, and `data-radius` to the root via
+  `root_attrs`, like the input wrapper.
+
+Theme CSS (`priv/templates/styled/select.css`):
+
+- Root layout; `control` chrome comes from `field.css`.
+- Trigger layout, chips, search input reset, indicator rotation in the open
+  state, clear button, option rows (hover/active/selected/disabled/description),
+  check indicator, empty state, content elevation and max height.
+- Use the shared field fill/border/placeholder inputs and `color-mix` for the
+  active/selected fills; no component-level radius var.
+- Add the select's focused control to `priv/templates/focus.css`:
+
+  ```css
+  [data-element="select"][data-select]
+      > [data-part="control"][data-field-control]:has(
+          [data-part="search"]:focus-visible
+      ) {
+      border-color: var(--fl-focus-border-color, revert-layer);
+      outline: var(--fl-focus-ring-width) var(--fl-focus-ring-style)
+          color-mix(
+              in oklab,
+              var(--fl-focus-ring-color) var(--fl-focus-ring-alpha),
+              transparent
+          );
+      outline-offset: var(--fl-focus-ring-offset);
+  }
+  ```
+
+- Keep component CSS to anatomy only. Size and radius selectors already exist in
+  `field.css`, so the theme contract can resolve them through the `:field`
+  primitive.
+
+## Files to add or change
+
+Add:
+
+- `lib/flint_ui/base/select.ex`
+- `lib/flint_ui/styled/select.ex`
+- `priv/templates/styled/select.ex.eex`
+- `priv/templates/styled/select.css`
+- `assets/src/components/select.ts`
+- `assets/src/components/select.test.ts`
+- `test/base/select_test.exs`
+- `test/styled/select_test.exs`
+- `docs/lib/flint_ui_docs_web/docs/select.ex`
+
+Change:
+
+- `lib/flint_ui.ex` — register `{:select, [:open_select, :close_select, :toggle_select]}`
+  and add `select` to the moduledoc list.
+- `lib/flint_ui/styled.ex` — register `FlintUI.Styled.Select`.
+- `assets/src/hooks.ts` — register `"FlintUI.Select"`.
+- `priv/templates/focus.css` — focused control selector.
+- `docs/lib/flint_ui_docs_web/docs.ex` — map `select: Select`.
+- `docs/lib/flint_ui_docs_web/components.ex` — regenerate the docs wrapper
+  (`mix flint.add select` / `mix flint.update --force` in `docs/`).
+- `lib/flint_ui/generator.ex` — bump `wrapper_api/0` only if the shared wrapper
+  contract changes. A new component with no new seam calls does not require a
+  bump, but confirm against `test/generator/seam_test.exs`.
+
+## Tests
+
+Base (`test/base/select_test.exs`):
+
+- Default render: root element/hook/state, combobox role, listbox role, option
+  roles and labels, placeholder, hidden input.
+- `field` integration: id/name/value/errors, `used_input?`, `aria-describedby`,
+  `aria-invalid`, multiple `[]` name.
+- `multiple`: hidden inputs per value, `aria-multiselectable`, chips and remove
+  buttons, no sentinel.
+- `searchable`: editable combobox, `aria-autocomplete`, search placeholder.
+- Disabled/required: root data hooks, disabled input/hidden inputs,
+  `aria-required`.
+- `:option` slot replaces inner content while keeping roles/ARIA.
+- `:empty` slot and `empty_message`.
+- Unknown selected value still renders selected/raw label.
+- `max_height` inline var, placement/align/offset data.
+- Generated ids are stable per render; derived ids for combobox/listbox/options.
+
+Styled (`test/styled/select_test.exs`):
+
+- Adds `data-select`, `data-field`, `data-size`, `data-radius`.
+- Forwards base attrs, `class`, `rest`.
+- Forwards `:option` and `:empty`.
+- `max_height` maps to the listbox style.
+- Generated wrapper declares all base attrs/slots.
+
+JS (`assets/src/components/select.test.ts`):
+
+- Open/close via click, keyboard, outside pointerdown, Escape, Tab.
+- Active descendant movement, wrapping, disabled/hidden skipping, Home/End.
+- Typeahead on non-searchable; filtering on searchable (accents, keywords,
+  composition).
+- Single selection updates hidden input, closes, returns focus.
+- Multiple toggles chips/hidden inputs and stays open.
+- Clear and chip removal.
+- Change events on the form signal input and `fl:select:change`.
+- `updated()` reconciles server values and preserves query/open state.
+- Form reset re-sync.
+- Disabled no-ops.
+
+Theme/generator:
+
+- `mix test test/theme/contract_test.exs` and `test/generator/seam_test.exs`.
+- Full `mix format && mix compile --warnings-as-errors && mix test` before
+  finishing.
+
+## Docs
+
+New `FlintUIDocsWeb.Docs.Select` page:
+
+- **Styled**: basic single; searchable; multiple + clearable; custom option slot;
+  sizes; disabled options; field/error integration. Previews use `fl-*`
+  utilities, not Tailwind classes.
+- **Base**: why this exists next to `input type="select"`; options contract;
+  form/hidden-input contract; a11y; keyboard; JS requirement.
+- **CSS**: parts, `data-select`/`data-field` hooks, `--fl-select-max-height`,
+  states, and the `:field` primitive relationship.
+- Add the page to the docs sidebar/catalog through `docs.ex` and regenerate the
+  docs wrapper.
+
+Docs prose should be direct about trade-offs: native select for no-JS and
+platform UI; this component for filtering, chips, and custom option content.
+
+## Milestones
+
+1. **API sign-off** — confirm name, data-driven options, v1 scope, and the
+   readonly-input combobox approach.
+2. **Base + JS, single mode** — server markup, hidden input, open/close, active
+   descendant, selection, focus, tests.
+3. **Search + multiple + clear** — filtering, chips, typeahead, Backspace,
+   change events, tests.
+4. **Styled layer + theme + docs** — wrapper, CSS, focus, docs page, examples.
+5. **Deferred** — groups, creatable autocomplete, server filtering, async
+   loading, virtualization, optional live-region announcements.
+
+## Risks and open questions
+
+- **Two sources of truth.** `data-values`, hidden inputs, chips, and local
+  `values` can drift. Keep one `values` array in the hook and make hidden
+  inputs/chips pure projections; reconcile only in `updated()`.
+- **LiveView patches while open.** Options can be renumbered or replaced. Refresh
+  parts and option ids in `updated()`; never assume cached option nodes survive.
+- **Readonly input semantics.** A readonly input with `role="combobox"` is a
+  pragmatic single-focus solution. Verify with VoiceOver/NVDA; if it is
+  announced poorly, fall back to a `button role="combobox"` for the
+  non-searchable/single case while keeping the same parts contract.
+- **Localization.** `empty_message`, `clear_label`, and `remove_label` are
+  explicit strings with English defaults. If more UI strings appear, replace
+  them with a single `messages` map rather than adding one attr per string.
+- **Search + server filtering.** Client filtering is v1. A server-filtered
+  combobox needs a query-preservation contract and a `filter_event`; do not
+  half-ship it.
+- **Groups and creatable options.** Both are desirable but affect keyboard,
+  filtering, and form serialization. Keep them out of v1 so the core select is
+  solid.
+
+## Settled decisions
+
+1. **Name:** `select`. No `combobox` alias.
+2. **Options API:** data-driven `options` plus the `:option` render slot. No
+   compound `select_option` family.
+3. **Scope:** the v1 scope above is sufficient. Creatable, server filtering,
+   groups, async loading, and virtualization stay deferred.
+4. **Multiple submission:** match the native `<select multiple>` contract used by
+   `FlintUI.input type="select"`. When a multiple field has no selection the
+   browser submits no parameter, so the server uses `params["tags"] || []`.
+   Likewise this component renders one hidden input per selected value and no
+   empty sentinel.
+
+   The `checkbox_group` sentinel exists because an unchecked checkbox would
+   otherwise disappear from the params entirely, including when the group is
+   submitted with other fields. A multiple select has the same "nothing selected"
+   meaning natively and needs no sentinel. Do not add one here just to make the
+   two components' markup look alike; consistency is with the native control,
+   not with the checkbox group.

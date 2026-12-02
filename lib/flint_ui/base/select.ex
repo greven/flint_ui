@@ -1,0 +1,1355 @@
+defmodule FlintUI.Base.Select do
+  @moduledoc """
+  Renders a searchable, custom single or multiple select.
+
+  Use this component when a native `<select>` is not enough: you need custom
+  option content, client-side filtering, chips for multiple values, or a popup
+  that matches the rest of the design system. For simple forms and progressive
+  enhancement, keep `FlintUI.input type="select"`.
+
+      <.select
+        field={@form[:country]}
+        label="Country"
+        hint="Where you pay tax."
+        placeholder="Select a country"
+        options={@countries}
+        searchable
+        clearable
+      />
+
+  ## Options
+
+  `options` is a list of maps or keyword lists. `value` is required. `label`
+  defaults to the value, `description` renders a second line, `keywords` joins
+  filtering without being rendered, and `disabled` skips the option:
+
+      options={[
+        %{value: "pt", label: "Portugal", keywords: ["lisbon"]},
+        %{value: "us", label: "United States", description: "Americas"},
+        %{value: "aq", label: "Antarctica", disabled: true}
+      ]}
+
+  Values are compared and submitted as strings, matching native form behavior.
+  A selected value that is no longer present in `options` still renders as the
+  raw value, so a server may paginate or replace the option list without losing
+  the selection.
+
+  The `:option` slot replaces the inner content of each option. The base still
+  renders the option wrapper, its roles, selection state, and pointer behavior:
+
+      <.select field={@form[:member]} label="Member" options={@members}>
+        <:option :let={option}>
+          <span class="fl-inline-flex fl-items-center fl-gap-sm">
+            <.avatar name={option.label} size="xs" />
+            {option.label}
+          </span>
+        </:option>
+      </.select>
+
+  Keep slot content non-interactive: options are not focusable, and a nested
+  button or link would break the combobox focus model. The `:empty` slot replaces
+  the empty message.
+
+  ## Search and typeahead
+
+  `searchable` turns the trigger into an editable combobox and filters options
+  against their label, value, and keywords as the user types. Matching ignores
+  case and diacritics, so `"sao"` finds `"São"`. Filtering is client-side and
+  does not round-trip.
+
+  Without `searchable`, the combobox input stays read-only and typing runs native
+  select-style typeahead over the option labels.
+
+  ## Multiple values
+
+  `multiple` renders the selected values as chips and keeps the popup open while
+  the user toggles options. Each selected value submits as a repeated hidden
+  input named with a `[]` suffix. When nothing is selected, no hidden input is
+  rendered, matching a native `<select multiple>`: use `params["tags"] || []` on
+  the server.
+
+  ## Forms and LiveView
+
+  Pass a `Phoenix.HTML.FormField` to derive `id`, `name`, `value`, and errors:
+
+      <.select field={@form[:tags]} label="Tags" options={@tags} multiple />
+
+  The component renders hidden inputs for the form. The JavaScript hook keeps
+  them in sync and dispatches an `input`/`change` event through the combobox
+  input, so a form-level `phx-change` sees the new value. Put `phx-change` on the
+  enclosing `<form>`, not on `<.select>`. For a standalone select, set
+  `change_event` to push the value to the server.
+
+  ## Accessibility
+
+  The combobox input keeps focus; options are never focusable. The active option
+  is announced through `aria-activedescendant`, and the listbox is
+  `aria-multiselectable` when `multiple` is set. The label points at the
+  combobox with `for`; hint and errors are linked with `aria-describedby`.
+  Disabled options are skipped by the keyboard and marked `aria-disabled`.
+
+  ## Keyboard
+
+  - `ArrowDown` / `ArrowUp` - opens the list and moves through visible options.
+  - `Home` / `End` - moves to the first or last visible option.
+  - `Enter` - selects the active option. A single select closes; a multiple
+    select stays open.
+  - `Space` - selects the active option on a non-searchable select. On a
+    searchable select it types a space.
+  - `Escape` - closes the list, restores the search input, and keeps focus.
+  - `Tab` / `Shift+Tab` - closes the list and moves focus out.
+  - `Backspace` - removes the last chip when the multiple search input is empty.
+  - Printable characters - run label typeahead on a non-searchable select.
+  """
+
+  use FlintUI.Component
+
+  alias FlintUI.Field
+
+  @impl true
+  def meta do
+    %Meta{
+      name: :select,
+      type: :form,
+      since: "0.1",
+      status: :draft
+    }
+  end
+
+  @impl true
+  def parts_attrs do
+    [
+      root: [
+        %Meta.PartAttr{
+          name: "id",
+          value: "string",
+          description:
+            "Unique component DOM id. Derived from `field` or `name` when possible, otherwise generated."
+        },
+        %Meta.PartAttr{
+          name: "phx-hook",
+          value: "FlintUI.Select",
+          description: "The JS hook that filters, navigates, selects, and syncs the form values."
+        },
+        %Meta.PartAttr{
+          name: "[data-element]",
+          value: "select",
+          description: "Identifies the component type."
+        },
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "root",
+          description: "Identifies the root element."
+        },
+        %Meta.PartAttr{
+          name: "[data-state]",
+          value: ~s("open" | "closed"),
+          description: "Current popup state, managed by the hook."
+        },
+        %Meta.PartAttr{
+          name: "[data-values]",
+          value: "JSON array",
+          description: "The server-owned selected values, used by the hook to reconcile state."
+        },
+        %Meta.PartAttr{
+          name: "[data-filled]",
+          value: "boolean",
+          description: "Present when at least one value is selected."
+        },
+        %Meta.PartAttr{
+          name: "[data-multiple]",
+          value: "boolean",
+          description: "Present when the select accepts multiple values."
+        },
+        %Meta.PartAttr{
+          name: "[data-searchable]",
+          value: "boolean",
+          description: "Present when the combobox input filters options as the user types."
+        },
+        %Meta.PartAttr{
+          name: "[data-clearable]",
+          value: "boolean",
+          description: "Present when a clear button is rendered."
+        },
+        %Meta.PartAttr{
+          name: "[data-disabled]",
+          value: "boolean",
+          description: "Present when the select is disabled."
+        },
+        %Meta.PartAttr{
+          name: "[data-invalid]",
+          value: "boolean",
+          description: "Present when the field has at least one error."
+        },
+        %Meta.PartAttr{
+          name: "[data-required]",
+          value: "boolean",
+          description: "Present when the field is required."
+        },
+        %Meta.PartAttr{
+          name: "[data-placement]",
+          value: ~s("top" | "bottom" | "left" | "right"),
+          description: "Preferred side of the control, from the `placement` attribute."
+        },
+        %Meta.PartAttr{
+          name: "[data-align]",
+          value: ~s("start" | "center" | "end"),
+          description: "Preferred alignment along the side, from the `align` attribute."
+        },
+        %Meta.PartAttr{
+          name: "[data-offset]",
+          value: "number",
+          description: "Gap between the control and the listbox, in pixels."
+        }
+      ],
+      label: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "label",
+          description: "The field label element, associated with the combobox."
+        },
+        %Meta.PartAttr{
+          name: "for",
+          value: "string",
+          description: "The combobox id."
+        },
+        %Meta.PartAttr{
+          name: "id",
+          value: "string",
+          description: "The label id, used by the listbox's accessible name."
+        }
+      ],
+      label_text: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "label_text",
+          description: "The label text."
+        }
+      ],
+      control: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "control",
+          description:
+            "The bordered control surface. It carries the field primitive's box, state, and focus hooks."
+        },
+        %Meta.PartAttr{
+          name: "[data-field-control]",
+          value: "boolean",
+          description: "Opts the control into the shared field primitive."
+        }
+      ],
+      trigger: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "trigger",
+          description:
+            "The clickable row inside the control. It holds the chips, search input, and indicator."
+        }
+      ],
+      chips: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "chips",
+          description: "The wrapper for selected-value chips in a multiple select."
+        }
+      ],
+      chip: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "chip",
+          description: "One selected value in a multiple select."
+        },
+        %Meta.PartAttr{
+          name: "[data-value]",
+          value: "string",
+          description: "The selected value represented by the chip."
+        }
+      ],
+      chip_label: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "chip_label",
+          description: "The truncated label inside a chip."
+        }
+      ],
+      chip_remove: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "chip_remove",
+          description: "The native button that removes its chip."
+        },
+        %Meta.PartAttr{
+          name: "type",
+          value: "button",
+          description: "Prevents the chip button from submitting an enclosing form."
+        },
+        %Meta.PartAttr{
+          name: "aria-label",
+          value: "string",
+          description: "Names the removal action and the value."
+        },
+        %Meta.PartAttr{
+          name: "[data-value]",
+          value: "string",
+          description: "The value removed by this button."
+        }
+      ],
+      search: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "search",
+          description:
+            "The native input that owns the combobox role and focus. It is read-only when not searchable."
+        },
+        %Meta.PartAttr{
+          name: "id",
+          value: "string",
+          description: "The combobox id, derived from the component id."
+        },
+        %Meta.PartAttr{
+          name: "role",
+          value: "combobox",
+          description: "Exposes the ARIA combobox pattern."
+        },
+        %Meta.PartAttr{
+          name: "aria-expanded",
+          value: ~s("true" | "false"),
+          description: "Whether the listbox is open."
+        },
+        %Meta.PartAttr{
+          name: "aria-controls",
+          value: "string",
+          description: "The listbox id."
+        },
+        %Meta.PartAttr{
+          name: "aria-activedescendant",
+          value: "string",
+          description: "The active option id while the listbox is open."
+        },
+        %Meta.PartAttr{
+          name: "aria-autocomplete",
+          value: "list",
+          description: "Present when searchable."
+        },
+        %Meta.PartAttr{
+          name: "readonly",
+          value: "boolean",
+          description: "Present when the select is not searchable."
+        }
+      ],
+      indicator: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "indicator",
+          description: "The decorative chevron. It rotates in the open state."
+        },
+        %Meta.PartAttr{
+          name: "aria-hidden",
+          value: "true",
+          description: "The chevron is decorative; the input carries the state."
+        }
+      ],
+      clear: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "clear",
+          description: "The optional native button that clears the selection."
+        },
+        %Meta.PartAttr{
+          name: "type",
+          value: "button",
+          description: "Prevents the button from submitting an enclosing form."
+        },
+        %Meta.PartAttr{
+          name: "aria-label",
+          value: "string",
+          description: "The accessible clear label, from `clear_label`."
+        },
+        %Meta.PartAttr{
+          name: "hidden",
+          value: "boolean",
+          description: "Present while no value is selected."
+        }
+      ],
+      content: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "content",
+          description:
+            "The manual popover that holds the listbox. It is rendered in the browser top layer."
+        },
+        %Meta.PartAttr{
+          name: "popover",
+          value: "manual",
+          description: "Keeps the popup in the top layer without native light-dismiss behavior."
+        },
+        %Meta.PartAttr{
+          name: "[data-state]",
+          value: ~s("open" | "closed"),
+          description: "The popup state, managed by the hook."
+        },
+        %Meta.PartAttr{
+          name: "[data-side]",
+          value: ~s("top" | "bottom" | "left" | "right"),
+          description: "The resolved side after collision handling."
+        },
+        %Meta.PartAttr{
+          name: "[data-align]",
+          value: ~s("start" | "center" | "end"),
+          description: "The resolved alignment after collision handling."
+        }
+      ],
+      listbox: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "listbox",
+          description: "The scroll container with the listbox role."
+        },
+        %Meta.PartAttr{
+          name: "id",
+          value: "string",
+          description: "The listbox id, referenced by the combobox's `aria-controls`."
+        },
+        %Meta.PartAttr{
+          name: "role",
+          value: "listbox",
+          description: "Exposes the option collection."
+        },
+        %Meta.PartAttr{
+          name: "aria-multiselectable",
+          value: "true",
+          description: "Present when `multiple` is set."
+        },
+        %Meta.PartAttr{
+          name: "aria-labelledby",
+          value: "string",
+          description: "The label id, when a label is rendered."
+        }
+      ],
+      option: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "option",
+          description: "One selectable option row."
+        },
+        %Meta.PartAttr{
+          name: "id",
+          value: "string",
+          description: "The option id, referenced by `aria-activedescendant`."
+        },
+        %Meta.PartAttr{
+          name: "role",
+          value: "option",
+          description: "Exposes the option."
+        },
+        %Meta.PartAttr{
+          name: "aria-selected",
+          value: ~s("true" | "false"),
+          description: "Whether the option is selected."
+        },
+        %Meta.PartAttr{
+          name: "aria-disabled",
+          value: "true",
+          description: "Present when the option cannot be selected."
+        },
+        %Meta.PartAttr{
+          name: "[data-value]",
+          value: "string",
+          description: "The submitted value."
+        },
+        %Meta.PartAttr{
+          name: "[data-label]",
+          value: "string",
+          description: "The option label, used by filtering and the selected display."
+        },
+        %Meta.PartAttr{
+          name: "[data-keywords]",
+          value: "string",
+          description: "Space-separated filtering aliases."
+        },
+        %Meta.PartAttr{
+          name: "[data-index]",
+          value: "number",
+          description: "The option's render index, used to derive its id."
+        },
+        %Meta.PartAttr{
+          name: "[data-active]",
+          value: "boolean",
+          description: "Managed by the hook; marks the highlighted option."
+        }
+      ],
+      option_label: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "option_label",
+          description: "The option's primary label."
+        }
+      ],
+      option_description: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "option_description",
+          description: "The optional secondary description."
+        },
+        %Meta.PartAttr{
+          name: "id",
+          value: "string",
+          description: "The description id, linked from the option."
+        }
+      ],
+      option_indicator: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "option_indicator",
+          description: "The decorative check mark shown on selected options."
+        },
+        %Meta.PartAttr{
+          name: "aria-hidden",
+          value: "true",
+          description: "The check is decorative; `aria-selected` carries the state."
+        }
+      ],
+      empty: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "empty",
+          description: "The empty state shown when no option is visible."
+        },
+        %Meta.PartAttr{
+          name: "hidden",
+          value: "boolean",
+          description: "Managed by the hook when filtering hides every option."
+        }
+      ],
+      hint: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "hint",
+          description: "Supporting text linked with `aria-describedby`."
+        },
+        %Meta.PartAttr{
+          name: "id",
+          value: "string",
+          description: "The hint id, derived from the component id."
+        }
+      ],
+      error: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "error",
+          description: "One error message, linked with `aria-describedby`."
+        },
+        %Meta.PartAttr{
+          name: "id",
+          value: "string",
+          description: "The error id, derived from the component id and message index."
+        }
+      ],
+      error_icon: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "error_icon",
+          description: "The decorative warning icon before an error message."
+        },
+        %Meta.PartAttr{
+          name: "aria-hidden",
+          value: "true",
+          description: "The icon is decorative; the message text carries the error."
+        }
+      ]
+    ]
+  end
+
+  @impl true
+  def keyboard do
+    [
+      %Meta.Keyboard{
+        keys: "ArrowDown / ArrowUp",
+        description: "Opens the list and moves the active option; wraps through visible options."
+      },
+      %Meta.Keyboard{
+        keys: "Home / End",
+        description: "Moves to the first or last visible option."
+      },
+      %Meta.Keyboard{
+        keys: "Enter",
+        description:
+          "Selects the active option; a single select closes and a multiple select stays open."
+      },
+      %Meta.Keyboard{
+        keys: "Space",
+        description:
+          "Selects the active option on a non-searchable select; types a space on a searchable one."
+      },
+      %Meta.Keyboard{
+        keys: "Escape",
+        description: "Closes the list and keeps focus on the combobox input."
+      },
+      %Meta.Keyboard{
+        keys: "Tab / Shift+Tab",
+        description: "Closes the list and moves focus out."
+      },
+      %Meta.Keyboard{
+        keys: "Backspace",
+        description: "Removes the last chip when the multiple search input is empty."
+      },
+      %Meta.Keyboard{
+        keys: "Printable characters",
+        description: "Runs label typeahead on a non-searchable select."
+      }
+    ]
+  end
+
+  @impl true
+  def states do
+    [
+      %Meta.State{
+        name: "open",
+        description: "The listbox is open.",
+        selector: ~s([data-element="select"][data-state="open"])
+      },
+      %Meta.State{
+        name: "closed",
+        description: "The listbox is closed.",
+        selector: ~s([data-element="select"][data-state="closed"])
+      },
+      %Meta.State{
+        name: "multiple",
+        description: "The select accepts multiple values.",
+        selector: ~s([data-element="select"][data-multiple])
+      },
+      %Meta.State{
+        name: "disabled",
+        description: "The select is disabled.",
+        selector: ~s([data-element="select"][data-disabled])
+      },
+      %Meta.State{
+        name: "invalid",
+        description: "The field has at least one error.",
+        selector: ~s([data-element="select"][data-invalid])
+      },
+      %Meta.State{
+        name: "required",
+        description: "The field is required.",
+        selector: ~s([data-element="select"][data-required])
+      },
+      %Meta.State{
+        name: "empty",
+        description: "The listbox has no visible option.",
+        selector: ~s|[data-element="select"] [data-part="empty"]:not([hidden])|
+      }
+    ]
+  end
+
+  @impl true
+  def events do
+    [
+      %Meta.Event{
+        name: "fl:select:open",
+        source: :client,
+        doc:
+          "Client command event that opens the select. Dispatch it with `open_select/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
+      },
+      %Meta.Event{
+        name: "fl:select:close",
+        source: :client,
+        doc:
+          "Client command event that closes the select. Dispatch it with `close_select/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
+      },
+      %Meta.Event{
+        name: "fl:select:toggle",
+        source: :client,
+        doc:
+          "Client command event that toggles the select. Dispatch it with `toggle_select/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
+      },
+      %Meta.Event{
+        name: "fl:select:change",
+        source: :client,
+        doc:
+          "Dispatched on the root whenever the selection changes. Bubbles up the DOM. The event `detail` is a map with `id`, `value`, and `values`."
+      }
+    ]
+  end
+
+  @impl true
+  def build_attrs(assigns) do
+    id = derived_id(assigns)
+    multiple = Map.get(assigns, :multiple, false)
+    searchable = Map.get(assigns, :searchable, false)
+    values = normalize_values(value_of(assigns), multiple)
+    errors = field_errors(assigns)
+    label = Map.get(assigns, :label)
+    label_id = "#{id}-label"
+    combobox_id = "#{id}-combobox"
+    listbox_id = "#{id}-listbox"
+    hint_id = Field.hint_id(id, Map.get(assigns, :hint))
+
+    described_by =
+      case Field.described_by(rest(assigns), [hint_id | Field.error_ids(id, errors)]) do
+        "" -> nil
+        value -> value
+      end
+
+    %{
+      root: %{
+        "id" => id,
+        "phx-hook" => "FlintUI.Select",
+        "data-element" => "select",
+        "data-part" => "root",
+        "data-state" => "closed",
+        "data-values" => JSON.encode!(values),
+        "data-filled" => values != [],
+        "data-multiple" => multiple,
+        "data-searchable" => searchable,
+        "data-clearable" => Map.get(assigns, :clearable, false),
+        "data-disabled" => Map.get(assigns, :disabled, false),
+        "data-invalid" => errors != [],
+        "data-required" => Map.get(assigns, :required, false),
+        "data-placement" => Map.get(assigns, :placement, "bottom"),
+        "data-align" => Map.get(assigns, :align, "start"),
+        "data-offset" => to_string(Map.get(assigns, :offset, 4)),
+        "data-name" => normalized_name(assigns),
+        "data-form" => Map.get(assigns, :form),
+        "data-placeholder" => Map.get(assigns, :placeholder),
+        "data-search-placeholder" =>
+          Map.get(assigns, :search_placeholder) || Map.get(assigns, :placeholder),
+        "data-remove-label" => Map.get(assigns, :remove_label, "Remove"),
+        "data-change-event" => Map.get(assigns, :change_event)
+      },
+      label: %{
+        "data-part" => "label",
+        "id" => label_id,
+        "for" => combobox_id
+      },
+      label_text: %{
+        "data-part" => "label_text"
+      },
+      control: %{
+        "data-part" => "control",
+        "data-field-control" => true
+      },
+      trigger: %{
+        "data-part" => "trigger"
+      },
+      chips: %{
+        "data-part" => "chips"
+      },
+      chip: %{
+        "data-part" => "chip"
+      },
+      chip_label: %{
+        "data-part" => "chip_label"
+      },
+      chip_remove: %{
+        "data-part" => "chip_remove",
+        "type" => "button"
+      },
+      search: %{
+        "data-part" => "search",
+        "id" => combobox_id,
+        "role" => "combobox",
+        "aria-haspopup" => "listbox",
+        "aria-expanded" => "false",
+        "aria-controls" => listbox_id,
+        "aria-autocomplete" => searchable && "list",
+        "aria-describedby" => described_by,
+        "aria-invalid" => errors != [] && "true",
+        "aria-required" => Map.get(assigns, :required, false) && "true",
+        "aria-label" => Field.rest_attr(rest(assigns), :"aria-label"),
+        "aria-labelledby" => Field.rest_attr(rest(assigns), :"aria-labelledby"),
+        "readonly" => !searchable,
+        "disabled" => Map.get(assigns, :disabled, false),
+        "autocomplete" => "off",
+        "autocapitalize" => "none",
+        "spellcheck" => "false"
+      },
+      indicator: %{
+        "data-part" => "indicator",
+        "aria-hidden" => "true"
+      },
+      clear: %{
+        "data-part" => "clear",
+        "type" => "button",
+        "aria-label" => Map.get(assigns, :clear_label, "Clear")
+      },
+      content: %{
+        "data-part" => "content",
+        "popover" => "manual",
+        "data-state" => "closed",
+        "data-side" => Map.get(assigns, :placement, "bottom"),
+        "data-align" => Map.get(assigns, :align, "start"),
+        "data-elevation" => true
+      },
+      listbox: %{
+        "data-part" => "listbox",
+        "id" => listbox_id,
+        "role" => "listbox",
+        "aria-labelledby" => label && label_id,
+        "aria-label" => !label && Field.rest_attr(rest(assigns), :"aria-label"),
+        "aria-multiselectable" => multiple && "true",
+        "style" => max_height_style(Map.get(assigns, :max_height))
+      },
+      option: %{
+        "data-part" => "option",
+        "role" => "option"
+      },
+      option_label: %{
+        "data-part" => "option_label"
+      },
+      option_description: %{
+        "data-part" => "option_description"
+      },
+      option_indicator: %{
+        "data-part" => "option_indicator",
+        "aria-hidden" => "true"
+      },
+      empty: %{
+        "data-part" => "empty"
+      },
+      hint: %{
+        "data-part" => "hint"
+      },
+      error: %{
+        "data-part" => "error"
+      },
+      error_icon: %{
+        "data-part" => "error_icon",
+        "aria-hidden" => "true"
+      }
+    }
+  end
+
+  defp max_height_style(nil), do: nil
+  defp max_height_style(height), do: "--fl-select-max-height: #{height}px"
+
+  # The public attrs are also the docs API, so keep `doc: false` on internal
+  # connectors only.
+  @doc false
+
+  attr :flint_parts, :map, default: nil, doc: false
+
+  # The styled wrapper puts its presentational hooks on the field root while the
+  # caller's global attributes stay on the root element. This connector is
+  # internal, like the input's `root_attrs`.
+  attr :root_attrs, :map, default: %{}, doc: false
+
+  attr :id, :any,
+    default: nil,
+    doc:
+      "The component id. Derived from `field` or `name` when possible; pass a unique id when two selects share a name, and a stable id for a standalone select that is re-rendered while open."
+
+  attr :name, :any,
+    doc:
+      "The form parameter name. `multiple` appends `[]` when missing. Derived from `field` when omitted."
+
+  attr :value, :any,
+    doc:
+      "The selected value, or a list of selected values when `multiple`. Derived from `field` when omitted."
+
+  attr :field, Phoenix.HTML.FormField,
+    doc: "A form field struct retrieved from the form, for example `@form[:country]`."
+
+  attr :options, :list,
+    default: [],
+    doc:
+      "The selectable options as maps or keyword lists with `value`, `label`, `description`, `keywords`, and `disabled` keys."
+
+  attr :label, :string,
+    default: nil,
+    doc: "The field label, associated with the combobox input."
+
+  attr :hint, :string,
+    default: nil,
+    doc: "Supporting text shown below the control and linked with `aria-describedby`."
+
+  attr :errors, :list,
+    default: [],
+    doc:
+      "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+
+  attr :placeholder, :string,
+    default: nil,
+    doc: "Text shown when nothing is selected."
+
+  attr :search_placeholder, :string,
+    default: nil,
+    doc: "Text shown while searching. Falls back to `placeholder`."
+
+  attr :empty_message, :string,
+    default: "No options",
+    doc: "The message shown when the list has no visible option."
+
+  attr :clear_label, :string,
+    default: "Clear",
+    doc: "The accessible name of the clear button."
+
+  attr :remove_label, :string,
+    default: "Remove",
+    doc: "The prefix for each chip remove button's accessible name."
+
+  attr :multiple, :boolean,
+    default: false,
+    doc: "Whether the select accepts multiple values and renders selected values as chips."
+
+  attr :searchable, :boolean,
+    default: false,
+    doc: "Whether the combobox input is editable and filters options as the user types."
+
+  attr :clearable, :boolean,
+    default: false,
+    doc: "Whether to render a clear button while a value is selected."
+
+  attr :disabled, :boolean,
+    default: false,
+    doc: "Whether the select is disabled."
+
+  attr :required, :boolean,
+    default: false,
+    doc:
+      "Whether the field is required. Exposed with `aria-required`; server validation remains the source of truth."
+
+  attr :max_height, :integer,
+    default: nil,
+    doc: "Maximum height of the listbox in pixels. The styled theme defaults it to 20rem."
+
+  attr :placement, :string,
+    default: "bottom",
+    values: ~w(top bottom left right),
+    doc: "Preferred side of the control. The list flips when it does not fit."
+
+  attr :align, :string,
+    default: "start",
+    values: ~w(start center end),
+    doc: "Preferred alignment along the side. The list shifts to stay inside the viewport."
+
+  attr :offset, :integer,
+    default: 4,
+    doc: "Gap between the control and the listbox, in pixels."
+
+  attr :form, :string,
+    default: nil,
+    doc: "The form id for the hidden inputs when the select is rendered outside its form."
+
+  attr :change_event, :string,
+    default: nil,
+    doc:
+      "The server event pushed when the selection changes. The payload is a map with `id`, `value`, and `values`."
+
+  attr :rest, :global,
+    doc: "Additional HTML and LiveView attributes, rendered on the root element."
+
+  slot :option,
+    doc:
+      "Replaces the inner content of every option. The block receives the normalized option map."
+
+  slot :empty,
+    doc: "Content shown when the list has no visible option. Replaces `empty_message`."
+
+  @impl true
+  def render(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do
+    errors = if Phoenix.Component.used_input?(field), do: field.errors, else: []
+
+    assigns
+    |> assign(field: nil, id: assigns[:id] || field.id, errors: errors)
+    |> assign_new(:name, fn ->
+      if assigns[:multiple] and not String.ends_with?(field.name, "[]") do
+        field.name <> "[]"
+      else
+        field.name
+      end
+    end)
+    |> assign_new(:value, fn -> field.value end)
+    |> render()
+  end
+
+  def render(assigns) do
+    assigns = prepare(assigns)
+
+    ~H"""
+    <div {@rest} {@flint_parts[:root]} {@root_attrs}>
+      <label :if={@label} {@flint_parts[:label]}>
+        <span {@flint_parts[:label_text]}>{@label}</span>
+      </label>
+
+      <div {@flint_parts[:control]}>
+        <div {@flint_parts[:trigger]}>
+          <span :if={@multiple} {@flint_parts[:chips]}>
+            <span :for={option <- @selected_options} {@flint_parts[:chip]} data-value={option.value}>
+              <span {@flint_parts[:chip_label]}>{option.label}</span>
+              <button
+                :if={!@disabled}
+                {@flint_parts[:chip_remove]}
+                data-value={option.value}
+                aria-label={"#{@remove_label} #{option.label}"}
+              >
+                <svg viewBox="0 0 24 24" fill="none" width="14" height="14" aria-hidden="true">
+                  <path
+                    d="M6 6l12 12M18 6L6 18"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-width="2"
+                  />
+                </svg>
+              </button>
+            </span>
+          </span>
+
+          <input
+            type="text"
+            {@flint_parts[:search]}
+            value={@input_value}
+            placeholder={@input_placeholder}
+          />
+
+          <span {@flint_parts[:indicator]}>
+            <svg viewBox="0 0 24 24" fill="none" width="16" height="16" focusable="false">
+              <path
+                d="m6 9 6 6 6-6"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+              />
+            </svg>
+          </span>
+        </div>
+
+        <button
+          :if={@clearable}
+          {@flint_parts[:clear]}
+          hidden={@values == [] or @disabled}
+          disabled={@disabled}
+        >
+          <svg viewBox="0 0 24 24" fill="none" width="14" height="14" aria-hidden="true">
+            <path
+              d="M6 6l12 12M18 6L6 18"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-width="2"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <div {@flint_parts[:content]}>
+        <div {@flint_parts[:listbox]}>
+          <div
+            :for={option <- @options}
+            {@flint_parts[:option]}
+            id={option.id}
+            aria-selected={to_string(option.selected)}
+            aria-disabled={option.disabled && "true"}
+            aria-label={option.label}
+            aria-describedby={option.description && @option == [] && option.description_id}
+            data-value={option.value}
+            data-label={option.label}
+            data-keywords={Enum.join(option.keywords, " ")}
+            data-disabled={option.disabled}
+            data-index={option.index}
+            data-custom={@option != []}
+          >
+            <%= if @option == [] do %>
+              <span {@flint_parts[:option_label]}>{option.label}</span>
+              <span
+                :if={option.description}
+                id={option.description_id}
+                {@flint_parts[:option_description]}
+              >
+                {option.description}
+              </span>
+              <span {@flint_parts[:option_indicator]}>
+                <svg viewBox="0 0 24 24" fill="none" width="16" height="16">
+                  <path
+                    d="M5 12.6 10 17.2 19 6.8"
+                    stroke="currentColor"
+                    stroke-width="2.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+            <% else %>
+              {render_slot(@option, option)}
+            <% end %>
+          </div>
+        </div>
+
+        <div {@flint_parts[:empty]} hidden={@options != []}>
+          <%= if @empty == [] do %>
+            {@empty_message}
+          <% else %>
+            {render_slot(@empty)}
+          <% end %>
+        </div>
+      </div>
+
+      <p :if={@hint} id={@hint_id} {@flint_parts[:hint]}>{@hint}</p>
+
+      <p
+        :for={{message, index} <- Enum.with_index(@errors, 1)}
+        id={Field.error_id(@id, index)}
+        {@flint_parts[:error]}
+      >
+        <Field.error_icon attrs={@flint_parts[:error_icon]} />
+        {message}
+      </p>
+
+      <input
+        :if={@name && !@multiple}
+        type="hidden"
+        name={@name}
+        value={@single_hidden_value}
+        data-select-value
+        disabled={@disabled}
+        form={@form}
+      />
+
+      <input
+        :for={value <- @values}
+        :if={@name && @multiple}
+        type="hidden"
+        name={@name}
+        value={value}
+        data-select-value
+        disabled={@disabled}
+        form={@form}
+      />
+    </div>
+    """
+  end
+
+  defp prepare(assigns) do
+    root_id = Map.get(assigns, :id) || assigns[:flint_parts][:root]["id"]
+    multiple = Map.get(assigns, :multiple, false)
+    searchable = Map.get(assigns, :searchable, false)
+    values = normalize_values(value_of(assigns), multiple)
+    errors = Field.translate_errors(Map.get(assigns, :errors) || [])
+    options = normalize_options(Map.get(assigns, :options) || [])
+
+    options =
+      options
+      |> Enum.with_index()
+      |> Enum.map(fn {option, index} ->
+        option
+        |> Map.put(:index, index)
+        |> Map.put(:id, "#{root_id}-option-#{index}")
+        |> Map.put(:selected, option.value in values)
+        |> Map.put(:description_id, "#{root_id}-option-#{index}-description")
+      end)
+
+    label = Map.get(assigns, :label)
+    name = normalized_name(assigns)
+    placeholder = Map.get(assigns, :placeholder)
+
+    selected_options =
+      Enum.map(values, fn value ->
+        Enum.find(options, &(&1.value == value)) ||
+          %{
+            value: value,
+            label: value,
+            description: nil,
+            keywords: [],
+            disabled: false,
+            index: nil,
+            id: nil,
+            selected: true,
+            description_id: nil
+          }
+      end)
+
+    selected_value =
+      case values do
+        [] -> ""
+        [value | _] -> Enum.find_value(options, value, &(&1.value == value && &1.label))
+      end
+
+    input_value = if multiple, do: "", else: selected_value
+
+    input_placeholder =
+      cond do
+        multiple and values != [] -> nil
+        true -> placeholder
+      end
+
+    assign(assigns,
+      id: root_id,
+      name: name,
+      multiple: multiple,
+      searchable: searchable,
+      clearable: Map.get(assigns, :clearable, false),
+      disabled: Map.get(assigns, :disabled, false),
+      values: values,
+      options: options,
+      selected_options: selected_options,
+      input_value: input_value,
+      input_placeholder: input_placeholder,
+      single_hidden_value: List.first(values) || "",
+      errors: errors,
+      hint_id: Field.hint_id(root_id, Map.get(assigns, :hint)),
+      form: Map.get(assigns, :form),
+      label: label,
+      hint: Map.get(assigns, :hint),
+      placeholder: placeholder,
+      empty_message: Map.get(assigns, :empty_message, "No options"),
+      clear_label: Map.get(assigns, :clear_label, "Clear"),
+      remove_label: Map.get(assigns, :remove_label, "Remove"),
+      change_event: Map.get(assigns, :change_event),
+      root_attrs: Map.get(assigns, :root_attrs, %{})
+    )
+  end
+
+  defp derived_id(assigns) do
+    case Map.get(assigns, :id) do
+      id when is_binary(id) and id != "" ->
+        id
+
+      _ ->
+        case field_id(assigns) do
+          id when is_binary(id) and id != "" -> id
+          _ -> name_id(assigns) || FlintUI.API.use_id("fl-select")
+        end
+    end
+  end
+
+  defp name_id(assigns) do
+    case normalized_name(assigns) do
+      nil ->
+        nil
+
+      name ->
+        case name |> String.replace(~r/[^A-Za-z0-9_-]+/, "-") |> String.trim("-") do
+          "" -> nil
+          slug -> "fl-select-" <> slug
+        end
+    end
+  end
+
+  defp field_id(%{field: %Phoenix.HTML.FormField{id: id}}), do: id
+  defp field_id(_assigns), do: nil
+
+  defp normalized_name(assigns) do
+    name = Map.get(assigns, :name) || field_name(assigns)
+
+    case name do
+      nil ->
+        nil
+
+      name ->
+        name = to_string(name)
+
+        if Map.get(assigns, :multiple, false) and not String.ends_with?(name, "[]") do
+          name <> "[]"
+        else
+          name
+        end
+    end
+  end
+
+  defp field_name(%{field: %Phoenix.HTML.FormField{name: name}}), do: name
+  defp field_name(_assigns), do: nil
+
+  defp value_of(assigns) do
+    case Map.fetch(assigns, :value) do
+      {:ok, value} ->
+        value
+
+      :error ->
+        case Map.get(assigns, :field) do
+          %Phoenix.HTML.FormField{value: value} -> value
+          _ -> nil
+        end
+    end
+  end
+
+  defp normalize_values(nil, _multiple), do: []
+
+  defp normalize_values(value, true) do
+    value
+    |> List.wrap()
+    |> Enum.map(&to_string/1)
+    |> Enum.reject(&(&1 == ""))
+    |> Enum.uniq()
+  end
+
+  defp normalize_values(value, false) when is_list(value) do
+    case List.first(value) do
+      nil -> []
+      value -> normalize_values(value, false)
+    end
+  end
+
+  defp normalize_values(value, false) do
+    case to_string(value) do
+      "" -> []
+      value -> [value]
+    end
+  end
+
+  defp normalize_options(options) do
+    options
+    |> Enum.map(fn option ->
+      value = option_get(option, :value)
+
+      if value in [nil, ""] do
+        raise ArgumentError, "select options require a non-empty :value, got: #{inspect(option)}"
+      end
+
+      %{
+        value: to_string(value),
+        label: option_label(option, value),
+        description: option_description(option),
+        keywords: option_keywords(option),
+        disabled: option_get(option, :disabled) == true
+      }
+    end)
+  end
+
+  defp option_description(option) do
+    case option_get(option, :description) do
+      description when description in [nil, ""] -> nil
+      description -> to_string(description)
+    end
+  end
+
+  defp option_label(option, value) do
+    case option_get(option, :label) do
+      label when label in [nil, ""] -> to_string(value)
+      label -> to_string(label)
+    end
+  end
+
+  defp option_keywords(option) do
+    option
+    |> option_get(:keywords)
+    |> List.wrap()
+    |> Enum.map(&to_string/1)
+  end
+
+  defp option_get(option, key) when is_map(option) do
+    Map.get(option, key) || Map.get(option, Atom.to_string(key))
+  end
+
+  defp option_get(option, key) when is_list(option), do: Keyword.get(option, key)
+  defp option_get(_option, _key), do: nil
+
+  defp field_errors(%{field: %Phoenix.HTML.FormField{} = field}) do
+    if Phoenix.Component.used_input?(field), do: Field.translate_errors(field.errors), else: []
+  end
+
+  defp field_errors(assigns), do: Field.translate_errors(Map.get(assigns, :errors) || [])
+
+  defp rest(assigns), do: Map.get(assigns, :rest, %{})
+
+  def open_select(js \\ %JS{}, id) do
+    JS.dispatch(js, "fl:select:open", to: "##{id}")
+  end
+
+  def close_select(js \\ %JS{}, id) do
+    JS.dispatch(js, "fl:select:close", to: "##{id}")
+  end
+
+  def toggle_select(js \\ %JS{}, id) do
+    JS.dispatch(js, "fl:select:toggle", to: "##{id}")
+  end
+end

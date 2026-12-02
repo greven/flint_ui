@@ -57,7 +57,7 @@ defmodule FlintUI.Base.InputTest do
       """
     end
 
-    def select(assigns) do
+    def native_select(assigns) do
       ~H"""
       <.input
         name={@name}
@@ -373,7 +373,7 @@ defmodule FlintUI.Base.InputTest do
   describe "select" do
     test "renders options, prompt, and the selected value" do
       html =
-        render_component(&TestComponent.select/1, %{
+        render_component(&TestComponent.native_select/1, %{
           name: "role",
           label: "Role",
           value: "user",
@@ -401,7 +401,7 @@ defmodule FlintUI.Base.InputTest do
 
     test "renders a multiple select" do
       html =
-        render_component(&TestComponent.select/1, %{
+        render_component(&TestComponent.native_select/1, %{
           name: "roles",
           label: "Roles",
           value: ["admin"],
@@ -421,7 +421,7 @@ defmodule FlintUI.Base.InputTest do
 
     test "the prompt is optional" do
       html =
-        render_component(&TestComponent.select/1, %{
+        render_component(&TestComponent.native_select/1, %{
           name: "role",
           label: "Role",
           value: nil,

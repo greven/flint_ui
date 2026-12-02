@@ -253,6 +253,7 @@ defmodule FlintUI.Styled do
     FlintUI.Styled.RadioGroup,
     FlintUI.Styled.RelativeTime,
     FlintUI.Styled.ScrollArea,
+    FlintUI.Styled.Select,
     FlintUI.Styled.Separator,
     FlintUI.Styled.Shell,
     FlintUI.Styled.Slider,
