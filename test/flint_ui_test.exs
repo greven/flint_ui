@@ -23,6 +23,7 @@ defmodule FlintUITest do
     assert :progress in FlintUI.components()
     assert :radio in FlintUI.components()
     assert :radio_group in FlintUI.components()
+    assert :relative_time in FlintUI.components()
     assert :separator in FlintUI.components()
     assert :slider in FlintUI.components()
     assert :stack in FlintUI.components()

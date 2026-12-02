@@ -66,6 +66,7 @@ defmodule FlintUI do
   - `progress_ring`
   - `radio`
   - `radio_group`
+  - `relative_time`
   - `separator`
   - `shell`
   - `slider`
@@ -144,6 +145,7 @@ defmodule FlintUI do
     {:progress_ring, []},
     {:radio, []},
     {:radio_group, []},
+    {:relative_time, []},
     {:scroll_area, [:scroll_to]},
     {:separator, []},
     {:shell, []},

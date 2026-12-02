@@ -61,6 +61,7 @@ defmodule FlintUI.StyledTest do
                :progress_ring,
                :radio,
                :radio_group,
+               :relative_time,
                :scroll_area,
                :separator,
                :shell,

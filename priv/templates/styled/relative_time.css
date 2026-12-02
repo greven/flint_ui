@@ -1,0 +1,7 @@
+@layer components {
+    /* Relative time is inline text. Tabular figures keep a changing count from
+     * shifting the surrounding copy. */
+    [data-element="relative_time"] {
+        font-variant-numeric: tabular-nums;
+    }
+}

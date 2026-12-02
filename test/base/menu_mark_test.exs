@@ -67,7 +67,7 @@ defmodule FlintUI.Base.MenuMarkTest do
 
   describe "metadata" do
     test "declares a documented contract" do
-      assert %FlintUI.Meta{name: :menu_mark, type: :element, status: :draft} =
+      assert %FlintUI.Meta{name: :menu_mark, type: :helper, status: :draft} =
                FlintUI.Base.MenuMark.meta()
 
       parts = FlintUI.Base.MenuMark.parts_attrs()
