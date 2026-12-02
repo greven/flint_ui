@@ -6,6 +6,8 @@
         --fl-alert-color: var(--fl-tone, var(--fl-color-inverted));
         --fl-alert-color-content: var(--fl-tone-on, var(--fl-color-text-inverted));
         --fl-alert-text: var(--fl-tone-on-soft, var(--fl-alert-color));
+        --fl-close-button-size: 1.5rem;
+        --fl-close-button-icon-size: var(--fl-alert-close-icon-size, var(--fl-control-icon-md));
         --fl-alert-soft: var(
             --fl-tone-soft,
             color-mix(in oklab, var(--fl-alert-color) 10%, var(--fl-color-surface))
@@ -171,44 +173,12 @@
         align-self: center;
     }
 
-    /* Close button. It is a native control, so the shared focus outline in
-     * base.css applies through its `data-part`. */
+    /* Close button. The button's own anatomy lives in close_button.css; this
+     * rule only aligns it with the alert content and points its size inputs at
+     * the alert scale. */
     [data-element="alert"] > [data-part="close"] {
-        display: inline-flex;
-        flex: none;
-        align-items: center;
-        justify-content: center;
         align-self: flex-start;
-        width: 1.5rem;
-        height: 1.5rem;
-        padding: 0;
-        border: 0;
-        border-radius: var(--fl-radius-sm);
-        background: transparent;
         color: currentColor;
-        cursor: pointer;
-        transition: background-color var(--fl-duration-fast) var(--fl-ease-out);
-    }
-
-    [data-element="alert"] > [data-part="close"]:hover {
-        background: color-mix(in oklab, currentColor 10%, transparent);
-    }
-
-    [data-element="alert"] > [data-part="close"] > [data-part="close-icon"] {
-        font-size: 1.125rem;
-        line-height: 1;
-    }
-
-    [data-element="alert"] > [data-part="close"] > [data-element="icon"] {
-        --fl-icon-size: var(--fl-alert-close-icon-size, var(--fl-control-icon-md));
-        width: var(--fl-icon-size);
-        height: var(--fl-icon-size);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        [data-element="alert"] > [data-part="close"] {
-            transition: none;
-        }
     }
 
     /* Spacing sets the root inset (block and inline) and the gap between the parts. */

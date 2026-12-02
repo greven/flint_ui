@@ -24,6 +24,7 @@ defmodule FlintUI do
   - `card`
   - `checkbox`
   - `checkbox_group`
+  - `close_button`
   - `cluster`
   - `collapsible`
   - `container`
@@ -47,6 +48,7 @@ defmodule FlintUI do
   - `label`
   - `loading`
   - `loading_text`
+  - `menu_mark`
   - `modal`
   - `navbar`
   - `navbar_item`
@@ -100,6 +102,7 @@ defmodule FlintUI do
     {:card, []},
     {:checkbox, []},
     {:checkbox_group, []},
+    {:close_button, []},
     {:cluster, []},
     {:collapsible, [:open_collapsible, :close_collapsible, :toggle_collapsible]},
     {:container, []},
@@ -123,6 +126,7 @@ defmodule FlintUI do
     {:label, []},
     {:loading, []},
     {:loading_text, []},
+    {:menu_mark, []},
     {:modal, [:open_modal, :close_modal, :toggle_modal]},
     {:navbar, []},
     {:navbar_item, []},

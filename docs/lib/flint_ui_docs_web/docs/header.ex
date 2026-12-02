@@ -147,7 +147,7 @@ defmodule FlintUIDocsWeb.Docs.Header do
     } />
     <.prose content={
       ~s|`toggle_position` chooses the toggle edge. The preview uses `collapse="always"` so the mobile layout stays visible at any width;
-      open the toggle to see the sheet. The default hamburger morphs into a close mark.
+      open the toggle to see the sheet. The default [menu mark](/components/menu_mark) morphs into a close mark.
       Set `toggle_icon` and `toggle_icon_open` to use your own icon set instead.|
     } />
 

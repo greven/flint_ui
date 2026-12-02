@@ -310,36 +310,20 @@ defmodule FlintUI.Base.Drawer do
       ],
       close: [
         %Meta.PartAttr{
+          name: "[data-element]",
+          value: "close_button",
+          description: "The built-in close control, rendered by `FlintUI.close_button`."
+        },
+        %Meta.PartAttr{
           name: "[data-part]",
           value: "close",
-          description: "The built-in close button."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: "button",
-          description: "Prevents the close button from submitting an enclosing form."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name of the close button, from `close_label`."
+          description:
+            "The drawer's part on the nested close button. The close button keeps its own `data-element` and accessible name."
         },
         %Meta.PartAttr{
           name: "phx-click",
           value: "Phoenix.LiveView.JS",
           description: "Dispatches `fl:drawer:close` to the closest drawer."
-        }
-      ],
-      close_icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "close-icon",
-          description: "The fallback close glyph. The styled wrapper replaces it with an icon."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The fallback glyph is decorative."
         }
       ],
       body: [
@@ -494,12 +478,9 @@ defmodule FlintUI.Base.Drawer do
       title: %{"data-part" => "title", "id" => title_id},
       description: %{"data-part" => "description", "id" => description_id},
       close: %{
-        "type" => "button",
         "data-part" => "close",
-        "aria-label" => assigns.close_label,
         "phx-click" => close_click()
       },
-      close_icon: %{"data-part" => "close-icon", "aria-hidden" => "true"},
       body: %{"data-part" => "body"},
       footer: %{"data-part" => "footer"}
     }
@@ -655,8 +636,6 @@ defmodule FlintUI.Base.Drawer do
   @impl true
   def render(assigns) do
     ~H"""
-    <% close = render_slot(@close) %>
-    <% close? = present?(close) %>
     <% handle? = @show_handle and @drag != "none" and @side in ["top", "bottom"] %>
     <% header? = @header != [] or @title != [] or @description != [] %>
     <dialog {@rest} {@flint_parts[:root]}>
@@ -671,13 +650,13 @@ defmodule FlintUI.Base.Drawer do
           <p :if={@description != []} {@flint_parts[:description]}>{render_slot(@description)}</p>
         </div>
 
-        <button :if={@show_close} {@flint_parts[:close]}>
-          <%= if close? do %>
-            {close}
-          <% else %>
-            <span {@flint_parts[:close_icon]} aria-hidden="true">&times;</span>
-          <% end %>
-        </button>
+        <FlintUI.close_button
+          :if={@show_close}
+          label={@close_label}
+          {@flint_parts[:close]}
+        >
+          {render_slot(@close)}
+        </FlintUI.close_button>
 
         <div {@flint_parts[:body]}>{render_slot(@inner_block)}</div>
 
@@ -727,12 +706,5 @@ defmodule FlintUI.Base.Drawer do
       [] -> false
       _ -> true
     end
-  end
-
-  defp present?(nil), do: false
-  defp present?(value) when is_binary(value), do: String.trim(value) != ""
-
-  defp present?(rendered) do
-    rendered |> Phoenix.HTML.Safe.to_iodata() |> IO.iodata_to_binary() |> String.trim() != ""
   end
 end

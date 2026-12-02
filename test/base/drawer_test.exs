@@ -114,7 +114,6 @@ defmodule FlintUI.Base.DrawerTest do
              :title,
              :description,
              :close,
-             :close_icon,
              :body,
              :footer
            ]

@@ -1,0 +1,63 @@
+@layer components {
+    /* Close button. The quiet icon-only control that dismisses a surface. The
+     * surrounding component owns position and tint; it can set the size inputs
+     * below on an ancestor, and the explicit `size` prop sets them on the
+     * button itself. The fallbacks keep a standalone button on the xs scale. */
+    [data-element="close_button"] {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        inline-size: var(--fl-close-button-size, var(--fl-control-height-xs));
+        block-size: var(--fl-close-button-size, var(--fl-control-height-xs));
+        padding: 0;
+        border: 0;
+        border-radius: var(--fl-radius-sm);
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        transition: background-color var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="close_button"]:hover {
+        background: color-mix(in oklab, currentColor 10%, transparent);
+    }
+
+    [data-element="close_button"] > [data-part="close-icon"] {
+        font-size: 1.25rem;
+        line-height: 1;
+    }
+
+    [data-element="close_button"] > [data-element="icon"] {
+        --fl-icon-size: var(--fl-close-button-icon-size, var(--fl-control-icon-md));
+
+        inline-size: var(--fl-icon-size);
+        block-size: var(--fl-icon-size);
+    }
+
+    [data-element="close_button"][data-size="sm"] {
+        --fl-close-button-size: var(--fl-control-height-sm);
+        --fl-close-button-icon-size: var(--fl-control-icon-sm);
+    }
+
+    [data-element="close_button"][data-size="md"] {
+        --fl-close-button-size: var(--fl-control-height-md);
+        --fl-close-button-icon-size: var(--fl-control-icon-md);
+    }
+
+    [data-element="close_button"][data-size="lg"] {
+        --fl-close-button-size: var(--fl-control-height-lg);
+        --fl-close-button-icon-size: var(--fl-control-icon-lg);
+    }
+
+    [data-element="close_button"][data-size="xl"] {
+        --fl-close-button-size: var(--fl-control-height-xl);
+        --fl-close-button-icon-size: var(--fl-control-icon-xl);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-element="close_button"] {
+            transition: none;
+        }
+    }
+}

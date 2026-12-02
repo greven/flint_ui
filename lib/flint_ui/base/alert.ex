@@ -161,33 +161,21 @@ defmodule FlintUI.Base.Alert do
       ],
       close: [
         %Meta.PartAttr{
+          name: "[data-element]",
+          value: "close_button",
+          description: "The close control, rendered by `FlintUI.close_button`."
+        },
+        %Meta.PartAttr{
           name: "[data-part]",
           value: "close",
-          description: "Identifies the close button."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: "button",
-          description: "Prevents the close button from submitting an enclosing form."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name of the close button, from `close_label`."
+          description:
+            "The alert's part on the nested close button. The close button keeps its own `data-element` and accessible name."
         },
         %Meta.PartAttr{
           name: "phx-click",
           value: "Phoenix.LiveView.JS",
           description:
             "Dispatches `fl:alert:close`, hides the nearest alert, and pushes `close_event` when set."
-        }
-      ],
-      close_icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "close-icon",
-          description:
-            "Identifies the fallback close glyph. The styled wrapper replaces it with an icon."
         }
       ]
     ]
@@ -242,12 +230,9 @@ defmodule FlintUI.Base.Alert do
       body: %{"data-part" => "body"},
       actions: %{"data-part" => "actions"},
       close: %{
-        "type" => "button",
         "data-part" => "close",
-        "aria-label" => assigns.close_label,
         "phx-click" => close_click(assigns)
-      },
-      close_icon: %{"data-part" => "close-icon"}
+      }
     }
   end
 
@@ -321,7 +306,6 @@ defmodule FlintUI.Base.Alert do
     <% icon = render_slot(@icon) %>
     <% body = render_slot(@inner_block) %>
     <% actions = render_slot(@actions) %>
-    <% close = render_slot(@close) %>
     <.dynamic_tag tag_name={@as} {@rest} {@flint_parts[:root]}>
       <div :if={present?(icon)} {@flint_parts[:icon]}>{icon}</div>
       <div {@flint_parts[:content]}>
@@ -329,13 +313,13 @@ defmodule FlintUI.Base.Alert do
         <div :if={present?(body)} {@flint_parts[:body]}>{body}</div>
         <div :if={present?(actions)} {@flint_parts[:actions]}>{actions}</div>
       </div>
-      <button :if={@show_close} {@flint_parts[:close]}>
-        <%= if present?(close) do %>
-          {close}
-        <% else %>
-          <span {@flint_parts[:close_icon]} aria-hidden="true">&times;</span>
-        <% end %>
-      </button>
+      <FlintUI.close_button
+        :if={@show_close}
+        label={@close_label}
+        {@flint_parts[:close]}
+      >
+        {render_slot(@close)}
+      </FlintUI.close_button>
     </.dynamic_tag>
     """
   end

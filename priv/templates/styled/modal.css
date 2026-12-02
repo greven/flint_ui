@@ -8,6 +8,8 @@
         --fl-modal-max-width: 32rem;
         --fl-modal-gutter: var(--fl-spacing-lg);
         --fl-modal-backdrop: light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.55));
+        --fl-close-button-size: var(--fl-control-height-xs);
+        --fl-close-button-icon-size: var(--fl-control-icon-lg);
         display: flex;
         position: fixed;
         inset: 0;
@@ -90,44 +92,22 @@
 
     /* Close button. It is last in DOM order so the first focusable element is
      * the first body or footer control, but it sits in the top-right corner.
-     * The card header leaves room for it through the rule below. */
+     * The button's own anatomy lives in close_button.css; this rule only places
+     * it and points its size inputs at the dialog scale. The card header leaves
+     * room for it through the rule below. */
     [data-element="modal"] [data-part="close"] {
-        display: inline-flex;
         position: absolute;
         inset-block-start: var(--fl-spacing-sm);
         inset-inline-end: var(--fl-spacing-sm);
-        align-items: center;
-        justify-content: center;
-        width: var(--fl-control-height-xs);
-        height: var(--fl-control-height-xs);
-        padding: 0;
-        border: 0;
-        border-radius: var(--fl-radius-sm);
-        background: transparent;
         color: var(--fl-color-text-toned);
-        cursor: pointer;
-        transition: background-color var(--fl-duration-fast) var(--fl-ease-out);
     }
 
     [data-element="modal"] [data-part="close"]:hover {
-        background: color-mix(in oklab, currentColor 10%, transparent);
         color: var(--fl-color-text);
     }
 
     [data-element="modal"] [data-part="content"]:has(> [data-part="close"]) [data-element="card"] > [data-part="header"] {
         padding-inline-end: calc(var(--fl-card-spacing, calc(var(--fl-spacing) * 5)) + 2rem);
-    }
-
-    [data-element="modal"] [data-part="close"] > [data-part="close-icon"] {
-        font-size: 1.25rem;
-        line-height: 1;
-    }
-
-    [data-element="modal"] [data-part="close"] > [data-element="icon"] {
-        --fl-icon-size: var(--fl-control-icon-lg);
-
-        width: var(--fl-icon-size);
-        height: var(--fl-icon-size);
     }
 
     /* Sizes. The default is `md`; the prop hook sets the maximum width. */
@@ -233,10 +213,6 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        [data-element="modal"] [data-part="close"] {
-            transition: none;
-        }
-
         [data-element="modal"][data-modal],
         [data-element="modal"][data-modal]::backdrop {
             animation: none;

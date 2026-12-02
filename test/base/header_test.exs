@@ -162,6 +162,9 @@ defmodule FlintUI.Base.HeaderTest do
 
     assert LazyHTML.attribute(mark, "data-default") == [""]
     assert LazyHTML.attribute(mark, "aria-hidden") == ["true"]
+    assert LazyHTML.attribute(mark, "data-element") == ["menu_mark"]
+    bars = LazyHTML.query(mark, ~s([data-part="bar"]))
+    assert LazyHTML.attribute(bars, "height") == ["2", "2", "2"]
     assert LazyHTML.query(toggle, "[data-toggle-icon]") |> LazyHTML.to_html() == ""
   end
 

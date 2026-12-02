@@ -269,7 +269,7 @@ defmodule FlintUIDocsWeb.Docs.Drawer do
               Narrow the project list.
             </p>
           </div>
-          <button type="button" data-part="close" aria-label="Close">
+          <button type="button" data-element="close_button" data-part="close" aria-label="Close">
             <span data-part="close-icon" aria-hidden="true">&times;</span>
           </button>
           <div data-part="body">

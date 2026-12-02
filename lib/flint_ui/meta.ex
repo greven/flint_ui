@@ -88,7 +88,17 @@ defmodule FlintUI.Meta do
   # Meta
 
   # Canonical ordering for the component types.
-  @types [:layout, :element, :typography, :action, :form, :feedback, :navigation, :overlay]
+  @types [
+    :layout,
+    :element,
+    :typography,
+    :action,
+    :form,
+    :feedback,
+    :navigation,
+    :overlay,
+    :helper
+  ]
 
   @type type ::
           :element
@@ -99,6 +109,7 @@ defmodule FlintUI.Meta do
           | :feedback
           | :navigation
           | :overlay
+          | :helper
 
   @doc """
   Returns the component types in their canonical display order.

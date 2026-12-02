@@ -15,6 +15,8 @@
         --fl-drawer-inset: 0px;
         --fl-drawer-backdrop: light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.55));
         --fl-drawer-transition: var(--fl-duration-base) var(--fl-ease-in-out);
+        --fl-close-button-size: var(--fl-control-height-xs);
+        --fl-close-button-icon-size: var(--fl-control-icon-lg);
         --_fl-drawer-x: 0px;
         --_fl-drawer-y: 0px;
         --_fl-drawer-backdrop-opacity: 1;
@@ -217,39 +219,15 @@
     }
 
     [data-element="drawer"] > [data-part="panel"] > [data-part="close"] {
-        display: inline-flex;
         position: absolute;
         inset-block-start: var(--fl-spacing-sm);
         inset-inline-end: var(--fl-spacing-sm);
         z-index: 2;
-        align-items: center;
-        justify-content: center;
-        inline-size: var(--fl-control-height-xs);
-        block-size: var(--fl-control-height-xs);
-        padding: 0;
-        border: 0;
-        border-radius: var(--fl-radius-sm);
-        background: transparent;
         color: var(--fl-color-text-toned);
-        cursor: pointer;
-        transition: background-color var(--fl-duration-fast) var(--fl-ease-out);
     }
 
     [data-element="drawer"] > [data-part="panel"] > [data-part="close"]:hover {
-        background: color-mix(in oklab, currentColor 10%, transparent);
         color: var(--fl-color-text);
-    }
-
-    [data-element="drawer"] > [data-part="panel"] > [data-part="close"] > [data-part="close-icon"] {
-        font-size: 1.25rem;
-        line-height: 1;
-    }
-
-    [data-element="drawer"] > [data-part="panel"] > [data-part="close"] > [data-element="icon"] {
-        --fl-icon-size: var(--fl-control-icon-lg);
-
-        inline-size: var(--fl-icon-size);
-        block-size: var(--fl-icon-size);
     }
 
     /* The grab handle belongs to top and bottom drawers. It is the pointer
@@ -669,8 +647,7 @@
 
     @media (prefers-reduced-motion: reduce) {
         [data-element="drawer"] > [data-part="panel"],
-        [data-element="drawer"] > [data-part="backdrop"],
-        [data-element="drawer"] > [data-part="panel"] > [data-part="close"] {
+        [data-element="drawer"] > [data-part="backdrop"] {
             transition: none;
         }
     }

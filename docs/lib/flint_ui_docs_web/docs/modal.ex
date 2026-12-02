@@ -323,7 +323,7 @@ defmodule FlintUIDocsWeb.Docs.Modal do
               </div>
             </div>
           </div>
-          <button type="button" data-part="close" aria-label="Close">
+          <button type="button" data-element="close_button" data-part="close" aria-label="Close">
             <Components.icon name="lucide-x" size="sm" />
           </button>
         </div>

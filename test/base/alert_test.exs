@@ -176,7 +176,7 @@ defmodule FlintUI.Base.AlertTest do
     assert Enum.any?(parts[:root], &(&1.name == "[data-element]"))
     assert Enum.any?(parts[:root], &(&1.name == "[data-intent]"))
     assert Enum.any?(parts[:root], &(&1.name == "[data-orientation]"))
-    assert Enum.any?(parts[:close], &(&1.name == "aria-label"))
+    assert Enum.any?(parts[:close], &(&1.name == "[data-element]"))
     assert Enum.any?(parts[:close], &(&1.name == "phx-click"))
   end
 

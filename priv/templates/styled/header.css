@@ -160,48 +160,9 @@
         block-size: var(--fl-control-icon-md);
     }
 
-    [data-element="header"] > [data-part="bar"] > [data-part="toggle"] > [data-part="toggle-icon"] {
-        position: relative;
-        display: block;
-        inline-size: var(--fl-control-icon-md);
-        block-size: calc(var(--fl-control-icon-md) / 12);
-        border-radius: 999px;
-        background: currentColor;
-        transition: background-color var(--fl-duration-base) var(--fl-ease-out);
-    }
-
-    [data-element="header"] > [data-part="bar"] > [data-part="toggle"] > [data-part="toggle-icon"]::before,
-    [data-element="header"] > [data-part="bar"] > [data-part="toggle"] > [data-part="toggle-icon"]::after {
-        content: "";
-        position: absolute;
-        inset-inline: 0;
-        block-size: inherit;
-        border-radius: inherit;
-        background: currentColor;
-        transition: transform var(--fl-duration-base) var(--fl-ease-in-out);
-    }
-
-    [data-element="header"] > [data-part="bar"] > [data-part="toggle"] > [data-part="toggle-icon"]::before {
-        inset-block-start: calc(var(--fl-control-icon-md) / -3);
-    }
-
-    [data-element="header"] > [data-part="bar"] > [data-part="toggle"] > [data-part="toggle-icon"]::after {
-        inset-block-start: calc(var(--fl-control-icon-md) / 3);
-    }
-
-    [data-element="header"][data-state="open"] > [data-part="bar"] > [data-part="toggle"] > [data-part="toggle-icon"] {
-        background-color: transparent;
-    }
-
-    [data-element="header"][data-state="open"] > [data-part="bar"] > [data-part="toggle"] > [data-part="toggle-icon"]::before {
-        transform: translateY(calc(var(--fl-control-icon-md) / 3)) rotate(45deg);
-    }
-
-    [data-element="header"][data-state="open"] > [data-part="bar"] > [data-part="toggle"] > [data-part="toggle-icon"]::after {
-        transform: translateY(calc(var(--fl-control-icon-md) / -3)) rotate(-45deg);
-    }
-
-    /* The hook toggles `hidden`; keep it authoritative over custom icon classes. */
+    /* The mark itself is `FlintUI.menu_mark`; its geometry and morph live in
+     * menu_mark.css. The hook toggles `hidden` on custom icons; keep it
+     * authoritative over custom icon classes. */
     [data-element="header"] > [data-part="bar"] > [data-part="toggle"] [data-toggle-icon][hidden] {
         display: none;
     }
@@ -680,10 +641,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        [data-element="header"] > [data-part="bar"] > [data-part="toggle"],
-        [data-element="header"] > [data-part="bar"] > [data-part="toggle"] > [data-part="toggle-icon"],
-        [data-element="header"] > [data-part="bar"] > [data-part="toggle"] > [data-part="toggle-icon"]::before,
-        [data-element="header"] > [data-part="bar"] > [data-part="toggle"] > [data-part="toggle-icon"]::after {
+        [data-element="header"] > [data-part="bar"] > [data-part="toggle"] {
             transition: none;
         }
 

@@ -208,8 +208,7 @@ defmodule FlintUI.Base.ModalTest do
              :section,
              :footer,
              :footer_actions,
-             :close,
-             :close_icon
+             :close
            ]
 
     assert Enum.any?(FlintUI.Base.Modal.states(), &(&1.name == "open"))

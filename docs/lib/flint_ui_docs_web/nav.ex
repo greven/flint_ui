@@ -328,7 +328,8 @@ defmodule FlintUIDocsWeb.Nav do
     form: "lucide-square-pen",
     feedback: "lucide-messages-square",
     navigation: "lucide-compass",
-    overlay: "lucide-app-window"
+    overlay: "lucide-app-window",
+    helper: "lucide-wrench"
   }
 
   @doc """

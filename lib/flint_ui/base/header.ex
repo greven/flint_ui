@@ -49,9 +49,10 @@ defmodule FlintUI.Base.Header do
   outside clicks, following a link, live navigation, and crossing back above
   the breakpoint all close it.
 
-  The default toggle is a hamburger mark that morphs into a close mark while the
-  panel is open. Add `data-toggle-icon="closed"` and `data-toggle-icon="open"`
-  to custom `:toggle` content to opt into the same state swap.
+  The default toggle uses `FlintUI.menu_mark`, a hamburger mark that morphs into
+  a close mark while the panel is open. Add `data-toggle-icon="closed"` and
+  `data-toggle-icon="open"` to custom `:toggle` content to opt into the same
+  state swap.
 
   ## Accessibility
 
@@ -219,7 +220,7 @@ defmodule FlintUI.Base.Header do
           name: "[data-part]",
           value: "toggle-icon",
           description:
-            "The built-in hamburger mark. The styled layer morphs it into a close mark from the root `data-state`."
+            "The built-in `FlintUI.menu_mark` root. The styled layer morphs it into a close mark from the root `data-state`."
         },
         %Meta.PartAttr{
           name: "[data-default]",
@@ -466,7 +467,7 @@ defmodule FlintUI.Base.Header do
     ~H"""
     <button :if={@show} {@attrs}>
       {render_slot(@content)}
-      <span :if={@content == []} {@icon_attrs} />
+      <FlintUI.menu_mark :if={@content == []} {@icon_attrs} />
     </button>
     """
   end
