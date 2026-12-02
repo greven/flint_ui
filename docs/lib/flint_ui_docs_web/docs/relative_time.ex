@@ -104,7 +104,7 @@ defmodule FlintUIDocsWeb.Docs.RelativeTime do
     ~H"""
     <.prose content="The built-in formatter is English. Point `:relative_time` at a module to use a CLDR library or your own translations; the module receives the UTC `at` and `now`, the style, the numeric mode, and the locale." />
 
-    <.preview {assigns} code={formatter_code()} code_only />
+    <.preview {assigns} code={formatter_code()} code_lang={:elixir} code_only />
     """
   end
 
