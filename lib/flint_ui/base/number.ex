@@ -85,6 +85,9 @@ defmodule FlintUI.Base.Number do
         defp maybe_put(options, key, value), do: Keyword.put(options, key, value)
       end
 
+  Use `FlintUI.Format.number/2` when you need the same string without rendering
+  the component, such as in a flash message, a CSV cell, or a test.
+
   ## Animation
 
   `animate` turns on motion:
@@ -137,6 +140,8 @@ defmodule FlintUI.Base.Number do
 
   use FlintUI.Component
 
+  alias FlintUI.Format.Number
+
   @formats %{"decimal" => :decimal, "currency" => :currency, "percent" => :percent}
 
   @currency_displays %{
@@ -154,79 +159,6 @@ defmodule FlintUI.Base.Number do
   }
 
   @animations %{"ticker" => :ticker, "roll" => :roll}
-
-  # Currencies whose minor unit is not two digits. Everything else uses two.
-  @currency_digits %{
-    "BIF" => 0,
-    "CLP" => 0,
-    "DJF" => 0,
-    "GNF" => 0,
-    "ISK" => 0,
-    "JPY" => 0,
-    "KMF" => 0,
-    "KRW" => 0,
-    "PYG" => 0,
-    "RWF" => 0,
-    "UGX" => 0,
-    "UYI" => 0,
-    "VND" => 0,
-    "VUV" => 0,
-    "XAF" => 0,
-    "XOF" => 0,
-    "XPF" => 0,
-    "BHD" => 3,
-    "IQD" => 3,
-    "JOD" => 3,
-    "KWD" => 3,
-    "LYD" => 3,
-    "OMR" => 3,
-    "TND" => 3
-  }
-
-  # Symbols the built-in English formatter knows. The ISO code is the fallback,
-  # so an unknown currency still renders unambiguously.
-  @currency_symbols %{
-    "AED" => "د.إ",
-    "ARS" => "AR$",
-    "AUD" => "A$",
-    "BGN" => "лв.",
-    "BRL" => "R$",
-    "CAD" => "CA$",
-    "CHF" => "CHF",
-    "CNY" => "CN¥",
-    "CZK" => "Kč",
-    "DKK" => "kr.",
-    "EGP" => "E£",
-    "EUR" => "€",
-    "GBP" => "£",
-    "HKD" => "HK$",
-    "HUF" => "Ft",
-    "IDR" => "Rp",
-    "ILS" => "₪",
-    "INR" => "₹",
-    "JPY" => "¥",
-    "KRW" => "₩",
-    "MXN" => "MX$",
-    "MYR" => "RM",
-    "NGN" => "₦",
-    "NOK" => "kr",
-    "NZD" => "NZ$",
-    "PHP" => "₱",
-    "PLN" => "zł",
-    "RUB" => "₽",
-    "SAR" => "﷼",
-    "SEK" => "kr",
-    "SGD" => "S$",
-    "THB" => "฿",
-    "TRY" => "₺",
-    "TWD" => "NT$",
-    "UAH" => "₴",
-    "USD" => "$",
-    "VND" => "₫",
-    "ZAR" => "R"
-  }
-
-  @max_fraction_digits 10
 
   @impl true
   def meta do
@@ -486,40 +418,43 @@ defmodule FlintUI.Base.Number do
 
   @impl true
   def render(assigns) do
-    value = normalize_value!(assigns.value, :value)
-    opts = options!(assigns)
+    resolved = Number.resolve!(assigns.value, format_options!(assigns))
+    animation = animation_options!(assigns)
 
-    if opts.animate && is_nil(assigns.id) do
+    if animation.animate && is_nil(assigns.id) do
       raise ArgumentError,
-            "expected id to be set when animate is #{inspect(Atom.to_string(opts.animate))}, " <>
+            "expected id to be set when animate is #{inspect(Atom.to_string(animation.animate))}, " <>
               "because the FlintUI.Number hook attaches to the element by id"
     end
 
-    text = format!(value, opts)
+    text = Number.format_resolved!(resolved)
 
     rest = Map.get(assigns, :rest, %{})
-    lang = opts.locale || rest[:lang] || rest["lang"]
+    lang = resolved.locale || rest[:lang] || rest["lang"]
     rest = Map.drop(rest, [:lang, "lang"])
 
     root_attrs =
       %{
         "id" => assigns.id,
-        "phx-hook" => if(opts.animate, do: "FlintUI.Number"),
+        "phx-hook" => if(animation.animate, do: "FlintUI.Number"),
         "lang" => lang,
-        "data-value" => number_string(value),
-        "data-format" => Atom.to_string(opts.format),
-        "data-currency" => opts.currency,
-        "data-currency-display" => opts.currency && Atom.to_string(opts.currency_display),
-        "data-minimum-fraction-digits" => opts.minimum_fraction_digits,
-        "data-maximum-fraction-digits" => opts.maximum_fraction_digits,
-        "data-use-grouping" => if(opts.use_grouping, do: nil, else: "false"),
+        "data-value" => Number.number_string(resolved.value),
+        "data-format" => Atom.to_string(resolved.format),
+        "data-currency" => resolved.currency,
+        "data-currency-display" => resolved.currency && Atom.to_string(resolved.currency_display),
+        "data-minimum-fraction-digits" => resolved.minimum_fraction_digits,
+        "data-maximum-fraction-digits" => resolved.maximum_fraction_digits,
+        "data-use-grouping" => if(resolved.use_grouping, do: nil, else: "false"),
         "data-sign-display" =>
-          if(opts.sign_display == :auto, do: nil, else: Atom.to_string(opts.sign_display)),
-        "data-locale" => opts.locale,
-        "data-animate" => opts.animate && Atom.to_string(opts.animate),
-        "data-duration" => opts.animate && Integer.to_string(opts.duration),
-        "data-delay" => opts.animate && Integer.to_string(opts.delay),
-        "data-start-value" => opts.animate && number_string(opts.start_value)
+          if(resolved.sign_display == :auto,
+            do: nil,
+            else: Atom.to_string(resolved.sign_display)
+          ),
+        "data-locale" => resolved.locale,
+        "data-animate" => animation.animate && Atom.to_string(animation.animate),
+        "data-duration" => animation.animate && Integer.to_string(animation.duration),
+        "data-delay" => animation.animate && Integer.to_string(animation.delay),
+        "data-start-value" => animation.animate && Number.number_string(animation.start_value)
       }
       |> Enum.reject(fn {_name, value} -> is_nil(value) end)
       |> Map.new()
@@ -528,7 +463,7 @@ defmodule FlintUI.Base.Number do
       assigns
       |> assign(:root_attrs, root_attrs)
       |> assign(:text, text)
-      |> assign(:animated, not is_nil(opts.animate))
+      |> assign(:animated, not is_nil(animation.animate))
       |> assign(:rest, rest)
 
     ~H"""
@@ -554,35 +489,27 @@ defmodule FlintUI.Base.Number do
 
   # Options
 
-  defp options!(assigns) do
-    format = fetch_format!(assigns.format)
-    currency = currency!(assigns.currency, format)
-    currency_display = fetch_currency_display!(assigns.currency_display)
-    sign_display = fetch_sign_display!(assigns.sign_display)
-    minimum = fraction_digits!(assigns.minimum_fraction_digits, :minimum_fraction_digits)
-    maximum = fraction_digits!(assigns.maximum_fraction_digits, :maximum_fraction_digits)
+  defp format_options!(assigns) do
+    [
+      format: fetch_format!(assigns.format),
+      currency: assigns.currency,
+      currency_display: fetch_currency_display!(assigns.currency_display),
+      minimum_fraction_digits: assigns.minimum_fraction_digits,
+      maximum_fraction_digits: assigns.maximum_fraction_digits,
+      use_grouping: assigns.use_grouping,
+      sign_display: fetch_sign_display!(assigns.sign_display),
+      locale: assigns.locale
+    ]
+  end
 
-    if minimum && maximum && minimum > maximum do
-      raise ArgumentError,
-            "expected minimum_fraction_digits to be less than or equal to " <>
-              "maximum_fraction_digits, got: #{minimum} > #{maximum}"
-    end
-
+  defp animation_options!(assigns) do
     animate = fetch_animate!(assigns.animate)
 
     %{
-      format: format,
-      currency: currency,
-      currency_display: currency_display,
-      minimum_fraction_digits: minimum,
-      maximum_fraction_digits: maximum,
-      use_grouping: assigns.use_grouping,
-      sign_display: sign_display,
-      locale: locale(assigns.locale),
       animate: animate,
       duration: positive_integer!(assigns.duration, :duration),
       delay: non_negative_integer!(assigns.delay, :delay),
-      start_value: normalize_value!(assigns.start_value, :start_value)
+      start_value: Number.normalize_value!(assigns.start_value, :start_value)
     }
   end
 
@@ -639,52 +566,6 @@ defmodule FlintUI.Base.Number do
 
   defp map_keys(map), do: map |> Map.keys() |> Enum.sort()
 
-  defp currency!(_currency, :decimal), do: nil
-  defp currency!(_currency, :percent), do: nil
-
-  defp currency!(currency, :currency) when is_binary(currency) do
-    code = currency |> String.trim() |> String.upcase()
-
-    if code =~ ~r/^[A-Z]{3}$/ do
-      code
-    else
-      raise ArgumentError,
-            "expected currency to be an ISO 4217 code when format is \"currency\", " <>
-              "got: #{inspect(currency)}"
-    end
-  end
-
-  defp currency!(currency, :currency) do
-    raise ArgumentError,
-          "expected currency to be an ISO 4217 code when format is \"currency\", " <>
-            "got: #{inspect(currency)}"
-  end
-
-  defp fraction_digits!(nil, _name), do: nil
-
-  defp fraction_digits!(value, _name)
-       when is_integer(value) and value >= 0 and value <= @max_fraction_digits,
-       do: value
-
-  defp fraction_digits!(value, name) do
-    raise ArgumentError,
-          "expected #{inspect(name)} to be an integer from 0 to #{@max_fraction_digits}, " <>
-            "got: #{inspect(value)}"
-  end
-
-  defp locale(nil), do: nil
-
-  defp locale(value) when is_binary(value) do
-    case String.trim(value) do
-      "" -> nil
-      locale -> locale
-    end
-  end
-
-  defp locale(value) do
-    raise ArgumentError, "expected locale to be a string, got: #{inspect(value)}"
-  end
-
   defp positive_integer!(value, _name) when is_integer(value) and value > 0, do: value
 
   defp positive_integer!(value, name) do
@@ -697,199 +578,5 @@ defmodule FlintUI.Base.Number do
   defp non_negative_integer!(value, name) do
     raise ArgumentError,
           "expected #{inspect(name)} to be a non-negative integer, got: #{inspect(value)}"
-  end
-
-  # Values
-
-  defp normalize_value!(value, _name) when is_integer(value), do: value
-
-  defp normalize_value!(value, _name) when is_float(value), do: value
-
-  defp normalize_value!(value, name) when is_binary(value) do
-    trimmed = String.trim(value)
-
-    case Integer.parse(trimmed) do
-      {number, ""} ->
-        number
-
-      _other ->
-        case Float.parse(trimmed) do
-          {number, ""} ->
-            number
-
-          _other ->
-            raise ArgumentError, invalid_number_message(name, value)
-        end
-    end
-  end
-
-  defp normalize_value!(value, name) do
-    raise ArgumentError, invalid_number_message(name, value)
-  end
-
-  defp invalid_number_message(name, value) do
-    "expected #{inspect(name)} to be a number or a numeric string, got: #{inspect(value)}"
-  end
-
-  defp number_string(value) when is_integer(value), do: Integer.to_string(value)
-  defp number_string(value) when is_float(value), do: Float.to_string(value)
-
-  # Formatter
-
-  @formatter_options [
-    :format,
-    :currency,
-    :currency_display,
-    :minimum_fraction_digits,
-    :maximum_fraction_digits,
-    :use_grouping,
-    :sign_display,
-    :locale
-  ]
-
-  defp format!(value, opts) do
-    opts = opts |> Map.take(@formatter_options) |> Map.put(:value, value)
-
-    case Application.get_env(:flint_ui, :number) do
-      nil -> builtin(value, opts)
-      config -> config |> apply_formatter(opts) |> normalize_string()
-    end
-  end
-
-  defp apply_formatter({module, function}, opts)
-       when is_atom(module) and is_atom(function) do
-    apply(module, function, [opts])
-  end
-
-  defp apply_formatter({module, function, args}, opts)
-       when is_atom(module) and is_atom(function) and is_list(args) do
-    apply(module, function, [opts | args])
-  end
-
-  defp apply_formatter(function, opts) when is_function(function, 1) do
-    function.(opts)
-  end
-
-  defp apply_formatter(config, _opts) do
-    raise ArgumentError,
-          "expected :number to be {module, function}, {module, function, args}, " <>
-            "or a 1-arity function, got: #{inspect(config)}"
-  end
-
-  defp normalize_string(string) when is_binary(string), do: string
-  defp normalize_string({:ok, string}) when is_binary(string), do: string
-
-  defp normalize_string(other) do
-    raise ArgumentError,
-          "expected the :number formatter to return a string or {:ok, string}, " <>
-            "got: #{inspect(other)}"
-  end
-
-  # Built-in English formatter
-
-  defp builtin(value, opts) do
-    {minimum, maximum} = precision(opts)
-    factor = pow10(maximum)
-    rounded = round(abs(value) * scale(opts.format) * factor)
-    integer = div(rounded, factor)
-    fraction = fraction_string(rem(rounded, factor), maximum, minimum)
-
-    body =
-      group(Integer.to_string(integer), opts.use_grouping) <>
-        if(fraction == "", do: "", else: "." <> fraction)
-
-    # Sign and zero-ness follow the rounded value, so a value that rounds away
-    # to zero does not render "-0" or a sign for an empty result.
-    signed = if value < 0, do: -rounded, else: rounded
-    sign = sign(signed, opts.sign_display)
-
-    case opts.format do
-      :decimal -> sign <> body
-      :percent -> sign <> body <> "%"
-      :currency -> sign <> currency_label(opts) <> body
-    end
-  end
-
-  defp precision(opts) do
-    {default_minimum, default_maximum} = defaults(opts.format, opts.currency)
-
-    case {opts.minimum_fraction_digits, opts.maximum_fraction_digits} do
-      {nil, nil} -> {default_minimum, default_maximum}
-      {minimum, nil} -> {minimum, max(default_maximum, minimum)}
-      {nil, maximum} -> {min(default_minimum, maximum), maximum}
-      {minimum, maximum} -> {minimum, maximum}
-    end
-  end
-
-  defp defaults(:decimal, _currency), do: {0, 3}
-  defp defaults(:percent, _currency), do: {0, 0}
-  defp defaults(:currency, currency), do: {currency_digits(currency), currency_digits(currency)}
-
-  defp currency_digits(currency), do: Map.get(@currency_digits, currency, 2)
-
-  defp scale(:percent), do: 100
-  defp scale(_format), do: 1
-
-  defp pow10(0), do: 1
-  defp pow10(digits), do: 10 * pow10(digits - 1)
-
-  defp fraction_string(0, 0, _minimum), do: ""
-
-  defp fraction_string(remainder, maximum, minimum) do
-    remainder
-    |> Integer.to_string()
-    |> String.pad_leading(maximum, "0")
-    |> trim_fraction(minimum)
-  end
-
-  # Trims trailing zeros but never below the minimum, and never touches a
-  # leading zero that is part of the fraction (0.05 stays "05").
-  defp trim_fraction(fraction, minimum) do
-    if String.length(fraction) <= minimum do
-      fraction
-    else
-      case String.trim_trailing(fraction, "0") do
-        "" ->
-          String.duplicate("0", minimum)
-
-        trimmed ->
-          if String.length(trimmed) < minimum do
-            String.pad_trailing(trimmed, minimum, "0")
-          else
-            trimmed
-          end
-      end
-    end
-  end
-
-  defp group(integer, true), do: group(integer)
-  defp group(integer, false), do: integer
-
-  defp group(integer) do
-    integer
-    |> String.reverse()
-    |> String.codepoints()
-    |> Enum.chunk_every(3)
-    |> Enum.map_join(",", &Enum.join/1)
-    |> String.reverse()
-  end
-
-  defp sign(value, :auto) when value < 0, do: "-"
-  defp sign(value, :always) when value < 0, do: "-"
-  defp sign(_value, :always), do: "+"
-  defp sign(value, :except_zero) when value == 0, do: ""
-  defp sign(value, :except_zero) when value < 0, do: "-"
-  defp sign(_value, :except_zero), do: "+"
-  defp sign(_value, _display), do: ""
-
-  defp currency_label(opts) do
-    case opts.currency_display do
-      :symbol ->
-        symbol = Map.get(@currency_symbols, opts.currency, opts.currency)
-        symbol <> if(symbol =~ ~r/^[A-Za-z]/, do: " ", else: "")
-
-      _code_or_name ->
-        opts.currency <> " "
-    end
   end
 end

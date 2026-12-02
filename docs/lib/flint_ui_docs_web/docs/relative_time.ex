@@ -4,6 +4,7 @@ defmodule FlintUIDocsWeb.Docs.RelativeTime do
   use FlintUIDocsWeb.Docs.Page, component: :relative_time
 
   alias FlintUIDocsWeb.Components
+  alias FlintUIDocsWeb.Markdown
 
   @impl true
   def base_docs, do: :all
@@ -20,6 +21,13 @@ defmodule FlintUIDocsWeb.Docs.RelativeTime do
         section: :examples,
         id: :formatter,
         title: "Configure a Formatter",
+        group_title: "Examples"
+      },
+      %{
+        tab: :styled,
+        section: :examples,
+        id: :outside,
+        title: "Outside a Component",
         group_title: "Examples"
       }
     ]
@@ -102,9 +110,17 @@ defmodule FlintUIDocsWeb.Docs.RelativeTime do
 
   def render_section(%{section: :examples, id: :formatter} = assigns) do
     ~H"""
-    <.prose content="The built-in formatter is English. Point `:relative_time` at a module to use a CLDR library or your own translations; the module receives the UTC `at` and `now`, the style, the numeric mode, and the locale." />
+    <.prose content="The built-in formatter is English. Point `:relative_time` at a module to use a CLDR library or your own translations; the module receives the `at` and `now`, the style, the numeric mode, and the locale." />
 
     <.preview {assigns} code={formatter_code()} code_lang={:elixir} code_only />
+    """
+  end
+
+  def render_section(%{section: :examples, id: :outside} = assigns) do
+    ~H"""
+    <Markdown.prose content="Use `FlintUI.Format.relative_time/2` when the phrase is not the text of a component, such as an email subject or a page title. Pass `now` when the output must be deterministic; otherwise it defaults to `DateTime.utc_now()`." />
+
+    <.preview {assigns} code={outside_code()} code_lang={:elixir} code_only />
     """
   end
 
@@ -145,6 +161,14 @@ defmodule FlintUIDocsWeb.Docs.RelativeTime do
       defp localize_format(:long), do: :standard
       defp localize_format(format), do: format
     end
+    """
+    |> String.trim()
+  end
+
+  defp outside_code do
+    """
+    subject = "Updated " <> FlintUI.Format.relative_time(post.updated_at, format: :short)
+    title = FlintUI.Format.relative_time(post.updated_at, now: now, numeric: :always)
     """
     |> String.trim()
   end

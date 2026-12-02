@@ -6,7 +6,7 @@ defmodule FlintUI.Base.KnownDateTest do
   defmodule TestComponent do
     use FlintUI
 
-    def date(assigns) do
+    def known_date_example(assigns) do
       ~H"""
       <.known_date
         id={@id}
@@ -63,7 +63,7 @@ defmodule FlintUI.Base.KnownDateTest do
 
   defp render(overrides) do
     assigns = Map.merge(@defaults, Map.new(overrides))
-    render_component(&TestComponent.date/1, assigns) |> LazyHTML.from_fragment()
+    render_component(&TestComponent.known_date_example/1, assigns) |> LazyHTML.from_fragment()
   end
 
   defp root(html), do: LazyHTML.query(html, ~s([data-part="root"]))

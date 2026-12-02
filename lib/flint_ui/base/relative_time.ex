@@ -45,10 +45,11 @@ defmodule FlintUI.Base.RelativeTime do
 
       config :flint_ui, :relative_time, {MyApp.RelativeTime, :format}
 
-  The map contains `:at` and `:now` as UTC `DateTime` structs, `:format` as
-  `:long`, `:short`, or `:narrow`, `:numeric` as `:auto` or `:always`, and
-  `:locale` as the string passed to the component (or `nil`). The config also
-  accepts `{module, function, args}` and a 1-arity function.
+  The map contains `:at` and `:now` as `DateTime` structs (naive values and
+  dates are treated as UTC), `:format` as `:long`, `:short`, or `:narrow`,
+  `:numeric` as `:auto` or `:always`, and `:locale` as the string passed to the
+  component (or `nil`). The config also accepts `{module, function, args}` and a
+  1-arity function.
 
   With `localize`, the formatter is a thin adapter:
 
@@ -66,6 +67,9 @@ defmodule FlintUI.Base.RelativeTime do
         defp localize_format(:long), do: :standard
         defp localize_format(format), do: format
       end
+
+  Use `FlintUI.Format.relative_time/2` when you need the same phrase without
+  rendering the component, such as in an email subject or a page title.
 
   ## Accessibility
 
@@ -85,38 +89,10 @@ defmodule FlintUI.Base.RelativeTime do
 
   use FlintUI.Component
 
+  alias FlintUI.Format.RelativeTime
+
   @formats %{"long" => :long, "short" => :short, "narrow" => :narrow}
   @numerics %{"auto" => :auto, "always" => :always}
-
-  @unit_labels %{
-    second: "second",
-    minute: "minute",
-    hour: "hour",
-    day: "day",
-    week: "week",
-    month: "month",
-    year: "year"
-  }
-
-  @short_labels %{
-    second: "sec.",
-    minute: "min.",
-    hour: "hr.",
-    day: "day",
-    week: "wk.",
-    month: "mo.",
-    year: "yr."
-  }
-
-  @narrow_labels %{
-    second: "s",
-    minute: "m",
-    hour: "h",
-    day: "d",
-    week: "w",
-    month: "mo",
-    year: "y"
-  }
 
   @impl true
   def meta do
@@ -204,27 +180,24 @@ defmodule FlintUI.Base.RelativeTime do
 
   @impl true
   def render(assigns) do
-    at = normalize!(assigns.at, :at)
+    resolved =
+      RelativeTime.resolve!(assigns.at,
+        now: assigns.now,
+        format: Map.fetch!(@formats, assigns.format),
+        numeric: Map.fetch!(@numerics, assigns.numeric),
+        locale: assigns.locale
+      )
 
-    now =
-      if is_nil(assigns.now) do
-        DateTime.utc_now()
-      else
-        normalize!(assigns.now, :now)
-      end
-
-    format = Map.fetch!(@formats, assigns.format)
-    numeric = Map.fetch!(@numerics, assigns.numeric)
-    phrase = phrase(at, now, format, numeric, assigns.locale)
+    phrase = RelativeTime.format_resolved!(resolved)
 
     rest = Map.get(assigns, :rest, %{})
-    lang = assigns.locale || rest[:lang] || rest["lang"]
+    lang = resolved.locale || rest[:lang] || rest["lang"]
     rest = Map.drop(rest, [:datetime, "datetime", :lang, "lang"])
     rest = if lang, do: Map.put(rest, :lang, lang), else: rest
 
     assigns =
       assigns
-      |> assign(:datetime, DateTime.to_iso8601(at))
+      |> assign(:datetime, DateTime.to_iso8601(resolved.at))
       |> assign(:phrase, phrase)
       |> assign(:rest, rest)
 
@@ -233,145 +206,5 @@ defmodule FlintUI.Base.RelativeTime do
       {@phrase}
     </time>
     """
-  end
-
-  # Formatter
-
-  defp phrase(at, now, format, numeric, locale) do
-    opts = %{at: at, now: now, format: format, numeric: numeric, locale: locale}
-
-    case Application.get_env(:flint_ui, :relative_time) do
-      nil -> builtin(at, now, format, numeric)
-      config -> config |> apply_formatter(opts) |> normalize_phrase()
-    end
-  end
-
-  defp apply_formatter({module, function}, opts)
-       when is_atom(module) and is_atom(function) do
-    apply(module, function, [opts])
-  end
-
-  defp apply_formatter({module, function, args}, opts)
-       when is_atom(module) and is_atom(function) and is_list(args) do
-    apply(module, function, [opts | args])
-  end
-
-  defp apply_formatter(function, opts) when is_function(function, 1) do
-    function.(opts)
-  end
-
-  defp apply_formatter(config, _opts) do
-    raise ArgumentError,
-          "expected :relative_time to be {module, function}, {module, function, args}, " <>
-            "or a 1-arity function, got: #{inspect(config)}"
-  end
-
-  defp normalize_phrase(phrase) when is_binary(phrase), do: phrase
-  defp normalize_phrase({:ok, phrase}) when is_binary(phrase), do: phrase
-
-  defp normalize_phrase(other) do
-    raise ArgumentError,
-          "expected the :relative_time formatter to return a string or {:ok, string}, " <>
-            "got: #{inspect(other)}"
-  end
-
-  # Built-in English formatter
-
-  defp builtin(at, now, format, numeric) do
-    at
-    |> DateTime.diff(now, :second)
-    |> builtin_phrase(format, numeric)
-  end
-
-  defp builtin_phrase(0, _format, _numeric), do: "now"
-
-  defp builtin_phrase(seconds, format, numeric) do
-    {unit, count} = unit_and_count(abs(seconds))
-
-    case named_form(unit, count, seconds, numeric) do
-      nil -> compose(count, unit, format, seconds)
-      phrase -> phrase
-    end
-  end
-
-  defp unit_and_count(seconds) when seconds < 60, do: {:second, seconds}
-  defp unit_and_count(seconds) when seconds < 3_600, do: {:minute, div(seconds, 60)}
-  defp unit_and_count(seconds) when seconds < 86_400, do: {:hour, div(seconds, 3_600)}
-
-  defp unit_and_count(seconds) when seconds < 604_800, do: {:day, div(seconds, 86_400)}
-
-  defp unit_and_count(seconds) when seconds < 2_629_800,
-    do: {:week, div(seconds, 604_800)}
-
-  defp unit_and_count(seconds) when seconds < 31_557_600,
-    do: {:month, div(seconds, 2_629_800)}
-
-  defp unit_and_count(seconds), do: {:year, div(seconds, 31_557_600)}
-
-  defp named_form(:day, 1, seconds, :auto) when seconds < 0, do: "yesterday"
-  defp named_form(:day, 1, _seconds, :auto), do: "tomorrow"
-  defp named_form(:week, 1, seconds, :auto) when seconds < 0, do: "last week"
-  defp named_form(:week, 1, _seconds, :auto), do: "next week"
-  defp named_form(:month, 1, seconds, :auto) when seconds < 0, do: "last month"
-  defp named_form(:month, 1, _seconds, :auto), do: "next month"
-  defp named_form(:year, 1, seconds, :auto) when seconds < 0, do: "last year"
-  defp named_form(:year, 1, _seconds, :auto), do: "next year"
-  defp named_form(_unit, _count, _seconds, _numeric), do: nil
-
-  defp compose(count, unit, :narrow, seconds) do
-    label = Map.fetch!(@narrow_labels, unit)
-
-    if seconds > 0, do: "in #{count}#{label}", else: "#{count}#{label} ago"
-  end
-
-  defp compose(count, unit, format, seconds) do
-    label =
-      case format do
-        :long -> pluralize(Map.fetch!(@unit_labels, unit), count)
-        :short -> short_label(unit, count)
-      end
-
-    if seconds > 0, do: "in #{count} #{label}", else: "#{count} #{label} ago"
-  end
-
-  # The short form abbreviates every unit except the day, which has no
-  # abbreviation and keeps its plural.
-  defp short_label(:day, count), do: pluralize("day", count)
-  defp short_label(unit, _count), do: Map.fetch!(@short_labels, unit)
-
-  defp pluralize(label, 1), do: label
-  defp pluralize(label, _count), do: label <> "s"
-
-  # Date normalization
-
-  defp normalize!(%DateTime{} = value, _attr), do: value
-
-  defp normalize!(%NaiveDateTime{} = value, _attr) do
-    DateTime.from_naive!(value, "Etc/UTC")
-  end
-
-  defp normalize!(%Date{} = value, _attr) do
-    DateTime.new!(value, ~T[00:00:00], "Etc/UTC")
-  end
-
-  defp normalize!(value, attr) when is_binary(value) do
-    value = String.trim(value)
-
-    with {:error, _} <- DateTime.from_iso8601(value),
-         {:error, _} <- NaiveDateTime.from_iso8601(value),
-         {:error, _} <- Date.from_iso8601(value) do
-      raise ArgumentError, invalid_message(attr, value)
-    else
-      {:ok, %DateTime{} = datetime, _offset} -> datetime
-      {:ok, %NaiveDateTime{} = naive} -> DateTime.from_naive!(naive, "Etc/UTC")
-      {:ok, %Date{} = date} -> DateTime.new!(date, ~T[00:00:00], "Etc/UTC")
-    end
-  end
-
-  defp normalize!(value, attr), do: raise(ArgumentError, invalid_message(attr, value))
-
-  defp invalid_message(attr, value) do
-    "expected #{inspect(attr)} to be a DateTime, NaiveDateTime, Date, or ISO 8601 string, " <>
-      "got: #{inspect(value)}"
   end
 end

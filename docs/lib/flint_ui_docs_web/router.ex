@@ -45,6 +45,7 @@ defmodule FlintUIDocsWeb.Router do
     live("/guides/theming/css-utilities", Theme.CssUtilitiesLive, :index)
 
     live("/guides/sound", SoundLive, :index)
+    live("/guides/formatting", FormattingLive, :index)
     live("/guides/icons", IconsLive, :index)
     live("/guides/flags", FlagsLive, :index)
 

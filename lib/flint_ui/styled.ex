@@ -211,6 +211,7 @@ defmodule FlintUI.Styled do
     FlintUI.Styled.Collapsible,
     FlintUI.Styled.Container,
     FlintUI.Styled.CopyButton,
+    FlintUI.Styled.Date,
     FlintUI.Styled.Drawer,
     FlintUI.Styled.Dropdown,
     FlintUI.Styled.DropdownGroup,

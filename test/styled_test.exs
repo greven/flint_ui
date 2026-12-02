@@ -24,6 +24,7 @@ defmodule FlintUI.StyledTest do
                :collapsible,
                :container,
                :copy_button,
+               :date,
                :drawer,
                :dropdown,
                :dropdown_group,

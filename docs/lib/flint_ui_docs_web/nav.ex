@@ -113,6 +113,11 @@ defmodule FlintUIDocsWeb.Nav do
         pages: [%{id: :sound, label: "Sounds", path: "/guides/sound"}]
       },
       %{
+        label: "Data",
+        icon: "lucide-database",
+        pages: [%{id: :formatting, label: "Formatting", path: "/guides/formatting"}]
+      },
+      %{
         label: "Assets",
         icon: "lucide-shapes",
         pages: [

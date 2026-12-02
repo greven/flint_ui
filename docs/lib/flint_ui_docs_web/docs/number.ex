@@ -5,6 +5,7 @@ defmodule FlintUIDocsWeb.Docs.Number do
 
   alias FlintUIDocsWeb.Components
   alias FlintUIDocsWeb.Docs.Snippet
+  alias FlintUIDocsWeb.Markdown
 
   @sizes ~w(sm md lg xl 2xl 3xl 4xl)
 
@@ -38,6 +39,13 @@ defmodule FlintUIDocsWeb.Docs.Number do
         section: :examples,
         id: :localize,
         title: "Localize",
+        group_title: "Examples"
+      },
+      %{
+        tab: :styled,
+        section: :examples,
+        id: :outside,
+        title: "Outside a Component",
         group_title: "Examples"
       }
     ]
@@ -187,6 +195,14 @@ defmodule FlintUIDocsWeb.Docs.Number do
     """
   end
 
+  def render_section(%{section: :examples, id: :outside} = assigns) do
+    ~H"""
+    <Markdown.prose content="Use `FlintUI.Format.number/2` when the formatted number is not the text of a component, such as a flash message, a CSV cell, or a test assertion. It uses the same formatter and returns the same string." />
+
+    <.preview {assigns} code={outside_code()} code_lang={:elixir} code_only />
+    """
+  end
+
   @impl true
   def parts_demo(assigns) do
     ~H"""
@@ -286,5 +302,13 @@ defmodule FlintUIDocsWeb.Docs.Number do
       size="2xl"
     />
     '''
+  end
+
+  defp outside_code do
+    """
+    subject = "Invoice " <> FlintUI.Format.number(invoice.total, format: :currency, currency: "EUR")
+    csv = FlintUI.Format.number(invoice.total, format: :decimal)
+    """
+    |> String.trim()
   end
 end

@@ -29,6 +29,7 @@ defmodule FlintUI do
   - `collapsible`
   - `container`
   - `copy_button`
+  - `date`
   - `drawer`
   - `dropdown`
   - `dropdown_group`
@@ -80,6 +81,12 @@ defmodule FlintUI do
   - `toggle`
   - `tooltip`
 
+  ## Formatting
+
+  `FlintUI.Format` formats numbers, dates, and relative times without rendering
+  a component. It reads the same `:number`, `:date`, and `:relative_time`
+  formatter configuration, so the string matches what the component shows.
+
   ## Sounds
 
   `FlintUI.sound_provider/1` mounts the opt-in sound engine. Render it once per
@@ -109,6 +116,7 @@ defmodule FlintUI do
     {:collapsible, [:open_collapsible, :close_collapsible, :toggle_collapsible]},
     {:container, []},
     {:copy_button, []},
+    {:date, []},
     {:drawer, [:open_drawer, :close_drawer, :toggle_drawer]},
     {:dropdown, [:open_dropdown, :close_dropdown, :toggle_dropdown]},
     {:dropdown_group, []},

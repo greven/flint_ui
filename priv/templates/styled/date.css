@@ -1,0 +1,7 @@
+@layer components {
+    /* Date is inline text. Tabular figures keep dates aligned in a list or
+     * table and stop a changing day from shifting the surrounding copy. */
+    [data-element="date"] {
+        font-variant-numeric: tabular-nums;
+    }
+}
