@@ -346,6 +346,19 @@ html[data-flint-sound="on"] [data-sound-icon="off"] {
     margin-block-start: 0;
 }
 
+.docs-heading-anchor {
+    opacity: 0;
+    transition: opacity 150ms;
+}
+
+.docs-section > [data-part="header"]:hover .docs-heading-anchor,
+.docs-section > [data-part="header"]:focus-within .docs-heading-anchor,
+.docs-subsection > [data-part="header"]:hover .docs-heading-anchor,
+.docs-subsection > [data-part="header"]:focus-within .docs-heading-anchor,
+.docs-heading-anchor:focus-visible {
+    opacity: 1;
+}
+
 /* Components index groups: a named region with a leading icon. */
 .docs-index-section {
     --fl-page-section-gap: 0;

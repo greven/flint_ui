@@ -183,7 +183,7 @@ defmodule FlintUIDocsWeb.DocsComponents do
     <a
       href={"##{@id}"}
       aria-label={"Link to #{@title}"}
-      class="inline-flex rounded-sm p-1 text-muted opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-strong"
+      class="docs-heading-anchor inline-flex rounded-sm p-1 text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-strong"
     >
       <.icon name="lucide-link" class="size-4" />
     </a>
@@ -207,7 +207,7 @@ defmodule FlintUIDocsWeb.DocsComponents do
       title={@title}
       data-toc="section"
       justify="start"
-      class={["docs-section group scroll-mt-28", @class || "mt-12"]}
+      class={["docs-section scroll-mt-28", @class || "mt-12"]}
     >
       <:actions :if={@id}>
         <.heading_anchor id={@id} title={@title} />
@@ -241,7 +241,7 @@ defmodule FlintUIDocsWeb.DocsComponents do
       title_as="h3"
       data-toc="subsection"
       justify="start"
-      class="docs-subsection group scroll-mt-28"
+      class="docs-subsection scroll-mt-28"
     >
       <:actions :if={@id}>
         <.heading_anchor id={@id} title={@title} />
@@ -1021,14 +1021,14 @@ defmodule FlintUIDocsWeb.DocsComponents do
 
     ~H"""
     <code :if={@values == []} class={code_value_class()}>{@type}</code>
-    <span :if={@values != []} class="group relative inline-flex" tabindex="0">
+    <span :if={@values != []} class="group/tooltip relative inline-flex" tabindex="0">
       <code class={code_value_class()}>{@type}</code>
       <span
         role="tooltip"
         class={[
           "absolute bottom-full left-0 z-10 mb-1.5 hidden w-max max-w-64 rounded-md bg-inverted px-2 py-1.5",
           "pointer-events-none text-xs whitespace-normal text-inverted shadow-lg",
-          "group-focus-within:block group-hover:block"
+          "group-focus-within/tooltip:block group-hover/tooltip:block"
         ]}
       >
         {Enum.map_join(@values, " | ", &to_string/1)}
