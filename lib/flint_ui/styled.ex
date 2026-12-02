@@ -225,6 +225,7 @@ defmodule FlintUI.Styled do
     FlintUI.Styled.Icon,
     FlintUI.Styled.Indicator,
     FlintUI.Styled.Input,
+    FlintUI.Styled.Intersect,
     FlintUI.Styled.Kbd,
     FlintUI.Styled.KnownDate,
     FlintUI.Styled.Label,

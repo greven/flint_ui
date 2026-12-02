@@ -13,6 +13,7 @@ export { Collapsible } from "./components/collapsible";
 export { Drawer } from "./components/drawer";
 export { Dropdown } from "./components/dropdown";
 export { Header } from "./components/header";
+export { Intersect } from "./components/intersect";
 export { KnownDate } from "./components/known_date";
 export { Modal } from "./components/modal";
 export { Navbar } from "./components/navbar";

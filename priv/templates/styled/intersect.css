@@ -1,0 +1,10 @@
+@layer components {
+    /* The root is the element it observes (`as`), so the theme has no box or
+     * anatomy to add. Consumers style the state hooks the bundled hook
+     * publishes: `[data-enhanced]`, `[data-intersecting]`, and
+     * `[data-intersected]`. The rule keeps the component discoverable in the
+     * assembled theme. */
+    [data-element="intersect"] {
+        /* no anatomy */
+    }
+}

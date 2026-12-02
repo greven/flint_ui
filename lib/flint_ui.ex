@@ -122,6 +122,7 @@ defmodule FlintUI do
     {:icon, []},
     {:indicator, []},
     {:input, []},
+    {:intersect, []},
     {:kbd, []},
     {:known_date, []},
     {:label, []},

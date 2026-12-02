@@ -3,6 +3,7 @@ import { Collapsible } from "./components/collapsible";
 import { Drawer } from "./components/drawer";
 import { Dropdown } from "./components/dropdown";
 import { Header } from "./components/header";
+import { Intersect } from "./components/intersect";
 import { KnownDate } from "./components/known_date";
 import { Modal } from "./components/modal";
 import { Navbar } from "./components/navbar";
@@ -18,6 +19,7 @@ export const hooks = {
   "FlintUI.Drawer": Drawer,
   "FlintUI.Dropdown": Dropdown,
   "FlintUI.Header": Header,
+  "FlintUI.Intersect": Intersect,
   "FlintUI.KnownDate": KnownDate,
   "FlintUI.Modal": Modal,
   "FlintUI.Navbar": Navbar,

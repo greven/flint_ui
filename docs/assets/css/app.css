@@ -960,6 +960,73 @@ html[data-preview-resizing] * {
     }
 }
 
+/* Intersection observer demos. The hook publishes its state on the observed
+ * element, so the demos style `data-intersecting` and `data-intersected`
+ * directly. The component itself ships no anatomy. */
+.docs-intersection-stage {
+    inline-size: 100%;
+    block-size: 16rem;
+    overflow-y: auto;
+    border: 1px solid var(--fl-color-border);
+    border-radius: var(--fl-radius-md);
+    background: var(--fl-color-surface);
+}
+
+.docs-intersection-spacer {
+    block-size: 15rem;
+}
+
+.docs-intersection-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    block-size: 6rem;
+    margin-inline: 1rem;
+    border: 1px solid var(--fl-color-border);
+    border-radius: var(--fl-radius-md);
+    background: var(--fl-color-surface-raised);
+    color: var(--fl-color-text-toned);
+    font-size: var(--fl-font-size-sm);
+    transition:
+        opacity 200ms,
+        transform 200ms,
+        background-color 200ms,
+        border-color 200ms;
+}
+
+.docs-intersection-box[data-enhanced]:not([data-intersecting]) {
+    opacity: 0.35;
+    transform: scale(0.96);
+}
+
+.docs-intersection-box[data-intersecting] {
+    border-color: var(--fl-color-primary);
+    background: var(--fl-color-primary-soft);
+    color: var(--fl-color-text);
+}
+
+/* Revealing a child: the observed root carries the state, the inner content
+ * keeps its class. The dashed placeholder keeps the slot visible before the
+ * reveal so the preview does not look empty. */
+.docs-intersection-item {
+    margin-inline: 1rem;
+    padding: 0.75rem;
+    border: 1px dashed var(--fl-color-border);
+    border-radius: var(--fl-radius-md);
+}
+
+.docs-intersection-child {
+    margin-inline: 0;
+    transition:
+        opacity 300ms,
+        transform 300ms;
+}
+
+.docs-intersection-item[data-enhanced]:not([data-intersected]) .docs-intersection-child {
+    opacity: 0;
+    transform: translateY(1rem);
+}
+
 @import "./flint-flags.css";
 
 @plugin "../vendor/heroicons";
