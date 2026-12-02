@@ -20,6 +20,7 @@ defmodule FlintUI.Base.SelectTest do
         value={@value}
         errors={@errors}
         multiple={@multiple}
+        display={@display}
         searchable={@searchable}
         clearable={@clearable}
         disabled={@disabled}
@@ -83,6 +84,7 @@ defmodule FlintUI.Base.SelectTest do
     value: "pt",
     errors: [],
     multiple: false,
+    display: "text",
     searchable: false,
     clearable: false,
     disabled: false,
@@ -125,6 +127,7 @@ defmodule FlintUI.Base.SelectTest do
     assert attr(html, ~s([data-part="option"][data-value="aq"]), "aria-disabled") == "true"
     assert attr(html, ~s([data-part="option"][data-value="aq"]), "data-disabled") == ""
     assert attr(html, ~s([data-part="option"][data-value="pt"]), "data-label") == "Portugal"
+    assert attr(html, ~s([data-part="option"][data-value="us"]), "data-description") == "Americas"
     assert attr(html, ~s([data-part="option"][data-value="pt"]), "data-keywords") == "lisbon"
   end
 
@@ -164,12 +167,30 @@ defmodule FlintUI.Base.SelectTest do
     assert attr(html, ~s(input[type="hidden"][data-select-value]), "value") == ""
   end
 
-  test "renders multiple values as chips and repeated hidden inputs" do
+  test "renders multiple values as comma-separated text and repeated hidden inputs" do
     html = render(multiple: true, name: "user[tags]", value: ["pt", "us"])
 
     assert attr(html, root(html), "data-multiple") == ""
+    assert attr(html, root(html), "data-display") == "text"
     assert attr(html, root(html), "data-values") == ~s(["pt","us"])
     assert attr(html, ~s([data-part="listbox"]), "aria-multiselectable") == "true"
+    assert attr(html, ~s([data-part="search"]), "value") == "Portugal, United States"
+
+    assert TestDOM.empty?(html, ~s([data-part="chips"]))
+    assert TestDOM.empty?(html, ~s([data-part="chip"]))
+
+    hidden = TestDOM.query(html, ~s(input[type="hidden"][data-select-value]))
+    assert Enum.count(hidden) == 2
+    assert attr(html, ~s(input[name="user[tags][]"]), "name") == "user[tags][]"
+    assert TestDOM.attrs(html, ~s(input[name="user[tags][]"]), "value") == ["pt", "us"]
+  end
+
+  test "renders multiple values as removable tags with display tags" do
+    html = render(multiple: true, display: "tags", name: "user[tags]", value: ["pt", "us"])
+
+    assert attr(html, root(html), "data-display") == "tags"
+    assert attr(html, ~s([data-part="search"]), "value") == ""
+    assert attr(html, ~s([data-part="search"]), "placeholder") == nil
 
     chips = TestDOM.query(html, ~s([data-part="chip"]))
     assert Enum.count(chips) == 2
@@ -178,8 +199,14 @@ defmodule FlintUI.Base.SelectTest do
 
     hidden = TestDOM.query(html, ~s(input[type="hidden"][data-select-value]))
     assert Enum.count(hidden) == 2
-    assert attr(html, ~s(input[name="user[tags][]"]), "name") == "user[tags][]"
     assert TestDOM.attrs(html, ~s(input[name="user[tags][]"]), "value") == ["pt", "us"]
+  end
+
+  test "ignores display tags for a single select" do
+    html = render(display: "tags")
+
+    assert attr(html, root(html), "data-display") == "text"
+    assert TestDOM.empty?(html, ~s([data-part="chips"]))
   end
 
   test "renders no hidden input for an empty multiple select" do
@@ -265,7 +292,7 @@ defmodule FlintUI.Base.SelectTest do
   end
 
   test "marks disabled and required state" do
-    html = render(disabled: true, required: true)
+    html = render(disabled: true, required: true, multiple: true, display: "tags", value: ["pt"])
 
     assert attr(html, root(html), "data-disabled") == ""
     assert attr(html, root(html), "data-required") == ""

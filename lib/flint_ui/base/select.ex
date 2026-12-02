@@ -3,7 +3,7 @@ defmodule FlintUI.Base.Select do
   Renders a searchable, custom single or multiple select.
 
   Use this component when a native `<select>` is not enough: you need custom
-  option content, client-side filtering, chips for multiple values, or a popup
+  option content, client-side filtering, tags for multiple values, or a popup
   that matches the rest of the design system. For simple forms and progressive
   enhancement, keep `FlintUI.input type="select"`.
 
@@ -20,13 +20,14 @@ defmodule FlintUI.Base.Select do
   ## Options
 
   `options` is a list of maps or keyword lists. `value` is required. `label`
-  defaults to the value, `description` renders a second line, `keywords` joins
-  filtering without being rendered, and `disabled` skips the option:
+  defaults to the value, `description` renders a second line and joins filtering,
+  `keywords` joins filtering without being rendered, and `disabled` skips the
+  option:
 
       options={[
         %{value: "pt", label: "Portugal", keywords: ["lisbon"]},
         %{value: "us", label: "United States", description: "Americas"},
-        %{value: "aq", label: "Antarctica", disabled: true}
+        %{value: "aq", label: "Antarctica", description: "South Pole", disabled: true}
       ]}
 
   Values are compared and submitted as strings, matching native form behavior.
@@ -53,7 +54,7 @@ defmodule FlintUI.Base.Select do
   ## Search and typeahead
 
   `searchable` turns the trigger into an editable combobox and filters options
-  against their label, value, and keywords as the user types. Matching ignores
+  against their label, value, description, and keywords as the user types. Matching ignores
   case and diacritics, so `"sao"` finds `"São"`. Filtering is client-side and
   does not round-trip.
 
@@ -62,11 +63,12 @@ defmodule FlintUI.Base.Select do
 
   ## Multiple values
 
-  `multiple` renders the selected values as chips and keeps the popup open while
-  the user toggles options. Each selected value submits as a repeated hidden
-  input named with a `[]` suffix. When nothing is selected, no hidden input is
-  rendered, matching a native `<select multiple>`: use `params["tags"] || []` on
-  the server.
+  `multiple` keeps the popup open while the user toggles options. Selected
+  values render as a comma-separated list by default. Set `display="tags"` to
+  render each value as a removable tag instead. Each selected value submits as a
+  repeated hidden input named with a `[]` suffix. When nothing is selected, no
+  hidden input is rendered, matching a native `<select multiple>`: use
+  `params["tags"] || []` on the server.
 
   ## Forms and LiveView
 
@@ -98,7 +100,8 @@ defmodule FlintUI.Base.Select do
     searchable select it types a space.
   - `Escape` - closes the list, restores the search input, and keeps focus.
   - `Tab` / `Shift+Tab` - closes the list and moves focus out.
-  - `Backspace` - removes the last chip when the multiple search input is empty.
+  - `Backspace` - removes the last tag in `display="tags"` mode when the search
+    input is empty.
   - Printable characters - run label typeahead on a non-searchable select.
   """
 
@@ -165,6 +168,12 @@ defmodule FlintUI.Base.Select do
           name: "[data-searchable]",
           value: "boolean",
           description: "Present when the combobox input filters options as the user types."
+        },
+        %Meta.PartAttr{
+          name: "[data-display]",
+          value: ~s("text" | "tags"),
+          description:
+            "How selected values render for `multiple`: a comma-separated list or removable tags."
         },
         %Meta.PartAttr{
           name: "[data-clearable]",
@@ -244,14 +253,15 @@ defmodule FlintUI.Base.Select do
           name: "[data-part]",
           value: "trigger",
           description:
-            "The clickable row inside the control. It holds the chips, search input, and indicator."
+            "The clickable row inside the control. It holds the tags and the search input."
         }
       ],
       chips: [
         %Meta.PartAttr{
           name: "[data-part]",
           value: "chips",
-          description: "The wrapper for selected-value chips in a multiple select."
+          description:
+            "The wrapper for selected-value tags when `display=\"tags\"`. It is empty in text display mode."
         }
       ],
       chip: [
@@ -338,18 +348,6 @@ defmodule FlintUI.Base.Select do
           description: "Present when the select is not searchable."
         }
       ],
-      indicator: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "indicator",
-          description: "The decorative chevron. It rotates in the open state."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The chevron is decorative; the input carries the state."
-        }
-      ],
       clear: [
         %Meta.PartAttr{
           name: "[data-part]",
@@ -370,6 +368,18 @@ defmodule FlintUI.Base.Select do
           name: "hidden",
           value: "boolean",
           description: "Present while no value is selected."
+        }
+      ],
+      indicator: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "indicator",
+          description: "The decorative chevron. It rotates in the open state."
+        },
+        %Meta.PartAttr{
+          name: "aria-hidden",
+          value: "true",
+          description: "The chevron is decorative; the input carries the state."
         }
       ],
       content: [
@@ -462,6 +472,11 @@ defmodule FlintUI.Base.Select do
           name: "[data-label]",
           value: "string",
           description: "The option label, used by filtering and the selected display."
+        },
+        %Meta.PartAttr{
+          name: "[data-description]",
+          value: "string",
+          description: "The option description, also included in filtering."
         },
         %Meta.PartAttr{
           name: "[data-keywords]",
@@ -592,7 +607,8 @@ defmodule FlintUI.Base.Select do
       },
       %Meta.Keyboard{
         keys: "Backspace",
-        description: "Removes the last chip when the multiple search input is empty."
+        description:
+          "Removes the last tag in `display=\"tags\"` mode when the multiple search input is empty."
       },
       %Meta.Keyboard{
         keys: "Printable characters",
@@ -677,6 +693,7 @@ defmodule FlintUI.Base.Select do
     id = derived_id(assigns)
     multiple = Map.get(assigns, :multiple, false)
     searchable = Map.get(assigns, :searchable, false)
+    display = selection_display(assigns, multiple)
     values = normalize_values(value_of(assigns), multiple)
     errors = field_errors(assigns)
     label = Map.get(assigns, :label)
@@ -702,6 +719,7 @@ defmodule FlintUI.Base.Select do
         "data-filled" => values != [],
         "data-multiple" => multiple,
         "data-searchable" => searchable,
+        "data-display" => display,
         "data-clearable" => Map.get(assigns, :clearable, false),
         "data-disabled" => Map.get(assigns, :disabled, false),
         "data-invalid" => errors != [],
@@ -890,7 +908,13 @@ defmodule FlintUI.Base.Select do
 
   attr :multiple, :boolean,
     default: false,
-    doc: "Whether the select accepts multiple values and renders selected values as chips."
+    doc: "Whether the select accepts multiple values."
+
+  attr :display, :string,
+    default: "text",
+    values: ~w(text tags),
+    doc:
+      "How selected values render when `multiple`: `text` joins labels with commas, `tags` renders removable tags. Ignored for a single select."
 
   attr :searchable, :boolean,
     default: false,
@@ -974,7 +998,7 @@ defmodule FlintUI.Base.Select do
 
       <div {@flint_parts[:control]}>
         <div {@flint_parts[:trigger]}>
-          <span :if={@multiple} {@flint_parts[:chips]}>
+          <span :if={@multiple and @display == "tags"} {@flint_parts[:chips]}>
             <span :for={option <- @selected_options} {@flint_parts[:chip]} data-value={option.value}>
               <span {@flint_parts[:chip_label]}>{option.label}</span>
               <button
@@ -1001,18 +1025,6 @@ defmodule FlintUI.Base.Select do
             value={@input_value}
             placeholder={@input_placeholder}
           />
-
-          <span {@flint_parts[:indicator]}>
-            <svg viewBox="0 0 24 24" fill="none" width="16" height="16" focusable="false">
-              <path
-                d="m6 9 6 6 6-6"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-              />
-            </svg>
-          </span>
         </div>
 
         <button
@@ -1030,6 +1042,18 @@ defmodule FlintUI.Base.Select do
             />
           </svg>
         </button>
+
+        <span {@flint_parts[:indicator]}>
+          <svg viewBox="0 0 24 24" fill="none" width="16" height="16" focusable="false">
+            <path
+              d="m6 9 6 6 6-6"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+            />
+          </svg>
+        </span>
       </div>
 
       <div {@flint_parts[:content]}>
@@ -1044,6 +1068,7 @@ defmodule FlintUI.Base.Select do
             aria-describedby={option.description && @option == [] && option.description_id}
             data-value={option.value}
             data-label={option.label}
+            data-description={option.description}
             data-keywords={Enum.join(option.keywords, " ")}
             data-disabled={option.disabled}
             data-index={option.index}
@@ -1123,6 +1148,7 @@ defmodule FlintUI.Base.Select do
     root_id = Map.get(assigns, :id) || assigns[:flint_parts][:root]["id"]
     multiple = Map.get(assigns, :multiple, false)
     searchable = Map.get(assigns, :searchable, false)
+    display = selection_display(assigns, multiple)
     values = normalize_values(value_of(assigns), multiple)
     errors = Field.translate_errors(Map.get(assigns, :errors) || [])
     options = normalize_options(Map.get(assigns, :options) || [])
@@ -1164,7 +1190,14 @@ defmodule FlintUI.Base.Select do
         [value | _] -> Enum.find_value(options, value, &(&1.value == value && &1.label))
       end
 
-    input_value = if multiple, do: "", else: selected_value
+    selected_text = Enum.map_join(selected_options, ", ", & &1.label)
+
+    input_value =
+      cond do
+        multiple and display == "tags" -> ""
+        multiple -> selected_text
+        true -> selected_value
+      end
 
     input_placeholder =
       cond do
@@ -1177,6 +1210,7 @@ defmodule FlintUI.Base.Select do
       name: name,
       multiple: multiple,
       searchable: searchable,
+      display: display,
       clearable: Map.get(assigns, :clearable, false),
       disabled: Map.get(assigns, :disabled, false),
       values: values,
@@ -1261,6 +1295,12 @@ defmodule FlintUI.Base.Select do
         end
     end
   end
+
+  defp selection_display(assigns, true) do
+    if Map.get(assigns, :display, "text") == "tags", do: "tags", else: "text"
+  end
+
+  defp selection_display(_assigns, false), do: "text"
 
   defp normalize_values(nil, _multiple), do: []
 

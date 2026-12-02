@@ -11,6 +11,7 @@ enum Events {
 
 type SelectState = "open" | "closed";
 type ActiveTarget = "first" | "last" | "selected";
+type SelectionDisplay = "text" | "tags";
 
 interface OpenOptions {
   focus?: boolean;
@@ -64,6 +65,7 @@ export class Select extends FlintHook {
   private state: SelectState = "closed";
   private multiple = false;
   private searchable = false;
+  private display: SelectionDisplay = "text";
   private disabled = false;
   private placement: Side = DEFAULT_PLACEMENT;
   private align: Align = DEFAULT_ALIGN;
@@ -130,6 +132,7 @@ export class Select extends FlintHook {
   private readConfig(): void {
     this.multiple = this.el.hasAttribute("data-multiple");
     this.searchable = this.el.hasAttribute("data-searchable");
+    this.display = this.multiple && this.el.dataset.display === "tags" ? "tags" : "text";
     this.disabled = this.el.hasAttribute("data-disabled");
     this.placement = (this.el.dataset.placement as Side | undefined) ?? DEFAULT_PLACEMENT;
     this.align = (this.el.dataset.align as Align | undefined) ?? DEFAULT_ALIGN;
@@ -324,6 +327,10 @@ export class Select extends FlintHook {
     return option ? this.optionLabel(option) : value;
   }
 
+  private selectedText(): string {
+    return this.values.map((value) => this.selectedLabel(value)).join(", ");
+  }
+
   private applySelection(): void {
     for (const option of this.optionElements()) {
       const selected = this.values.includes(this.optionValue(option));
@@ -337,7 +344,7 @@ export class Select extends FlintHook {
 
     chips.replaceChildren();
 
-    if (!this.multiple) return;
+    if (!this.multiple || this.display !== "tags") return;
 
     for (const value of this.values) {
       const label = this.selectedLabel(value);
@@ -410,12 +417,20 @@ export class Select extends FlintHook {
     let value = "";
     let placeholder = this.placeholder;
 
-    if (this.multiple) {
+    if (this.multiple && this.display === "tags") {
       if (this.state === "open" && this.searchable) {
         value = this.query;
         placeholder = this.searchPlaceholder;
       } else {
         value = "";
+        placeholder = this.values.length > 0 ? "" : this.placeholder;
+      }
+    } else if (this.multiple) {
+      if (this.state === "open" && this.searchable) {
+        value = this.query;
+        placeholder = this.searchPlaceholder;
+      } else {
+        value = this.selectedText();
         placeholder = this.values.length > 0 ? "" : this.placeholder;
       }
     } else if (this.searchable) {
@@ -437,7 +452,7 @@ export class Select extends FlintHook {
 
   private matches(option: HTMLElement, query: string): boolean {
     const haystack = normalize(
-      `${this.optionLabel(option)} ${this.optionValue(option)} ${option.dataset.keywords ?? ""}`,
+      `${this.optionLabel(option)} ${this.optionValue(option)} ${option.dataset.description ?? ""} ${option.dataset.keywords ?? ""}`,
     );
 
     return query
@@ -958,7 +973,12 @@ export class Select extends FlintHook {
         break;
 
       case "Backspace":
-        if (this.multiple && this.values.length > 0 && (!this.searchable || search.value === "")) {
+        if (
+          this.multiple &&
+          this.display === "tags" &&
+          this.values.length > 0 &&
+          (!this.searchable || search.value === "")
+        ) {
           event.preventDefault();
           const last = this.values[this.values.length - 1];
           if (last !== undefined) this.removeValue(last);

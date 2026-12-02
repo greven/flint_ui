@@ -8,6 +8,7 @@ const create = vi.mocked(createPositioner);
 
 interface SetupOptions {
   multiple?: boolean;
+  display?: "text" | "tags";
   searchable?: boolean;
   clearable?: boolean;
   disabled?: boolean;
@@ -38,6 +39,7 @@ function makePositioner(): PositionerMock {
 function setup(options: SetupOptions = {}) {
   const {
     multiple = false,
+    display = "text",
     searchable = false,
     clearable = true,
     disabled = false,
@@ -46,7 +48,20 @@ function setup(options: SetupOptions = {}) {
   } = options;
 
   const values = JSON.stringify(selected);
+  const tags = multiple && display === "tags";
   const chips = multiple ? `<span data-part="chips"></span>` : "";
+  const labels: Record<string, string> = {
+    pt: "Portugal",
+    us: "United States",
+    aq: "Antarctica",
+  };
+  const displayValue = multiple
+    ? display === "tags"
+      ? ""
+      : selected.map((value) => labels[value] ?? value).join(", ")
+    : selected.length > 0
+      ? (labels[selected[0] ?? ""] ?? selected[0])
+      : "";
 
   document.body.innerHTML = `
     <form id="form">
@@ -65,6 +80,7 @@ function setup(options: SetupOptions = {}) {
         data-placement="bottom"
         data-align="start"
         data-offset="4"
+        data-display="${tags ? "tags" : "text"}"
         ${multiple ? "data-multiple" : ""}
         ${searchable ? "data-searchable" : ""}
         ${clearable ? "data-clearable" : ""}
@@ -85,15 +101,15 @@ function setup(options: SetupOptions = {}) {
               aria-controls="select-listbox"
               ${searchable ? "" : "readonly"}
               ${disabled ? "disabled" : ""}
-              value="${!multiple && selected.length > 0 ? "Portugal" : ""}"
+              value="${displayValue}"
             />
-            <span data-part="indicator"></span>
           </div>
           ${
             clearable
               ? `<button data-part="clear" type="button" aria-label="Clear" ${selected.length === 0 || disabled ? "hidden" : ""} ${disabled ? "disabled" : ""}>×</button>`
               : ""
           }
+          <span data-part="indicator"></span>
         </div>
         <div data-part="content" data-state="closed" popover="manual" data-side="bottom" data-align="start">
           <div data-part="listbox" id="select-listbox" role="listbox" ${multiple ? 'aria-multiselectable="true"' : ""}>
@@ -114,6 +130,7 @@ function setup(options: SetupOptions = {}) {
               role="option"
               data-value="us"
               data-label="United States"
+              data-description="Americas"
               data-keywords="america"
               aria-selected="${selected.includes("us")}"
             >
@@ -266,8 +283,29 @@ describe("Select hook", () => {
     expect(document.activeElement).toBe(search);
   });
 
-  it("toggles multiple values, keeps the listbox open, and removes chips", async () => {
-    const { el, search } = setup({ multiple: true });
+  it("joins multiple values with commas by default", async () => {
+    const { el, search } = setup({ multiple: true, searchable: true });
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    click(option(el, "us"));
+    await flush();
+
+    expect(el.dataset.state).toBe("open");
+    expect(hiddenValues(el)).toEqual(["pt", "us"]);
+    expect(el.querySelectorAll('[data-part="chip"]')).toHaveLength(0);
+    expect(search.value).toBe("");
+    expect(search.placeholder).toBe("Search");
+
+    key(search, "Escape");
+    await flush();
+
+    expect(search.value).toBe("Portugal, United States");
+  });
+
+  it("toggles multiple values, keeps the listbox open, and removes tags", async () => {
+    const { el, search } = setup({ multiple: true, display: "tags" });
 
     click(el.querySelector('[data-part="trigger"]') as HTMLElement);
     await flush();
@@ -307,6 +345,17 @@ describe("Select hook", () => {
 
     expect(hiddenValues(el)).toEqual(["us"]);
     expect(el.dataset.state).toBe("closed");
+  });
+
+  it("filters on the option description", async () => {
+    const { el, search } = setup({ searchable: true, selected: [] });
+
+    search.focus();
+    type(search, "americas");
+    await flush();
+
+    expect(option(el, "us").hidden).toBe(false);
+    expect(option(el, "pt").hidden).toBe(true);
   });
 
   it("shows the empty state when no option matches", async () => {
@@ -369,8 +418,8 @@ describe("Select hook", () => {
     expect(document.activeElement).toBe(search);
   });
 
-  it("removes the last chip with Backspace in an empty multiple input", async () => {
-    const { el, search } = setup({ multiple: true, selected: ["pt", "us"] });
+  it("removes the last tag with Backspace in an empty multiple input", async () => {
+    const { el, search } = setup({ multiple: true, display: "tags", selected: ["pt", "us"] });
 
     search.focus();
     key(search, "Backspace");
@@ -378,6 +427,16 @@ describe("Select hook", () => {
 
     expect(hiddenValues(el)).toEqual(["pt"]);
     expect(el.querySelectorAll('[data-part="chip"]')).toHaveLength(1);
+  });
+
+  it("keeps comma-separated values when Backspace is pressed", async () => {
+    const { el, search } = setup({ multiple: true, selected: ["pt", "us"] });
+
+    search.focus();
+    key(search, "Backspace");
+    await flush();
+
+    expect(hiddenValues(el)).toEqual(["pt", "us"]);
   });
 
   it("runs typeahead on a non-searchable select", async () => {

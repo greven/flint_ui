@@ -5,8 +5,33 @@
     [data-element="select"][data-select] {
         --fl-select-max-height: 20rem;
 
+        /* The trigger's first row drives the action alignment when tags wrap. */
+        --_select-control-height: var(--fl-control-height-md);
+        --_select-icon-size: var(--fl-control-icon-md);
+        --_select-row-height: calc(var(--_select-control-height) * 0.66);
+
         position: relative;
         min-inline-size: 0;
+    }
+
+    [data-element="select"][data-select][data-size="xs"] {
+        --_select-control-height: var(--fl-control-height-xs);
+        --_select-icon-size: var(--fl-control-icon-xs);
+    }
+
+    [data-element="select"][data-select][data-size="sm"] {
+        --_select-control-height: var(--fl-control-height-sm);
+        --_select-icon-size: var(--fl-control-icon-sm);
+    }
+
+    [data-element="select"][data-select][data-size="lg"] {
+        --_select-control-height: var(--fl-control-height-lg);
+        --_select-icon-size: var(--fl-control-icon-lg);
+    }
+
+    [data-element="select"][data-select][data-size="xl"] {
+        --_select-control-height: var(--fl-control-height-xl);
+        --_select-icon-size: var(--fl-control-icon-xl);
     }
 
     [data-element="select"][data-select] > [data-part="label"] {
@@ -23,8 +48,11 @@
         cursor: pointer;
     }
 
-    [data-element="select"][data-select][data-multiple] > [data-part="control"] {
-        padding-block: calc(var(--fl-spacing-xs) * 0.75);
+    /* Tags wrap inside the trigger; keep the clear button and chevron pinned to
+     * the first row instead of letting them ride the growing control down. */
+    [data-element="select"][data-select][data-multiple][data-display="tags"] > [data-part="control"] {
+        align-items: flex-start;
+        padding-block: calc((var(--_select-control-height) - var(--_select-row-height)) / 2);
     }
 
     [data-element="select"][data-select] > [data-part="control"] > [data-part="trigger"] {
@@ -53,6 +81,8 @@
 
     [data-element="select"][data-select]:not([data-searchable]) > [data-part="control"] > [data-part="trigger"] > [data-part="search"] {
         cursor: pointer;
+        /* A read-only combobox still receives focus, but it is not editable. */
+        caret-color: transparent;
     }
 
     [data-element="select"][data-select] > [data-part="control"] > [data-part="trigger"] > [data-part="search"]:focus-visible {
@@ -84,7 +114,7 @@
         align-items: center;
         gap: calc(var(--fl-spacing-xs) * 0.5);
         max-inline-size: 100%;
-        min-block-size: calc(var(--fl-control-height-md) * 0.66);
+        min-block-size: var(--_select-row-height);
         padding-inline: var(--fl-spacing-xs) calc(var(--fl-spacing-xs) * 0.5);
         border: 1px solid var(--fl-color-border);
         border-radius: var(--fl-radius-sm);
@@ -124,23 +154,22 @@
         color: var(--fl-color-text);
     }
 
-    [data-element="select"][data-select] > [data-part="control"] > [data-part="trigger"] > [data-part="indicator"] {
-        order: 3;
+    [data-element="select"][data-select] > [data-part="control"] > [data-part="indicator"] {
         display: inline-flex;
         flex: none;
         align-items: center;
         justify-content: center;
-        inline-size: var(--fl-control-icon-md);
-        block-size: var(--fl-control-icon-md);
+        inline-size: var(--_select-icon-size);
+        block-size: var(--_select-icon-size);
         color: var(--fl-color-text-muted);
         transition: transform var(--fl-duration-fast) var(--fl-ease-out);
     }
 
-    [data-element="select"][data-select] > [data-part="control"] > [data-part="trigger"][data-state="open"] > [data-part="indicator"] {
+    [data-element="select"][data-select][data-state="open"] > [data-part="control"] > [data-part="indicator"] {
         transform: rotate(180deg);
     }
 
-    [data-element="select"][data-select] > [data-part="control"] > [data-part="trigger"] > [data-part="indicator"] svg {
+    [data-element="select"][data-select] > [data-part="control"] > [data-part="indicator"] svg {
         inline-size: 100%;
         block-size: 100%;
     }
@@ -150,8 +179,8 @@
         flex: none;
         align-items: center;
         justify-content: center;
-        inline-size: var(--fl-control-icon-md);
-        block-size: var(--fl-control-icon-md);
+        inline-size: var(--_select-icon-size);
+        block-size: var(--_select-icon-size);
         margin: 0;
         padding: 0;
         border: 0;
@@ -159,6 +188,14 @@
         background: transparent;
         color: var(--fl-color-text-muted);
         cursor: pointer;
+    }
+
+    /* Center each action on the first row of tags, then keep it there while the
+     * trigger wraps to more rows. */
+    [data-element="select"][data-select][data-multiple][data-display="tags"] > [data-part="control"] > [data-part="clear"],
+    [data-element="select"][data-select][data-multiple][data-display="tags"] > [data-part="control"] > [data-part="indicator"] {
+        align-self: flex-start;
+        margin-block-start: calc((var(--_select-row-height) - var(--_select-icon-size)) / 2);
     }
 
     [data-element="select"][data-select] > [data-part="control"] > [data-part="clear"]:hover {

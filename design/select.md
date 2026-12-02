@@ -35,7 +35,7 @@ that name. "Combobox" is the ARIA mechanism, not the product concept. The native
 control keeps the name `input type="select"` because it is an input type, and the
 docs cross-link the two: use the native control for simple forms and no-JS
 fallbacks; use `FlintUI.select` when you need custom option content, filtering,
-chips, or a fully styled popup.
+tags, or a fully styled popup.
 
 Do not add a `combobox` alias. It would create two names for one API and force
 the docs to explain the difference.
@@ -75,7 +75,8 @@ the docs to explain the difference.
 />
 ```
 
-Multiple with chips:
+Multiple values render comma-separated by default; add `display="tags"` for
+removable tags:
 
 ```heex
 <FlintUI.select
@@ -83,6 +84,7 @@ Multiple with chips:
   label="Tags"
   options={@tags}
   multiple
+  display="tags"
   searchable
   clearable
   placeholder="Add tags"
@@ -120,8 +122,9 @@ with the base component):
 | `search_placeholder` | string | falls back to `placeholder` | Shown while searching. |
 | `empty_message` | string | `"No options"` | Shown when the list has no visible options. |
 | `clear_label` | string | `"Clear"` | Accessible name of the clear button. |
-| `remove_label` | string | `"Remove"` | Prefix for each chip remove button: `"Remove <label>"`. |
-| `multiple` | boolean | `false` | Chips + a list value. Keeps the popup open after a selection. |
+| `remove_label` | string | `"Remove"` | Prefix for each tag remove button: `"Remove <label>"`. |
+| `multiple` | boolean | `false` | List value. Keeps the popup open after a selection. |
+| `display` | string | `"text"` | `text` joins labels with commas; `tags` renders removable tags. Only affects `multiple`. |
 | `searchable` | boolean | `false` | Editable combobox input with client-side filtering. |
 | `clearable` | boolean | `false` | Renders the clear button when a value exists. |
 | `disabled` | boolean | `false` | Disables the combobox and hidden inputs. |
@@ -154,7 +157,7 @@ do not declare or document them until they work.
   focusable, and nested controls would break the combobox focus model.
 - `:empty` — content shown when the list has no visible options.
 
-No custom trigger slot in v1. The trigger owns the combobox input, chips, ARIA,
+No custom trigger slot in v1. The trigger owns the combobox input, tags, ARIA,
 and search state; exposing it would hand those invariants to callers. Add a
 `:trigger` slot only if a concrete need appears.
 
@@ -168,11 +171,11 @@ strings, matching native form behavior.
 [
   %{value: "pt", label: "Portugal", keywords: ["lisbon", "lisboa"]},
   %{value: "us", label: "United States", description: "Americas"},
-  %{value: "aq", label: "Antarctica", disabled: true}
+  %{value: "aq", label: "Antarctica", description: "South Pole", disabled: true}
 ]
 ```
 
-- `description` renders a second line and is linked with `aria-describedby`.
+- `description` renders a second line, is linked with `aria-describedby`, and participates in filtering.
 - `keywords` participates in filtering but is not rendered.
 - Unknown keys are ignored.
 - A selected value that is no longer present in `options` still shows its raw
@@ -193,12 +196,12 @@ root                     [data-element="select"][data-part="root"]
     label_text           [data-part="label_text"]
   control                [data-part="control"][data-field-control]
     trigger              [data-part="trigger"]
-      chips              [data-part="chips"]        (multiple only)
+      chips              [data-part="chips"]        (multiple + display="tags")
         chip             [data-part="chip"]
           chip_remove    [data-part="chip_remove"]  (native button)
       search             [data-part="search"]       (native input role="combobox")
-      indicator          [data-part="indicator"]    (decorative chevron)
     clear                [data-part="clear"]        (native button)
+    indicator            [data-part="indicator"]    (decorative chevron)
   content                [data-part="content"][popover="manual"]
     listbox              [data-part="listbox"][role="listbox"]
       option             [data-part="option"][role="option"]
@@ -219,8 +222,12 @@ Notes:
 - The `search` input is always present. It is `readonly` when `!searchable`;
   typeahead still works from its `keydown` handler. This keeps one focus owner,
   one `label for` target, and one place for `aria-activedescendant`.
-- The `trigger` wrapper contains the chips, input, and indicator; clicking it
-  focuses the input and opens. Clear and chip-remove clicks stop propagation.
+- The `trigger` wrapper contains the tags and the search input; clicking it
+  focuses the input and opens. Clear and tag-remove clicks stop propagation.
+  Clear sits before the chevron so the chevron stays at the trailing edge when
+  the clear button toggles.
+- With `display="tags"`, the control aligns its actions to the first tag row so
+  wrapped tags grow below the chevron instead of pushing it down.
 - `content` is a manual popover in the top layer so overflow and z-index cannot
   clip it. It uses the elevation primitive.
 - `content` is hidden by the popover until the hook opens it, so no-JS leaves
@@ -247,7 +254,7 @@ Elixir's built-in `JSON.encode!/1`, never a third-party encoder.
 ### State machine
 
 - Closed: the input shows the selected label (single) or the placeholder
-  (multiple), chips are visible, content is hidden.
+  (multiple), the selected text or tags are visible, content is hidden.
 - Open: the listbox is positioned below/above the trigger, the active option is
   tracked with `aria-activedescendant`, and the input keeps focus.
 - Searchable: opening clears the input to the search query (and shows
@@ -263,8 +270,8 @@ Elixir's built-in `JSON.encode!/1`, never a third-party encoder.
 
 ### Filtering and typeahead
 
-- Client-side filtering matches the normalized query against label, value, and
-  keywords. Normalize by lowercasing and stripping diacritics (`NFD` +
+- Client-side filtering matches the normalized query against label, value,
+  description, and keywords. Normalize by lowercasing and stripping diacritics (`NFD` +
   combining-mark removal), so `"sao"` matches `"São"`.
 - Hide non-matching options with the native `hidden` attribute. Do not render a
   second filtered list.
@@ -289,13 +296,15 @@ Elixir's built-in `JSON.encode!/1`, never a third-party encoder.
 
 ### Multiple selection requirements
 
-- Chips are rebuilt by the hook from the single `values` array. Server renders
-  the initial chips for SSR; the hook reconciles them on mount/update.
-- Chip order follows selection order.
-- Each chip's remove button is a native `<button type="button">` with an
+- Tags are rebuilt by the hook from the single `values` array. Server renders
+  the initial tags for SSR; the hook reconciles them on mount/update. With the
+  default text display the same `values` array feeds the comma-separated input
+  value.
+- Tag order follows selection order.
+- Each tag's remove button is a native `<button type="button">` with an
   `aria-label` of `"<remove_label> <label>"`.
-- `Backspace` in an empty search input removes the last chip.
-- Removing an unknown value (one not in `options`) still works; the chip label is
+- `Backspace` in an empty search input removes the last tag in tag display mode.
+- Removing an unknown value (one not in `options`) still works; the tag label is
   the raw value.
 - Multiple values submit as repeated hidden inputs named `<name>[]`. Do not add
   an empty sentinel input; document that the server should use
@@ -334,7 +343,7 @@ Elixir's built-in `JSON.encode!/1`, never a third-party encoder.
   focus on the input.
 - `Tab` / `Shift+Tab` close without preventing focus movement.
 - Printable characters on a non-searchable select run label typeahead.
-- `Backspace` removes the last chip in an empty multiple search input.
+- `Backspace` removes the last tag in an empty tag display search input.
 
 ## Form integration and LiveView
 
@@ -385,7 +394,7 @@ handler is idempotent, because both will fire on every selection.
   the server changed it, adopt it without dispatching another change; otherwise
   keep the optimistic local selection across unrelated patches.
 - If the server normalizes or replaces a selection with a different value, the
-  re-render changes `data-values` and the hook rebuilds chips and selected
+  re-render changes `data-values` and the hook rebuilds tags and selected
   state.
 - Preserve the current search query across `updated()` unless the server
   explicitly clears the value; do not reset the input on every option patch.
@@ -403,8 +412,8 @@ Shape:
 - `class Select extends FlintHook`.
 - Cached parts: root, input, trigger, control, chips, listbox, content, empty,
   clear, options.
-- Config from root data: multiple, searchable, clearable, placement, align,
-  offset, max height.
+- Config from root data: multiple, display, searchable, clearable, placement,
+  align, offset, max height.
 - State: `open`, `values: string[]`, `query`, `activeId`, `typeahead`, option
   metadata, positioner, timers, `generation` for async close.
 - `mounted()`: read config, reconcile `data-values`, bind listeners, start
@@ -451,7 +460,7 @@ New entry `FlintUI.Styled.Select` with:
 Theme CSS (`priv/templates/styled/select.css`):
 
 - Root layout; `control` chrome comes from `field.css`.
-- Trigger layout, chips, search input reset, indicator rotation in the open
+- Trigger layout, tags, search input reset, indicator rotation in the open
   state, clear button, option rows (hover/active/selected/disabled/description),
   check indicator, empty state, content elevation and max height.
 - Use the shared field fill/border/placeholder inputs and `color-mix` for the
@@ -514,7 +523,7 @@ Base (`test/base/select_test.exs`):
   roles and labels, placeholder, hidden input.
 - `field` integration: id/name/value/errors, `used_input?`, `aria-describedby`,
   `aria-invalid`, multiple `[]` name.
-- `multiple`: hidden inputs per value, `aria-multiselectable`, chips and remove
+- `multiple`: hidden inputs per value, `aria-multiselectable`, tags and remove
   buttons, no sentinel.
 - `searchable`: editable combobox, `aria-autocomplete`, search placeholder.
 - Disabled/required: root data hooks, disabled input/hidden inputs,
@@ -540,8 +549,8 @@ JS (`assets/src/components/select.test.ts`):
 - Typeahead on non-searchable; filtering on searchable (accents, keywords,
   composition).
 - Single selection updates hidden input, closes, returns focus.
-- Multiple toggles chips/hidden inputs and stays open.
-- Clear and chip removal.
+- Multiple toggles values/hidden inputs and stays open.
+- Clear and tag removal.
 - Change events on the form signal input and `fl:select:change`.
 - `updated()` reconciles server values and preserves query/open state.
 - Form reset re-sync.
@@ -568,7 +577,7 @@ New `FlintUIDocsWeb.Docs.Select` page:
   docs wrapper.
 
 Docs prose should be direct about trade-offs: native select for no-JS and
-platform UI; this component for filtering, chips, and custom option content.
+platform UI; this component for filtering, tags, and custom option content.
 
 ## Milestones
 
@@ -576,7 +585,7 @@ platform UI; this component for filtering, chips, and custom option content.
    readonly-input combobox approach.
 2. **Base + JS, single mode** — server markup, hidden input, open/close, active
    descendant, selection, focus, tests.
-3. **Search + multiple + clear** — filtering, chips, typeahead, Backspace,
+3. **Search + multiple + clear** — filtering, tags, typeahead, Backspace,
    change events, tests.
 4. **Styled layer + theme + docs** — wrapper, CSS, focus, docs page, examples.
 5. **Deferred** — groups, creatable autocomplete, server filtering, async
@@ -584,9 +593,9 @@ platform UI; this component for filtering, chips, and custom option content.
 
 ## Risks and open questions
 
-- **Two sources of truth.** `data-values`, hidden inputs, chips, and local
+- **Two sources of truth.** `data-values`, hidden inputs, tags, and local
   `values` can drift. Keep one `values` array in the hook and make hidden
-  inputs/chips pure projections; reconcile only in `updated()`.
+  inputs/tags pure projections; reconcile only in `updated()`.
 - **LiveView patches while open.** Options can be renumbered or replaced. Refresh
   parts and option ids in `updated()`; never assume cached option nodes survive.
 - **Readonly input semantics.** A readonly input with `role="combobox"` is a

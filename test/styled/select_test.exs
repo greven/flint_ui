@@ -63,6 +63,7 @@ defmodule FlintUI.Styled.SelectTest do
     assert attr(document, :select, "data-radius") == ["md"]
     assert attr(document, :select, "data-element") == ["select"]
     assert attr(document, :select, "data-multiple") == [""]
+    assert attr(document, :select, "data-display") == ["text"]
   end
 
   test "forwards configured attributes, class, and rest", %{wrapper: wrapper} do

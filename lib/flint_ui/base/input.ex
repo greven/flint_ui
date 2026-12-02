@@ -48,7 +48,7 @@ defmodule FlintUI.Base.Input do
   FlintUI keeps the native `<select>` control for its popup and keyboard
   behavior. The styled theme replaces the platform indicator with a decorative
   chevron so it matches the rest of the system. For custom option content,
-  filtering, and multiple chips, use `FlintUI.select`; this one stays progressive
+  filtering, and multiple values, use `FlintUI.select`; this one stays progressive
   and usable without JavaScript.
 
   ## Prefix and suffix slots

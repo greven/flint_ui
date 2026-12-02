@@ -46,12 +46,14 @@ defmodule FlintUIDocsWeb.Docs.Select do
 
     ~H"""
     <.prose content="`select` is the custom select for option content a native `<select>` cannot render, client-side
-      filtering, and chips for multiple values. It keeps the ARIA combobox pattern: the input keeps focus, options
-      are never focusable, and the active option is announced through `aria-activedescendant`." />
+      filtering, and tags or comma-separated values for multiple selections. It keeps the ARIA combobox pattern: the
+      input keeps focus, options are never focusable, and the active option is announced through
+      `aria-activedescendant`." />
 
     <.prose content="`options` is a list of maps or keyword lists. `value` is required; `label` defaults to the value,
-      `description` renders a second line, `keywords` joins filtering, and `disabled` skips an option. `placeholder`
-      shows while nothing is selected, and `hint` or `errors` follow the same contract as the other fields." />
+      `description` renders a second line and joins filtering, `keywords` joins filtering, and `disabled` skips an
+      option. `placeholder` shows while nothing is selected, and `hint` or `errors` follow the same contract as the
+      other fields." />
 
     <.preview :let={props} {assigns} code={&code_basic/1}>
       <div class="fl-w-full fl-max-w-sm">
@@ -77,8 +79,8 @@ defmodule FlintUIDocsWeb.Docs.Select do
     assigns = Map.put(assigns, :options, options())
 
     ~H"""
-    <.prose content="`searchable` makes the trigger editable and filters options against their label, value, and
-      keywords. Matching ignores case and diacritics, so `sao` finds `São`. Filtering is client-side and does not
+    <.prose content="`searchable` makes the trigger editable and filters options against their label, value,
+      description, and keywords. Matching ignores case and diacritics, so `sao` finds `São`. Filtering is client-side and does not
       round-trip, which keeps a local list responsive." />
 
     <.prose content="Without `searchable`, the input is read-only and printable characters run native select-style
@@ -115,9 +117,10 @@ defmodule FlintUIDocsWeb.Docs.Select do
 
     ~H"""
     <.prose content={
-      ~S{`multiple` renders selected values as chips and keeps the popup open while the user toggles
-      options. Each value submits as a repeated hidden input with a `[]` suffix. When nothing is selected, no hidden
-      input is rendered, matching a native `<select multiple>`; use `params["countries"] || []` on the server.}
+      ~S{`multiple` keeps the popup open while the user toggles options and submits each value as a repeated
+      hidden input with a `[]` suffix. Selected labels render as a comma-separated list by default. When nothing
+      is selected, no hidden input is rendered, matching a native `<select multiple>`; use
+      `params["countries"] || []` on the server.}
     } />
 
     <.preview
@@ -149,8 +152,47 @@ defmodule FlintUIDocsWeb.Docs.Select do
       </div>
     </.preview>
 
-    <.prose content="`Backspace` in an empty search input removes the last chip. The chip remove buttons are native
-      buttons with their own accessible names, so pointer and keyboard users share one removal path." />
+    <.prose content={
+      ~S{Set `display="tags"` to render each value as a removable tag instead. Tags are the right choice when
+      the selected values are short and users need to remove one at a time; the comma-separated text keeps the
+      control calm when the labels are the important part.}
+    } />
+
+    <.preview
+      {assigns}
+      preview_id={"#{@preview_id}-tags"}
+      code={~S|<.select
+      id="countries"
+      name="countries"
+      label="Countries"
+      options={@countries}
+      value={["pt", "br"]}
+      placeholder="Add countries"
+      multiple
+      display="tags"
+      searchable
+      clearable
+    />|}
+    >
+      <div class="fl-w-full fl-max-w-sm">
+        <Components.select
+          id="select-multiple-tags"
+          name="countries"
+          label="Countries"
+          options={@options}
+          value={["pt", "br"]}
+          placeholder="Add countries"
+          multiple
+          display="tags"
+          searchable
+          clearable
+        />
+      </div>
+    </.preview>
+
+    <.prose content="With tags, `Backspace` in an empty search input removes the last tag. The tag remove buttons
+      are native buttons with their own accessible names, so pointer and keyboard users share one removal path.
+      Without tags, remove values with the clear button or the option list." />
     """
   end
 
@@ -232,7 +274,7 @@ defmodule FlintUIDocsWeb.Docs.Select do
     ~H"""
     <.prose content="`disabled` disables the input and the hidden inputs and removes the popup from interaction.
       `clearable` adds a clear button that appears only while a value is selected; clearing a multiple select removes
-      every chip." />
+      every selected value." />
 
     <.preview
       {assigns}
@@ -272,7 +314,7 @@ defmodule FlintUIDocsWeb.Docs.Select do
       control keeps its popup, keyboard behavior, and form semantics for free.}
     } />
 
-    <.prose content="Use this component when you need custom option content, filtering, chips, or a popup that
+    <.prose content="Use this component when you need custom option content, filtering, tags, or a popup that
       matches the rest of the system. The custom select needs its JavaScript hook; the native select does not." />
 
     <.prose content="The two share the field contract: `field`, `label`, `hint`, `errors`, `disabled`, `required`,
@@ -344,7 +386,7 @@ defmodule FlintUIDocsWeb.Docs.Select do
       %{value: "us", label: "United States", description: "Americas"},
       %{value: "br", label: "Brazil", description: "São Paulo", keywords: ["sao paulo"]},
       %{value: "jp", label: "Japan", description: "Tokyo"},
-      %{value: "aq", label: "Antarctica", disabled: true}
+      %{value: "aq", label: "Antarctica", description: "South Pole", disabled: true}
     ]
   end
 

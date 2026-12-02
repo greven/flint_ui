@@ -5692,7 +5692,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=select wrapper_api=17 lib=0.1.0 nodes=8 hash=7a1f4b4a3073f333
+  # flint_ui: component=select wrapper_api=17 lib=0.1.0 nodes=8 hash=15bfb01167884e7b
   @doc """
   Renders a styled custom select.
 
@@ -5718,7 +5718,7 @@ defmodule FlintUIDocsWeb.Components do
 
   attr(:rest, :global,
     include:
-      ~w(align change_event clear_label clearable disabled empty_message errors field form hint id label max_height multiple name offset options placeholder placement remove_label required search_placeholder searchable value),
+      ~w(align change_event clear_label clearable disabled display empty_message errors field form hint id label max_height multiple name offset options placeholder placement remove_label required search_placeholder searchable value),
     doc: "Additional HTML attributes, forwarded to the headless component."
   )
 
