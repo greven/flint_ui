@@ -53,6 +53,7 @@ defmodule FlintUI.StyledTest do
                :navlist,
                :navlist_group,
                :navlist_item,
+               :number,
                :page_content,
                :page_header,
                :page_section,

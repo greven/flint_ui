@@ -13,7 +13,7 @@ defmodule FlintUIDocsWeb.IntersectSmokeTest do
 
     assert has_element?(
              view,
-             "#usage-intersect-reveal [data-element='intersect'] .docs-intersection-child"
+             "#usage-intersect-once [data-element='intersect']"
            )
 
     assert has_element?(view, "#api")

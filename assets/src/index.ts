@@ -17,6 +17,7 @@ export { Intersect } from "./components/intersect";
 export { KnownDate } from "./components/known_date";
 export { Modal } from "./components/modal";
 export { Navbar } from "./components/navbar";
+export { Number } from "./components/number";
 export { Popover } from "./components/popover";
 export { ScrollArea } from "./components/scroll_area";
 export { Slider } from "./components/slider";

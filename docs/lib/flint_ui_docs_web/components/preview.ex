@@ -48,6 +48,20 @@ defmodule FlintUIDocsWeb.Preview do
   Set `fullscreen` to offer a control that expands the demo to fill the
   browser window.
 
+  Pass an `:actions` slot to put demo-level controls in the canvas's top-right
+  corner, such as a replay button. The slot is rendered as-is, so a button can
+  dispatch a client event or push a server event. Actions are ignored by
+  `code_only` previews, which have no canvas:
+
+      <.preview {assigns} code={...}>
+        <:actions>
+          <Components.button phx-click={JS.dispatch("fl:number:replay", to: "#revenue")}>
+            Replay
+          </Components.button>
+        </:actions>
+        <Components.number id="revenue" value={12840} animate="ticker" />
+      </.preview>
+
   Set `chrome` to frame the demo as a window: a decorative title bar with
   macOS-style traffic lights sits above the canvas. It implies `flush`, so the
   demo is edge-to-edge.
@@ -93,6 +107,10 @@ defmodule FlintUIDocsWeb.Preview do
   attr :canvas_class, :any, default: nil
   attr :class, :any, default: nil
   slot :inner_block, required: false
+
+  slot :actions,
+    required: false,
+    doc: "Demo-level controls rendered in the canvas's top-right corner."
 
   def preview(assigns) do
     name = assigns[:name]
@@ -207,6 +225,14 @@ defmodule FlintUIDocsWeb.Preview do
 
                 <div :if={!@inert_links} class="fl-contents">
                   {render_slot(@inner_block, @props)}
+                </div>
+
+                <div
+                  :if={@actions != []}
+                  data-preview-actions
+                  class="absolute top-2 right-2 z-10 flex items-center gap-1"
+                >
+                  {render_slot(@actions)}
                 </div>
               </div>
 

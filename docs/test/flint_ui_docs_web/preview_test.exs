@@ -46,6 +46,28 @@ defmodule FlintUIDocsWeb.PreviewTest do
     assert count(document, "[data-preview-code]") == 1
   end
 
+  test "an actions slot renders in the canvas's top-right corner" do
+    document =
+      render_preview(%{
+        actions: [
+          %{
+            inner_block: fn _changed, _assigns ->
+              Phoenix.HTML.raw(~s(<button data-demo-action>Replay</button>))
+            end
+          }
+        ],
+        inner_block: [
+          %{
+            inner_block: fn _changed, _props ->
+              Phoenix.HTML.raw(~s(<span data-demo>Demo</span>))
+            end
+          }
+        ]
+      })
+
+    assert count(document, "[data-preview-canvas] [data-preview-actions] [data-demo-action]") == 1
+  end
+
   test "text and number controls are sized to the values they edit" do
     document =
       render_preview(%{

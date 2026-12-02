@@ -57,6 +57,7 @@ defmodule FlintUI do
   - `navlist`
   - `navlist_group`
   - `navlist_item`
+  - `number`
   - `page_content`
   - `page_header`
   - `page_section`
@@ -137,6 +138,7 @@ defmodule FlintUI do
     {:navlist, []},
     {:navlist_group, []},
     {:navlist_item, []},
+    {:number, [:replay_number]},
     {:page_content, []},
     {:page_header, []},
     {:page_section, []},

@@ -31,6 +31,19 @@ Contributor reference for settled decisions not yet shipped (excluded from Hex).
 
 ---
 
+## Countdown and motion helpers (`deferred`)
+
+**Settled decisions:**
+
+- **`countdown` is paused.** A live ticking display is a client clock: the server renders the target, a hook drives the digits, and the server must never trust it for expiry. If it returns, scope it to fixed units (days/hours/minutes/seconds) from `until` or `duration`, server-render the first paint, expose `pause` as an attribute, show the final value under reduced motion, and reuse `Number`'s formatter.
+- **No animation wrapper.** Motion is a styling concern, not a headless behavior. The reveal-on-scroll case is already a CSS transition gated on `Intersect`'s `data-intersected` hook; document that recipe and keep preset keyframes out of the bundle.
+
+**Open questions:**
+
+- Does a countdown belong in the base layer as a behavior, or in the styled layer as a recipe?
+
+---
+
 ## Group and input groups (`deferred`)
 
 **Settled decisions:**

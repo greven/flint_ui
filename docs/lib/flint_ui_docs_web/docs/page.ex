@@ -77,8 +77,10 @@ defmodule FlintUIDocsWeb.Docs.Page do
   its id, component name, controls, source, and state. Explicit attributes
   override it; pass `code`, `codes`, `collapsed`, `resizable`, `fullscreen`,
   `chrome`, `canvas_class`, `preview_only`, and `code_only` on the preview call.
-  Use `<DocsComponents.features>` and `<DocsComponents.snippets>` for structured
-  blocks that used to live in the section map.
+  Pass an `:actions` slot for demo-level controls in the canvas's top-right
+  corner, such as a replay button. Use `<DocsComponents.features>` and
+  `<DocsComponents.snippets>` for structured blocks that used to live in the
+  section map.
 
   Keep the `render_section/1` clauses together; Elixir warns when clauses of the
   same function are separated by other definitions. A section without a clause

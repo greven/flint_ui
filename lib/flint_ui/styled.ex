@@ -240,6 +240,7 @@ defmodule FlintUI.Styled do
     FlintUI.Styled.Navlist,
     FlintUI.Styled.NavlistGroup,
     FlintUI.Styled.NavlistItem,
+    FlintUI.Styled.Number,
     FlintUI.Styled.PageContent,
     FlintUI.Styled.PageHeader,
     FlintUI.Styled.PageSection,

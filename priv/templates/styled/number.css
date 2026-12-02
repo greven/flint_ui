@@ -1,0 +1,101 @@
+@layer components {
+    /* Number. Public input: `--fl-number-font-size`. The root is an inline
+     * element so a number sits in a sentence or a stat card. Tabular figures
+     * keep a changing value from shifting the surrounding copy, and the
+     * animated columns depend on them for a steady width.
+     *
+     * The base renders the formatted value as text and, when `animate` is set,
+     * an empty visual layer. The hook fills the visual layer and marks the root
+     * `data-animated`; until then the server text is the only thing shown. The
+     * value part stays in the document for assistive technology, so it is
+     * visually hidden rather than removed. */
+    [data-element="number"] {
+        position: relative;
+        display: inline-flex;
+        align-items: baseline;
+        font-family: var(--fl-font-sans);
+        font-size: var(--fl-number-font-size, var(--fl-font-size-md));
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    [data-element="number"][data-color] {
+        color: var(--fl-tone-on-surface, var(--fl-tone-on-soft));
+    }
+
+    [data-element="number"][data-size="sm"] {
+        --fl-number-font-size: var(--fl-font-size-sm);
+    }
+
+    [data-element="number"][data-size="lg"] {
+        --fl-number-font-size: var(--fl-font-size-lg);
+    }
+
+    [data-element="number"][data-size="xl"] {
+        --fl-number-font-size: var(--fl-font-size-xl);
+    }
+
+    [data-element="number"][data-size="2xl"] {
+        --fl-number-font-size: var(--fl-font-size-2xl);
+    }
+
+    [data-element="number"][data-size="3xl"] {
+        --fl-number-font-size: var(--fl-font-size-3xl);
+    }
+
+    [data-element="number"][data-size="4xl"] {
+        --fl-number-font-size: var(--fl-font-size-4xl);
+    }
+
+    /* The visual layer exists only for animation. Without the hook it stays
+     * empty and hidden, so a static number is just its text. */
+    [data-element="number"] > [data-part="visual"] {
+        display: none;
+    }
+
+    [data-element="number"][data-animated] > [data-part="visual"] {
+        display: inline-flex;
+        align-items: baseline;
+    }
+
+    /* The animated copy replaces the server text visually; the text itself
+     * stays in the accessibility tree. */
+    [data-element="number"][data-animated] > [data-part="value"] {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    /* One digit column. The strip holds the digits and slides vertically; the
+     * column clips it to a single line. The hook sets the strip's transform and
+     * transition duration inline, per digit. */
+    [data-element="number"] [data-part="column"] {
+        display: inline-block;
+        block-size: 1em;
+        overflow: hidden;
+        line-height: 1;
+        vertical-align: baseline;
+    }
+
+    [data-element="number"] [data-part="strip"] {
+        display: flex;
+        flex-direction: column;
+        transition: transform var(--fl-duration-slow) var(--fl-ease-out);
+        will-change: transform;
+    }
+
+    [data-element="number"] [data-part="digit"] {
+        block-size: 1em;
+        line-height: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-element="number"] [data-part="strip"] {
+            transition: none;
+        }
+    }
+}
