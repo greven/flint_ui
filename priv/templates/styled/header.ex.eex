@@ -9,8 +9,10 @@ maps `sticky`, `surface`, `outline`, `blur`, `nav_position`, `toggle_position`,
 is used.
 `:brand`, `:nav`, `:actions`, `:mobile`, and `:secondary` map onto the headless
 zones. Each region slot accepts a `class` that is merged onto its wrapper so
-you can hide or restyle a region without an extra element. Headless structure
-and the mobile disclosure come from `FlintUI.header`.
+you can hide or restyle a region without an extra element. The bar's block size
+follows its content, so size the navbar, buttons, and brand to make it slimmer
+or taller. Headless structure and the mobile disclosure come from
+`FlintUI.header`.
 """
 <%= @attrs %>
 <%= @slots %>
@@ -21,7 +23,6 @@ def <%= @name %>(assigns) do
   ~H"""
   <FlintUI.header
     data-header
-    data-size={@size}
     data-sticky={@sticky}
     data-surface={@surface}
     data-outline={@outline}

@@ -94,29 +94,18 @@
         position: static;
     }
 
-    /* `size` scales the bar while keeping the three-column arrangement. The
-     * content row is centered in the taller bar. */
-    [data-element="header"][data-size="sm"] > [data-part="bar"] {
-        min-block-size: 3rem;
-        align-content: center;
-    }
-
-    [data-element="header"][data-size="lg"] > [data-part="bar"] {
-        min-block-size: 5.5rem;
-        align-content: center;
-    }
-
+    /* The bar is sized by its content: the slot content defines the row height
+     * and the block padding frames it. Size the navbar, buttons, and brand to
+     * make the bar slimmer or taller instead of scaling the header itself. */
     [data-element="header"] > [data-part="bar"] {
         box-sizing: border-box;
         display: grid;
         grid-template-columns: 1fr auto 1fr;
         grid-template-areas: "brand nav actions";
-        grid-template-rows: minmax(calc(3.5rem - 2 * var(--fl-spacing-sm)), auto);
         align-content: start;
         align-items: center;
         column-gap: var(--fl-spacing-md);
         row-gap: var(--fl-spacing-sm);
-        min-block-size: 3.5rem;
         padding-block: var(--fl-spacing-sm);
         padding-inline: var(--fl-header-padding-inline);
     }

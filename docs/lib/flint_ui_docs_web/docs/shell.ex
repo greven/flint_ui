@@ -250,8 +250,9 @@ defmodule FlintUIDocsWeb.Docs.Shell do
     <.prose content={
       ~s|The header slot is a plain wrapper. To make a page-layout header stick, put the sticky positioning on the slot itself, for example
       `<:header class="fl-sticky fl-top-0 fl-z-20">`, and keep the header static with `sticky={false}`. A sticky component inside the slot cannot outlive its wrapper,
-      so the wrapper is the element that must stick. Set `--fl-shell-offset` to the header's block size (the default bar is `3.5rem`) so the sidebar and aside rails
-      stop below it. The docs site uses this pattern for its two-row site header.|
+      so the wrapper is the element that must stick. Set `--fl-shell-offset` to the header's block size so the sidebar and aside rails
+      stop below it; the bar height follows its content, so measure it or derive the offset from the same control size and padding you use in the header.
+      The docs site uses this pattern for its two-row site header.|
     } />
     <.prose content={
       ~s|The header keeps its own bottom border. Pass `outline={false}` to the header when the bar should blend into the body; shell's `outline`

@@ -136,7 +136,6 @@ defmodule FlintUIDocsWeb.Docs.Navbar do
           container
           surface="solid"
           sticky={false}
-          size="sm"
           collapse="never"
           class="fl-rounded-md fl-overflow-hidden"
           style="--fl-header-container-size: 32rem; --fl-header-padding-inline: var(--fl-spacing-md)"
