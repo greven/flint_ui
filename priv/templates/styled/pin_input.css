@@ -1,0 +1,108 @@
+@layer components {
+    /* Pin input. Public input: `--fl-pin-input-color`. Cells opt into the
+     * shared field primitive, so the size, radius, invalid, disabled, and
+     * read-only states stay in step with the rest of the form fields. This part
+     * only supplies the square cell geometry, the centered display type, and
+     * the filled accent. */
+    [data-element="pin_input"][data-pin_input] {
+        --fl-pin-input-color: var(--fl-tone, var(--fl-color-primary));
+        --_pin-cell-size: 2.5rem;
+        --_pin-font-size: var(--fl-font-size-xl);
+
+        /* A cell's accent belongs to the cell, but an invalid field overrides
+         * these inputs on the control itself. */
+        --fl-focus-ring-color: var(--fl-pin-input-color);
+        --fl-focus-border-color: var(--fl-pin-input-color);
+
+        min-inline-size: 0;
+    }
+
+    [data-element="pin_input"][data-pin_input] > [data-part="label"] {
+        display: block;
+        min-inline-size: 0;
+    }
+
+    [data-element="pin_input"][data-pin_input] > [data-part="group"] {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--fl-spacing-sm);
+        min-inline-size: 0;
+    }
+
+    [data-element="pin_input"][data-pin_input] > [data-part="group"] > [data-part="input"] {
+        box-sizing: border-box;
+        flex: none;
+        inline-size: var(--_pin-cell-size);
+        block-size: var(--_pin-cell-size);
+        min-inline-size: 0;
+        min-block-size: 0;
+        margin: 0;
+        padding: 0;
+        border-color: var(--fl-field-border);
+        border-radius: var(--fl-control-radius);
+        background-color: var(--fl-field-fill);
+        color: var(--fl-color-text);
+        caret-color: var(--fl-pin-input-color);
+        font-family: var(--fl-font-mono);
+        font-size: var(--_pin-font-size);
+        font-weight: var(--fl-font-weight-semibold);
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+        text-align: center;
+        transition:
+            background-color var(--fl-duration-fast) var(--fl-ease-out),
+            border-color var(--fl-duration-fast) var(--fl-ease-out),
+            box-shadow var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="pin_input"][data-pin_input]
+        > [data-part="group"]
+        > [data-part="input"][data-filled] {
+        border-color: color-mix(
+            in oklab,
+            var(--fl-pin-input-color) 40%,
+            var(--fl-field-border)
+        );
+    }
+
+    [data-element="pin_input"][data-pin_input]
+        > [data-part="group"]
+        > [data-part="input"]:hover:not(:disabled):not([readonly]) {
+        border-color: color-mix(
+            in oklab,
+            var(--fl-pin-input-color) 55%,
+            var(--fl-field-border)
+        );
+    }
+
+    /* The primitive dims the invalid field and colors the cell border; the
+     * explicit rule keeps the filled accent from winning over it. */
+    [data-element="pin_input"][data-pin_input][data-invalid]
+        > [data-part="group"]
+        > [data-part="input"] {
+        border-color: var(--fl-color-danger);
+    }
+
+    /* Sizes use the shared control heights for the square and the type scale
+     * for the character. A cell stays square at every step. */
+    [data-element="pin_input"][data-pin_input][data-size="xs"] {
+        --_pin-cell-size: 1.625rem;
+        --_pin-font-size: var(--fl-font-size-md);
+    }
+
+    [data-element="pin_input"][data-pin_input][data-size="sm"] {
+        --_pin-cell-size: 1.875rem;
+        --_pin-font-size: var(--fl-font-size-lg);
+    }
+
+    [data-element="pin_input"][data-pin_input][data-size="lg"] {
+        --_pin-cell-size: 2.75rem;
+        --_pin-font-size: var(--fl-font-size-2xl);
+    }
+
+    [data-element="pin_input"][data-pin_input][data-size="xl"] {
+        --_pin-cell-size: 3rem;
+        --_pin-font-size: var(--fl-font-size-3xl);
+    }
+}

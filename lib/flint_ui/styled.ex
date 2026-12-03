@@ -245,6 +245,7 @@ defmodule FlintUI.Styled do
     FlintUI.Styled.PageContent,
     FlintUI.Styled.PageHeader,
     FlintUI.Styled.PageSection,
+    FlintUI.Styled.PinInput,
     FlintUI.Styled.Popover,
     FlintUI.Styled.Progress,
     FlintUI.Styled.ProgressGroup,

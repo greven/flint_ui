@@ -58,6 +58,7 @@ defmodule FlintUI.StyledTest do
                :page_content,
                :page_header,
                :page_section,
+               :pin_input,
                :popover,
                :progress,
                :progress_group,

@@ -62,6 +62,7 @@ defmodule FlintUI do
   - `page_content`
   - `page_header`
   - `page_section`
+  - `pin_input`
   - `popover`
   - `progress`
   - `progress_group`
@@ -151,6 +152,7 @@ defmodule FlintUI do
     {:page_content, []},
     {:page_header, []},
     {:page_section, []},
+    {:pin_input, []},
     {:popover, [:open_popover, :close_popover, :toggle_popover]},
     {:progress, []},
     {:progress_group, []},
