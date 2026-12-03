@@ -27,6 +27,23 @@
         border-color: var(--fl-focus-border-color, revert-layer);
     }
 
+    /* Field actions are quiet icon buttons with a transparent border, so they
+     * get the same full-color edge as the field around them. */
+    [data-element="input"][data-input]
+        > [data-part="row"]
+        > [data-part="clear"]:focus-visible,
+    [data-element="select"][data-select]
+        > [data-part="control"]
+        > [data-part="clear"]:focus-visible,
+    [data-element="select"][data-select]
+        > [data-part="control"]
+        > [data-part="trigger"]
+        > [data-part="chips"]
+        > [data-part="chip"]
+        > [data-part="chip_remove"]:focus-visible {
+        border-color: var(--fl-focus-border-color, revert-layer);
+    }
+
     /* The combobox input sits inside the control box, so the ring belongs on
      * the box. The input's own outline is suppressed in select.css. */
     [data-element="select"][data-select]

@@ -254,7 +254,9 @@
         block-size: var(--_input-clear-size);
         margin: 0 var(--_input-field-padding) 0 0;
         padding: 0;
-        border: 0;
+        /* Transparent so the shared focus layer can color the border without
+         * shifting the icon when the button takes focus. */
+        border: 1px solid transparent;
         border-radius: var(--fl-radius-sm);
         background: transparent;
         color: var(--fl-color-text-muted);
@@ -265,12 +267,6 @@
     [data-element="input"][data-input] > [data-part="row"] > [data-part="clear"]:hover {
         background-color: var(--fl-color-surface-subtle);
         color: var(--fl-color-text);
-    }
-
-    [data-element="input"][data-input] > [data-part="row"] > [data-part="clear"]:focus-visible {
-        outline: var(--fl-focus-ring-width) var(--fl-focus-ring-style)
-            color-mix(in oklab, var(--fl-focus-ring-color) var(--fl-focus-ring-alpha), transparent);
-        outline-offset: var(--fl-focus-ring-offset);
     }
 
     [data-element="input"][data-input] > [data-part="row"] > [data-part="clear"][hidden] {

@@ -213,6 +213,7 @@
         > [data-part="chips"]
         > [data-part="chip"]
         > [data-part="chip_remove"] {
+        box-sizing: border-box;
         display: inline-flex;
         flex: none;
         align-items: center;
@@ -221,7 +222,9 @@
         block-size: 1.25em;
         margin: 0;
         padding: 0;
-        border: 0;
+        /* Transparent so the shared focus layer can color the border without
+         * shifting the icon when the button takes focus. */
+        border: 1px solid transparent;
         border-radius: var(--fl-radius-xs);
         background: transparent;
         color: var(--fl-color-text-muted);
@@ -274,6 +277,7 @@
     }
 
     [data-element="select"][data-select] > [data-part="control"] > [data-part="clear"] {
+        box-sizing: border-box;
         display: inline-flex;
         flex: none;
         align-items: center;
@@ -282,7 +286,9 @@
         block-size: var(--_select-icon-size);
         margin: 0;
         padding: 0;
-        border: 0;
+        /* Transparent so the shared focus layer can color the border without
+         * shifting the icon when the button takes focus. */
+        border: 1px solid transparent;
         border-radius: var(--fl-radius-sm);
         background: transparent;
         color: var(--fl-color-text-muted);
