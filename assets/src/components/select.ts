@@ -48,6 +48,24 @@ function sameValues(left: string[], right: string[]): boolean {
   return left.length === right.length && left.every((value, index) => value === right[index]);
 }
 
+function createRemoveIcon(): SVGSVGElement {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("width", "14");
+  svg.setAttribute("height", "14");
+  svg.setAttribute("aria-hidden", "true");
+
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", "M6 6l12 12M18 6L6 18");
+  path.setAttribute("stroke", "currentColor");
+  path.setAttribute("stroke-linecap", "round");
+  path.setAttribute("stroke-width", "2");
+  svg.append(path);
+
+  return svg;
+}
+
 /**
  * Owns the client-side half of a custom select: opening, filtering, active
  * option tracking, selection, chips, and form value synchronization.
@@ -406,7 +424,7 @@ export class Select extends FlintHook {
         remove.setAttribute("data-part", "chip_remove");
         remove.dataset.value = value;
         remove.setAttribute("aria-label", `${this.removeLabel} ${label}`);
-        remove.textContent = "×";
+        remove.appendChild(createRemoveIcon());
         chip.appendChild(remove);
       }
 

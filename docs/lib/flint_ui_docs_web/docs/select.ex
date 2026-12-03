@@ -27,6 +27,7 @@ defmodule FlintUIDocsWeb.Docs.Select do
       %{tab: :styled, section: :usage, id: :searchable, title: "Searchable"},
       %{tab: :styled, section: :usage, id: :multiple, title: "Multiple"},
       %{tab: :styled, section: :usage, id: :tag, title: "Custom Tags"},
+      %{tab: :styled, section: :usage, id: :header_footer, title: "Header and Footer"},
       %{tab: :styled, section: :usage, id: :option, title: "Custom Options"},
       %{tab: :styled, section: :usage, id: :field, title: "Form Fields and Errors"},
       %{tab: :styled, section: :usage, id: :disabled, title: "Disabled and Clearable"},
@@ -256,6 +257,55 @@ defmodule FlintUIDocsWeb.Docs.Select do
               {option.label}
             </span>
           </:tag>
+        </Components.select>
+      </div>
+    </.preview>
+    """
+  end
+
+  def render_section(%{section: :usage, id: :header_footer} = assigns) do
+    assigns = Map.put(assigns, :options, options())
+
+    ~H"""
+    <.prose content="The `:header` and `:footer` slots render inside the popup but outside the scrollable listbox. A separator divides each region from the options, so the chrome stays visible while the list scrolls. Use them for context, bulk actions, or a result count." />
+
+    <.preview
+      {assigns}
+      code={~S|<.select
+      id="countries"
+      name="countries"
+      label="Countries"
+      options={@countries}
+      value={["pt", "br"]}
+      multiple
+      searchable
+      clearable
+    >
+      <:header>
+        <span class="fl-text-xs fl-text-muted">Country list</span>
+      </:header>
+      <:footer>
+        <span class="fl-text-xs fl-text-muted">2 of 5 selected</span>
+      </:footer>
+    </.select>|}
+    >
+      <div class="fl-w-full fl-max-w-sm">
+        <Components.select
+          id="select-header-footer-countries"
+          name="countries"
+          label="Countries"
+          options={@options}
+          value={["pt", "br"]}
+          multiple
+          searchable
+          clearable
+        >
+          <:header>
+            <span class="fl-text-xs fl-text-muted">Country list</span>
+          </:header>
+          <:footer>
+            <span class="fl-text-xs fl-text-muted">2 of 5 selected</span>
+          </:footer>
         </Components.select>
       </div>
     </.preview>

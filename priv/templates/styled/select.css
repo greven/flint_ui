@@ -11,6 +11,8 @@
         --_select-control-height: var(--fl-control-height-md);
         --_select-icon-size: var(--fl-control-icon-md);
         --_select-row-height: max(calc(var(--_select-control-height) * 0.66), calc(var(--fl-control-line-height-sm) + 2px));
+        /* The inset from the field's inner edge to the first tag row. */
+        --_select-tag-inset: calc((var(--_select-control-height) - var(--_select-row-height)) / 2 - 1px);
 
         position: relative;
         min-inline-size: 0;
@@ -56,7 +58,13 @@
      * first tag row keeps the same border-box height as the empty control. */
     [data-element="select"][data-select][data-multiple][data-display="tags"] > [data-part="control"] {
         align-items: flex-start;
-        padding-block: calc((var(--_select-control-height) - var(--_select-row-height)) / 2 - 1px);
+        padding-block: var(--_select-tag-inset);
+    }
+
+    /* The first tag starts at the same inset as the block padding; the
+     * placeholder keeps the field's normal inline padding while no tag exists. */
+    [data-element="select"][data-select][data-multiple][data-display="tags"][data-filled] > [data-part="control"] {
+        padding-inline-start: var(--_select-tag-inset);
     }
 
     [data-element="select"][data-select] > [data-part="control"] > [data-part="trigger"] {
@@ -120,7 +128,7 @@
         max-inline-size: 100%;
         min-block-size: var(--_select-row-height);
         padding-inline: calc(var(--fl-spacing-sm) * 0.75) calc(var(--fl-spacing-xs) * 0.5);
-        border: 1px solid var(--fl-color-border);
+        border: 1px solid var(--fl-color-border-strong);
         border-radius: var(--fl-radius-sm);
         background-color: var(--fl-color-surface-soft);
         color: var(--fl-color-text);
@@ -166,6 +174,19 @@
         > [data-part="chip_remove"]:hover {
         background-color: var(--fl-color-surface-strong);
         color: var(--fl-color-text);
+    }
+
+    [data-element="select"][data-select]
+        > [data-part="control"]
+        > [data-part="trigger"]
+        > [data-part="chips"]
+        > [data-part="chip"]
+        > [data-part="chip_remove"]
+        > svg {
+        display: block;
+        flex: none;
+        inline-size: 0.875rem;
+        block-size: 0.875rem;
     }
 
     [data-element="select"][data-select] > [data-part="control"] > [data-part="indicator"] {
@@ -244,6 +265,17 @@
         overflow: visible;
         opacity: 0;
         --fl-motion-pop-translate: 0 -2px;
+    }
+
+    [data-element="select"][data-select] > [data-part="content"] > [data-part="header"],
+    [data-element="select"][data-select] > [data-part="content"] > [data-part="footer"] {
+        padding: var(--fl-spacing-sm) calc(var(--fl-spacing) * 1.5);
+    }
+
+    [data-element="select"][data-select] > [data-part="content"] > [data-part="separator"] {
+        block-size: 1px;
+        margin: 0;
+        background: var(--fl-color-border);
     }
 
     [data-element="select"][data-select] > [data-part="content"] > [data-part="listbox"] {
@@ -350,6 +382,12 @@
         opacity: var(--fl-disabled-opacity, 0.4);
         cursor: not-allowed;
         pointer-events: none;
+    }
+
+    /* An empty list has no scrollable options; hiding it removes its padding
+     * so the empty state sits on the popup's centerline instead of below it. */
+    [data-element="select"][data-select] > [data-part="content"][data-empty] > [data-part="listbox"] {
+        display: none;
     }
 
     [data-element="select"][data-select] > [data-part="content"] > [data-part="empty"] {

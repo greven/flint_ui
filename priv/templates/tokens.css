@@ -296,7 +296,7 @@
 
     /* Chrome borders. */
     --fl-color-border-subtle: color-mix(in oklab, var(--fl-surface-ink) 7%, var(--fl-color-surface));
-    --fl-color-border: color-mix(in oklab, var(--fl-surface-ink) 10%, var(--fl-color-surface));
+    --fl-color-border: color-mix(in oklab, var(--fl-surface-ink) 12%, var(--fl-color-surface));
     --fl-color-border-strong: color-mix(in oklab, var(--fl-surface-ink) 18%, var(--fl-color-surface));
     --fl-color-ring: light-dark(var(--fl-color-gray-400), var(--fl-color-gray-500));
 

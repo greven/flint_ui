@@ -67,6 +67,15 @@ defmodule FlintUI.Styled.SelectTest do
         </.select>
         """
       end
+
+      def header_footer(assigns) do
+        ~H"""
+        <.select id="filter" name="filter" label="Filter" options={[%{value: "a", label: "A"}]}>
+          <:header><span data-test="header">Recent</span></:header>
+          <:footer><span data-test="footer">1 result</span></:footer>
+        </.select>
+        """
+      end
       ''')
 
     %{wrapper: wrapper}
@@ -112,5 +121,13 @@ defmodule FlintUI.Styled.SelectTest do
     assert TestDOM.text(document, ~s([data-part="option"])) == "Ada"
     assert attr(document, :select, "data-element") == ["select"]
     assert TestDOM.text(document, ~s([data-part="empty"])) == "Nothing here"
+  end
+
+  test "forwards the header and footer slots", %{wrapper: wrapper} do
+    document = render(wrapper, :header_footer)
+
+    assert TestDOM.text(document, ~s([data-part="header"])) == "Recent"
+    assert TestDOM.text(document, ~s([data-part="footer"])) == "1 result"
+    assert LazyHTML.query(document, ~s([data-part="separator"])) |> Enum.count() == 2
   end
 end

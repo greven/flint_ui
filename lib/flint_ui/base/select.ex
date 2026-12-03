@@ -51,6 +51,10 @@ defmodule FlintUI.Base.Select do
   button or link would break the combobox focus model. The `:empty` slot replaces
   the empty message.
 
+  The `:header` and `:footer` slots render inside the popup, outside the
+  scrollable listbox, with a divider between each region and the options. Use
+  them for context, bulk actions, or a result count.
+
   With `display="tags"`, the `:tag` slot replaces the inner content of each tag.
   The base keeps the tag wrapper and its remove button, so the slot only supplies
   the visual body:
@@ -445,6 +449,31 @@ defmodule FlintUI.Base.Select do
           name: "[data-align]",
           value: ~s("start" | "center" | "end"),
           description: "The resolved alignment after collision handling."
+        },
+        %Meta.PartAttr{
+          name: "[data-empty]",
+          value: "boolean",
+          description:
+            "Present while no option is visible. The theme hides the listbox and shows the empty state."
+        }
+      ],
+      header: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "header",
+          description: "Optional content above the listbox when the `:header` slot is given."
+        }
+      ],
+      separator: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "separator",
+          description: "Divides the header or footer region from the listbox."
+        },
+        %Meta.PartAttr{
+          name: "role",
+          value: "separator",
+          description: "Exposes the divider as a structural separator."
         }
       ],
       listbox: [
@@ -572,6 +601,13 @@ defmodule FlintUI.Base.Select do
           name: "hidden",
           value: "boolean",
           description: "Managed by the hook when filtering hides every option."
+        }
+      ],
+      footer: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "footer",
+          description: "Optional content below the listbox when the `:footer` slot is given."
         }
       ],
       hint: [
@@ -739,6 +775,7 @@ defmodule FlintUI.Base.Select do
     display = selection_display(assigns, multiple)
     max = max_value(assigns)
     search_threshold = search_threshold(assigns)
+    options = Map.get(assigns, :options) || []
     values = normalize_values(value_of(assigns), multiple)
     maxed = cap_reached?(values, multiple, max)
     errors = field_errors(assigns)
@@ -846,7 +883,15 @@ defmodule FlintUI.Base.Select do
         "data-state" => "closed",
         "data-side" => Map.get(assigns, :placement, "bottom"),
         "data-align" => Map.get(assigns, :align, "start"),
+        "data-empty" => options == [],
         "data-elevation" => true
+      },
+      header: %{
+        "data-part" => "header"
+      },
+      separator: %{
+        "data-part" => "separator",
+        "role" => "separator"
       },
       listbox: %{
         "data-part" => "listbox",
@@ -873,6 +918,9 @@ defmodule FlintUI.Base.Select do
       },
       empty: %{
         "data-part" => "empty"
+      },
+      footer: %{
+        "data-part" => "footer"
       },
       hint: %{
         "data-part" => "hint"
@@ -1030,6 +1078,14 @@ defmodule FlintUI.Base.Select do
     doc:
       "Replaces the inner content of each tag when `display=\"tags\"`. The block receives the normalized option map. The base keeps the tag wrapper and remove button; keep the slot presentational, because the hook clones it for newly selected values."
 
+  slot :header,
+    doc:
+      "Content rendered above the listbox, inside the popup, and separated from the options by a divider."
+
+  slot :footer,
+    doc:
+      "Content rendered below the listbox, inside the popup, and separated from the options by a divider."
+
   slot :empty,
     doc: "Content shown when the list has no visible option. Replaces `empty_message`."
 
@@ -1133,6 +1189,9 @@ defmodule FlintUI.Base.Select do
       </template>
 
       <div {@flint_parts[:content]}>
+        <div :if={@header != []} {@flint_parts[:header]}>{render_slot(@header)}</div>
+        <div :if={@header != []} {@flint_parts[:separator]}></div>
+
         <div {@flint_parts[:listbox]}>
           <div
             :for={option <- @options}
@@ -1183,6 +1242,9 @@ defmodule FlintUI.Base.Select do
             {render_slot(@empty)}
           <% end %>
         </div>
+
+        <div :if={@footer != []} {@flint_parts[:separator]}></div>
+        <div :if={@footer != []} {@flint_parts[:footer]}>{render_slot(@footer)}</div>
       </div>
 
       <p :if={@hint} id={@hint_id} {@flint_parts[:hint]}>{@hint}</p>

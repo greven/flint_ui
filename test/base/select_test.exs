@@ -81,6 +81,15 @@ defmodule FlintUI.Base.SelectTest do
       """
     end
 
+    def header_footer(assigns) do
+      ~H"""
+      <.select id="filter" name="filter" label="Filter" options={[%{value: "a", label: "A"}]}>
+        <:header><span data-test="header">Recent</span></:header>
+        <:footer><span data-test="footer">1 result</span></:footer>
+      </.select>
+      """
+    end
+
     def generated(assigns) do
       ~H"""
       <.select name="user[country]" label="Country" options={[]} />
@@ -339,9 +348,27 @@ defmodule FlintUI.Base.SelectTest do
 
     assert TestDOM.text(html, ~s([data-part="empty"])) == "Nothing here"
     refute attr(html, ~s([data-part="empty"]), "hidden")
+    assert attr(html, ~s([data-part="content"]), "data-empty") == ""
 
     html = render(options: [])
     assert TestDOM.text(html, ~s([data-part="empty"])) == "No options"
+    assert attr(html, ~s([data-part="content"]), "data-empty") == ""
+
+    html = render()
+    refute attr(html, ~s([data-part="content"]), "data-empty")
+  end
+
+  test "renders the header and footer slots around the listbox with separators" do
+    html = render_component(&TestComponent.header_footer/1, %{}) |> TestDOM.parse()
+
+    assert TestDOM.text(html, ~s([data-part="content"] > [data-part="header"])) == "Recent"
+    assert TestDOM.text(html, ~s([data-part="content"] > [data-part="footer"])) == "1 result"
+
+    separators = TestDOM.query(html, ~s([data-part="content"] > [data-part="separator"]))
+    assert Enum.count(separators) == 2
+    assert attr(html, ~s([data-part="separator"]), "role") == "separator"
+
+    refute TestDOM.empty?(html, ~s([data-part="content"] > [data-part="listbox"]))
   end
 
   test "shows an unknown selected value as its raw value" do

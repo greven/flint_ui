@@ -163,6 +163,11 @@ do not declare or document them until they work.
   keep it presentational; avoid interactive nodes, LiveView bindings, and
   duplicate ids. Server renders one inert `<template>` per option to support
   that cloning.
+- `:header` — content above the listbox, inside the popup, separated from the
+  options by a divider. Use it for context or bulk actions.
+- `:footer` — content below the listbox, inside the popup, separated from the
+  options by a divider. The header and footer stay outside the listbox role and
+  do not scroll with the options.
 - `:empty` — content shown when the list has no visible options.
 
 No custom trigger slot in v1. The trigger owns the combobox input, tags, ARIA,
@@ -211,12 +216,16 @@ root                     [data-element="select"][data-part="root"]
     clear                [data-part="clear"]        (native button)
     indicator            [data-part="indicator"]    (decorative chevron)
   content                [data-part="content"][popover="manual"]
+    header               [data-part="header"]        (:header slot)
+    separator            [data-part="separator"][role="separator"]
     listbox              [data-part="listbox"][role="listbox"]
       option             [data-part="option"][role="option"]
         option_label     [data-part="option_label"]
         option_description [data-part="option_description"]
         option_indicator [data-part="option_indicator"]
     empty                [data-part="empty"]
+    separator            [data-part="separator"][role="separator"]
+    footer               [data-part="footer"]        (:footer slot)
   hint                   [data-part="hint"]
   error                  [data-part="error"]
     error_icon           [data-part="error_icon"]
@@ -468,16 +477,20 @@ New entry `FlintUI.Styled.Select` with:
   for this component; keep it a scale.
 - One public var in v1: `--fl-select-max-height` (default `20rem`). The
   `max_height` attribute writes it in pixels on the listbox.
-- Wrapper template forwards `class`, `rest`, `:option`, `:tag`, and `:empty`; it adds
-  `data-select`, `data-field`, `data-size`, and `data-radius` to the root via
-  `root_attrs`, like the input wrapper.
+- Wrapper template forwards `class`, `rest`, `:option`, `:tag`, `:header`,
+  `:footer`, and `:empty`; it adds `data-select`, `data-field`, `data-size`, and
+  `data-radius` to the root via `root_attrs`, like the input wrapper.
 
 Theme CSS (`priv/templates/styled/select.css`):
 
 - Root layout; `control` chrome comes from `field.css`.
 - Trigger layout, tags, search input reset, indicator rotation in the open
   state, clear button, option rows (hover/active/selected/disabled/description),
-  check indicator, empty state, content elevation and max height.
+  check indicator, header/footer dividers, empty state, content elevation and
+  max height. In tag mode, a filled control uses the block inset as its inline
+  start padding so the first tag lines up with the vertical gap. An empty list
+  hides the listbox so its padding does not push the empty message below the
+  popup's center.
 - Use the shared field fill/border/placeholder inputs and `color-mix` for the
   active/selected fills; no component-level radius var.
 - Add the select's focused control to `priv/templates/focus.css`:
@@ -545,6 +558,7 @@ Base (`test/base/select_test.exs`):
   `aria-required`.
 - `:option` slot replaces inner content while keeping roles/ARIA.
 - `:tag` slot replaces tag content; inert templates support client-side cloning.
+- `:header` and `:footer` slots render around the listbox with separators.
 - `:empty` slot and `empty_message`.
 - Unknown selected value still renders selected/raw label.
 - `max_height` inline var, placement/align/offset data.
@@ -554,7 +568,7 @@ Styled (`test/styled/select_test.exs`):
 
 - Adds `data-select`, `data-field`, `data-size`, `data-radius`.
 - Forwards base attrs, `class`, `rest`.
-- Forwards `:option`, `:tag`, and `:empty`.
+- Forwards `:option`, `:tag`, `:header`, `:footer`, and `:empty`.
 - `max_height` maps to the listbox style.
 - Generated wrapper declares all base attrs/slots.
 

@@ -338,6 +338,7 @@ describe("Select hook", () => {
     expect(el.querySelector('[data-part="chip"][data-value="us"]')?.textContent).toContain(
       "United States",
     );
+    expect(el.querySelector('[data-part="chip_remove"] svg')).not.toBeNull();
 
     click(el.querySelector('[data-part="chip_remove"][data-value="pt"]') as HTMLElement);
     await flush();
