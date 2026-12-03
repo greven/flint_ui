@@ -14,9 +14,9 @@ interface SetupOptions {
   closeDelay?: number;
   portal?: boolean;
   arrow?: boolean;
-  openEvent?: string;
-  closeEvent?: string;
-  toggleEvent?: string;
+  onOpen?: string;
+  onClose?: string;
+  onToggle?: string;
 }
 
 interface PositionerMock {
@@ -46,9 +46,9 @@ function setup(options: SetupOptions = {}) {
     closeDelay = 0,
     portal = false,
     arrow = true,
-    openEvent,
-    closeEvent,
-    toggleEvent,
+    onOpen,
+    onClose,
+    onToggle,
   } = options;
 
   document.body.innerHTML = `
@@ -66,9 +66,9 @@ function setup(options: SetupOptions = {}) {
         data-close-delay="${closeDelay}"
         ${dismissible ? "data-dismissible" : ""}
         ${openOnHover ? "data-open-on-hover" : ""}
-        ${openEvent ? `data-open-event="${openEvent}"` : ""}
-        ${closeEvent ? `data-close-event="${closeEvent}"` : ""}
-        ${toggleEvent ? `data-toggle-event="${toggleEvent}"` : ""}
+        ${onOpen ? `data-on-open="${onOpen}"` : ""}
+        ${onClose ? `data-on-close="${onClose}"` : ""}
+        ${onToggle ? `data-on-toggle="${onToggle}"` : ""}
       >
         <button>Open</button>
         <div
@@ -486,9 +486,9 @@ describe("Popover hook", () => {
 
   it("pushes configured server events on open and close", async () => {
     const { trigger, hook } = setup({
-      openEvent: "opened",
-      closeEvent: "closed",
-      toggleEvent: "toggled",
+      onOpen: "opened",
+      onClose: "closed",
+      onToggle: "toggled",
     });
     const push = vi.spyOn(hook, "pushEvent").mockImplementation(async () => {});
 

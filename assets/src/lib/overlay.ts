@@ -65,11 +65,11 @@ export function pushStateEvents(
 
   const isOpen = state === "open";
   const payload = { id: element.id, open: isOpen };
-  const { openEvent, closeEvent, toggleEvent } = element.dataset;
+  const { onOpen, onClose, onToggle } = element.dataset;
 
-  if (isOpen && openEvent) push(openEvent, payload);
-  if (!isOpen && closeEvent) push(closeEvent, payload);
-  if (toggleEvent) push(toggleEvent, payload);
+  if (isOpen && onOpen) push(onOpen, payload);
+  if (!isOpen && onClose) push(onClose, payload);
+  if (onToggle) push(onToggle, payload);
 }
 
 /**

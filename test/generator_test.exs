@@ -403,7 +403,7 @@ defmodule FlintUI.GeneratorTest do
     assert source =~ "data-justify={@justify}"
 
     assert source =~
-             "include: ~w(id activation_mode change_event disabled fadable findable label loop orientation scrollable value)"
+             "include: ~w(id activation_mode disabled fadable findable label loop on_change orientation scrollable value)"
 
     assert source =~ "<:tab"
     assert source =~ ":let={attrs}"

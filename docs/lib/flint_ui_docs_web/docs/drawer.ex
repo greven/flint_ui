@@ -231,7 +231,7 @@ defmodule FlintUIDocsWeb.Docs.Drawer do
 
   def render_section(%{section: :usage, id: :controlled} = assigns) do
     ~H"""
-    <.prose content="`opened` is the server-driven state. Set `close_event` (and optionally `open_event` or `toggle_event`) to push user changes back to the server. Server-driven changes do not echo those events." />
+    <.prose content="`opened` is the server-driven state. Set `on_close` (and optionally `on_open` or `on_toggle`) to push user changes back to the server. Server-driven changes do not echo those events." />
     <.preview {assigns} code={controlled_code()} code_only />
     """
   end
@@ -389,8 +389,8 @@ defmodule FlintUIDocsWeb.Docs.Drawer do
     <.drawer
       id="filters"
       opened={@filters_open}
-      close_event="filters_closed"
-      toggle_event="filters_toggled"
+      on_close="filters_closed"
+      on_toggle="filters_toggled"
     >
       <:title>Filters</:title>
       ...

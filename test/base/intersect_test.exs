@@ -19,7 +19,7 @@ defmodule FlintUI.Base.IntersectTest do
         root={@root}
         root_margin={@root_margin}
         once={@once}
-        intersect_event={@intersect_event}
+        on_intersect={@on_intersect}
         disabled={@disabled}
         class={@class}
         data-role="test"
@@ -31,7 +31,7 @@ defmodule FlintUI.Base.IntersectTest do
 
     def sentinel(assigns) do
       ~H"""
-      <.intersect id="sentinel" intersect_event="load_more" />
+      <.intersect id="sentinel" on_intersect="load_more" />
       """
     end
 
@@ -49,7 +49,7 @@ defmodule FlintUI.Base.IntersectTest do
     root: nil,
     root_margin: "0px",
     once: false,
-    intersect_event: nil,
+    on_intersect: nil,
     disabled: false,
     class: nil
   }
@@ -75,7 +75,7 @@ defmodule FlintUI.Base.IntersectTest do
 
     refute attr(document, "data-root")
     refute attr(document, "data-once")
-    refute attr(document, "data-intersect-event")
+    refute attr(document, "data-on-intersect")
     refute attr(document, "data-disabled")
     refute attr(document, "data-enhanced")
     refute attr(document, "data-intersecting")
@@ -96,14 +96,14 @@ defmodule FlintUI.Base.IntersectTest do
         root: "timeline",
         root_margin: "400px 0px",
         once: true,
-        intersect_event: "item_seen"
+        on_intersect: "item_seen"
       )
 
     assert attr(document, "data-threshold") == "0 0.5 1"
     assert attr(document, "data-root") == "timeline"
     assert attr(document, "data-root-margin") == "400px 0px"
     assert attr(document, "data-once") == ""
-    assert attr(document, "data-intersect-event") == "item_seen"
+    assert attr(document, "data-on-intersect") == "item_seen"
   end
 
   test "disabled renders the element without the hook" do
@@ -127,7 +127,7 @@ defmodule FlintUI.Base.IntersectTest do
 
     assert TestDOM.text(document, @selector) == ""
     assert TestDOM.empty?(document, "#{@selector} *")
-    assert attr(document, "data-intersect-event") == "load_more"
+    assert attr(document, "data-on-intersect") == "load_more"
   end
 
   test "rejects a viewport binding on the observer root" do

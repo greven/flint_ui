@@ -73,7 +73,7 @@ function setup(options: SetupOptions = {}) {
       data-root-margin="${rootMargin}"
       ${root ? `data-root="${root}"` : ""}
       ${once ? "data-once" : ""}
-      ${event ? `data-intersect-event="${event}"` : ""}
+      ${event ? `data-on-intersect="${event}"` : ""}
       ${disabled ? "data-disabled" : ""}
     ></div>
   `;

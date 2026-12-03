@@ -42,16 +42,16 @@ defmodule FlintUI.Base.Alert do
 
   `show_close` renders a native close button named by `close_label`. Dismissing
   hides the alert in the browser and removes it from the accessibility tree. If
-  the alert is rendered from server state, set `close_event` so your handler can
+  the alert is rendered from server state, set `on_close` so your handler can
   remove it and show the next state; hiding alone returns on the next render.
 
   ## Closing
 
   The close button dispatches the client command `fl:alert:close` and hides the
-  nearest alert. When `close_event` is set, it also pushes that server event with
+  nearest alert. When `on_close` is set, it also pushes that server event with
   `%{"id" => id}` so the server can remove the alert from its assigns.
 
-      <FlintUI.alert id="billing-alert" show_close close_event="dismiss_alert">
+      <FlintUI.alert id="billing-alert" show_close on_close="dismiss_alert">
         Your trial ends in three days.
       </FlintUI.alert>
 
@@ -67,7 +67,7 @@ defmodule FlintUI.Base.Alert do
       </FlintUI.button>
 
   The helper targets an id, so give the alert one when you use it. Without
-  `close_event`, the alert stays hidden until the server re-renders it.
+  `on_close`, the alert stays hidden until the server re-renders it.
 
   ## Keyboard
 
@@ -175,7 +175,7 @@ defmodule FlintUI.Base.Alert do
           name: "phx-click",
           value: "Phoenix.LiveView.JS",
           description:
-            "Dispatches `fl:alert:close`, hides the nearest alert, and pushes `close_event` when set."
+            "Dispatches `fl:alert:close`, hides the nearest alert, and pushes `on_close` when set."
         }
       ]
     ]
@@ -259,13 +259,13 @@ defmodule FlintUI.Base.Alert do
   attr :show_close, :boolean,
     default: false,
     doc:
-      "Whether to render a close button. It hides the alert in the browser and pushes `close_event` when set."
+      "Whether to render a close button. It hides the alert in the browser and pushes `on_close` when set."
 
   attr :close_label, :string,
     default: "Dismiss",
     doc: "The accessible name for the close button."
 
-  attr :close_event, :string,
+  attr :on_close, :string,
     default: nil,
     doc:
       "The server event pushed when the close button is clicked. The payload includes the alert `id`."
@@ -349,7 +349,7 @@ defmodule FlintUI.Base.Alert do
     |> JS.hide(to: closest_alert())
   end
 
-  defp maybe_push_close(js, %{close_event: event} = assigns)
+  defp maybe_push_close(js, %{on_close: event} = assigns)
        when is_binary(event) and event != "" do
     JS.push(js, event, value: %{id: assigns.id})
   end

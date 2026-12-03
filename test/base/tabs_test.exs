@@ -18,7 +18,7 @@ defmodule FlintUI.Base.TabsTest do
         |> assign_new(:findable, fn -> false end)
         |> assign_new(:scrollable, fn -> false end)
         |> assign_new(:fadable, fn -> false end)
-        |> assign_new(:change_event, fn -> nil end)
+        |> assign_new(:on_change, fn -> nil end)
         |> assign_new(:tab_b_disabled, fn -> false end)
         |> assign_new(:panel_focusable, fn -> true end)
         |> assign_new(:tab_class, fn -> nil end)
@@ -36,7 +36,7 @@ defmodule FlintUI.Base.TabsTest do
         findable={@findable}
         scrollable={@scrollable}
         fadable={@fadable}
-        change_event={@change_event}
+        on_change={@on_change}
       >
         <:tab value="a" class={@tab_class}>A</:tab>
         <:tab value="b" disabled={@tab_b_disabled}>B</:tab>
@@ -155,9 +155,9 @@ defmodule FlintUI.Base.TabsTest do
     test "exposes the server event only when set" do
       root = ~s([data-part="root"])
 
-      assert attr(render(), root, "data-change-event") == []
+      assert attr(render(), root, "data-on-change") == []
 
-      assert attr(render(change_event: "tab_changed"), root, "data-change-event") ==
+      assert attr(render(on_change: "tab_changed"), root, "data-on-change") ==
                ["tab_changed"]
     end
 

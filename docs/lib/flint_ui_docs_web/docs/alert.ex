@@ -312,7 +312,7 @@ defmodule FlintUIDocsWeb.Docs.Alert do
 
   def render_section(%{section: :usage, id: :closing} = assigns) do
     ~H"""
-    <.prose content="Set `show_close` to render a close button. It hides the alert in the browser and pushes `close_event` when set, so the server can remove it from state." />
+    <.prose content="Set `show_close` to render a close button. It hides the alert in the browser and pushes `on_close` when set, so the server can remove it from state." />
     <.prose content="Give the alert an `id` and use `close_alert/2` to close it from a server-rendered control. The helper dispatches `fl:alert:close` and hides the alert." />
     <.preview :let={props} {assigns} code={&closing_code/1}>
       <div class="fl-grid-cols-1 fl-w-full max-w-xl fl-gap-md">
@@ -545,7 +545,7 @@ defmodule FlintUIDocsWeb.Docs.Alert do
           Snippet.attr("id", "docs-close-alert"),
           Snippet.attr("intent", "success"),
           Snippet.flag("show_close", props.show_close),
-          Snippet.attr("close_event", if(props.show_close, do: "dismiss_alert")),
+          Snippet.attr("on_close", if(props.show_close, do: "dismiss_alert")),
           Snippet.attr("title", "Dismissible")
         ],
         "Close this alert with its button."
@@ -565,7 +565,7 @@ defmodule FlintUIDocsWeb.Docs.Alert do
 
   defp server_close_code do
     """
-    <.alert id="billing-alert" intent="success" show_close close_event="dismiss_alert" title="Dismissible">
+    <.alert id="billing-alert" intent="success" show_close on_close="dismiss_alert" title="Dismissible">
       Close this alert with its button.
     </.alert>
 

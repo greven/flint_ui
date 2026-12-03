@@ -258,9 +258,9 @@ defmodule FlintUI.Base.NavbarMenu do
         open: assigns.open,
         disabled: false,
         hidden_until_found: false,
-        open_event: nil,
-        close_event: nil,
-        toggle_event: nil
+        on_open: nil,
+        on_close: nil,
+        on_toggle: nil
       })
 
     root =

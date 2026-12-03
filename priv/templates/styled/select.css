@@ -511,6 +511,37 @@
         display: none;
     }
 
+    /* The loading row replaces the list while a server search is in flight. */
+    [data-element="select"][data-select] > [data-part="content"][data-loading] > [data-part="listbox"] {
+        display: none;
+    }
+
+    [data-element="select"][data-select] > [data-part="content"][data-loading] > [data-part="empty"] {
+        display: none;
+    }
+
+    [data-element="select"][data-select] > [data-part="content"] > [data-part="loading"] {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--fl-spacing-sm);
+        padding: var(--fl-spacing-sm) calc(var(--fl-spacing) * 1.5);
+        color: var(--fl-color-text-muted);
+        font-size: var(--fl-font-size-sm);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="select"][data-select] > [data-part="content"] > [data-part="loading"][hidden] {
+        display: none;
+    }
+
+    [data-element="select"][data-select] > [data-part="content"] > [data-part="loading"] > svg {
+        flex: none;
+        inline-size: var(--_select-icon-size);
+        block-size: var(--_select-icon-size);
+        animation: fl-spin 600ms linear infinite;
+    }
+
     [data-element="select"][data-select] > [data-part="content"] > [data-part="empty"] {
         padding: var(--fl-spacing-sm);
         color: var(--fl-color-text-muted);

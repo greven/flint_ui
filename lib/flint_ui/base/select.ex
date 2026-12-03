@@ -76,7 +76,27 @@ defmodule FlintUI.Base.Select do
 
   `searchable` filters options against their label, value, description, and
   keywords as the user types. Matching ignores case and diacritics, so `"sao"`
-  finds `"São"`. Filtering is client-side and does not round-trip.
+  finds `"São"`. Filtering is client-side by default and does not round-trip.
+
+  Set `on_search` to let a LiveView own filtering instead. The hook debounces
+  input by `search_debounce` milliseconds and pushes `%{id, query, values}`; the
+  server reassigns `options`. Client-side matching is disabled, so the rendered
+  option list is the source of truth. The query is preserved when the popup
+  closes, keeping the server results and search field in sync.
+
+      <.select
+        field={@form[:country]}
+        label="Country"
+        options={@countries}
+        searchable
+        on_search="search_countries"
+        loading={@loading}
+      />
+
+  Set `loading` while the server is fetching. The options are hidden, the
+  listbox is marked busy, and the `:loading_indicator` slot renders a status row.
+  A query shorter than `search_threshold` sends `""` so the server can restore
+  the unfiltered list.
 
   `search_mode` controls where that field lives. `inline` (the default) edits
   the trigger input, the standard autocomplete/combobox pattern. `popup` keeps
@@ -115,7 +135,7 @@ defmodule FlintUI.Base.Select do
   them in sync and dispatches an `input`/`change` event through the combobox
   input, so a form-level `phx-change` sees the new value. Put `phx-change` on the
   enclosing `<form>`, not on `<.select>`. For a standalone select, set
-  `change_event` to push the value to the server.
+  `on_change` to push the value to the server.
 
   ## Accessibility
 
@@ -215,7 +235,28 @@ defmodule FlintUI.Base.Select do
         %Meta.PartAttr{
           name: "[data-search-threshold]",
           value: "number",
-          description: "Minimum query length before client-side filtering starts."
+          description: "Minimum query length before filtering starts."
+        },
+        %Meta.PartAttr{
+          name: "[data-on-search]",
+          value: "string",
+          description:
+            "The LiveView event pushed with `%{id, query, values}` when server-side search is enabled."
+        },
+        %Meta.PartAttr{
+          name: "[data-search-debounce]",
+          value: "number",
+          description: "Debounce in milliseconds before the server search event is pushed."
+        },
+        %Meta.PartAttr{
+          name: "[data-loading]",
+          value: "boolean",
+          description: "Present while the option list is loading."
+        },
+        %Meta.PartAttr{
+          name: "[data-empty-message]",
+          value: "string",
+          description: "The empty message pattern, including an optional `%{query}` placeholder."
         },
         %Meta.PartAttr{
           name: "[data-display]",
@@ -580,6 +621,11 @@ defmodule FlintUI.Base.Select do
           description: "Present when `multiple` is set."
         },
         %Meta.PartAttr{
+          name: "aria-busy",
+          value: "true",
+          description: "Present while `loading` is set."
+        },
+        %Meta.PartAttr{
           name: "aria-labelledby",
           value: "string",
           description: "The label id, when a label is rendered."
@@ -673,11 +719,43 @@ defmodule FlintUI.Base.Select do
           description: "The check is decorative; `aria-selected` carries the state."
         }
       ],
+      loading: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "loading",
+          description: "The loading row shown while `loading` is set."
+        },
+        %Meta.PartAttr{
+          name: "role",
+          value: "status",
+          description: "Announces when the option list starts loading."
+        },
+        %Meta.PartAttr{
+          name: "aria-live",
+          value: "polite",
+          description: "Announces loading changes without interrupting typing."
+        },
+        %Meta.PartAttr{
+          name: "hidden",
+          value: "boolean",
+          description: "Present unless `loading` is set."
+        }
+      ],
       empty: [
         %Meta.PartAttr{
           name: "[data-part]",
           value: "empty",
           description: "The empty state shown when no option is visible."
+        },
+        %Meta.PartAttr{
+          name: "role",
+          value: "status",
+          description: "Announces when the result set becomes empty."
+        },
+        %Meta.PartAttr{
+          name: "aria-live",
+          value: "polite",
+          description: "Announces empty result changes without interrupting typing."
         },
         %Meta.PartAttr{
           name: "hidden",
@@ -815,6 +893,11 @@ defmodule FlintUI.Base.Select do
         name: "empty",
         description: "The listbox has no visible option.",
         selector: ~s|[data-element="select"] [data-part="empty"]:not([hidden])|
+      },
+      %Meta.State{
+        name: "loading",
+        description: "The option list is loading.",
+        selector: ~s([data-element="select"][data-loading])
       }
     ]
   end
@@ -822,6 +905,12 @@ defmodule FlintUI.Base.Select do
   @impl true
   def events do
     [
+      %Meta.Event{
+        name: "on_search",
+        source: :server,
+        doc:
+          "The event configured by the `on_search` attribute, pushed with `%{id, query, values}` after debounced search input. Requires a connected LiveView."
+      },
       %Meta.Event{
         name: "fl:select:open",
         source: :client,
@@ -859,6 +948,10 @@ defmodule FlintUI.Base.Select do
     max = max_value(assigns)
     tag_overflow = Map.get(assigns, :tag_overflow, "wrap")
     search_threshold = search_threshold(assigns)
+    on_search = if searchable, do: Map.get(assigns, :on_search), else: nil
+    search_debounce = Kernel.max(0, Map.get(assigns, :search_debounce, 300) || 300)
+    loading = Map.get(assigns, :loading, false)
+    empty_message = Map.get(assigns, :empty_message, "No options")
     options = Map.get(assigns, :options) || []
     values = normalize_values(value_of(assigns), multiple)
     maxed = cap_reached?(values, multiple, max)
@@ -890,6 +983,10 @@ defmodule FlintUI.Base.Select do
         "data-searchable" => searchable,
         "data-search-mode" => search_mode,
         "data-search-threshold" => search_threshold,
+        "data-on-search" => on_search,
+        "data-search-debounce" => to_string(search_debounce),
+        "data-loading" => loading,
+        "data-empty-message" => empty_message,
         "data-display" => display,
         "data-tag-overflow" => if(multiple and display == "tags", do: tag_overflow, else: "wrap"),
         "data-clearable" => Map.get(assigns, :clearable, false),
@@ -905,7 +1002,7 @@ defmodule FlintUI.Base.Select do
         "data-search-placeholder" =>
           Map.get(assigns, :search_placeholder) || Map.get(assigns, :placeholder),
         "data-remove-label" => Map.get(assigns, :remove_label, "Remove"),
-        "data-change-event" => Map.get(assigns, :change_event)
+        "data-on-change" => Map.get(assigns, :on_change)
       },
       label: %{
         "data-part" => "label",
@@ -997,6 +1094,7 @@ defmodule FlintUI.Base.Select do
         "data-side" => Map.get(assigns, :placement, "bottom"),
         "data-align" => Map.get(assigns, :align, "start"),
         "data-empty" => options == [],
+        "data-loading" => loading,
         "data-elevation" => true
       },
       header: %{
@@ -1013,6 +1111,7 @@ defmodule FlintUI.Base.Select do
         "aria-labelledby" => label && label_id,
         "aria-label" => !label && Field.rest_attr(rest(assigns), :"aria-label"),
         "aria-multiselectable" => multiple && "true",
+        "aria-busy" => loading && "true",
         "style" => max_height_style(Map.get(assigns, :max_height))
       },
       option: %{
@@ -1030,7 +1129,14 @@ defmodule FlintUI.Base.Select do
         "aria-hidden" => "true"
       },
       empty: %{
-        "data-part" => "empty"
+        "data-part" => "empty",
+        "role" => "status",
+        "aria-live" => "polite"
+      },
+      loading: %{
+        "data-part" => "loading",
+        "role" => "status",
+        "aria-live" => "polite"
       },
       footer: %{
         "data-part" => "footer"
@@ -1110,7 +1216,8 @@ defmodule FlintUI.Base.Select do
 
   attr :empty_message, :string,
     default: "No options",
-    doc: "The message shown when the list has no visible option."
+    doc:
+      "The message shown when the list has no visible option. `%{query}` is replaced with the current search query."
 
   attr :clear_label, :string,
     default: "Clear",
@@ -1154,7 +1261,27 @@ defmodule FlintUI.Base.Select do
   attr :search_threshold, :integer,
     default: 0,
     doc:
-      "Minimum query length before client-side filtering starts. Below the threshold the full list stays visible. `0` filters immediately."
+      "Minimum query length before filtering starts. Below the threshold the full list stays visible. `0` filters immediately."
+
+  attr :on_search, :string,
+    default: nil,
+    doc:
+      "The LiveView event pushed with `%{id, query, values}` after a debounced search. Setting it disables client-side filtering and asks the server to own the option list. Requires `searchable`."
+
+  attr :search_debounce, :integer,
+    default: 300,
+    doc:
+      "Milliseconds to wait after the last search input before pushing `on_search`. `0` pushes immediately."
+
+  attr :loading, :boolean,
+    default: false,
+    doc:
+      "Whether the option list is loading. Shows the loading row, hides the options, and marks the listbox busy."
+
+  attr :loading_message, :string,
+    default: "Loading options",
+    doc:
+      "The default text shown in the loading row. Replace the row with the `:loading_indicator` slot."
 
   attr :clearable, :boolean,
     default: false,
@@ -1191,7 +1318,7 @@ defmodule FlintUI.Base.Select do
     default: nil,
     doc: "The form id for the hidden inputs when the select is rendered outside its form."
 
-  attr :change_event, :string,
+  attr :on_change, :string,
     default: nil,
     doc:
       "The server event pushed when the selection changes. The payload is a map with `id`, `value`, and `values`."
@@ -1217,6 +1344,10 @@ defmodule FlintUI.Base.Select do
 
   slot :empty,
     doc: "Content shown when the list has no visible option. Replaces `empty_message`."
+
+  slot :loading_indicator,
+    doc:
+      "Replaces the default loading row content. The base keeps the status wrapper and its `hidden` state."
 
   @impl true
   def render(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do
@@ -1388,7 +1519,31 @@ defmodule FlintUI.Base.Select do
           </div>
         </div>
 
-        <div {@flint_parts[:empty]} hidden={@options != []}>
+        <div {@flint_parts[:loading]} hidden={!@loading}>
+          <%= if @loading_indicator == [] do %>
+            <svg viewBox="0 0 24 24" fill="none" width="16" height="16" aria-hidden="true">
+              <circle
+                cx="12"
+                cy="12"
+                r="9"
+                stroke="currentColor"
+                stroke-width="2"
+                opacity="0.25"
+              />
+              <path
+                d="M21 12a9 9 0 0 0-9-9"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span>{@loading_message}</span>
+          <% else %>
+            {render_slot(@loading_indicator)}
+          <% end %>
+        </div>
+
+        <div {@flint_parts[:empty]} data-custom={@empty != []} hidden={@options != [] or @loading}>
           <%= if @empty == [] do %>
             {@empty_message}
           <% else %>
@@ -1524,9 +1679,11 @@ defmodule FlintUI.Base.Select do
       hint: Map.get(assigns, :hint),
       placeholder: placeholder,
       empty_message: Map.get(assigns, :empty_message, "No options"),
+      loading: Map.get(assigns, :loading, false),
+      loading_message: Map.get(assigns, :loading_message, "Loading options"),
       clear_label: Map.get(assigns, :clear_label, "Clear"),
       remove_label: Map.get(assigns, :remove_label, "Remove"),
-      change_event: Map.get(assigns, :change_event),
+      on_change: Map.get(assigns, :on_change),
       root_attrs: Map.get(assigns, :root_attrs, %{})
     )
   end

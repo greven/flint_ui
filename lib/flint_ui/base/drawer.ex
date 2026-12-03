@@ -54,8 +54,8 @@ defmodule FlintUI.Base.Drawer do
 
   `opened` is the initial open state and remains a server-driven input. Change
   it after mount to open or close the drawer. User interactions stay client-side
-  until the server renders a different value. Set `open_event`, `close_event`,
-  or `toggle_event` to push the new state to the server; the payload is a map
+  until the server renders a different value. Set `on_open`, `on_close`,
+  or `on_toggle` to push the new state to the server; the payload is a map
   with the drawer's `id` and `open`.
 
   ## Accessibility
@@ -198,17 +198,17 @@ defmodule FlintUI.Base.Drawer do
           description: "Present when scroll is locked while the drawer is open."
         },
         %Meta.PartAttr{
-          name: "[data-open-event]",
+          name: "[data-on-open]",
           value: "string",
           description: "Server event pushed when the drawer opens."
         },
         %Meta.PartAttr{
-          name: "[data-close-event]",
+          name: "[data-on-close]",
           value: "string",
           description: "Server event pushed when the drawer closes."
         },
         %Meta.PartAttr{
-          name: "[data-toggle-event]",
+          name: "[data-on-toggle]",
           value: "string",
           description: "Server event pushed on every open or close."
         },
@@ -457,9 +457,9 @@ defmodule FlintUI.Base.Drawer do
           "data-close-on-esc" => assigns.close_on_esc,
           "data-close-on-backdrop" => assigns.close_on_backdrop,
           "data-lock-scroll" => assigns.lock_scroll,
-          "data-open-event" => assigns.open_event,
-          "data-close-event" => assigns.close_event,
-          "data-toggle-event" => assigns.toggle_event,
+          "data-on-open" => assigns.on_open,
+          "data-on-close" => assigns.on_close,
+          "data-on-toggle" => assigns.on_toggle,
           "role" => if(assigns.collapse == "always", do: nil, else: "none"),
           "aria-modal" => modal? && "true",
           "aria-label" => assigns.aria_label,
@@ -582,17 +582,17 @@ defmodule FlintUI.Base.Drawer do
     default: 0.25,
     doc: "The fraction of the panel that must be dragged away to close it."
 
-  attr :open_event, :string,
+  attr :on_open, :string,
     default: nil,
     doc:
       "The server event pushed when the drawer opens. The payload is a map with `id` and `open`."
 
-  attr :close_event, :string,
+  attr :on_close, :string,
     default: nil,
     doc:
       "The server event pushed when the drawer closes. The payload is a map with `id` and `open`."
 
-  attr :toggle_event, :string,
+  attr :on_toggle, :string,
     default: nil,
     doc:
       "The server event pushed on every open or close. The payload is a map with `id` and `open`."

@@ -18,7 +18,7 @@ interface SetupOptions {
   findable?: boolean;
   scrollable?: boolean;
   fadable?: boolean;
-  changeEvent?: string;
+  onChange?: string;
   tabs?: TabOptions[];
   panels?: string[];
 }
@@ -50,7 +50,7 @@ function setup(options: SetupOptions = {}) {
     findable = false,
     scrollable = false,
     fadable = false,
-    changeEvent,
+    onChange,
     tabs = defaultTabs,
     panels = tabs.map((tab) => tab.value),
   } = options;
@@ -70,7 +70,7 @@ function setup(options: SetupOptions = {}) {
       ${findable ? "data-findable" : ""}
       ${scrollable ? "data-scrollable" : ""}
       ${fadable ? "data-fadable" : ""}
-      ${changeEvent ? `data-change-event="${changeEvent}"` : ""}
+      ${onChange ? `data-on-change="${onChange}"` : ""}
     >
       <div data-part="tablist" role="tablist">
         ${tabs.map((tab) => tabMarkup(tab, active)).join("")}
@@ -163,7 +163,7 @@ describe("Tabs hook", () => {
   });
 
   it("activates a tab on click and updates ARIA, panels, and tabindex", () => {
-    const { el, view, panels } = setup({ changeEvent: "tab_changed" });
+    const { el, view, panels } = setup({ onChange: "tab_changed" });
     const change = vi.fn();
     el.addEventListener("fl:tabs:change", change);
 
@@ -210,7 +210,7 @@ describe("Tabs hook", () => {
   });
 
   it("emits a cancelable before-change event", () => {
-    const { el, view } = setup({ changeEvent: "tab_changed" });
+    const { el, view } = setup({ onChange: "tab_changed" });
     const change = vi.fn();
     el.addEventListener("fl:tabs:change", change);
     el.addEventListener("fl:tabs:before-change", (event) => event.preventDefault());
@@ -339,7 +339,7 @@ describe("Tabs hook", () => {
 
   it("leaves a link to navigation instead of activating locally", () => {
     const { el, view } = setup({
-      changeEvent: "tab_changed",
+      onChange: "tab_changed",
       tabs: [
         { value: "a", active: true },
         { value: "b", kind: "link" },
@@ -434,7 +434,7 @@ describe("Tabs hook", () => {
   });
 
   it("selects the matching tab when find-in-page reveals a findable panel", () => {
-    const { el, view, panels } = setup({ findable: true, changeEvent: "tab_changed" });
+    const { el, view, panels } = setup({ findable: true, onChange: "tab_changed" });
     const change = vi.fn();
     el.addEventListener("fl:tabs:change", change);
 

@@ -27,6 +27,11 @@ defmodule FlintUI.Base.SelectTest do
         search_mode={@search_mode}
         search_label={@search_label}
         search_threshold={@search_threshold}
+        on_search={@on_search}
+        search_debounce={@search_debounce}
+        loading={@loading}
+        loading_message={@loading_message}
+        empty_message={@empty_message}
         clearable={@clearable}
         disabled={@disabled}
         required={@required}
@@ -98,6 +103,24 @@ defmodule FlintUI.Base.SelectTest do
       <.select name="user[country]" label="Country" options={[]} />
       """
     end
+
+    def custom_loading(assigns) do
+      ~H"""
+      <.select
+        id="country"
+        name="country"
+        label="Country"
+        options={@options}
+        searchable
+        on_search="search_countries"
+        loading
+      >
+        <:loading_indicator>
+          <span data-test="custom-loading">Finding countries</span>
+        </:loading_indicator>
+      </.select>
+      """
+    end
   end
 
   @options [
@@ -123,6 +146,11 @@ defmodule FlintUI.Base.SelectTest do
     search_mode: "inline",
     search_label: "Search options",
     search_threshold: 0,
+    on_search: nil,
+    search_debounce: 300,
+    loading: false,
+    loading_message: "Loading options",
+    empty_message: "No options",
     clearable: false,
     disabled: false,
     required: false,
@@ -406,6 +434,67 @@ defmodule FlintUI.Base.SelectTest do
 
     assert attr(html, root(html), "data-search-mode") == "inline"
     assert TestDOM.empty?(html, ~s([data-part="popup_search"]))
+  end
+
+  test "renders server search data hooks and the loading state" do
+    html =
+      render(
+        searchable: true,
+        on_search: "search_countries",
+        search_debounce: 500,
+        empty_message: "No countries found for %{query}."
+      )
+
+    assert attr(html, root(html), "data-on-search") == "search_countries"
+    assert attr(html, root(html), "data-search-debounce") == "500"
+    assert attr(html, root(html), "data-loading") == nil
+    assert attr(html, root(html), "data-empty-message") == "No countries found for %{query}."
+
+    assert attr(html, ~s([data-part="listbox"]), "aria-busy") == nil
+    assert attr(html, ~s([data-part="loading"]), "role") == "status"
+    assert attr(html, ~s([data-part="loading"]), "aria-live") == "polite"
+    assert attr(html, ~s([data-part="loading"]), "hidden") == ""
+    assert attr(html, ~s([data-part="empty"]), "role") == "status"
+    assert attr(html, ~s([data-part="empty"]), "aria-live") == "polite"
+  end
+
+  test "renders the loading row while loading" do
+    html =
+      render(
+        searchable: true,
+        on_search: "search_countries",
+        loading: true,
+        loading_message: "Searching countries"
+      )
+
+    assert attr(html, root(html), "data-loading") == ""
+    assert attr(html, ~s([data-part="content"]), "data-loading") == ""
+    assert attr(html, ~s([data-part="listbox"]), "aria-busy") == "true"
+    assert attr(html, ~s([data-part="loading"]), "hidden") == nil
+    assert TestDOM.text(html, ~s([data-part="loading"])) =~ "Searching countries"
+    assert attr(html, ~s([data-part="empty"]), "hidden") == ""
+  end
+
+  test "renders the custom loading slot" do
+    html =
+      render_component(&TestComponent.custom_loading/1, %{options: @options})
+      |> TestDOM.parse()
+
+    assert TestDOM.text(html, ~s([data-part="loading"])) =~ "Finding countries"
+    assert TestDOM.empty?(html, ~s([data-part="loading"] > svg))
+  end
+
+  test "ignores server search without a searchable select" do
+    html = render(on_search: "search_countries")
+
+    assert attr(html, root(html), "data-on-search") == nil
+  end
+
+  test "marks a custom empty slot so the hook keeps its content" do
+    html = render_component(&TestComponent.empty_slot/1, %{}) |> TestDOM.parse()
+
+    assert attr(html, ~s([data-part="empty"]), "data-custom") == ""
+    assert attr(html, root(html), "data-empty-message") == "No options"
   end
 
   test "renders the custom option slot while keeping the option roles" do

@@ -35,9 +35,9 @@ defmodule FlintUI.Base.DrawerTest do
         close_on_esc={false}
         close_on_backdrop={false}
         lock_scroll={false}
-        open_event="drawer_opened"
-        close_event="drawer_closed"
-        toggle_event="drawer_toggled"
+        on_open="drawer_opened"
+        on_close="drawer_closed"
+        on_toggle="drawer_toggled"
         aria_label="Filters"
         class="custom"
         data-testid="drawer"
@@ -191,9 +191,9 @@ defmodule FlintUI.Base.DrawerTest do
     assert attr(document, "data-close-on-esc") == []
     assert attr(document, "data-close-on-backdrop") == []
     assert attr(document, "data-lock-scroll") == []
-    assert attr(document, "data-open-event") == ["drawer_opened"]
-    assert attr(document, "data-close-event") == ["drawer_closed"]
-    assert attr(document, "data-toggle-event") == ["drawer_toggled"]
+    assert attr(document, "data-on-open") == ["drawer_opened"]
+    assert attr(document, "data-on-close") == ["drawer_closed"]
+    assert attr(document, "data-on-toggle") == ["drawer_toggled"]
     assert attr(document, "aria-label") == ["Filters"]
     assert attr(document, "role") == ["none"]
     assert attr(document, "aria-modal") == []

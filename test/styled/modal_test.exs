@@ -29,7 +29,7 @@ defmodule FlintUI.Styled.ModalTest do
           show_close={false}
           close_on_esc={false}
           close_on_backdrop={false}
-          close_event="modal_closed"
+          on_close="modal_closed"
           class="extra"
           data-role="test"
         >
@@ -89,7 +89,7 @@ defmodule FlintUI.Styled.ModalTest do
     assert attr(document, :modal, "role") == ["alertdialog"]
     assert attr(document, :modal, "data-close-on-esc") == []
     assert attr(document, :modal, "data-close-on-backdrop") == []
-    assert attr(document, :modal, "data-close-event") == ["modal_closed"]
+    assert attr(document, :modal, "data-on-close") == ["modal_closed"]
     assert attr(document, :modal, "class") == ["extra"]
     assert attr(document, :modal, "data-role") == ["test"]
 

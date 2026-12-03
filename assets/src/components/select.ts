@@ -90,6 +90,10 @@ export class Select extends FlintHook {
   private tagOverflow: TagOverflowMode = "wrap";
   private max = 0;
   private searchThreshold = 0;
+  private onSearch = "";
+  private searchDebounce = 300;
+  private loading = false;
+  private emptyMessage = "No options";
   private disabled = false;
   private placement: Side = DEFAULT_PLACEMENT;
   private align: Align = DEFAULT_ALIGN;
@@ -101,6 +105,8 @@ export class Select extends FlintHook {
   private activeId: string | null = null;
   private typeahead = "";
   private typeaheadTimer: number | null = null;
+  private searchTimer: number | null = null;
+  private lastSearchQuery: string | null = null;
 
   private composing = false;
   private suppressInput = false;
@@ -120,7 +126,7 @@ export class Select extends FlintHook {
   private placeholder = "";
   private searchPlaceholder = "";
   private removeLabel = "Remove";
-  private changeEvent = "";
+  private onChange = "";
 
   // --- Parts and config ---
 
@@ -190,6 +196,10 @@ export class Select extends FlintHook {
       this.display === "tags" && this.el.dataset.tagOverflow === "collapse" ? "collapse" : "wrap";
     this.max = Math.max(0, readNumber(this.el.dataset.max, 0));
     this.searchThreshold = Math.max(0, readNumber(this.el.dataset.searchThreshold, 0));
+    this.onSearch = this.el.dataset.onSearch || "";
+    this.searchDebounce = Math.max(0, readNumber(this.el.dataset.searchDebounce, 300));
+    this.loading = this.el.hasAttribute("data-loading");
+    this.emptyMessage = this.el.dataset.emptyMessage || "No options";
     this.disabled = this.el.hasAttribute("data-disabled");
     this.placement = (this.el.dataset.placement as Side | undefined) ?? DEFAULT_PLACEMENT;
     this.align = (this.el.dataset.align as Align | undefined) ?? DEFAULT_ALIGN;
@@ -197,7 +207,7 @@ export class Select extends FlintHook {
     this.placeholder = this.el.dataset.placeholder ?? "";
     this.searchPlaceholder = this.el.dataset.searchPlaceholder || this.placeholder;
     this.removeLabel = this.el.dataset.removeLabel || "Remove";
-    this.changeEvent = this.el.dataset.changeEvent || "";
+    this.onChange = this.el.dataset.onChange || "";
   }
 
   private readServerValues(): string[] {
@@ -262,6 +272,7 @@ export class Select extends FlintHook {
     });
 
     this.readConfig();
+    this.lastSearchQuery = this.onSearch ? "" : null;
     this.serverValues = this.readServerValues();
     this.values = [...this.serverValues];
     this.bindForm();
@@ -275,6 +286,9 @@ export class Select extends FlintHook {
 
   updated(): void {
     const previousContent = this.content;
+    const previousOptions = this.optionSignature();
+    const previousOnSearch = this.onSearch;
+    const previousLoading = this.loading;
     const wasOpen = this.state === "open";
     const focusedPart =
       document.activeElement instanceof HTMLElement
@@ -287,6 +301,11 @@ export class Select extends FlintHook {
 
     this.refreshParts();
     this.readConfig();
+
+    if (this.onSearch !== previousOnSearch) {
+      this.lastSearchQuery = this.onSearch ? "" : null;
+      if (!this.onSearch) this.clearSearchTimer();
+    }
 
     const nextValues = this.readServerValues();
     if (!sameValues(nextValues, this.serverValues)) {
@@ -318,12 +337,23 @@ export class Select extends FlintHook {
       if (positioner) void positioner.start().catch(() => {});
     }
 
+    if (
+      this.onSearch &&
+      this.state === "open" &&
+      !this.loading &&
+      (previousLoading || this.activeId === null || this.optionSignature() !== previousOptions)
+    ) {
+      if (this.listbox) this.listbox.scrollTop = 0;
+      this.setActive(this.visibleOptions()[0] ?? null);
+    }
+
     if (hadSearchFocus) this.focusInput();
   }
 
   destroyed(): void {
     this.generation++;
     this.clearTypeahead();
+    this.clearSearchTimer();
     this.positioner?.stop();
     this.positioner = null;
     this.tagOverflowObserver?.disconnect();
@@ -358,6 +388,7 @@ export class Select extends FlintHook {
     this.applySelection();
     this.applyAvailability();
     this.applyFilter();
+    this.syncLoading();
     this.updateClear();
     this.updateInputValue();
     this.el.toggleAttribute("data-filled", this.values.length > 0);
@@ -745,7 +776,55 @@ export class Select extends FlintHook {
       .every((token) => haystack.includes(token));
   }
 
+  private optionSignature(): string {
+    return this.optionElements()
+      .map((option) => `${option.id}:${option.dataset.value ?? ""}`)
+      .join("|");
+  }
+
+  private updateEmptyMessage(query: string): void {
+    const empty = this.empty;
+    if (!empty || empty.hasAttribute("data-custom")) return;
+
+    const message = this.emptyMessage.replace(/%\{query\}/g, query.trim());
+    if (empty.textContent !== message) empty.textContent = message;
+  }
+
+  private syncLoading(): void {
+    const content = this.content;
+    if (content) content.toggleAttribute("data-loading", this.loading);
+
+    const loading = this.parts.loading;
+    if (loading) loading.hidden = !this.loading;
+
+    const listbox = this.listbox;
+    if (listbox) {
+      if (this.loading) listbox.setAttribute("aria-busy", "true");
+      else listbox.removeAttribute("aria-busy");
+    }
+
+    if (this.loading && this.empty) this.empty.hidden = true;
+  }
+
+  private syncServerState(): void {
+    const options = this.optionElements();
+
+    for (const option of options) option.hidden = false;
+
+    const content = this.content;
+    if (content) content.toggleAttribute("data-empty", options.length === 0);
+
+    if (this.empty) this.empty.hidden = options.length > 0 || this.loading;
+
+    this.updateEmptyMessage(this.query);
+  }
+
   private applyFilter(): void {
+    if (this.onSearch) {
+      this.syncServerState();
+      return;
+    }
+
     const query = this.searchable ? this.query.trim() : "";
     const filtering = query.length >= this.searchThreshold;
     const needle = filtering ? normalize(query) : "";
@@ -758,10 +837,12 @@ export class Select extends FlintHook {
     }
 
     const empty = this.empty;
-    if (empty) empty.hidden = visible > 0;
+    if (empty) empty.hidden = visible > 0 || this.loading;
 
     const content = this.content;
     if (content) content.toggleAttribute("data-empty", visible === 0);
+
+    this.updateEmptyMessage(query);
 
     if (this.state === "open") {
       const active = this.optionById(this.activeId);
@@ -893,7 +974,7 @@ export class Select extends FlintHook {
     this.clearTypeahead();
     this.state = "open";
     this.generation++;
-    this.query = this.searchable ? (options.query ?? "") : "";
+    this.query = this.searchable ? (options.query ?? (this.onSearch ? this.query : "")) : "";
 
     this.updateInputValue();
     this.applyFilter();
@@ -932,10 +1013,12 @@ export class Select extends FlintHook {
 
     const content = this.content;
 
+    if (!this.disabled) this.flushServerSearch();
+
     this.state = "closed";
     this.generation++;
     this.positioner?.stop();
-    this.query = "";
+    if (!this.onSearch) this.query = "";
 
     this.setActive(null);
     this.setState("closed");
@@ -1010,6 +1093,7 @@ export class Select extends FlintHook {
       this.emitChange();
       this.updateInputValue();
       this.setActive(option);
+      this.requestServerSearch("", true);
       return;
     }
 
@@ -1038,6 +1122,7 @@ export class Select extends FlintHook {
     this.query = "";
     this.render();
     this.emitChange();
+    this.requestServerSearch("", true);
     this.focusInput();
   }
 
@@ -1053,8 +1138,8 @@ export class Select extends FlintHook {
 
     this.el.dispatchEvent(new CustomEvent(Events.Change, { bubbles: true, detail: payload }));
 
-    if (this.changeEvent) {
-      this.pushEvent(this.changeEvent, payload);
+    if (this.onChange) {
+      this.pushEvent(this.onChange, payload);
     }
 
     const signal = this.search;
@@ -1189,11 +1274,16 @@ export class Select extends FlintHook {
 
     if (this.state === "closed") {
       this.open({ focus: false, query: target.value });
+      this.requestServerSearch(this.query);
       return;
     }
 
     this.query = target.value;
+    if (this.onSearch && this.effectiveServerQuery(this.query) !== this.lastSearchQuery) {
+      this.setActive(null);
+    }
     this.applyFilter();
+    this.requestServerSearch(this.query);
   };
 
   private handleKeydown = (event: KeyboardEvent): void => {
@@ -1309,9 +1399,14 @@ export class Select extends FlintHook {
 
     if (this.state === "closed") {
       this.open({ focus: false, query: input.value });
+      this.requestServerSearch(this.query);
     } else {
       this.query = input.value;
+      if (this.onSearch && this.effectiveServerQuery(this.query) !== this.lastSearchQuery) {
+        this.setActive(null);
+      }
       this.applyFilter();
+      this.requestServerSearch(this.query);
     }
   };
 
@@ -1345,8 +1440,60 @@ export class Select extends FlintHook {
       this.values = [...this.serverValues];
       this.query = "";
       this.render();
+      this.requestServerSearch("", true);
     });
   };
+
+  // --- Server search ---
+
+  private effectiveServerQuery(query: string): string {
+    const trimmed = query.trim();
+    return trimmed.length >= this.searchThreshold ? trimmed : "";
+  }
+
+  private requestServerSearch(query: string, immediate = false): void {
+    if (!this.onSearch) return;
+
+    const effective = this.effectiveServerQuery(query);
+    if (effective === this.lastSearchQuery) return;
+
+    this.clearSearchTimer();
+
+    if (immediate || this.searchDebounce === 0) {
+      this.pushServerSearch(effective);
+      return;
+    }
+
+    this.searchTimer = window.setTimeout(() => {
+      this.searchTimer = null;
+      this.pushServerSearch(effective);
+    }, this.searchDebounce);
+  }
+
+  private flushServerSearch(): void {
+    if (this.searchTimer === null) return;
+
+    this.clearSearchTimer();
+    this.pushServerSearch(this.effectiveServerQuery(this.query));
+  }
+
+  private pushServerSearch(query: string): void {
+    if (!this.onSearch || this.lastSearchQuery === query) return;
+
+    this.lastSearchQuery = query;
+    this.pushEvent(this.onSearch, {
+      id: this.el.id,
+      query,
+      values: [...this.values],
+    });
+  }
+
+  private clearSearchTimer(): void {
+    if (this.searchTimer !== null) {
+      window.clearTimeout(this.searchTimer);
+      this.searchTimer = null;
+    }
+  }
 
   // --- Typeahead ---
 

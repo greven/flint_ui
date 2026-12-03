@@ -16,9 +16,9 @@ interface SetupOptions {
   showHandle?: boolean;
   offset?: number;
   snapPoints?: number[];
-  openEvent?: string;
-  closeEvent?: string;
-  toggleEvent?: string;
+  onOpen?: string;
+  onClose?: string;
+  onToggle?: string;
   focusable?: boolean;
 }
 
@@ -38,9 +38,9 @@ function setup(options: SetupOptions = {}) {
     showHandle = true,
     offset = 0,
     snapPoints = [0.35, 0.7, 0.95],
-    openEvent,
-    closeEvent,
-    toggleEvent,
+    onOpen,
+    onClose,
+    onToggle,
     focusable = true,
   } = options;
 
@@ -65,9 +65,9 @@ function setup(options: SetupOptions = {}) {
       ${closeOnEsc ? "data-close-on-esc" : ""}
       ${closeOnBackdrop ? "data-close-on-backdrop" : ""}
       ${lockScroll ? "data-lock-scroll" : ""}
-      ${openEvent ? `data-open-event="${openEvent}"` : ""}
-      ${closeEvent ? `data-close-event="${closeEvent}"` : ""}
-      ${toggleEvent ? `data-toggle-event="${toggleEvent}"` : ""}
+      ${onOpen ? `data-on-open="${onOpen}"` : ""}
+      ${onClose ? `data-on-close="${onClose}"` : ""}
+      ${onToggle ? `data-on-toggle="${onToggle}"` : ""}
     >
       <div data-part="backdrop" aria-hidden="true"></div>
       <div id="drawer-panel" data-part="panel" tabindex="-1">
@@ -311,16 +311,16 @@ describe("Drawer hook", () => {
   });
 
   it("does not push server events for the initial opened state", () => {
-    const { pushEvent } = setup({ opened: true, openEvent: "drawer_opened" });
+    const { pushEvent } = setup({ opened: true, onOpen: "drawer_opened" });
 
     expect(pushEvent).not.toHaveBeenCalled();
   });
 
   it("pushes the configured open, close, and toggle events", () => {
     const { hook, pushEvent, toggle, close } = setup({
-      openEvent: "drawer_opened",
-      closeEvent: "drawer_closed",
-      toggleEvent: "drawer_toggled",
+      onOpen: "drawer_opened",
+      onClose: "drawer_closed",
+      onToggle: "drawer_toggled",
     });
 
     click(toggle);

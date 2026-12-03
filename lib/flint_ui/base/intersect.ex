@@ -8,7 +8,7 @@ defmodule FlintUI.Base.Intersect do
 
       <.intersect
         id="feed-sentinel"
-        intersect_event="load_more"
+        on_intersect="load_more"
         root_margin="400px 0px"
         once
       />
@@ -17,7 +17,7 @@ defmodule FlintUI.Base.Intersect do
         :for={item <- @items}
         id={"seen-\#{item.id}"}
         as="li"
-        intersect_event="item_seen"
+        on_intersect="item_seen"
         once
       >
         {item.title}
@@ -37,7 +37,7 @@ defmodule FlintUI.Base.Intersect do
 
   ## Server events
 
-  `intersect_event` opts into a server push. The hook pushes the named event on
+  `on_intersect` opts into a server push. The hook pushes the named event on
   every change of intersection state, including the first time a visible element
   is observed. It never pushes the initial "not intersecting" state, which is
   the resting state rather than a change. The payload is a map with the root DOM
@@ -48,7 +48,7 @@ defmodule FlintUI.Base.Intersect do
       end
 
   The DOM id is the payload identity, so keep `id` stable across renders. Without
-  `intersect_event` the component is client-only: the CSS hooks still update, but
+  `on_intersect` the component is client-only: the CSS hooks still update, but
   no request is made.
 
   ## Options
@@ -158,7 +158,7 @@ defmodule FlintUI.Base.Intersect do
           description: "Present when observation stops after the first intersection."
         },
         %Meta.PartAttr{
-          name: "[data-intersect-event]",
+          name: "[data-on-intersect]",
           value: "string",
           description: "The server event pushed when the intersection state changes."
         },
@@ -233,7 +233,7 @@ defmodule FlintUI.Base.Intersect do
         "data-root" => assigns.root,
         "data-root-margin" => assigns.root_margin,
         "data-once" => assigns.once,
-        "data-intersect-event" => assigns.intersect_event,
+        "data-on-intersect" => assigns.on_intersect,
         "data-disabled" => assigns.disabled
       }
     }
@@ -265,7 +265,7 @@ defmodule FlintUI.Base.Intersect do
     default: false,
     doc: "Whether to stop observing after the first intersection."
 
-  attr :intersect_event, :string,
+  attr :on_intersect, :string,
     default: nil,
     doc:
       "The server event pushed when the intersection state changes. The payload has the element `id`, `intersecting`, and `ratio`."

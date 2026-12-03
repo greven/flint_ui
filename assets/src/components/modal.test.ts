@@ -7,9 +7,9 @@ interface SetupOptions {
   closeOnEsc?: boolean;
   closeOnBackdrop?: boolean;
   lockScroll?: boolean;
-  openEvent?: string;
-  closeEvent?: string;
-  toggleEvent?: string;
+  onOpen?: string;
+  onClose?: string;
+  onToggle?: string;
   autofocus?: boolean;
   focusable?: boolean;
 }
@@ -22,9 +22,9 @@ function setup(options: SetupOptions = {}) {
     closeOnEsc = true,
     closeOnBackdrop = true,
     lockScroll = true,
-    openEvent,
-    closeEvent,
-    toggleEvent,
+    onOpen,
+    onClose,
+    onToggle,
     autofocus = false,
     focusable = true,
   } = options;
@@ -40,9 +40,9 @@ function setup(options: SetupOptions = {}) {
       ${closeOnEsc ? "data-close-on-esc" : ""}
       ${closeOnBackdrop ? "data-close-on-backdrop" : ""}
       ${lockScroll ? "data-lock-scroll" : ""}
-      ${openEvent ? `data-open-event="${openEvent}"` : ""}
-      ${closeEvent ? `data-close-event="${closeEvent}"` : ""}
-      ${toggleEvent ? `data-toggle-event="${toggleEvent}"` : ""}
+      ${onOpen ? `data-on-open="${onOpen}"` : ""}
+      ${onClose ? `data-on-close="${onClose}"` : ""}
+      ${onToggle ? `data-on-toggle="${onToggle}"` : ""}
     >
       <div data-part="content" tabindex="-1">
         <header data-part="header">
@@ -215,7 +215,7 @@ describe("Modal hook", () => {
   });
 
   it("syncs a native close event and pushes close", async () => {
-    const { el, pushEvent } = setup({ closeEvent: "modal_closed" });
+    const { el, pushEvent } = setup({ onClose: "modal_closed" });
 
     command(el, "fl:modal:open");
     el.close();
@@ -230,9 +230,9 @@ describe("Modal hook", () => {
 
   it("pushes open, toggle, and close server events for user changes", async () => {
     const { el, pushEvent } = setup({
-      openEvent: "opened",
-      closeEvent: "closed",
-      toggleEvent: "toggled",
+      onOpen: "opened",
+      onClose: "closed",
+      onToggle: "toggled",
     });
 
     command(el, "fl:modal:open");
@@ -270,8 +270,8 @@ describe("Modal hook", () => {
 
   it("applies a changed opened input on update without pushing events", async () => {
     const { el, hook, pushEvent } = setup({
-      openEvent: "opened",
-      closeEvent: "closed",
+      onOpen: "opened",
+      onClose: "closed",
     });
 
     el.dataset.opened = "true";

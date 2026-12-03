@@ -53,7 +53,7 @@ defmodule FlintUIDocsWeb.Docs.Intersect do
   def render_section(%{section: :usage, id: :events} = assigns) do
     ~H"""
     <.prose content={
-      ~s|Set `intersect_event` to push the element's visibility to the server. The hook pushes on every change, including the first time a visible element is observed, and never for the initial "not intersecting" state.|
+      ~s|Set `on_intersect` to push the element's visibility to the server. The hook pushes on every change, including the first time a visible element is observed, and never for the initial "not intersecting" state.|
     } />
     <.prose content="The payload carries the root `id`, `intersecting`, and `ratio`. Match `intersecting` when you only care about entering, and keep the handler idempotent: a reconnection can observe the element again." />
 
@@ -160,7 +160,7 @@ defmodule FlintUIDocsWeb.Docs.Intersect do
     """
     <.intersect
       id="pricing-card"
-      intersect_event="card_seen"
+      on_intersect="card_seen"
       once
     >
       ...

@@ -26,6 +26,7 @@ defmodule FlintUIDocsWeb.Docs.Select do
       },
       %{tab: :styled, section: :usage, id: :searchable, title: "Searchable"},
       %{tab: :styled, section: :usage, id: :search_mode, title: "Search Placement"},
+      %{tab: :styled, section: :usage, id: :server_search, title: "Server Search"},
       %{tab: :styled, section: :usage, id: :multiple, title: "Multiple"},
       %{tab: :styled, section: :usage, id: :tag_overflow, title: "Tag Overflow"},
       %{tab: :styled, section: :usage, id: :tag, title: "Custom Tags"},
@@ -84,9 +85,10 @@ defmodule FlintUIDocsWeb.Docs.Select do
 
     ~H"""
     <.prose content="`searchable` filters options against their label, value, description, and keywords. Matching ignores
-      case and diacritics, so `sao` finds `São`. Filtering is client-side and does not round-trip, which keeps a local list
-      responsive. With the default `search_mode` of `inline`, the trigger input becomes the editable search field; see
-      Search Placement for the popup alternative." />
+      case and diacritics, so `sao` finds `São`. Filtering is client-side by default and does not round-trip, which keeps a
+      local list responsive. Set `on_search` to let a LiveView own filtering instead; see Server Search. With the default
+      `search_mode` of `inline`, the trigger input becomes the editable search field; see Search Placement for the popup
+      alternative." />
 
     <.prose content="`search_threshold` waits for a minimum query length before filtering starts. Below the threshold the
       full list stays visible; the default `0` filters as soon as the user types." />
@@ -164,6 +166,57 @@ defmodule FlintUIDocsWeb.Docs.Select do
         />
       </div>
     </.preview>
+    """
+  end
+
+  def render_section(%{section: :usage, id: :server_search} = assigns) do
+    assigns = Map.put(assigns, :options, options())
+
+    ~H"""
+    <.prose content="Set `on_search` to let a LiveView own filtering. The component stops matching options locally, debounces input with `search_debounce`, and pushes `%{id, query, values}` to the configured event. The server reassigns `options` and the popup patches in place while preserving focus and the open state." />
+
+    <.prose content="`on_search` requires `searchable`. Queries shorter than `search_threshold` send an empty query so the server can restore the unfiltered list. The search query is kept when the popup closes, keeping the server results and the search field in sync." />
+
+    <.prose content={~S|```heex
+    <.select
+    id="country"
+    name="country"
+    label="Country"
+    options={@countries}
+    searchable
+    on_search="search_countries"
+    search_debounce={300}
+    loading={@loading}
+    empty_message="No countries found for %{query}."
+    />
+    ```|} />
+
+    <.prose content="For a synchronous handler, reassign the options directly:" />
+
+    <.prose content={~S|```elixir
+    def handle_event("search_countries", %{"query" => query}, socket) do
+    {:noreply, assign(socket, countries: Countries.search(query))}
+    end
+    ```|} />
+
+    <.prose content="For an async lookup, set `loading` while the task runs. Guard against out-of-order results by comparing the query stored on the socket before assigning:" />
+
+    <.prose content={~S|```elixir
+    def handle_event("search_countries", %{"query" => query}, socket) do
+    socket = assign(socket, search_query: query, loading: true)
+    {:noreply, start_async(socket, {:search_countries, query}, fn -> Countries.search(query) end)}
+    end
+
+    def handle_async({:search_countries, query}, {:ok, countries}, socket) do
+    if socket.assigns.search_query == query do
+    {:noreply, assign(socket, countries: countries, loading: false)}
+    else
+    {:noreply, socket}
+    end
+    end
+    ```|} />
+
+    <.prose content="Handle the error branch by setting `loading` to false and rendering the retry or error copy through `:empty` or `empty_message`. While `loading` is set, the options are hidden, the listbox is marked `aria-busy`, and the loading row is announced. Replace the default spinner and message with the `:loading_indicator` slot. The empty state also uses a live region and supports the `%{query}` placeholder in `empty_message`." />
     """
   end
 

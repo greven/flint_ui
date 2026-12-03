@@ -13,7 +13,7 @@ const EVENT = "fl:intersect:change";
  * `data-enhanced` once observing, `data-intersecting` while the element
  * intersects, and `data-intersected` after the first intersection.
  *
- * When `data-intersect-event` is set, the state changes are pushed to the
+ * When `data-on-intersect` is set, the state changes are pushed to the
  * server with the element id, the current state, and the intersection ratio.
  * The initial "not intersecting" callback is never pushed: it is the resting
  * state, not a change the user caused. With `data-once`, the observer disconnects
@@ -54,7 +54,7 @@ export class Intersect extends FlintHook {
   }
 
   private get eventName(): string | null {
-    const name = this.el.getAttribute("data-intersect-event");
+    const name = this.el.getAttribute("data-on-intersect");
     return name && name.trim() !== "" ? name : null;
   }
 

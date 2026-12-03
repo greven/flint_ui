@@ -44,7 +44,7 @@ defmodule FlintUI.Base.AlertTest do
       <.alert
         id="billing-alert"
         show_close
-        close_event="dismiss_alert"
+        on_close="dismiss_alert"
         close_label="Close billing notice"
         title="Billing"
       >

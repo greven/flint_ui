@@ -283,7 +283,7 @@ export class Tabs extends FlintHook {
   }
 
   private pushChange(value: string): void {
-    const event = this.el.getAttribute("data-change-event");
+    const event = this.el.getAttribute("data-on-change");
     if (event) this.pushEvent(event, { id: this.el.id, value });
   }
 

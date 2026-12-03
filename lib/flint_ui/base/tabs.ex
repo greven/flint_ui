@@ -15,9 +15,9 @@ defmodule FlintUI.Base.Tabs do
 
   The active tab is rendered on the server, so the panels are correct without
   JavaScript. The hook then updates the state optimistically on user
-  interaction. Set `change_event` to push the new value to the server:
+  interaction. Set `on_change` to push the new value to the server:
 
-      <.tabs id="account" value={@tab} change_event="account_tab_changed">
+      <.tabs id="account" value={@tab} on_change="account_tab_changed">
         <:tab value="profile">Profile</:tab>
         <:tab value="billing">Billing</:tab>
 
@@ -81,7 +81,7 @@ defmodule FlintUI.Base.Tabs do
       </.tabs>
 
   The hook treats a link trigger as navigation-owned: it does not change the
-  local state or push `change_event`. The link patch or navigation updates the
+  local state or push `on_change`. The link patch or navigation updates the
   server. Link triggers are also manual: arrow keys move focus and `Enter`
   follows the link.
 
@@ -89,7 +89,7 @@ defmodule FlintUI.Base.Tabs do
 
   The hook dispatches a cancelable `fl:tabs:before-change` event on the trigger
   before a button tab changes. Calling `preventDefault()` aborts the local
-  change, the `fl:tabs:change` event, and the `change_event` push:
+  change, the `fl:tabs:change` event, and the `on_change` push:
 
       window.addEventListener("fl:tabs:before-change", (event) => {
         if (hasUnsavedChanges() && !confirm("Discard changes?")) {
@@ -214,7 +214,7 @@ defmodule FlintUI.Base.Tabs do
           description: "Present when the whole tab list is disabled."
         },
         %Meta.PartAttr{
-          name: "[data-change-event]",
+          name: "[data-on-change]",
           value: "string",
           description: "The server event pushed on a user change."
         },
@@ -508,7 +508,7 @@ defmodule FlintUI.Base.Tabs do
         "data-activation" => assigns.activation_mode,
         "data-loop" => to_string(assigns.loop),
         "data-disabled" => assigns.disabled,
-        "data-change-event" => assigns.change_event,
+        "data-on-change" => assigns.on_change,
         "data-findable" => assigns.findable,
         "data-scrollable" => assigns.scrollable,
         "data-fadable" => assigns.fadable
@@ -663,7 +663,7 @@ defmodule FlintUI.Base.Tabs do
     doc:
       "Whether to fade the tab list edge that has more tabs. It also makes the list scrollable, so use it with a bounded width. Horizontal orientation only."
 
-  attr :change_event, :string,
+  attr :on_change, :string,
     default: nil,
     doc:
       "The server event pushed when a button tab changes. The event receives a map with the component's `id` and the new `value`. Link tabs rely on navigation instead."

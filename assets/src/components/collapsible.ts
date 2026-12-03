@@ -160,11 +160,11 @@ export class Collapsible extends FlintHook {
   private pushStateEvents(state: CollapsibleState): void {
     const isOpen = state === "open";
     const payload = { id: this.el.id, open: isOpen };
-    const { openEvent, closeEvent, toggleEvent } = this.el.dataset;
+    const { onOpen, onClose, onToggle } = this.el.dataset;
 
-    if (isOpen && openEvent) this.pushEvent(openEvent, payload);
-    if (!isOpen && closeEvent) this.pushEvent(closeEvent, payload);
-    if (toggleEvent) this.pushEvent(toggleEvent, payload);
+    if (isOpen && onOpen) this.pushEvent(onOpen, payload);
+    if (!isOpen && onClose) this.pushEvent(onClose, payload);
+    if (onToggle) this.pushEvent(onToggle, payload);
   }
 
   /**

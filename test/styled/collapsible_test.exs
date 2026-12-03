@@ -20,9 +20,9 @@ defmodule FlintUI.Styled.CollapsibleTest do
           open
           disabled
           hidden_until_found
-          open_event="opened"
-          close_event="closed"
-          toggle_event="toggled"
+          on_open="opened"
+          on_close="closed"
+          on_toggle="toggled"
           class="extra"
           data-role="test"
         >
@@ -55,9 +55,9 @@ defmodule FlintUI.Styled.CollapsibleTest do
     assert attr(document, :collapsible, "data-state") == ["open"]
     assert attr(document, :collapsible, "data-disabled") == [""]
     assert attr(document, :collapsible, "data-hidden-until-found") == [""]
-    assert attr(document, :collapsible, "data-open-event") == ["opened"]
-    assert attr(document, :collapsible, "data-close-event") == ["closed"]
-    assert attr(document, :collapsible, "data-toggle-event") == ["toggled"]
+    assert attr(document, :collapsible, "data-on-open") == ["opened"]
+    assert attr(document, :collapsible, "data-on-close") == ["closed"]
+    assert attr(document, :collapsible, "data-on-toggle") == ["toggled"]
     assert attr(document, :collapsible, "class") == ["extra"]
     assert attr(document, :collapsible, "data-role") == ["test"]
   end

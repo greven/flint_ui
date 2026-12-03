@@ -79,6 +79,25 @@ defmodule FlintUI.Styled.SelectTest do
         </.select>
         """
       end
+
+      def server(assigns) do
+        ~H"""
+        <.select
+          id="country"
+          name="country"
+          label="Country"
+          options={[%{value: "pt", label: "Portugal"}]}
+          searchable
+          on_search="search_countries"
+          search_debounce={500}
+          loading
+          loading_message="Searching countries"
+          empty_message="No countries found for %{query}."
+        >
+          <:loading_indicator><span data-test="loading">Finding countries</span></:loading_indicator>
+        </.select>
+        """
+      end
       ''')
 
     %{wrapper: wrapper}
@@ -129,6 +148,17 @@ defmodule FlintUI.Styled.SelectTest do
     assert TestDOM.text(document, ~s([data-part="option"])) == "Ada"
     assert attr(document, :select, "data-element") == ["select"]
     assert TestDOM.text(document, ~s([data-part="empty"])) == "Nothing here"
+  end
+
+  test "forwards server search options and the loading slot", %{wrapper: wrapper} do
+    document = render(wrapper, :server)
+
+    assert attr(document, :select, "data-on-search") == ["search_countries"]
+    assert attr(document, :select, "data-search-debounce") == ["500"]
+    assert attr(document, :select, "data-loading") == [""]
+    assert attr(document, :select, "data-empty-message") == ["No countries found for %{query}."]
+    assert part_attr(document, "listbox", "aria-busy") == ["true"]
+    assert TestDOM.text(document, ~s([data-part="loading"])) =~ "Finding countries"
   end
 
   test "forwards the header and footer slots", %{wrapper: wrapper} do

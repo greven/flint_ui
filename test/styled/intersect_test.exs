@@ -21,7 +21,7 @@ defmodule FlintUI.Styled.IntersectTest do
           root="timeline"
           root_margin="400px 0px"
           once
-          intersect_event="item_seen"
+          on_intersect="item_seen"
           class="custom"
           data-role="test"
         >
@@ -62,7 +62,7 @@ defmodule FlintUI.Styled.IntersectTest do
     assert attr(document, :intersect, "data-root") == ["timeline"]
     assert attr(document, :intersect, "data-root-margin") == ["400px 0px"]
     assert attr(document, :intersect, "data-once") == [""]
-    assert attr(document, :intersect, "data-intersect-event") == ["item_seen"]
+    assert attr(document, :intersect, "data-on-intersect") == ["item_seen"]
     assert attr(document, :intersect, "class") == ["custom"]
     assert attr(document, :intersect, "data-role") == ["test"]
   end

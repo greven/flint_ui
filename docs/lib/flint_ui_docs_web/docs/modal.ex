@@ -274,7 +274,7 @@ defmodule FlintUIDocsWeb.Docs.Modal do
 
   def render_section(%{section: :usage, id: :controlled} = assigns) do
     ~H"""
-    <.prose content="`opened` is the server-driven state. Set `close_event` (and optionally `open_event` or `toggle_event`) to push user changes back to the server.
+    <.prose content="`opened` is the server-driven state. Set `on_close` (and optionally `on_open` or `on_toggle`) to push user changes back to the server.
       Server-driven changes do not echo those events." />
     <.preview {assigns} code={controlled_code()} code_only />
     """
@@ -443,7 +443,7 @@ defmodule FlintUIDocsWeb.Docs.Modal do
 
   defp controlled_code do
     """
-    <.modal id="payment" opened={@payment_open} close_event="close_payment">
+    <.modal id="payment" opened={@payment_open} on_close="close_payment">
       <:title>Confirm payment</:title>
       <p>The server owns the open state.</p>
     </.modal>

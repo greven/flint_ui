@@ -77,8 +77,8 @@ defmodule FlintUI.Base.Modal do
 
   `opened` is the initial open state and remains a server-driven input: changing
   it after mount opens or closes the modal. User opens and closes are
-  client-side until the server renders a different value. Set `open_event`,
-  `close_event`, or `toggle_event` to push the new state to the server. The
+  client-side until the server renders a different value. Set `on_open`,
+  `on_close`, or `on_toggle` to push the new state to the server. The
   payload is a map with the modal's `id` and `open` state.
 
   Server-driven changes do not push those events back to the server, so a
@@ -188,17 +188,17 @@ defmodule FlintUI.Base.Modal do
           description: "Present when the hook locks page scroll while the modal is open."
         },
         %Meta.PartAttr{
-          name: "[data-open-event]",
+          name: "[data-on-open]",
           value: "string",
           description: "Server event pushed when the modal opens."
         },
         %Meta.PartAttr{
-          name: "[data-close-event]",
+          name: "[data-on-close]",
           value: "string",
           description: "Server event pushed when the modal closes."
         },
         %Meta.PartAttr{
-          name: "[data-toggle-event]",
+          name: "[data-on-toggle]",
           value: "string",
           description: "Server event pushed on every open or close."
         },
@@ -420,9 +420,9 @@ defmodule FlintUI.Base.Modal do
         "data-close-on-esc" => assigns.close_on_esc,
         "data-close-on-backdrop" => assigns.close_on_backdrop,
         "data-lock-scroll" => assigns.lock_scroll,
-        "data-open-event" => assigns.open_event,
-        "data-close-event" => assigns.close_event,
-        "data-toggle-event" => assigns.toggle_event,
+        "data-on-open" => assigns.on_open,
+        "data-on-close" => assigns.on_close,
+        "data-on-toggle" => assigns.on_toggle,
         "role" => assigns.role,
         "aria-modal" => "true",
         "aria-label" => assigns.aria_label,
@@ -486,17 +486,17 @@ defmodule FlintUI.Base.Modal do
     doc:
       "Whether to lock page scroll while the modal is open. Set it to `false` when the dialog lives in a scrolling region that must keep scrolling."
 
-  attr :open_event, :string,
+  attr :on_open, :string,
     default: nil,
     doc:
       "The server event pushed when the modal opens. The payload is a map with `id` and `open`."
 
-  attr :close_event, :string,
+  attr :on_close, :string,
     default: nil,
     doc:
       "The server event pushed when the modal closes. The payload is a map with `id` and `open`."
 
-  attr :toggle_event, :string,
+  attr :on_toggle, :string,
     default: nil,
     doc:
       "The server event pushed on every open or close. The payload is a map with `id` and `open`."

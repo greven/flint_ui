@@ -28,9 +28,9 @@ defmodule FlintUI.Base.ModalTest do
         close_on_esc={false}
         close_on_backdrop={false}
         lock_scroll={false}
-        open_event="modal_opened"
-        close_event="modal_closed"
-        toggle_event="modal_toggled"
+        on_open="modal_opened"
+        on_close="modal_closed"
+        on_toggle="modal_toggled"
         class="extra"
         data-role="test"
       >
@@ -153,9 +153,9 @@ defmodule FlintUI.Base.ModalTest do
     assert attr(document, "data-close-on-esc") == []
     assert attr(document, "data-close-on-backdrop") == []
     assert attr(document, "data-lock-scroll") == []
-    assert attr(document, "data-open-event") == ["modal_opened"]
-    assert attr(document, "data-close-event") == ["modal_closed"]
-    assert attr(document, "data-toggle-event") == ["modal_toggled"]
+    assert attr(document, "data-on-open") == ["modal_opened"]
+    assert attr(document, "data-on-close") == ["modal_closed"]
+    assert attr(document, "data-on-toggle") == ["modal_toggled"]
     assert attr(document, "role") == ["alertdialog"]
   end
 

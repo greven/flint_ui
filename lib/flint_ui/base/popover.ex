@@ -79,8 +79,8 @@ defmodule FlintUI.Base.Popover do
 
   `opened` is the initial open state and remains a server-driven input: changing
   it after mount opens or closes the popover. User opens and closes are
-  client-side until the server renders a different value, so set `open_event`,
-  `close_event`, or `toggle_event` to push the new state to the server. The
+  client-side until the server renders a different value, so set `on_open`,
+  `on_close`, or `on_toggle` to push the new state to the server. The
   payload is a map with the popover's `id` and `open` state. Pass a stable `id`
   when you handle those events, since a generated id changes on every render.
 
@@ -208,17 +208,17 @@ defmodule FlintUI.Base.Popover do
           description: "Present when the content is rendered through a Phoenix portal."
         },
         %Meta.PartAttr{
-          name: "[data-open-event]",
+          name: "[data-on-open]",
           value: "string",
           description: "Server event pushed when the popover opens."
         },
         %Meta.PartAttr{
-          name: "[data-close-event]",
+          name: "[data-on-close]",
           value: "string",
           description: "Server event pushed when the popover closes."
         },
         %Meta.PartAttr{
-          name: "[data-toggle-event]",
+          name: "[data-on-toggle]",
           value: "string",
           description: "Server event pushed on every open or close."
         }
@@ -448,9 +448,9 @@ defmodule FlintUI.Base.Popover do
         "data-open-on-hover" => assigns.open_on_hover,
         "data-dismissible" => assigns.dismissible,
         "data-portal" => assigns.portal,
-        "data-open-event" => assigns.open_event,
-        "data-close-event" => assigns.close_event,
-        "data-toggle-event" => assigns.toggle_event
+        "data-on-open" => assigns.on_open,
+        "data-on-close" => assigns.on_close,
+        "data-on-toggle" => assigns.on_toggle
       },
       content: %{
         "id" => content_id,
@@ -536,17 +536,17 @@ defmodule FlintUI.Base.Popover do
     default: 0,
     doc: "Hover delay before the popover closes, in milliseconds. Requires `open_on_hover`."
 
-  attr :open_event, :string,
+  attr :on_open, :string,
     default: nil,
     doc:
       "The server event pushed when the popover opens. The payload is a map with `id` and `open`."
 
-  attr :close_event, :string,
+  attr :on_close, :string,
     default: nil,
     doc:
       "The server event pushed when the popover closes. The payload is a map with `id` and `open`."
 
-  attr :toggle_event, :string,
+  attr :on_toggle, :string,
     default: nil,
     doc:
       "The server event pushed on every open or close. The payload is a map with `id` and `open`."

@@ -12,9 +12,9 @@ defmodule FlintUI.Base.CollapsibleTest do
         |> assign_new(:open, fn -> false end)
         |> assign_new(:disabled, fn -> false end)
         |> assign_new(:hidden_until_found, fn -> false end)
-        |> assign_new(:open_event, fn -> nil end)
-        |> assign_new(:close_event, fn -> nil end)
-        |> assign_new(:toggle_event, fn -> nil end)
+        |> assign_new(:on_open, fn -> nil end)
+        |> assign_new(:on_close, fn -> nil end)
+        |> assign_new(:on_toggle, fn -> nil end)
 
       ~H"""
       <.collapsible
@@ -22,9 +22,9 @@ defmodule FlintUI.Base.CollapsibleTest do
         open={@open}
         disabled={@disabled}
         hidden_until_found={@hidden_until_found}
-        open_event={@open_event}
-        close_event={@close_event}
-        toggle_event={@toggle_event}
+        on_open={@on_open}
+        on_close={@on_close}
+        on_toggle={@on_toggle}
       >
         <:trigger :let={attrs}>
           <button {attrs}>Toggle</button>
@@ -78,14 +78,14 @@ defmodule FlintUI.Base.CollapsibleTest do
 
     test "exposes the server event names only when set" do
       root = render()
-      assert LazyHTML.attribute(root, "data-open-event") == []
-      assert LazyHTML.attribute(root, "data-close-event") == []
-      assert LazyHTML.attribute(root, "data-toggle-event") == []
+      assert LazyHTML.attribute(root, "data-on-open") == []
+      assert LazyHTML.attribute(root, "data-on-close") == []
+      assert LazyHTML.attribute(root, "data-on-toggle") == []
 
-      root = render(open_event: "opened", close_event: "closed", toggle_event: "toggled")
-      assert LazyHTML.attribute(root, "data-open-event") == ["opened"]
-      assert LazyHTML.attribute(root, "data-close-event") == ["closed"]
-      assert LazyHTML.attribute(root, "data-toggle-event") == ["toggled"]
+      root = render(on_open: "opened", on_close: "closed", on_toggle: "toggled")
+      assert LazyHTML.attribute(root, "data-on-open") == ["opened"]
+      assert LazyHTML.attribute(root, "data-on-close") == ["closed"]
+      assert LazyHTML.attribute(root, "data-on-toggle") == ["toggled"]
     end
 
     test "flags hidden_until_found for the hook" do

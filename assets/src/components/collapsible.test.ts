@@ -5,9 +5,9 @@ interface SetupOptions {
   state?: "open" | "closed";
   disabled?: boolean;
   hiddenUntilFound?: boolean;
-  openEvent?: string;
-  closeEvent?: string;
-  toggleEvent?: string;
+  onOpen?: string;
+  onClose?: string;
+  onToggle?: string;
 }
 
 function setup(options: SetupOptions = {}) {
@@ -15,9 +15,9 @@ function setup(options: SetupOptions = {}) {
     state = "closed",
     disabled = false,
     hiddenUntilFound = false,
-    openEvent,
-    closeEvent,
-    toggleEvent,
+    onOpen,
+    onClose,
+    onToggle,
   } = options;
 
   document.body.innerHTML = `
@@ -26,9 +26,9 @@ function setup(options: SetupOptions = {}) {
       data-state="${state}"
       ${disabled ? "data-disabled" : ""}
       ${hiddenUntilFound ? "data-hidden-until-found" : ""}
-      ${openEvent ? `data-open-event="${openEvent}"` : ""}
-      ${closeEvent ? `data-close-event="${closeEvent}"` : ""}
-      ${toggleEvent ? `data-toggle-event="${toggleEvent}"` : ""}
+      ${onOpen ? `data-on-open="${onOpen}"` : ""}
+      ${onClose ? `data-on-close="${onClose}"` : ""}
+      ${onToggle ? `data-on-toggle="${onToggle}"` : ""}
     >
       <button data-part="trigger"></button>
       <div data-part="content"></div>
@@ -247,8 +247,8 @@ describe("Collapsible hook", () => {
 
   it("pushes server events for user-initiated changes", async () => {
     const { el, trigger, view } = setup({
-      openEvent: "opened",
-      toggleEvent: "toggled",
+      onOpen: "opened",
+      onToggle: "toggled",
     });
 
     trigger.dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -265,7 +265,7 @@ describe("Collapsible hook", () => {
   });
 
   it("applies server-driven state without pushing events", () => {
-    const { el, hook, view } = setup({ openEvent: "opened" });
+    const { el, hook, view } = setup({ onOpen: "opened" });
 
     el.setAttribute("data-state", "open");
     hook.updated();

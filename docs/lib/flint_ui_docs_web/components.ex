@@ -144,7 +144,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=alert wrapper_api=22 lib=0.1.0 nodes=21 hash=605e7b6c2c51645d
+  # flint_ui: component=alert wrapper_api=24 lib=0.1.0 nodes=21 hash=89b3b8e61e9237e5
   @doc """
   Renders a styled alert.
 
@@ -198,7 +198,7 @@ defmodule FlintUIDocsWeb.Components do
   attr(:class, :any, default: nil, doc: "Additional classes appended to the generated component.")
 
   attr(:rest, :global,
-    include: ~w(as close_event close_label id intent orientation role show_close title),
+    include: ~w(as close_label id intent on_close orientation role show_close title),
     doc: "Additional HTML attributes, forwarded to the headless component."
   )
 
@@ -1189,7 +1189,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=collapsible wrapper_api=22 lib=0.1.0 nodes=6 hash=0dfaf34b0d219687
+  # flint_ui: component=collapsible wrapper_api=24 lib=0.1.0 nodes=6 hash=6cc0cacf86d20a12
   @doc """
   Renders a styled collapsible.
 
@@ -1200,7 +1200,7 @@ defmodule FlintUIDocsWeb.Components do
   attr(:class, :any, default: nil, doc: "Additional classes appended to the generated component.")
 
   attr(:rest, :global,
-    include: ~w(id as close_event disabled hidden_until_found open open_event toggle_event),
+    include: ~w(id as disabled hidden_until_found on_close on_open on_toggle open),
     doc: "Additional HTML attributes, forwarded to the headless component."
   )
 
@@ -2476,7 +2476,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=modal wrapper_api=22 lib=0.1.0 nodes=14 hash=091cc68f01866e06
+  # flint_ui: component=modal wrapper_api=24 lib=0.1.0 nodes=14 hash=35b180cb6c0518b9
   @doc """
   Renders a styled modal.
 
@@ -2527,7 +2527,7 @@ defmodule FlintUIDocsWeb.Components do
 
   attr(:rest, :global,
     include:
-      ~w(id aria_describedby aria_label aria_labelledby close_event close_label close_on_backdrop close_on_esc lock_scroll open_event opened role show_close toggle_event),
+      ~w(id aria_describedby aria_label aria_labelledby close_label close_on_backdrop close_on_esc lock_scroll on_close on_open on_toggle opened role show_close),
     doc: "Additional HTML attributes, forwarded to the headless component."
   )
 
@@ -3054,7 +3054,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=popover wrapper_api=22 lib=0.1.0 nodes=6 hash=4f40cc258d432c3d
+  # flint_ui: component=popover wrapper_api=24 lib=0.1.0 nodes=6 hash=9b5f9e47edc0c282
   @doc """
   Renders a styled popover.
 
@@ -3066,7 +3066,7 @@ defmodule FlintUIDocsWeb.Components do
 
   attr(:rest, :global,
     include:
-      ~w(align aria_label aria_labelledby arrow as close_delay close_event dismissible id offset open_delay open_event open_on_hover opened placement portal portal_target toggle_event),
+      ~w(align aria_label aria_labelledby arrow as close_delay dismissible id offset on_close on_open on_toggle open_delay open_on_hover opened placement portal portal_target),
     doc: "Additional HTML attributes, forwarded to the headless component."
   )
 
@@ -4123,7 +4123,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=tabs wrapper_api=22 lib=0.1.0 nodes=11 hash=2db28c37c07a4019
+  # flint_ui: component=tabs wrapper_api=24 lib=0.1.0 nodes=11 hash=9c125e04b2cc7f79
   @doc """
   Renders a styled tabs component.
 
@@ -4167,7 +4167,7 @@ defmodule FlintUIDocsWeb.Components do
 
   attr(:rest, :global,
     include:
-      ~w(id activation_mode change_event disabled fadable findable label loop orientation scrollable value),
+      ~w(id activation_mode disabled fadable findable label loop on_change orientation scrollable value),
     doc: "Additional HTML attributes, forwarded to the headless component."
   )
 
@@ -5066,7 +5066,7 @@ defmodule FlintUIDocsWeb.Components do
   defp shell_slot_class([slot | _]), do: Map.get(slot, :class)
   defp shell_slot_class(_), do: nil
 
-  # flint_ui: component=drawer wrapper_api=22 lib=0.1.0 nodes=20 hash=c5d7c800a378a044
+  # flint_ui: component=drawer wrapper_api=24 lib=0.1.0 nodes=20 hash=0d820e3eb39564ae
   @doc """
   Renders a styled drawer.
 
@@ -5132,7 +5132,7 @@ defmodule FlintUIDocsWeb.Components do
 
   attr(:rest, :global,
     include:
-      ~w(id aria_describedby aria_label aria_labelledby backdrop close_event close_label close_on_backdrop close_on_esc close_threshold collapse drag inset lock_scroll modal offset open_event opened show_close show_handle side size snap_points toggle_event),
+      ~w(id aria_describedby aria_label aria_labelledby backdrop close_label close_on_backdrop close_on_esc close_threshold collapse drag inset lock_scroll modal offset on_close on_open on_toggle opened show_close show_handle side size snap_points),
     doc: "Additional HTML attributes, forwarded to the headless component."
   )
 
@@ -5592,7 +5592,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=intersect wrapper_api=22 lib=0.1.0 nodes=5 hash=71c6ad732869f735
+  # flint_ui: component=intersect wrapper_api=24 lib=0.1.0 nodes=5 hash=e1ffc019778b6ccf
   @doc """
   Renders a styled intersection observer.
 
@@ -5605,7 +5605,7 @@ defmodule FlintUIDocsWeb.Components do
   attr(:class, :any, default: nil, doc: "Additional classes appended to the generated component.")
 
   attr(:rest, :global,
-    include: ~w(id as disabled intersect_event once root root_margin threshold),
+    include: ~w(id as disabled on_intersect once root root_margin threshold),
     doc: "Additional HTML attributes, forwarded to the headless component."
   )
 
@@ -5692,14 +5692,14 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=select wrapper_api=22 lib=0.1.0 nodes=11 hash=2b1bbbf8728c91b6
+  # flint_ui: component=select wrapper_api=24 lib=0.1.0 nodes=12 hash=c12d8ba1f380b8ce
   @doc """
   Renders a styled custom select.
 
   Generated by `mix flint.add select`. Theming lives in `flint.css`; this wrapper
   maps `size` and `radius` onto the field root, forwards the `:option`, `:tag`,
-  `:header`, `:footer`, and `:empty` slots, and forwards the rest of the
-  `FlintUI.select` contract. Headless behavior comes from `FlintUI.select`.
+  `:header`, `:footer`, `:empty`, and `:loading_indicator` slots, and forwards the
+  rest of the `FlintUI.select` contract. Headless behavior comes from `FlintUI.select`.
   """
   attr(:size, :string,
     values: ~w(xs sm md lg xl),
@@ -5718,7 +5718,7 @@ defmodule FlintUIDocsWeb.Components do
 
   attr(:rest, :global,
     include:
-      ~w(align change_event clear_label clearable disabled display empty_message errors field form hint id label max max_height multiple name offset options placeholder placement remove_label required search_label search_mode search_placeholder search_threshold searchable tag_overflow value),
+      ~w(align clear_label clearable disabled display empty_message errors field form hint id label loading loading_message max max_height multiple name offset on_change on_search options placeholder placement remove_label required search_debounce search_label search_mode search_placeholder search_threshold searchable tag_overflow value),
     doc: "Additional HTML attributes, forwarded to the headless component."
   )
 
@@ -5734,6 +5734,11 @@ defmodule FlintUIDocsWeb.Components do
   slot(:header,
     doc:
       "Content rendered above the listbox, inside the popup, and separated from the options by a divider."
+  )
+
+  slot(:loading_indicator,
+    doc:
+      "Replaces the default loading row content. The base keeps the status wrapper and its `hidden` state."
   )
 
   slot(:option,
@@ -5778,6 +5783,9 @@ defmodule FlintUIDocsWeb.Components do
       <:empty :for={empty <- @empty}>
         {render_slot(empty)}
       </:empty>
+      <:loading_indicator :for={loading <- @loading_indicator}>
+        {render_slot(loading)}
+      </:loading_indicator>
     </FlintUI.select>
     """
   end

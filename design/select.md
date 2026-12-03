@@ -1,8 +1,8 @@
 # Select / Combobox implementation plan
 
-Status: v1 implemented in source and docs; pending release. Keep this file until
-the component ships, then delete it (the contract now lives in `@moduledoc` and
-the docs page).
+Status: v1 and v2 server search implemented in source and docs; pending release.
+Keep this file until the component ships, then delete it (the contract now lives
+in `@moduledoc` and the docs page).
 
 ## Decision summary
 
@@ -25,8 +25,9 @@ the docs page).
 - Scope v1 to single/multiple + search + clear + disabled options + custom option
   rendering. `searchable` covers the typeahead/autocomplete-filtering use case;
   `creatable` is only for accepting values that are not in the option list.
-  Defer groups, creatable options, server-side filtering, async loading, and
-  virtualization.
+- v2 adds server-driven search through `on_search`, with debouncing, an explicit
+  `loading` state, and a query-preservation/reconciliation contract.
+- Defer groups, creatable options, pagination, and virtualization.
 
 ## Why `select`
 
@@ -139,18 +140,21 @@ with the base component):
 | `align` | string | `"start"` | `start`, `center`, `end`. |
 | `offset` | integer | `4` | Gap in pixels. |
 | `form` | string | `nil` | Forwarded to the hidden inputs for selects outside their form. |
-| `change_event` | string | `nil` | Optional server event pushed with `%{id, value, values}`. |
+| `on_change` | string | `nil` | Optional server event pushed with `%{id, value, values}`. |
+| `on_search` | string | `nil` | Server event pushed with `%{id, query, values}` after debounced input; disables client filtering. |
+| `search_debounce` | integer | `300` | Delay before pushing `on_search`. |
+| `loading` | boolean | `false` | Server-owned loading state; hides options and shows the loading row. |
+| `loading_message` | string | `"Loading options"` | Default loading text. |
 | `rest` | global | — | Root HTML/LiveView attributes plus `class`. |
 
 ### Planned attributes (not v1)
 
-- `filter="client" | "server"` and `filter_event` for server-side option lists.
 - `creatable`, `create_label`, `create_event` for free-text autocomplete.
 - Grouping via an optional `group` key on each option.
-- `loading` for async option lists.
+- Pagination/load-more events for async option lists.
 
-Design the root attributes for these now (`data-filter`, `data-creatable`), but
-do not declare or document them until they work.
+Design the root attributes for these now (`data-creatable`), but do not declare
+or document them until they work.
 
 ### Slots
 
@@ -172,6 +176,8 @@ do not declare or document them until they work.
   options by a divider. The header and footer stay outside the listbox role and
   do not scroll with the options.
 - `:empty` — content shown when the list has no visible options.
+- `:loading_indicator` — replaces the default loading spinner and message. The
+  base keeps the status wrapper, `hidden` state, and `loading` toggle.
 
 No custom trigger slot in v1. The trigger owns the combobox input, tags, ARIA,
 and search state; exposing it would hand those invariants to callers. Add a
@@ -231,7 +237,8 @@ root                     [data-element="select"][data-part="root"]
         option_label     [data-part="option_label"]
         option_description [data-part="option_description"]
         option_indicator [data-part="option_indicator"]
-    empty                [data-part="empty"]
+    loading              [data-part="loading"][role="status"]
+    empty                [data-part="empty"][role="status"]
     separator            [data-part="separator"][role="separator"]
     footer               [data-part="footer"]        (:footer slot)
   hint                   [data-part="hint"]
@@ -267,6 +274,10 @@ Notes:
 id, phx-hook="FlintUI.Select", data-element="select", data-part="root"
 data-state="closed" | "open"
 data-values="<JSON array of selected strings>"
+data-on-search="search_countries" (server search)
+data-search-debounce="300"
+data-loading (present while loading)
+data-empty-message="<message pattern>"
 data-filled (present when at least one value is selected)
 data-multiple, data-searchable, data-search-mode="inline" | "popup"
 data-clearable, data-disabled
@@ -318,8 +329,13 @@ Elixir's built-in `JSON.encode!/1`, never a third-party encoder.
   `compositionend`.
 - Non-searchable selects get native-select-like typeahead over option labels
   with a 500 ms buffer and wrap-around, reusing the dropdown hook's approach.
-- Server-side filtering (later) uses `filter_event` and keeps the query in the
-  hook across `updated()`; it must not locally hide options.
+- Server-side filtering uses `on_search` and keeps the query in the hook across
+  `updated()` and close/reopen. It must not locally hide options; the server's
+  option list is authoritative. The hook debounces input, sends an empty query
+  below `search_threshold`, and preserves focus/open state while options patch.
+- While `loading` is set, the options are hidden and the loading row is shown;
+  `aria-busy` marks the listbox. The empty message supports `%{query}` and both
+  loading and empty use polite live regions.
 
 ### Pointer behavior
 
@@ -428,11 +444,11 @@ The hook's `values` array is the local state. On every commit it:
    event target. A form-level `phx-change` sees the updated serialized form.
 3. Dispatches `fl:select:change` on the root with
    `%{value: value_or_nil, values: values}`.
-4. Pushes `change_event` when configured.
+4. Pushes `on_change` when configured.
 
 Document that `phx-change` belongs on the enclosing `<form>`, not on
-`<.select>`. Use `change_event` for standalone selects that are not inside a
-form; do not combine a form-level `phx-change` with `change_event` unless the
+`<.select>`. Use `on_change` for standalone selects that are not inside a
+form; do not combine a form-level `phx-change` with `on_change` unless the
 handler is idempotent, because both will fire on every selection.
 
 ### Server round-trip
@@ -651,8 +667,9 @@ platform UI; this component for filtering, tags, and custom option content.
 3. **Search + multiple + clear** — filtering, tags, typeahead, Backspace,
    change events, tests.
 4. **Styled layer + theme + docs** — wrapper, CSS, focus, docs page, examples.
-5. **Deferred** — groups, creatable autocomplete, server filtering, async
-   loading, virtualization, optional live-region announcements.
+5. **Server search** — `on_search`, debounce, loading row, async/start_async
+   contract, query interpolation, tests and docs.
+6. **Deferred** — groups, creatable autocomplete, pagination, virtualization.
 
 ## Risks and open questions
 
@@ -668,9 +685,12 @@ platform UI; this component for filtering, tags, and custom option content.
 - **Localization.** `empty_message`, `clear_label`, and `remove_label` are
   explicit strings with English defaults. If more UI strings appear, replace
   them with a single `messages` map rather than adding one attr per string.
-- **Search + server filtering.** Client filtering is v1. A server-filtered
-  combobox needs a query-preservation contract and a `filter_event`; do not
-  half-ship it.
+- **Search + server filtering.** `on_search` owns the query and option list
+  while the popup is open. Preserve the query across close/reopen so the server
+  results and input stay in sync; flush a pending debounce before closing.
+- **Async response ordering.** The component trusts the server to ignore stale
+  results. Document the `search_query` guard and keep `loading` false only when
+  the latest query is rendered.
 - **Groups and creatable options.** Both are desirable but affect keyboard,
   filtering, and form serialization. Keep them out of v1 so the core select is
   solid.
@@ -680,8 +700,9 @@ platform UI; this component for filtering, tags, and custom option content.
 1. **Name:** `select`. No `combobox` alias.
 2. **Options API:** data-driven `options` plus the `:option` render slot. No
    compound `select_option` family.
-3. **Scope:** the v1 scope above is sufficient. Creatable, server filtering,
-   groups, async loading, and virtualization stay deferred.
+3. **Scope:** v1 is the local select; v2 adds server search through `on_search`
+   with `search_debounce` and `loading`. Creatable, groups, pagination, and
+   virtualization stay deferred.
 4. **Multiple submission:** match the native `<select multiple>` contract used by
    `FlintUI.input type="select"`. When a multiple field has no selection the
    browser submits no parameter, so the server uses `params["tags"] || []`.

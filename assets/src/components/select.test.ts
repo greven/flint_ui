@@ -13,13 +13,17 @@ interface SetupOptions {
   searchThreshold?: number;
   searchMode?: "inline" | "popup";
   searchLabel?: string;
+  onSearch?: string;
+  searchDebounce?: number;
+  loading?: boolean;
+  emptyMessage?: string;
   tagOverflow?: "wrap" | "collapse";
   customTags?: boolean;
   searchable?: boolean;
   clearable?: boolean;
   disabled?: boolean;
   selected?: string[];
-  changeEvent?: string;
+  onChange?: string;
 }
 
 const mounted: Select[] = [];
@@ -50,13 +54,17 @@ function setup(options: SetupOptions = {}) {
     searchThreshold = 0,
     searchMode = "inline",
     searchLabel = "Search options",
+    onSearch = "",
+    searchDebounce = 300,
+    loading = false,
+    emptyMessage = "No options",
     tagOverflow = "wrap",
     customTags = false,
     searchable = false,
     clearable = true,
     disabled = false,
     selected = ["pt"],
-    changeEvent = "",
+    onChange = "",
   } = options;
 
   const values = JSON.stringify(selected);
@@ -105,13 +113,17 @@ function setup(options: SetupOptions = {}) {
         data-tag-overflow="${tags ? tagOverflow : "wrap"}"
         data-search-mode="${searchable ? searchMode : "inline"}"
         data-search-threshold="${searchThreshold}"
+        ${onSearch ? `data-on-search="${onSearch}"` : ""}
+        data-search-debounce="${searchDebounce}"
+        ${loading ? "data-loading" : ""}
+        data-empty-message="${emptyMessage}"
         ${max > 0 ? `data-max="${max}"` : ""}
         ${maxed ? "data-maxed" : ""}
         ${multiple ? "data-multiple" : ""}
         ${searchable ? "data-searchable" : ""}
         ${clearable ? "data-clearable" : ""}
         ${disabled ? "data-disabled" : ""}
-        ${changeEvent ? `data-change-event="${changeEvent}"` : ""}
+        ${onChange ? `data-on-change="${onChange}"` : ""}
       >
         <label data-part="label" id="select-label" for="select-combobox">Tags</label>
         <div data-part="control" data-field-control>
@@ -139,13 +151,13 @@ function setup(options: SetupOptions = {}) {
           <span data-part="indicator"></span>
         </div>
         ${tagTemplates}
-        <div data-part="content" data-state="closed" popover="manual" data-side="bottom" data-align="start">
+        <div data-part="content" data-state="closed" popover="manual" data-side="bottom" data-align="start" ${loading ? "data-loading" : ""}>
           ${
             searchable && searchMode === "popup"
               ? `<div data-part="search_header"><input data-part="popup_search" id="select-popup-search" type="text" role="searchbox" aria-controls="select-listbox" aria-autocomplete="list" aria-label="${searchLabel}" ${disabled ? "disabled" : ""} /></div><div data-part="separator" role="separator"></div>`
               : ""
           }
-          <div data-part="listbox" id="select-listbox" role="listbox" ${multiple ? 'aria-multiselectable="true"' : ""}>
+          <div data-part="listbox" id="select-listbox" role="listbox" ${multiple ? 'aria-multiselectable="true"' : ""} ${loading ? 'aria-busy="true"' : ""}>
             <div
               data-part="option"
               id="select-option-0"
@@ -182,7 +194,11 @@ function setup(options: SetupOptions = {}) {
               <span data-part="option_label">Antarctica</span>
             </div>
           </div>
-          <div data-part="empty" hidden>No options</div>
+          <div data-part="loading" role="status" aria-live="polite" ${loading ? "" : "hidden"}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+            <span>Loading options</span>
+          </div>
+          <div data-part="empty" role="status" aria-live="polite" hidden>No options</div>
         </div>
         ${
           multiple
@@ -210,6 +226,7 @@ function setup(options: SetupOptions = {}) {
     isDead: false,
     liveSocket: { transitions: { addAsyncTransition: vi.fn() } },
     pushEvent: vi.fn(),
+    pushHookEvent: vi.fn().mockResolvedValue({ reply: null, ref: 1 }),
   };
 
   const hook = new Select(view as never, el);
@@ -582,6 +599,214 @@ describe("Select hook", () => {
     expect(document.activeElement).toBe(popup);
   });
 
+  it("debounces server search without filtering options locally", async () => {
+    const { el, search, hook } = setup({
+      searchable: true,
+      selected: [],
+      onSearch: "search_countries",
+      searchDebounce: 1,
+    });
+    const pushEvent = vi.spyOn(hook, "pushEvent").mockImplementation(async () => {});
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    expect(pushEvent).not.toHaveBeenCalled();
+
+    type(search, "por");
+    await flush();
+
+    expect(pushEvent).toHaveBeenCalledWith("search_countries", {
+      id: "select",
+      query: "por",
+      values: [],
+    });
+    expect(option(el, "pt").hidden).toBe(false);
+    expect(option(el, "us").hidden).toBe(false);
+  });
+
+  it("sends an empty server query below the search threshold", async () => {
+    const { el, search, hook } = setup({
+      searchable: true,
+      selected: [],
+      onSearch: "search_countries",
+      searchDebounce: 1,
+      searchThreshold: 3,
+    });
+    const pushEvent = vi.spyOn(hook, "pushEvent").mockImplementation(async () => {});
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    type(search, "un");
+    await flush();
+    expect(pushEvent).not.toHaveBeenCalled();
+
+    type(search, "uni");
+    await flush();
+    expect(pushEvent).toHaveBeenLastCalledWith("search_countries", {
+      id: "select",
+      query: "uni",
+      values: [],
+    });
+
+    type(search, "un");
+    await flush();
+    expect(pushEvent).toHaveBeenLastCalledWith("search_countries", {
+      id: "select",
+      query: "",
+      values: [],
+    });
+  });
+
+  it("reflects the server loading state and hides the empty message", async () => {
+    const { el, hook } = setup({
+      searchable: true,
+      selected: [],
+      onSearch: "search_countries",
+      loading: true,
+    });
+    const listbox = el.querySelector('[data-part="listbox"]') as HTMLElement;
+    const loading = el.querySelector('[data-part="loading"]') as HTMLElement;
+    const empty = el.querySelector('[data-part="empty"]') as HTMLElement;
+
+    hook.updated();
+    await flush();
+
+    expect(el.hasAttribute("data-loading")).toBe(true);
+    expect(el.querySelector('[data-part="content"]')?.hasAttribute("data-loading")).toBe(true);
+    expect(listbox.getAttribute("aria-busy")).toBe("true");
+    expect(loading.hidden).toBe(false);
+    expect(empty.hidden).toBe(true);
+
+    el.removeAttribute("data-loading");
+    loading.hidden = false;
+    hook.updated();
+    await flush();
+
+    expect(listbox.hasAttribute("aria-busy")).toBe(false);
+    expect(loading.hidden).toBe(true);
+  });
+
+  it("interpolates the empty message with the current query", async () => {
+    const { el, search, hook } = setup({
+      searchable: true,
+      selected: [],
+      onSearch: "search_countries",
+      searchDebounce: 1,
+      emptyMessage: "No countries found for %{query}.",
+    });
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    type(search, "zzz");
+    await flush();
+
+    for (const option of Array.from(el.querySelectorAll('[data-part="option"]'))) option.remove();
+    hook.updated();
+    await flush();
+
+    const empty = el.querySelector('[data-part="empty"]') as HTMLElement;
+    expect(empty.textContent).toBe("No countries found for zzz.");
+    expect(empty.hidden).toBe(false);
+  });
+
+  it("highlights the first option after a server search update", async () => {
+    const { el, search, hook } = setup({
+      searchable: true,
+      selected: [],
+      onSearch: "search_countries",
+      searchDebounce: 1,
+    });
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    type(search, "us");
+    await flush();
+
+    expect(option(el, "pt").hasAttribute("data-active")).toBe(false);
+
+    hook.updated();
+    await flush();
+
+    expect(option(el, "pt").hasAttribute("data-active")).toBe(true);
+  });
+
+  it("flushes a pending server search when closing", async () => {
+    const { el, search, hook } = setup({
+      searchable: true,
+      selected: [],
+      onSearch: "search_countries",
+      searchDebounce: 100,
+    });
+    const pushEvent = vi.spyOn(hook, "pushEvent").mockImplementation(async () => {});
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    type(search, "por");
+    key(search, "Escape");
+    await flush();
+
+    expect(pushEvent).toHaveBeenCalledWith("search_countries", {
+      id: "select",
+      query: "por",
+      values: [],
+    });
+  });
+
+  it("preserves a server search query across close and reopen", async () => {
+    const { el, search } = setup({
+      searchable: true,
+      selected: ["pt"],
+      onSearch: "search_countries",
+      searchDebounce: 1,
+    });
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+    type(search, "us");
+    await flush();
+
+    key(search, "Escape");
+    await flush();
+
+    expect(search.value).toBe("Portugal");
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    expect(search.value).toBe("us");
+  });
+
+  it("resets the server query after a multiple selection", async () => {
+    const { el, search, hook } = setup({
+      multiple: true,
+      searchable: true,
+      selected: ["pt"],
+      onSearch: "search_countries",
+      searchDebounce: 1,
+    });
+    const pushEvent = vi.spyOn(hook, "pushEvent").mockImplementation(async () => {});
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    type(search, "us");
+    await flush();
+
+    click(option(el, "us"));
+    await flush();
+
+    expect(pushEvent).toHaveBeenLastCalledWith("search_countries", {
+      id: "select",
+      query: "",
+      values: ["pt", "us"],
+    });
+  });
+
   it("filters on the option description", async () => {
     const { el, search } = setup({ searchable: true, selected: [] });
 
@@ -708,7 +933,7 @@ describe("Select hook", () => {
   });
 
   it("pushes the configured change event", async () => {
-    const { el, hook } = setup({ changeEvent: "select_changed" });
+    const { el, hook } = setup({ onChange: "select_changed" });
     const pushEvent = vi.spyOn(hook, "pushEvent").mockImplementation(async () => {});
 
     click(el.querySelector('[data-part="trigger"]') as HTMLElement);

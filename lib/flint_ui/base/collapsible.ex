@@ -19,7 +19,7 @@ defmodule FlintUI.Base.Collapsible do
   the element you render. The `:trigger` slot is expected to render a native
   `<button>`; the component supplies `type="button"` and the ARIA wiring.
 
-  Toggling is client-side. Set `open_event`, `close_event` or `toggle_event` to push
+  Toggling is client-side. Set `on_open`, `on_close` or `on_toggle` to push
   the resulting state to the server, or use `open_collapsible/2`, `close_collapsible/2`
   and `toggle_collapsible/2` to drive it from a `Phoenix.LiveView.JS` command.
 
@@ -103,17 +103,17 @@ defmodule FlintUI.Base.Collapsible do
           description: "Present when interactions are suppressed."
         },
         %Meta.PartAttr{
-          name: "[data-open-event]",
+          name: "[data-on-open]",
           value: "string",
           description: "Server event pushed on open."
         },
         %Meta.PartAttr{
-          name: "[data-close-event]",
+          name: "[data-on-close]",
           value: "string",
           description: "Server event pushed on close."
         },
         %Meta.PartAttr{
-          name: "[data-toggle-event]",
+          name: "[data-on-toggle]",
           value: "string",
           description: "Server event pushed on toggle."
         },
@@ -295,9 +295,9 @@ defmodule FlintUI.Base.Collapsible do
         "data-part" => "root",
         "data-disabled" => assigns.disabled,
         "data-state" => state,
-        "data-open-event" => assigns.open_event,
-        "data-close-event" => assigns.close_event,
-        "data-toggle-event" => assigns.toggle_event,
+        "data-on-open" => assigns.on_open,
+        "data-on-close" => assigns.on_close,
+        "data-on-toggle" => assigns.on_toggle,
         "data-hidden-until-found" => assigns.hidden_until_found
       },
       trigger: %{
@@ -346,17 +346,17 @@ defmodule FlintUI.Base.Collapsible do
       "Whether the content is hidden until it is found by the browser. When true, the content is marked with `hidden=\"until-found\"`
       when collapsed, allowing browsers to find and automatically expand it when a search is performed."
 
-  attr :open_event, :string,
+  attr :on_open, :string,
     default: nil,
     doc: "The event pushed to the server when the collapsible is opened.
       The event will receive a map with the collapsible's `id` and `open` state."
 
-  attr :close_event, :string,
+  attr :on_close, :string,
     default: nil,
     doc: "The event pushed to the server when the collapsible is closed.
       The event will receive a map with the collapsible's `id` and `open` state."
 
-  attr :toggle_event, :string,
+  attr :on_toggle, :string,
     default: nil,
     doc: "The event pushed to the server when the collapsible is toggled.
       The event will receive a map with the collapsible's `id` and `open` state."
