@@ -13,6 +13,8 @@
         --_select-row-height: max(calc(var(--_select-control-height) * 0.66), calc(var(--fl-control-line-height-sm) + 2px));
         /* The inset from the field's inner edge to the first tag row. */
         --_select-tag-inset: calc((var(--_select-control-height) - var(--_select-row-height)) / 2 - 1px);
+        /* Keep enough of the search input visible to type while tags collapse. */
+        --_select-tag-search-min: 1.5rem;
 
         position: relative;
         min-inline-size: 0;
@@ -65,6 +67,30 @@
      * placeholder keeps the field's normal inline padding while no tag exists. */
     [data-element="select"][data-select][data-multiple][data-display="tags"][data-filled] > [data-part="control"] {
         padding-inline-start: var(--_select-tag-inset);
+    }
+
+    /* Collapse tags into one row; the hook measures the row and hides the tags
+     * that do not fit behind the `+n` tag. */
+    [data-element="select"][data-select][data-tag-overflow="collapse"] > [data-part="control"] > [data-part="trigger"],
+    [data-element="select"][data-select][data-tag-overflow="collapse"] > [data-part="control"] > [data-part="trigger"] > [data-part="chips"] {
+        flex-wrap: nowrap;
+    }
+
+    [data-element="select"][data-select][data-tag-overflow="collapse"] > [data-part="control"] > [data-part="trigger"] > [data-part="chips"] {
+        overflow: hidden;
+    }
+
+    [data-element="select"][data-select][data-tag-overflow="collapse"]
+        > [data-part="control"]
+        > [data-part="trigger"]
+        > [data-part="chips"]
+        > [data-part="chip"] {
+        flex: none;
+    }
+
+    [data-element="select"][data-select][data-tag-overflow="collapse"] > [data-part="control"] > [data-part="trigger"] > [data-part="search"] {
+        flex: 1 1 var(--_select-tag-search-min);
+        min-inline-size: var(--_select-tag-search-min);
     }
 
     [data-element="select"][data-select] > [data-part="control"] > [data-part="trigger"] {
@@ -120,7 +146,11 @@
         display: none;
     }
 
-    [data-element="select"][data-select] > [data-part="control"] > [data-part="trigger"] > [data-part="chips"] > [data-part="chip"] {
+    [data-element="select"][data-select]
+        > [data-part="control"]
+        > [data-part="trigger"]
+        > [data-part="chips"]
+        > :is([data-part="chip"], [data-part="chip_overflow"]) {
         box-sizing: border-box;
         display: inline-flex;
         align-items: center;
@@ -134,6 +164,24 @@
         color: var(--fl-color-text);
         font-size: var(--fl-control-font-size-sm);
         line-height: var(--fl-control-line-height-sm);
+    }
+
+    [data-element="select"][data-select] > [data-part="control"] > [data-part="trigger"] > [data-part="chips"] > [data-part="chip_overflow"] {
+        flex: none;
+        padding-inline: calc(var(--fl-spacing-sm) * 0.75);
+        color: var(--fl-color-text);
+        cursor: default;
+        font-weight: var(--fl-font-weight-medium);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    [data-element="select"][data-select]
+        > [data-part="control"]
+        > [data-part="trigger"]
+        > [data-part="chips"]
+        > :is([data-part="chip"], [data-part="chip_overflow"])[hidden] {
+        display: none;
     }
 
     [data-element="select"][data-select] > [data-part="control"] > [data-part="trigger"] > [data-part="chips"] > [data-part="chip"] > [data-part="chip_label"] {

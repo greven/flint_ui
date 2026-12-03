@@ -11,6 +11,7 @@ interface SetupOptions {
   display?: "text" | "tags";
   max?: number;
   searchThreshold?: number;
+  tagOverflow?: "wrap" | "collapse";
   customTags?: boolean;
   searchable?: boolean;
   clearable?: boolean;
@@ -45,6 +46,7 @@ function setup(options: SetupOptions = {}) {
     display = "text",
     max = 0,
     searchThreshold = 0,
+    tagOverflow = "wrap",
     customTags = false,
     searchable = false,
     clearable = true,
@@ -96,6 +98,7 @@ function setup(options: SetupOptions = {}) {
         data-align="start"
         data-offset="4"
         data-display="${tags ? "tags" : "text"}"
+        data-tag-overflow="${tags ? tagOverflow : "wrap"}"
         data-search-threshold="${searchThreshold}"
         ${max > 0 ? `data-max="${max}"` : ""}
         ${maxed ? "data-maxed" : ""}
@@ -229,6 +232,39 @@ function hiddenValues(el: HTMLElement): string[] {
   );
 }
 
+function setWidth(element: Element, width: number): void {
+  element.getBoundingClientRect = () =>
+    ({
+      width,
+      height: 22,
+      top: 0,
+      left: 0,
+      right: width,
+      bottom: 22,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    }) as DOMRect;
+}
+
+function stubResizeObserver(): { trigger: () => void } {
+  let callback: ResizeObserverCallback | null = null;
+
+  class MockResizeObserver {
+    constructor(next: ResizeObserverCallback) {
+      callback = next;
+    }
+
+    observe = vi.fn();
+    unobserve = vi.fn();
+    disconnect = vi.fn();
+  }
+
+  vi.stubGlobal("ResizeObserver", MockResizeObserver);
+
+  return { trigger: () => callback?.([], {} as ResizeObserver) };
+}
+
 beforeEach(() => {
   positioners = [];
   create.mockReset();
@@ -239,6 +275,7 @@ afterEach(() => {
   mounted.splice(0).forEach((hook) => hook.destroyed());
   document.body.innerHTML = "";
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("Select hook", () => {
@@ -361,6 +398,71 @@ describe("Select hook", () => {
     expect(
       el.querySelector('[data-part="chip"][data-value="us"] [data-test="custom-tag"]')?.textContent,
     ).toBe("United States!");
+  });
+
+  it("collapses overflowing tags into a plus count", async () => {
+    const resize = stubResizeObserver();
+    const { el, search } = setup({
+      multiple: true,
+      display: "tags",
+      tagOverflow: "collapse",
+      selected: ["pt", "us", "aq"],
+    });
+    const trigger = el.querySelector('[data-part="trigger"]') as HTMLElement;
+
+    setWidth(trigger, 300);
+    setWidth(search, 60);
+
+    const chips = Array.from(el.querySelectorAll<HTMLElement>('[data-part="chip"]'));
+    const widths = { pt: 80, us: 100, aq: 90 };
+    for (const chip of chips)
+      setWidth(chip, widths[chip.dataset.value as keyof typeof widths] ?? 0);
+
+    const overflow = el.querySelector('[data-part="chip_overflow"]') as HTMLElement;
+    setWidth(overflow, 30);
+
+    resize.trigger();
+    await flush();
+
+    expect(overflow.hidden).toBe(false);
+    expect(overflow.textContent).toBe("+1");
+    expect(overflow.getAttribute("aria-label")).toBe("1 more selected: Antarctica");
+    expect(chips[0]?.hidden).toBe(false);
+    expect(chips[1]?.hidden).toBe(false);
+    expect(chips[2]?.hidden).toBe(true);
+
+    setWidth(trigger, 210);
+    resize.trigger();
+    await flush();
+
+    expect(overflow.textContent).toBe("+2");
+    expect(overflow.getAttribute("aria-label")).toBe("2 more selected: United States, Antarctica");
+    expect(chips[0]?.hidden).toBe(false);
+    expect(chips[1]?.hidden).toBe(true);
+    expect(chips[2]?.hidden).toBe(true);
+
+    setWidth(trigger, 500);
+    resize.trigger();
+    await flush();
+
+    expect(overflow.hidden).toBe(true);
+    expect(chips.every((chip) => !chip.hidden)).toBe(true);
+  });
+
+  it("keeps tags visible when tag overflow is wrap", () => {
+    const { el } = setup({
+      multiple: true,
+      display: "tags",
+      tagOverflow: "wrap",
+      selected: ["pt", "us"],
+    });
+
+    expect(el.querySelector('[data-part="chip_overflow"]')).toBeNull();
+    expect(
+      Array.from(el.querySelectorAll<HTMLElement>('[data-part="chip"]')).every(
+        (chip) => !chip.hidden,
+      ),
+    ).toBe(true);
   });
 
   it("blocks new selections at max and re-enables options after removal", async () => {

@@ -125,6 +125,7 @@ with the base component):
 | `remove_label` | string | `"Remove"` | Prefix for each tag remove button: `"Remove <label>"`. |
 | `multiple` | boolean | `false` | List value. Keeps the popup open after a selection. |
 | `display` | string | `"text"` | `text` joins labels with commas; `tags` renders removable tags. Only affects `multiple`. |
+| `tag_overflow` | string | `"wrap"` | `wrap` starts another row; `collapse` keeps one row and shows a `+n` tag for the hidden selections. Only affects `multiple` with `display="tags"`. |
 | `max` | integer | `nil` | Caps selected values. At the cap, unselected options are unavailable. Only affects `multiple`. |
 | `searchable` | boolean | `false` | Editable combobox input with client-side filtering. |
 | `search_threshold` | integer | `0` | Minimum query length before filtering starts; below it the full list stays visible. |
@@ -212,6 +213,8 @@ root                     [data-element="select"][data-part="root"]
       chips              [data-part="chips"]        (multiple + display="tags")
         chip             [data-part="chip"]
           chip_remove    [data-part="chip_remove"]  (native button)
+        chip_overflow    [data-part="chip_overflow"][role="status"]
+          chip_overflow_count [data-part="chip_overflow_count"]
       search             [data-part="search"]       (native input role="combobox")
     clear                [data-part="clear"]        (native button)
     indicator            [data-part="indicator"]    (decorative chevron)
@@ -260,6 +263,7 @@ data-state="closed" | "open"
 data-values="<JSON array of selected strings>"
 data-filled (present when at least one value is selected)
 data-multiple, data-searchable, data-clearable, data-disabled
+data-display="text" | "tags", data-tag-overflow="wrap" | "collapse"
 data-invalid, data-required
 data-placement, data-align, data-offset
 ```
@@ -322,6 +326,12 @@ Elixir's built-in `JSON.encode!/1`, never a third-party encoder.
   default text display the same `values` array feeds the comma-separated input
   value.
 - Tag order follows selection order.
+- `tag_overflow="collapse"` measures rendered tags against the trigger width and
+  hides the tags that do not fit behind a `+n` tag. The hidden tags remain
+  selected; their remove buttons leave the tab order, and the overflow tag's
+  accessible name lists the hidden labels. The hook recalculates after each chip
+  render, on `ResizeObserver` changes, and after fonts load. The search input
+  keeps `--_select-tag-search-min` (1.5rem) so it remains usable.
 - Each tag's remove button is a native `<button type="button">` with an
   `aria-label` of `"<remove_label> <label>"`.
 - `max` caps the number of selected values. At the cap, unselected options get
@@ -436,8 +446,8 @@ Shape:
 - `class Select extends FlintHook`.
 - Cached parts: root, input, trigger, control, chips, listbox, content, empty,
   clear, options.
-- Config from root data: multiple, display, max, searchable, search threshold,
-  clearable, placement, align, offset, max height.
+- Config from root data: multiple, display, tag overflow, max, searchable, search
+  threshold, clearable, placement, align, offset, max height.
 - State: `open`, `values: string[]`, `query`, `activeId`, `typeahead`, option
   metadata, positioner, timers, `generation` for async close.
 - `mounted()`: read config, reconcile `data-values`, bind listeners, start
@@ -448,7 +458,8 @@ Shape:
 - `updated()`: refresh parts, re-read config, rebuild option metadata, reconcile
   server values, reapply selection/filter/active, reposition if open. Do not
   close an open popup just because options changed.
-- `destroyed()`: stop positioner, clear timers, remove document listeners.
+- `destroyed()`: stop positioner, clear timers, disconnect the tag overflow
+  `ResizeObserver`, cancel its animation frame, remove document listeners.
 
 Reuse `createPositioner` from `lib/position` and the dropdown's top-layer
 open/close/animation pattern. Reuse `FlintHook` parts and `util` helpers. Do not
@@ -490,7 +501,9 @@ Theme CSS (`priv/templates/styled/select.css`):
   max height. In tag mode, a filled control uses the block inset as its inline
   start padding so the first tag lines up with the vertical gap. An empty list
   hides the listbox so its padding does not push the empty message below the
-  popup's center.
+  popup's center. Collapse mode keeps the trigger and chips on one row, reserves
+  `--_select-tag-search-min` for the input, and styles the `+n` tag alongside a
+  regular chip.
 - Use the shared field fill/border/placeholder inputs and `color-mix` for the
   active/selected fills; no component-level radius var.
 - Add the select's focused control to `priv/templates/focus.css`:
@@ -558,6 +571,8 @@ Base (`test/base/select_test.exs`):
   `aria-required`.
 - `:option` slot replaces inner content while keeping roles/ARIA.
 - `:tag` slot replaces tag content; inert templates support client-side cloning.
+- `tag_overflow="collapse"` shows `+n` and exposes the hidden labels in its
+  accessible name.
 - `:header` and `:footer` slots render around the listbox with separators.
 - `:empty` slot and `empty_message`.
 - Unknown selected value still renders selected/raw label.

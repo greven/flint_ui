@@ -49,6 +49,7 @@ defmodule FlintUI.Styled.SelectTest do
           value={["a"]}
           multiple
           display="tags"
+          tag_overflow="collapse"
         >
           <:tag :let={option}>
             <span data-test="custom-tag">{option.label}!</span>
@@ -108,11 +109,13 @@ defmodule FlintUI.Styled.SelectTest do
              "280px"
   end
 
-  test "forwards the tag slot", %{wrapper: wrapper} do
+  test "forwards the tag slot and tag overflow mode", %{wrapper: wrapper} do
     document = render(wrapper, :custom_tag)
 
     assert TestDOM.text(document, ~s([data-part="chip"])) =~ "A!"
+    assert attr(document, :select, "data-tag-overflow") == ["collapse"]
     assert LazyHTML.query(document, "template[data-select-tag-template]") |> Enum.count() == 1
+    assert LazyHTML.query(document, ~s([data-part="chip_overflow"])) |> Enum.count() == 1
   end
 
   test "forwards the option and empty slots", %{wrapper: wrapper} do

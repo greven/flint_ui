@@ -21,6 +21,7 @@ defmodule FlintUI.Base.SelectTest do
         errors={@errors}
         multiple={@multiple}
         display={@display}
+        tag_overflow={@tag_overflow}
         max={@max}
         searchable={@searchable}
         search_threshold={@search_threshold}
@@ -114,6 +115,7 @@ defmodule FlintUI.Base.SelectTest do
     errors: [],
     multiple: false,
     display: "text",
+    tag_overflow: "wrap",
     max: nil,
     searchable: false,
     search_threshold: 0,
@@ -141,6 +143,7 @@ defmodule FlintUI.Base.SelectTest do
     assert attr(html, root(html), "data-values") == ~s(["pt"])
     assert attr(html, root(html), "data-multiple") == nil
     assert attr(html, root(html), "data-searchable") == nil
+    assert attr(html, root(html), "data-tag-overflow") == "wrap"
     assert attr(html, root(html), "data-search-threshold") == "0"
     assert attr(html, root(html), "data-max") == nil
     assert attr(html, root(html), "data-maxed") == nil
@@ -245,6 +248,28 @@ defmodule FlintUI.Base.SelectTest do
     templates = TestDOM.query(html, "template[data-select-tag-template]")
     assert Enum.count(templates) == 2
     assert TestDOM.text(html, ~s(template[data-value="us"])) =~ "United States!"
+  end
+
+  test "collapses tags into an overflow count tag" do
+    html =
+      render(multiple: true, display: "tags", tag_overflow: "collapse", value: ["pt", "us"])
+
+    assert attr(html, root(html), "data-tag-overflow") == "collapse"
+
+    overflow = ~s([data-part="chip_overflow"])
+    assert attr(html, overflow, "role") == "status"
+    assert attr(html, overflow, "hidden") == ""
+    assert TestDOM.text(html, overflow) == "+0"
+
+    assert TestDOM.text(html, overflow) ==
+             "+" <> TestDOM.text(html, ~s([data-part="chip_overflow_count"]))
+  end
+
+  test "ignores tag overflow outside multiple tag mode" do
+    html = render(tag_overflow: "collapse")
+
+    assert attr(html, root(html), "data-tag-overflow") == "wrap"
+    assert TestDOM.empty?(html, ~s([data-part="chip_overflow"]))
   end
 
   test "ignores display tags for a single select" do

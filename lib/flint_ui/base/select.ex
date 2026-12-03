@@ -90,11 +90,13 @@ defmodule FlintUI.Base.Select do
 
   `multiple` keeps the popup open while the user toggles options. Selected
   values render as a comma-separated list by default. Set `display="tags"` to
-  render each value as a removable tag instead. `max` caps the number of values:
-  once reached, unselected options become unavailable until a value is removed.
-  Each selected value submits as a repeated hidden input named with a `[]`
-  suffix. When nothing is selected, no hidden input is rendered, matching a
-  native `<select multiple>`: use `params["tags"] || []` on the server.
+  render each value as a removable tag instead. Set `tag_overflow="collapse"` to
+  keep the tags on one row and replace the values that do not fit with a `+n`
+  tag. `max` caps the number of values: once reached, unselected options become
+  unavailable until a value is removed. Each selected value submits as a
+  repeated hidden input named with a `[]` suffix. When nothing is selected, no
+  hidden input is rendered, matching a native `<select multiple>`: use
+  `params["tags"] || []` on the server.
 
   ## Forms and LiveView
 
@@ -322,6 +324,26 @@ defmodule FlintUI.Base.Select do
           name: "[data-part]",
           value: "chip_label",
           description: "The truncated label inside a chip."
+        }
+      ],
+      chip_overflow: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "chip_overflow",
+          description:
+            "The `+n` tag when `tag_overflow` is `collapse`; it names the hidden selected values."
+        },
+        %Meta.PartAttr{
+          name: "role",
+          value: "status",
+          description: "Announces the hidden selected-value count when it changes."
+        }
+      ],
+      chip_overflow_count: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "chip_overflow_count",
+          description: "The hidden selected-value count inside the overflow tag."
         }
       ],
       chip_remove: [
@@ -774,6 +796,7 @@ defmodule FlintUI.Base.Select do
     searchable = Map.get(assigns, :searchable, false)
     display = selection_display(assigns, multiple)
     max = max_value(assigns)
+    tag_overflow = Map.get(assigns, :tag_overflow, "wrap")
     search_threshold = search_threshold(assigns)
     options = Map.get(assigns, :options) || []
     values = normalize_values(value_of(assigns), multiple)
@@ -806,6 +829,7 @@ defmodule FlintUI.Base.Select do
         "data-searchable" => searchable,
         "data-search-threshold" => search_threshold,
         "data-display" => display,
+        "data-tag-overflow" => if(multiple and display == "tags", do: tag_overflow, else: "wrap"),
         "data-clearable" => Map.get(assigns, :clearable, false),
         "data-disabled" => Map.get(assigns, :disabled, false),
         "data-invalid" => errors != [],
@@ -848,6 +872,13 @@ defmodule FlintUI.Base.Select do
       chip_remove: %{
         "data-part" => "chip_remove",
         "type" => "button"
+      },
+      chip_overflow: %{
+        "data-part" => "chip_overflow",
+        "role" => "status"
+      },
+      chip_overflow_count: %{
+        "data-part" => "chip_overflow_count"
       },
       search: %{
         "data-part" => "search",
@@ -1018,6 +1049,12 @@ defmodule FlintUI.Base.Select do
     doc:
       "Maximum number of values a multiple select accepts. Once reached, unselected options are unavailable until a value is removed. Ignored for a single select."
 
+  attr :tag_overflow, :string,
+    default: "wrap",
+    values: ~w(wrap collapse),
+    doc:
+      "How tags handle a row that runs out of room: `wrap` starts another row, `collapse` keeps one row and shows a `+n` tag with the hidden count. Only affects `multiple` with `display=\"tags\"`."
+
   attr :searchable, :boolean,
     default: false,
     doc: "Whether the combobox input is editable and filters options as the user types."
@@ -1139,6 +1176,13 @@ defmodule FlintUI.Base.Select do
                   />
                 </svg>
               </button>
+            </span>
+            <span
+              :if={@display == "tags" and @tag_overflow == "collapse" and @selected_options != []}
+              {@flint_parts[:chip_overflow]}
+              hidden
+            >
+              +<span {@flint_parts[:chip_overflow_count]}>0</span>
             </span>
           </span>
 

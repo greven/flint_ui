@@ -12,6 +12,7 @@ enum Events {
 type SelectState = "open" | "closed";
 type ActiveTarget = "first" | "last" | "selected";
 type SelectionDisplay = "text" | "tags";
+type TagOverflowMode = "wrap" | "collapse";
 
 interface OpenOptions {
   focus?: boolean;
@@ -84,6 +85,7 @@ export class Select extends FlintHook {
   private multiple = false;
   private searchable = false;
   private display: SelectionDisplay = "text";
+  private tagOverflow: TagOverflowMode = "wrap";
   private max = 0;
   private searchThreshold = 0;
   private disabled = false;
@@ -109,6 +111,9 @@ export class Select extends FlintHook {
 
   private form: HTMLFormElement | null = null;
   private controller: AbortController | null = null;
+  private tagOverflowObserver: ResizeObserver | null = null;
+  private observedTagTrigger: HTMLElement | null = null;
+  private tagOverflowFrame: number | null = null;
 
   private placeholder = "";
   private searchPlaceholder = "";
@@ -149,10 +154,24 @@ export class Select extends FlintHook {
     return this.parts.clear instanceof HTMLButtonElement ? this.parts.clear : null;
   }
 
+  private get overflowChip(): HTMLElement | null {
+    const chips = this.chips;
+    if (!chips) return null;
+
+    return (
+      Array.from(chips.children).find(
+        (child): child is HTMLElement =>
+          child instanceof HTMLElement && child.getAttribute("data-part") === "chip_overflow",
+      ) ?? null
+    );
+  }
+
   private readConfig(): void {
     this.multiple = this.el.hasAttribute("data-multiple");
     this.searchable = this.el.hasAttribute("data-searchable");
     this.display = this.multiple && this.el.dataset.display === "tags" ? "tags" : "text";
+    this.tagOverflow =
+      this.display === "tags" && this.el.dataset.tagOverflow === "collapse" ? "collapse" : "wrap";
     this.max = Math.max(0, readNumber(this.el.dataset.max, 0));
     this.searchThreshold = Math.max(0, readNumber(this.el.dataset.searchThreshold, 0));
     this.disabled = this.el.hasAttribute("data-disabled");
@@ -232,6 +251,10 @@ export class Select extends FlintHook {
     this.bindForm();
     this.render();
     this.setState("closed");
+
+    if (document.fonts) {
+      void document.fonts.ready.then(() => this.scheduleTagOverflow());
+    }
   }
 
   updated(): void {
@@ -283,6 +306,14 @@ export class Select extends FlintHook {
     this.clearTypeahead();
     this.positioner?.stop();
     this.positioner = null;
+    this.tagOverflowObserver?.disconnect();
+    this.tagOverflowObserver = null;
+    this.observedTagTrigger = null;
+
+    if (this.tagOverflowFrame !== null) {
+      cancelAnimationFrame(this.tagOverflowFrame);
+      this.tagOverflowFrame = null;
+    }
 
     this.controller?.abort();
     this.controller = null;
@@ -310,6 +341,8 @@ export class Select extends FlintHook {
     this.updateClear();
     this.updateInputValue();
     this.el.toggleAttribute("data-filled", this.values.length > 0);
+    this.syncTagOverflowObserver();
+    this.scheduleTagOverflow();
   }
 
   private optionElements(): HTMLElement[] {
@@ -430,6 +463,160 @@ export class Select extends FlintHook {
 
       chips.appendChild(chip);
     }
+
+    if (this.tagOverflow === "collapse" && this.values.length > 0) {
+      chips.appendChild(this.createOverflowChip());
+    }
+  }
+
+  private createOverflowChip(): HTMLElement {
+    const chip = document.createElement("span");
+    chip.setAttribute("data-part", "chip_overflow");
+    chip.setAttribute("role", "status");
+    chip.hidden = true;
+
+    const count = document.createElement("span");
+    count.setAttribute("data-part", "chip_overflow_count");
+    count.textContent = "0";
+    chip.append("+", count);
+
+    return chip;
+  }
+
+  private tagElements(): HTMLElement[] {
+    const chips = this.chips;
+    if (!chips) return [];
+
+    return Array.from(chips.children).filter(
+      (child): child is HTMLElement =>
+        child instanceof HTMLElement && child.getAttribute("data-part") === "chip",
+    );
+  }
+
+  private tagGap(): number {
+    const chips = this.chips;
+    if (!chips) return 0;
+
+    const gap = Number.parseFloat(getComputedStyle(chips).columnGap);
+
+    return Number.isFinite(gap) ? gap : 0;
+  }
+
+  private syncTagOverflowObserver(): void {
+    const trigger = this.tagOverflow === "collapse" ? this.trigger : null;
+
+    if (!trigger || typeof ResizeObserver === "undefined") {
+      this.tagOverflowObserver?.disconnect();
+      this.tagOverflowObserver = null;
+      this.observedTagTrigger = null;
+      return;
+    }
+
+    if (!this.tagOverflowObserver) {
+      this.tagOverflowObserver = new ResizeObserver(() => this.scheduleTagOverflow());
+    }
+
+    if (this.observedTagTrigger !== trigger) {
+      this.tagOverflowObserver.disconnect();
+      this.tagOverflowObserver.observe(trigger);
+      this.observedTagTrigger = trigger;
+    }
+  }
+
+  private scheduleTagOverflow(): void {
+    if (!this.el.isConnected) return;
+
+    if (this.tagOverflowFrame !== null) {
+      cancelAnimationFrame(this.tagOverflowFrame);
+    }
+
+    this.tagOverflowFrame = requestAnimationFrame(() => {
+      this.tagOverflowFrame = null;
+      if (this.el.isConnected) this.updateTagOverflow();
+    });
+  }
+
+  private updateOverflowChip(overflow: HTMLElement, hidden: number, labels: string[]): void {
+    const count = overflow.querySelector<HTMLElement>('[data-part="chip_overflow_count"]');
+    if (count) count.textContent = String(hidden);
+
+    const label = `${hidden} more selected: ${labels.join(", ")}`;
+    overflow.setAttribute("aria-label", label);
+    overflow.setAttribute("title", label);
+  }
+
+  private updateTagOverflow(): void {
+    const chips = this.chips;
+    if (!chips) return;
+
+    const tags = this.tagElements();
+    const overflow = this.overflowChip;
+
+    for (const tag of tags) tag.hidden = false;
+    if (!overflow) return;
+
+    overflow.hidden = true;
+
+    if (this.tagOverflow !== "collapse" || tags.length === 0) return;
+
+    const trigger = this.trigger;
+    const search = this.search;
+    if (!trigger || !search) return;
+
+    const triggerWidth = trigger.getBoundingClientRect().width;
+    const searchWidth = search.getBoundingClientRect().width;
+    if (triggerWidth <= 0 || searchWidth <= 0) return;
+
+    const gap = this.tagGap();
+    const available = triggerWidth - searchWidth - gap;
+    const widths = tags.map((tag) => tag.getBoundingClientRect().width);
+    const labels = tags.map((tag) => this.selectedLabel(tag.dataset.value ?? ""));
+
+    if (available <= 0) {
+      for (const tag of tags) tag.hidden = true;
+      this.updateOverflowChip(overflow, tags.length, labels);
+      overflow.hidden = false;
+      return;
+    }
+
+    const fullWidth =
+      widths.reduce((total, width) => total + width, 0) + gap * Math.max(0, tags.length - 1);
+
+    if (fullWidth <= available) return;
+
+    let visible = tags.length - 1;
+    let fits = false;
+
+    while (visible >= 0) {
+      const hidden = tags.length - visible;
+      this.updateOverflowChip(overflow, hidden, labels.slice(visible));
+      overflow.hidden = false;
+
+      let contentWidth = overflow.getBoundingClientRect().width;
+
+      if (visible > 0) {
+        contentWidth +=
+          widths.slice(0, visible).reduce((total, width) => total + width, 0) + gap * visible;
+      }
+
+      if (contentWidth <= available) {
+        fits = true;
+        break;
+      }
+
+      visible--;
+    }
+
+    if (!fits) visible = 0;
+
+    const hidden = tags.length - visible;
+    for (let index = Math.max(0, visible); index < tags.length; index++) {
+      const tag = tags[index];
+      if (tag) tag.hidden = true;
+    }
+
+    this.updateOverflowChip(overflow, hidden, labels.slice(visible));
+    overflow.hidden = false;
   }
 
   private updateHiddenInputs(): void {

@@ -26,6 +26,7 @@ defmodule FlintUIDocsWeb.Docs.Select do
       },
       %{tab: :styled, section: :usage, id: :searchable, title: "Searchable"},
       %{tab: :styled, section: :usage, id: :multiple, title: "Multiple"},
+      %{tab: :styled, section: :usage, id: :tag_overflow, title: "Tag Overflow"},
       %{tab: :styled, section: :usage, id: :tag, title: "Custom Tags"},
       %{tab: :styled, section: :usage, id: :header_footer, title: "Header and Footer"},
       %{tab: :styled, section: :usage, id: :option, title: "Custom Options"},
@@ -203,6 +204,47 @@ defmodule FlintUIDocsWeb.Docs.Select do
     <.prose content="With tags, `Backspace` in an empty search input removes the last tag. The tag remove buttons
       are native buttons with their own accessible names, so pointer and keyboard users share one removal path.
       Without tags, remove values with the clear button or the option list." />
+    """
+  end
+
+  def render_section(%{section: :usage, id: :tag_overflow} = assigns) do
+    assigns = Map.put(assigns, :options, options())
+
+    ~H"""
+    <.prose content="Tags wrap by default. Set `tag_overflow` to `collapse` to keep one row and replace the tags that do not fit with a `+n` tag. The hidden values stay selected and remain available in the option list; the count names them for assistive technology." />
+
+    <.prose content="Collapse mode measures the rendered tags against the control width and re-runs when the control resizes. The search input keeps a small minimum width so the combobox can still receive focus and a query. It is ignored outside `multiple` with `display` set to `tags`." />
+
+    <.preview
+      {assigns}
+      code={~S|<.select
+      id="countries"
+      name="countries"
+      label="Countries"
+      options={@countries}
+      value={["pt", "us", "br", "jp"]}
+      multiple
+      display="tags"
+      tag_overflow="collapse"
+      searchable
+      clearable
+    />|}
+    >
+      <div class="fl-w-full fl-max-w-sm">
+        <Components.select
+          id="select-tag-overflow-countries"
+          name="countries"
+          label="Countries"
+          options={@options}
+          value={["pt", "us", "br", "jp"]}
+          multiple
+          display="tags"
+          tag_overflow="collapse"
+          searchable
+          clearable
+        />
+      </div>
+    </.preview>
     """
   end
 
