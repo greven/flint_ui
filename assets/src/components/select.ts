@@ -336,6 +336,16 @@ export class Select extends FlintHook {
     return this.values.map((value) => this.selectedLabel(value)).join(", ");
   }
 
+  private tagTemplate(value: string): HTMLTemplateElement | null {
+    for (const template of this.el.querySelectorAll<HTMLTemplateElement>(
+      "template[data-select-tag-template]",
+    )) {
+      if (template.dataset.value === value) return template;
+    }
+
+    return null;
+  }
+
   private applySelection(): void {
     for (const option of this.optionElements()) {
       const selected = this.values.includes(this.optionValue(option));
@@ -379,10 +389,16 @@ export class Select extends FlintHook {
       chip.setAttribute("data-part", "chip");
       chip.dataset.value = value;
 
-      const text = document.createElement("span");
-      text.setAttribute("data-part", "chip_label");
-      text.textContent = label;
-      chip.appendChild(text);
+      const template = this.tagTemplate(value);
+
+      if (template) {
+        chip.appendChild(template.content.cloneNode(true));
+      } else {
+        const text = document.createElement("span");
+        text.setAttribute("data-part", "chip_label");
+        text.textContent = label;
+        chip.appendChild(text);
+      }
 
       if (!this.disabled) {
         const remove = document.createElement("button");

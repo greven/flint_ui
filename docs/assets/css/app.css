@@ -148,7 +148,7 @@
    changes. A non-Tailwind app can paste the same role tokens with literal
    colors instead. */
 :root {
-    --fl-surface-page-lift: 3%;
+    --fl-surface-page-lift: 2%;
     --fl-font-sans: var(--font-sans);
 
     --fl-color-primary: var(--fl-color-blue);

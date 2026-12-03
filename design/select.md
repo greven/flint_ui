@@ -157,6 +157,12 @@ do not declare or document them until they work.
   `%{value, label, description, disabled, keywords, selected, index, id}`.
   Keep the slot content non-interactive (icons, avatars, text): options are not
   focusable, and nested controls would break the combobox focus model.
+- `:tag` (`:let={option}`) — replaces the inner content of each tag when
+  `display="tags"`. The base keeps the tag wrapper, `data-value`, and remove
+  button. The hook clones the slot content for values selected after mount, so
+  keep it presentational; avoid interactive nodes, LiveView bindings, and
+  duplicate ids. Server renders one inert `<template>` per option to support
+  that cloning.
 - `:empty` — content shown when the list has no visible options.
 
 No custom trigger slot in v1. The trigger owns the combobox input, tags, ARIA,
@@ -229,7 +235,9 @@ Notes:
   Clear sits before the chevron so the chevron stays at the trailing edge when
   the clear button toggles.
 - With `display="tags"`, the control aligns its actions to the first tag row so
-  wrapped tags grow below the chevron instead of pushing it down.
+  wrapped tags grow below the chevron instead of pushing it down. The first tag
+  row fills the control's border-box height, so adding the first tag does not
+  shift the layout.
 - `content` is a manual popover in the top layer so overflow and z-index cannot
   clip it. It uses the elevation primitive.
 - `content` is hidden by the popover until the hook opens it, so no-JS leaves
@@ -460,7 +468,7 @@ New entry `FlintUI.Styled.Select` with:
   for this component; keep it a scale.
 - One public var in v1: `--fl-select-max-height` (default `20rem`). The
   `max_height` attribute writes it in pixels on the listbox.
-- Wrapper template forwards `class`, `rest`, `:option`, and `:empty`; it adds
+- Wrapper template forwards `class`, `rest`, `:option`, `:tag`, and `:empty`; it adds
   `data-select`, `data-field`, `data-size`, and `data-radius` to the root via
   `root_attrs`, like the input wrapper.
 
@@ -536,6 +544,7 @@ Base (`test/base/select_test.exs`):
 - Disabled/required: root data hooks, disabled input/hidden inputs,
   `aria-required`.
 - `:option` slot replaces inner content while keeping roles/ARIA.
+- `:tag` slot replaces tag content; inert templates support client-side cloning.
 - `:empty` slot and `empty_message`.
 - Unknown selected value still renders selected/raw label.
 - `max_height` inline var, placement/align/offset data.
@@ -545,7 +554,7 @@ Styled (`test/styled/select_test.exs`):
 
 - Adds `data-select`, `data-field`, `data-size`, `data-radius`.
 - Forwards base attrs, `class`, `rest`.
-- Forwards `:option` and `:empty`.
+- Forwards `:option`, `:tag`, and `:empty`.
 - `max_height` maps to the listbox style.
 - Generated wrapper declares all base attrs/slots.
 

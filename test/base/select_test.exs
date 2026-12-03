@@ -55,6 +55,24 @@ defmodule FlintUI.Base.SelectTest do
       """
     end
 
+    def custom_tag(assigns) do
+      ~H"""
+      <.select
+        id="tags"
+        name="tags"
+        label="Tags"
+        options={[%{value: "pt", label: "Portugal"}, %{value: "us", label: "United States"}]}
+        value={["pt"]}
+        multiple
+        display="tags"
+      >
+        <:tag :let={option}>
+          <span data-test="custom-tag">{option.label}!</span>
+        </:tag>
+      </.select>
+      """
+    end
+
     def empty_slot(assigns) do
       ~H"""
       <.select id="empty" name="empty" label="Empty" options={[]}>
@@ -207,6 +225,17 @@ defmodule FlintUI.Base.SelectTest do
     hidden = TestDOM.query(html, ~s(input[type="hidden"][data-select-value]))
     assert Enum.count(hidden) == 2
     assert TestDOM.attrs(html, ~s(input[name="user[tags][]"]), "value") == ["pt", "us"]
+  end
+
+  test "renders the custom tag slot and a template per option" do
+    html = render_component(&TestComponent.custom_tag/1, %{}) |> TestDOM.parse()
+
+    assert TestDOM.text(html, ~s([data-part="chip"])) =~ "Portugal!"
+    assert attr(html, ~s([data-part="chip_remove"]), "aria-label") == "Remove Portugal"
+
+    templates = TestDOM.query(html, "template[data-select-tag-template]")
+    assert Enum.count(templates) == 2
+    assert TestDOM.text(html, ~s(template[data-value="us"])) =~ "United States!"
   end
 
   test "ignores display tags for a single select" do

@@ -51,6 +51,23 @@ defmodule FlintUI.Base.Select do
   button or link would break the combobox focus model. The `:empty` slot replaces
   the empty message.
 
+  With `display="tags"`, the `:tag` slot replaces the inner content of each tag.
+  The base keeps the tag wrapper and its remove button, so the slot only supplies
+  the visual body:
+
+      <.select field={@form[:members]} options={@members} multiple display="tags">
+        <:tag :let={option}>
+          <span class="fl-inline-flex fl-items-center fl-gap-xs">
+            <.avatar name={option.label} size="xs" />
+            {option.label}
+          </span>
+        </:tag>
+      </.select>
+
+  The hook clones this content for values selected after mount, so keep it
+  presentational: avoid interactive elements, LiveView bindings, and duplicate
+  DOM ids.
+
   ## Search and typeahead
 
   `searchable` turns the trigger into an editable combobox and filters options
@@ -1009,6 +1026,10 @@ defmodule FlintUI.Base.Select do
     doc:
       "Replaces the inner content of every option. The block receives the normalized option map."
 
+  slot :tag,
+    doc:
+      "Replaces the inner content of each tag when `display=\"tags\"`. The block receives the normalized option map. The base keeps the tag wrapper and remove button; keep the slot presentational, because the hook clones it for newly selected values."
+
   slot :empty,
     doc: "Content shown when the list has no visible option. Replaces `empty_message`."
 
@@ -1042,7 +1063,11 @@ defmodule FlintUI.Base.Select do
         <div {@flint_parts[:trigger]}>
           <span :if={@multiple and @display == "tags"} {@flint_parts[:chips]}>
             <span :for={option <- @selected_options} {@flint_parts[:chip]} data-value={option.value}>
-              <span {@flint_parts[:chip_label]}>{option.label}</span>
+              <%= if @tag == [] do %>
+                <span {@flint_parts[:chip_label]}>{option.label}</span>
+              <% else %>
+                {render_slot(@tag, option)}
+              <% end %>
               <button
                 :if={!@disabled}
                 {@flint_parts[:chip_remove]}
@@ -1097,6 +1122,15 @@ defmodule FlintUI.Base.Select do
           </svg>
         </span>
       </div>
+
+      <template
+        :for={option <- @tag_options}
+        :if={@multiple and @display == "tags" and @tag != []}
+        data-select-tag-template
+        data-value={option.value}
+      >
+        {render_slot(@tag, option)}
+      </template>
 
       <div {@flint_parts[:content]}>
         <div {@flint_parts[:listbox]}>
@@ -1238,6 +1272,7 @@ defmodule FlintUI.Base.Select do
       end
 
     selected_text = Enum.map_join(selected_options, ", ", & &1.label)
+    tag_options = Enum.uniq_by(options ++ selected_options, & &1.value)
 
     input_value =
       cond do
@@ -1263,6 +1298,7 @@ defmodule FlintUI.Base.Select do
       values: values,
       options: options,
       selected_options: selected_options,
+      tag_options: tag_options,
       input_value: input_value,
       input_placeholder: input_placeholder,
       single_hidden_value: List.first(values) || "",

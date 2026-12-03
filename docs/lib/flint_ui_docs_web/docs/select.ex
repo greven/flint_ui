@@ -26,6 +26,7 @@ defmodule FlintUIDocsWeb.Docs.Select do
       },
       %{tab: :styled, section: :usage, id: :searchable, title: "Searchable"},
       %{tab: :styled, section: :usage, id: :multiple, title: "Multiple"},
+      %{tab: :styled, section: :usage, id: :tag, title: "Custom Tags"},
       %{tab: :styled, section: :usage, id: :option, title: "Custom Options"},
       %{tab: :styled, section: :usage, id: :field, title: "Form Fields and Errors"},
       %{tab: :styled, section: :usage, id: :disabled, title: "Disabled and Clearable"},
@@ -201,6 +202,63 @@ defmodule FlintUIDocsWeb.Docs.Select do
     <.prose content="With tags, `Backspace` in an empty search input removes the last tag. The tag remove buttons
       are native buttons with their own accessible names, so pointer and keyboard users share one removal path.
       Without tags, remove values with the clear button or the option list." />
+    """
+  end
+
+  def render_section(%{section: :usage, id: :tag} = assigns) do
+    assigns = Map.put(assigns, :options, options())
+
+    ~H"""
+    <.prose content="The `:tag` slot replaces the inner content of each tag when `display` is `tags`. The base
+      still owns the tag wrapper, the remove button, and its accessible name, so the slot only supplies the visual body." />
+
+    <.prose content="The hook clones the slot content for values selected after mount. Keep it presentational: avoid
+      interactive elements, LiveView bindings, and duplicate DOM ids." />
+
+    <.preview
+      {assigns}
+      code={~S|<.select
+      id="countries"
+      name="countries"
+      label="Countries"
+      options={@countries}
+      value={["pt", "br"]}
+      placeholder="Add countries"
+      multiple
+      display="tags"
+      searchable
+      clearable
+    >
+      <:tag :let={option}>
+        <span class="fl-inline-flex fl-items-center fl-gap-xs">
+          <.icon name="lucide-globe" class="fl-size-sm fl-text-muted" />
+          {option.label}
+        </span>
+      </:tag>
+    </.select>|}
+    >
+      <div class="fl-w-full fl-max-w-sm">
+        <Components.select
+          id="select-tags-custom"
+          name="countries"
+          label="Countries"
+          options={@options}
+          value={["pt", "br"]}
+          placeholder="Add countries"
+          multiple
+          display="tags"
+          searchable
+          clearable
+        >
+          <:tag :let={option}>
+            <span class="fl-inline-flex fl-items-center fl-gap-xs">
+              <Components.icon name="lucide-globe" class="fl-size-sm fl-text-muted" />
+              {option.label}
+            </span>
+          </:tag>
+        </Components.select>
+      </div>
+    </.preview>
     """
   end
 

@@ -11,6 +11,7 @@ interface SetupOptions {
   display?: "text" | "tags";
   max?: number;
   searchThreshold?: number;
+  customTags?: boolean;
   searchable?: boolean;
   clearable?: boolean;
   disabled?: boolean;
@@ -44,6 +45,7 @@ function setup(options: SetupOptions = {}) {
     display = "text",
     max = 0,
     searchThreshold = 0,
+    customTags = false,
     searchable = false,
     clearable = true,
     disabled = false,
@@ -55,6 +57,14 @@ function setup(options: SetupOptions = {}) {
   const tags = multiple && display === "tags";
   const maxed = multiple && max > 0 && selected.length >= max;
   const chips = multiple ? `<span data-part="chips"></span>` : "";
+  const tagTemplates =
+    customTags && tags
+      ? `
+    <template data-select-tag-template data-value="pt"><span data-test="custom-tag">Portugal!</span></template>
+    <template data-select-tag-template data-value="us"><span data-test="custom-tag">United States!</span></template>
+    <template data-select-tag-template data-value="aq"><span data-test="custom-tag">Antarctica!</span></template>
+  `
+      : "";
   const labels: Record<string, string> = {
     pt: "Portugal",
     us: "United States",
@@ -119,6 +129,7 @@ function setup(options: SetupOptions = {}) {
           }
           <span data-part="indicator"></span>
         </div>
+        ${tagTemplates}
         <div data-part="content" data-state="closed" popover="manual" data-side="bottom" data-align="start">
           <div data-part="listbox" id="select-listbox" role="listbox" ${multiple ? 'aria-multiselectable="true"' : ""}>
             <div
@@ -334,6 +345,21 @@ describe("Select hook", () => {
     expect(hiddenValues(el)).toEqual(["us"]);
     expect(el.querySelectorAll('[data-part="chip"]')).toHaveLength(1);
     expect(document.activeElement).toBe(search);
+  });
+
+  it("clones the custom tag template for selected values", async () => {
+    const { el } = setup({ multiple: true, display: "tags", customTags: true });
+
+    expect(
+      el.querySelector('[data-part="chip"][data-value="pt"] [data-test="custom-tag"]')?.textContent,
+    ).toBe("Portugal!");
+
+    click(option(el, "us"));
+    await flush();
+
+    expect(
+      el.querySelector('[data-part="chip"][data-value="us"] [data-test="custom-tag"]')?.textContent,
+    ).toBe("United States!");
   });
 
   it("blocks new selections at max and re-enables options after removal", async () => {

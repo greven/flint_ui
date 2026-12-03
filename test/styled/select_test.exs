@@ -39,6 +39,24 @@ defmodule FlintUI.Styled.SelectTest do
         """
       end
 
+      def custom_tag(assigns) do
+        ~H"""
+        <.select
+          id="tags"
+          name="tags"
+          label="Tags"
+          options={[%{value: "a", label: "A"}]}
+          value={["a"]}
+          multiple
+          display="tags"
+        >
+          <:tag :let={option}>
+            <span data-test="custom-tag">{option.label}!</span>
+          </:tag>
+        </.select>
+        """
+      end
+
       def custom(assigns) do
         ~H"""
         <.select id="member" name="member" label="Member" options={[%{value: "ada", label: "Ada"}]}>
@@ -79,6 +97,13 @@ defmodule FlintUI.Styled.SelectTest do
 
     assert TestDOM.style_var(document, ~s([data-part="listbox"]), "--fl-select-max-height") ==
              "280px"
+  end
+
+  test "forwards the tag slot", %{wrapper: wrapper} do
+    document = render(wrapper, :custom_tag)
+
+    assert TestDOM.text(document, ~s([data-part="chip"])) =~ "A!"
+    assert LazyHTML.query(document, "template[data-select-tag-template]") |> Enum.count() == 1
   end
 
   test "forwards the option and empty slots", %{wrapper: wrapper} do
