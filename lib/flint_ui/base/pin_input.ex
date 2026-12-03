@@ -52,8 +52,10 @@ defmodule FlintUI.Base.PinInput do
   ## One-time codes
 
   `one_time_code` sets `autocomplete="one-time-code"` on the cells, which lets
-  mobile keyboards and the operating system offer an SMS code. Leave it off for
-  a PIN the user chooses rather than receives.
+  mobile keyboards, the operating system, and password managers such as
+  1Password recognise a received code and offer to fill it. When a manager
+  inserts the whole code into one cell, the hook spreads it across the cells.
+  Leave it off for a PIN the user chooses rather than receives.
 
   ## Completion
 
@@ -292,7 +294,7 @@ defmodule FlintUI.Base.PinInput do
           name: "autocomplete",
           value: ~s("one-time-code" | "off"),
           description:
-            "`one-time-code` when `one_time_code` is set, otherwise `off` so password managers leave the cells alone."
+            "`one-time-code` when `one_time_code` is set, otherwise `off` so password managers do not offer a received code for a user-chosen PIN."
         },
         %Meta.PartAttr{
           name: "value",
@@ -642,7 +644,7 @@ defmodule FlintUI.Base.PinInput do
   attr :one_time_code, :boolean,
     default: false,
     doc:
-      "Whether the cells advertise `autocomplete=\"one-time-code\"`, so mobile keyboards and the operating system can offer a received code."
+      "Whether the cells advertise `autocomplete=\"one-time-code\"`, so mobile keyboards, the operating system, and password managers can offer a received code."
 
   attr :placeholder, :string,
     default: nil,

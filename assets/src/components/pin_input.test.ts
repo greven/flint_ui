@@ -150,6 +150,17 @@ describe("PinInput hook", () => {
     expect(document.activeElement).toBe(inputs[3]);
   });
 
+  it("treats a multi-character fill on a later cell as a whole code", () => {
+    const { inputs, hidden } = setup();
+
+    // A password manager may choose any one-time-code cell as its target.
+    type(inputs[2]!, "9876");
+
+    expect(inputs.map((input) => input.value)).toEqual(["9", "8", "7", "6"]);
+    expect(hidden.value).toBe("9876");
+    expect(document.activeElement).toBe(inputs[3]);
+  });
+
   it("pastes from the focused cell and overwrites the cells", () => {
     const { inputs, hidden } = setup({ value: "12" });
 

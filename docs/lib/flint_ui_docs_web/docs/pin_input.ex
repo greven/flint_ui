@@ -190,8 +190,10 @@ defmodule FlintUIDocsWeb.Docs.PinInput do
 
   def render_section(%{section: :usage, id: :one_time_code} = assigns) do
     ~H"""
-    <.prose content={~S|`one_time_code` sets `autocomplete="one-time-code"` on the cells. On
-      supported mobile keyboards, the operating system can offer a code received by SMS. Leave it
+    <.prose content={~S|`one_time_code` sets `autocomplete="one-time-code"` on the cells. Mobile
+      keyboards and the operating system can offer a code received by SMS, and password managers
+      such as 1Password can recognise the field and suggest the saved one-time password. If a
+      manager inserts the whole code into one cell, the hook spreads it across the cells. Leave it
       off for a PIN the user picks rather than receives.|} />
 
     <.preview {assigns} code={~S|<.pin_input

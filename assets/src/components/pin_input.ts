@@ -229,6 +229,17 @@ export class PinInput extends FlintHook {
     if (index === -1 || this.disabled || this.readonly) return;
 
     const inserted = this.filter(target.value);
+
+    // A password manager can put the whole code into whichever cell it picks.
+    // Treat any multi-character insertion as a complete code from the start,
+    // not as text appended at that cell, so the fill does not get truncated.
+    if (inserted.length > 1) {
+      this.writeCode(inserted);
+      this.commit();
+      this.focusInput(inserted.length);
+      return;
+    }
+
     const chars = this.inputs.map((input, position) =>
       position === index ? inserted : input.value,
     );
@@ -236,9 +247,7 @@ export class PinInput extends FlintHook {
     this.writeCode(chars.join(""));
     this.commit();
 
-    if (inserted.length > 1) {
-      this.focusInput(index + inserted.length);
-    } else if (inserted.length === 1) {
+    if (inserted.length === 1) {
       this.focusInput(index + 1);
     } else {
       this.focusInput(index);
