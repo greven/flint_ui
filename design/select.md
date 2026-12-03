@@ -178,10 +178,25 @@ or document them until they work.
 - `:empty` — content shown when the list has no visible options.
 - `:loading_indicator` — replaces the default loading spinner and message. The
   base keeps the status wrapper, `hidden` state, and `loading` toggle.
+- `:toggle` — replaces the visible control. The base keeps the combobox input,
+  focus, ARIA, keyboard, popup, and hidden form inputs; the slot owns the
+  control chrome. It renders once per option plus a placeholder item, each
+  wrapped in `[data-part="toggle_label_item"]` with `data-value` and
+  `data-selected`; only the selected item is displayed, and the hook moves
+  `data-selected` on selection without a round-trip. Each item receives the
+  option's `label`, `value`, `description`, `keywords`, `selected`, and
+  `option_disabled`, plus the field-level `values`, `selected_options`,
+  `placeholder`, `multiple`, `disabled`, `clear`, and `indicator`. The control
+  drops `data-field-control` and gains `data-custom-toggle`; the input stays in
+  the trigger as a visually hidden focus target. The default clear button and
+  indicator are not rendered, so the slot can render `toggle.clear` and
+  `toggle.indicator` when it wants them. Inline search needs the visible input,
+  so the slot requires `search_mode="popup"` when `searchable`.
 
-No custom trigger slot in v1. The trigger owns the combobox input, tags, ARIA,
-and search state; exposing it would hand those invariants to callers. Add a
-`:trigger` slot only if a concrete need appears.
+The slot is named `:toggle`, not `:trigger`, because it replaces the public
+toggle control. `trigger` remains the internal part that holds the combobox
+input; a `:trigger` slot would imply only that inner row and would still leave
+the control chrome outside the slot.
 
 ### Options contract
 

@@ -26,4 +26,23 @@ defmodule FlintUIDocsWeb.SelectSmokeTest do
     assert html =~ "United Kingdom"
     refute html =~ "Portugal"
   end
+
+  test "the custom toggle preview replaces the control chrome", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/components/select")
+
+    assert has_element?(
+             view,
+             "#select-toggle-country [data-part='control'][data-custom-toggle]"
+           )
+
+    assert has_element?(view, "#select-toggle-country [data-part='search'][role='combobox']")
+
+    assert has_element?(
+             view,
+             "#select-toggle-country [data-part='toggle_label_item'][data-selected]",
+             "Portugal"
+           )
+
+    refute has_element?(view, "#select-toggle-country [data-part='indicator']")
+  end
 end

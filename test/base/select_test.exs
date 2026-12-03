@@ -81,6 +81,71 @@ defmodule FlintUI.Base.SelectTest do
       """
     end
 
+    def custom_toggle(assigns) do
+      ~H"""
+      <.select
+        id="assignee"
+        name="assignee"
+        label="Assignee"
+        options={[%{value: "ada", label: "Ada"}, %{value: "grace", label: "Grace"}]}
+        value="grace"
+        clearable
+      >
+        <:toggle :let={toggle}>
+          <span data-test="custom-toggle" data-value={toggle.value}>
+            {toggle.label}
+          </span>
+        </:toggle>
+      </.select>
+      """
+    end
+
+    def custom_toggle_actions(assigns) do
+      ~H"""
+      <.select id="assignee" name="assignee" options={[%{value: "grace", label: "Grace"}]} value="grace">
+        <:toggle :let={toggle}>
+          <span data-test="custom-toggle">{toggle.label}</span>
+          <button {toggle.clear} data-test="custom-clear">Clear</button>
+          <span {toggle.indicator} data-test="custom-indicator"></span>
+        </:toggle>
+      </.select>
+      """
+    end
+
+    def custom_toggle_popup(assigns) do
+      ~H"""
+      <.select
+        id="assignee"
+        name="assignee"
+        label="Assignee"
+        options={[%{value: "ada", label: "Ada"}, %{value: "grace", label: "Grace"}]}
+        value="grace"
+        searchable
+        search_mode="popup"
+      >
+        <:toggle :let={toggle}>
+          <span data-test="custom-toggle">{toggle.label}</span>
+        </:toggle>
+      </.select>
+      """
+    end
+
+    def custom_toggle_inline_search(assigns) do
+      ~H"""
+      <.select
+        id="assignee"
+        name="assignee"
+        label="Assignee"
+        options={[%{value: "grace", label: "Grace"}]}
+        searchable
+      >
+        <:toggle :let={toggle}>
+          <span>{toggle.label}</span>
+        </:toggle>
+      </.select>
+      """
+    end
+
     def empty_slot(assigns) do
       ~H"""
       <.select id="empty" name="empty" label="Empty" options={[]}>
@@ -281,6 +346,59 @@ defmodule FlintUI.Base.SelectTest do
     templates = TestDOM.query(html, "template[data-select-tag-template]")
     assert Enum.count(templates) == 2
     assert TestDOM.text(html, ~s(template[data-value="us"])) =~ "United States!"
+  end
+
+  test "replaces the visible control with the custom toggle slot" do
+    html = render_component(&TestComponent.custom_toggle/1, %{}) |> TestDOM.parse()
+
+    assert attr(html, ~s([data-part="control"]), "data-custom-toggle") == ""
+    refute attr(html, ~s([data-part="control"]), "data-field-control")
+
+    items = TestDOM.query(html, ~s([data-part="toggle_label_item"]))
+    assert Enum.count(items) == 3
+
+    selected = ~s([data-part="toggle_label_item"][data-selected] [data-test="custom-toggle"])
+    assert TestDOM.text(html, selected) == "Grace"
+    assert attr(html, selected, "data-value") == "grace"
+
+    assert attr(html, ~s([data-part="search"]), "role") == "combobox"
+    assert attr(html, ~s([data-part="search"]), "value") == "Grace"
+    assert TestDOM.empty?(html, ~s([data-part="indicator"]))
+    assert TestDOM.empty?(html, ~s([data-part="clear"]))
+
+    assert attr(html, ~s(input[type="hidden"][data-select-value]), "value") == "grace"
+  end
+
+  test "passes the default clear and indicator attributes to the custom toggle" do
+    html = render_component(&TestComponent.custom_toggle_actions/1, %{}) |> TestDOM.parse()
+
+    selected = ~s([data-part="toggle_label_item"][data-selected])
+    clear = ~s(#{selected} [data-test="custom-clear"])
+
+    assert attr(html, clear, "data-part") == "clear"
+    assert attr(html, clear, "type") == "button"
+    refute attr(html, clear, "hidden")
+    assert attr(html, ~s(#{selected} [data-test="custom-indicator"]), "data-part") == "indicator"
+  end
+
+  test "allows the custom toggle with popup search" do
+    html = render_component(&TestComponent.custom_toggle_popup/1, %{}) |> TestDOM.parse()
+
+    assert attr(html, root(html), "data-search-mode") == "popup"
+    assert attr(html, ~s([data-part="search"]), "readonly") == ""
+
+    assert TestDOM.text(
+             html,
+             ~s([data-part="toggle_label_item"][data-selected] [data-test="custom-toggle"])
+           ) == "Grace"
+
+    refute TestDOM.empty?(html, ~s([data-part="search_header"]))
+  end
+
+  test "rejects the custom toggle with inline search" do
+    assert_raise ArgumentError, ~r/:toggle slot requires search_mode="popup"/, fn ->
+      render_component(&TestComponent.custom_toggle_inline_search/1, %{})
+    end
   end
 
   test "collapses tags into an overflow count tag" do

@@ -19,6 +19,7 @@ interface SetupOptions {
   emptyMessage?: string;
   tagOverflow?: "wrap" | "collapse";
   customTags?: boolean;
+  customToggle?: boolean;
   searchable?: boolean;
   clearable?: boolean;
   disabled?: boolean;
@@ -60,6 +61,7 @@ function setup(options: SetupOptions = {}) {
     emptyMessage = "No options",
     tagOverflow = "wrap",
     customTags = false,
+    customToggle = false,
     searchable = false,
     clearable = true,
     disabled = false,
@@ -79,6 +81,22 @@ function setup(options: SetupOptions = {}) {
     <template data-select-tag-template data-value="aq"><span data-test="custom-tag">Antarctica!</span></template>
   `
       : "";
+  const toggleItems = customToggle
+    ? `
+    <span data-part="toggle_label_item" ${selected.length === 0 ? "data-selected" : ""}>
+      <span data-test="toggle-placeholder">Select</span>
+    </span>
+    <span data-part="toggle_label_item" data-value="pt" ${selected.includes("pt") ? "data-selected" : ""}>
+      <span data-test="toggle-pt">Portugal</span>
+    </span>
+    <span data-part="toggle_label_item" data-value="us" ${selected.includes("us") ? "data-selected" : ""}>
+      <span data-test="toggle-us">United States</span>
+    </span>
+    <span data-part="toggle_label_item" data-value="aq" ${selected.includes("aq") ? "data-selected" : ""}>
+      <span data-test="toggle-aq">Antarctica</span>
+    </span>
+  `
+    : "";
   const labels: Record<string, string> = {
     pt: "Portugal",
     us: "United States",
@@ -129,6 +147,7 @@ function setup(options: SetupOptions = {}) {
         <div data-part="control" data-field-control>
           <div data-part="trigger">
             ${chips}
+            ${toggleItems}
             <input
               data-part="search"
               id="select-combobox"
@@ -255,6 +274,10 @@ function option(el: HTMLElement, value: string): HTMLElement {
   return el.querySelector(`[data-part="option"][data-value="${value}"]`) as HTMLElement;
 }
 
+function toggleItem(el: HTMLElement, value: string): HTMLElement {
+  return el.querySelector(`[data-part="toggle_label_item"][data-value="${value}"]`) as HTMLElement;
+}
+
 function hiddenValues(el: HTMLElement): string[] {
   return Array.from(el.querySelectorAll<HTMLInputElement>("input[data-select-value]")).map(
     (input) => input.value,
@@ -366,6 +389,42 @@ describe("Select hook", () => {
     expect(option(el, "pt").getAttribute("aria-selected")).toBe("false");
     expect(inputEvent).toHaveBeenCalled();
     expect(document.activeElement).toBe(search);
+  });
+
+  it("moves data-selected across custom toggle items", async () => {
+    const { el } = setup({ customToggle: true, selected: ["pt"] });
+
+    expect(toggleItem(el, "pt").hasAttribute("data-selected")).toBe(true);
+    expect(toggleItem(el, "us").hasAttribute("data-selected")).toBe(false);
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+    click(option(el, "us"));
+    await flush();
+
+    expect(toggleItem(el, "us").hasAttribute("data-selected")).toBe(true);
+    expect(toggleItem(el, "pt").hasAttribute("data-selected")).toBe(false);
+
+    expect(
+      el.querySelector('[data-part="toggle_label_item"][data-selected]')?.textContent,
+    ).toContain("United States");
+  });
+
+  it("shows the custom toggle placeholder until a value is selected", async () => {
+    const { el } = setup({ customToggle: true, selected: [] });
+    const placeholder = el.querySelector(
+      '[data-part="toggle_label_item"]:not([data-value])',
+    ) as HTMLElement;
+
+    expect(placeholder.hasAttribute("data-selected")).toBe(true);
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+    click(option(el, "pt"));
+    await flush();
+
+    expect(placeholder.hasAttribute("data-selected")).toBe(false);
+    expect(toggleItem(el, "pt").hasAttribute("data-selected")).toBe(true);
   });
 
   it("joins multiple values with commas by default", async () => {

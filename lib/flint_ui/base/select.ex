@@ -72,6 +72,40 @@ defmodule FlintUI.Base.Select do
   presentational: avoid interactive elements, LiveView bindings, and duplicate
   DOM ids.
 
+  The `:toggle` slot replaces the visible control. Use it when the default field
+  chrome is not the right design. The base keeps the combobox input (visually
+  hidden), focus, ARIA, keyboard, the popup, and the hidden form inputs; the slot
+  owns the border, padding, hover, focus, indicator, and any clear affordance:
+
+      <.select id="assignee" name="assignee" options={@users} value="grace">
+        <:toggle :let={toggle}>
+          <div class="fl-flex fl-items-center fl-gap-sm fl-border fl-rounded-md">
+            <.icon name="lucide-user" class="fl-size-sm" />
+            <span class="fl-flex-1 fl-truncate">{toggle.label || toggle.placeholder}</span>
+            <.icon name="lucide-chevrons-up-down" class="fl-size-sm" />
+          </div>
+        </:toggle>
+      </.select>
+
+  The slot is invoked once per option, plus a placeholder item. Only the
+  selected item is displayed; the hook moves `data-selected` as the selection
+  changes, so the custom toggle stays in sync without a server round-trip. Each
+  item receives the option's `label`, `value`, `description`, `keywords`,
+  `selected`, and `option_disabled`, plus the field-level `values`,
+  `selected_options`, `placeholder`, `multiple`, `disabled`, `clear`, and
+  `indicator`. Use `toggle.label || toggle.placeholder` to cover the empty
+  state. The last two attributes are the default clear and indicator hooks, so a
+  custom toggle can opt into the same behavior:
+
+      <button {toggle.clear} aria-label="Clear">...</button>
+      <span {toggle.indicator}>...</span>
+
+  Keep the slot presentational: the hidden input remains the combobox focus
+  target, so avoid nested controls except for the clear button. A custom toggle
+  replaces the default clear button and indicator; render them from the slot
+  when you need them. Inline search needs the visible combobox input, so
+  `:toggle` requires `search_mode="popup"` when `searchable` is set.
+
   ## Search and typeahead
 
   `searchable` filters options against their label, value, description, and
@@ -359,6 +393,25 @@ defmodule FlintUI.Base.Select do
           value: "trigger",
           description:
             "The clickable row inside the control. It holds the tags and the search input."
+        }
+      ],
+      toggle_label_item: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "toggle_label_item",
+          description:
+            "One item rendered by the `:toggle` slot. Only the selected item is visible; the placeholder item has no `data-value`."
+        },
+        %Meta.PartAttr{
+          name: "[data-value]",
+          value: "string",
+          description: "The option value represented by this custom toggle item."
+        },
+        %Meta.PartAttr{
+          name: "[data-selected]",
+          value: "boolean",
+          description:
+            "Present on the selected item, or on the placeholder item when nothing is selected."
         }
       ],
       chips: [
@@ -1171,7 +1224,8 @@ defmodule FlintUI.Base.Select do
   attr :id, :any,
     default: nil,
     doc:
-      "The component id. Derived from `field` or `name` when possible; pass a unique id when two selects share a name, and a stable id for a standalone select that is re-rendered while open."
+      "The component id. Derived from `field` or `name` when possible; pass a unique id when two selects share a name,
+      and a stable id for a standalone select that is re-rendered while open."
 
   attr :name, :any,
     doc:
@@ -1246,7 +1300,8 @@ defmodule FlintUI.Base.Select do
     default: "wrap",
     values: ~w(wrap collapse),
     doc:
-      "How tags handle a row that runs out of room: `wrap` starts another row, `collapse` keeps one row and shows a `+n` tag with the hidden count. Only affects `multiple` with `display=\"tags\"`."
+      "How tags handle a row that runs out of room: `wrap` starts another row, `collapse` keeps one row and shows a `+n`
+      tag with the hidden count. Only affects `multiple` with `display=\"tags\"`."
 
   attr :searchable, :boolean,
     default: false,
@@ -1256,7 +1311,8 @@ defmodule FlintUI.Base.Select do
     default: "inline",
     values: ~w(inline popup),
     doc:
-      "Where the search field lives when `searchable`: `inline` edits the combobox input and `popup` keeps the selected state in the trigger and filters from a field at the top of the list. Only affects `searchable`."
+      "Where the search field lives when `searchable`: `inline` edits the combobox input and `popup` keeps the selected state
+      in the trigger and filters from a field at the top of the list. Only affects `searchable`."
 
   attr :search_threshold, :integer,
     default: 0,
@@ -1266,7 +1322,8 @@ defmodule FlintUI.Base.Select do
   attr :on_search, :string,
     default: nil,
     doc:
-      "The LiveView event pushed with `%{id, query, values}` after a debounced search. Setting it disables client-side filtering and asks the server to own the option list. Requires `searchable`."
+      "The LiveView event pushed with `%{id, query, values}` after a debounced search. Setting it disables client-side
+      filtering and asks the server to own the option list. Requires `searchable`."
 
   attr :search_debounce, :integer,
     default: 300,
@@ -1332,7 +1389,14 @@ defmodule FlintUI.Base.Select do
 
   slot :tag,
     doc:
-      "Replaces the inner content of each tag when `display=\"tags\"`. The block receives the normalized option map. The base keeps the tag wrapper and remove button; keep the slot presentational, because the hook clones it for newly selected values."
+      "Replaces the inner content of each tag when `display=\"tags\"`. The block receives the normalized option map. The base keeps the tag
+      wrapper and remove button; keep the slot presentational, because the hook clones it for newly selected values."
+
+  slot :toggle,
+    doc:
+      "Replaces the visible control. The block runs once per option plus a placeholder item and receives the option map with the default
+      clear and indicator attributes. Only the selected item is displayed; the hook moves `data-selected` on selection. The base keeps the combobox input,
+      focus, ARIA, keyboard, popup, and hidden form inputs; the slot owns the control chrome. Requires `search_mode=\"popup\"` when `searchable`."
 
   slot :header,
     doc:
@@ -1376,74 +1440,93 @@ defmodule FlintUI.Base.Select do
       </label>
 
       <div {@flint_parts[:control]}>
-        <div {@flint_parts[:trigger]}>
-          <span :if={@multiple and @display == "tags"} {@flint_parts[:chips]}>
-            <span :for={option <- @selected_options} {@flint_parts[:chip]} data-value={option.value}>
-              <%= if @tag == [] do %>
-                <span {@flint_parts[:chip_label]}>{option.label}</span>
-              <% else %>
-                {render_slot(@tag, option)}
-              <% end %>
-              <button
-                :if={!@disabled}
-                {@flint_parts[:chip_remove]}
-                data-value={option.value}
-                aria-label={"#{@remove_label} #{option.label}"}
+        <%= if @toggle == [] do %>
+          <div {@flint_parts[:trigger]}>
+            <span :if={@multiple and @display == "tags"} {@flint_parts[:chips]}>
+              <span :for={option <- @selected_options} {@flint_parts[:chip]} data-value={option.value}>
+                <%= if @tag == [] do %>
+                  <span {@flint_parts[:chip_label]}>{option.label}</span>
+                <% else %>
+                  {render_slot(@tag, option)}
+                <% end %>
+                <button
+                  :if={!@disabled}
+                  {@flint_parts[:chip_remove]}
+                  data-value={option.value}
+                  aria-label={"#{@remove_label} #{option.label}"}
+                >
+                  <svg viewBox="0 0 24 24" fill="none" width="14" height="14" aria-hidden="true">
+                    <path
+                      d="M6 6l12 12M18 6L6 18"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-width="2"
+                    />
+                  </svg>
+                </button>
+              </span>
+              <span
+                :if={@display == "tags" and @tag_overflow == "collapse" and @selected_options != []}
+                {@flint_parts[:chip_overflow]}
+                hidden
               >
-                <svg viewBox="0 0 24 24" fill="none" width="14" height="14" aria-hidden="true">
-                  <path
-                    d="M6 6l12 12M18 6L6 18"
-                    stroke="currentColor"
-                    stroke-linecap="round"
-                    stroke-width="2"
-                  />
-                </svg>
-              </button>
+                +<span {@flint_parts[:chip_overflow_count]}>0</span>
+              </span>
             </span>
-            <span
-              :if={@display == "tags" and @tag_overflow == "collapse" and @selected_options != []}
-              {@flint_parts[:chip_overflow]}
-              hidden
-            >
-              +<span {@flint_parts[:chip_overflow_count]}>0</span>
-            </span>
+
+            <input
+              type="text"
+              {@flint_parts[:search]}
+              value={@input_value}
+              placeholder={@input_placeholder}
+            />
+          </div>
+
+          <button
+            :if={@clearable}
+            {@flint_parts[:clear]}
+            hidden={@values == [] or @disabled}
+            disabled={@disabled}
+          >
+            <svg viewBox="0 0 24 24" fill="none" width="14" height="14" aria-hidden="true">
+              <path
+                d="M6 6l12 12M18 6L6 18"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-width="2"
+              />
+            </svg>
+          </button>
+
+          <span {@flint_parts[:indicator]}>
+            <svg viewBox="0 0 24 24" fill="none" width="16" height="16" focusable="false">
+              <path
+                d="m6 9 6 6 6-6"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+              />
+            </svg>
           </span>
-
-          <input
-            type="text"
-            {@flint_parts[:search]}
-            value={@input_value}
-            placeholder={@input_placeholder}
-          />
-        </div>
-
-        <button
-          :if={@clearable}
-          {@flint_parts[:clear]}
-          hidden={@values == [] or @disabled}
-          disabled={@disabled}
-        >
-          <svg viewBox="0 0 24 24" fill="none" width="14" height="14" aria-hidden="true">
-            <path
-              d="M6 6l12 12M18 6L6 18"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-width="2"
+        <% else %>
+          <div {@flint_parts[:trigger]}>
+            <span
+              :for={toggle <- @toggle_items}
+              data-part="toggle_label_item"
+              data-value={toggle.value}
+              data-selected={toggle.selected}
+            >
+              {render_slot(@toggle, toggle)}
+            </span>
+            <input
+              type="text"
+              {@flint_parts[:search]}
+              value={@input_value}
+              placeholder={@input_placeholder}
             />
-          </svg>
-        </button>
-
-        <span {@flint_parts[:indicator]}>
-          <svg viewBox="0 0 24 24" fill="none" width="16" height="16" focusable="false">
-            <path
-              d="m6 9 6 6 6-6"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-            />
-          </svg>
-        </span>
+          </div>
+        <% end %>
       </div>
 
       <template
@@ -1594,12 +1677,19 @@ defmodule FlintUI.Base.Select do
     root_id = Map.get(assigns, :id) || assigns[:flint_parts][:root]["id"]
     multiple = Map.get(assigns, :multiple, false)
     searchable = Map.get(assigns, :searchable, false)
+    search_mode = Map.get(assigns, :search_mode, "inline")
+    toggle = Map.get(assigns, :toggle, [])
     display = selection_display(assigns, multiple)
     max = max_value(assigns)
     values = normalize_values(value_of(assigns), multiple)
     maxed = cap_reached?(values, multiple, max)
     errors = Field.translate_errors(Map.get(assigns, :errors) || [])
     options = normalize_options(Map.get(assigns, :options) || [])
+
+    if toggle != [] and searchable and search_mode == "inline" do
+      raise ArgumentError,
+            "the :toggle slot requires search_mode=\"popup\" when searchable; inline search needs the visible combobox input"
+    end
 
     options =
       options
@@ -1643,6 +1733,58 @@ defmodule FlintUI.Base.Select do
 
     selected_text = Enum.map_join(selected_options, ", ", & &1.label)
     tag_options = Enum.uniq_by(options ++ selected_options, & &1.value)
+    disabled = Map.get(assigns, :disabled, false)
+
+    flint_parts =
+      if toggle == [] do
+        assigns[:flint_parts]
+      else
+        control =
+          assigns[:flint_parts][:control]
+          |> Map.delete("data-field-control")
+          |> Map.put("data-custom-toggle", true)
+
+        Map.put(assigns[:flint_parts], :control, control)
+      end
+
+    clear =
+      if values == [] or disabled do
+        Map.put(flint_parts[:clear], "hidden", true)
+      else
+        Map.delete(flint_parts[:clear], "hidden")
+      end
+
+    toggle_common = %{
+      values: values,
+      selected_options: selected_options,
+      placeholder: placeholder,
+      multiple: multiple,
+      disabled: disabled,
+      clear: clear,
+      indicator: flint_parts[:indicator]
+    }
+
+    toggle_items =
+      [
+        Map.merge(toggle_common, %{
+          label: nil,
+          value: nil,
+          description: nil,
+          keywords: [],
+          selected: values == [],
+          option_disabled: false
+        })
+      ] ++
+        Enum.map(tag_options, fn option ->
+          Map.merge(toggle_common, %{
+            label: option.label,
+            value: option.value,
+            description: option.description,
+            keywords: option.keywords,
+            selected: option.selected,
+            option_disabled: option.disabled
+          })
+        end)
 
     input_value =
       cond do
@@ -1664,7 +1806,7 @@ defmodule FlintUI.Base.Select do
       searchable: searchable,
       display: display,
       clearable: Map.get(assigns, :clearable, false),
-      disabled: Map.get(assigns, :disabled, false),
+      disabled: disabled,
       values: values,
       options: options,
       selected_options: selected_options,
@@ -1684,6 +1826,8 @@ defmodule FlintUI.Base.Select do
       clear_label: Map.get(assigns, :clear_label, "Clear"),
       remove_label: Map.get(assigns, :remove_label, "Remove"),
       on_change: Map.get(assigns, :on_change),
+      flint_parts: flint_parts,
+      toggle_items: toggle_items,
       root_attrs: Map.get(assigns, :root_attrs, %{})
     )
   end

@@ -32,6 +32,7 @@ defmodule FlintUIDocsWeb.Docs.Select do
       %{tab: :styled, section: :usage, id: :tag, title: "Custom Tags"},
       %{tab: :styled, section: :usage, id: :header_footer, title: "Header and Footer"},
       %{tab: :styled, section: :usage, id: :option, title: "Custom Options"},
+      %{tab: :styled, section: :usage, id: :toggle, title: "Custom Toggle"},
       %{tab: :styled, section: :usage, id: :field, title: "Form Fields and Errors"},
       %{tab: :styled, section: :usage, id: :disabled, title: "Disabled and Clearable"},
       %{tab: :styled, section: :usage, id: :native, title: "Select or Native Select"},
@@ -468,6 +469,42 @@ defmodule FlintUIDocsWeb.Docs.Select do
     """
   end
 
+  def render_section(%{section: :usage, id: :toggle} = assigns) do
+    assigns = Map.put(assigns, :options, options())
+
+    ~H"""
+    <.prose content="The `:toggle` slot replaces the visible control. The base keeps the combobox input, focus, ARIA, keyboard, popup, and hidden form inputs; the slot owns the border, padding, hover, focus, indicator, and any clear affordance." />
+
+    <.prose content="The slot renders once per option, plus a placeholder item. Only the selected item is displayed; the hook moves `data-selected` as the selection changes, so the toggle stays in sync without a server round-trip. The block receives the option's `label`, `value`, `description`, `keywords`, `selected`, and `option_disabled`, plus the field-level `values`, `selected_options`, `placeholder`, `multiple`, `disabled`, `clear`, and `indicator`." />
+
+    <.prose content="Render `toggle.clear` or `toggle.indicator` from the slot when you want the default clear button or chevron behavior." />
+
+    <.prose content="Inline search needs the visible combobox input, so a custom toggle is for non-searchable selects or `search_mode=&quot;popup&quot;`. Combining the slot with inline search raises." />
+
+    <.preview {assigns} code={code_toggle()}>
+      <div class="fl-w-full fl-max-w-sm">
+        <Components.select
+          id="select-toggle-country"
+          name="country"
+          label="Country"
+          options={@options}
+          value="pt"
+        >
+          <:toggle :let={toggle}>
+            <div class="fl-flex fl-items-center fl-gap-sm fl-px-md fl-py-sm fl-border fl-border-default fl-rounded-md fl-bg-surface fl-cursor-pointer">
+              <Components.icon name="lucide-globe" class="fl-size-lg fl-text-muted" />
+              <span class="fl-flex-1 fl-truncate fl-text-sm">
+                {toggle.label || toggle.placeholder}
+              </span>
+              <Components.icon name="lucide-chevrons-up-down" class="fl-size-sm fl-text-dimmed" />
+            </div>
+          </:toggle>
+        </Components.select>
+      </div>
+    </.preview>
+    """
+  end
+
   def render_section(%{section: :usage, id: :field} = assigns) do
     assigns = Map.put(assigns, :options, options())
 
@@ -623,6 +660,28 @@ defmodule FlintUIDocsWeb.Docs.Select do
       %{value: "jp", label: "Japan", description: "Tokyo"},
       %{value: "aq", label: "Antarctica", description: "South Pole", disabled: true}
     ]
+  end
+
+  defp code_toggle do
+    ~S"""
+    <.select
+      id="country"
+      name="country"
+      label="Country"
+      options={@countries}
+      value="pt"
+    >
+      <:toggle :let={toggle}>
+        <div class="fl-flex fl-items-center fl-gap-sm fl-px-md fl-py-sm fl-border fl-border-default fl-rounded-md fl-bg-surface fl-cursor-pointer">
+          <.icon name="lucide-globe" class="fl-size-lg fl-text-muted" />
+          <span class="fl-flex-1 fl-truncate fl-text-sm">
+            {toggle.label || toggle.placeholder}
+          </span>
+          <.icon name="lucide-chevrons-up-down" class="fl-size-sm fl-text-dimmed" />
+        </div>
+      </:toggle>
+    </.select>
+    """
   end
 
   defp server_search_heex do

@@ -60,6 +60,22 @@ defmodule FlintUI.Styled.SelectTest do
         """
       end
 
+      def custom_toggle(assigns) do
+        ~H"""
+        <.select
+          id="assignee"
+          name="assignee"
+          label="Assignee"
+          options={[%{value: "ada", label: "Ada"}, %{value: "grace", label: "Grace"}]}
+          value="grace"
+        >
+          <:toggle :let={toggle}>
+            <span data-test="custom-toggle">{toggle.label}</span>
+          </:toggle>
+        </.select>
+        """
+      end
+
       def custom(assigns) do
         ~H"""
         <.select id="member" name="member" label="Member" options={[%{value: "ada", label: "Ada"}]}>
@@ -140,6 +156,18 @@ defmodule FlintUI.Styled.SelectTest do
     assert attr(document, :select, "data-tag-overflow") == ["collapse"]
     assert LazyHTML.query(document, "template[data-select-tag-template]") |> Enum.count() == 1
     assert LazyHTML.query(document, ~s([data-part="chip_overflow"])) |> Enum.count() == 1
+  end
+
+  test "forwards the toggle slot", %{wrapper: wrapper} do
+    document = render(wrapper, :custom_toggle)
+
+    assert TestDOM.text(
+             document,
+             ~s([data-part="toggle_label_item"][data-selected] [data-test="custom-toggle"])
+           ) == "Grace"
+
+    assert part_attr(document, "control", "data-custom-toggle") == [""]
+    refute part_attr(document, "control", "data-field-control") == [""]
   end
 
   test "forwards the option and empty slots", %{wrapper: wrapper} do

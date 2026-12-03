@@ -553,4 +553,37 @@
     [data-element="select"][data-select] > [data-part="content"] > [data-part="empty"][hidden] {
         display: none;
     }
+
+    /* The toggle slot renders one item per option (plus a placeholder item).
+     * Only the selected item is laid out; the hook updates data-selected as
+     * values change. */
+    [data-element="select"][data-select] > [data-part="control"][data-custom-toggle] [data-part="toggle_label_item"] {
+        display: none;
+    }
+
+    [data-element="select"][data-select] > [data-part="control"][data-custom-toggle] [data-part="toggle_label_item"][data-selected] {
+        display: contents;
+    }
+
+    /* The toggle slot owns the control chrome. Keep the trigger as the click
+     * target and leave the combobox input as an invisible focus target so ARIA,
+     * typeahead, and the popup keep working. */
+    [data-element="select"][data-select] > [data-part="control"][data-custom-toggle] > [data-part="trigger"] {
+        display: block;
+        flex: 1 1 auto;
+        min-inline-size: 0;
+    }
+
+    [data-element="select"][data-select] > [data-part="control"][data-custom-toggle] > [data-part="trigger"] > [data-part="search"] {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        inline-size: 100%;
+        block-size: 100%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        opacity: 0;
+        pointer-events: none;
+    }
 }

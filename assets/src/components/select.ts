@@ -453,6 +453,12 @@ export class Select extends FlintHook {
       const selected = this.values.includes(this.optionValue(option));
       option.setAttribute("aria-selected", selected ? "true" : "false");
     }
+
+    for (const item of this.el.querySelectorAll<HTMLElement>('[data-part="toggle_label_item"]')) {
+      const value = item.dataset.value;
+      const selected = value === undefined ? this.values.length === 0 : this.values.includes(value);
+      item.toggleAttribute("data-selected", selected);
+    }
   }
 
   private atMax(): boolean {
