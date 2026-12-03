@@ -74,10 +74,17 @@ defmodule FlintUI.Base.Select do
 
   ## Search and typeahead
 
-  `searchable` turns the trigger into an editable combobox and filters options
-  against their label, value, description, and keywords as the user types.
-  Matching ignores case and diacritics, so `"sao"` finds `"São"`. Filtering is
-  client-side and does not round-trip.
+  `searchable` filters options against their label, value, description, and
+  keywords as the user types. Matching ignores case and diacritics, so `"sao"`
+  finds `"São"`. Filtering is client-side and does not round-trip.
+
+  `search_mode` controls where that field lives. `inline` (the default) edits
+  the trigger input, the standard autocomplete/combobox pattern. `popup` keeps
+  the selected state in the trigger and moves the search field to the top of the
+  popup; it is useful for tag-heavy multiple selects because the tags never
+  compete with the search input for room. The popup field is a borderless row
+  with a leading search icon, named by `search_label`, so the highlighted option
+  carries the visual focus while arrows navigate the list.
 
   `search_threshold` requires a minimum query length before filtering starts.
   Below the threshold the full list stays visible. It defaults to `0`, which
@@ -112,11 +119,13 @@ defmodule FlintUI.Base.Select do
 
   ## Accessibility
 
-  The combobox input keeps focus; options are never focusable. The active option
-  is announced through `aria-activedescendant`, and the listbox is
-  `aria-multiselectable` when `multiple` is set. The label points at the
-  combobox with `for`; hint and errors are linked with `aria-describedby`.
-  Disabled options are skipped by the keyboard and marked `aria-disabled`.
+  The combobox input keeps focus in inline mode; options are never focusable.
+  The active option is announced through `aria-activedescendant`, and the
+  listbox is `aria-multiselectable` when `multiple` is set. In popup mode focus
+  moves to a searchbox in the popup and returns to the trigger on close. The
+  label points at the combobox with `for`; hint and errors are linked with
+  `aria-describedby`. Disabled options are skipped by the keyboard and marked
+  `aria-disabled`.
 
   ## Keyboard
 
@@ -195,7 +204,13 @@ defmodule FlintUI.Base.Select do
         %Meta.PartAttr{
           name: "[data-searchable]",
           value: "boolean",
-          description: "Present when the combobox input filters options as the user types."
+          description: "Present when the select filters options as the user types."
+        },
+        %Meta.PartAttr{
+          name: "[data-search-mode]",
+          value: ~s("inline" | "popup"),
+          description:
+            "Where the search field lives: the trigger combobox or a field at the top of the popup."
         },
         %Meta.PartAttr{
           name: "[data-search-threshold]",
@@ -207,6 +222,12 @@ defmodule FlintUI.Base.Select do
           value: ~s("text" | "tags"),
           description:
             "How selected values render for `multiple`: a comma-separated list or removable tags."
+        },
+        %Meta.PartAttr{
+          name: "[data-tag-overflow]",
+          value: ~s("wrap" | "collapse"),
+          description:
+            "Whether overflowing tags wrap to another row or collapse behind a `+n` tag."
         },
         %Meta.PartAttr{
           name: "[data-max]",
@@ -403,12 +424,13 @@ defmodule FlintUI.Base.Select do
         %Meta.PartAttr{
           name: "aria-autocomplete",
           value: "list",
-          description: "Present when searchable."
+          description: "Present when searchable in inline mode."
         },
         %Meta.PartAttr{
           name: "readonly",
           value: "boolean",
-          description: "Present when the select is not searchable."
+          description:
+            "Present when the select is not searchable, or when `search_mode=\"popup\"` keeps the display in the trigger."
         }
       ],
       clear: [
@@ -477,6 +499,44 @@ defmodule FlintUI.Base.Select do
           value: "boolean",
           description:
             "Present while no option is visible. The theme hides the listbox and shows the empty state."
+        }
+      ],
+      search_header: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "search_header",
+          description:
+            "The wrapper for the popup search field when `searchable` and `search_mode=\"popup\"`."
+        }
+      ],
+      popup_search_icon: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "popup_search_icon",
+          description: "The decorative search icon before the popup search field."
+        },
+        %Meta.PartAttr{
+          name: "aria-hidden",
+          value: "true",
+          description: "The icon is decorative; the searchbox carries the field's name."
+        }
+      ],
+      popup_search: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "popup_search",
+          description:
+            "The search field at the top of the popup. It filters the listbox while the trigger keeps the selected state."
+        },
+        %Meta.PartAttr{
+          name: "role",
+          value: "searchbox",
+          description: "Exposes the popup filter as a search field."
+        },
+        %Meta.PartAttr{
+          name: "aria-controls",
+          value: "string",
+          description: "The listbox id."
         }
       ],
       header: [
@@ -794,6 +854,7 @@ defmodule FlintUI.Base.Select do
     id = derived_id(assigns)
     multiple = Map.get(assigns, :multiple, false)
     searchable = Map.get(assigns, :searchable, false)
+    search_mode = if searchable, do: Map.get(assigns, :search_mode, "inline"), else: "inline"
     display = selection_display(assigns, multiple)
     max = max_value(assigns)
     tag_overflow = Map.get(assigns, :tag_overflow, "wrap")
@@ -827,6 +888,7 @@ defmodule FlintUI.Base.Select do
         "data-max" => max,
         "data-maxed" => maxed,
         "data-searchable" => searchable,
+        "data-search-mode" => search_mode,
         "data-search-threshold" => search_threshold,
         "data-display" => display,
         "data-tag-overflow" => if(multiple and display == "tags", do: tag_overflow, else: "wrap"),
@@ -887,13 +949,13 @@ defmodule FlintUI.Base.Select do
         "aria-haspopup" => "listbox",
         "aria-expanded" => "false",
         "aria-controls" => listbox_id,
-        "aria-autocomplete" => searchable && "list",
+        "aria-autocomplete" => (searchable and search_mode == "inline") && "list",
         "aria-describedby" => described_by,
         "aria-invalid" => errors != [] && "true",
         "aria-required" => Map.get(assigns, :required, false) && "true",
         "aria-label" => Field.rest_attr(rest(assigns), :"aria-label"),
         "aria-labelledby" => Field.rest_attr(rest(assigns), :"aria-labelledby"),
-        "readonly" => !searchable,
+        "readonly" => !searchable or search_mode == "popup",
         "disabled" => Map.get(assigns, :disabled, false),
         "autocomplete" => "off",
         "autocapitalize" => "none",
@@ -907,6 +969,26 @@ defmodule FlintUI.Base.Select do
         "data-part" => "clear",
         "type" => "button",
         "aria-label" => Map.get(assigns, :clear_label, "Clear")
+      },
+      search_header: %{
+        "data-part" => "search_header"
+      },
+      popup_search_icon: %{
+        "data-part" => "popup_search_icon",
+        "aria-hidden" => "true"
+      },
+      popup_search: %{
+        "data-part" => "popup_search",
+        "id" => "#{id}-popup-search",
+        "type" => "text",
+        "role" => "searchbox",
+        "aria-label" => Map.get(assigns, :search_label, "Search options"),
+        "aria-controls" => listbox_id,
+        "aria-autocomplete" => "list",
+        "autocomplete" => "off",
+        "autocapitalize" => "none",
+        "spellcheck" => "false",
+        "disabled" => Map.get(assigns, :disabled, false)
       },
       content: %{
         "data-part" => "content",
@@ -1022,6 +1104,10 @@ defmodule FlintUI.Base.Select do
     default: nil,
     doc: "Text shown while searching. Falls back to `placeholder`."
 
+  attr :search_label, :string,
+    default: "Search options",
+    doc: "The accessible name of the popup search field when `search_mode` is `popup`."
+
   attr :empty_message, :string,
     default: "No options",
     doc: "The message shown when the list has no visible option."
@@ -1057,7 +1143,13 @@ defmodule FlintUI.Base.Select do
 
   attr :searchable, :boolean,
     default: false,
-    doc: "Whether the combobox input is editable and filters options as the user types."
+    doc: "Whether the select filters options as the user types."
+
+  attr :search_mode, :string,
+    default: "inline",
+    values: ~w(inline popup),
+    doc:
+      "Where the search field lives when `searchable`: `inline` edits the combobox input and `popup` keeps the selected state in the trigger and filters from a field at the top of the list. Only affects `searchable`."
 
   attr :search_threshold, :integer,
     default: 0,
@@ -1233,6 +1325,23 @@ defmodule FlintUI.Base.Select do
       </template>
 
       <div {@flint_parts[:content]}>
+        <div
+          :if={@searchable and @search_mode == "popup"}
+          {@flint_parts[:search_header]}
+        >
+          <span {@flint_parts[:popup_search_icon]}>
+            <svg viewBox="0 0 24 24" fill="none" width="16" height="16" focusable="false">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+              <path
+                d="m16.5 16.5 4 4"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-width="2"
+              />
+            </svg>
+          </span>
+          <input {@flint_parts[:popup_search]} />
+        </div>
         <div :if={@header != []} {@flint_parts[:header]}>{render_slot(@header)}</div>
         <div :if={@header != []} {@flint_parts[:separator]}></div>
 

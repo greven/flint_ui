@@ -13,6 +13,7 @@ type SelectState = "open" | "closed";
 type ActiveTarget = "first" | "last" | "selected";
 type SelectionDisplay = "text" | "tags";
 type TagOverflowMode = "wrap" | "collapse";
+type SearchMode = "inline" | "popup";
 
 interface OpenOptions {
   focus?: boolean;
@@ -84,6 +85,7 @@ export class Select extends FlintHook {
   private state: SelectState = "closed";
   private multiple = false;
   private searchable = false;
+  private searchMode: SearchMode = "inline";
   private display: SelectionDisplay = "text";
   private tagOverflow: TagOverflowMode = "wrap";
   private max = 0;
@@ -130,6 +132,18 @@ export class Select extends FlintHook {
     return this.parts.trigger ?? null;
   }
 
+  private get popupSearch(): HTMLInputElement | null {
+    return this.parts.popup_search instanceof HTMLInputElement ? this.parts.popup_search : null;
+  }
+
+  private get activeSearch(): HTMLInputElement | null {
+    if (this.searchMode === "popup" && this.state === "open") {
+      return this.popupSearch ?? this.search;
+    }
+
+    return this.search;
+  }
+
   private get control(): HTMLElement | null {
     return this.parts.control ?? null;
   }
@@ -169,6 +183,8 @@ export class Select extends FlintHook {
   private readConfig(): void {
     this.multiple = this.el.hasAttribute("data-multiple");
     this.searchable = this.el.hasAttribute("data-searchable");
+    this.searchMode =
+      this.searchable && this.el.dataset.searchMode === "popup" ? "popup" : "inline";
     this.display = this.multiple && this.el.dataset.display === "tags" ? "tags" : "text";
     this.tagOverflow =
       this.display === "tags" && this.el.dataset.tagOverflow === "collapse" ? "collapse" : "wrap";
@@ -260,9 +276,13 @@ export class Select extends FlintHook {
   updated(): void {
     const previousContent = this.content;
     const wasOpen = this.state === "open";
+    const focusedPart =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement.getAttribute("data-part")
+        : null;
     const hadSearchFocus =
+      (focusedPart === "search" || focusedPart === "popup_search") &&
       document.activeElement instanceof HTMLElement &&
-      document.activeElement.getAttribute("data-part") === "search" &&
       this.el.contains(document.activeElement);
 
     this.refreshParts();
@@ -565,7 +585,7 @@ export class Select extends FlintHook {
 
     const triggerWidth = trigger.getBoundingClientRect().width;
     const searchWidth = search.getBoundingClientRect().width;
-    if (triggerWidth <= 0 || searchWidth <= 0) return;
+    if (triggerWidth <= 0) return;
 
     const gap = this.tagGap();
     const available = triggerWidth - searchWidth - gap;
@@ -664,7 +684,17 @@ export class Select extends FlintHook {
     let value = "";
     let placeholder = this.placeholder;
 
-    if (this.multiple && this.display === "tags") {
+    if (this.searchMode === "popup") {
+      if (this.multiple && this.display === "tags") {
+        value = "";
+        placeholder = this.values.length > 0 ? "" : this.placeholder;
+      } else if (this.multiple) {
+        value = this.selectedText();
+        placeholder = this.values.length > 0 ? "" : this.placeholder;
+      } else {
+        value = this.values.length > 0 ? this.selectedLabel(this.values[0] ?? "") : "";
+      }
+    } else if (this.multiple && this.display === "tags") {
       if (this.state === "open" && this.searchable) {
         value = this.query;
         placeholder = this.searchPlaceholder;
@@ -686,15 +716,22 @@ export class Select extends FlintHook {
         placeholder = this.searchPlaceholder;
       } else {
         value = this.values.length > 0 ? this.selectedLabel(this.values[0] ?? "") : "";
-        placeholder = this.placeholder;
       }
     } else {
       value = this.values.length > 0 ? this.selectedLabel(this.values[0] ?? "") : "";
-      placeholder = this.placeholder;
     }
 
     if (input.value !== value) input.value = value;
     if (input.placeholder !== placeholder) input.placeholder = placeholder;
+
+    const popup = this.popupSearch;
+    if (!popup) return;
+
+    const popupValue = this.state === "open" ? this.query : "";
+    const popupPlaceholder = this.searchPlaceholder || this.placeholder;
+
+    if (popup.value !== popupValue) popup.value = popupValue;
+    if (popup.placeholder !== popupPlaceholder) popup.placeholder = popupPlaceholder;
   }
 
   private matches(option: HTMLElement, query: string): boolean {
@@ -742,17 +779,18 @@ export class Select extends FlintHook {
       candidate.removeAttribute("data-active");
     }
 
-    const input = this.search;
+    for (const input of [this.search, this.popupSearch]) {
+      input?.removeAttribute("aria-activedescendant");
+    }
 
     if (!option) {
       this.activeId = null;
-      input?.removeAttribute("aria-activedescendant");
       return;
     }
 
     this.activeId = option.id || null;
     option.setAttribute("data-active", "");
-    input?.setAttribute("aria-activedescendant", option.id);
+    this.activeSearch?.setAttribute("aria-activedescendant", option.id);
 
     try {
       option.scrollIntoView?.({ block: "nearest" });
@@ -942,7 +980,7 @@ export class Select extends FlintHook {
   }
 
   private focusInput(): void {
-    const input = this.search;
+    const input = this.activeSearch;
 
     try {
       input?.focus();
@@ -1062,6 +1100,7 @@ export class Select extends FlintHook {
     const search = target.closest('[data-part="search"]');
     if (search) {
       if (this.state === "closed") this.open({ focus: true });
+      else if (this.searchMode === "popup") this.focusInput();
       return;
     }
 
@@ -1120,7 +1159,7 @@ export class Select extends FlintHook {
   };
 
   private handleFocusIn = (event: FocusEvent): void => {
-    if (!this.searchable || this.state === "open") return;
+    if (!this.searchable || this.searchMode === "popup" || this.state === "open") return;
 
     const target = event.target;
     if (target !== this.search || this.values.length === 0) return;
@@ -1142,7 +1181,11 @@ export class Select extends FlintHook {
     if (!this.searchable || this.suppressInput || this.composing) return;
 
     const target = event.target;
-    if (!(target instanceof HTMLInputElement) || target !== this.search) return;
+    if (!(target instanceof HTMLInputElement)) return;
+
+    const popupTarget = target === this.popupSearch;
+    if (target !== this.search && !popupTarget) return;
+    if (this.searchMode === "popup" && !popupTarget) return;
 
     if (this.state === "closed") {
       this.open({ focus: false, query: target.value });
@@ -1161,9 +1204,10 @@ export class Select extends FlintHook {
     if (!(target instanceof Element)) return;
 
     const search = this.search;
+    const popupSearch = this.popupSearch;
     if (!search) return;
 
-    if (target !== search) {
+    if (target !== search && target !== popupSearch) {
       if (event.key === "Escape" && this.state === "open") {
         event.preventDefault();
         this.close({ returnFocus: true });
@@ -1227,6 +1271,7 @@ export class Select extends FlintHook {
 
       case "Backspace":
         if (
+          this.searchMode === "inline" &&
           this.multiple &&
           this.display === "tags" &&
           this.values.length > 0 &&
@@ -1259,7 +1304,7 @@ export class Select extends FlintHook {
   private handleCompositionEnd = (): void => {
     this.composing = false;
 
-    const input = this.search;
+    const input = this.activeSearch;
     if (!this.searchable || !input) return;
 
     if (this.state === "closed") {

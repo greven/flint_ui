@@ -102,6 +102,22 @@
         min-inline-size: 0;
     }
 
+    [data-element="select"][data-select][data-search-mode="popup"] > [data-part="control"] > [data-part="trigger"] > [data-part="search"] {
+        cursor: pointer;
+        caret-color: transparent;
+    }
+
+    /* The popup owns the search field, so a filled tag trigger does not need a
+     * text field beside the chips. Keep the input as the focus target. */
+    [data-element="select"][data-select][data-search-mode="popup"][data-display="tags"][data-filled]
+        > [data-part="control"]
+        > [data-part="trigger"]
+        > [data-part="search"] {
+        flex: 0 0 0;
+        inline-size: 0;
+        min-inline-size: 0;
+    }
+
     [data-element="select"][data-select] > [data-part="control"] > [data-part="trigger"] > [data-part="search"] {
         order: 2;
         flex: 1 1 4rem;
@@ -313,6 +329,57 @@
         overflow: visible;
         opacity: 0;
         --fl-motion-pop-translate: 0 -2px;
+    }
+
+    [data-element="select"][data-select] > [data-part="content"] > [data-part="search_header"] {
+        display: flex;
+        align-items: center;
+        gap: var(--fl-spacing-sm);
+        padding: var(--fl-spacing-sm) calc(var(--fl-spacing) * 1.5 + var(--fl-spacing-sm));
+        border-block-end: 1px solid var(--fl-color-border);
+        color: var(--fl-color-text-muted);
+    }
+
+    /* The icon is the search affordance; the field itself stays borderless so
+     * the active option, not the input, carries the popup's focus cue. */
+    [data-element="select"][data-select] > [data-part="content"] > [data-part="search_header"] > [data-part="popup_search_icon"] {
+        display: inline-flex;
+        flex: none;
+        inline-size: var(--_select-icon-size);
+        block-size: var(--_select-icon-size);
+        transition: color var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="select"][data-select] > [data-part="content"] > [data-part="search_header"] > [data-part="popup_search_icon"] > svg {
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+    }
+
+    [data-element="select"][data-select] > [data-part="content"] > [data-part="search_header"]:focus-within > [data-part="popup_search_icon"] {
+        color: var(--fl-color-text-muted);
+    }
+
+    [data-element="select"][data-select] > [data-part="content"] > [data-part="search_header"] > [data-part="popup_search"] {
+        box-sizing: border-box;
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        min-block-size: var(--fl-control-height-sm);
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--fl-color-text);
+        font: inherit;
+        outline: 0;
+    }
+
+    [data-element="select"][data-select] > [data-part="content"] > [data-part="search_header"] > [data-part="popup_search"]:focus-visible {
+        outline: none;
+    }
+
+    [data-element="select"][data-select] > [data-part="content"] > [data-part="search_header"] > [data-part="popup_search"]::placeholder {
+        color: var(--fl-field-placeholder, var(--fl-color-text-dimmed));
+        opacity: 1;
     }
 
     [data-element="select"][data-select] > [data-part="content"] > [data-part="header"],

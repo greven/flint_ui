@@ -40,6 +40,19 @@ defmodule FlintUI.Styled.InputTest do
         """
       end
 
+      def clearable(assigns) do
+        ~H"""
+        <.input
+          id="search"
+          name="search"
+          label="Search"
+          value="accessibility"
+          clearable
+          clear_label="Reset search"
+        />
+        """
+      end
+
       def affixes(assigns) do
         ~H"""
         <.input name="search" label="Search">
@@ -79,6 +92,15 @@ defmodule FlintUI.Styled.InputTest do
     assert part_attr(document, "box", "data-field-control") == [""]
     assert attr(document, :input, "data-size") == ["md"]
     assert attr(document, :input, "data-radius") == ["md"]
+  end
+
+  test "forwards clearable and the clear label", %{wrapper: wrapper} do
+    document = render(wrapper, :clearable)
+
+    assert attr(document, :input, "data-clearable") == [""]
+    assert attr(document, :input, "phx-hook") == ["FlintUI.Input"]
+    assert part_attr(document, "clear", "aria-label") == ["Reset search"]
+    assert part_attr(document, "clear", "hidden") == []
   end
 
   test "renders the sizes and radius values on the root", %{wrapper: wrapper} do

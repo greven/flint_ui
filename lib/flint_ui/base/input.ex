@@ -88,6 +88,30 @@ defmodule FlintUI.Base.Input do
   The slots apply to text inputs, `select`, and `textarea`; the `checkbox` and
   `hidden` branches do not render them.
 
+  ## Clear button
+
+  `clearable` adds a clear button to the text-like branches. The button renders
+  only while the control has a value, and `clear_label` sets its accessible
+  name. Clearing empties the native control and dispatches `input` and `change`
+  events through it, so an enclosing form's `phx-change` sees the new value.
+
+      <.input
+        id="search"
+        name="search"
+        label="Search"
+        value="accessibility"
+        clearable
+      />
+
+  The button sits outside the `<label>`, so it does not become part of the
+  control's accessible name, and the styled theme places it over the end of the
+  control box. A disabled or read-only field hides it.
+
+  The `select`, `textarea`, `checkbox`, and `hidden` branches ignore
+  `clearable`; use `FlintUI.select` for a clearable custom select. Give the
+  field an `id` or `name` so the hook's root id stays stable across LiveView
+  renders; without either a generated id is used.
+
   ## Errors
 
   `errors` accepts translated strings and raw `{message, options}` tuples.
@@ -155,6 +179,8 @@ defmodule FlintUI.Base.Input do
   @types ~w(checkbox color date datetime-local email file month number password
             search select tel text textarea time url week hidden)
 
+  @non_clearable_types ~w(checkbox hidden select textarea)
+
   @impl true
   def meta do
     %Meta{
@@ -199,6 +225,23 @@ defmodule FlintUI.Base.Input do
           name: "[data-readonly]",
           value: "boolean",
           description: "Present when the control is read-only."
+        },
+        %Meta.PartAttr{
+          name: "id",
+          value: "string",
+          description:
+            "The root id that anchors the clear-button hook. Present only when `clearable` is set on a text-like input."
+        },
+        %Meta.PartAttr{
+          name: "phx-hook",
+          value: "FlintUI.Input",
+          description:
+            "The JS hook that toggles the clear button and clears the native control. Present only when `clearable` is set."
+        },
+        %Meta.PartAttr{
+          name: "[data-clearable]",
+          value: "boolean",
+          description: "Present when the text-like input renders a clear button."
         }
       ],
       row: [
@@ -334,6 +377,29 @@ defmodule FlintUI.Base.Input do
             "Content inside the control border, after the native control. It sits inside the `<label>`, so keep it decorative or textual."
         }
       ],
+      clear: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "clear",
+          description:
+            "The optional native button that clears a text-like input. It sits outside the `<label>`."
+        },
+        %Meta.PartAttr{
+          name: "type",
+          value: "button",
+          description: "Prevents the button from submitting an enclosing form."
+        },
+        %Meta.PartAttr{
+          name: "aria-label",
+          value: "string",
+          description: "The accessible clear label, from `clear_label`."
+        },
+        %Meta.PartAttr{
+          name: "hidden",
+          value: "boolean",
+          description: "Present while the control is empty, disabled, or read-only."
+        }
+      ],
       outer_suffix: [
         %Meta.PartAttr{
           name: "[data-part]",
@@ -427,15 +493,19 @@ defmodule FlintUI.Base.Input do
   def build_attrs(assigns) do
     derived = derive(assigns)
     rest = Map.get(assigns, :rest, %{})
+    clearable? = clearable?(assigns)
 
     %{
       root: %{
+        "id" => clearable? && clear_root_id(assigns),
+        "phx-hook" => clearable? && "FlintUI.Input",
         "data-element" => "input",
         "data-part" => "root",
         "data-type" => derived.type,
         "data-invalid" => derived.errors != [],
         "data-disabled" => Field.present?(Field.rest_attr(rest, :disabled)),
-        "data-readonly" => Field.present?(Field.rest_attr(rest, :readonly))
+        "data-readonly" => Field.present?(Field.rest_attr(rest, :readonly)),
+        "data-clearable" => clearable?
       },
       row: %{
         "data-part" => "row"
@@ -490,6 +560,11 @@ defmodule FlintUI.Base.Input do
           assigns,
           :inner_suffix
         ),
+      clear: %{
+        "data-part" => "clear",
+        "type" => "button",
+        "aria-label" => Map.get(assigns, :clear_label, "Clear")
+      },
       outer_suffix:
         slot_class(
           %{
@@ -569,6 +644,15 @@ defmodule FlintUI.Base.Input do
   attr :hint, :string,
     default: nil,
     doc: "Hint text shown below the control and linked with `aria-describedby`."
+
+  attr :clearable, :boolean,
+    default: false,
+    doc:
+      "Whether to render a clear button on a text-like input while it has a value. Ignored by the `select`, `textarea`, `checkbox`, and `hidden` branches."
+
+  attr :clear_label, :string,
+    default: "Clear",
+    doc: "The accessible name of the clear button."
 
   attr :class, :any, default: nil, doc: "Additional classes for the native control."
 
@@ -710,6 +794,9 @@ defmodule FlintUI.Base.Input do
         inner_prefix={render_slot(@inner_prefix)}
         inner_suffix={render_slot(@inner_suffix)}
         outer_suffix={render_slot(@outer_suffix)}
+        clearable={@clearable}
+        clear_hidden={@clear_hidden}
+        clear_disabled={@clear_disabled}
         flint_parts={@flint_parts}
       >
         <select
@@ -756,6 +843,9 @@ defmodule FlintUI.Base.Input do
         inner_prefix={render_slot(@inner_prefix)}
         inner_suffix={render_slot(@inner_suffix)}
         outer_suffix={render_slot(@outer_suffix)}
+        clearable={@clearable}
+        clear_hidden={@clear_hidden}
+        clear_disabled={@clear_disabled}
         flint_parts={@flint_parts}
       >
         <textarea
@@ -787,6 +877,9 @@ defmodule FlintUI.Base.Input do
         inner_prefix={render_slot(@inner_prefix)}
         inner_suffix={render_slot(@inner_suffix)}
         outer_suffix={render_slot(@outer_suffix)}
+        clearable={@clearable}
+        clear_hidden={@clear_hidden}
+        clear_disabled={@clear_disabled}
         flint_parts={@flint_parts}
       >
         <input
@@ -822,6 +915,21 @@ defmodule FlintUI.Base.Input do
           <span :if={present?(@inner_suffix)} {@flint_parts[:inner_suffix]}>{@inner_suffix}</span>
         </span>
       </label>
+      <button
+        :if={@clearable}
+        {@flint_parts[:clear]}
+        hidden={@clear_hidden}
+        disabled={@clear_disabled}
+      >
+        <svg viewBox="0 0 24 24" fill="none" width="14" height="14" aria-hidden="true">
+          <path
+            d="M6 6l12 12M18 6L6 18"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-width="2"
+          />
+        </svg>
+      </button>
       <span :if={present?(@outer_suffix)} {@flint_parts[:outer_suffix]}>{@outer_suffix}</span>
     </div>
     """
@@ -860,6 +968,47 @@ defmodule FlintUI.Base.Input do
           id: Map.get(assigns, :id),
           errors: Field.translate_errors(Map.get(assigns, :errors) || [])
         }
+    end
+  end
+
+  defp clearable?(assigns) do
+    Map.get(assigns, :clearable, false) and
+      (Map.get(assigns, :type) || "text") not in @non_clearable_types
+  end
+
+  # The clear button's hook lives on the root, so the root needs an id that
+  # survives LiveView patches. Prefer the control id, then a slug of the form
+  # name, and only fall back to a generated id when the caller gave neither.
+  defp clear_root_id(assigns) do
+    case control_id(assigns) || name_id(assigns) do
+      id when is_binary(id) and id != "" -> id <> "-field"
+      _ -> FlintUI.API.use_id("fl-input")
+    end
+  end
+
+  defp control_id(assigns) do
+    case Map.get(assigns, :id) do
+      id when is_binary(id) and id != "" ->
+        id
+
+      _ ->
+        case Map.get(assigns, :field) do
+          %Phoenix.HTML.FormField{id: id} when is_binary(id) and id != "" -> id
+          _ -> nil
+        end
+    end
+  end
+
+  defp name_id(assigns) do
+    case Map.get(assigns, :name) do
+      name when is_binary(name) ->
+        case name |> String.replace(~r/[^A-Za-z0-9_-]+/, "-") |> String.trim("-") do
+          "" -> nil
+          slug -> "fl-input-" <> slug
+        end
+
+      _ ->
+        nil
     end
   end
 
@@ -904,6 +1053,10 @@ defmodule FlintUI.Base.Input do
       |> Field.put_present(:"aria-describedby", described_by)
       |> Field.put_present(:"aria-invalid", invalid? && "true")
 
+    clearable? = clearable?(assigns)
+    disabled? = Field.present?(Field.rest_attr(assigns.rest, :disabled))
+    readonly? = Field.present?(Field.rest_attr(assigns.rest, :readonly))
+
     # Attributes declared without a default are absent when the caller omits
     # them, so give the templates a stable value.
     assign(assigns,
@@ -912,7 +1065,11 @@ defmodule FlintUI.Base.Input do
       options: assigns[:options],
       errors: errors,
       hint_id: hint_id,
-      control_rest: control_rest
+      control_rest: control_rest,
+      clearable: clearable?,
+      clear_label: Map.get(assigns, :clear_label, "Clear"),
+      clear_hidden: clearable? and (Field.blank?(assigns[:value]) or disabled? or readonly?),
+      clear_disabled: disabled? or readonly?
     )
   end
 

@@ -66,6 +66,22 @@ defmodule FlintUIDocsWeb.InputSmokeTest do
            )
   end
 
+  test "clearable renders a clear button outside the label", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/components/input")
+
+    assert has_element?(
+             view,
+             "#usage-input-clear [data-element='input'][data-clearable][phx-hook='FlintUI.Input']"
+           )
+
+    assert has_element?(
+             view,
+             "#usage-input-clear [data-part='clear'][aria-label='Reset search']:not([hidden])"
+           )
+
+    refute has_element?(view, "#usage-input-clear [data-part='label'] [data-part='clear']")
+  end
+
   test "types render their native controls", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/components/input")
 

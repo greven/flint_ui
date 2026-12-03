@@ -25,6 +25,7 @@ defmodule FlintUIDocsWeb.Docs.Select do
         ]
       },
       %{tab: :styled, section: :usage, id: :searchable, title: "Searchable"},
+      %{tab: :styled, section: :usage, id: :search_mode, title: "Search Placement"},
       %{tab: :styled, section: :usage, id: :multiple, title: "Multiple"},
       %{tab: :styled, section: :usage, id: :tag_overflow, title: "Tag Overflow"},
       %{tab: :styled, section: :usage, id: :tag, title: "Custom Tags"},
@@ -82,9 +83,10 @@ defmodule FlintUIDocsWeb.Docs.Select do
     assigns = Map.put(assigns, :options, options())
 
     ~H"""
-    <.prose content="`searchable` makes the trigger editable and filters options against their label, value,
-      description, and keywords. Matching ignores case and diacritics, so `sao` finds `São`. Filtering is client-side and does not
-      round-trip, which keeps a local list responsive." />
+    <.prose content="`searchable` filters options against their label, value, description, and keywords. Matching ignores
+      case and diacritics, so `sao` finds `São`. Filtering is client-side and does not round-trip, which keeps a local list
+      responsive. With the default `search_mode` of `inline`, the trigger input becomes the editable search field; see
+      Search Placement for the popup alternative." />
 
     <.prose content="`search_threshold` waits for a minimum query length before filtering starts. Below the threshold the
       full list stays visible; the default `0` filters as soon as the user types." />
@@ -111,6 +113,53 @@ defmodule FlintUIDocsWeb.Docs.Select do
           options={@options}
           placeholder="Search countries"
           searchable
+          clearable
+        />
+      </div>
+    </.preview>
+    """
+  end
+
+  def render_section(%{section: :usage, id: :search_mode} = assigns) do
+    assigns = Map.put(assigns, :options, options())
+
+    ~H"""
+    <.prose content="`search_mode` chooses where the filter lives when `searchable` is set. `inline`, the default, edits the combobox input in the trigger. It is the standard autocomplete/combobox experience: focus stays in one place and the selected value is replaced by the query while the list is open." />
+
+    <.prose content="`popup` keeps the selected state visible in the trigger and moves the search field to the top of the popup. Focus moves into that field when the list opens and returns to the trigger when it closes. This is useful for tag-heavy multiple selects, where the search field would otherwise compete with the tags for space." />
+
+    <.prose content="The popup field is a searchbox linked to the same listbox. It renders as a borderless row with a leading search icon, so the highlighted option carries the visual focus while arrow keys navigate the list. It is named by `search_label`; the trigger keeps the field label and the current selection." />
+
+    <.preview
+      {assigns}
+      code={~S|<.select
+      id="countries"
+      name="countries"
+      label="Countries"
+      options={@countries}
+      value={["pt", "br"]}
+      multiple
+      display="tags"
+      searchable
+      search_mode="popup"
+      search_label="Search countries"
+      search_placeholder="Search countries…"
+      clearable
+    />|}
+    >
+      <div class="fl-w-full fl-max-w-sm">
+        <Components.select
+          id="select-search-mode-popup-countries"
+          name="countries"
+          label="Countries"
+          options={@options}
+          value={["pt", "br"]}
+          multiple
+          display="tags"
+          searchable
+          search_mode="popup"
+          search_label="Search countries"
+          search_placeholder="Search countries…"
           clearable
         />
       </div>

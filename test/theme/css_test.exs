@@ -65,7 +65,7 @@ defmodule FlintUI.Theme.CSSTest do
           {"surface-subtle", "3%"},
           {"surface-strong", "6%"},
           {"border-subtle", "7%"},
-          {"border", "10%"},
+          {"border", "12%"},
           {"border-strong", "18%"}
         ] do
       assert token(css, "--fl-color-#{name}") ==

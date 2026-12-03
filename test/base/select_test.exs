@@ -24,6 +24,8 @@ defmodule FlintUI.Base.SelectTest do
         tag_overflow={@tag_overflow}
         max={@max}
         searchable={@searchable}
+        search_mode={@search_mode}
+        search_label={@search_label}
         search_threshold={@search_threshold}
         clearable={@clearable}
         disabled={@disabled}
@@ -118,6 +120,8 @@ defmodule FlintUI.Base.SelectTest do
     tag_overflow: "wrap",
     max: nil,
     searchable: false,
+    search_mode: "inline",
+    search_label: "Search options",
     search_threshold: 0,
     clearable: false,
     disabled: false,
@@ -143,6 +147,7 @@ defmodule FlintUI.Base.SelectTest do
     assert attr(html, root(html), "data-values") == ~s(["pt"])
     assert attr(html, root(html), "data-multiple") == nil
     assert attr(html, root(html), "data-searchable") == nil
+    assert attr(html, root(html), "data-search-mode") == "inline"
     assert attr(html, root(html), "data-tag-overflow") == "wrap"
     assert attr(html, root(html), "data-search-threshold") == "0"
     assert attr(html, root(html), "data-max") == nil
@@ -357,6 +362,50 @@ defmodule FlintUI.Base.SelectTest do
     assert attr(html, ~s([data-part="search"]), "readonly") == nil
     assert attr(html, ~s([data-part="search"]), "aria-autocomplete") == "list"
     assert attr(html, root(html), "data-searchable") == ""
+    assert attr(html, root(html), "data-search-mode") == "inline"
+  end
+
+  test "moves search into the popup with search_mode popup" do
+    html = render(searchable: true, search_mode: "popup", search_label: "Find country")
+
+    search = ~s([data-part="search"])
+    popup_search = ~s([data-part="popup_search"])
+
+    assert attr(html, root(html), "data-search-mode") == "popup"
+    assert attr(html, search, "readonly") == ""
+    assert attr(html, search, "aria-autocomplete") == nil
+    assert attr(html, search, "aria-controls") == "country-listbox"
+
+    assert attr(html, popup_search, "role") == "searchbox"
+    assert attr(html, popup_search, "aria-label") == "Find country"
+    assert attr(html, popup_search, "aria-controls") == "country-listbox"
+
+    assert attr(html, ~s([data-part="search_header"] > [data-part="popup_search"]), "id") ==
+             "country-popup-search"
+
+    icon = ~s([data-part="search_header"] > [data-part="popup_search_icon"])
+
+    assert attr(html, icon, "aria-hidden") == "true"
+
+    assert attr(html, ~s([data-part="content"] > [data-part="search_header"]), "data-part") ==
+             "search_header"
+
+    refute attr(html, ~s([data-part="search_header"]), "hidden")
+  end
+
+  test "does not render a popup search field in inline mode" do
+    html = render(searchable: true)
+
+    assert TestDOM.empty?(html, ~s([data-part="search_header"]))
+    assert TestDOM.empty?(html, ~s([data-part="popup_search"]))
+    assert TestDOM.empty?(html, ~s([data-part="popup_search_icon"]))
+  end
+
+  test "ignores search mode when the select is not searchable" do
+    html = render(search_mode: "popup")
+
+    assert attr(html, root(html), "data-search-mode") == "inline"
+    assert TestDOM.empty?(html, ~s([data-part="popup_search"]))
   end
 
   test "renders the custom option slot while keeping the option roles" do

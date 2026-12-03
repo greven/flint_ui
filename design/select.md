@@ -127,7 +127,9 @@ with the base component):
 | `display` | string | `"text"` | `text` joins labels with commas; `tags` renders removable tags. Only affects `multiple`. |
 | `tag_overflow` | string | `"wrap"` | `wrap` starts another row; `collapse` keeps one row and shows a `+n` tag for the hidden selections. Only affects `multiple` with `display="tags"`. |
 | `max` | integer | `nil` | Caps selected values. At the cap, unselected options are unavailable. Only affects `multiple`. |
-| `searchable` | boolean | `false` | Editable combobox input with client-side filtering. |
+| `searchable` | boolean | `false` | Enables client-side filtering. |
+| `search_mode` | string | `"inline"` | `inline` edits the trigger combobox; `popup` keeps the selected state in the trigger and filters from a searchbox at the top of the popup. Only affects `searchable`. |
+| `search_label` | string | `"Search options"` | Accessible name of the popup searchbox when `search_mode="popup"`. |
 | `search_threshold` | integer | `0` | Minimum query length before filtering starts; below it the full list stays visible. |
 | `clearable` | boolean | `false` | Renders the clear button when a value exists. |
 | `disabled` | boolean | `false` | Disables the combobox and hidden inputs. |
@@ -219,6 +221,9 @@ root                     [data-element="select"][data-part="root"]
     clear                [data-part="clear"]        (native button)
     indicator            [data-part="indicator"]    (decorative chevron)
   content                [data-part="content"][popover="manual"]
+    search_header        [data-part="search_header"] (search_mode="popup")
+      popup_search_icon  [data-part="popup_search_icon"] (decorative)
+      popup_search       [data-part="popup_search"][role="searchbox"]
     header               [data-part="header"]        (:header slot)
     separator            [data-part="separator"][role="separator"]
     listbox              [data-part="listbox"][role="listbox"]
@@ -239,9 +244,10 @@ Notes:
 
 - The `control` element carries `data-field-control` and the field primitive's
   border, fill, height, padding, radius, disabled, invalid, and hover state.
-- The `search` input is always present. It is `readonly` when `!searchable`;
-  typeahead still works from its `keydown` handler. This keeps one focus owner,
-  one `label for` target, and one place for `aria-activedescendant`.
+- The trigger `search` input is always present. It is `readonly` when
+  `!searchable` or `search_mode="popup"`; typeahead still works from its
+  `keydown` handler. In popup mode it remains the trigger's focusable display
+  and combobox, while the popup searchbox owns filtering.
 - The `trigger` wrapper contains the tags and the search input; clicking it
   focuses the input and opens. Clear and tag-remove clicks stop propagation.
   Clear sits before the chevron so the chevron stays at the trailing edge when
@@ -262,7 +268,8 @@ id, phx-hook="FlintUI.Select", data-element="select", data-part="root"
 data-state="closed" | "open"
 data-values="<JSON array of selected strings>"
 data-filled (present when at least one value is selected)
-data-multiple, data-searchable, data-clearable, data-disabled
+data-multiple, data-searchable, data-search-mode="inline" | "popup"
+data-clearable, data-disabled
 data-display="text" | "tags", data-tag-overflow="wrap" | "collapse"
 data-invalid, data-required
 data-placement, data-align, data-offset
@@ -280,10 +287,14 @@ Elixir's built-in `JSON.encode!/1`, never a third-party encoder.
   (multiple), the selected text or tags are visible, content is hidden.
 - Open: the listbox is positioned below/above the trigger, the active option is
   tracked with `aria-activedescendant`, and the input keeps focus.
-- Searchable: opening clears the input to the search query (and shows
-  `search_placeholder`); closing without a selection restores the selected
+- Searchable inline: opening clears the trigger input to the search query (and
+  shows `search_placeholder`); closing without a selection restores the selected
   label. Focusing a closed searchable select selects the label text so typing
   replaces it instead of appending.
+- Searchable popup: the trigger always shows the selected state. Opening keeps
+  the trigger display and moves focus to the popup searchbox; typing filters
+  from there. Closing clears the popup query and returns focus to the trigger.
+  The popup searchbox owns `aria-activedescendant` while open.
 - Single selection: choose option -> update value -> close -> focus the input.
 - Multiple selection: choose option -> toggle value -> keep open -> clear the
   query (if searchable) so the next value can be typed.
@@ -347,10 +358,13 @@ Elixir's built-in `JSON.encode!/1`, never a third-party encoder.
 
 ## Accessibility
 
-- The `search` input is the combobox: `role="combobox"`, `aria-haspopup="listbox"`,
-  `aria-expanded`, `aria-controls="<id>-listbox"`, `aria-autocomplete="list"`
-  when searchable, `aria-activedescendant` while open, and
-  `aria-required`/`aria-invalid` as needed.
+- The trigger `search` input is the combobox: `role="combobox"`,
+  `aria-haspopup="listbox"`, `aria-expanded`, `aria-controls="<id>-listbox"`,
+  `aria-autocomplete="list"` when inline-searchable, `aria-activedescendant`
+  while open in inline mode, and `aria-required`/`aria-invalid` as needed.
+- In popup mode the popup field is a `searchbox` named by `search_label`, linked
+  to the same listbox with `aria-controls`, and owns `aria-activedescendant`
+  while open. Focus returns to the trigger on close.
 - The listbox is `role="listbox"` with `aria-labelledby` pointing at the label.
   Multiple adds `aria-multiselectable="true"`.
 - Options are `role="option"` with stable ids, `aria-selected`, `aria-disabled`,
@@ -447,7 +461,7 @@ Shape:
 - Cached parts: root, input, trigger, control, chips, listbox, content, empty,
   clear, options.
 - Config from root data: multiple, display, tag overflow, max, searchable, search
-  threshold, clearable, placement, align, offset, max height.
+  mode, search threshold, clearable, placement, align, offset, max height.
 - State: `open`, `values: string[]`, `query`, `activeId`, `typeahead`, option
   metadata, positioner, timers, `generation` for async close.
 - `mounted()`: read config, reconcile `data-values`, bind listeners, start
@@ -503,7 +517,10 @@ Theme CSS (`priv/templates/styled/select.css`):
   hides the listbox so its padding does not push the empty message below the
   popup's center. Collapse mode keeps the trigger and chips on one row, reserves
   `--_select-tag-search-min` for the input, and styles the `+n` tag alongside a
-  regular chip.
+  regular chip. Popup search mode styles a borderless search row with a leading
+  icon and a divider at the top of the popup; the active option, not the input,
+  carries the visual focus cue. A filled tag trigger gives that display input
+  zero width.
 - Use the shared field fill/border/placeholder inputs and `color-mix` for the
   active/selected fills; no component-level radius var.
 - Add the select's focused control to `priv/templates/focus.css`:
@@ -566,7 +583,8 @@ Base (`test/base/select_test.exs`):
   `aria-invalid`, multiple `[]` name.
 - `multiple`: hidden inputs per value, `aria-multiselectable`, tags and remove
   buttons, no sentinel.
-- `searchable`: editable combobox, `aria-autocomplete`, search placeholder.
+- `searchable`: inline vs popup search, `aria-autocomplete`, search
+  placeholder, popup search label and focus return.
 - Disabled/required: root data hooks, disabled input/hidden inputs,
   `aria-required`.
 - `:option` slot replaces inner content while keeping roles/ARIA.

@@ -21,6 +21,8 @@ defmodule FlintUI.Base.InputTest do
         disabled={@disabled}
         readonly={@readonly}
         aria-describedby={@describedby}
+        clearable={@clearable}
+        clear_label={@clear_label}
       />
       """
     end
@@ -126,6 +128,20 @@ defmodule FlintUI.Base.InputTest do
       <.input name="token" type="hidden" value={@value} />
       """
     end
+
+    def clearable_branch(assigns) do
+      ~H"""
+      <.input
+        id="branch"
+        name="branch"
+        label="Branch"
+        type={@type}
+        value="value"
+        options={[A: "a"]}
+        clearable
+      />
+      """
+    end
   end
 
   @defaults %{
@@ -140,7 +156,9 @@ defmodule FlintUI.Base.InputTest do
     error_class: nil,
     disabled: false,
     readonly: false,
-    describedby: nil
+    describedby: nil,
+    clearable: false,
+    clear_label: "Clear"
   }
 
   defp render(overrides \\ %{}) do
@@ -153,6 +171,7 @@ defmodule FlintUI.Base.InputTest do
   defp control(html), do: LazyHTML.query(html, ~s([data-part="control"]))
   defp control_attr(html, name), do: LazyHTML.attribute(control(html), name)
   defp label(html), do: LazyHTML.query(html, ~s([data-part="label"]))
+  defp clear(html), do: LazyHTML.query(html, ~s([data-part="clear"]))
 
   describe "text input" do
     test "renders the field, label, and a native control" do
@@ -367,6 +386,66 @@ defmodule FlintUI.Base.InputTest do
       assert root_attr(html, "data-readonly") == [""]
       assert control_attr(html, "disabled") == [""]
       assert control_attr(html, "readonly") == [""]
+    end
+  end
+
+  describe "clearable" do
+    test "renders a clear button and the hook only when clearable" do
+      html = render()
+
+      assert Enum.count(clear(html)) == 0
+      assert root_attr(html, "data-clearable") == []
+      assert root_attr(html, "phx-hook") == []
+      assert root_attr(html, "id") == []
+
+      html = render(clearable: true, id: "email", value: "a@b.test")
+
+      assert root_attr(html, "data-clearable") == [""]
+      assert root_attr(html, "phx-hook") == ["FlintUI.Input"]
+      assert root_attr(html, "id") == ["email-field"]
+
+      button = clear(html)
+      assert LazyHTML.attribute(button, "type") == ["button"]
+      assert LazyHTML.attribute(button, "aria-label") == ["Clear"]
+      assert LazyHTML.attribute(button, "hidden") == []
+      assert LazyHTML.query(button, "svg") != []
+    end
+
+    test "accepts a custom clear label" do
+      html = render(clearable: true, clear_label: "Reset search", value: "a@b.test")
+
+      assert LazyHTML.attribute(clear(html), "aria-label") == ["Reset search"]
+    end
+
+    test "hides the button when empty, disabled, or read-only" do
+      html = render(clearable: true, id: "email", value: nil)
+      assert LazyHTML.attribute(clear(html), "hidden") == [""]
+
+      html = render(clearable: true, id: "email", value: "a@b.test", disabled: true)
+      assert LazyHTML.attribute(clear(html), "hidden") == [""]
+      assert LazyHTML.attribute(clear(html), "disabled") == [""]
+
+      html = render(clearable: true, id: "email", value: "a@b.test", readonly: true)
+      assert LazyHTML.attribute(clear(html), "hidden") == [""]
+      assert LazyHTML.attribute(clear(html), "disabled") == [""]
+    end
+
+    test "derives a stable root id from the name when there is no id" do
+      html = render(clearable: true, name: "search", value: "a@b.test")
+
+      assert root_attr(html, "id") == ["fl-input-search-field"]
+    end
+
+    test "does not render the button on branches with their own markup" do
+      for type <- ~w(select textarea checkbox hidden) do
+        html =
+          render_component(&TestComponent.clearable_branch/1, %{type: type})
+          |> LazyHTML.from_fragment()
+
+        assert Enum.count(clear(html)) == 0
+        assert root_attr(html, "data-clearable") == []
+        assert root_attr(html, "phx-hook") == []
+      end
     end
   end
 

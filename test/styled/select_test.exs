@@ -32,6 +32,8 @@ defmodule FlintUI.Styled.SelectTest do
           radius="xl"
           max_height={280}
           searchable
+          search_mode="popup"
+          search_label="Find country"
           clearable
           class="extra"
           data-role="test"
@@ -100,6 +102,7 @@ defmodule FlintUI.Styled.SelectTest do
     assert attr(document, :select, "data-size") == ["lg"]
     assert attr(document, :select, "data-radius") == ["xl"]
     assert attr(document, :select, "data-searchable") == [""]
+    assert attr(document, :select, "data-search-mode") == ["popup"]
     assert attr(document, :select, "data-clearable") == [""]
     assert attr(document, :select, "class") == ["extra"]
     assert attr(document, :select, "data-role") == ["test"]
@@ -107,6 +110,8 @@ defmodule FlintUI.Styled.SelectTest do
 
     assert TestDOM.style_var(document, ~s([data-part="listbox"]), "--fl-select-max-height") ==
              "280px"
+
+    assert part_attr(document, "popup_search", "aria-label") == ["Find country"]
   end
 
   test "forwards the tag slot and tag overflow mode", %{wrapper: wrapper} do

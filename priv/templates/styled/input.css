@@ -22,22 +22,27 @@
      * so the whole surface is clickable. */
     [data-element="input"][data-input] {
         --_input-field-padding: var(--fl-field-padding-x-md);
+        --_input-clear-size: var(--fl-control-icon-md);
     }
 
     [data-element="input"][data-size="xs"][data-input] {
         --_input-field-padding: var(--fl-field-padding-x-xs);
+        --_input-clear-size: var(--fl-control-icon-xs);
     }
 
     [data-element="input"][data-size="sm"][data-input] {
         --_input-field-padding: var(--fl-field-padding-x-sm);
+        --_input-clear-size: var(--fl-control-icon-sm);
     }
 
     [data-element="input"][data-size="lg"][data-input] {
         --_input-field-padding: var(--fl-field-padding-x-lg);
+        --_input-clear-size: var(--fl-control-icon-lg);
     }
 
     [data-element="input"][data-size="xl"][data-input] {
         --_input-field-padding: var(--fl-field-padding-x-xl);
+        --_input-clear-size: var(--fl-control-icon-xl);
     }
 
     [data-element="input"][data-input] > [data-part="row"] > [data-part="label"] > [data-part="label_text"] {
@@ -231,6 +236,88 @@
         > [data-part="box"]:has(> [data-part="inner_suffix"])
         > :is(input, select, textarea) {
         padding-inline-end: 0;
+    }
+
+    /* The clear button sits outside the label, so it never joins the control's
+     * accessible name. It overlays the end of the box in the same grid cell as
+     * the box and stays above it for pointer input. */
+    [data-element="input"][data-input] > [data-part="row"] > [data-part="clear"] {
+        box-sizing: border-box;
+        display: inline-flex;
+        grid-column: 2;
+        grid-row: 2;
+        align-self: center;
+        justify-self: end;
+        align-items: center;
+        justify-content: center;
+        inline-size: var(--_input-clear-size);
+        block-size: var(--_input-clear-size);
+        margin: 0 var(--_input-field-padding) 0 0;
+        padding: 0;
+        border: 0;
+        border-radius: var(--fl-radius-sm);
+        background: transparent;
+        color: var(--fl-color-text-muted);
+        cursor: pointer;
+        z-index: 2;
+    }
+
+    [data-element="input"][data-input] > [data-part="row"] > [data-part="clear"]:hover {
+        background-color: var(--fl-color-surface-subtle);
+        color: var(--fl-color-text);
+    }
+
+    [data-element="input"][data-input] > [data-part="row"] > [data-part="clear"]:focus-visible {
+        outline: var(--fl-focus-ring-width) var(--fl-focus-ring-style)
+            color-mix(in oklab, var(--fl-focus-ring-color) var(--fl-focus-ring-alpha), transparent);
+        outline-offset: var(--fl-focus-ring-offset);
+    }
+
+    [data-element="input"][data-input] > [data-part="row"] > [data-part="clear"][hidden] {
+        display: none;
+    }
+
+    /* Reserve the clear button's width in the control so text never runs under
+     * it. An inner suffix already owns the end of the box, so it takes the
+     * reservation instead. */
+    [data-element="input"][data-input]
+        > [data-part="row"]:has(> [data-part="clear"])
+        > [data-part="label"]
+        > [data-part="box"]
+        > :is(input, select, textarea) {
+        padding-inline-end: calc(
+            var(--_input-field-padding) + var(--_input-clear-size) + var(--fl-spacing-sm)
+        );
+    }
+
+    [data-element="input"][data-input]
+        > [data-part="row"]:has(> [data-part="clear"])
+        > [data-part="label"]
+        > [data-part="box"]:has(> [data-part="inner_suffix"])
+        > :is(input, select, textarea) {
+        padding-inline-end: 0;
+    }
+
+    [data-element="input"][data-input]
+        > [data-part="row"]:has(> [data-part="clear"])
+        > [data-part="label"]
+        > [data-part="box"]
+        > [data-part="inner_suffix"] {
+        margin-inline-end: calc(
+            var(--_input-field-padding) + var(--_input-clear-size) + var(--fl-spacing-sm)
+        );
+    }
+
+    /* A clearable search field owns its clear affordance, so drop the platform
+     * one instead of showing two buttons. */
+    [data-element="input"][data-input][data-clearable]
+        > [data-part="row"]
+        > [data-part="label"]
+        > [data-part="box"]
+        > input[type="search"]::-webkit-search-cancel-button {
+        -webkit-appearance: none;
+        appearance: none;
+        display: none;
     }
 
     /* Lift the focused segment above its neighbours so its ring is never

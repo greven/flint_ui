@@ -16,6 +16,7 @@ defmodule FlintUIDocsWeb.Docs.Input do
       %{tab: :styled, section: :usage, id: :field, title: "Form Fields"},
       %{tab: :styled, section: :usage, id: :hint, title: "Label and Hint"},
       %{tab: :styled, section: :usage, id: :affixes, title: "Prefix and Suffix"},
+      %{tab: :styled, section: :usage, id: :clear, title: "Clear Button"},
       %{tab: :styled, section: :usage, id: :types, title: "Types"},
       %{tab: :styled, section: :usage, id: :select, title: "Select"},
       %{tab: :styled, section: :usage, id: :textarea, title: "Textarea"},
@@ -183,6 +184,39 @@ defmodule FlintUIDocsWeb.Docs.Input do
 
     <.prose content="The slots render for text inputs, `select`, and `textarea`. The `checkbox` and `hidden`
       branches do not render them." />
+    """
+  end
+
+  def render_section(%{section: :usage, id: :clear} = assigns) do
+    ~H"""
+    <.prose content="`clearable` adds a clear button to text-like inputs. The button appears only while
+      the control has a value, clears it on click, and dispatches `input` and `change` through the
+      control so an enclosing form's `phx-change` sees the change. `clear_label` sets its accessible name." />
+
+    <.prose content="The button sits outside the `<label>`, so it does not join the control's accessible
+      name, and the theme places it over the end of the control box. A disabled or read-only field hides
+      it. The `select`, `textarea`, `checkbox`, and `hidden` branches ignore `clearable`." />
+
+    <.prose content="Give the field an `id` or `name` so the hook's root id stays stable across
+      LiveView renders." />
+
+    <.preview
+      {assigns}
+      code={
+        ~S|<.input id="search" name="search" label="Search" value="accessibility" clearable clear_label="Reset search" />|
+      }
+    >
+      <div class="fl-w-full fl-max-w-sm">
+        <Components.input
+          id="input-clear-search"
+          name="search"
+          label="Search"
+          value="accessibility"
+          clearable
+          clear_label="Reset search"
+        />
+      </div>
+    </.preview>
     """
   end
 
@@ -467,6 +501,7 @@ defmodule FlintUIDocsWeb.Docs.Input do
         name={"#{@parts_id}-search"}
         label="Search"
         value="accessibility"
+        clearable
       >
         <:outer_prefix>https://</:outer_prefix>
         <:inner_prefix>@</:inner_prefix>

@@ -11,6 +11,8 @@ interface SetupOptions {
   display?: "text" | "tags";
   max?: number;
   searchThreshold?: number;
+  searchMode?: "inline" | "popup";
+  searchLabel?: string;
   tagOverflow?: "wrap" | "collapse";
   customTags?: boolean;
   searchable?: boolean;
@@ -46,6 +48,8 @@ function setup(options: SetupOptions = {}) {
     display = "text",
     max = 0,
     searchThreshold = 0,
+    searchMode = "inline",
+    searchLabel = "Search options",
     tagOverflow = "wrap",
     customTags = false,
     searchable = false,
@@ -99,6 +103,7 @@ function setup(options: SetupOptions = {}) {
         data-offset="4"
         data-display="${tags ? "tags" : "text"}"
         data-tag-overflow="${tags ? tagOverflow : "wrap"}"
+        data-search-mode="${searchable ? searchMode : "inline"}"
         data-search-threshold="${searchThreshold}"
         ${max > 0 ? `data-max="${max}"` : ""}
         ${maxed ? "data-maxed" : ""}
@@ -120,7 +125,8 @@ function setup(options: SetupOptions = {}) {
               aria-haspopup="listbox"
               aria-expanded="false"
               aria-controls="select-listbox"
-              ${searchable ? "" : "readonly"}
+              ${searchable && searchMode === "inline" ? "" : "readonly"}
+              ${searchable && searchMode === "inline" ? 'aria-autocomplete="list"' : ""}
               ${disabled ? "disabled" : ""}
               value="${displayValue}"
             />
@@ -134,6 +140,11 @@ function setup(options: SetupOptions = {}) {
         </div>
         ${tagTemplates}
         <div data-part="content" data-state="closed" popover="manual" data-side="bottom" data-align="start">
+          ${
+            searchable && searchMode === "popup"
+              ? `<div data-part="search_header"><input data-part="popup_search" id="select-popup-search" type="text" role="searchbox" aria-controls="select-listbox" aria-autocomplete="list" aria-label="${searchLabel}" ${disabled ? "disabled" : ""} /></div><div data-part="separator" role="separator"></div>`
+              : ""
+          }
           <div data-part="listbox" id="select-listbox" role="listbox" ${multiple ? 'aria-multiselectable="true"' : ""}>
             <div
               data-part="option"
@@ -190,6 +201,7 @@ function setup(options: SetupOptions = {}) {
 
   const el = document.getElementById("select") as HTMLElement;
   const search = document.getElementById("select-combobox") as HTMLInputElement;
+  const popupSearch = el.querySelector('[data-part="popup_search"]') as HTMLInputElement | null;
   const content = el.querySelector('[data-part="content"]') as HTMLElement;
   const clear = el.querySelector('[data-part="clear"]') as HTMLButtonElement | null;
   const form = document.getElementById("form") as HTMLFormElement;
@@ -204,7 +216,7 @@ function setup(options: SetupOptions = {}) {
   hook.mounted();
   mounted.push(hook);
 
-  return { el, search, content, clear, form, hook, view };
+  return { el, search, popupSearch, content, clear, form, hook, view };
 }
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
@@ -504,6 +516,70 @@ describe("Select hook", () => {
 
     expect(hiddenValues(el)).toEqual(["us"]);
     expect(el.dataset.state).toBe("closed");
+  });
+
+  it("filters from the popup search without clearing the trigger display", async () => {
+    const { el, search, popupSearch } = setup({
+      searchable: true,
+      searchMode: "popup",
+      selected: ["pt"],
+    });
+    const popup = popupSearch as HTMLInputElement;
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    expect(el.dataset.state).toBe("open");
+    expect(document.activeElement).toBe(popup);
+    expect(search.value).toBe("Portugal");
+    expect(popup.getAttribute("aria-activedescendant")).toBe("select-option-0");
+
+    type(popup, "uni");
+    await flush();
+
+    expect(option(el, "pt").hidden).toBe(true);
+    expect(option(el, "us").hidden).toBe(false);
+    expect(search.value).toBe("Portugal");
+    expect(popup.getAttribute("aria-activedescendant")).toBe("select-option-1");
+
+    key(popup, "Enter");
+    await flush();
+
+    expect(hiddenValues(el)).toEqual(["us"]);
+    expect(el.dataset.state).toBe("closed");
+    expect(search.value).toBe("United States");
+    expect(document.activeElement).toBe(search);
+  });
+
+  it("keeps tags in the trigger while the popup search filters", async () => {
+    const { el, search, popupSearch } = setup({
+      multiple: true,
+      display: "tags",
+      searchable: true,
+      searchMode: "popup",
+      selected: ["pt"],
+    });
+    const popup = popupSearch as HTMLInputElement;
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    expect(search.value).toBe("");
+    expect(el.querySelector('[data-part="chip"][data-value="pt"]')?.textContent).toContain(
+      "Portugal",
+    );
+
+    type(popup, "us");
+    await flush();
+    click(option(el, "us"));
+    await flush();
+
+    expect(el.dataset.state).toBe("open");
+    expect(hiddenValues(el)).toEqual(["pt", "us"]);
+    expect(el.querySelectorAll('[data-part="chip"]')).toHaveLength(2);
+    expect(search.value).toBe("");
+    expect(popup.value).toBe("");
+    expect(document.activeElement).toBe(popup);
   });
 
   it("filters on the option description", async () => {
