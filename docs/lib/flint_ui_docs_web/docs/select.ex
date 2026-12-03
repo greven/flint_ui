@@ -170,51 +170,26 @@ defmodule FlintUIDocsWeb.Docs.Select do
   end
 
   def render_section(%{section: :usage, id: :server_search} = assigns) do
-    assigns = Map.put(assigns, :options, options())
-
     ~H"""
     <.prose content="Set `on_search` to let a LiveView own filtering. The component stops matching options locally, debounces input with `search_debounce`, and pushes `%{id, query, values}` to the configured event. The server reassigns `options` and the popup patches in place while preserving focus and the open state." />
 
     <.prose content="`on_search` requires `searchable`. Queries shorter than `search_threshold` send an empty query so the server can restore the unfiltered list. The search query is kept when the popup closes, keeping the server results and the search field in sync." />
 
-    <.prose content={~S|```heex
-    <.select
-    id="country"
-    name="country"
-    label="Country"
-    options={@countries}
-    searchable
-    on_search="search_countries"
-    search_debounce={300}
-    loading={@loading}
-    empty_message="No countries found for %{query}."
-    />
-    ```|} />
+    <.preview
+      {assigns}
+      codes={[heex: server_search_heex(), elixir: server_search_handler()]}
+    >
+      <div class="fl-w-full fl-max-w-sm">
+        {live_render(@socket, FlintUIDocsWeb.Docs.SelectServerSearchLive,
+          id: "select-server-search-demo",
+          container: {:div, class: "fl-w-full"}
+        )}
+      </div>
+    </.preview>
 
-    <.prose content="For a synchronous handler, reassign the options directly:" />
+    <.prose content="The demo is a real LiveView round-trip against an in-memory country list. A short delay keeps the loading row visible; replace the task with your own lookup. The code panel shows the async handler, including the guard against out-of-order results." />
 
-    <.prose content={~S|```elixir
-    def handle_event("search_countries", %{"query" => query}, socket) do
-    {:noreply, assign(socket, countries: Countries.search(query))}
-    end
-    ```|} />
-
-    <.prose content="For an async lookup, set `loading` while the task runs. Guard against out-of-order results by comparing the query stored on the socket before assigning:" />
-
-    <.prose content={~S|```elixir
-    def handle_event("search_countries", %{"query" => query}, socket) do
-    socket = assign(socket, search_query: query, loading: true)
-    {:noreply, start_async(socket, {:search_countries, query}, fn -> Countries.search(query) end)}
-    end
-
-    def handle_async({:search_countries, query}, {:ok, countries}, socket) do
-    if socket.assigns.search_query == query do
-    {:noreply, assign(socket, countries: countries, loading: false)}
-    else
-    {:noreply, socket}
-    end
-    end
-    ```|} />
+    <.prose content="For a synchronous lookup, assign the results directly in the same handler. The select does not care how the assigns change, only that `options` is current when it renders." />
 
     <.prose content="Handle the error branch by setting `loading` to false and rendering the retry or error copy through `:empty` or `empty_message`. While `loading` is set, the options are hidden, the listbox is marked `aria-busy`, and the loading row is announced. Replace the default spinner and message with the `:loading_indicator` slot. The empty state also uses a live region and supports the `%{query}` placeholder in `empty_message`." />
     """
@@ -648,6 +623,44 @@ defmodule FlintUIDocsWeb.Docs.Select do
       %{value: "jp", label: "Japan", description: "Tokyo"},
       %{value: "aq", label: "Antarctica", description: "South Pole", disabled: true}
     ]
+  end
+
+  defp server_search_heex do
+    ~S|<.select
+      id="country"
+      name="country"
+      label="Country"
+      options={@countries}
+      placeholder="Search countries"
+      searchable
+      on_search="search_countries"
+      search_debounce={300}
+      loading={@loading}
+      empty_message="No countries found for %{query}."
+    />|
+  end
+
+  defp server_search_handler do
+    ~S|def handle_event("search_countries", %{"query" => query}, socket) do
+      socket = assign(socket, query: query, loading: true)
+
+      {:noreply,
+       start_async(socket, {:search_countries, query}, fn ->
+         Countries.search(query)
+       end)}
+    end
+
+    def handle_async({:search_countries, query}, {:ok, countries}, socket) do
+      if socket.assigns.query == query do
+        {:noreply, assign(socket, countries: countries, loading: false)}
+      else
+        {:noreply, socket}
+      end
+    end
+
+    def handle_async({:search_countries, _query}, {:exit, _reason}, socket) do
+      {:noreply, assign(socket, loading: false)}
+    end|
   end
 
   defp code_basic(props) do

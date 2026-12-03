@@ -71,6 +71,7 @@ defmodule FlintUIDocsWeb.ComponentLive do
                 group={group}
                 name={@active}
                 previews={@previews}
+                socket={@socket}
               />
 
               <DocsComponents.section title="Setup" id="setup">
@@ -175,6 +176,7 @@ defmodule FlintUIDocsWeb.ComponentLive do
                   section={section}
                   name={@active}
                   previews={@previews}
+                  socket={@socket}
                   subsection?={true}
                 />
               </DocsComponents.section>
@@ -188,6 +190,7 @@ defmodule FlintUIDocsWeb.ComponentLive do
                 group={group}
                 name={@active}
                 previews={@previews}
+                socket={@socket}
               />
 
               <DocsComponents.css_parts
@@ -263,6 +266,7 @@ defmodule FlintUIDocsWeb.ComponentLive do
                 group={group}
                 name={@active}
                 previews={@previews}
+                socket={@socket}
               />
             </section>
           </:panel>
@@ -277,6 +281,7 @@ defmodule FlintUIDocsWeb.ComponentLive do
   attr :group, :map, required: true
   attr :name, :atom, required: true
   attr :previews, :map, required: true
+  attr :socket, :any, required: true
 
   defp doc_group(assigns) do
     first = List.first(assigns.group.sections)
@@ -289,6 +294,7 @@ defmodule FlintUIDocsWeb.ComponentLive do
         section={section}
         name={@name}
         previews={@previews}
+        socket={@socket}
         subsection?={index > 0 || @subsections?}
       />
     </DocsComponents.section>
@@ -298,6 +304,7 @@ defmodule FlintUIDocsWeb.ComponentLive do
   attr :section, :map, required: true
   attr :name, :atom, required: true
   attr :previews, :map, required: true
+  attr :socket, :any, required: true
   attr :subsection?, :boolean, default: true
 
   defp doc_section(assigns) do
@@ -308,7 +315,10 @@ defmodule FlintUIDocsWeb.ComponentLive do
     title = section[:title]
 
     rendered =
-      Docs.render_section(assigns.name, section_assigns(assigns.name, section, preview_id, state))
+      Docs.render_section(
+        assigns.name,
+        section_assigns(assigns.socket, assigns.name, section, preview_id, state)
+      )
 
     assigns = assign(assigns, rendered: rendered, anchor: anchor, title: title)
 
@@ -335,8 +345,9 @@ defmodule FlintUIDocsWeb.ComponentLive do
     """
   end
 
-  defp section_assigns(name, section, preview_id, state) do
+  defp section_assigns(socket, name, section, preview_id, state) do
     %{
+      socket: socket,
       name: name,
       tab: Map.get(section, :tab, :styled),
       section: section.section,

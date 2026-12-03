@@ -72,13 +72,15 @@ defmodule FlintUIDocsWeb.Docs.Page do
         \"\"\"
       end
 
-  `assigns` carries the outline metadata plus `:name`, `:tab`, `:preview_id`, and
-  `:state`. Pass the whole map to `<.preview {assigns}>` and the preview inherits
-  its id, component name, controls, source, and state. Explicit attributes
-  override it; pass `code`, `codes`, `collapsed`, `resizable`, `fullscreen`,
-  `chrome`, `canvas_class`, `preview_only`, and `code_only` on the preview call.
-  Pass an `:actions` slot for demo-level controls in the canvas's top-right
-  corner, such as a replay button. Use `<DocsComponents.features>` and
+  `assigns` carries the outline metadata plus `:name`, `:tab`, `:preview_id`,
+  `:state`, and `:socket`. The socket lets a section render a nested LiveView
+  with `live_render/3` when the demo needs its own server-owned state, such as
+  server-side search. Pass the whole map to `<.preview {assigns}>` and the
+  preview inherits its id, component name, controls, source, and state. Explicit
+  attributes override it; pass `code`, `codes`, `collapsed`, `resizable`,
+  `fullscreen`, `chrome`, `canvas_class`, `preview_only`, and `code_only` on the
+  preview call. Pass an `:actions` slot for demo-level controls in the canvas's
+  top-right corner, such as a replay button. Use `<DocsComponents.features>` and
   `<DocsComponents.snippets>` for structured blocks that used to live in the
   section map.
 
