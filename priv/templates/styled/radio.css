@@ -1,0 +1,270 @@
+@layer components {
+    /* Radio. Inputs: `--fl-radio-fill`, `-border`, `-color`, `-color-content`. The indicator paints above the native input. */
+    [data-element="radio"][data-variant] {
+        --fl-radio-fill: var(--fl-color-surface);
+        --fl-radio-border: var(--fl-color-border-strong);
+        --fl-radio-color: var(--fl-tone, var(--fl-color-primary));
+        --fl-radio-color-content: var(--fl-tone-on, var(--fl-color-text-inverted));
+        --fl-control-radius: var(--fl-radius-sm);
+        display: grid;
+        gap: var(--fl-spacing-sm);
+        min-inline-size: 0;
+        color: var(--fl-color-text);
+        font-family: var(--fl-font-sans);
+        font-size: var(--fl-control-font-size-md);
+        line-height: var(--fl-control-line-height-md);
+    }
+
+    [data-element="radio"][data-variant] > [data-part="label_group"] {
+        display: grid;
+        gap: var(--fl-spacing-xs);
+        line-height: 1;
+        min-inline-size: 0;
+    }
+
+    [data-element="radio"][data-variant] > [data-part="label_group"] > [data-part="label"] {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--fl-spacing-sm);
+        min-inline-size: 0;
+        cursor: pointer;
+    }
+
+    [data-element="radio"][data-variant] > [data-part="label_group"] > [data-part="label"] > [data-part="label_text"] {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--fl-spacing-sm);
+        min-inline-size: 0;
+    }
+
+    [data-element="radio"][data-variant] [data-part="sublabel"] {
+        color: var(--fl-color-text-muted);
+        font-size: var(--fl-font-size-sm);
+        font-weight: var(--fl-font-weight-normal);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="radio"][data-variant] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"] {
+        position: relative;
+        display: inline-grid;
+        flex: none;
+        place-content: center;
+        inline-size: var(--fl-control-icon-md);
+        block-size: var(--fl-control-icon-md);
+        border: 1px solid var(--fl-radio-border);
+        border-radius: 50%;
+        background-color: var(--fl-radio-fill);
+        color: var(--fl-radio-color-content);
+        transition:
+            background-color var(--fl-duration-fast) var(--fl-ease-out),
+            border-color var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="radio"][data-variant] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"] > [data-part="control"] {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    [data-element="radio"][data-variant] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"]:has(> [data-part="control"]:checked) {
+        border-color: var(--fl-radio-color);
+        background-color: var(--fl-radio-color);
+    }
+
+    [data-element="radio"][data-variant]
+        > [data-part="label_group"]
+        > [data-part="label"]
+        > [data-part="indicator"]:has(> [data-part="control"]:checked)::after {
+        content: "";
+        /* Whole pixels keep the dot round instead of rasterizing to a 10×11 oval. */
+        inline-size: round(0.375em, 1px);
+        block-size: round(0.375em, 1px);
+        border-radius: 50%;
+        background-color: currentColor;
+    }
+
+    [data-element="radio"][data-variant] > [data-part="label_group"] > [data-part="description"] {
+        margin: 0;
+        color: var(--fl-color-text-toned);
+        font-size: var(--fl-font-size-sm);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="radio"][data-variant] > [data-part="error"] {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--fl-spacing-xs);
+        margin: 0;
+        color: var(--fl-color-danger-text);
+        font-size: var(--fl-font-size-sm);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="radio"][data-variant] > [data-part="error"] > [data-part="error_icon"] {
+        flex: none;
+        inline-size: 1em;
+        block-size: 1em;
+        /* Center the icon on the first line box. */
+        margin-block-start: calc((var(--fl-line-height-sm) - 1em) / 2);
+    }
+
+    [data-element="radio"][data-variant][data-disabled] {
+        opacity: var(--fl-disabled-opacity, 0.5);
+    }
+
+    [data-element="radio"][data-variant][data-disabled] > [data-part="label_group"] > [data-part="label"],
+    [data-element="radio"][data-variant] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"] > [data-part="control"]:disabled {
+        cursor: not-allowed;
+    }
+
+    [data-element="radio"][data-variant][data-invalid] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"] {
+        border-color: var(--fl-color-danger);
+    }
+
+    [data-element="radio"][data-variant][data-invalid]
+        > [data-part="label_group"]
+        > [data-part="label"]
+        > [data-part="indicator"]:has(> [data-part="control"]:checked) {
+        border-color: var(--fl-color-danger);
+        background-color: var(--fl-color-danger);
+        color: var(--fl-color-danger-on);
+    }
+
+    [data-element="radio"][data-variant][data-invalid]
+        > [data-part="label_group"]
+        > [data-part="label"]
+        > [data-part="indicator"]:has(> [data-part="control"]:focus-visible) {
+        --fl-focus-ring-color: var(--fl-focus-color-danger);
+        --fl-focus-border-color: var(--fl-focus-color-danger);
+    }
+
+    /* Card: the stretched label makes the whole field a click target; errors sit above it. */
+    [data-element="radio"][data-variant="card"] {
+        position: relative;
+        gap: var(--fl-spacing-sm);
+        padding: var(--fl-spacing-md);
+        border: 1px solid var(--fl-color-border);
+        border-radius: calc(var(--fl-control-radius) * 2);
+        background: var(--fl-color-surface);
+        transition:
+            background-color var(--fl-duration-fast) var(--fl-ease-out),
+            border-color var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="radio"][data-variant="card"] > [data-part="label_group"] > [data-part="label"]::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+    }
+
+    [data-element="radio"][data-variant="card"]:hover {
+        border-color: var(--fl-color-border-strong);
+        background: var(--fl-color-surface-subtle);
+    }
+
+    [data-element="radio"][data-variant="card"]:has(
+            > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"] > [data-part="control"]:checked
+        ) {
+        border-color: var(--fl-radio-color);
+        background: color-mix(in oklab, var(--fl-radio-color) 8%, var(--fl-color-surface));
+    }
+
+    [data-element="radio"][data-variant="card"][data-invalid] {
+        border-color: var(--fl-color-danger);
+    }
+
+    [data-element="radio"][data-variant="card"][data-invalid]:has(
+            > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"] > [data-part="control"]:checked
+        ) {
+        border-color: var(--fl-color-danger);
+        background: color-mix(in oklab, var(--fl-color-danger) 8%, var(--fl-color-surface));
+    }
+
+    [data-element="radio"][data-variant="card"] > [data-part="error"] {
+        position: relative;
+        z-index: 1;
+    }
+
+    [data-element="radio"][data-size="xs"][data-radio] {
+        font-size: var(--fl-control-font-size-xs);
+        line-height: var(--fl-control-line-height-xs);
+    }
+
+    [data-element="radio"][data-size="xs"][data-radio] > [data-part="label_group"] > [data-part="label"] {
+        gap: var(--fl-control-gap-xs);
+    }
+
+    [data-element="radio"][data-size="xs"][data-radio] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"] {
+        inline-size: var(--fl-control-icon-xs);
+        block-size: var(--fl-control-icon-xs);
+    }
+
+    [data-element="radio"][data-size="sm"][data-radio] {
+        font-size: var(--fl-control-font-size-sm);
+        line-height: var(--fl-control-line-height-sm);
+    }
+
+    [data-element="radio"][data-size="sm"][data-radio] > [data-part="label_group"] > [data-part="label"] {
+        gap: var(--fl-control-gap-sm);
+    }
+
+    [data-element="radio"][data-size="sm"][data-radio] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"] {
+        inline-size: var(--fl-control-icon-sm);
+        block-size: var(--fl-control-icon-sm);
+    }
+
+    [data-element="radio"][data-size="lg"][data-radio] {
+        font-size: var(--fl-control-font-size-lg);
+        line-height: var(--fl-control-line-height-lg);
+    }
+
+    [data-element="radio"][data-size="lg"][data-radio] > [data-part="label_group"] > [data-part="label"] {
+        gap: var(--fl-control-gap-lg);
+    }
+
+    [data-element="radio"][data-size="lg"][data-radio] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"] {
+        inline-size: var(--fl-control-icon-lg);
+        block-size: var(--fl-control-icon-lg);
+    }
+
+    [data-element="radio"][data-size="xl"][data-radio] {
+        font-size: var(--fl-control-font-size-xl);
+        line-height: var(--fl-control-line-height-xl);
+    }
+
+    [data-element="radio"][data-size="xl"][data-radio] > [data-part="label_group"] > [data-part="label"] {
+        gap: var(--fl-control-gap-xl);
+    }
+
+    [data-element="radio"][data-size="xl"][data-radio] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"] {
+        inline-size: var(--fl-control-icon-xl);
+        block-size: var(--fl-control-icon-xl);
+    }
+
+    /* The radio stays circular; `radius` shapes the card surface. */
+    [data-element="radio"][data-radius="none"][data-radio] {
+        --fl-control-radius: 0;
+    }
+
+    [data-element="radio"][data-radius="xs"][data-radio] {
+        --fl-control-radius: var(--fl-radius-xs);
+    }
+
+    [data-element="radio"][data-radius="md"][data-radio] {
+        --fl-control-radius: var(--fl-radius-md);
+    }
+
+    [data-element="radio"][data-radius="lg"][data-radio] {
+        --fl-control-radius: var(--fl-radius-lg);
+    }
+
+    [data-element="radio"][data-radius="xl"][data-radio] {
+        --fl-control-radius: var(--fl-radius-xl);
+    }
+}

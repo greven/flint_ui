@@ -1,0 +1,253 @@
+@layer components {
+    /* Switch. Inputs: `--fl-switch-fill`, `-border`, `-thumb`, `-color`,
+     * `-color-content`. Track and thumb paint above the native input. */
+    [data-element="switch"][data-switch] {
+        --fl-switch-fill: var(--fl-color-border-strong);
+        --fl-switch-border: var(--fl-color-border-strong);
+        --fl-switch-thumb: var(--fl-color-surface);
+        --fl-switch-color: var(--fl-tone, var(--fl-color-primary));
+        --fl-switch-color-content: var(--fl-tone-on, var(--fl-color-text-inverted));
+        display: grid;
+        gap: var(--fl-spacing-sm);
+        min-inline-size: 0;
+        color: var(--fl-color-text);
+        font-family: var(--fl-font-sans);
+        font-size: var(--fl-control-font-size-md);
+        line-height: var(--fl-control-line-height-md);
+    }
+
+    [data-element="switch"][data-switch] > [data-part="label_group"] {
+        display: grid;
+        gap: var(--fl-spacing-xs);
+        line-height: 1;
+        min-inline-size: 0;
+    }
+
+    [data-element="switch"][data-switch] > [data-part="label_group"] > [data-part="label"] {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--fl-spacing-sm);
+        min-inline-size: 0;
+        cursor: pointer;
+    }
+
+    [data-element="switch"][data-switch] > [data-part="label_group"] > [data-part="label"] > [data-part="label_text"] {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--fl-spacing-sm);
+        min-inline-size: 0;
+    }
+
+    [data-element="switch"][data-switch] [data-part="sublabel"] {
+        color: var(--fl-color-text-muted);
+        font-size: var(--fl-font-size-sm);
+        font-weight: var(--fl-font-weight-normal);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    /* The track is sized in `em`; the padding subtracts the border, leaving a one-em thumb travel. */
+    [data-element="switch"][data-switch] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"] {
+        position: relative;
+        display: flex;
+        align-items: center;
+        flex: none;
+        box-sizing: border-box;
+        inline-size: 2.5em;
+        block-size: 1.5em;
+        padding: calc(0.25em - 1px);
+        border: 1px solid var(--fl-switch-border);
+        border-radius: var(--fl-radius-full);
+        background-color: var(--fl-switch-fill);
+        transition:
+            background-color var(--fl-duration-fast) var(--fl-ease-out),
+            border-color var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="switch"][data-switch] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"] > [data-part="thumb"] {
+        flex: none;
+        inline-size: 1em;
+        block-size: 1em;
+        border-radius: var(--fl-radius-full);
+        background-color: var(--fl-switch-thumb);
+        box-shadow: var(--fl-shadow-xs);
+        transition:
+            margin-inline-start var(--fl-duration-base) var(--fl-ease-out),
+            background-color var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="switch"][data-switch] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"] > [data-part="control"] {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    [data-element="switch"][data-switch] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"]:has(> [data-part="control"]:checked) {
+        border-color: var(--fl-switch-color);
+        background-color: var(--fl-switch-color);
+    }
+
+    [data-element="switch"][data-switch]
+        > [data-part="label_group"]
+        > [data-part="label"]
+        > [data-part="indicator"]:has(> [data-part="control"]:checked)
+        > [data-part="thumb"] {
+        background-color: var(--fl-switch-color-content);
+        margin-inline-start: 1em;
+    }
+
+    /* Both state labels render; the native checked state reveals the matching one at `0.5em`. */
+    [data-element="switch"][data-switch]
+        > [data-part="label_group"]
+        > [data-part="label"]
+        > [data-part="indicator"]
+        > :is([data-part="on-state"], [data-part="off-state"]) {
+        position: absolute;
+        inset-block: 0;
+        display: grid;
+        place-items: center;
+        font-size: 0.5em;
+        line-height: 1;
+        white-space: nowrap;
+        pointer-events: none;
+    }
+
+    [data-element="switch"][data-switch] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"] > [data-part="on-state"] {
+        inset-inline: 0.25em 50%;
+        color: var(--fl-switch-color-content);
+    }
+
+    [data-element="switch"][data-switch] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"] > [data-part="off-state"] {
+        inset-inline: 50% 0.25em;
+    }
+
+    [data-element="switch"][data-switch]
+        > [data-part="label_group"]
+        > [data-part="label"]
+        > [data-part="indicator"]:has(> [data-part="control"]:checked)
+        > [data-part="off-state"],
+    [data-element="switch"][data-switch]
+        > [data-part="label_group"]
+        > [data-part="label"]
+        > [data-part="indicator"]:not(:has(> [data-part="control"]:checked))
+        > [data-part="on-state"] {
+        display: none;
+    }
+
+    [data-element="switch"][data-switch] > [data-part="label_group"] > [data-part="description"] {
+        margin: 0;
+        color: var(--fl-color-text-toned);
+        font-size: var(--fl-font-size-sm);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="switch"][data-switch] > [data-part="error"] {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--fl-spacing-xs);
+        margin: 0;
+        color: var(--fl-color-danger-text);
+        font-size: var(--fl-font-size-sm);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="switch"][data-switch] > [data-part="error"] > [data-part="error_icon"] {
+        flex: none;
+        inline-size: 1em;
+        block-size: 1em;
+        /* Center the icon on the first line box, not the paragraph's top. */
+        margin-block-start: calc((var(--fl-line-height-sm) - 1em) / 2);
+    }
+
+    [data-element="switch"][data-switch][data-disabled] {
+        opacity: var(--fl-disabled-opacity, 0.5);
+    }
+
+    [data-element="switch"][data-switch][data-disabled] > [data-part="label_group"] > [data-part="label"],
+    [data-element="switch"][data-switch] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"] > [data-part="control"]:disabled {
+        cursor: not-allowed;
+    }
+
+    [data-element="switch"][data-switch][data-invalid] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"] {
+        border-color: var(--fl-color-danger);
+    }
+
+    [data-element="switch"][data-switch][data-invalid]
+        > [data-part="label_group"]
+        > [data-part="label"]
+        > [data-part="indicator"]:has(> [data-part="control"]:checked) {
+        border-color: var(--fl-color-danger);
+        background-color: var(--fl-color-danger);
+    }
+
+    [data-element="switch"][data-switch][data-invalid]
+        > [data-part="label_group"]
+        > [data-part="label"]
+        > [data-part="indicator"]:has(> [data-part="control"]:checked)
+        > [data-part="thumb"] {
+        background-color: var(--fl-color-danger-on);
+    }
+
+    [data-element="switch"][data-switch][data-invalid]
+        > [data-part="label_group"]
+        > [data-part="label"]
+        > [data-part="indicator"]:has(> [data-part="control"]:checked)
+        > [data-part="on-state"] {
+        color: var(--fl-color-danger-on);
+    }
+
+    [data-element="switch"][data-switch][data-invalid]
+        > [data-part="label_group"]
+        > [data-part="label"]
+        > [data-part="indicator"]:has(> [data-part="control"]:focus-visible) {
+        --fl-focus-ring-color: var(--fl-focus-color-danger);
+        --fl-focus-border-color: var(--fl-focus-color-danger);
+    }
+
+    [data-element="switch"][data-size="xs"][data-switch] {
+        font-size: var(--fl-control-font-size-xs);
+        line-height: var(--fl-control-line-height-xs);
+    }
+
+    [data-element="switch"][data-size="xs"][data-switch] > [data-part="label_group"] > [data-part="label"] {
+        gap: var(--fl-control-gap-xs);
+    }
+
+    [data-element="switch"][data-size="sm"][data-switch] {
+        font-size: var(--fl-control-font-size-sm);
+        line-height: var(--fl-control-line-height-sm);
+    }
+
+    [data-element="switch"][data-size="sm"][data-switch] > [data-part="label_group"] > [data-part="label"] {
+        gap: var(--fl-control-gap-sm);
+    }
+
+    [data-element="switch"][data-size="lg"][data-switch] {
+        font-size: var(--fl-control-font-size-lg);
+        line-height: var(--fl-control-line-height-lg);
+    }
+
+    [data-element="switch"][data-size="lg"][data-switch] > [data-part="label_group"] > [data-part="label"] {
+        gap: var(--fl-control-gap-lg);
+    }
+
+    [data-element="switch"][data-size="xl"][data-switch] {
+        font-size: var(--fl-control-font-size-xl);
+        line-height: var(--fl-control-line-height-xl);
+    }
+
+    [data-element="switch"][data-size="xl"][data-switch] > [data-part="label_group"] > [data-part="label"] {
+        gap: var(--fl-control-gap-xl);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-element="switch"][data-switch] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"],
+        [data-element="switch"][data-switch] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"] > [data-part="thumb"] {
+            transition: none;
+        }
+    }
+}

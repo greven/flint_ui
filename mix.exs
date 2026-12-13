@@ -8,8 +8,7 @@ defmodule FlintUI.MixProject do
       elixir: "~> 1.18",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
-      # ++ [:flint_theme]
-      compilers: Mix.compilers() ++ [],
+      compilers: Mix.compilers() ++ [:flint_theme],
       deps: deps(),
       aliases: aliases(),
       package: package(),

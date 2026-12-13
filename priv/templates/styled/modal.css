@@ -1,0 +1,204 @@
+@layer components {
+    /* Modal. Root is the native `<dialog>` shell; the browser owns modality.
+     * Inputs: `--fl-modal-max-width`, `-gutter`, `-backdrop`. */
+    [data-element="modal"][data-modal] {
+        --fl-modal-max-width: 32rem;
+        --fl-modal-gutter: var(--fl-spacing-lg);
+        --fl-modal-backdrop: light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.55));
+        --fl-close-button-size: var(--fl-control-height-xs);
+        --fl-close-button-icon-size: var(--fl-control-icon-lg);
+        display: flex;
+        position: fixed;
+        inset: 0;
+        box-sizing: border-box;
+        flex-direction: column;
+        width: min(var(--fl-modal-max-width), calc(100% - (2 * var(--fl-modal-gutter))));
+        max-width: none;
+        max-height: calc(100dvh - (2 * var(--fl-modal-gutter)));
+        margin: auto;
+        padding: 0;
+        overflow: visible;
+        border: 0;
+        background: none;
+        color: var(--fl-color-text);
+        font-family: var(--fl-font-sans);
+    }
+
+    [data-element="modal"][data-modal]:not([open]) {
+        display: none;
+    }
+
+    [data-element="modal"][data-modal]:focus {
+        outline: none;
+    }
+
+    /* The content wrapper is the focus fallback; it is not interactive, so no ring. */
+    [data-element="modal"] [data-part="content"] {
+        display: flex;
+        position: relative;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-height: 0;
+        outline: none;
+    }
+
+    /* The nested card is the surface; it fills the shell and scrolls the body. */
+    [data-element="modal"] [data-element="card"] {
+        --fl-card-surface: var(--fl-color-surface-raised);
+        --fl-elevation-level: 5;
+
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    [data-element="modal"] [data-element="card"] > [data-part="header"],
+    [data-element="modal"] [data-element="card"] > [data-part="footer"] {
+        flex: none;
+    }
+
+    [data-element="modal"] [data-element="card"] > [data-part="body"] {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    /* The body scrolls, so the divider lives on the header. */
+    [data-element="modal"] [data-element="card"][data-card][data-body="divided"] > [data-part="body"]:not(:first-child) > [data-part="section"]:first-child {
+        border-block-start: 0;
+    }
+
+    [data-element="modal"] [data-element="card"][data-card][data-body="divided"] > [data-part="header"] {
+        border-block-end: 1px solid var(--fl-card-border, var(--fl-color-border));
+    }
+
+    [data-element="modal"] [data-element="card"] > [data-part="header"] > [data-part="title"] {
+        color: var(--fl-color-text-highlighted);
+        font-size: var(--fl-font-size-lg);
+        line-height: var(--fl-line-height-md);
+    }
+
+    [data-element="modal"] [data-element="card"] > [data-part="header"] > [data-part="description"] {
+        color: var(--fl-color-text-toned);
+    }
+
+    /* Close is last in DOM so focus starts in the body, but it sits top-right. */
+    [data-element="modal"] [data-part="close"] {
+        position: absolute;
+        inset-block-start: var(--fl-spacing-sm);
+        inset-inline-end: var(--fl-spacing-sm);
+        color: var(--fl-color-text-toned);
+    }
+
+    [data-element="modal"] [data-part="close"]:hover {
+        color: var(--fl-color-text);
+    }
+
+    [data-element="modal"] [data-part="content"]:has(> [data-part="close"]) [data-element="card"] > [data-part="header"] {
+        padding-inline-end: calc(var(--fl-card-spacing, calc(var(--fl-spacing) * 5)) + 2rem);
+    }
+
+    [data-element="modal"][data-size="sm"] {
+        --fl-modal-max-width: 24rem;
+    }
+
+    [data-element="modal"][data-size="md"] {
+        --fl-modal-max-width: 32rem;
+    }
+
+    [data-element="modal"][data-size="lg"] {
+        --fl-modal-max-width: 42rem;
+    }
+
+    [data-element="modal"][data-size="xl"] {
+        --fl-modal-max-width: 56rem;
+    }
+
+    [data-element="modal"][data-size="full"] {
+        --fl-modal-max-width: 100%;
+    }
+
+    [data-element="modal"][data-placement="top"] {
+        margin-block-start: var(--fl-modal-gutter);
+        margin-block-end: auto;
+    }
+
+    [data-element="modal"][data-placement="bottom"] {
+        margin-block-start: auto;
+        margin-block-end: var(--fl-modal-gutter);
+    }
+
+    [data-element="modal"][data-placement="left"] {
+        margin-inline-start: var(--fl-modal-gutter);
+        margin-inline-end: auto;
+    }
+
+    [data-element="modal"][data-placement="right"] {
+        margin-inline-start: auto;
+        margin-inline-end: var(--fl-modal-gutter);
+    }
+
+    /* The browser keeps the page inert even when the backdrop is transparent. */
+    [data-element="modal"][data-modal]::backdrop {
+        background-color: var(--fl-modal-backdrop);
+    }
+
+    [data-element="modal"][data-backdrop="blur"]::backdrop {
+        backdrop-filter: blur(6px);
+    }
+
+    [data-element="modal"][data-backdrop="none"]::backdrop {
+        background-color: transparent;
+        backdrop-filter: none;
+    }
+
+    [data-element="modal"][data-modal] {
+        --fl-motion-pop-scale: 0.97;
+        --fl-motion-pop-translate: 0 0;
+    }
+
+    [data-element="modal"][data-modal][data-placement="top"] {
+        --fl-motion-pop-scale: 1;
+        --fl-motion-pop-translate: 0 -0.5rem;
+    }
+
+    [data-element="modal"][data-modal][data-placement="bottom"] {
+        --fl-motion-pop-scale: 1;
+        --fl-motion-pop-translate: 0 0.5rem;
+    }
+
+    [data-element="modal"][data-modal][data-placement="left"] {
+        --fl-motion-pop-scale: 1;
+        --fl-motion-pop-translate: -0.5rem 0;
+    }
+
+    [data-element="modal"][data-modal][data-placement="right"] {
+        --fl-motion-pop-scale: 1;
+        --fl-motion-pop-translate: 0.5rem 0;
+    }
+
+    [data-element="modal"][data-modal][open][data-state="open"] {
+        animation: fl-pop-in var(--fl-duration-base) var(--fl-ease-out);
+    }
+
+    [data-element="modal"][data-modal][open][data-state="closed"] {
+        animation: fl-pop-out var(--fl-duration-base) var(--fl-ease-in-out);
+    }
+
+    [data-element="modal"][data-modal][open][data-state="open"]::backdrop {
+        animation: fl-fade-in var(--fl-duration-base) var(--fl-ease-out);
+    }
+
+    [data-element="modal"][data-modal][open][data-state="closed"]::backdrop {
+        animation: fl-fade-out var(--fl-duration-base) var(--fl-ease-in-out);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-element="modal"][data-modal],
+        [data-element="modal"][data-modal]::backdrop {
+            animation: none;
+        }
+    }
+}
+
+/* Panel and backdrop use the shared `fl-pop-*` and `fl-fade-*` keyframes. */

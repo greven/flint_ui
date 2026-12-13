@@ -1,0 +1,53 @@
+@layer components {
+    /* Known date anatomy. The field primitive supplies the chrome, label scale,
+     * and rhythm; this owns the field row and character-based widths. */
+    [data-element="known_date"][data-known_date] {
+        --_known-date-padding: var(--fl-field-padding-x-md);
+    }
+
+    [data-element="known_date"][data-known_date] > [data-part="fields"] {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--fl-spacing-sm);
+        min-inline-size: 0;
+        margin-block-start: var(--fl-spacing-xs);
+    }
+
+    [data-element="known_date"][data-known_date] > [data-part="fields"] > [data-part="field"] {
+        gap: var(--fl-spacing-xs);
+        color: var(--fl-color-text-toned);
+    }
+
+    /* Day/month hold two digits and year four; `ch` keeps the blocks proportional to the control font. */
+    [data-element="known_date"][data-known_date] > [data-part="fields"] > [data-part="field"]:is([data-field="day"], [data-field="month"]) {
+        inline-size: calc(4.5ch + 2 * var(--_known-date-padding) + 2px);
+    }
+
+    [data-element="known_date"][data-known_date] > [data-part="fields"] > [data-part="field"][data-field="year"] {
+        inline-size: calc(6.5ch + 2 * var(--_known-date-padding) + 2px);
+    }
+
+    /* The parts carry no `data-size`, so they inherit the group's field label size. */
+    [data-element="known_date"][data-known_date] [data-part="field_label"] {
+        font-size: var(--fl-field-text-size, var(--fl-font-size-sm));
+        font-weight: var(--fl-font-weight-medium);
+        line-height: 1;
+        white-space: nowrap;
+    }
+
+    [data-element="known_date"][data-size="xs"][data-known_date] {
+        --_known-date-padding: var(--fl-field-padding-x-xs);
+    }
+
+    [data-element="known_date"][data-size="sm"][data-known_date] {
+        --_known-date-padding: var(--fl-field-padding-x-sm);
+    }
+
+    [data-element="known_date"][data-size="lg"][data-known_date] {
+        --_known-date-padding: var(--fl-field-padding-x-lg);
+    }
+
+    [data-element="known_date"][data-size="xl"][data-known_date] {
+        --_known-date-padding: var(--fl-field-padding-x-xl);
+    }
+}

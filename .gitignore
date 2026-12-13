@@ -140,3 +140,11 @@ screenshots/
 # Docs (docs/) build artifacts
 /docs/_build/
 /docs/deps/
+
+# Consumer-style stylesheets copied by `mix flint.setup`/`flint.theme`.
+/assets/css/flint.css
+/assets/css/flint-utilities.css
+
+# The docs' copy of the assembled FlintUI theme (see FlintUIDocs.Theme).
+/docs/assets/css/flint.css
+/docs/assets/css/flint-utilities.css

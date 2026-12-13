@@ -1,0 +1,77 @@
+@layer components {
+    /* Item group: a vertical stack of items. Unmarked so a composite such as a
+     * list can render base items and still get the stack. */
+    [data-element="item_group"] {
+        --fl-item-group-gap: var(--fl-spacing-md);
+        --fl-item-group-stripe: color-mix(in oklab, var(--fl-color-text) 3%, transparent);
+
+        display: flex;
+        flex-direction: column;
+        gap: var(--fl-item-group-gap);
+        min-inline-size: 0;
+    }
+
+    [data-element="item_group"][data-gap="0"] {
+        --fl-item-group-gap: 0;
+    }
+
+    [data-element="item_group"][data-gap="xs"] {
+        --fl-item-group-gap: var(--fl-spacing-xs);
+    }
+
+    [data-element="item_group"][data-gap="sm"] {
+        --fl-item-group-gap: var(--fl-spacing-sm);
+    }
+
+    [data-element="item_group"][data-gap="lg"] {
+        --fl-item-group-gap: var(--fl-spacing-lg);
+    }
+
+    [data-element="item_group"][data-gap="xl"] {
+        --fl-item-group-gap: var(--fl-spacing-xl);
+    }
+
+    [data-element="item_group"][data-gap="2xl"] {
+        --fl-item-group-gap: var(--fl-spacing-2xl);
+    }
+
+    [data-element="item_group"][data-gap="3xl"] {
+        --fl-item-group-gap: var(--fl-spacing-3xl);
+    }
+
+    /* Attached: rows overlap by 1px so one opaque border seam shows. The gap is ignored. */
+    [data-element="item_group"][data-attached] {
+        gap: 0;
+    }
+
+    [data-element="item_group"][data-attached] > [data-element="item"] + [data-element="item"] {
+        margin-block-start: -1px;
+    }
+
+    [data-element="item_group"][data-attached] > [data-element="item"]:is(:hover, :focus-visible) {
+        position: relative;
+        z-index: 1;
+    }
+
+    [data-element="item_group"][data-attached] > [data-element="item"]:first-child:not(:last-child) {
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    [data-element="item_group"][data-attached] > [data-element="item"]:last-child:not(:first-child) {
+        border-start-start-radius: 0;
+        border-start-end-radius: 0;
+    }
+
+    [data-element="item_group"][data-attached] > [data-element="item"]:not(:first-child):not(:last-child) {
+        border-radius: 0;
+    }
+
+    /* Striped: alternate rows carry a tinted overlay; ghost rows have no surface to tint. */
+    [data-element="item_group"][data-striped] > [data-element="item"]:nth-child(even):not([data-variant="ghost"]) {
+        background-image: linear-gradient(
+            var(--fl-item-group-stripe),
+            var(--fl-item-group-stripe)
+        );
+    }
+}

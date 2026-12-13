@@ -1,0 +1,136 @@
+@layer components {
+    /* Avatar. Inputs: `--fl-avatar-size`, `-color`, `-color-content`. The root owns size and color so image and fallback can swap. */
+    [data-element="avatar"][data-avatar] {
+        --fl-avatar-size-xs: 1.5rem;
+        --fl-avatar-size-sm: 2rem;
+        --fl-avatar-size-md: 2.5rem;
+        --fl-avatar-size-lg: 3rem;
+        --fl-avatar-size-xl: 3.5rem;
+
+        --fl-avatar-color: var(--fl-tone, var(--fl-color-inverted));
+        --fl-avatar-color-content: var(--fl-tone-on, var(--fl-color-text-inverted));
+        --fl-avatar-size: var(--fl-avatar-size-md);
+        --_avatar-radius: 0;
+        box-sizing: border-box;
+        display: inline-flex;
+        position: relative;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        inline-size: var(--fl-avatar-size);
+        block-size: var(--fl-avatar-size);
+        overflow: hidden;
+        vertical-align: middle;
+        background: var(--fl-color-surface-subtle);
+        color: var(--fl-avatar-color-content);
+        font-family: var(--fl-font-sans);
+        font-weight: var(--fl-font-weight-medium);
+        line-height: 1;
+        user-select: none;
+    }
+
+    [data-element="avatar"][data-avatar] > [data-part="image"] {
+        position: absolute;
+        inset: 0;
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+        /* Hide the browser's alt text so it does not paint over the initials. */
+        color: transparent;
+    }
+
+    /* Hairline on the photo edge; it only draws while the image shows. */
+    [data-element="avatar"][data-avatar]::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        mix-blend-mode: darken;
+        pointer-events: none;
+    }
+
+    [data-element="avatar"][data-avatar]:is([data-status="loading"], [data-status="loaded"])::after {
+        box-shadow: inset 0 0 0 1px var(--fl-color-border);
+    }
+
+    [data-element="avatar"][data-avatar] > [data-part="fallback"] {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 100%;
+        block-size: 100%;
+        background: var(--fl-avatar-color);
+        color: var(--fl-avatar-color-content);
+        font-size: calc(var(--fl-avatar-size) * 0.4);
+        letter-spacing: 0.01em;
+    }
+
+    /* The component toggles `hidden` from JS; keep it authoritative over the display values above. */
+    [data-element="avatar"][data-avatar] > [data-part="image"][hidden],
+    [data-element="avatar"][data-avatar] > [data-part="fallback"][hidden] {
+        display: none;
+    }
+
+    [data-element="avatar"][data-avatar] > [data-part="fallback"] > [data-element="icon"] {
+        flex-shrink: 0;
+        --fl-icon-size: calc(var(--fl-avatar-size) * 0.55);
+        width: var(--fl-icon-size);
+        height: var(--fl-icon-size);
+    }
+
+    [data-element="avatar"][data-size="xs"] {
+        --fl-avatar-size: var(--fl-avatar-size-xs);
+    }
+
+    [data-element="avatar"][data-size="sm"] {
+        --fl-avatar-size: var(--fl-avatar-size-sm);
+    }
+
+    [data-element="avatar"][data-size="md"] {
+        --fl-avatar-size: var(--fl-avatar-size-md);
+    }
+
+    [data-element="avatar"][data-size="lg"] {
+        --fl-avatar-size: var(--fl-avatar-size-lg);
+    }
+
+    [data-element="avatar"][data-size="xl"] {
+        --fl-avatar-size: var(--fl-avatar-size-xl);
+    }
+
+    /* Radius selectors stay separate so the theme contract can discover them. */
+    [data-element="avatar"][data-shape="circle"] {
+        border-radius: var(--fl-radius-full);
+    }
+
+    [data-element="avatar"][data-radius="none"] {
+        --_avatar-radius: 0;
+    }
+
+    [data-element="avatar"][data-radius="xs"] {
+        --_avatar-radius: var(--fl-radius-xs);
+    }
+
+    [data-element="avatar"][data-radius="sm"] {
+        --_avatar-radius: var(--fl-radius-sm);
+    }
+
+    [data-element="avatar"][data-radius="md"] {
+        --_avatar-radius: var(--fl-radius-md);
+    }
+
+    [data-element="avatar"][data-radius="lg"] {
+        --_avatar-radius: var(--fl-radius-lg);
+    }
+
+    [data-element="avatar"][data-radius="xl"] {
+        --_avatar-radius: var(--fl-radius-xl);
+    }
+
+    [data-element="avatar"][data-shape="square"] {
+        border-radius: var(--_avatar-radius);
+    }
+}

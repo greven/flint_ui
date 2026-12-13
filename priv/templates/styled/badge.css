@@ -1,0 +1,249 @@
+@layer components {
+    /* Badge. Inputs: `--fl-badge-color`, `-color-content`, `-text`, `-soft`,
+     * `-soft-border`, `-border-width`. Labels, not controls: no elevation or press feedback. */
+    [data-element="badge"][data-variant] {
+        --fl-badge-color: var(--fl-tone, var(--fl-color-inverted));
+        --fl-badge-color-content: var(--fl-tone-on, var(--fl-color-text-inverted));
+        --fl-badge-text: var(--fl-tone-text, var(--fl-badge-color));
+        --fl-badge-soft: var(
+            --fl-tone-soft,
+            color-mix(in oklab, var(--fl-badge-color) 10%, var(--fl-color-surface))
+        );
+        --fl-badge-soft-border: var(
+            --fl-tone-soft-border,
+            color-mix(in oklab, var(--fl-badge-color) var(--fl-border-strength-soft), var(--fl-color-surface))
+        );
+
+        --_badge-control-size: max(
+            var(--fl-control-icon-xs),
+            calc(var(--_badge-size, var(--fl-badge-height-md)) - (2 * var(--fl-badge-border-width, 1px)) - 2px)
+        );
+        --_badge-control-inset: max(
+            0px,
+            calc((var(--_badge-size, var(--fl-badge-height-md)) - (2 * var(--fl-badge-border-width, 1px)) - var(--_badge-control-size)) / 2)
+        );
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--fl-spacing-xs);
+        border: var(--fl-badge-border-width, 1px) solid transparent;
+        border-radius: var(--fl-control-radius);
+        font-family: var(--fl-font-sans);
+        font-weight: var(--fl-font-weight-medium);
+        line-height: 1;
+        white-space: nowrap;
+        text-decoration: none;
+        vertical-align: middle;
+    }
+
+    [data-element="badge"][data-variant] > [data-element="icon"] {
+        flex-shrink: 0;
+        --fl-icon-size: 1em;
+        margin-inline-start: -1px;
+        width: var(--fl-icon-size);
+        height: var(--fl-icon-size);
+    }
+
+    [data-element="badge"][data-color="neutral"] {
+        --fl-badge-text: var(--fl-color-text-toned);
+    }
+
+    /* Subtle is the default: a tinted label with a matching border. */
+    [data-element="badge"][data-variant="subtle"] {
+        background: color-mix(
+            in oklab,
+            var(--fl-badge-soft, color-mix(in oklab, var(--fl-badge-color, var(--fl-color-inverted)) 10%, var(--fl-color-surface)))
+                calc(var(--fl-tint-opacity, 0.9) * 100%),
+            transparent
+        );
+        border-color: var(
+            --fl-badge-soft-border,
+            color-mix(in oklab, var(--fl-badge-color, var(--fl-color-inverted)) var(--fl-border-strength-soft), var(--fl-color-surface))
+        );
+        color: var(--fl-badge-text, var(--fl-badge-color, var(--fl-color-inverted)));
+    }
+
+    /* Solid: the color fills the badge. No rim light or shadow. */
+    [data-element="badge"][data-variant="solid"] {
+        background: var(--fl-badge-color, var(--fl-color-inverted));
+        border-color: color-mix(in oklab, var(--fl-badge-color, var(--fl-color-inverted)), oklch(0% 0 0) var(--fl-border-strength-solid));
+        color: var(--fl-badge-color-content, var(--fl-color-text-inverted));
+    }
+
+    /* Soft: a tinted label with no border. */
+    [data-element="badge"][data-variant="soft"] {
+        background: color-mix(
+            in oklab,
+            var(--fl-badge-soft, color-mix(in oklab, var(--fl-badge-color, var(--fl-color-inverted)) 10%, var(--fl-color-surface)))
+                calc(var(--fl-tint-opacity, 0.9) * 100%),
+            transparent
+        );
+        color: var(--fl-badge-text, var(--fl-badge-color, var(--fl-color-inverted)));
+    }
+
+    /* Outline: a full-strength role edge and label with no background. */
+    [data-element="badge"][data-variant="outline"] {
+        background: transparent;
+        border-color: var(--fl-badge-color, var(--fl-color-inverted));
+        color: var(--fl-badge-text, var(--fl-badge-color, var(--fl-color-inverted)));
+    }
+
+    [data-element="badge"][data-variant="surface"] {
+        background: var(--fl-color-surface);
+        border-color: var(
+            --fl-badge-soft-border,
+            color-mix(in oklab, var(--fl-badge-color, var(--fl-color-inverted)) var(--fl-border-strength-soft), var(--fl-color-surface))
+        );
+        color: var(--fl-badge-text, var(--fl-badge-color, var(--fl-color-inverted)));
+    }
+
+    /* Dashed dashes any visible border; borderless variants are unaffected. */
+    [data-element="badge"][data-dashed] {
+        border-style: dashed;
+    }
+
+    [data-element="badge"][data-variant="dot"] {
+        background: var(--fl-color-surface);
+        border-color: var(--fl-color-border);
+        color: var(--fl-color-text);
+        font-weight: var(--fl-font-weight-semibold);
+    }
+
+    [data-element="badge"][data-variant="dot"]::before {
+        content: "";
+        flex-shrink: 0;
+        margin-inline-start: -1px;
+        width: 0.5em;
+        height: 0.5em;
+        border-radius: var(--fl-radius-full);
+        background: var(--fl-badge-color, var(--fl-color-inverted));
+    }
+
+    [data-element="badge"][data-variant="ghost"] {
+        background: transparent;
+        color: var(--fl-badge-text, var(--fl-badge-color, var(--fl-color-inverted)));
+    }
+
+    [data-element="badge"][data-size="xs"] {
+        --_badge-size: var(--fl-badge-height-xs);
+        --_badge-padding: calc(var(--fl-spacing) * 1);
+        height: var(--_badge-size);
+        padding-inline: var(--_badge-padding);
+        gap: calc(var(--fl-spacing) * 0.75);
+        font-size: 0.625rem;
+    }
+
+    [data-element="badge"][data-size="sm"] {
+        --_badge-size: var(--fl-badge-height-sm);
+        --_badge-padding: calc(var(--fl-spacing) * 1.25);
+        height: var(--_badge-size);
+        padding-inline: var(--_badge-padding);
+        gap: var(--fl-spacing-xs);
+        font-size: var(--fl-control-font-size-xs);
+    }
+
+    [data-element="badge"][data-size="md"] {
+        --_badge-size: var(--fl-badge-height-md);
+        --_badge-padding: calc(var(--fl-spacing) * 1.5);
+        height: var(--_badge-size);
+        padding-inline: var(--_badge-padding);
+        gap: var(--fl-spacing-xs);
+        font-size: var(--fl-control-font-size-sm);
+    }
+
+    [data-element="badge"][data-size="lg"] {
+        --_badge-size: var(--fl-badge-height-lg);
+        --_badge-padding: calc(var(--fl-spacing) * 2);
+        height: var(--_badge-size);
+        padding-inline: var(--_badge-padding);
+        gap: calc(var(--fl-spacing) * 1.25);
+        font-size: var(--fl-control-font-size-md);
+    }
+
+    [data-element="badge"][data-size="xl"] {
+        --_badge-size: var(--fl-badge-height-xl);
+        --_badge-padding: calc(var(--fl-spacing) * 2.5);
+        height: var(--_badge-size);
+        padding-inline: var(--_badge-padding);
+        gap: calc(var(--fl-spacing) * 1.5);
+        font-size: var(--fl-control-font-size-xl);
+    }
+
+    [data-element="badge"][data-size="xs"] > [data-element="icon"] {
+        --fl-icon-size: 0.625rem;
+    }
+
+    [data-element="badge"][data-size="sm"] > [data-element="icon"] {
+        --fl-icon-size: 0.75rem;
+    }
+
+    [data-element="badge"][data-size="md"] > [data-element="icon"] {
+        --fl-icon-size: 0.875rem;
+    }
+
+    [data-element="badge"][data-size="lg"] > [data-element="icon"] {
+        --fl-icon-size: 1rem;
+    }
+
+    [data-element="badge"][data-size="xl"] > [data-element="icon"] {
+        --fl-icon-size: 1.125rem;
+    }
+
+    [data-element="badge"][data-variant] > :is([data-element="button"], [data-element="toggle"])[data-size] {
+        box-sizing: border-box;
+        height: var(--_badge-control-size);
+        --_inset-inline: 0;
+        --_inset-block: 0;
+    }
+
+    [data-element="badge"][data-variant][data-leading]:has(> :is([data-element="button"], [data-element="toggle"])) {
+        padding-inline-start: var(--_badge-control-inset);
+    }
+
+    [data-element="badge"][data-variant][data-trailing]:has(> :is([data-element="button"], [data-element="toggle"])) {
+        padding-inline-end: var(--_badge-control-inset);
+    }
+
+    [data-element="badge"][data-radius="none"] {
+        --fl-control-radius: 0;
+    }
+
+    [data-element="badge"][data-radius="xs"] {
+        --fl-control-radius: var(--fl-radius-xs);
+    }
+
+    [data-element="badge"][data-radius="sm"] {
+        --fl-control-radius: var(--fl-radius-sm);
+    }
+
+    [data-element="badge"][data-radius="md"] {
+        --fl-control-radius: var(--fl-radius-md);
+    }
+
+    [data-element="badge"][data-radius="lg"] {
+        --fl-control-radius: var(--fl-radius-lg);
+    }
+
+    [data-element="badge"][data-radius="xl"] {
+        --fl-control-radius: var(--fl-radius-xl);
+    }
+
+    /* Pill: full radius plus extra inline padding so a short label clears the curve. */
+    [data-element="badge"][data-pill] {
+        --fl-control-radius: var(--fl-radius-full);
+        --_badge-pill-padding: calc(var(--_badge-padding) + 0.1875rem);
+        min-inline-size: var(--_badge-size, var(--fl-badge-height-md));
+        padding-inline: var(--_badge-pill-padding);
+    }
+
+    [data-element="badge"][data-wide] {
+        display: flex;
+        width: 100%;
+    }
+
+    [data-element="badge"][data-uppercase] {
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+    }
+}

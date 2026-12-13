@@ -1,0 +1,203 @@
+@layer components {
+    /* Indicator. Inputs: `--fl-indicator-offset`, `-ring-width`, `-ring-color`, `-dot-size`, `--fl-ping-color`. */
+    [data-element="indicator"][data-indicator] {
+        --_indicator-out: calc(50% + var(--fl-indicator-offset, 0px));
+        --_indicator-inline: 1;
+        position: relative;
+        display: inline-flex;
+        vertical-align: middle;
+        isolation: isolate;
+    }
+
+    [data-element="indicator"][data-indicator]:dir(rtl) {
+        --_indicator-inline: -1;
+    }
+
+    [data-element="indicator"][data-indicator] > [data-part="badge"] {
+        position: absolute;
+        inset-block-start: var(--_indicator-block-start, auto);
+        inset-block-end: var(--_indicator-block-end, auto);
+        inset-inline-start: var(--_indicator-inline-start, auto);
+        inset-inline-end: var(--_indicator-inline-end, auto);
+        display: inline-flex;
+        pointer-events: none;
+        translate: var(--_indicator-x, 0) var(--_indicator-y, 0);
+        z-index: 1;
+    }
+
+    [data-element="indicator"][data-position="top-right"] {
+        --_indicator-block-start: 0;
+        --_indicator-inline-end: 0;
+        --_indicator-x: calc(var(--_indicator-inline) * var(--_indicator-out));
+        --_indicator-y: calc(-1 * var(--_indicator-out));
+    }
+
+    [data-element="indicator"][data-position="top-left"] {
+        --_indicator-block-start: 0;
+        --_indicator-inline-start: 0;
+        --_indicator-x: calc(var(--_indicator-inline) * -1 * var(--_indicator-out));
+        --_indicator-y: calc(-1 * var(--_indicator-out));
+    }
+
+    [data-element="indicator"][data-position="bottom-right"] {
+        --_indicator-block-end: 0;
+        --_indicator-inline-end: 0;
+        --_indicator-x: calc(var(--_indicator-inline) * var(--_indicator-out));
+        --_indicator-y: var(--_indicator-out);
+    }
+
+    [data-element="indicator"][data-position="bottom-left"] {
+        --_indicator-block-end: 0;
+        --_indicator-inline-start: 0;
+        --_indicator-x: calc(var(--_indicator-inline) * -1 * var(--_indicator-out));
+        --_indicator-y: var(--_indicator-out);
+    }
+
+    /* Inset aligns the badge corner with the anchor; the offset still pushes it outward. */
+    [data-element="indicator"][data-inset] {
+        --_indicator-out: var(--fl-indicator-offset, 0px);
+    }
+
+    /* The nested badge keeps compact pill padding so a one-character count stays a circle. */
+    [data-element="indicator"] [data-element="badge"][data-pill] {
+        --_badge-pill-padding: var(--_badge-padding);
+    }
+
+    /* A label-less badge is a dot at the marker scale; `--fl-indicator-dot-size` overrides it. */
+    [data-element="indicator"] [data-element="badge"][data-dot] {
+        --_indicator-dot: var(--fl-indicator-dot-size, var(--_indicator-dot-scale, 8px));
+        width: var(--_indicator-dot);
+        height: var(--_indicator-dot);
+        min-inline-size: var(--_indicator-dot);
+        padding-inline: 0;
+        border: 0;
+    }
+
+    [data-element="indicator"] [data-element="badge"][data-dot][data-size="xs"] {
+        --_indicator-dot-scale: 6px;
+    }
+
+    [data-element="indicator"] [data-element="badge"][data-dot][data-size="sm"] {
+        --_indicator-dot-scale: 8px;
+    }
+
+    [data-element="indicator"] [data-element="badge"][data-dot][data-size="md"] {
+        --_indicator-dot-scale: 12px;
+    }
+
+    [data-element="indicator"] [data-element="badge"][data-dot][data-size="lg"] {
+        --_indicator-dot-scale: 16px;
+    }
+
+    [data-element="indicator"] [data-element="badge"][data-dot][data-size="xl"] {
+        --_indicator-dot-scale: 18px;
+    }
+
+    [data-element="indicator"][data-ring] > [data-part="badge"] > [data-element="badge"] {
+        box-shadow: 0 0 0 var(--fl-indicator-ring-width, 2px) var(--fl-indicator-ring-color, var(--fl-color-surface));
+    }
+
+    [data-element="indicator"][data-attention="pulse"] [data-element="badge"] {
+        animation: fl-indicator-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    [data-element="indicator"][data-attention="ping"] [data-element="badge"] {
+        position: relative;
+    }
+
+    [data-element="indicator"][data-attention="ping"] [data-element="badge"]::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background: var(--fl-ping-color, var(--fl-badge-color));
+        opacity: 0.75;
+        pointer-events: none;
+        animation: fl-indicator-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    [data-element="indicator"][data-attention="bounce"] [data-element="badge"] {
+        animation: fl-indicator-bounce 2s ease-in-out infinite;
+    }
+
+    [data-element="indicator"][data-attention="heartbeat"] [data-element="badge"] {
+        animation: fl-indicator-heartbeat 1.3s ease-in-out infinite;
+    }
+
+    @keyframes fl-indicator-pulse {
+        50% {
+            opacity: 0.5;
+        }
+    }
+
+    @keyframes fl-indicator-ping {
+        0% {
+            opacity: 0.75;
+            transform: scale(1);
+        }
+
+        75%,
+        100% {
+            opacity: 0;
+            transform: scale(2);
+        }
+    }
+
+    @keyframes fl-indicator-heartbeat {
+        0% {
+            transform: scale(1);
+        }
+
+        14% {
+            transform: scale(1.3);
+        }
+
+        28% {
+            transform: scale(1);
+        }
+
+        42% {
+            transform: scale(1.3);
+        }
+
+        70%,
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    @keyframes fl-indicator-bounce {
+        0%,
+        50%,
+        100% {
+            transform: translateY(0);
+        }
+
+        62% {
+            transform: translateY(-30%);
+        }
+
+        74% {
+            transform: translateY(0);
+        }
+
+        82% {
+            transform: translateY(-10%);
+        }
+
+        90% {
+            transform: translateY(0);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-element="indicator"][data-attention] [data-element="badge"] {
+            animation: none;
+        }
+
+        [data-element="indicator"][data-attention="ping"] [data-element="badge"]::before {
+            display: none;
+        }
+    }
+}

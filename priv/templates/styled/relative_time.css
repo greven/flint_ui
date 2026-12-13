@@ -1,0 +1,6 @@
+@layer components {
+    /* Inline text; tabular figures stop a changing count from shifting the copy. */
+    [data-element="relative_time"] {
+        font-variant-numeric: tabular-nums;
+    }
+}

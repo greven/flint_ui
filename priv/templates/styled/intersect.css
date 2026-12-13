@@ -1,0 +1,5 @@
+@layer components {
+    /* No anatomy: the root is the observed element and consumers style its state hooks. */
+    [data-element="intersect"] {
+    }
+}

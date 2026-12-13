@@ -1,0 +1,129 @@
+@layer components {
+    /* Item. Inputs: `--fl-item-surface`, `-border`, `-hover`, `-padding-block`,
+     * `-padding-inline`. The base layout is unmarked so a list can render base
+     * items; the variant and size hooks only exist on the styled wrapper. */
+    [data-element="item"] {
+        --fl-item-surface: transparent;
+        --fl-item-border: transparent;
+        --fl-item-hover: var(--fl-color-surface-subtle);
+        --fl-item-padding-block: var(--fl-spacing-sm);
+        --fl-item-padding-inline: var(--fl-spacing-md);
+
+        box-sizing: border-box;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--fl-spacing-sm);
+        inline-size: 100%;
+        min-inline-size: 0;
+        padding-block: var(--fl-item-padding-block);
+        padding-inline: var(--fl-item-padding-inline);
+        border: 1px solid var(--fl-item-border);
+        border-radius: var(--fl-radius-md);
+        background-color: var(--fl-item-surface);
+        color: var(--fl-color-text);
+        font-family: var(--fl-font-sans);
+        font-size: var(--fl-font-size-sm);
+        line-height: var(--fl-line-height-sm);
+        text-align: start;
+        text-decoration: none;
+    }
+
+    [data-element="item"] > [data-part="media"] {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 0;
+    }
+
+    [data-element="item"] > [data-part="content"] {
+        display: flex;
+        flex: 1 1 8rem;
+        flex-direction: column;
+        gap: calc(var(--fl-spacing) * 0.5);
+        min-inline-size: 0;
+    }
+
+    [data-element="item"] > [data-part="content"] > [data-part="title"] {
+        color: var(--fl-color-text);
+        font-weight: var(--fl-font-weight-medium);
+        overflow-wrap: anywhere;
+    }
+
+    [data-element="item"] > [data-part="content"] > [data-part="description"] {
+        color: var(--fl-color-text-muted);
+        font-size: var(--fl-font-size-xs);
+        line-height: var(--fl-line-height-xs);
+    }
+
+    [data-element="item"] > [data-part="content"] > [data-part="body"] {
+        color: var(--fl-color-text-toned);
+    }
+
+    [data-element="item"] > [data-part="actions"] {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: var(--fl-spacing-xs);
+        margin-inline-start: auto;
+    }
+
+    [data-element="item"] > [data-part="footer"] {
+        display: flex;
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--fl-spacing-xs);
+        color: var(--fl-color-text-muted);
+        font-size: var(--fl-font-size-xs);
+        line-height: var(--fl-line-height-xs);
+    }
+
+    /* A linked row is one anchor; hover and focus tint the whole row. */
+    [data-element="item"][data-link] {
+        cursor: pointer;
+        transition: background-color var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="item"][data-link]:is(:hover, :focus-visible) {
+        background-color: var(--fl-item-hover);
+    }
+
+    /* Variants follow the card's neutral surface ladder. */
+    [data-element="item"][data-variant="solid"] {
+        --fl-item-surface: var(--fl-color-surface);
+        --fl-item-border: var(--fl-color-border);
+    }
+
+    [data-element="item"][data-variant="soft"] {
+        --fl-item-surface: var(--fl-color-surface-subtle);
+        --fl-item-border: var(--fl-color-border-subtle);
+        --fl-item-hover: var(--fl-color-surface-strong);
+    }
+
+    [data-element="item"][data-variant="strong"] {
+        --fl-item-surface: var(--fl-color-surface-strong);
+        --fl-item-border: var(--fl-color-border-strong);
+        --fl-item-hover: color-mix(in oklab, var(--fl-color-surface-strong), var(--fl-color-text) 6%);
+    }
+
+    [data-element="item"][data-variant="ghost"] {
+        --fl-item-surface: transparent;
+        --fl-item-border: transparent;
+    }
+
+    [data-element="item"][data-size="sm"] {
+        --fl-item-padding-block: var(--fl-spacing-xs);
+        --fl-item-padding-inline: var(--fl-spacing-sm);
+        gap: var(--fl-spacing-xs);
+        font-size: var(--fl-font-size-xs);
+        line-height: var(--fl-line-height-xs);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-element="item"][data-link] {
+            transition: none;
+        }
+    }
+}

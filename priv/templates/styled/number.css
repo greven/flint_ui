@@ -1,0 +1,89 @@
+@layer components {
+    /* Number. Input: `--fl-number-font-size`. Inline, with tabular figures so a
+     * changing value does not shift the surrounding copy. */
+    [data-element="number"] {
+        position: relative;
+        display: inline-flex;
+        align-items: baseline;
+        font-family: var(--fl-font-sans);
+        font-size: var(--fl-number-font-size, var(--fl-font-size-md));
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    [data-element="number"][data-color] {
+        color: var(--fl-tone-text, var(--fl-tone-text));
+    }
+
+    [data-element="number"][data-size="sm"] {
+        --fl-number-font-size: var(--fl-font-size-sm);
+    }
+
+    [data-element="number"][data-size="lg"] {
+        --fl-number-font-size: var(--fl-font-size-lg);
+    }
+
+    [data-element="number"][data-size="xl"] {
+        --fl-number-font-size: var(--fl-font-size-xl);
+    }
+
+    [data-element="number"][data-size="2xl"] {
+        --fl-number-font-size: var(--fl-font-size-2xl);
+    }
+
+    [data-element="number"][data-size="3xl"] {
+        --fl-number-font-size: var(--fl-font-size-3xl);
+    }
+
+    [data-element="number"][data-size="4xl"] {
+        --fl-number-font-size: var(--fl-font-size-4xl);
+    }
+
+    /* The visual layer only appears once the hook marks the root `data-animated`. */
+    [data-element="number"] > [data-part="visual"] {
+        display: none;
+    }
+
+    [data-element="number"][data-animated] > [data-part="visual"] {
+        display: inline-flex;
+        align-items: baseline;
+    }
+
+    /* The animated copy replaces the text visually; the text stays in the accessibility tree. */
+    [data-element="number"][data-animated] > [data-part="value"] {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    /* The hook sets each strip's transform and duration inline; the column clips it to one line. */
+    [data-element="number"] [data-part="column"] {
+        display: inline-block;
+        block-size: 1em;
+        overflow: hidden;
+        line-height: 1;
+        vertical-align: baseline;
+    }
+
+    [data-element="number"] [data-part="strip"] {
+        display: flex;
+        flex-direction: column;
+        transition: transform var(--fl-duration-slow) var(--fl-ease-out);
+        will-change: transform;
+    }
+
+    [data-element="number"] [data-part="digit"] {
+        block-size: 1em;
+        line-height: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-element="number"] [data-part="strip"] {
+            transition: none;
+        }
+    }
+}

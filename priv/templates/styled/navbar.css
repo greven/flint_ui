@@ -1,0 +1,342 @@
+@layer components {
+    /* Navbar. Inputs: `--fl-navbar-gap`, `--fl-navbar-text`, `--fl-navbar-text-active`,
+     * `--fl-navbar-highlight`, `--fl-navbar-active`, `--fl-navbar-color`. */
+    [data-element="navbar"][data-navbar] {
+        --fl-navbar-color: var(--fl-tone, var(--fl-color-text));
+        --fl-navbar-active: color-mix(in oklab, var(--fl-tone-soft, var(--fl-color-surface-strong)) 50%, transparent);
+        --fl-navbar-text-active: var(--fl-tone-text, var(--fl-color-text));
+
+        --__fl-navbar-indicator-padding: 6px;
+
+        /* Item inline padding lives on the root so `bleed` derives its inset from it. */
+        --__fl-navbar-item-padding-inline: var(--fl-control-padding-x-sm);
+
+        font-family: var(--fl-font-sans);
+        color: var(--fl-navbar-text, var(--fl-color-text-muted));
+    }
+
+    [data-element="navbar"][data-navbar][data-color="neutral"] {
+        --fl-navbar-color: var(--fl-color-text);
+        --fl-navbar-active: color-mix(in oklab, var(--fl-color-surface-strong) 80%, transparent);
+        --fl-navbar-text-active: var(--fl-color-text);
+    }
+
+    /* Minimal paints plain links with no fill or rule. */
+
+    [data-element="navbar"][data-navbar][data-disabled] {
+        opacity: var(--fl-disabled-opacity, 0.5);
+        pointer-events: none;
+    }
+
+    [data-element="navbar"][data-navbar] > [data-part="list"] {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--fl-navbar-gap, var(--fl-spacing-xs));
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    [data-element="navbar"][data-gap="0"] {
+        --fl-navbar-gap: 0;
+    }
+
+    [data-element="navbar"][data-gap="sm"] {
+        --fl-navbar-gap: var(--fl-spacing-sm);
+    }
+
+    [data-element="navbar"][data-gap="md"] {
+        --fl-navbar-gap: var(--fl-spacing-md);
+    }
+
+    [data-element="navbar"][data-gap="lg"] {
+        --fl-navbar-gap: var(--fl-spacing-lg);
+    }
+
+    [data-element="navbar"][data-gap="xl"] {
+        --fl-navbar-gap: var(--fl-spacing-xl);
+    }
+
+    [data-element="navbar"][data-gap="2xl"] {
+        --fl-navbar-gap: var(--fl-spacing-2xl);
+    }
+
+    [data-element="navbar"][data-gap="3xl"] {
+        --fl-navbar-gap: var(--fl-spacing-3xl);
+    }
+
+    /* Outlined, grow, and overflow each need one unwrapped row. */
+    [data-element="navbar"][data-variant="outlined"] > [data-part="list"],
+    [data-element="navbar"][data-grow] > [data-part="list"],
+    [data-element="navbar"][data-navbar]:is([data-scrollable], [data-fadable]) > [data-part="list"] {
+        flex-wrap: nowrap;
+    }
+
+    /* Grow shares the available width; overflow owns the item width. */
+    [data-element="navbar"][data-grow]:not([data-scrollable]):not([data-fadable])
+        > [data-part="list"]
+        > :is([data-element="navbar_item"], [data-element="navbar_menu"]) {
+        flex: 1 1 0;
+    }
+
+    [data-element="navbar"][data-grow]:not([data-scrollable]):not([data-fadable]) > [data-part="list"] > [data-element="navbar_item"] > [data-part="content"],
+    [data-element="navbar"][data-grow]:not([data-scrollable]):not([data-fadable]) > [data-part="list"] > [data-element="navbar_menu"] > [data-part="trigger"] {
+        inline-size: 100%;
+        justify-content: center;
+    }
+
+    [data-element="navbar"][data-justify="center"] > [data-part="list"] {
+        justify-content: center;
+    }
+
+    [data-element="navbar"][data-justify="end"] > [data-part="list"] {
+        justify-content: flex-end;
+    }
+
+    [data-element="navbar"][data-justify="between"] > [data-part="list"] {
+        justify-content: space-between;
+    }
+
+    /* Overflow makes the list a horizontal scroller; `fadable` also scrolls to show the fade. */
+    [data-element="navbar"][data-navbar]:is([data-scrollable], [data-fadable]) > [data-part="list"] {
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: thin;
+        scroll-behavior: smooth;
+    }
+
+    [data-element="navbar"][data-navbar][data-fadable] > [data-part="list"] {
+        scrollbar-width: none;
+    }
+
+    [data-element="navbar"][data-navbar][data-fadable] > [data-part="list"]::-webkit-scrollbar {
+        display: none;
+    }
+
+    [data-element="navbar"][data-navbar]:is([data-scrollable], [data-fadable])
+        > [data-part="list"]
+        > :is([data-element="navbar_item"], [data-element="navbar_menu"]) {
+        flex: 0 0 auto;
+    }
+
+    [data-element="navbar"][data-navbar][data-fadable] > [data-part="list"][data-fade-start] {
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl-spacing-xl));
+        mask-image: linear-gradient(to right, transparent, #000 var(--fl-spacing-xl));
+    }
+
+    [data-element="navbar"][data-navbar][data-fadable] > [data-part="list"][data-fade-end] {
+        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--fl-spacing-xl)), transparent);
+        mask-image: linear-gradient(to right, #000 calc(100% - var(--fl-spacing-xl)), transparent);
+    }
+
+    [data-element="navbar"][data-navbar][data-fadable] > [data-part="list"][data-fade-start][data-fade-end] {
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl-spacing-xl), #000 calc(100% - var(--fl-spacing-xl)), transparent);
+        mask-image: linear-gradient(to right, transparent, #000 var(--fl-spacing-xl), #000 calc(100% - var(--fl-spacing-xl)), transparent);
+    }
+
+    [data-element="navbar"][data-bleed] {
+        margin-inline: calc(-1 * (var(--__fl-navbar-item-padding-inline) + 1px));
+    }
+
+    [data-element="navbar"][data-navbar][data-size="xs"] {
+        --__fl-navbar-item-padding-inline: var(--fl-control-padding-x-xs);
+    }
+
+    [data-element="navbar"][data-navbar][data-size="sm"] {
+        --__fl-navbar-item-padding-inline: var(--fl-control-padding-x-sm);
+    }
+
+    [data-element="navbar"][data-navbar][data-size="lg"] {
+        --__fl-navbar-item-padding-inline: var(--fl-control-padding-x-md);
+    }
+
+    [data-element="navbar"][data-navbar][data-size="xl"] {
+        --__fl-navbar-item-padding-inline: var(--fl-control-padding-x-lg);
+    }
+
+    [data-element="navbar"][data-size="xs"]
+        :is(
+            [data-element="navbar_item"] > [data-part="content"],
+            [data-element="navbar_menu"] > [data-part="trigger"],
+            [data-element="navbar_menu_item"] > [data-part="content"]
+        ) {
+        min-block-size: var(--fl-control-height-xs);
+        padding-inline: var(--__fl-navbar-item-padding-inline);
+        font-size: var(--fl-control-font-size-xs);
+        line-height: var(--fl-control-line-height-xs);
+    }
+
+    [data-element="navbar"][data-size="xs"]
+        :is([data-element="navbar_item"] > [data-part="content"], [data-element="navbar_menu_item"] > [data-part="content"]) {
+        gap: var(--fl-control-gap-xs);
+    }
+
+    [data-element="navbar"][data-size="sm"]
+        :is(
+            [data-element="navbar_item"] > [data-part="content"],
+            [data-element="navbar_menu"] > [data-part="trigger"],
+            [data-element="navbar_menu_item"] > [data-part="content"]
+        ) {
+        min-block-size: var(--fl-control-height-sm);
+        padding-inline: var(--__fl-navbar-item-padding-inline);
+        font-size: var(--fl-control-font-size-xs);
+        line-height: var(--fl-control-line-height-sm);
+    }
+
+    [data-element="navbar"][data-size="sm"]
+        :is([data-element="navbar_item"] > [data-part="content"], [data-element="navbar_menu_item"] > [data-part="content"]) {
+        gap: var(--fl-control-gap-xs);
+    }
+
+    [data-element="navbar"][data-size="lg"]
+        :is(
+            [data-element="navbar_item"] > [data-part="content"],
+            [data-element="navbar_menu"] > [data-part="trigger"],
+            [data-element="navbar_menu_item"] > [data-part="content"]
+        ) {
+        min-block-size: var(--fl-control-height-lg);
+        padding-inline: var(--__fl-navbar-item-padding-inline);
+        font-size: var(--fl-control-font-size-md);
+        line-height: var(--fl-control-line-height-lg);
+    }
+
+    [data-element="navbar"][data-size="lg"]
+        :is([data-element="navbar_item"] > [data-part="content"], [data-element="navbar_menu_item"] > [data-part="content"]) {
+        gap: var(--fl-control-gap-md);
+    }
+
+    [data-element="navbar"][data-size="xl"]
+        :is(
+            [data-element="navbar_item"] > [data-part="content"],
+            [data-element="navbar_menu"] > [data-part="trigger"],
+            [data-element="navbar_menu_item"] > [data-part="content"]
+        ) {
+        min-block-size: var(--fl-control-height-xl);
+        padding-inline: var(--__fl-navbar-item-padding-inline);
+        font-size: var(--fl-control-font-size-lg);
+        line-height: var(--fl-control-line-height-xl);
+    }
+
+    [data-element="navbar"][data-size="xl"]
+        :is([data-element="navbar_item"] > [data-part="content"], [data-element="navbar_menu_item"] > [data-part="content"]) {
+        gap: var(--fl-control-gap-lg);
+    }
+
+    [data-element="navbar"][data-size="xs"] [data-element="navbar_menu"] > [data-part="trigger"] {
+        gap: var(--fl-control-gap-xs);
+    }
+
+    [data-element="navbar"][data-size="sm"] [data-element="navbar_menu"] > [data-part="trigger"] {
+        gap: var(--fl-control-gap-sm);
+    }
+
+    [data-element="navbar"][data-size="xs"]
+        :is([data-element="navbar_item"], [data-element="navbar_menu"], [data-element="navbar_menu_item"])
+        [data-element="icon"] {
+        --fl-icon-size: var(--fl-control-icon-xs);
+    }
+
+    [data-element="navbar"][data-size="sm"]
+        :is([data-element="navbar_item"], [data-element="navbar_menu"], [data-element="navbar_menu_item"])
+        [data-element="icon"] {
+        --fl-icon-size: var(--fl-control-icon-sm);
+    }
+
+    [data-element="navbar"][data-size="lg"]
+        :is([data-element="navbar_item"], [data-element="navbar_menu"], [data-element="navbar_menu_item"])
+        [data-element="icon"] {
+        --fl-icon-size: var(--fl-control-icon-lg);
+    }
+
+    [data-element="navbar"][data-size="xl"]
+        :is([data-element="navbar_item"], [data-element="navbar_menu"], [data-element="navbar_menu_item"])
+        [data-element="icon"] {
+        --fl-icon-size: var(--fl-control-icon-xl);
+    }
+
+    [data-element="navbar"][data-size="xs"] [data-element="navbar_menu"] > [data-part="trigger"] > [data-part="indicator"] {
+        inline-size: var(--fl-control-icon-xs);
+        block-size: var(--fl-control-icon-xs);
+    }
+
+    [data-element="navbar"][data-size="sm"] [data-element="navbar_menu"] > [data-part="trigger"] > [data-part="indicator"] {
+        inline-size: var(--fl-control-icon-sm);
+        block-size: var(--fl-control-icon-sm);
+    }
+
+    [data-element="navbar"][data-size="lg"] [data-element="navbar_menu"] > [data-part="trigger"] > [data-part="indicator"] {
+        inline-size: var(--fl-control-icon-lg);
+        block-size: var(--fl-control-icon-lg);
+    }
+
+    [data-element="navbar"][data-size="xl"] [data-element="navbar_menu"] > [data-part="trigger"] > [data-part="indicator"] {
+        inline-size: var(--fl-control-icon-xl);
+        block-size: var(--fl-control-icon-xl);
+    }
+
+    /* Outlined: the list pads items off the shared rule, and the indicator sits
+     * on it; `outline={false}` drops only the paint so metrics do not move. */
+    [data-element="navbar"][data-variant="outlined"] > [data-part="list"] {
+        padding-block: var(--__fl-navbar-indicator-padding);
+        border-block-end: 1px solid var(--fl-color-border);
+    }
+
+    /* When a container supplies the edge, dropping the rule's paint avoids a second line. */
+    [data-element="navbar"]:not([data-outline]) > [data-part="list"] {
+        border-block-end-color: transparent;
+    }
+
+    [data-element="navbar"][data-variant="outlined"] > [data-part="list"] > [data-element="navbar_item"] > [data-part="content"],
+    [data-element="navbar"][data-variant="outlined"] > [data-part="list"] > [data-element="navbar_menu"] > [data-part="trigger"] {
+        position: relative;
+    }
+
+    [data-element="navbar"][data-variant="outlined"] > [data-part="list"] > [data-element="navbar_item"] > [data-part="content"]::after,
+    [data-element="navbar"][data-variant="outlined"] > [data-part="list"] > [data-element="navbar_menu"] > [data-part="trigger"]::after {
+        content: "";
+        position: absolute;
+        inset-inline: var(--fl-spacing-sm);
+        bottom: calc(-1 * var(--__fl-navbar-indicator-padding) - 2px);
+        height: 2px;
+        border-radius: var(--fl-radius-full);
+        background: transparent;
+        transform: scaleX(0.6);
+        transition:
+            background-color var(--fl-duration-fast) var(--fl-ease-out),
+            transform var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="navbar"][data-variant="outlined"] > [data-part="list"] > [data-element="navbar_item"][data-active] > [data-part="content"]::after,
+    [data-element="navbar"][data-variant="outlined"] > [data-part="list"] > [data-element="navbar_menu"] > [data-part="trigger"][data-state="open"]::after,
+    [data-element="navbar"][data-variant="outlined"] > [data-part="list"] > [data-element="navbar_menu"][data-active] > [data-part="trigger"]::after {
+        background: var(--fl-navbar-color);
+        transform: scaleX(1);
+        transition:
+            background-color var(--fl-duration-base) var(--fl-ease-out),
+            transform var(--fl-duration-base) var(--fl-ease-out);
+    }
+
+    /* The scroll container clips at its padding edge, so keep the indicator above the rule. */
+    [data-element="navbar"][data-variant="outlined"]:is([data-scrollable], [data-fadable])
+        > [data-part="list"]
+        > [data-element="navbar_item"]
+        > [data-part="content"]::after,
+    [data-element="navbar"][data-variant="outlined"]:is([data-scrollable], [data-fadable])
+        > [data-part="list"]
+        > [data-element="navbar_menu"]
+        > [data-part="trigger"]::after {
+        bottom: calc(-1 * var(--fl-spacing-sm) - 1px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-element="navbar"][data-variant="outlined"] > [data-part="list"] > [data-element="navbar_item"] > [data-part="content"]::after,
+        [data-element="navbar"][data-variant="outlined"] > [data-part="list"] > [data-element="navbar_menu"] > [data-part="trigger"]::after {
+            transition: none;
+        }
+
+        [data-element="navbar"][data-navbar]:is([data-scrollable], [data-fadable]) > [data-part="list"] {
+            scroll-behavior: auto;
+        }
+    }
+}

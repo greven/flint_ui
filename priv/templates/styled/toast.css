@@ -1,0 +1,353 @@
+@layer components {
+    /* Toast. Inputs: `--fl-toast-color`, `-color-content`, `-text`, `-soft`,
+     * `-soft-border`. */
+    [data-element="toast"] {
+        --fl-toast-color: var(--fl-tone, var(--fl-color-inverted));
+        --fl-toast-color-content: var(--fl-tone-on, var(--fl-color-text-inverted));
+        --fl-toast-text: var(--fl-color-text);
+        --fl-toast-soft: var(--fl-tone-soft, color-mix(in oklab, var(--fl-toast-color) 10%, var(--fl-color-surface)));
+        --fl-toast-soft-border: var(--fl-tone-soft-border, color-mix(in oklab, var(--fl-toast-color) var(--fl-border-strength-soft), var(--fl-color-surface)));
+        --fl-close-button-size: 1.5rem;
+        --fl-close-button-icon-size: var(--fl-control-icon-sm);
+        --_fl-toast-padding-block: var(--fl-spacing-sm);
+        --_fl-toast-padding-inline: calc(var(--fl-spacing-md) + var(--fl-spacing));
+        --_fl-toast-gap: var(--fl-spacing-sm);
+        --_fl-toast-icon-size: var(--fl-control-icon-lg);
+        --_fl-toast-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+        /* The toast is a raised surface, so filled controls read the raised fill and one elevation step. */
+        --fl-control-surface: var(--fl-color-surface-raised);
+        --fl-control-surface-border: initial;
+        --fl-control-surface-text: initial;
+        --fl-control-tinted: initial;
+        --fl-control-tinted-border: initial;
+        --fl-control-tinted-text: initial;
+        --fl-control-shadow: var(--fl-shadow-sm);
+
+        position: relative;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: start;
+        box-sizing: border-box;
+        inline-size: 100%;
+        gap: var(--_fl-toast-gap);
+        padding-block: var(--_fl-toast-padding-block, var(--fl-spacing-md));
+        padding-inline: var(--_fl-toast-padding-inline, calc(var(--fl-spacing-md) + var(--fl-spacing)));
+        overflow: hidden;
+        border: 1px solid var(--fl-color-border);
+        border-radius: var(--fl-radius-lg);
+        background: var(--fl-color-surface-raised);
+        color: var(--fl-color-text-toned);
+        box-shadow: var(--fl-shadow-sm);
+        font-family: var(--fl-font-sans);
+        font-size: var(--fl-font-size-sm);
+        line-height: 1.25;
+        pointer-events: auto;
+        animation: fl-pop-in var(--fl-duration-slow) var(--_fl-toast-ease);
+    }
+
+    /* Added after the enter animation; a stack reorder must not replay `fl-pop-in`. */
+    [data-element="toast"].fl-toast-settled {
+        animation: none;
+    }
+
+    /* A shown icon replaces the accent edge; the two never appear together. */
+    [data-element="toast"]:where(:not([data-variant]), [data-variant="surface"]):not(:has(> [data-part="icon"]))::before {
+        content: "";
+        position: absolute;
+        inset-block: 0.25rem;
+        inset-inline-start: 0.25rem;
+        inline-size: 0.25rem;
+        background: var(--fl-toast-color);
+        border-radius: var(--fl-radius-lg);
+    }
+
+    [data-element="toast"][data-color="neutral"] {
+        --fl-toast-color: var(--fl-color-text-toned);
+    }
+
+    /* Variants: `surface` is the implicit default; the others replace fill, edge, and text. */
+    [data-element="toast"][data-variant="soft"],
+    [data-element="toast"][data-variant="outline"] {
+        --fl-toast-text: var(--fl-tone-text, var(--fl-color-text));
+        border-color: var(--fl-toast-soft-border);
+        color: var(--fl-toast-text);
+    }
+
+    [data-element="toast"][data-variant="soft"] {
+        background: color-mix(in oklab, var(--fl-toast-soft) calc(var(--fl-tint-opacity, 0.9) * 100%), transparent);
+    }
+
+    [data-element="toast"][data-variant="outline"] {
+        background: transparent;
+        border-color: var(--fl-toast-color);
+    }
+
+    /* Soft and outline toasts are tinted surfaces, so nested filled controls take the tinted step. */
+    [data-element="toast"]:is([data-variant="soft"], [data-variant="outline"]) {
+        --fl-control-tinted: color-mix(in oklab, var(--fl-toast-color) 12%, var(--fl-toast-soft));
+        --fl-control-tinted-border: var(--fl-toast-soft-border);
+        --fl-control-tinted-text: var(--fl-toast-text);
+    }
+
+    [data-element="toast"][data-variant="solid"] {
+        border-color: color-mix(in oklab, var(--fl-toast-color), oklch(0% 0 0) var(--fl-border-strength-solid));
+        background: var(--fl-toast-color);
+        color: var(--fl-toast-color-content);
+    }
+
+    [data-element="toast"][data-variant="solid"]::before {
+        display: none;
+    }
+
+    [data-element="toast"] > [data-part="icon"] {
+        display: inline-flex;
+        grid-column: 1;
+        grid-row: 1;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        margin-block-start: calc((var(--fl-line-height-sm) - var(--_fl-toast-icon-size)) / 2);
+        color: var(--fl-toast-color);
+        --fl-icon-size: var(--_fl-toast-icon-size);
+    }
+
+    [data-element="toast"] > [data-part="icon"] > [data-element="icon"] {
+        inline-size: var(--fl-icon-size);
+        block-size: var(--fl-icon-size);
+    }
+
+    /* On the surface treatment a shown icon is a large solid intent badge. */
+    [data-element="toast"]:where(:not([data-variant]), [data-variant="surface"]) > [data-part="icon"] {
+        align-self: center;
+        inline-size: calc(var(--_fl-toast-icon-size) * 1.5);
+        block-size: calc(var(--_fl-toast-icon-size) * 1.5);
+        margin-block-start: 0;
+        border-radius: var(--fl-radius-full);
+        background: var(--fl-toast-color);
+        color: var(--fl-toast-color-content);
+    }
+
+    [data-element="toast"][data-variant="solid"] > [data-part="icon"] {
+        color: var(--fl-toast-color-content);
+    }
+
+    [data-element="toast"] > [data-part="content"] {
+        display: grid;
+        grid-column: 2;
+        grid-row: 1;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-content: start;
+        gap: var(--fl-spacing-xs);
+        min-inline-size: 0;
+    }
+
+    /* A title-only or body-only toast centers its single line against the close button. */
+    [data-element="toast"]:has(> [data-part="content"] > [data-part="title"]:only-child) > [data-part="content"],
+    [data-element="toast"]:has(> [data-part="content"] > [data-part="body"]:only-child) > [data-part="content"],
+    [data-element="toast"]:has(> [data-part="content"] > [data-part="title"]:only-child) > [data-part="icon"],
+    [data-element="toast"]:has(> [data-part="content"] > [data-part="body"]:only-child) > [data-part="icon"] {
+        align-self: center;
+    }
+
+    [data-element="toast"]:has(> [data-part="content"] > [data-part="title"]:only-child) > [data-part="icon"],
+    [data-element="toast"]:has(> [data-part="content"] > [data-part="body"]:only-child) > [data-part="icon"] {
+        margin-block-start: 0;
+    }
+
+    /* Without an icon the content starts in the first track instead of leaving an empty column. */
+    [data-element="toast"]:not(:has(> [data-part="icon"])) {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    [data-element="toast"]:not(:has(> [data-part="icon"])) > [data-part="content"] {
+        grid-column: 1;
+    }
+
+    [data-element="toast"]:not(:has(> [data-part="icon"])) > [data-part="close"] {
+        grid-column: 2;
+    }
+
+    /* With no icon the accent edge takes its place, so inset the content to keep the same air. */
+    [data-element="toast"]:where(:not([data-variant]), [data-variant="surface"]):not(:has(> [data-part="icon"])) > [data-part="content"] {
+        padding-inline-start: var(--fl-spacing-xs);
+    }
+
+    [data-element="toast"] [data-part="title"] {
+        margin: 0;
+        color: currentColor;
+        font-weight: var(--fl-font-weight-semibold);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="toast"]:where(:not([data-variant]), [data-variant="surface"]) [data-part="title"] {
+        color: var(--fl-color-text);
+    }
+
+    [data-element="toast"] [data-part="body"] {
+        color: currentColor;
+        overflow-wrap: anywhere;
+    }
+
+    /* Inline icons in the body follow the copy's size, not the standalone icon scale. */
+    [data-element="toast"] [data-part="body"] [data-element="icon"] {
+        --fl-icon-size: 1em;
+    }
+
+    /* Body copy is quieter only under a title; solid keeps full strength. */
+    [data-element="toast"]:not([data-variant="solid"]):has(> [data-part="content"] > [data-part="title"]) > [data-part="content"] > [data-part="body"] {
+        color: light-dark(color-mix(in oklab, currentColor 90%, black), color-mix(in oklab, currentColor 80%, white));
+    }
+
+    [data-element="toast"] [data-part="inline-actions"] {
+        display: flex;
+        grid-column: 2;
+        grid-row: 1;
+        flex-wrap: wrap;
+        align-items: center;
+        align-self: start;
+        gap: var(--fl-spacing-xs);
+    }
+
+    [data-element="toast"] [data-part="actions"] {
+        display: flex;
+        grid-column: 1 / -1;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--fl-spacing-xs);
+        margin-block-start: var(--fl-spacing-xs);
+    }
+
+    [data-element="toast"] [data-part="body"] {
+        grid-column: 1 / -1;
+    }
+
+    [data-element="toast"] [data-part="inline-actions"] + [data-part="body"] {
+        margin-block-start: 0;
+    }
+
+    [data-element="toast"] > [data-part="close"] {
+        grid-column: 3;
+        grid-row: 1;
+        align-self: start;
+        color: currentColor;
+    }
+
+    [data-element="toast"]:where(:not([data-variant]), [data-variant="surface"]):has(> [data-part="icon"]) > [data-part="close"] {
+        align-self: center;
+    }
+
+    [data-element="toast"][data-variant="solid"] > [data-part="close"] {
+        color: var(--fl-toast-color-content);
+    }
+
+    /* The countdown band is decorative; `data-paused` pauses it. */
+    [data-element="toast"][data-timer] > [data-part="timer"] {
+        position: absolute;
+        inset-inline: 0;
+        inset-block-end: 0;
+        block-size: 2px;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    [data-element="toast"] > [data-part="timer"] > [data-part="timer-fill"] {
+        display: block;
+        block-size: 100%;
+        inline-size: 100%;
+        background: color-mix(in oklab, var(--fl-toast-color) 30%, transparent);
+        transform-origin: left;
+        animation: fl-toast-timer var(--fl-toast-timer-duration, 0ms) linear forwards;
+    }
+
+    [data-element="toast"][data-variant="solid"] > [data-part="timer"] > [data-part="timer-fill"] {
+        background: color-mix(in oklab, var(--fl-toast-color-content) 40%, transparent);
+    }
+
+    [data-element="toaster"][data-paused] [data-part="timer-fill"] {
+        animation-play-state: paused;
+    }
+
+    [dir="rtl"] [data-element="toast"] > [data-part="timer"] > [data-part="timer-fill"] {
+        transform-origin: right;
+    }
+
+    @keyframes fl-toast-timer {
+        from {
+            transform: scaleX(1);
+        }
+        to {
+            transform: scaleX(0);
+        }
+    }
+
+    [data-element="toast"] > [data-part="progress"] {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        inline-size: 100%;
+        block-size: 0.25rem;
+        overflow: hidden;
+        border: 0;
+        border-radius: var(--fl-radius-full, 999px);
+        background: color-mix(in oklab, currentColor 14%, transparent);
+        accent-color: var(--fl-toast-color);
+    }
+
+    [data-element="toast"][data-spacing="sm"] {
+        --_fl-toast-padding-block: var(--fl-spacing-xs);
+        --_fl-toast-padding-inline: calc(var(--fl-spacing-sm) + var(--fl-spacing));
+        --_fl-toast-gap: var(--fl-spacing-xs);
+        --_fl-toast-icon-size: var(--fl-control-icon-md);
+    }
+
+    [data-element="toast"][data-spacing="lg"] {
+        --_fl-toast-padding-block: var(--fl-spacing-md);
+        --_fl-toast-padding-inline: calc(var(--fl-spacing-lg) + var(--fl-spacing));
+        --_fl-toast-gap: var(--fl-spacing-md);
+        --_fl-toast-icon-size: var(--fl-control-icon-xl);
+    }
+
+    [data-element="toast"]:where(:not([data-variant]), [data-variant="surface"]):has(> [data-part="icon"]) {
+        --_fl-toast-gap: var(--fl-spacing-md);
+    }
+
+    [data-element="toast"][data-spacing="sm"]:where(:not([data-variant]), [data-variant="surface"]):has(> [data-part="icon"]) {
+        --_fl-toast-gap: var(--fl-spacing-sm);
+    }
+
+    [data-element="toast"][data-spacing="lg"]:where(:not([data-variant]), [data-variant="surface"]):has(> [data-part="icon"]) {
+        --_fl-toast-gap: var(--fl-spacing-lg);
+    }
+
+    /* Shadow is on by default; `shadow={false}` removes it. */
+    [data-element="toast"]:not([data-shadow]) {
+        box-shadow: 0 0 #0000;
+    }
+
+    /* `pan-y` keeps vertical scrolling native while the hook tracks a horizontal drag. */
+    [data-element="toast"][data-swipe] {
+        touch-action: pan-y;
+    }
+
+    [data-element="toast"][data-swiping] {
+        animation: none;
+        user-select: none;
+    }
+
+    /* The hook marks a toast closing while it waits for the server patch. */
+    [data-element="toast"][data-state="closing"] {
+        pointer-events: none;
+    }
+
+    /* Two classes share this exit; LiveView's toggle must not replay the hook's fade. */
+    [data-element="toast"]:is(.fl-toast-leave, .fl-toast-exit) {
+        animation: fl-pop-out var(--fl-duration-slow) var(--_fl-toast-ease) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-element="toast"],
+        [data-element="toast"]:is(.fl-toast-leave, .fl-toast-exit) {
+            animation: none;
+        }
+    }
+}

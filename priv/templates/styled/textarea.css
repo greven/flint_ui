@@ -1,0 +1,34 @@
+@layer components {
+    /* Textarea anatomy. Inputs: `--fl-textarea-min-rows`, `-max-rows`. The field primitive supplies the chrome and label stack; this owns layout and autogrow. */
+    [data-element="textarea"][data-textarea] > [data-part="control"] {
+        display: block;
+        min-block-size: calc(var(--fl-control-height-lg) * 2);
+        margin: 0;
+        padding-block: var(--fl-spacing-sm);
+        block-size: auto;
+        resize: vertical;
+    }
+
+    [data-element="textarea"][data-resize="none"][data-textarea] > [data-part="control"] {
+        resize: none;
+    }
+
+    [data-element="textarea"][data-resize="horizontal"][data-textarea] > [data-part="control"] {
+        resize: horizontal;
+    }
+
+    [data-element="textarea"][data-resize="both"][data-textarea] > [data-part="control"] {
+        resize: both;
+    }
+
+    /* `field-sizing` follows content; the row limits clamp it, and browsers without it keep the native rows height. */
+    [data-element="textarea"][data-autogrow][data-textarea] > [data-part="control"] {
+        field-sizing: content;
+        block-size: auto;
+        min-block-size: calc(var(--fl-textarea-min-rows, 2) * 1lh + 2 * var(--fl-spacing-sm) + 2px);
+        max-block-size: calc(var(--fl-textarea-max-rows, 8) * 1lh + 2 * var(--fl-spacing-sm) + 2px);
+        overflow-y: auto;
+        /* Dragging the handle pins a height content sizing cannot override, so autogrow turns resize off. */
+        resize: none;
+    }
+}

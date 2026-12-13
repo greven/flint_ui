@@ -2,23 +2,18 @@ defmodule FlintUI.Styled.Color do
   @moduledoc """
   Resolves the `color` prop of a generated wrapper.
 
-  Known semantic roles and the absolute tones (`dark` and `light`) stay on
-  `data-color`, so the theme's value rules apply unchanged. Any other value is
-  parsed as a raw color and expanded into the component's public color inputs.
-  The fill is used exactly, labels and text are derived for WCAG contrast,
-  preferring the requested color and moving only its lightness when it would be
-  unreadable.
+  Known semantic roles and palette hues stay on `data-color`, so the theme's
+  value rules apply unchanged. Any other value is parsed as a raw color and
+  expanded into the component's public color inputs. The fill and text are used
+  exactly; the label picks the stronger of white and black, and the tint mixes
+  the color over the surface. Arbitrary colors are best-effort: if a raw color
+  is unreadable as text, that is the caller's choice.
 
   Any palette hue name (`red`, `orange`, `yellow`, `green`, `cyan`, `blue`,
   `indigo`, `purple`, `pink`, `gray`) is also a presence hook. The active
   palette decides what the hue looks like, so the same component follows
   `data-palette` without a rebuild. Hue names are not semantic roles: they do
   not follow role remaps, but they do follow the palette and the color scheme.
-
-  The absolute tones are not semantic roles: they have no scale and do not
-  appear in the registry's documented `color` values. They are accepted
-  everywhere the prop is free-form so a component can opt into a fixed dark or
-  light fill without adding it to the public value list.
 
   The derived values are inline custom properties, so an explicit `style` on the
   instance wins over them.
@@ -43,13 +38,11 @@ defmodule FlintUI.Styled.Color do
   """
 
   alias FlintUI.Palette
-  alias FlintUI.Palette.{Color, Contrast}
 
-  @roles ~w(primary secondary success info warning danger neutral inherit)
-  @absolute ~w(dark light)
+  alias FlintUI.Palette.{Color, Tone}
+
+  @roles Palette.role_names() ++ ["inherit"]
   @hues Palette.hue_names()
-  # White is kept for image-like labels until it misses the 3:1 large-text floor.
-  @prefer_white_min_contrast 3.0
 
   # Saturated hues used for deterministic initials. Neutrals are deliberately
   # omitted so every name lands on a readable, recognisable fill.
@@ -74,8 +67,7 @@ defmodule FlintUI.Styled.Color do
   Expands a raw color prop into the wrapper's assigns.
 
   Known values only set the presence hook; raw values also merge the derived
-  style into `rest`. The absolute tones are known everywhere, even when an entry
-  omits them from its public value list.
+  style into `rest`.
 
   `:prop` names the prop to read (default `:color`) and `:data` names the hook
   assign it produces (default `:data_color`), so a component can resolve a
@@ -181,11 +173,10 @@ defmodule FlintUI.Styled.Color do
   def initials_color(_name), do: "neutral"
 
   # Resolves a free-form color once, so `valid?/1` and `apply/3` agree on what
-  # is accepted. A role, absolute tone, or palette hue is a presence hook;
-  # everything else is a raw color, with the CSS string used as the fill.
+  # is accepted. A role or palette hue is a presence hook; everything else is a
+  # raw color, with the CSS string used as the fill.
   defp resolve(value, roles) when is_binary(value) do
-    if value in roles or value in @absolute or value in @hues or
-         value in Palette.extra_hue_names() do
+    if value in roles or value in @hues or value in Palette.extra_hue_names() do
       {:hook, value}
     else
       raw(value)
@@ -219,62 +210,12 @@ defmodule FlintUI.Styled.Color do
   end
 
   @doc false
-  # The derived values for a raw color. Text values are `{light, dark}` pairs;
-  # the label on a fill is a single scheme-independent color. The role text is
-  # scored against the tinted surface, the stricter background in both schemes.
-  #
-  # `:soft` and `:soft_border` mirror the theme's tinted-input fallbacks, so a
-  # component whose pressed state carries its own raw color can write the tinted
-  # pair for that color instead of reusing the untoggled one.
+  # The derived values for a raw color. The fill and text are the requested
+  # color; the label is a single scheme-independent color.
   def derive(source, color, opts \\ []) do
-    target = Contrast.aa()
-    light = Contrast.light_background()
-    dark = Contrast.dark_background()
-
-    %{
-      fill: source,
-      on_fill: on_fill(color, opts),
-      on_text: {
-        readable(source, color, tint(color, light), target),
-        readable(source, color, tint(color, dark), target)
-      },
-      soft: "color-mix(in oklab, #{source} 10%, var(--fl-color-surface))",
-      soft_border:
-        "color-mix(in oklab, #{source} var(--fl-border-strength-soft), var(--fl-color-surface))"
-    }
+    Tone.raw_tokens(source, color, opts)
   end
 
-  defp on_fill(color, opts) do
-    white = Contrast.ratio(color.css, Color.white()) || 0.0
-    black = Contrast.ratio(color.css, Color.black()) || 0.0
-
-    case Keyword.get(opts, :on_fill, :best) do
-      :prefer_white ->
-        if white >= @prefer_white_min_contrast, do: Color.white(), else: Color.black()
-
-      _ ->
-        if white >= black, do: Color.white(), else: Color.black()
-    end
-  end
-
-  # Keep the requested color when it clears the target. Otherwise mix it toward
-  # black (on a light surface) or white (on a dark one) just enough to pass.
-  defp readable(source, color, background, target) do
-    endpoint =
-      if (Contrast.luminance(background) || 0.0) >= 0.5, do: Color.black(), else: Color.white()
-
-    case Contrast.mix_to_target(color.css, [background], target, endpoint) do
-      {_value, 0} -> source
-      {_value, percent} -> "color-mix(in oklab, #{color.css}, #{endpoint} #{percent}%)"
-    end
-  end
-
-  # The text carries the color over both the page and tinted surfaces, so score
-  # it against the tint the tinted variants paint, the stricter background.
-  defp tint(color, background), do: Contrast.mix(color.css, background, 0.15)
-
-  defp format({same, same}), do: same
-  defp format({light, dark}), do: "light-dark(#{light}, #{dark})"
   defp format(value), do: value
 
   defp put_assign(assigns, key, value) do
@@ -303,8 +244,7 @@ defmodule FlintUI.Styled.Color do
     """
     invalid color #{inspect(value)} for the `#{prop}` prop.
 
-    Use a semantic role (#{Enum.join(roles, ", ")}), an absolute tone
-    (#{Enum.join(@absolute, ", ")}), a palette hue
+    Use a semantic role (#{Enum.join(roles, ", ")}), a palette hue
     (#{Enum.join(Palette.known_hue_names(), ", ")}), or a raw color:
 
       * cyan, pink, gray (the active palette's core shade)

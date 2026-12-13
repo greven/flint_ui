@@ -1,0 +1,4 @@
+/* Cascade order: the reset and document defaults share `base` (reset is
+ * emitted first), utilities win over components, and the internal `focus`
+ * layer stays last. */
+@layer base, components, utilities, focus;

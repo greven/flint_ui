@@ -1,0 +1,583 @@
+@layer components {
+    /* Shell. Inputs: `--fl-shell-sidebar-size`, `-aside-size`, `-gap`, `-padding`, `-offset`.
+     * Media queries cannot read custom properties, so the widths are literal. */
+    [data-element="shell"] {
+        --fl-shell-sidebar-size: 16rem;
+        --fl-shell-sidebar-drawer-size: var(--fl-shell-sidebar-size);
+        --fl-shell-aside-size: 16rem;
+        --fl-shell-gap: var(--fl-spacing-md);
+        --fl-shell-padding: var(--fl-spacing-lg);
+        --fl-shell-offset: 0px;
+        --fl-shell-inset: 0.5rem;
+        --fl-shell-divider: var(--fl-color-border);
+
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-block-size: 100%;
+        background: var(--fl-color-surface);
+        color: var(--fl-color-text);
+        font-family: var(--fl-font-sans);
+    }
+
+    [data-element="shell"][data-surface="soft"] {
+        background: var(--fl-color-surface-subtle);
+    }
+
+    [data-element="shell"][data-surface="strong"] {
+        background: var(--fl-color-surface-strong);
+    }
+
+    [data-element="shell"][data-surface="transparent"] {
+        background: transparent;
+    }
+
+    [data-element="shell"][data-layout="app"] {
+        block-size: 100dvh;
+        min-block-size: 0;
+        overflow: hidden;
+    }
+
+    [data-element="shell"][data-sidebar-size="sm"] {
+        --fl-shell-sidebar-size: 12rem;
+    }
+
+    [data-element="shell"][data-sidebar-size="lg"] {
+        --fl-shell-sidebar-size: 20rem;
+    }
+
+    [data-element="shell"][data-aside-size="sm"] {
+        --fl-shell-aside-size: 12rem;
+    }
+
+    [data-element="shell"][data-aside-size="lg"] {
+        --fl-shell-aside-size: 20rem;
+    }
+
+    [data-element="shell"][data-gap="none"] {
+        --fl-shell-gap: 0px;
+    }
+
+    [data-element="shell"][data-gap="md"] {
+        --fl-shell-gap: var(--fl-spacing-md);
+    }
+
+    [data-element="shell"][data-gap="sm"] {
+        --fl-shell-gap: var(--fl-spacing-sm);
+    }
+
+    [data-element="shell"][data-gap="lg"] {
+        --fl-shell-gap: var(--fl-spacing-lg);
+    }
+
+    /* The skip link is visually tucked above the shell until focused. */
+    [data-element="shell"] > [data-part="skip"] {
+        position: absolute;
+        inset-block-start: var(--fl-spacing-sm);
+        inset-inline-start: var(--fl-spacing-sm);
+        z-index: 40;
+        padding: var(--fl-spacing-sm) var(--fl-spacing-md);
+        border: 1px solid transparent;
+        border-radius: var(--fl-radius-md);
+        background: var(--fl-color-surface-raised);
+        color: var(--fl-color-text);
+        box-shadow: var(--fl-shadow-md);
+        transform: translateY(-200%);
+        transition: transform var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="shell"] > [data-part="skip"]:focus-visible {
+        outline: none;
+        border-color: var(--fl-focus-border-color, revert-layer);
+        transform: translateY(0);
+    }
+
+    /* The body is a pure grid; a page gutter here would stack with the rail padding. */
+    [data-element="shell"] > [data-part="body"] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        flex: 1 1 auto;
+        gap: var(--fl-shell-gap);
+        min-block-size: 0;
+        min-inline-size: 0;
+    }
+
+    [data-element="shell"][data-layout="app"] > [data-part="body"] {
+        overflow: hidden;
+    }
+
+    [data-element="shell"]:where([data-sidebar][data-sidebar-position="start"]) > [data-part="body"] {
+        grid-template-columns: var(--fl-shell-sidebar-size) minmax(0, 1fr);
+    }
+
+    [data-element="shell"]:where([data-sidebar][data-sidebar-position="end"]) > [data-part="body"] {
+        grid-template-columns: minmax(0, 1fr) var(--fl-shell-sidebar-size);
+    }
+
+    [data-element="shell"]:where([data-aside]:not([data-sidebar])) > [data-part="body"] {
+        grid-template-columns: minmax(0, 1fr) var(--fl-shell-aside-size);
+    }
+
+    [data-element="shell"]:where([data-sidebar][data-aside][data-sidebar-position="start"]) > [data-part="body"] {
+        grid-template-columns:
+            var(--fl-shell-sidebar-size) minmax(0, 1fr)
+            var(--fl-shell-aside-size);
+    }
+
+    [data-element="shell"]:where([data-sidebar][data-aside][data-sidebar-position="end"]) > [data-part="body"] {
+        grid-template-columns:
+            var(--fl-shell-aside-size) minmax(0, 1fr)
+            var(--fl-shell-sidebar-size);
+    }
+
+    /* The sidebar is a Drawer; give it the rail width and let its body carry the padding. */
+    [data-element="shell"] > [data-part="body"] > [data-part="sidebar"] {
+        --fl-drawer-size: var(--fl-shell-sidebar-drawer-size);
+        --fl-drawer-padding: var(--fl-shell-padding);
+
+        min-block-size: 0;
+        min-inline-size: 0;
+    }
+
+    /* In flow the rail keeps its surface; an open overlay is transparent so the scrim shows. */
+    [data-element="shell"] > [data-part="body"] > [data-part="sidebar"][data-state="closed"] {
+        background: var(--fl-color-surface);
+    }
+
+    [data-element="shell"][data-sidebar-surface="transparent"] > [data-part="body"] > [data-part="sidebar"][data-state="closed"] {
+        background: transparent;
+    }
+
+    [data-element="shell"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+        border-block: 0;
+        background: var(--fl-color-surface);
+    }
+
+    /* Only the in-flow rail borrows the shell surface; the off-canvas panel stays opaque. */
+    [data-element="shell"][data-collapse="never"][data-sidebar-surface="transparent"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+        background: transparent;
+    }
+
+    [data-element="shell"][data-sidebar-position="start"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+        border-inline-start: 0;
+        border-inline-end: 1px solid var(--fl-shell-divider);
+    }
+
+    [data-element="shell"][data-sidebar-position="end"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+        border-inline-start: 1px solid var(--fl-shell-divider);
+        border-inline-end: 0;
+    }
+
+    /* Sidebar header and footer stay fixed while the nav body scrolls. */
+    [data-element="shell"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] > [data-part="footer"] {
+        border-block-start-color: var(--fl-shell-divider);
+    }
+
+    [data-element="shell"]:not([data-dividers]) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] > [data-part="footer"] {
+        border-block-start: 0;
+    }
+
+    [data-element="shell"][data-collapse="never"]:not([data-dividers]) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+        border-inline: 0;
+    }
+
+    [data-element="shell"] > [data-part="body"] > [data-part="aside"] {
+        box-sizing: border-box;
+        min-block-size: 0;
+        min-inline-size: 0;
+        padding: var(--fl-shell-padding);
+        background: var(--fl-color-surface-subtle);
+        overflow-y: auto;
+    }
+
+    [data-element="shell"][data-aside-surface="solid"] > [data-part="body"] > [data-part="aside"] {
+        background: var(--fl-color-surface);
+    }
+
+    [data-element="shell"][data-aside-surface="strong"] > [data-part="body"] > [data-part="aside"] {
+        background: var(--fl-color-surface-strong);
+    }
+
+    [data-element="shell"][data-aside-surface="transparent"] > [data-part="body"] > [data-part="aside"] {
+        background: transparent;
+    }
+
+    [data-element="shell"][data-sidebar-position="start"] > [data-part="body"] > [data-part="aside"] {
+        border-inline-start: 1px solid var(--fl-shell-divider);
+    }
+
+    [data-element="shell"]:not([data-sidebar]) > [data-part="body"] > [data-part="aside"],
+    [data-element="shell"][data-sidebar-position="end"] > [data-part="body"] > [data-part="aside"] {
+        border-inline-end: 1px solid var(--fl-shell-divider);
+    }
+
+    [data-element="shell"]:not([data-dividers]) > [data-part="body"] > [data-part="aside"] {
+        border-inline: 0;
+    }
+
+    [data-element="shell"] > [data-part="body"] > [data-part="main"] {
+        min-block-size: 0;
+        min-inline-size: 0;
+    }
+
+    [data-element="shell"][data-layout="app"] > [data-part="body"] > [data-part="main"] {
+        overflow-y: auto;
+    }
+
+    /* `main_inset` panels main only; the whole-body `inset` wins when both are set. */
+    [data-element="shell"][data-main-inset]:not([data-inset]) > [data-part="body"] > [data-part="main"] {
+        box-sizing: border-box;
+        margin: var(--fl-shell-inset);
+        border: 1px solid var(--fl-shell-divider);
+        border-radius: var(--fl-radius-lg);
+        background: var(--fl-color-surface);
+    }
+
+    [data-element="shell"]:not([data-outline])[data-main-inset]:not([data-inset]) > [data-part="body"] > [data-part="main"] {
+        border-color: transparent;
+    }
+
+    /* In app layout the drawer root is the grid cell, so the panel must fill it. */
+    [data-element="shell"][data-layout="app"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+        block-size: 100%;
+    }
+
+    /* In page flow the rails stick below the offset and fill the viewport; in app layout they stretch. */
+    [data-element="shell"][data-layout="page"] > [data-part="body"] > [data-part="aside"] {
+        position: sticky;
+        inset-block-start: var(--fl-shell-offset);
+        align-self: start;
+        min-block-size: calc(100dvh - var(--fl-shell-offset));
+        max-block-size: calc(100dvh - var(--fl-shell-offset));
+    }
+
+    [data-element="shell"][data-collapse="never"][data-layout="page"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+        position: sticky;
+        inset-block-start: var(--fl-shell-offset);
+        min-block-size: calc(100dvh - var(--fl-shell-offset));
+        max-block-size: calc(100dvh - var(--fl-shell-offset));
+        overflow-y: auto;
+    }
+
+    /* Page flow hands overscroll to the document; app layout contains it within each rail. */
+    [data-element="shell"][data-layout="page"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] > [data-part="body"],
+    [data-element="shell"][data-layout="page"] > [data-part="body"] > [data-part="aside"] {
+        overscroll-behavior: auto;
+    }
+
+    /* Inset makes the body the only surface; `overflow: clip` rounds it without scrolling. */
+    [data-element="shell"][data-inset] {
+        background: transparent;
+    }
+
+    [data-element="shell"][data-inset] > [data-part="body"] {
+        box-sizing: border-box;
+        margin: var(--fl-shell-inset);
+        border: 1px solid var(--fl-shell-divider);
+        border-radius: var(--fl-radius-lg);
+        background: var(--fl-color-surface);
+        overflow: clip;
+    }
+
+    [data-element="shell"][data-inset][data-surface="soft"] > [data-part="body"] {
+        background: var(--fl-color-surface-subtle);
+    }
+
+    [data-element="shell"][data-inset][data-surface="strong"] > [data-part="body"] {
+        background: var(--fl-color-surface-strong);
+    }
+
+    [data-element="shell"][data-inset][data-surface="transparent"] > [data-part="body"] {
+        background: transparent;
+    }
+
+    [data-element="shell"] > [data-part="footer"] {
+        padding: var(--fl-spacing-md) var(--fl-shell-padding);
+        border-block-start: 1px solid var(--fl-shell-divider);
+        background: var(--fl-color-surface);
+    }
+
+    [data-element="shell"]:not([data-dividers]) > [data-part="footer"] {
+        border-block-start: 0;
+    }
+
+    /* The footer joins the inset panel's bottom edge; its top hairline stays as the divider. */
+    [data-element="shell"][data-inset] > [data-part="footer"] {
+        margin-inline: var(--fl-shell-inset);
+        margin-block-end: var(--fl-shell-inset);
+        border-inline: 1px solid var(--fl-shell-divider);
+        border-block-end: 1px solid var(--fl-shell-divider);
+        border-end-start-radius: var(--fl-radius-lg);
+        border-end-end-radius: var(--fl-radius-lg);
+        background: var(--fl-color-surface);
+    }
+
+    [data-element="shell"][data-inset][data-surface="soft"] > [data-part="footer"] {
+        background: var(--fl-color-surface-subtle);
+    }
+
+    [data-element="shell"][data-inset][data-surface="strong"] > [data-part="footer"] {
+        background: var(--fl-color-surface-strong);
+    }
+
+    [data-element="shell"][data-inset][data-surface="transparent"] > [data-part="footer"] {
+        background: transparent;
+    }
+
+    [data-element="shell"][data-inset] > [data-part="body"]:not(:last-child) {
+        margin-block-end: 0;
+        border-block-end: 0;
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    /* `outline` removes only the panel's outer border; the footer's top hairline survives. */
+    [data-element="shell"]:not([data-outline])[data-inset] > [data-part="body"] {
+        border-color: transparent;
+    }
+
+    [data-element="shell"]:not([data-outline])[data-inset] > [data-part="footer"] {
+        border-inline-color: transparent;
+        border-block-end-color: transparent;
+    }
+
+    /* A modal drawer in app layout stops main from scrolling behind it. */
+    [data-element="shell"]:has(> [data-part="body"] > [data-element="drawer"][data-state="open"][data-modal]) > [data-part="body"] > [data-part="main"] {
+        overflow: hidden;
+    }
+
+    /* `always` is an overlay at every width, so the sidebar spans no column. */
+    [data-element="shell"][data-collapse="always"] > [data-part="body"] {
+        grid-template-columns: minmax(0, 1fr);
+        --fl-shell-offset: 0px;
+    }
+
+    [data-element="shell"][data-collapse="always"] > [data-part="body"] > [data-part="aside"] {
+        display: none;
+    }
+
+    @media (min-width: 40rem) {
+        [data-element="shell"][data-collapse="sm"][data-layout="page"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            position: sticky;
+            inset-block-start: var(--fl-shell-offset);
+            min-block-size: calc(100dvh - var(--fl-shell-offset));
+            max-block-size: calc(100dvh - var(--fl-shell-offset));
+            overflow-y: auto;
+        }
+
+        [data-element="shell"][data-collapse="sm"][data-sidebar-surface="transparent"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            background: transparent;
+        }
+
+        [data-element="shell"][data-collapse="sm"]:not([data-dividers]) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            border-inline: 0;
+        }
+    }
+
+    @media (min-width: 48rem) {
+        [data-element="shell"][data-collapse="md"][data-layout="page"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            position: sticky;
+            inset-block-start: var(--fl-shell-offset);
+            min-block-size: calc(100dvh - var(--fl-shell-offset));
+            max-block-size: calc(100dvh - var(--fl-shell-offset));
+            overflow-y: auto;
+        }
+
+        [data-element="shell"][data-collapse="md"][data-sidebar-surface="transparent"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            background: transparent;
+        }
+
+        [data-element="shell"][data-collapse="md"]:not([data-dividers]) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            border-inline: 0;
+        }
+    }
+
+    @media (min-width: 64rem) {
+        [data-element="shell"][data-collapse="lg"][data-layout="page"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            position: sticky;
+            inset-block-start: var(--fl-shell-offset);
+            min-block-size: calc(100dvh - var(--fl-shell-offset));
+            max-block-size: calc(100dvh - var(--fl-shell-offset));
+            overflow-y: auto;
+        }
+
+        [data-element="shell"][data-collapse="lg"][data-sidebar-surface="transparent"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            background: transparent;
+        }
+
+        [data-element="shell"][data-collapse="lg"]:not([data-dividers]) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            border-inline: 0;
+        }
+    }
+
+    @media (min-width: 80rem) {
+        [data-element="shell"][data-collapse="xl"][data-layout="page"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            position: sticky;
+            inset-block-start: var(--fl-shell-offset);
+            min-block-size: calc(100dvh - var(--fl-shell-offset));
+            max-block-size: calc(100dvh - var(--fl-shell-offset));
+            overflow-y: auto;
+        }
+
+        [data-element="shell"][data-collapse="xl"][data-sidebar-surface="transparent"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            background: transparent;
+        }
+
+        [data-element="shell"][data-collapse="xl"]:not([data-dividers]) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            border-inline: 0;
+        }
+    }
+
+    @media (min-width: 96rem) {
+        [data-element="shell"][data-collapse="2xl"][data-layout="page"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            position: sticky;
+            inset-block-start: var(--fl-shell-offset);
+            min-block-size: calc(100dvh - var(--fl-shell-offset));
+            max-block-size: calc(100dvh - var(--fl-shell-offset));
+            overflow-y: auto;
+        }
+
+        [data-element="shell"][data-collapse="2xl"][data-sidebar-surface="transparent"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            background: transparent;
+        }
+
+        [data-element="shell"][data-collapse="2xl"]:not([data-dividers]) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+            border-inline: 0;
+        }
+    }
+
+    @media (max-width: 95.999rem) {
+        [data-element="shell"]:is([data-collapse="2xl"]) {
+            --fl-shell-offset: 0px;
+        }
+
+        [data-element="shell"]:is([data-collapse="2xl"]) > [data-part="body"] {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        [data-element="shell"]:is([data-collapse="2xl"]) > [data-part="body"] > [data-part="aside"] {
+            display: none;
+        }
+
+        [data-element="shell"][data-layout="app"]:is([data-collapse="2xl"]) > [data-part="body"] {
+            overflow-y: auto;
+        }
+
+        [data-element="shell"][data-layout="app"]:is([data-collapse="2xl"]) > [data-part="body"] > [data-part="main"] {
+            overflow: visible;
+        }
+    }
+
+    @media (max-width: 79.999rem) {
+        [data-element="shell"]:is([data-collapse="xl"], [data-collapse="2xl"]) {
+            --fl-shell-offset: 0px;
+        }
+
+        [data-element="shell"]:is([data-collapse="xl"], [data-collapse="2xl"]) > [data-part="body"] {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        [data-element="shell"]:is([data-collapse="xl"], [data-collapse="2xl"]) > [data-part="body"] > [data-part="aside"] {
+            display: none;
+        }
+
+        [data-element="shell"][data-layout="app"]:is([data-collapse="xl"], [data-collapse="2xl"]) > [data-part="body"] {
+            overflow-y: auto;
+        }
+
+        [data-element="shell"][data-layout="app"]:is([data-collapse="xl"], [data-collapse="2xl"]) > [data-part="body"] > [data-part="main"] {
+            overflow: visible;
+        }
+    }
+
+    @media (max-width: 63.999rem) {
+        [data-element="shell"]:is([data-collapse="lg"], [data-collapse="xl"], [data-collapse="2xl"]) {
+            --fl-shell-offset: 0px;
+        }
+
+        [data-element="shell"]:is([data-collapse="lg"], [data-collapse="xl"], [data-collapse="2xl"]) > [data-part="body"] {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        [data-element="shell"]:is([data-collapse="lg"], [data-collapse="xl"], [data-collapse="2xl"]) > [data-part="body"] > [data-part="aside"] {
+            display: none;
+        }
+
+        [data-element="shell"][data-layout="app"]:is([data-collapse="lg"], [data-collapse="xl"], [data-collapse="2xl"]) > [data-part="body"] {
+            overflow-y: auto;
+        }
+
+        [data-element="shell"][data-layout="app"]:is([data-collapse="lg"], [data-collapse="xl"], [data-collapse="2xl"])
+            > [data-part="body"]
+            > [data-part="main"] {
+            overflow: visible;
+        }
+    }
+
+    @media (max-width: 47.999rem) {
+        [data-element="shell"]:is([data-collapse="md"], [data-collapse="lg"], [data-collapse="xl"], [data-collapse="2xl"]) {
+            --fl-shell-offset: 0px;
+        }
+
+        [data-element="shell"]:is([data-collapse="md"], [data-collapse="lg"], [data-collapse="xl"], [data-collapse="2xl"]) > [data-part="body"] {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        [data-element="shell"]:is([data-collapse="md"], [data-collapse="lg"], [data-collapse="xl"], [data-collapse="2xl"])
+            > [data-part="body"]
+            > [data-part="aside"] {
+            display: none;
+        }
+
+        [data-element="shell"][data-layout="app"]:is([data-collapse="md"], [data-collapse="lg"], [data-collapse="xl"], [data-collapse="2xl"])
+            > [data-part="body"] {
+            overflow-y: auto;
+        }
+
+        [data-element="shell"][data-layout="app"]:is([data-collapse="md"], [data-collapse="lg"], [data-collapse="xl"], [data-collapse="2xl"])
+            > [data-part="body"]
+            > [data-part="main"] {
+            overflow: visible;
+        }
+    }
+
+    @media (max-width: 39.999rem) {
+        [data-element="shell"]:is([data-collapse="sm"], [data-collapse="md"], [data-collapse="lg"], [data-collapse="xl"], [data-collapse="2xl"]) {
+            --fl-shell-offset: 0px;
+        }
+
+        [data-element="shell"]:is([data-collapse="sm"], [data-collapse="md"], [data-collapse="lg"], [data-collapse="xl"], [data-collapse="2xl"])
+            > [data-part="body"] {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        [data-element="shell"]:is([data-collapse="sm"], [data-collapse="md"], [data-collapse="lg"], [data-collapse="xl"], [data-collapse="2xl"])
+            > [data-part="body"]
+            > [data-part="aside"] {
+            display: none;
+        }
+
+        [data-element="shell"][data-layout="app"]:is(
+                [data-collapse="sm"],
+                [data-collapse="md"],
+                [data-collapse="lg"],
+                [data-collapse="xl"],
+                [data-collapse="2xl"]
+            )
+            > [data-part="body"] {
+            overflow-y: auto;
+        }
+
+        [data-element="shell"][data-layout="app"]:is(
+                [data-collapse="sm"],
+                [data-collapse="md"],
+                [data-collapse="lg"],
+                [data-collapse="xl"],
+                [data-collapse="2xl"]
+            )
+            > [data-part="body"]
+            > [data-part="main"] {
+            overflow: visible;
+        }
+    }
+}

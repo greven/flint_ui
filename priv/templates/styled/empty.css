@@ -1,0 +1,153 @@
+@layer components {
+    /* Empty. Inputs: `--fl-empty-gap`, `-max-width`, `-media-size`,
+     * `-media-surface`, `-media-text`. The base layout is scoped to the styled
+     * `data-empty` hook so a headless empty stays unstyled. */
+    [data-element="empty"][data-empty] {
+        --fl-empty-gap: var(--fl-spacing-lg);
+        --fl-empty-max-width: 32rem;
+        --fl-empty-media-size: 3.5rem;
+        --fl-empty-media-surface: var(--fl-color-surface-subtle);
+        --fl-empty-media-text: var(--fl-color-text-toned);
+        --_fl-empty-icon-size: 1.5rem;
+        --_fl-empty-title-size: var(--fl-font-size-2xl);
+        --_fl-empty-description-size: var(--fl-font-size-lg);
+        --_fl-empty-padding-block: var(--fl-spacing-2xl);
+
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: var(--fl-empty-gap);
+        inline-size: 100%;
+        min-inline-size: 0;
+        padding-block: var(--_fl-empty-padding-block);
+        color: var(--fl-color-text);
+        font-family: var(--fl-font-sans);
+        text-align: center;
+    }
+
+    [data-element="empty"][data-empty] > [data-part="header"] {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--fl-spacing-md);
+        inline-size: 100%;
+        max-inline-size: var(--fl-empty-max-width);
+        min-inline-size: 0;
+        margin-inline: auto;
+    }
+
+    [data-element="empty"][data-empty] > [data-part="header"] > [data-part="media"] {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 0;
+    }
+
+    /* The generated icon sits in a tinted tile; a custom media slot keeps its own frame. */
+    [data-element="empty"][data-empty]
+        > [data-part="header"]
+        > [data-part="media"][data-media="icon"] {
+        inline-size: var(--fl-empty-media-size);
+        block-size: var(--fl-empty-media-size);
+        border-radius: var(--fl-radius-lg);
+        background: var(--fl-empty-media-surface);
+        color: var(--fl-empty-media-text);
+    }
+
+    [data-element="empty"][data-empty]
+        > [data-part="header"]
+        > [data-part="media"][data-media="icon"]
+        > [data-element="icon"] {
+        inline-size: var(--_fl-empty-icon-size);
+        block-size: var(--_fl-empty-icon-size);
+    }
+
+    [data-element="empty"][data-empty]
+        > [data-part="header"]
+        > [data-part="media"][data-media="custom"]
+        > img {
+        max-inline-size: 100%;
+        block-size: auto;
+    }
+
+    [data-element="empty"][data-empty] > [data-part="header"] > [data-part="title"] {
+        margin: 0;
+        color: var(--fl-color-text-highlighted);
+        font-size: var(--_fl-empty-title-size);
+        font-weight: var(--fl-font-weight-semibold);
+        line-height: 1.2;
+        text-wrap: balance;
+    }
+
+    [data-element="empty"][data-empty] > [data-part="header"] > [data-part="description"] {
+        margin: 0;
+        max-inline-size: 100%;
+        color: var(--fl-color-text-muted);
+        font-size: var(--_fl-empty-description-size);
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+        text-wrap: pretty;
+    }
+
+    [data-element="empty"][data-empty] > [data-part="body"] {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--fl-spacing-sm);
+        inline-size: 100%;
+        max-inline-size: var(--fl-empty-max-width);
+    }
+
+    [data-element="empty"][data-empty] > [data-part="actions"] {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: var(--fl-spacing-sm);
+    }
+
+    [data-element="empty"][data-empty] > [data-part="footer"] {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: var(--fl-spacing-xs);
+        color: var(--fl-color-text-muted);
+        font-size: var(--fl-font-size-sm);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="empty"][data-variant="outline"] {
+        padding-inline: var(--fl-spacing-lg);
+        border: 1px solid var(--fl-color-border);
+        border-radius: var(--fl-radius-xl);
+    }
+
+    [data-element="empty"][data-variant="soft"] {
+        padding-inline: var(--fl-spacing-lg);
+        border: 1px solid var(--fl-color-border-subtle);
+        border-radius: var(--fl-radius-xl);
+        background: var(--fl-color-surface-subtle);
+    }
+
+    [data-element="empty"][data-size="sm"] {
+        --fl-empty-gap: var(--fl-spacing-md);
+        --fl-empty-media-size: 2.5rem;
+        --_fl-empty-icon-size: 1.125rem;
+        --_fl-empty-title-size: var(--fl-font-size-lg);
+        --_fl-empty-description-size: var(--fl-font-size-sm);
+        --_fl-empty-padding-block: var(--fl-spacing-xl);
+    }
+
+    [data-element="empty"][data-size="lg"] {
+        --fl-empty-gap: var(--fl-spacing-xl);
+        --fl-empty-media-size: 4.5rem;
+        --_fl-empty-icon-size: 2rem;
+        --_fl-empty-title-size: var(--fl-font-size-3xl);
+        --_fl-empty-description-size: var(--fl-font-size-xl);
+        --_fl-empty-padding-block: var(--fl-spacing-3xl);
+    }
+}

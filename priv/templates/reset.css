@@ -1,0 +1,33 @@
+@layer base {
+    /* Browser-default normalization only; document defaults live in base.css. */
+    *,
+    ::before,
+    ::after {
+        box-sizing: border-box;
+        border-width: 0;
+        border-style: solid;
+        border-color: currentColor;
+    }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+    }
+
+    body {
+        margin: 0;
+    }
+
+    input,
+    button,
+    textarea,
+    select {
+        font: inherit;
+        letter-spacing: inherit;
+    }
+
+    button,
+    select {
+        text-transform: none;
+    }
+}

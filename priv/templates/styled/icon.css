@@ -1,0 +1,30 @@
+@layer components {
+    /* Icon. `--fl-icon-size` is the box; controls may override it on the child. The
+     * `data-icon` marker keeps a numeric inline size working without `data-size`. */
+    [data-element="icon"][data-icon] {
+        display: inline-block;
+        vertical-align: middle;
+        width: var(--fl-icon-size);
+        height: var(--fl-icon-size);
+    }
+
+    [data-element="icon"][data-size="xs"] {
+        --fl-icon-size: var(--fl-control-icon-xs);
+    }
+
+    [data-element="icon"][data-size="sm"] {
+        --fl-icon-size: var(--fl-control-icon-sm);
+    }
+
+    [data-element="icon"][data-size="md"] {
+        --fl-icon-size: var(--fl-control-icon-md);
+    }
+
+    [data-element="icon"][data-size="lg"] {
+        --fl-icon-size: var(--fl-control-icon-lg);
+    }
+
+    [data-element="icon"][data-size="xl"] {
+        --fl-icon-size: var(--fl-control-icon-xl);
+    }
+}

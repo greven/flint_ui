@@ -1,0 +1,220 @@
+@layer components {
+    /* Number input. Inputs: `--fl-number-input-control`, `-control-hover`,
+     * `-divider`. The field primitive owns the border, fill, radius, and focus
+     * ring; this sheet lays out the affixes, steppers, and native input. */
+    [data-element="number_input"][data-number_input] {
+        --fl-number-input-control: var(--fl-color-text-toned);
+        --fl-number-input-control-hover: var(--fl-color-surface-subtle);
+        --fl-number-input-divider: var(--fl-color-border-subtle);
+
+        --_fl-number-input-control-width: var(--fl-control-height-md);
+        --_fl-number-input-icon-size: var(--fl-control-icon-md);
+        --_fl-number-input-padding: var(--fl-field-padding-x-md);
+    }
+
+    /* A tone only tints the steppers; the focus ring keeps its shared color. */
+    [data-element="number_input"][data-number_input][data-color] {
+        --fl-number-input-control: var(--fl-tone-text, var(--fl-tone, var(--fl-color-text-toned)));
+    }
+
+    [data-element="number_input"][data-number_input][data-size="xs"] {
+        --_fl-number-input-control-width: var(--fl-control-height-xs);
+        --_fl-number-input-icon-size: var(--fl-control-icon-xs);
+        --_fl-number-input-padding: var(--fl-field-padding-x-xs);
+    }
+
+    [data-element="number_input"][data-number_input][data-size="sm"] {
+        --_fl-number-input-control-width: var(--fl-control-height-sm);
+        --_fl-number-input-icon-size: var(--fl-control-icon-sm);
+        --_fl-number-input-padding: var(--fl-field-padding-x-sm);
+    }
+
+    [data-element="number_input"][data-number_input][data-size="md"] {
+        --_fl-number-input-control-width: var(--fl-control-height-md);
+        --_fl-number-input-icon-size: var(--fl-control-icon-md);
+        --_fl-number-input-padding: var(--fl-field-padding-x-md);
+    }
+
+    [data-element="number_input"][data-number_input][data-size="lg"] {
+        --_fl-number-input-control-width: var(--fl-control-height-lg);
+        --_fl-number-input-icon-size: var(--fl-control-icon-lg);
+        --_fl-number-input-padding: var(--fl-field-padding-x-lg);
+    }
+
+    [data-element="number_input"][data-number_input][data-size="xl"] {
+        --_fl-number-input-control-width: var(--fl-control-height-xl);
+        --_fl-number-input-icon-size: var(--fl-control-icon-xl);
+        --_fl-number-input-padding: var(--fl-field-padding-x-xl);
+    }
+
+    /* The box is the bordered control; the input and steppers share it. */
+    [data-element="number_input"][data-number_input] [data-part="box"] {
+        display: flex;
+        position: relative;
+        align-items: stretch;
+        padding-inline: 0;
+        overflow: hidden;
+    }
+
+    [data-element="number_input"][data-number_input] [data-part="control"] {
+        box-sizing: border-box;
+        flex: 1 1 auto;
+        inline-size: 100%;
+        min-inline-size: 0;
+        min-block-size: 0;
+        margin: 0;
+        padding-block: 0;
+        padding-inline: var(--_fl-number-input-padding);
+        border: 0;
+        border-radius: 0;
+        background-color: transparent;
+        color: inherit;
+        font: inherit;
+        line-height: inherit;
+        text-align: start;
+        outline: none;
+    }
+
+    /* Keep the value clear of a single stepper group and centered when both edges have one. */
+    [data-element="number_input"][data-number_input][data-controls="both"] [data-part="control"] {
+        text-align: center;
+    }
+
+    [data-element="number_input"][data-number_input][data-controls="start"] [data-part="control"] {
+        text-align: end;
+    }
+
+    [data-element="number_input"][data-number_input][data-controls="end"] [data-part="control"] {
+        text-align: start;
+    }
+
+    /* Text affixes sit immediately around the value, with no editable content. */
+    [data-element="number_input"][data-number_input] > [data-part="box"] > :is([data-part="prefix"], [data-part="suffix"]) {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        color: var(--fl-color-text-muted);
+        font-size: inherit;
+        line-height: inherit;
+        user-select: none;
+    }
+
+    [data-element="number_input"][data-number_input] > [data-part="box"] > [data-part="prefix"] {
+        padding-inline-start: var(--_fl-number-input-padding);
+    }
+
+    [data-element="number_input"][data-number_input] > [data-part="box"] > [data-part="suffix"] {
+        padding-inline-end: var(--_fl-number-input-padding);
+    }
+
+    /* A text affix already supplies the inset on its side. */
+    [data-element="number_input"][data-number_input] [data-part="box"]:has(> [data-part="prefix"]) > [data-part="control"] {
+        padding-inline-start: var(--fl-spacing-xs);
+    }
+
+    [data-element="number_input"][data-number_input] [data-part="box"]:has(> [data-part="suffix"]) > [data-part="control"] {
+        padding-inline-end: var(--fl-spacing-xs);
+    }
+
+    /* Rich affixes sit at the control edges, before the steppers. */
+    [data-element="number_input"][data-number_input] > [data-part="box"] > :is([data-part="start"], [data-part="end"]) {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        color: var(--fl-color-text-muted);
+        font-size: inherit;
+        line-height: inherit;
+    }
+
+    [data-element="number_input"][data-number_input] > [data-part="box"] > [data-part="start"] {
+        padding-inline-start: var(--_fl-number-input-padding);
+    }
+
+    [data-element="number_input"][data-number_input] > [data-part="box"] > [data-part="end"] {
+        padding-inline-end: var(--_fl-number-input-padding);
+    }
+
+    [data-element="number_input"][data-number_input] > [data-part="box"] > [data-part="start"]:has(> [data-control]),
+    [data-element="number_input"][data-number_input] > [data-part="box"] > [data-part="end"]:has(> [data-control]) {
+        padding-inline: 0;
+    }
+
+    [data-element="number_input"][data-number_input] [data-part="controls"] {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        align-items: stretch;
+        align-self: stretch;
+        inline-size: var(--_fl-number-input-control-width);
+        min-inline-size: var(--_fl-number-input-control-width);
+        background-color: transparent;
+    }
+
+    [data-element="number_input"][data-number_input] [data-part="controls"][data-position="start"] {
+        border-inline-end: 1px solid var(--fl-number-input-divider);
+    }
+
+    [data-element="number_input"][data-number_input] [data-part="controls"][data-position="end"] {
+        border-inline-start: 1px solid var(--fl-number-input-divider);
+    }
+
+    [data-element="number_input"][data-number_input] [data-part="controls"] > button {
+        display: flex;
+        flex: 1 1 50%;
+        align-items: center;
+        justify-content: center;
+        min-block-size: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background-color: transparent;
+        color: var(--fl-number-input-control);
+        font: inherit;
+        line-height: 1;
+        cursor: pointer;
+        transition:
+            background-color var(--fl-duration-fast) var(--fl-ease-out),
+            color var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="number_input"][data-number_input] [data-part="controls"] > button:hover:not(:disabled) {
+        background-color: var(--fl-number-input-control-hover);
+    }
+
+    [data-element="number_input"][data-number_input] [data-part="controls"] > button:active:not(:disabled) {
+        background-color: var(--fl-color-surface-strong);
+    }
+
+    [data-element="number_input"][data-number_input] [data-part="controls"] > button:disabled {
+        color: var(--fl-color-text-dimmed);
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    /* The field root already fades when disabled; do not fade the buttons twice. */
+    [data-element="number_input"][data-number_input][data-disabled] [data-part="controls"] > button {
+        opacity: 1;
+    }
+
+    [data-element="number_input"][data-number_input] [data-part="controls"] > button:focus-visible {
+        outline: var(--fl-focus-ring-width) var(--fl-focus-ring-style) var(--fl-focus-ring-color);
+        outline-offset: calc(-1 * var(--fl-focus-ring-width));
+    }
+
+    [data-element="number_input"][data-number_input] [data-part="controls"][data-split] > button + button {
+        border-block-start: 1px solid var(--fl-number-input-divider);
+    }
+
+    [data-element="number_input"][data-number_input] [data-part="controls"] svg {
+        flex: none;
+        inline-size: var(--_fl-number-input-icon-size);
+        block-size: var(--_fl-number-input-icon-size);
+    }
+
+    [data-element="number_input"][data-number_input] [data-part="controls"] span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}

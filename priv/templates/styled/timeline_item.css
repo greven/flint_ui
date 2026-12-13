@@ -1,0 +1,434 @@
+@layer components {
+    /* Timeline item. Reads `--fl-timeline-color`, `-line`, `-marker-size`,
+     * `-line-width`, and `-gap` from the timeline root. */
+    [data-element="timeline_item"][data-timeline_item] > [data-part="opposite"] {
+        grid-column: opposite;
+        grid-row: 1;
+        align-self: start;
+        min-inline-size: 0;
+        margin-inline-end: 1em;
+        color: var(--fl-color-text-muted);
+        font-size: 0.875em;
+        line-height: 1.4;
+        text-align: end;
+        overflow-wrap: anywhere;
+    }
+
+    [data-element="timeline_item"][data-timeline_item] > [data-part="rail"] {
+        --timeline-marker-box: var(--fl-timeline-marker-size, 1.5rem);
+        --timeline-marker-dot: calc(var(--timeline-marker-box) / 2);
+        --timeline-marker-overlap: calc(var(--timeline-marker-box) / 2);
+        --timeline-marker-gap-overlap: 0px;
+        --timeline-marker-offset: 0px;
+        --timeline-connector-gap: 0px;
+
+        grid-column: rail;
+        grid-row: 1;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        align-self: stretch;
+        min-block-size: var(--timeline-marker-box);
+    }
+
+    [data-element="timeline_item"][data-timeline_item]:not(:has(> [data-part="rail"] > [data-part="marker"][data-filled])) > [data-part="rail"] {
+        /* A gap starts at the visible edge of the smaller default dot. */
+        --timeline-marker-gap-overlap: calc(var(--timeline-marker-box) / 4);
+    }
+
+    [data-element="timeline_item"][data-timeline_item] > [data-part="content"] {
+        grid-column: content;
+        grid-row: 1;
+        align-self: start;
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--fl-spacing) * 0.5);
+        min-inline-size: 0;
+        margin-inline-start: 1em;
+    }
+
+    /* Marker */
+    [data-element="timeline_item"][data-timeline_item] > [data-part="rail"] > [data-part="marker"] {
+        --fl-icon-size: var(--timeline-marker-dot);
+
+        box-sizing: border-box;
+        display: inline-flex;
+        position: relative;
+        z-index: 1;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        inline-size: var(--timeline-marker-box);
+        block-size: var(--timeline-marker-box);
+        border: var(--fl-timeline-line-width, 2px) solid var(--fl-timeline-line, var(--fl-color-border));
+        border-radius: var(--fl-radius-full);
+        background-color: var(--fl-color-surface);
+        color: var(--fl-color-text-muted);
+        font-size: calc(var(--timeline-marker-box) * 0.33);
+        line-height: 1;
+    }
+
+    /* The default marker is a filled dot. A custom marker keeps its surface. */
+    [data-element="timeline_item"][data-timeline_item] > [data-part="rail"] > [data-part="marker"]:not([data-filled]) {
+        inline-size: var(--timeline-marker-dot);
+        block-size: var(--timeline-marker-dot);
+        margin-block-start: calc((var(--timeline-marker-box) - var(--timeline-marker-dot)) / 2);
+        border-color: var(--fl-timeline-line, var(--fl-color-border));
+        background-color: var(--fl-timeline-line, var(--fl-color-border));
+    }
+
+    [data-element="timeline_item"][data-timeline_item] > [data-part="rail"] > [data-part="marker"][data-filled] {
+        padding: 0;
+        background-color: var(--fl-color-surface);
+    }
+
+    /* An avatar is the marker itself: fill the marker box and drop the ring. */
+    [data-element="timeline_item"][data-timeline_item] > [data-part="rail"] > [data-part="marker"][data-filled]:has(> [data-element="avatar"]) {
+        border: 0;
+        background-color: transparent;
+    }
+
+    [data-element="timeline_item"][data-timeline_item] > [data-part="rail"] > [data-part="marker"][data-filled] > [data-element="avatar"] {
+        --fl-avatar-size: var(--timeline-marker-box);
+        inline-size: 100%;
+        block-size: 100%;
+    }
+
+    [data-element="timeline_item"][data-timeline_item] > [data-part="rail"] > [data-part="marker"] > [data-element="icon"] {
+        /* The marker owns the icon size, including for a styled icon that
+         * carries its own `size` hook. */
+        --fl-icon-size: var(--timeline-marker-dot);
+        inline-size: var(--fl-icon-size);
+        block-size: var(--fl-icon-size);
+    }
+
+    /* Connector. */
+    [data-element="timeline_item"][data-timeline_item] > [data-part="rail"] > [data-part="connector"] {
+        --timeline-edge-color: var(--fl-timeline-line, var(--fl-color-border));
+        --timeline-edge-dash-direction: to bottom;
+
+        position: absolute;
+        z-index: 0;
+        inline-size: var(--fl-timeline-line-width, 2px);
+        background-color: var(--timeline-edge-color);
+    }
+
+    [data-element="timeline_item"][data-timeline_item] > [data-part="rail"] > [data-part="connector"][data-connector="start"] {
+        inset-block-start: calc(-1 * var(--fl-timeline-gap, var(--fl-spacing-md)) / 2);
+        inset-block-end: calc(100% - var(--timeline-marker-overlap) + var(--timeline-connector-gap));
+        inset-inline-start: 50%;
+        translate: -50% 0;
+    }
+
+    [data-element="timeline_item"][data-timeline_item] > [data-part="rail"] > [data-part="connector"][data-connector="end"] {
+        inset-block-start: calc(var(--timeline-marker-box) - var(--timeline-marker-overlap) + var(--timeline-connector-gap));
+        inset-block-end: calc(-1 * var(--fl-timeline-gap, var(--fl-spacing-md)) / 2);
+        inset-inline-start: 50%;
+        translate: -50% 0;
+    }
+
+    [data-element="timeline"] > [data-element="timeline_item"]:first-child > [data-part="rail"] > [data-part="connector"][data-connector="start"] {
+        display: none;
+    }
+
+    [data-element="timeline"] > [data-element="timeline_item"]:last-child > [data-part="rail"] > [data-part="connector"][data-connector="end"] {
+        display: none;
+    }
+
+    [data-element="timeline"][data-marker-alignment="start"]:not([data-orientation="horizontal"])
+        > [data-element="timeline_item"]:has(> [data-part="content"] > [data-part="title"]:first-child)
+        > [data-part="opposite"] {
+        /* Nudge to share the title baseline. */
+        margin-block-start: 0.15em;
+    }
+
+    /* Start alignment draws one outgoing segment per item, so the span to the
+     * next marker keeps the item's color and runs behind that marker. */
+    [data-element="timeline"][data-marker-alignment="start"]:not([data-orientation="horizontal"]) > [data-element="timeline_item"] > [data-part="rail"] {
+        --timeline-marker-offset: calc((1.4em - var(--timeline-marker-box)) / 2);
+        margin-block-start: var(--timeline-marker-offset);
+    }
+
+    /* The first content line can be a timestamp or a description rather than a
+     * title. Match its line box so the marker does not drop below it. */
+    [data-element="timeline"][data-marker-alignment="start"]:not([data-orientation="horizontal"])
+        > [data-element="timeline_item"]:has(> [data-part="content"] > [data-part="time"]:first-child)
+        > [data-part="rail"] {
+        --timeline-marker-offset: calc((1.225em - var(--timeline-marker-box)) / 2);
+    }
+
+    [data-element="timeline"][data-marker-alignment="start"]:not([data-orientation="horizontal"])
+        > [data-element="timeline_item"]:has(> [data-part="content"] > :is([data-part="description"], [data-part="body"]):first-child)
+        > [data-part="rail"] {
+        --timeline-marker-offset: calc((1.3125em - var(--timeline-marker-box)) / 2);
+    }
+
+    [data-element="timeline"][data-marker-alignment="start"]:not([data-orientation="horizontal"])
+        > [data-element="timeline_item"]
+        > [data-part="rail"]
+        > [data-part="connector"][data-connector="start"] {
+        display: none;
+    }
+
+    [data-element="timeline"][data-marker-alignment="start"]:not([data-orientation="horizontal"])
+        > [data-element="timeline_item"]
+        > [data-part="rail"]
+        > [data-part="connector"][data-connector="end"] {
+        inset-block-end: calc(
+            -1 * (var(--fl-timeline-gap, var(--fl-spacing-md)) - var(--timeline-connector-gap) + var(--timeline-marker-overlap) + var(--timeline-marker-offset))
+        );
+    }
+
+    /* Center alignment: the marker centers on the item and the connector halves meet at its center. */
+    [data-element="timeline"][data-marker-alignment="center"]:not([data-orientation="horizontal"]) > [data-element="timeline_item"] > [data-part="rail"] {
+        justify-content: center;
+    }
+
+    [data-element="timeline"][data-marker-alignment="center"]:not([data-orientation="horizontal"])
+        > [data-element="timeline_item"]
+        > [data-part="rail"]
+        > [data-part="marker"]:not([data-filled]) {
+        /* The centered rail already centers the dot. */
+        margin-block-start: 0;
+    }
+
+    [data-element="timeline"][data-marker-alignment="center"]:not([data-orientation="horizontal"])
+        > [data-element="timeline_item"]
+        > :is([data-part="opposite"], [data-part="content"]) {
+        align-self: center;
+    }
+
+    [data-element="timeline"][data-marker-alignment="center"]:not([data-orientation="horizontal"])
+        > [data-element="timeline_item"]
+        > [data-part="rail"]
+        > [data-part="connector"][data-connector="start"] {
+        inset-block-end: calc(50% - var(--timeline-marker-box) / 2 + var(--timeline-marker-overlap) - var(--timeline-connector-gap));
+    }
+
+    [data-element="timeline"][data-marker-alignment="center"]:not([data-orientation="horizontal"])
+        > [data-element="timeline_item"]
+        > [data-part="rail"]
+        > [data-part="connector"][data-connector="end"] {
+        inset-block-start: calc(50% + var(--timeline-marker-box) / 2 - var(--timeline-marker-overlap) + var(--timeline-connector-gap));
+    }
+
+    /* A gap moves the connector halves outside the marker's edge. */
+    [data-element="timeline"][data-connector-gap="sm"] > [data-element="timeline_item"] > [data-part="rail"] {
+        --timeline-marker-overlap: var(--timeline-marker-gap-overlap);
+        --timeline-connector-gap: var(--fl-spacing-sm);
+    }
+
+    [data-element="timeline"][data-connector-gap="md"] > [data-element="timeline_item"] > [data-part="rail"] {
+        --timeline-marker-overlap: var(--timeline-marker-gap-overlap);
+        --timeline-connector-gap: var(--fl-spacing-md);
+    }
+
+    [data-element="timeline"][data-connector-gap="lg"] > [data-element="timeline_item"] > [data-part="rail"] {
+        --timeline-marker-overlap: var(--timeline-marker-gap-overlap);
+        --timeline-connector-gap: var(--fl-spacing-lg);
+    }
+
+    /* End placement mirrors the content and opposite sides. */
+    [data-element="timeline"][data-marker-placement="end"] > [data-element="timeline_item"] > [data-part="opposite"] {
+        margin-inline: 1em 0;
+        text-align: start;
+    }
+
+    [data-element="timeline"][data-marker-placement="end"] > [data-element="timeline_item"] > [data-part="content"] {
+        margin-inline: 0 1em;
+        text-align: end;
+    }
+
+    /* Alternate placement uses the first and third tracks, switching sides on every other item. */
+    [data-element="timeline"][data-marker-placement="alternate"] > [data-element="timeline_item"] > [data-part="rail"] {
+        grid-column: 2;
+    }
+
+    [data-element="timeline"][data-marker-placement="alternate"] > [data-element="timeline_item"] > [data-part="opposite"] {
+        grid-column: 3;
+        margin-inline: 1em 0;
+        text-align: start;
+    }
+
+    [data-element="timeline"][data-marker-placement="alternate"] > [data-element="timeline_item"] > [data-part="content"] {
+        grid-column: 1;
+        margin-inline: 0 1em;
+        text-align: end;
+    }
+
+    [data-element="timeline"][data-marker-placement="alternate"] > [data-element="timeline_item"]:nth-child(even) > [data-part="opposite"] {
+        grid-column: 1;
+        margin-inline: 0 1em;
+        text-align: end;
+    }
+
+    [data-element="timeline"][data-marker-placement="alternate"] > [data-element="timeline_item"]:nth-child(even) > [data-part="content"] {
+        grid-column: 3;
+        margin-inline: 1em 0;
+        text-align: start;
+    }
+
+    /* Content */
+    [data-element="timeline_item"][data-timeline_item] > [data-part="content"] > [data-part="time"] {
+        color: var(--fl-color-text-muted);
+        font-size: 0.875em;
+        line-height: 1.4;
+    }
+
+    [data-element="timeline_item"][data-timeline_item] > [data-part="content"] > [data-part="title"] {
+        color: var(--fl-color-text-highlighted);
+        font-weight: var(--fl-font-weight-medium);
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    [data-element="timeline_item"][data-timeline_item] > [data-part="content"] > :is([data-part="description"], [data-part="body"]) {
+        color: var(--fl-color-text-toned);
+        font-size: 0.875em;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    /* Current and completed events take the timeline color. */
+    [data-element="timeline_item"][data-timeline_item][data-state="current"] > [data-part="rail"] > [data-part="marker"],
+    [data-element="timeline_item"][data-timeline_item][data-state="completed"] > [data-part="rail"] > [data-part="marker"] {
+        border-color: var(--fl-timeline-color, var(--fl-tone, var(--fl-color-primary)));
+        background-color: var(--fl-timeline-color, var(--fl-tone, var(--fl-color-primary)));
+        color: var(--fl-tone-on, var(--fl-color-text-inverted));
+    }
+
+    /* A completed destination proves the edge was completed, so its incoming
+     * rail is solid and colored from either side. A current or upcoming
+     * destination is colored only when its source was reached. A missing state
+     * stays neutral, so a completed node can stand alone between unknown ones. */
+    [data-element="timeline_item"][data-timeline_item]:has(+ [data-element="timeline_item"][data-state="completed"])
+        > [data-part="rail"]
+        > [data-part="connector"][data-connector="end"],
+    [data-element="timeline_item"][data-timeline_item]:is([data-state="current"], [data-state="completed"]):has(
+            + [data-element="timeline_item"]:is([data-state="current"], [data-state="upcoming"])
+        )
+        > [data-part="rail"]
+        > [data-part="connector"][data-connector="end"] {
+        --timeline-edge-color: var(--fl-timeline-color, var(--fl-tone, var(--fl-color-primary)));
+    }
+
+    [data-element="timeline_item"][data-timeline_item][data-state="completed"] > [data-part="rail"] > [data-part="connector"][data-connector="start"],
+    [data-element="timeline_item"][data-timeline_item]:is([data-state="current"], [data-state="completed"])
+        + [data-element="timeline_item"]:is([data-state="current"], [data-state="upcoming"])
+        > [data-part="rail"]
+        > [data-part="connector"][data-connector="start"] {
+        --timeline-edge-color: var(--fl-timeline-color, var(--fl-tone, var(--fl-color-primary)));
+    }
+
+    [data-element="timeline_item"][data-timeline_item]:has(+ [data-element="timeline_item"]:is([data-state="upcoming"], :not([data-state])))
+        > [data-part="rail"]
+        > [data-part="connector"][data-connector="end"],
+    [data-element="timeline_item"][data-timeline_item]:is([data-state="upcoming"], :not([data-state])):has(
+            + [data-element="timeline_item"][data-state="current"]
+        )
+        > [data-part="rail"]
+        > [data-part="connector"][data-connector="end"],
+    [data-element="timeline_item"][data-timeline_item]:is([data-state="upcoming"], :not([data-state]))
+        > [data-part="rail"]
+        > [data-part="connector"][data-connector="start"],
+    [data-element="timeline_item"][data-timeline_item]:is([data-state="upcoming"], :not([data-state]))
+        + [data-element="timeline_item"][data-state="current"]
+        > [data-part="rail"]
+        > [data-part="connector"][data-connector="start"] {
+        background-color: transparent;
+        background-image: repeating-linear-gradient(var(--timeline-edge-dash-direction), var(--timeline-edge-color) 0 0.25rem, transparent 0.25rem 0.5rem);
+    }
+
+    /* Horizontal: the rail is the middle row, and the marker anchors the item. */
+    [data-element="timeline"][data-orientation="horizontal"] > [data-element="timeline_item"] > [data-part="opposite"] {
+        grid-column: 1;
+        grid-row: opposite;
+        align-self: start;
+        margin-block: 0 0.5em;
+        margin-inline: 0;
+        padding-inline: 0;
+        text-align: var(--timeline-content-alignment, start);
+    }
+
+    [data-element="timeline"][data-orientation="horizontal"] > [data-element="timeline_item"] > [data-part="rail"] {
+        grid-column: 1;
+        grid-row: rail;
+        flex-direction: row;
+        justify-content: var(--timeline-content-alignment, start);
+        inline-size: 100%;
+        min-block-size: 0;
+    }
+
+    [data-element="timeline"][data-orientation="horizontal"] > [data-element="timeline_item"] > [data-part="rail"] > [data-part="marker"]:not([data-filled]) {
+        /* The rail row centers the dot on the line. */
+        margin-block-start: 0;
+    }
+
+    [data-element="timeline"][data-orientation="horizontal"] > [data-element="timeline_item"] > [data-part="content"] {
+        grid-column: 1;
+        grid-row: content;
+        align-self: start;
+        margin-block: 0.5em 0;
+        margin-inline: 0;
+        padding-inline: 0;
+        text-align: var(--timeline-content-alignment, start);
+        margin-inline-end: var(--fl-spacing-lg);
+    }
+
+    [data-element="timeline"][data-orientation="horizontal"] > [data-element="timeline_item"] > [data-part="rail"] > [data-part="connector"] {
+        --timeline-edge-dash-direction: to right;
+
+        inset-block-start: 50%;
+        inset-block-end: auto;
+        inline-size: auto;
+        block-size: var(--fl-timeline-line-width, 2px);
+        translate: 0 -50%;
+    }
+
+    [data-element="timeline"][data-orientation="horizontal"]
+        > [data-element="timeline_item"]
+        > [data-part="rail"]
+        > [data-part="connector"][data-connector="start"] {
+        display: none;
+    }
+
+    [data-element="timeline"][data-orientation="horizontal"][data-content-alignment="start"]
+        > [data-element="timeline_item"]:not(:has(> [data-part="rail"] > [data-part="marker"][data-filled]))
+        > [data-part="rail"] {
+        /* A start-aligned dot sits at the leading edge of its box. */
+        --timeline-marker-gap-overlap: calc(var(--timeline-marker-box) / 2);
+    }
+
+    [data-element="timeline"][data-orientation="horizontal"][data-content-alignment="end"]
+        > [data-element="timeline_item"]:not(:has(> [data-part="rail"] > [data-part="marker"][data-filled]))
+        > [data-part="rail"] {
+        /* An end-aligned dot sits at the trailing edge of its box. */
+        --timeline-marker-gap-overlap: 0px;
+    }
+
+    [data-element="timeline"][data-orientation="horizontal"][data-content-alignment="start"]
+        > [data-element="timeline_item"]
+        > [data-part="rail"]
+        > [data-part="connector"][data-connector="end"] {
+        inset-inline-start: calc(var(--timeline-marker-box) - var(--timeline-marker-overlap) + var(--timeline-connector-gap));
+        inset-inline-end: calc(var(--timeline-connector-gap) - var(--timeline-marker-overlap));
+    }
+
+    [data-element="timeline"][data-orientation="horizontal"][data-content-alignment="center"]
+        > [data-element="timeline_item"]
+        > [data-part="rail"]
+        > [data-part="connector"][data-connector="end"] {
+        inset-inline-start: calc(50% + var(--timeline-marker-box) / 2 - var(--timeline-marker-overlap) + var(--timeline-connector-gap));
+        inset-inline-end: calc(-50% + var(--timeline-marker-box) / 2 - var(--timeline-marker-overlap) + var(--timeline-connector-gap));
+    }
+
+    [data-element="timeline"][data-orientation="horizontal"][data-content-alignment="end"]
+        > [data-element="timeline_item"]
+        > [data-part="rail"]
+        > [data-part="connector"][data-connector="end"] {
+        inset-inline-start: calc(100% - var(--timeline-marker-overlap) + var(--timeline-connector-gap));
+        inset-inline-end: calc(-100% + var(--timeline-marker-box) - var(--timeline-marker-overlap) + var(--timeline-connector-gap));
+    }
+}

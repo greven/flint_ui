@@ -1,0 +1,108 @@
+@layer components {
+    /* Timeline. Inputs: `--fl-timeline-color`, `-line`, `-marker-size`,
+     * `-line-width`, `-gap`. The list owns the three tracks and every item
+     * subgrids into them, so the rail stays straight. */
+    [data-element="timeline"][data-timeline] {
+        --fl-timeline-color: var(--fl-tone, var(--fl-color-primary));
+        --fl-timeline-line: var(--fl-color-border);
+        --fl-timeline-marker-size: 1.5rem;
+        --fl-timeline-line-width: 2px;
+        --fl-timeline-gap: var(--fl-spacing-lg);
+
+        display: grid;
+        grid-template-columns:
+            [opposite-start] fit-content(40%)
+            [opposite-end rail-start] auto
+            [rail-end content-start] minmax(0, 1fr)
+            [content-end];
+        column-gap: 0;
+        row-gap: var(--fl-timeline-gap);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        color: var(--fl-color-text);
+        font-family: var(--fl-font-sans);
+        font-size: var(--fl-font-size-sm);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="timeline"][data-timeline][data-marker-placement="end"] {
+        grid-template-columns:
+            [content-start] minmax(0, 1fr)
+            [content-end rail-start] auto
+            [rail-end opposite-start] fit-content(40%)
+            [opposite-end];
+    }
+
+    [data-element="timeline"][data-timeline][data-marker-placement="alternate"] {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+
+    [data-element="timeline"][data-timeline][data-content-alignment="start"] {
+        --timeline-content-alignment: start;
+    }
+
+    [data-element="timeline"][data-timeline][data-content-alignment="center"] {
+        --timeline-content-alignment: center;
+    }
+
+    [data-element="timeline"][data-timeline][data-content-alignment="end"] {
+        --timeline-content-alignment: end;
+    }
+
+    [data-element="timeline"][data-timeline] > [data-element="timeline_item"] {
+        box-sizing: border-box;
+        display: grid;
+        grid-template-columns: subgrid;
+        grid-column: 1 / -1;
+        min-inline-size: 0;
+    }
+
+    [data-element="timeline"][data-size="xs"] {
+        --fl-timeline-marker-size: 1rem;
+        font-size: var(--fl-font-size-xs);
+        line-height: var(--fl-line-height-xs);
+    }
+
+    [data-element="timeline"][data-size="sm"] {
+        --fl-timeline-marker-size: 1.25rem;
+        font-size: var(--fl-font-size-xs);
+        line-height: var(--fl-line-height-xs);
+    }
+
+    [data-element="timeline"][data-size="lg"] {
+        --fl-timeline-marker-size: 1.75rem;
+        font-size: var(--fl-font-size-md);
+        line-height: var(--fl-line-height-md);
+    }
+
+    [data-element="timeline"][data-size="xl"] {
+        --fl-timeline-marker-size: 2rem;
+        font-size: var(--fl-font-size-md);
+        line-height: var(--fl-line-height-md);
+    }
+
+    /* Horizontal: a row of equal-width events, with the rail between the
+     * opposite row above and the content row below. */
+    [data-element="timeline"][data-timeline][data-orientation="horizontal"] {
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        grid-template-columns: none;
+        grid-template-rows:
+            [opposite-start] auto
+            [opposite-end rail-start] auto
+            [rail-end content-start] auto
+            [content-end];
+        row-gap: 0;
+        column-gap: 0;
+    }
+
+    [data-element="timeline"][data-timeline][data-orientation="horizontal"] > [data-element="timeline_item"] {
+        display: grid;
+        grid-template-columns: none;
+        grid-template-rows: subgrid;
+        grid-column: auto;
+        grid-row: 1 / -1;
+        min-inline-size: 0;
+    }
+}

@@ -1,11 +1,13 @@
 defmodule FlintUI.Palette.Color do
   @moduledoc """
-  Parses the raw color formats accepted by styled `color` props and converts
-  them to OKLCH for contrast derivation.
+  Parses raw colors and builds palette ramps.
 
   Accepted forms are `#rgb`, `#rrggbb`, `rgb(...)`, and `oklch(...)`. Alpha is
   intentionally unsupported: a translucent fill's effective color depends on the
   surface it sits on, so its labels cannot be derived up front.
+
+  `from_color/1` turns one seed into an eleven-shade ramp, and `transform/3`
+  retunes another palette's OKLCH ramps for the `bright` palette.
   """
 
   @type t :: %{l: float(), c: float(), h: float(), css: String.t()}
@@ -14,6 +16,22 @@ defmodule FlintUI.Palette.Color do
   @white "oklch(100% 0 0)"
 
   @rgb ~r/^\s*(\d{1,3})\s*(?:,\s*|\s+)(\d{1,3})\s*(?:,\s*|\s+)(\d{1,3})\s*$/
+
+  @lower [
+    {50, 1.0, 0.15},
+    {100, 0.85, 0.25},
+    {200, 0.65, 0.45},
+    {300, 0.45, 0.65},
+    {400, 0.25, 0.85},
+    {500, 0.10, 0.95}
+  ]
+
+  @upper [
+    {700, 0.15, 0.95},
+    {800, 0.35, 0.85},
+    {900, 0.55, 0.70},
+    {950, 0.75, 0.55}
+  ]
 
   @doc "The OKLCH string for black, used as a contrast endpoint."
   def black, do: @black
@@ -24,6 +42,7 @@ defmodule FlintUI.Palette.Color do
   @doc """
   Parses a raw color into its OKLCH components plus a canonical `oklch()` string.
   """
+  @spec parse(term()) :: {:ok, t()} | :error
   def parse(value) when is_binary(value) do
     value = String.trim(value)
     lower = String.downcase(value)
@@ -183,4 +202,87 @@ defmodule FlintUI.Palette.Color do
     |> Float.to_string()
     |> String.replace_suffix(".0", "")
   end
+
+  @doc """
+  Builds the eleven shades from `value`, an accepted raw color string.
+
+  The seed becomes the `600` shade exactly. Lighter and darker shades keep the
+  seed's hue, interpolate toward near-white and near-black in OKLCH, and scale
+  chroma down at the extremes. Raises `ArgumentError` when the color cannot be
+  parsed.
+  """
+  def from_color(value) do
+    case parse(value) do
+      {:ok, color} ->
+        core_l = clamp(color.l, 0.30, 0.92)
+
+        lower =
+          Map.new(@lower, fn {shade, lightness, chroma} ->
+            l = core_l + (0.985 - core_l) * lightness
+            {shade, format(l, clamp(color.c * chroma, 0.0, 0.4), color.h)}
+          end)
+
+        upper =
+          Map.new(@upper, fn {shade, lightness, chroma} ->
+            l = core_l - (core_l - 0.27) * lightness
+            {shade, format(l, clamp(color.c * chroma, 0.0, 0.4), color.h)}
+          end)
+
+        lower
+        |> Map.merge(upper)
+        |> Map.put(600, color.css)
+
+      :error ->
+        raise ArgumentError,
+              "invalid seed color #{inspect(value)}. Use #rgb, #rrggbb, rgb(...), or oklch(...)."
+    end
+  end
+
+  @doc """
+  Returns a shade map for `hue`, transformed from `source`.
+
+  Options:
+
+    * `:chroma` — multiplier for chromatic hues.
+    * `:lightness` — a map of shade → OKLCH lightness for chromatic hues.
+    * `:gray_chroma` — absolute chroma for the `gray` hue.
+    * `:gray_hue` — hue angle for the `gray` hue.
+    * `:gray_lightness` — an optional map of shade → OKLCH lightness for `gray`.
+    * `:hue_shift` — degrees added to every chromatic hue.
+  """
+  def transform(source, hue, opts) do
+    source.shades(hue)
+    |> Enum.map(fn {shade, value} -> {shade, transform_shade(value, hue, shade, opts)} end)
+    |> Map.new()
+  end
+
+  defp transform_shade(value, hue, shade, opts) do
+    {:ok, %{l: l, c: c, h: h}} = parse(value)
+
+    {l, c, h} =
+      if hue == :gray do
+        {
+          lightness(opts, :gray_lightness, shade, l),
+          Keyword.get(opts, :gray_chroma, c),
+          Keyword.get(opts, :gray_hue, h)
+        }
+      else
+        {
+          lightness(opts, :lightness, shade, l),
+          min(c * Keyword.get(opts, :chroma, 1.0), 0.4),
+          h + Keyword.get(opts, :hue_shift, 0)
+        }
+      end
+
+    format(l, c, h)
+  end
+
+  defp lightness(opts, key, shade, default) do
+    case Keyword.get(opts, key) do
+      nil -> default
+      map -> Map.get(map, shade, default)
+    end
+  end
+
+  defp clamp(value, min, max), do: value |> max(min) |> min(max)
 end

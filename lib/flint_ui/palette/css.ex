@@ -1,15 +1,13 @@
 defmodule FlintUI.Palette.CSS do
   @moduledoc """
-  Renders a palette source into a theme stylesheet part.
+  Renders the color layer into theme stylesheet parts.
 
-  Each hue emits its `50..950` ramp plus six derived tokens:
+  Each hue emits its `50..950` ramp plus five derived tokens:
 
-    * `--fl-color-{hue}` — the core fill (see `FlintUI.Palette.core/2`);
+    * `--fl-color-{hue}` — the core fill (see `FlintUI.Palette.core_shade/1`);
     * `--fl-color-{hue}-on` — the label on that fill;
-    * `--fl-color-{hue}-on-soft` — the most saturated AA shade for text on the
-      page or a soft fill;
-    * `--fl-color-{hue}-on-surface` — the most vivid AA color for text directly
-      on the chrome (page, surface, raised), lifted only as far as AA requires;
+    * `--fl-color-{hue}-text` — the most saturated AA shade for colored text on
+      the chrome or a soft fill;
     * `--fl-color-{hue}-soft` — the tinted fill;
     * `--fl-color-{hue}-soft-border` — the matching tinted edge.
 
@@ -24,21 +22,13 @@ defmodule FlintUI.Palette.CSS do
   coming later in the stylesheet. The default palette is the baseline, so it
   stays applied even when `data-palette` holds a value with no stylesheet (an
   app may render `data-palette="default"` until a palette is chosen).
-  `render_hooks/1` emits the `data-color` tone hooks, and `render_custom_hue/3`
-  combines a generated ramp with its hooks for `mix flint.palette`.
+  `render_hooks/1` emits the `data-color` tone hooks, `render_color_tokens/0`
+  emits the role aliases and chrome ladder, and `render_custom_hue/3` combines a
+  generated ramp with its hooks for `mix flint.palette`.
   """
 
   alias FlintUI.Palette
-  alias FlintUI.Palette.Contrast
-
-  @roles ~w(primary secondary neutral info success warning danger dark light)
-
-  @white "oklch(100% 0 0)"
-  @black "oklch(0% 0 0)"
-
-  # Text tokens aim slightly above AA so browser color conversion and gamut
-  # clamping cannot push the rendered value under the threshold.
-  @text_margin 0.1
+  alias FlintUI.Palette.Tone
 
   @doc """
   Renders the `data-color` and `data-active-color` tone hooks.
@@ -48,7 +38,7 @@ defmodule FlintUI.Palette.CSS do
   does for one custom hue.
   """
   def render_hooks(opts \\ []) do
-    roles = Keyword.get(opts, :roles, @roles)
+    roles = Keyword.get(opts, :roles, Palette.role_names())
     hues = Keyword.get(opts, :hues, Palette.hue_names())
 
     base =
@@ -59,7 +49,7 @@ defmodule FlintUI.Palette.CSS do
       Enum.map_join(roles ++ hues, "\n", &hue_hook("data-active-color", &1))
 
     """
-    /* Color hooks. One selected color, one six-token tone set.
+    /* Color hooks. One selected color, one five-token tone set.
      *
      * `data-color` is the base tone; `data-active-color` is the toggled tone.
      * Components read `--fl-tone*` / `--fl-active-tone*`, so a role and a palette
@@ -80,8 +70,7 @@ defmodule FlintUI.Palette.CSS do
     :where([#{attribute}="#{role}"]) {
         --fl-tone: var(--fl-color-#{role});
         --fl-tone-on: var(--fl-color-#{role}-on);
-        --fl-tone-on-soft: var(--fl-color-#{role}-on-soft);
-        --fl-tone-on-surface: var(--fl-color-#{role}-on-surface);
+        --fl-tone-text: var(--fl-color-#{role}-text);
         --fl-tone-soft: var(--fl-color-#{role}-soft);
         --fl-tone-soft-border: var(--fl-color-#{role}-soft-border);
     }
@@ -95,8 +84,7 @@ defmodule FlintUI.Palette.CSS do
     :where([#{attribute}="#{hue}"]) {
         #{prefix}: var(--fl-color-#{hue});
         #{prefix}-on: var(--fl-color-#{hue}-on);
-        #{prefix}-on-soft: var(--fl-color-#{hue}-on-soft);
-        #{prefix}-on-surface: var(--fl-color-#{hue}-on-surface);
+        #{prefix}-text: var(--fl-color-#{hue}-text);
         #{prefix}-soft: var(--fl-color-#{hue}-soft);
         #{prefix}-soft-border: var(--fl-color-#{hue}-soft-border);
     }
@@ -106,20 +94,27 @@ defmodule FlintUI.Palette.CSS do
   @doc """
   Renders a standalone stylesheet part for one app-defined hue.
 
-  The block contains the eleven shades, the six derived tokens, and the base
+  The block contains the eleven shades, the five derived tokens, and the base
   and active hooks. Import it after `flint.css` and add the hue to
   `config :flint_ui, extra_hues: [...]`.
   """
   def render_custom_hue(name, shades, opts \\ []) do
     hue = to_string(name)
     core = Keyword.get(opts, :core, 600)
-    tokens = hue_tokens(hue, shades, core: core, contrast: Keyword.get(opts, :contrast))
+
+    tokens =
+      Tone.palette_tokens(hue, shades,
+        core: core,
+        contrast: Keyword.get(opts, :contrast),
+        surfaces: Tone.reference_surfaces(Palette.Tailwind.shades(:gray))
+      )
+
     hooks = render_hooks(roles: [], hues: [hue])
 
     """
     /* Custom palette hue `#{hue}`. Import after flint.css. */
     :root {
-    #{indent(tokens)}
+    #{indent(tokens_block(hue, shades, tokens))}
     }
 
     #{hooks}\
@@ -136,15 +131,17 @@ defmodule FlintUI.Palette.CSS do
       (default), `:aaa`, or an explicit number.
   """
   def render_palette(source, opts \\ []) do
-    target = Contrast.target(Keyword.get(opts, :contrast))
+    target = Tone.target(Keyword.get(opts, :contrast))
+    surfaces = Tone.reference_surfaces(source.shades(:gray))
 
     hues =
       source
       |> source_hues()
       |> Enum.map_join("\n\n", fn hue ->
         hue_tokens(hue, source.shades(hue),
-          core: Palette.core(source, hue),
-          contrast: target
+          core: Palette.core_shade(hue),
+          contrast: target,
+          surfaces: surfaces
         )
       end)
 
@@ -165,146 +162,150 @@ defmodule FlintUI.Palette.CSS do
   end
 
   @doc """
-  Renders the eleven shades and six derived tokens for one hue.
+  Renders the eleven shades and five derived tokens for one hue.
 
   `core` defaults to `FlintUI.Palette.core_shade/1`; pass `:core` to pin a
   different shade. This is the block the palette parts and `mix flint.palette`
   share.
   """
   def hue_tokens(hue, shades, opts \\ []) do
-    target = Contrast.target(Keyword.get(opts, :contrast))
     core = Keyword.get(opts, :core, Palette.core_shade(hue))
-    core_value = shade_value(shades, core)
 
-    # `on-soft` is used both on the soft fill and as role text on the page, so
-    # score it against the lightest backdrop in each scheme: `surface-strong`
-    # and the tinted soft fill. The soft fill mixes with the surface anchor
-    # (`--fl-color-surface`), so mirror that base here.
-    light_soft = Contrast.mix(core_value, @white, 0.12)
-    dark_soft = Contrast.mix(core_value, Contrast.dark_surface(), 0.18)
+    tokens =
+      Tone.palette_tokens(hue, shades,
+        core: core,
+        contrast: Keyword.get(opts, :contrast),
+        surfaces: Keyword.get(opts, :surfaces)
+      )
 
-    light_backgrounds = [Contrast.light_surface_strong(), light_soft]
-    dark_backgrounds = [Contrast.dark_background(), dark_soft]
+    tokens_block(hue, shades, tokens)
+  end
 
-    light_step = text_step(shades, light_backgrounds, target, [700, 800, 900, 600])
-    dark_step = text_step(shades, dark_backgrounds, target, [400, 300, 200, 500])
-
-    # `on-surface` is colored text directly on the chrome, so it is scored only
-    # against the chrome ladder; the soft fill does not constrain it. Start from
-    # the most chromatic step and mix toward the scheme's extreme only as far as
-    # the target requires, which keeps it as vivid as AA allows.
-    light_chrome = [Contrast.light_surface_strong()]
-    dark_chrome = [Contrast.dark_background()]
-
-    light_surface = surface_text(hue, shades, 600, light_chrome, target + @text_margin, @black)
-    dark_surface = surface_text(hue, shades, 500, dark_chrome, target + @text_margin, @white)
-
+  defp tokens_block(hue, shades, tokens) do
     scale =
       Enum.map_join(Palette.shade_keys(), "\n", fn shade ->
         "--fl-color-#{hue}-#{shade}: #{shade_value(shades, shade)};"
       end)
 
     footer = """
-    --fl-color-#{hue}: var(--fl-color-#{hue}-#{core});
-    --fl-color-#{hue}-on: #{on_value(hue, shades, core, target)};
-    --fl-color-#{hue}-on-soft: light-dark(
-        var(--fl-color-#{hue}-#{light_step}),
-        var(--fl-color-#{hue}-#{dark_step})
-    );
-    --fl-color-#{hue}-on-surface: light-dark(
-        #{light_surface},
-        #{dark_surface}
-    );
-    --fl-color-#{hue}-soft: light-dark(
-        color-mix(in oklab, var(--fl-color-#{hue}) 12%, var(--fl-color-surface)),
-        color-mix(in oklab, var(--fl-color-#{hue}) 18%, var(--fl-color-surface))
-    );
-    --fl-color-#{hue}-soft-border: color-mix(
-        in oklab,
-        var(--fl-color-#{hue}) var(--fl-border-strength-soft),
-        var(--fl-color-surface)
-    );\
+    --fl-color-#{hue}: #{tokens.fill};
+    --fl-color-#{hue}-on: #{tokens.on};
+    --fl-color-#{hue}-text: #{tokens.text};
+    --fl-color-#{hue}-soft: #{tokens.soft};
+    --fl-color-#{hue}-soft-border: #{tokens.soft_border};\
     """
 
     scale <> "\n\n" <> footer
   end
 
-  # The label on the core fill. Prefer the ramp's near-white/near-black extremes
-  # so a remapped ramp carries its label with it; fall back to pure white/black
-  # when both extremes miss the target (a mid-tone fill such as red-600).
-  @content_shades [50, 950]
-
-  defp on_value(hue, shades, core, target) do
-    base = shade_value(shades, core)
-
-    {key, ratio} =
-      @content_shades
-      |> Enum.map(fn shade ->
-        {shade, Contrast.ratio(base, shade_value(shades, shade)) || 0.0}
-      end)
-      |> Enum.max_by(&elem(&1, 1))
-
-    {extreme, extreme_ratio} =
-      [
-        {@white, Contrast.ratio(base, @white) || 0.0},
-        {@black, Contrast.ratio(base, @black) || 0.0}
-      ]
-      |> prefer_white(target)
-
-    cond do
-      ratio >= target -> "var(--fl-color-#{hue}-#{key})"
-      extreme_ratio >= target -> extreme
-      ratio >= extreme_ratio -> "var(--fl-color-#{hue}-#{key})"
-      true -> extreme
-    end
-  end
-
-  # A light label is the default for a saturated fill; only switch to black
-  # when white misses the target.
-  defp prefer_white([{white, white_ratio}, {black, black_ratio}], target) do
-    cond do
-      white_ratio >= target -> {white, white_ratio}
-      black_ratio >= target -> {black, black_ratio}
-      white_ratio >= black_ratio -> {white, white_ratio}
-      true -> {black, black_ratio}
-    end
-  end
-
-  # The shade used as colored text on the page and soft fill. A candidate must
-  # clear the target on every backdrop; fall back to the shade with the best
-  # worst-case ratio when the whole ramp is too flat (or a custom palette is
-  # unusually constrained).
-  defp text_step(shades, backgrounds, target, preferred) do
-    worst_ratio = fn shade ->
-      value = shade_value(shades, shade)
-
-      backgrounds
-      |> Enum.map(&(Contrast.ratio(value, &1) || 0.0))
-      |> Enum.min()
-    end
-
-    case Enum.find(preferred, &(worst_ratio.(&1) >= target)) do
-      nil -> Enum.max_by(Palette.shade_keys(), worst_ratio)
-      step -> step
-    end
-  end
-
-  # A text token for the chrome ladder. The start shade is the most chromatic
-  # step; when it misses the target, mix toward `endpoint` (black on light,
-  # white on dark) just enough to pass, keeping the result ramp-relative.
-  defp surface_text(hue, shades, start, backgrounds, target, endpoint) do
-    value = shade_value(shades, start)
-
-    case Contrast.mix_to_target(value, backgrounds, target, endpoint) do
-      {_color, 0} ->
-        "var(--fl-color-#{hue}-#{start})"
-
-      {_color, percent} ->
-        "color-mix(in oklab, var(--fl-color-#{hue}-#{start}), #{endpoint} #{percent}%)"
-    end
-  end
-
   defp shade_value(shades, shade), do: Map.get(shades, shade, Map.get(shades, to_string(shade)))
+
+  @doc """
+  Renders the semantic role aliases and the chrome ladder.
+
+  The chrome is generated from the same mix percentages
+  `FlintUI.Palette.Tone.reference_surfaces/1` uses, so palette text tokens and
+  the painted surfaces cannot drift.
+  """
+  def render_color_tokens do
+    chrome = Tone.chrome()
+
+    """
+    :root {
+        --fl-tint-opacity: 0.9;
+
+        /* Neutral is the page-opposite ink, not a hue alias. */
+    #{indent(neutral_tokens(chrome))}
+
+        /* Each role aliases a palette hue: fill, label, text, tint, edge. */
+    #{indent(role_tokens())}
+
+        /* Chrome ladder. Change the page tint/lift to retune every surface. */
+        --fl-surface-base: var(--fl-color-gray-950);
+        --fl-surface-ink: light-dark(var(--fl-surface-base), color-mix(in oklab, oklch(1 0 0) #{pct(chrome.ink_dark)}%, var(--fl-surface-base)));
+
+        --fl-surface-page-tint: 0%;
+        --fl-surface-page-lift: 0%;
+
+        --fl-surface-page-light: color-mix(in oklab, var(--fl-surface-base) calc(#{pct(chrome.page_tint)}% + var(--fl-surface-page-tint)), oklch(1 0 0));
+        --fl-surface-page-dark: color-mix(in oklab, oklch(1 0 0) var(--fl-surface-page-lift), var(--fl-surface-base));
+
+        --fl-color-background: light-dark(var(--fl-surface-page-light), var(--fl-surface-page-dark));
+        --fl-color-surface: light-dark(
+            color-mix(in oklab, oklch(1 0 0) calc(#{pct(chrome.surface_light)}% - var(--fl-surface-page-tint)), var(--fl-surface-base)),
+            color-mix(in oklab, oklch(1 0 0) calc(#{pct(chrome.surface_dark)}% + var(--fl-surface-page-lift)), var(--fl-surface-base))
+        );
+        --fl-color-surface-subtle: color-mix(in oklab, var(--fl-surface-ink) #{pct(chrome.subtle)}%, var(--fl-color-surface));
+        --fl-color-surface-strong: color-mix(in oklab, var(--fl-surface-ink) #{pct(chrome.strong)}%, var(--fl-color-surface));
+        --fl-color-surface-raised: light-dark(
+            color-mix(in oklab, oklch(1 0 0) calc(100% - var(--fl-surface-page-tint)), var(--fl-surface-base)),
+            color-mix(in oklab, oklch(1 0 0) calc(#{pct(chrome.raised_dark)}% + var(--fl-surface-page-lift)), var(--fl-surface-base))
+        );
+
+        --fl-color-inverted: light-dark(var(--fl-color-gray-900), oklch(1 0 0));
+
+        --fl-text-base: light-dark(var(--fl-color-gray-700), var(--fl-color-gray-200));
+        --fl-color-text: var(--fl-text-base);
+        --fl-color-text-highlighted: light-dark(color-mix(in oklab, var(--fl-text-base) 55%, oklch(0% 0 0)), oklch(1 0 0));
+        --fl-color-text-toned: light-dark(color-mix(in oklab, var(--fl-text-base) 82%, oklch(1 0 0)), color-mix(in oklab, var(--fl-text-base) 87%, oklch(0% 0 0)));
+        --fl-color-text-muted: light-dark(color-mix(in oklab, var(--fl-text-base) 72%, oklch(1 0 0)), color-mix(in oklab, var(--fl-text-base) 77%, oklch(0% 0 0)));
+        --fl-color-text-dimmed: light-dark(color-mix(in oklab, var(--fl-text-base) 47%, oklch(1 0 0)), color-mix(in oklab, var(--fl-text-base) 60%, oklch(0% 0 0)));
+        --fl-color-text-inverted: light-dark(oklch(1 0 0), var(--fl-color-gray-800));
+
+        --fl-color-border-subtle: color-mix(in oklab, var(--fl-surface-ink) #{pct(chrome.border_subtle)}%, var(--fl-color-surface));
+        --fl-color-border: color-mix(in oklab, var(--fl-surface-ink) #{pct(chrome.border)}%, var(--fl-color-surface));
+        --fl-color-border-strong: color-mix(in oklab, var(--fl-surface-ink) #{pct(chrome.border_strong)}%, var(--fl-color-surface));
+        --fl-color-ring: light-dark(var(--fl-color-gray-400), var(--fl-color-gray-500));
+
+        --fl-border-strength-soft: 30%;
+        --fl-border-strength-solid: 15%;
+
+        /* Disabled controls dim with this opacity instead of swapping fills. */
+        --fl-disabled-opacity: 0.5;
+
+        --fl-focus-ring-width: 3px;
+        --fl-focus-ring-offset: 0px;
+        --fl-focus-ring-style: solid;
+        --fl-focus-ring-alpha: 20%;
+        --fl-focus-ring-color: var(--fl-color-blue-500);
+        --fl-focus-border-color: var(--fl-focus-ring-color);
+        --fl-focus-color-danger: var(--fl-color-danger);
+    }
+    """
+  end
+
+  defp neutral_tokens(chrome) do
+    """
+    --fl-color-neutral: light-dark(var(--fl-color-gray-900), var(--fl-color-gray-200));
+    --fl-color-neutral-on: light-dark(var(--fl-color-gray-50), var(--fl-color-gray-950));
+    --fl-color-neutral-text: light-dark(var(--fl-color-gray-900), var(--fl-color-gray-200));
+    --fl-color-neutral-soft: light-dark(
+        color-mix(in oklab, var(--fl-color-neutral) #{pct(chrome.neutral_soft_light)}%, var(--fl-color-surface)),
+        color-mix(in oklab, var(--fl-color-neutral) #{pct(chrome.neutral_soft_dark)}%, var(--fl-color-surface))
+    );
+    --fl-color-neutral-soft-border: color-mix(in oklab, var(--fl-color-neutral) #{pct(chrome.neutral_soft_border)}%, var(--fl-color-surface));\
+    """
+  end
+
+  defp role_tokens do
+    Palette.roles()
+    |> Enum.reject(&(&1 == :neutral))
+    |> Enum.map_join("\n\n", fn role ->
+      hue = Palette.role_hue(role)
+
+      Enum.map_join(["", "-on", "-text", "-soft", "-soft-border"], "\n", fn suffix ->
+        "--fl-color-#{role}#{suffix}: var(--fl-color-#{hue}#{suffix});"
+      end)
+    end)
+  end
+
+  defp pct(value) do
+    value
+    |> Kernel.*(100)
+    |> Float.round(2)
+    |> Float.to_string()
+    |> String.replace_suffix(".0", "")
+  end
 
   defp indent(text) do
     text

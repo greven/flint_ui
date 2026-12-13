@@ -1,0 +1,242 @@
+/* FlintUI theme tokens: plain `--fl-*` custom properties. Light/dark is automatic; force a scheme
+ * with `data-color-scheme` and pick a preset from `themes/*.css` with `data-theme`.
+ * Resolution order: palette ramps -> roles -> theme tokens -> presets -> app overrides.
+ * Type is fluid; set `data-fluid="static"` to opt out. */
+
+:root {
+    color-scheme: light dark;
+
+    --fl-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --fl-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+    /* Fluid type: each size clamps between a 20rem and 90rem viewport.
+     * The paired line height is derived from the size. `data-fluid="static"`
+     * restores the fixed scale. */
+    --fl-font-size-xs: clamp(0.75rem, calc(0.7321rem + 0.0893vw), 0.8125rem);
+    --fl-font-size-sm: clamp(0.875rem, calc(0.8571rem + 0.0893vw), 0.9375rem);
+    --fl-font-size-md: clamp(1rem, calc(0.9821rem + 0.0893vw), 1.0625rem);
+    --fl-font-size-lg: clamp(1.125rem, calc(1.1071rem + 0.0893vw), 1.1875rem);
+    --fl-font-size-xl: clamp(1.25rem, calc(1.2143rem + 0.1786vw), 1.375rem);
+    --fl-font-size-2xl: clamp(1.5rem, calc(1.4643rem + 0.1786vw), 1.625rem);
+    --fl-font-size-3xl: clamp(1.875rem, calc(1.8036rem + 0.3571vw), 2.125rem);
+    --fl-font-size-4xl: clamp(2.25rem, calc(2.1429rem + 0.5357vw), 2.625rem);
+    --fl-font-size-5xl: clamp(3rem, calc(2.8571rem + 0.7143vw), 3.5rem);
+    --fl-font-size-6xl: clamp(3.75rem, calc(3.5357rem + 1.0714vw), 4.5rem);
+
+    /* Leading is a ratio of the paired size, so it scales with it. */
+    --fl-line-height-xs: calc(var(--fl-font-size-xs) * 1.3333);
+    --fl-line-height-sm: calc(var(--fl-font-size-sm) * 1.4286);
+    --fl-line-height-md: calc(var(--fl-font-size-md) * 1.5);
+    --fl-line-height-lg: calc(var(--fl-font-size-lg) * 1.5556);
+    --fl-line-height-xl: calc(var(--fl-font-size-xl) * 1.6);
+    --fl-line-height-2xl: calc(var(--fl-font-size-2xl) * 1.3333);
+    --fl-line-height-3xl: calc(var(--fl-font-size-3xl) * 1.2);
+    --fl-line-height-4xl: calc(var(--fl-font-size-4xl) * 1.1111);
+    --fl-line-height-5xl: calc(var(--fl-font-size-5xl) * 1);
+    --fl-line-height-6xl: calc(var(--fl-font-size-6xl) * 1);
+
+    --fl-font-weight-thin: 100;
+    --fl-font-weight-extralight: 200;
+    --fl-font-weight-light: 300;
+    --fl-font-weight-normal: 400;
+    --fl-font-weight-medium: 500;
+    --fl-font-weight-semibold: 600;
+    --fl-font-weight-bold: 700;
+    --fl-font-weight-extrabold: 800;
+    --fl-font-weight-black: 900;
+
+    --fl-font-tracking-tighter: -0.05em;
+    --fl-font-tracking-tight: -0.025em;
+    --fl-font-tracking-normal: 0em;
+    --fl-font-tracking-wide: 0.025em;
+    --fl-font-tracking-wider: 0.05em;
+    --fl-font-tracking-widest: 0.1em;
+
+    /* Spacing scale. `--fl-spacing` is the base unit */
+    --fl-spacing: 0.25rem;
+    --fl-spacing-xs: calc(var(--fl-spacing) * 1);
+    --fl-spacing-sm: calc(var(--fl-spacing) * 2);
+    --fl-spacing-md: calc(var(--fl-spacing) * 3);
+    --fl-spacing-lg: calc(var(--fl-spacing) * 4);
+    --fl-spacing-xl: calc(var(--fl-spacing) * 6);
+    --fl-spacing-2xl: calc(var(--fl-spacing) * 8);
+    --fl-spacing-3xl: calc(var(--fl-spacing) * 12);
+
+    /* Breakpoints (40/48/64/80/96rem).
+     * The variables are for reference and JS. */
+    --fl-breakpoint-sm: 40rem;
+    --fl-breakpoint-md: 48rem;
+    --fl-breakpoint-lg: 64rem;
+    --fl-breakpoint-xl: 80rem;
+    --fl-breakpoint-2xl: 96rem;
+
+    --fl-container-3xs: 16rem;
+    --fl-container-2xs: 18rem;
+    --fl-container-xs: 20rem;
+    --fl-container-sm: 24rem;
+    --fl-container-md: 28rem;
+    --fl-container-lg: 32rem;
+    --fl-container-xl: 36rem;
+    --fl-container-2xl: 42rem;
+    --fl-container-3xl: 48rem;
+    --fl-container-4xl: 56rem;
+    --fl-container-5xl: 64rem;
+    --fl-container-6xl: 72rem;
+    --fl-container-7xl: 80rem;
+
+    /* Elevation. `base` is the scheme-aware default control shadow. */
+    --fl-shadow-base: 0 1px 2px 0 light-dark(#0000000d, #0000004d);
+    --fl-shadow-2xs: 0 1px rgb(0 0 0 / 5%);
+    --fl-shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 5%);
+    --fl-shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 10%), 0 1px 2px -1px rgb(0 0 0 / 10%);
+    --fl-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 10%), 0 2px 4px -2px rgb(0 0 0 / 10%);
+    --fl-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 10%), 0 4px 6px -4px rgb(0 0 0 / 10%);
+    --fl-shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 10%), 0 8px 10px -6px rgb(0 0 0 / 10%);
+
+    --fl-elevation-level: 2;
+    --fl-elevation-step: 0.4;
+    --fl-elevation-border: var(--fl-color-border);
+    --fl-elevation-highlight: rgb(255 255 255 / 5%);
+    --fl-elevation-ring: light-dark(transparent, rgb(0 0 0 / 40%));
+    --fl-elevation-shadow-color: light-dark(rgb(0 0 0 / 5%), rgb(0 0 0 / 32%));
+
+    --fl-duration-fast: 150ms;
+    --fl-duration-base: 200ms;
+    --fl-duration-slow: 300ms;
+    --fl-ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --fl-ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --fl-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+    --fl-control-depth: 1;
+    --fl-control-shadow: var(--fl-shadow-base);
+    --fl-control-press: translateY(1px);
+
+    /* Control metrics (26/30/34/38/42px heights). */
+    --fl-control-height-xs: 1.625rem;
+    --fl-control-height-sm: 1.875rem;
+    --fl-control-height-md: 2.125rem;
+    --fl-control-height-lg: 2.375rem;
+    --fl-control-height-xl: 2.625rem;
+
+    --fl-control-padding-x-xs: 0.5rem;
+    --fl-control-padding-x-sm: 0.625rem;
+    --fl-control-padding-x-md: 0.625rem;
+    --fl-control-padding-x-lg: 0.75rem;
+    --fl-control-padding-x-xl: 0.75rem;
+
+    --fl-control-font-size-xs: 0.75rem;
+    --fl-control-font-size-sm: 0.75rem;
+    --fl-control-font-size-md: 0.875rem;
+    --fl-control-font-size-lg: 0.875rem;
+    --fl-control-font-size-xl: 1rem;
+
+    --fl-control-line-height-xs: 1rem;
+    --fl-control-line-height-sm: 1rem;
+    --fl-control-line-height-md: 1.25rem;
+    --fl-control-line-height-lg: 1.25rem;
+    --fl-control-line-height-xl: 1.5rem;
+
+    --fl-control-gap-xs: 0.25rem;
+    --fl-control-gap-sm: 0.375rem;
+    --fl-control-gap-md: 0.375rem;
+    --fl-control-gap-lg: 0.5rem;
+    --fl-control-gap-xl: 0.5rem;
+
+    --fl-control-icon-xs: 0.875rem;
+    --fl-control-icon-sm: 1rem;
+    --fl-control-icon-md: 1rem;
+    --fl-control-icon-lg: 1.125rem;
+    --fl-control-icon-xl: 1.25rem;
+
+    --fl-badge-height-xs: 1rem;
+    --fl-badge-height-sm: 1.25rem;
+    --fl-badge-height-md: 1.375rem;
+    --fl-badge-height-lg: 1.5rem;
+    --fl-badge-height-xl: 1.75rem;
+
+    /* Unified radius scale. Change `--fl-radius` to retune every component. */
+
+    --fl-radius: 0.125rem;
+
+    --fl-radius-xs: calc(var(--fl-radius) * 1);
+    --fl-radius-sm: calc(var(--fl-radius) * 2);
+    --fl-radius-md: calc(var(--fl-radius) * 3);
+    --fl-radius-lg: calc(var(--fl-radius) * 4);
+    --fl-radius-xl: calc(var(--fl-radius) * 5);
+    --fl-radius-2xl: calc(var(--fl-radius) * 6);
+    --fl-radius-3xl: calc(var(--fl-radius) * 12);
+    --fl-radius-full: 9999px;
+
+    --fl-control-radius: var(--fl-radius-md);
+
+    /* Elevation shadows and border strength live with the generated chrome. */
+
+    /* Disabled controls dim with this opacity instead of swapping fills. */
+    --fl-disabled-opacity: 0.5;
+
+    --fl-focus-ring-width: 3px;
+    --fl-focus-ring-offset: 0px;
+    --fl-focus-ring-style: solid;
+    --fl-focus-ring-alpha: 20%;
+    --fl-focus-ring-color: var(--fl-color-blue-500);
+    --fl-focus-border-color: var(--fl-focus-ring-color);
+    --fl-focus-color-danger: var(--fl-color-danger);
+}
+
+/* Static scales. Set `data-fluid="static"` on <html> (or any ancestor) to
+ * opt out of the fluid type clamps. Leading is restated because a
+ * computed length does not re-derive below the element that declares it. */
+[data-fluid="static"] {
+    --fl-font-size-xs: 0.75rem;
+    --fl-font-size-sm: 0.875rem;
+    --fl-font-size-md: 1rem;
+    --fl-font-size-lg: 1.125rem;
+    --fl-font-size-xl: 1.25rem;
+    --fl-font-size-2xl: 1.5rem;
+    --fl-font-size-3xl: 1.875rem;
+    --fl-font-size-4xl: 2.25rem;
+    --fl-font-size-5xl: 3rem;
+    --fl-font-size-6xl: 3.75rem;
+
+    --fl-line-height-xs: 1rem;
+    --fl-line-height-sm: 1.25rem;
+    --fl-line-height-md: 1.5rem;
+    --fl-line-height-lg: 1.75rem;
+    --fl-line-height-xl: 2rem;
+    --fl-line-height-2xl: 2rem;
+    --fl-line-height-3xl: 2.25rem;
+    --fl-line-height-4xl: 2.5rem;
+    --fl-line-height-5xl: 3rem;
+    --fl-line-height-6xl: 3.75rem;
+}
+
+/* Focus presets. `ring`, `outline`, and `inset`. */
+[data-focus="ring"] {
+    --fl-focus-ring-width: 3px;
+    --fl-focus-ring-offset: 0px;
+    --fl-focus-ring-alpha: 25%;
+    --fl-focus-border-color: var(--fl-focus-ring-color);
+}
+
+[data-focus="outline"] {
+    --fl-focus-ring-width: 2px;
+    --fl-focus-ring-offset: 2px;
+    --fl-focus-ring-alpha: 100%;
+    --fl-focus-border-color: initial;
+}
+
+[data-focus="inset"] {
+    --fl-focus-ring-width: 2px;
+    --fl-focus-ring-offset: -2px;
+    --fl-focus-ring-alpha: 100%;
+    --fl-focus-border-color: initial;
+}
+
+/* Force a scheme for the whole document. */
+[data-color-scheme="light"] {
+    color-scheme: light;
+}
+
+[data-color-scheme="dark"] {
+    color-scheme: dark;
+}

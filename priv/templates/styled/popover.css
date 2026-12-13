@@ -1,0 +1,94 @@
+@layer components {
+    /* Popover. `display: contents` keeps the trigger in place; content is a manual
+     * top-layer popover. Inputs: `--fl-popover-surface`, `-border`, `-text`, `-max-width`, `-padding`; keyed on its own hook to survive a portal. */
+    [data-element="popover"][data-popover] {
+        display: contents;
+
+        /* The arrow protrudes into the gap; the hook adds this to `offset` when an arrow renders. */
+        --fl-popover-arrow-gap: 4px;
+    }
+
+    /* The content opts into the elevation primitive so `--fl-popover-surface` and `-border` feed the fill and trim. */
+    [data-part="content"][data-popover-content] {
+        --fl-elevation-level: 4;
+        --fl-elevation-fill: var(--fl-popover-surface, var(--fl-color-surface-raised));
+        --fl-elevation-border: var(--fl-popover-border, var(--fl-color-border));
+
+        box-sizing: border-box;
+        inset: auto;
+        margin: 0;
+        width: max-content;
+        max-width: var(--fl-popover-max-width, 20rem);
+        padding: var(--fl-popover-padding, var(--fl-spacing-md));
+        border-radius: var(--fl-radius-lg);
+        color: var(--fl-popover-text, var(--fl-color-text));
+        font-family: var(--fl-font-sans);
+        font-size: var(--fl-font-size-sm);
+        line-height: 1.5;
+        text-align: start;
+        overflow: visible;
+        opacity: 0;
+    }
+
+    /* The content joins the open state only after the hook positions it, so the enter animation starts from the right corner. */
+    [data-part="content"][data-popover-content][data-state="open"] {
+        opacity: 1;
+        animation: fl-pop-in var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-part="content"][data-popover-content][data-state="closed"] {
+        animation: fl-pop-out var(--fl-duration-fast) var(--fl-ease-in-out);
+    }
+
+    [data-part="content"][data-popover-content] [data-part="arrow"] {
+        position: absolute;
+        box-sizing: border-box;
+        width: 8px;
+        height: 8px;
+        border: 0 solid var(--_fl-popover-ring);
+        border-radius: 2px;
+        background-color: inherit;
+        transform: rotate(45deg);
+        pointer-events: none;
+        --_fl-popover-ring: color-mix(
+            in oklab,
+            var(--fl-popover-border, var(--fl-color-border)) 80%,
+            var(--fl-popover-surface, var(--fl-color-surface-raised))
+        );
+    }
+
+    [data-part="content"][data-popover-content][data-side="top"] [data-part="arrow"] {
+        bottom: -4px;
+        left: var(--_fl-popover-arrow-x, calc(50% - 4px));
+        border-right-width: 1px;
+        border-bottom-width: 1px;
+    }
+
+    [data-part="content"][data-popover-content][data-side="bottom"] [data-part="arrow"] {
+        top: -4px;
+        left: var(--_fl-popover-arrow-x, calc(50% - 4px));
+        border-top-width: 1px;
+        border-left-width: 1px;
+    }
+
+    [data-part="content"][data-popover-content][data-side="left"] [data-part="arrow"] {
+        right: -4px;
+        top: var(--_fl-popover-arrow-y, calc(50% - 4px));
+        border-top-width: 1px;
+        border-right-width: 1px;
+    }
+
+    [data-part="content"][data-popover-content][data-side="right"] [data-part="arrow"] {
+        left: -4px;
+        top: var(--_fl-popover-arrow-y, calc(50% - 4px));
+        border-left-width: 1px;
+        border-bottom-width: 1px;
+    }
+}
+
+/* The shared `fl-pop-*` keyframes animate `translate` and `opacity`; the positioner owns the content's inline `transform`. */
+@media (prefers-reduced-motion: reduce) {
+    [data-part="content"][data-popover-content] {
+        animation: none;
+    }
+}

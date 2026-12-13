@@ -1,0 +1,6 @@
+@layer components {
+    /* Inline text; tabular figures stop a changing date from shifting the copy. */
+    [data-element="date"] {
+        font-variant-numeric: tabular-nums;
+    }
+}

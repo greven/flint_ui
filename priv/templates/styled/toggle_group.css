@@ -1,0 +1,96 @@
+@layer components {
+    /* Toggle group. Owns the option layout and the attached seam; the control
+     * primitive owns each option's shell, variants, and state. */
+    [data-element="toggle_group"][data-toggle_group] {
+        --fl-toggle-group-gap: var(--fl-spacing-xs);
+        display: inline-flex;
+        gap: var(--fl-toggle-group-gap);
+        vertical-align: middle;
+    }
+
+    [data-element="toggle_group"][data-toggle_group][data-orientation="horizontal"] {
+        flex-direction: row;
+    }
+
+    [data-element="toggle_group"][data-toggle_group][data-orientation="vertical"] {
+        flex-direction: column;
+    }
+
+    /* Keep the focused option above its neighbours so its ring is never covered. */
+    [data-element="toggle_group"][data-toggle_group] > [data-part="item"]:focus-visible {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Attached: options overlap by 1px so one opaque border seam shows. */
+    [data-element="toggle_group"][data-attached][data-toggle_group] {
+        --fl-toggle-group-gap: 0;
+    }
+
+    [data-element="toggle_group"][data-attached][data-toggle_group] > [data-part="item"] {
+        --fl-control-press: none;
+    }
+
+    [data-element="toggle_group"][data-attached][data-toggle_group][data-orientation="horizontal"] > [data-part="item"] + [data-part="item"] {
+        margin-inline-start: -1px;
+    }
+
+    [data-element="toggle_group"][data-attached][data-toggle_group][data-orientation="vertical"] > [data-part="item"] + [data-part="item"] {
+        margin-block-start: -1px;
+    }
+
+    /* The selected option owns both seams in its active variant, so it must paint above the following sibling's border. */
+    [data-element="toggle_group"][data-attached][data-toggle_group] > [data-part="item"][data-state="on"] {
+        position: relative;
+        z-index: 1;
+    }
+
+    [data-element="toggle_group"][data-attached][data-toggle_group] > [data-part="item"]:focus-visible {
+        position: relative;
+        z-index: 2;
+    }
+
+    [data-element="toggle_group"][data-attached][data-toggle_group] > [data-part="item"]::before {
+        border-radius: inherit;
+    }
+
+    [data-element="toggle_group"][data-attached][data-toggle_group][data-orientation="horizontal"] > [data-part="item"] + [data-part="item"]::before {
+        border-inline-start-width: 0;
+    }
+
+    [data-element="toggle_group"][data-attached][data-toggle_group][data-orientation="horizontal"] > [data-part="item"]:not(:last-child)::before {
+        border-inline-end-width: 0;
+    }
+
+    [data-element="toggle_group"][data-attached][data-toggle_group][data-orientation="vertical"] > [data-part="item"] + [data-part="item"]::before {
+        border-block-start-width: 0;
+    }
+
+    [data-element="toggle_group"][data-attached][data-toggle_group][data-orientation="vertical"] > [data-part="item"]:not(:last-child)::before {
+        border-block-end-width: 0;
+    }
+
+    [data-element="toggle_group"][data-attached][data-toggle_group][data-orientation="horizontal"] > [data-part="item"]:first-child:not(:last-child) {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    [data-element="toggle_group"][data-attached][data-toggle_group][data-orientation="horizontal"] > [data-part="item"]:last-child:not(:first-child) {
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+    }
+
+    [data-element="toggle_group"][data-attached][data-toggle_group][data-orientation="vertical"] > [data-part="item"]:first-child:not(:last-child) {
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    [data-element="toggle_group"][data-attached][data-toggle_group][data-orientation="vertical"] > [data-part="item"]:last-child:not(:first-child) {
+        border-start-start-radius: 0;
+        border-start-end-radius: 0;
+    }
+
+    [data-element="toggle_group"][data-attached][data-toggle_group] > [data-part="item"]:not(:first-child):not(:last-child) {
+        border-radius: 0;
+    }
+}

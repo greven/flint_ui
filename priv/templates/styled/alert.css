@@ -1,0 +1,205 @@
+@layer components {
+    /* Alert. Inputs: `--fl-alert-color`, `-color-content`, `-text`, `-soft`,
+     * `-soft-border`. */
+    [data-element="alert"][data-variant] {
+        --fl-alert-color: var(--fl-tone, var(--fl-color-inverted));
+        --fl-alert-color-content: var(--fl-tone-on, var(--fl-color-text-inverted));
+        --fl-alert-text: var(--fl-tone-text, var(--fl-alert-color));
+        --fl-close-button-size: 1.5rem;
+        --fl-close-button-icon-size: var(--fl-alert-close-icon-size, var(--fl-control-icon-md));
+        --fl-alert-soft: var(--fl-tone-soft, color-mix(in oklab, var(--fl-alert-color) 10%, var(--fl-color-surface)));
+        --fl-alert-soft-elevated: color-mix(in oklab, var(--fl-alert-color) 12%, var(--fl-alert-soft));
+        --fl-alert-soft-border: var(--fl-tone-soft-border, color-mix(in oklab, var(--fl-alert-color) var(--fl-border-strength-soft), var(--fl-color-surface)));
+
+        box-sizing: border-box;
+        display: flex;
+        align-items: flex-start;
+        gap: var(--fl-alert-gap, var(--fl-spacing-sm));
+        padding-block: var(--fl-alert-padding-block, var(--fl-spacing-md));
+        padding-inline: var(--fl-alert-padding-inline, calc(var(--fl-spacing-md) + var(--fl-spacing)));
+        border: 1px solid transparent;
+        border-radius: var(--fl-radius-lg);
+        background: transparent;
+        color: var(--fl-alert-text, var(--fl-alert-color, var(--fl-color-inverted)));
+        font-family: var(--fl-font-sans);
+        font-size: var(--fl-font-size-sm);
+        line-height: 1.375;
+    }
+
+    /* Tinted fills lift controls one extra step; 12% keeps the tone's text above AA. */
+    [data-element="alert"][data-background]:is([data-variant="outline"], [data-variant="soft"])[data-color] > * {
+        --fl-tone-soft: var(--fl-alert-soft-elevated);
+    }
+
+    [data-element="alert"][data-background][data-variant="soft"] {
+        --fl-control-tinted: var(--fl-alert-soft-elevated);
+        --fl-control-tinted-border: var(--fl-alert-soft-border);
+        --fl-control-tinted-text: var(--fl-alert-text);
+        --fl-control-shadow: var(--fl-shadow-sm);
+    }
+
+    [data-element="alert"][data-background][data-variant="solid"] {
+        --fl-control-surface: var(--fl-color-surface-raised);
+        --fl-control-surface-border: initial;
+        --fl-control-surface-text: initial;
+        --fl-control-tinted: initial;
+        --fl-control-tinted-border: initial;
+        --fl-control-tinted-text: initial;
+        --fl-control-shadow: var(--fl-shadow-sm);
+    }
+
+    [data-element="alert"][data-color="neutral"] {
+        --fl-alert-text: var(--fl-color-text-toned);
+    }
+
+    /* Soft: the tint with the role's faint matching edge. */
+    [data-element="alert"][data-variant="soft"] {
+        background: color-mix(
+            in oklab,
+            var(--fl-alert-soft, color-mix(in oklab, var(--fl-alert-color, var(--fl-color-inverted)) 10%, var(--fl-color-surface)))
+                calc(var(--fl-tint-opacity, 0.9) * 100%),
+            transparent
+        );
+        border-color: var(
+            --fl-alert-soft-border,
+            color-mix(in oklab, var(--fl-alert-color, var(--fl-color-inverted)) var(--fl-border-strength-soft), var(--fl-color-surface))
+        );
+    }
+
+    /* Outline: the tint with the role's full-strength edge. */
+    [data-element="alert"][data-variant="outline"] {
+        --fl-icon-color: var(--fl-alert-color);
+        border-color: var(--fl-alert-color, var(--fl-color-inverted));
+        background: transparent;
+    }
+
+    [data-element="alert"]:is([data-variant="outline"], [data-variant="soft"]) {
+        color: var(--fl-alert-text, var(--fl-alert-color, var(--fl-color-inverted)));
+    }
+
+    /* Solid: the color fills the alert with a darker edge line. */
+    [data-element="alert"][data-variant="solid"] {
+        background: var(--fl-alert-color, var(--fl-color-inverted));
+        border-color: color-mix(in oklab, var(--fl-alert-color, var(--fl-color-inverted)), oklch(0% 0 0) var(--fl-border-strength-solid));
+        color: var(--fl-alert-color-content, var(--fl-color-text-inverted));
+    }
+
+    [data-element="alert"]:not([data-background]) {
+        background: transparent;
+        color: var(--fl-alert-text, var(--fl-alert-color, var(--fl-color-inverted)));
+    }
+
+    [data-element="alert"][data-border="dashed"] {
+        border-style: dashed;
+    }
+
+    [data-element="alert"][data-border="none"] {
+        border-style: none;
+    }
+
+    [data-element="alert"][data-shadow] {
+        box-shadow: var(--fl-shadow-sm);
+    }
+
+    [data-element="alert"]:not([data-shadow])[data-variant] {
+        box-shadow: 0 0 #0000;
+    }
+
+    [data-element="alert"] > [data-part="icon"] {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        /* Center the icon in the title's line box, not at the alert's top. */
+        margin-block-start: calc((var(--fl-line-height-sm) - var(--fl-icon-size)) / 2);
+        color: var(--fl-icon-color, currentColor);
+        --fl-icon-size: var(--fl-alert-close-icon-size, var(--fl-control-icon-lg));
+    }
+
+    [data-element="alert"] > [data-part="icon"] > [data-element="icon"] {
+        width: var(--fl-icon-size);
+        height: var(--fl-icon-size);
+    }
+
+    [data-element="alert"] [data-part="content"] {
+        display: grid;
+        flex: 1 1 auto;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--fl-alert-gap, var(--fl-spacing-sm));
+        align-content: start;
+        min-width: 0;
+    }
+
+    [data-element="alert"] [data-part="title"] {
+        grid-column: 1;
+        color: currentColor;
+        font-weight: var(--fl-font-weight-semibold);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="alert"] [data-part="body"] {
+        grid-column: 1;
+        color: currentColor;
+    }
+
+    /* With a title, the body mutes slightly so the two lines read as hierarchy. */
+    [data-element="alert"]:is([data-variant="outline"], [data-variant="soft"]) [data-part="title"] + [data-part="body"],
+    [data-element="alert"]:not([data-background]) [data-part="title"] + [data-part="body"] {
+        color: light-dark(color-mix(in oklab, currentColor 88%, black), color-mix(in oklab, currentColor 78%, white));
+    }
+
+    [data-element="alert"] [data-part="actions"] {
+        display: flex;
+        flex-wrap: wrap;
+        grid-column: 1;
+        align-items: center;
+        gap: var(--fl-spacing-sm);
+    }
+
+    [data-element="alert"][data-orientation="horizontal"] [data-part="content"] {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: var(--fl-spacing-md);
+    }
+
+    [data-element="alert"][data-orientation="horizontal"] [data-part="actions"] {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        align-self: center;
+    }
+
+    [data-element="alert"] > [data-part="close"] {
+        align-self: flex-start;
+        color: currentColor;
+    }
+
+    [data-element="alert"][data-spacing="xs"] {
+        --fl-alert-padding-block: var(--fl-spacing-xs);
+        --fl-alert-padding-inline: calc(var(--fl-spacing-xs));
+        --fl-alert-gap: calc(var(--fl-spacing) * 1);
+    }
+
+    [data-element="alert"][data-spacing="sm"] {
+        --fl-alert-padding-block: var(--fl-spacing-sm);
+        --fl-alert-padding-inline: calc(var(--fl-spacing-sm) + var(--fl-spacing));
+        --fl-alert-gap: calc(var(--fl-spacing) * 1.5);
+    }
+
+    [data-element="alert"][data-spacing="md"] {
+        --fl-alert-padding-block: var(--fl-spacing-md);
+        --fl-alert-padding-inline: calc(var(--fl-spacing-md) + var(--fl-spacing));
+        --fl-alert-gap: calc(var(--fl-spacing) * 2);
+    }
+
+    [data-element="alert"][data-spacing="lg"] {
+        --fl-alert-padding-block: var(--fl-spacing-lg);
+        --fl-alert-padding-inline: calc(var(--fl-spacing-lg) + var(--fl-spacing));
+        --fl-alert-gap: calc(var(--fl-spacing) * 2.5);
+    }
+
+    [data-element="alert"][data-spacing="xl"] {
+        --fl-alert-padding-block: var(--fl-spacing-xl);
+        --fl-alert-padding-inline: calc(var(--fl-spacing-xl) + var(--fl-spacing));
+        --fl-alert-gap: calc(var(--fl-spacing) * 3);
+    }
+}

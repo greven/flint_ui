@@ -12,9 +12,8 @@ defmodule FlintUI.Palette.Tailwind do
   `packages/tailwindcss/theme.css`.
   """
 
-  @behaviour FlintUI.Palette
+  use FlintUI.Palette
 
-  @colors ~w(red orange amber yellow lime green emerald teal cyan sky blue indigo violet purple fuchsia pink rose gray)a
   @neutrals ~w(neutral slate gray zinc stone mauve olive mist taupe)a
 
   @palette %{
@@ -357,12 +356,6 @@ defmodule FlintUI.Palette.Tailwind do
       "oklch(14.7% 0.004 49.3)"
     ]
   }
-
-  @impl true
-  def name, do: :tailwind
-
-  @impl true
-  def colors, do: @colors
 
   @doc """
   The Tailwind neutral ramps, default first.

@@ -1,0 +1,432 @@
+@layer components {
+    /* Progress. Inputs: `--fl-progress-color`, `-track`, `-height`. The base
+     * writes the segment size inline; the theme supplies the motion and stripes. */
+    [data-element="progress"][data-progress] {
+        --fl-progress-color: var(--fl-tone, var(--fl-color-primary));
+        --fl-progress-track: var(--fl-color-surface-strong);
+        --fl-progress-height: 0.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: var(--fl-spacing-xs);
+        inline-size: 100%;
+        min-inline-size: 0;
+        color: var(--fl-color-text);
+        font-family: var(--fl-font-sans);
+        font-size: var(--fl-font-size-sm);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="progress"][data-progress] > [data-part="header"] {
+        display: flex;
+        flex: none;
+        align-self: stretch;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--fl-spacing-sm);
+        min-inline-size: 0;
+    }
+
+    [data-element="progress"][data-progress]
+        > [data-part="header"]
+        > [data-part="label"] {
+        min-inline-size: 0;
+        overflow: hidden;
+        color: var(--fl-color-text-toned);
+        font-weight: var(--fl-font-weight-medium);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    [data-element="progress"][data-progress]
+        > [data-part="header"]
+        > [data-part="status"] {
+        flex: none;
+        margin-inline-start: auto;
+        color: var(--fl-color-text-muted);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    /* Step labels share one grid cell so the row keeps the tallest label's height. */
+    [data-element="progress"][data-progress] > [data-part="steps"] {
+        display: grid;
+        flex: none;
+        align-self: stretch;
+        justify-items: end;
+        min-inline-size: 0;
+        color: var(--fl-progress-color);
+    }
+
+    [data-element="progress"][data-progress]
+        > [data-part="steps"]
+        > [data-part="step"] {
+        grid-area: 1 / 1;
+        max-inline-size: 100%;
+        overflow: hidden;
+        text-align: end;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        opacity: 0;
+        transition: opacity var(--fl-duration-base) var(--fl-ease-out);
+    }
+
+    [data-element="progress"][data-progress]
+        > [data-part="steps"]
+        > [data-part="step"][data-active] {
+        opacity: 1;
+    }
+
+    [data-element="progress"][data-progress]
+        > [data-part="steps"]
+        > [data-part="step"]:first-child {
+        color: var(--fl-color-text-muted);
+    }
+
+    [data-element="progress"][data-progress] > [data-part="track"] {
+        position: relative;
+        display: block;
+        flex: 0 0 auto;
+        overflow: clip;
+        inline-size: 100%;
+        block-size: var(--fl-progress-height);
+        border-radius: var(--fl-radius-full);
+        background-color: var(--fl-progress-track);
+    }
+
+    [data-element="progress"][data-progress]
+        > [data-part="track"]
+        > [data-part="segment"] {
+        position: absolute;
+        overflow: clip;
+        background-color: var(--fl-progress-color);
+    }
+
+    [data-element="progress"][data-progress][data-orientation="horizontal"]
+        > [data-part="track"]
+        > [data-part="segment"] {
+        inset-block: 0;
+        inset-inline-start: 0;
+        inline-size: 100%;
+    }
+
+    /* The transition applies only to a determinate bar; indeterminate omits the inline size. */
+    [data-element="progress"][data-progress][data-orientation="horizontal"]:not(
+            [data-state="indeterminate"]
+        )
+        > [data-part="track"]
+        > [data-part="segment"] {
+        transition: inline-size var(--fl-duration-base) var(--fl-ease-out);
+    }
+
+    [data-element="progress"][data-progress][data-orientation="vertical"] {
+        inline-size: fit-content;
+        block-size: 10rem;
+        align-items: center;
+    }
+
+    [data-element="progress"][data-progress][data-orientation="vertical"]
+        > [data-part="steps"] {
+        justify-items: center;
+    }
+
+    [data-element="progress"][data-progress][data-orientation="vertical"]
+        > [data-part="steps"]
+        > [data-part="step"] {
+        text-align: center;
+    }
+
+    [data-element="progress"][data-progress][data-orientation="vertical"]
+        > [data-part="track"] {
+        flex: 1 1 auto;
+        min-block-size: 0;
+        inline-size: var(--fl-progress-height);
+        block-size: auto;
+    }
+
+    [data-element="progress"][data-progress][data-orientation="vertical"]
+        > [data-part="track"]
+        > [data-part="segment"] {
+        inset-inline: 0;
+        inset-block-end: 0;
+        block-size: 100%;
+    }
+
+    [data-element="progress"][data-progress][data-orientation="vertical"]:not(
+            [data-state="indeterminate"]
+        )
+        > [data-part="track"]
+        > [data-part="segment"] {
+        transition: block-size var(--fl-duration-base) var(--fl-ease-out);
+    }
+
+    /* `striped` shows the pattern, `animated` scrolls it; the pseudo-element
+     * keeps stripe motion independent of the indeterminate segment. */
+    [data-element="progress"][data-striped][data-progress]
+        > [data-part="track"]
+        > [data-part="segment"]::before,
+    [data-element="progress"][data-animated][data-progress]
+        > [data-part="track"]
+        > [data-part="segment"]::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(
+            45deg,
+            color-mix(
+                    in oklab,
+                    var(--fl-progress-color) 70%,
+                    var(--fl-progress-track)
+                )
+                25%,
+            transparent 25%,
+            transparent 50%,
+            color-mix(
+                    in oklab,
+                    var(--fl-progress-color) 70%,
+                    var(--fl-progress-track)
+                )
+                50%,
+            color-mix(
+                    in oklab,
+                    var(--fl-progress-color) 70%,
+                    var(--fl-progress-track)
+                )
+                75%,
+            transparent 75%,
+            transparent
+        );
+        background-size: 1rem 1rem;
+        pointer-events: none;
+    }
+
+    [data-element="progress"][data-animated][data-progress]
+        > [data-part="track"]
+        > [data-part="segment"]::before {
+        animation: fl-progress-stripes 1s linear infinite;
+    }
+
+    [data-element="progress"][data-size="xs"][data-progress] {
+        --fl-progress-height: 0.125rem;
+        font-size: var(--fl-font-size-xs);
+        line-height: var(--fl-line-height-xs);
+    }
+
+    [data-element="progress"][data-size="sm"][data-progress] {
+        --fl-progress-height: 0.25rem;
+        font-size: var(--fl-font-size-xs);
+        line-height: var(--fl-line-height-xs);
+    }
+
+    [data-element="progress"][data-size="md"][data-progress] {
+        --fl-progress-height: 0.5rem;
+        font-size: var(--fl-font-size-sm);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="progress"][data-size="lg"][data-progress] {
+        --fl-progress-height: 0.75rem;
+        font-size: var(--fl-font-size-sm);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="progress"][data-size="xl"][data-progress] {
+        --fl-progress-height: 1rem;
+        font-size: var(--fl-font-size-md);
+        line-height: var(--fl-line-height-md);
+    }
+
+    /* The track clips the segment, so the fill follows the track corners. */
+    [data-element="progress"][data-radius="none"][data-progress] > [data-part="track"] {
+        border-radius: 0;
+    }
+
+    [data-element="progress"][data-radius="xs"][data-progress] > [data-part="track"] {
+        border-radius: var(--fl-radius-xs);
+    }
+
+    [data-element="progress"][data-radius="sm"][data-progress] > [data-part="track"] {
+        border-radius: var(--fl-radius-sm);
+    }
+
+    [data-element="progress"][data-radius="md"][data-progress] > [data-part="track"] {
+        border-radius: var(--fl-radius-md);
+    }
+
+    [data-element="progress"][data-radius="lg"][data-progress] > [data-part="track"] {
+        border-radius: var(--fl-radius-lg);
+    }
+
+    [data-element="progress"][data-radius="xl"][data-progress] > [data-part="track"] {
+        border-radius: var(--fl-radius-xl);
+    }
+
+    [data-element="progress"][data-radius="full"][data-progress] > [data-part="track"] {
+        border-radius: var(--fl-radius-full);
+    }
+
+    /* Indeterminate keyframes use logical properties, so RTL and both orientations share them. */
+    [data-element="progress"][data-progress][data-state="indeterminate"][data-orientation="horizontal"]
+        > [data-part="track"]
+        > [data-part="segment"] {
+        inline-size: 40%;
+        animation: fl-progress-carousel 2s linear infinite;
+    }
+
+    [data-element="progress"][data-progress][data-state="indeterminate"][data-orientation="vertical"]
+        > [data-part="track"]
+        > [data-part="segment"] {
+        inline-size: 100%;
+        block-size: 40%;
+        animation: fl-progress-carousel-vertical 2s linear infinite;
+    }
+
+    [data-element="progress"][data-progress][data-state="indeterminate"]
+        > [data-part="track"]
+        > [data-part="segment"] {
+        border-radius: inherit;
+    }
+
+    [data-element="progress"][data-indeterminate="swing"][data-progress][data-state="indeterminate"][data-orientation="horizontal"]
+        > [data-part="track"]
+        > [data-part="segment"] {
+        animation-name: fl-progress-swing;
+        animation-timing-function: var(--fl-ease-in-out);
+    }
+
+    [data-element="progress"][data-indeterminate="swing"][data-progress][data-state="indeterminate"][data-orientation="vertical"]
+        > [data-part="track"]
+        > [data-part="segment"] {
+        animation-name: fl-progress-swing-vertical;
+        animation-timing-function: var(--fl-ease-in-out);
+    }
+
+    [data-element="progress"][data-indeterminate="elastic"][data-progress][data-state="indeterminate"][data-orientation="horizontal"]
+        > [data-part="track"]
+        > [data-part="segment"] {
+        animation-name: fl-progress-elastic;
+        animation-timing-function: var(--fl-ease-in-out);
+    }
+
+    [data-element="progress"][data-indeterminate="elastic"][data-progress][data-state="indeterminate"][data-orientation="vertical"]
+        > [data-part="track"]
+        > [data-part="segment"] {
+        animation-name: fl-progress-elastic-vertical;
+        animation-timing-function: var(--fl-ease-in-out);
+    }
+
+    @keyframes fl-progress-carousel {
+        from {
+            inset-inline-start: -40%;
+        }
+
+        to {
+            inset-inline-start: 100%;
+        }
+    }
+
+    @keyframes fl-progress-swing {
+        0%,
+        100% {
+            inset-inline-start: 0%;
+        }
+
+        50% {
+            inset-inline-start: 60%;
+        }
+    }
+
+    @keyframes fl-progress-elastic {
+        0%,
+        100% {
+            inset-inline-start: 0%;
+            inline-size: 18%;
+        }
+
+        50% {
+            inset-inline-start: 20%;
+            inline-size: 70%;
+        }
+    }
+
+    @keyframes fl-progress-carousel-vertical {
+        from {
+            inset-block-end: -40%;
+        }
+
+        to {
+            inset-block-end: 100%;
+        }
+    }
+
+    @keyframes fl-progress-swing-vertical {
+        0%,
+        100% {
+            inset-block-end: 0%;
+        }
+
+        50% {
+            inset-block-end: 60%;
+        }
+    }
+
+    @keyframes fl-progress-elastic-vertical {
+        0%,
+        100% {
+            inset-block-end: 0%;
+            block-size: 18%;
+        }
+
+        50% {
+            inset-block-end: 20%;
+            block-size: 70%;
+        }
+    }
+
+    /* The stripe tile is 1rem square and repeats every 1rem, so one tile loops cleanly. */
+    @keyframes fl-progress-stripes {
+        from {
+            background-position: 0 0;
+        }
+
+        to {
+            background-position: 1rem 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-element="progress"][data-progress][data-state="indeterminate"][data-indeterminate][data-orientation="horizontal"]
+            > [data-part="track"]
+            > [data-part="segment"],
+        [data-element="progress"][data-progress][data-state="indeterminate"][data-indeterminate][data-orientation="vertical"]
+            > [data-part="track"]
+            > [data-part="segment"] {
+            animation: none;
+            inset-inline-start: 0;
+            inset-block-end: 0;
+            inline-size: 100%;
+            block-size: 100%;
+            opacity: 0.6;
+        }
+
+        [data-element="progress"][data-progress][data-orientation="horizontal"]
+            > [data-part="track"]
+            > [data-part="segment"],
+        [data-element="progress"][data-progress][data-orientation="vertical"]
+            > [data-part="track"]
+            > [data-part="segment"] {
+            transition: none;
+        }
+
+        [data-element="progress"][data-progress][data-animated]
+            > [data-part="track"]
+            > [data-part="segment"]::before {
+            animation: none;
+        }
+
+        [data-element="progress"][data-progress]
+            > [data-part="steps"]
+            > [data-part="step"] {
+            transition: none;
+        }
+    }
+}

@@ -1,0 +1,28 @@
+@layer components {
+    /* Breadcrumbs. Inputs: `--fl-breadcrumbs-gap`, `-separator-color`. */
+    [data-element="breadcrumbs"][data-breadcrumbs] {
+        --fl-breadcrumbs-gap: var(--fl-spacing-xs);
+        --fl-breadcrumbs-separator-color: var(--fl-color-text-dimmed);
+
+        display: block;
+        min-inline-size: 0;
+        color: var(--fl-color-text-toned);
+        font-family: var(--fl-font-sans);
+        font-size: var(--fl-font-size-sm);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="breadcrumbs"][data-breadcrumbs] > [data-part="list"] {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--fl-breadcrumbs-gap);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    [data-element="breadcrumbs"][data-breadcrumbs] > [data-part="list"] > [data-element="breadcrumbs_item"]:first-child > [data-part="separator"] {
+        display: none;
+    }
+}

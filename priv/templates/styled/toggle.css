@@ -1,0 +1,20 @@
+@layer components {
+    /* Toggle anatomy. The control primitive owns the shell; this part owns the state slots. */
+    [data-element="toggle"][data-toggle] > :is([data-part="on-state"], [data-part="off-state"]) {
+        display: contents;
+    }
+
+    [data-element="toggle"][data-toggle][data-state="on"] > [data-part="off-state"],
+    [data-element="toggle"][data-toggle][data-state="off"] > [data-part="on-state"] {
+        display: none;
+    }
+
+    [data-element="toggle"][data-toggle][data-color="neutral"] {
+        --fl-control-text: var(--fl-color-text-toned);
+        --fl-control-soft-text: var(--fl-color-text-toned);
+    }
+
+    [data-element="toggle"][data-toggle][data-color="neutral"]:not([data-active-color]) {
+        --fl-control-active-text: var(--fl-color-text-highlighted);
+    }
+}

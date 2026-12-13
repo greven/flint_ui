@@ -1,0 +1,208 @@
+@layer components {
+    /* File upload anatomy. The field primitive supplies the label, description,
+     * help, error, focus, invalid, and disabled chrome; this file owns the
+     * dropzone, file rows, and progress presentation. No custom JavaScript: the
+     * native input and LiveView's drop target keep the behavior. */
+    [data-element="file_upload"][data-file_upload] > [data-part="dropzone"] {
+        position: relative;
+        display: grid;
+        justify-items: center;
+        gap: var(--fl-spacing-sm);
+        min-block-size: 8rem;
+        padding-block: var(--fl-spacing-xl);
+        padding-inline: var(--fl-spacing-lg);
+        border-style: dashed;
+        text-align: center;
+        cursor: pointer;
+    }
+
+    [data-element="file_upload"][data-file_upload] [data-part="dropzone_icon"] {
+        display: inline-flex;
+        color: var(--fl-color-text-muted);
+    }
+
+    [data-element="file_upload"][data-file_upload] [data-part="dropzone_copy"] {
+        display: grid;
+        gap: var(--fl-spacing-xs);
+        min-inline-size: 0;
+    }
+
+    [data-element="file_upload"][data-file_upload] [data-part="dropzone_title"] {
+        color: var(--fl-color-text);
+        font-weight: var(--fl-font-weight-medium);
+    }
+
+    [data-element="file_upload"][data-file_upload] [data-part="dropzone_text"] {
+        color: var(--fl-color-text-muted);
+        font-size: 0.875em;
+    }
+
+    /* LiveView toggles this class on the element carrying `phx-drop-target`. */
+    [data-element="file_upload"][data-file_upload] > [data-part="dropzone"].phx-drop-target-active {
+        border-color: var(--fl-color-primary);
+        background-color: color-mix(in oklab, var(--fl-color-primary) 6%, var(--fl-color-surface));
+    }
+
+    [data-element="file_upload"][data-file_upload] > [data-part="dropzone"]:hover {
+        background-color: color-mix(in oklab, var(--fl-color-surface-strong) 50%, var(--fl-color-surface));
+    }
+
+    [data-element="file_upload"][data-disabled] > [data-part="dropzone"] {
+        cursor: not-allowed;
+    }
+
+    /* Inline is the compact, horizontal dropzone. Keep the icon and copy in one row. */
+    [data-element="file_upload"][data-inline] > [data-part="dropzone"] {
+        grid-template-columns: auto minmax(0, 1fr);
+        justify-items: start;
+        align-items: center;
+        min-block-size: 0;
+        padding-block: var(--fl-spacing-md);
+        text-align: start;
+    }
+
+    [data-element="file_upload"][data-inline] > [data-part="dropzone"] > [data-part="dropzone_icon"] {
+        grid-row: span 1;
+    }
+
+    /* The native input is the focus owner, so keep it visually hidden but reachable. */
+    [data-element="file_upload"] [data-part="input"] {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    [data-element="file_upload"][data-file_upload] > [data-part="entries"] {
+        display: grid;
+        gap: var(--fl-spacing-xs);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    [data-element="file_upload"][data-file_upload] [data-part="entry"] {
+        display: flex;
+        align-items: center;
+        gap: var(--fl-spacing-sm);
+        min-inline-size: 0;
+        padding: var(--fl-spacing-sm);
+        border: 1px solid var(--fl-color-border);
+        border-radius: var(--fl-control-radius);
+        background-color: var(--fl-color-surface);
+    }
+
+    [data-element="file_upload"][data-file_upload] [data-part="entry"][data-state="error"] {
+        border-color: var(--fl-color-danger);
+    }
+
+    [data-element="file_upload"][data-file_upload] [data-part="preview"] {
+        display: grid;
+        flex: none;
+        place-items: center;
+        inline-size: 2.5rem;
+        block-size: 2.5rem;
+        overflow: hidden;
+        border-radius: var(--fl-radius-sm);
+        background-color: var(--fl-color-surface-subtle);
+        color: var(--fl-color-text-muted);
+    }
+
+    [data-element="file_upload"][data-file_upload] [data-part="preview"] img {
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+    }
+
+    [data-element="file_upload"][data-file_upload] [data-part="entry_body"] {
+        display: grid;
+        flex: 1;
+        gap: 0.125rem;
+        min-inline-size: 0;
+    }
+
+    [data-element="file_upload"][data-file_upload] [data-part="entry_name"] {
+        overflow: hidden;
+        color: var(--fl-color-text);
+        font-weight: var(--fl-font-weight-medium);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    [data-element="file_upload"][data-file_upload] [data-part="entry_size"] {
+        color: var(--fl-color-text-muted);
+        font-size: 0.8125em;
+    }
+
+    [data-element="file_upload"][data-file_upload] [data-part="entry_status"] {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: var(--fl-spacing-xs);
+        color: var(--fl-color-text-muted);
+        font-size: 0.8125em;
+        white-space: nowrap;
+    }
+
+    [data-element="file_upload"][data-file_upload] [data-part="entry"][data-state="done"] [data-part="entry_status"] {
+        color: var(--fl-color-success);
+    }
+
+    [data-element="file_upload"][data-file_upload] [data-part="progress"] {
+        inline-size: 100%;
+        block-size: 0.25rem;
+        overflow: hidden;
+        border-radius: 999px;
+        background-color: var(--fl-color-surface-strong);
+    }
+
+    [data-element="file_upload"][data-file_upload] [data-part="progress_bar"] {
+        block-size: 100%;
+        border-radius: inherit;
+        background-color: var(--fl-color-primary);
+        transition: inline-size var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="file_upload"][data-file_upload] [data-part="entry_error"] {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--fl-spacing-xs);
+        margin: 0;
+        color: var(--fl-color-danger);
+        font-size: 0.8125em;
+    }
+
+    [data-element="file_upload"][data-file_upload] [data-part="entry_remove"] {
+        display: inline-grid;
+        flex: none;
+        place-items: center;
+        inline-size: var(--fl-control-height-xs);
+        block-size: var(--fl-control-height-xs);
+        padding: 0;
+        border: 0;
+        border-radius: var(--fl-radius-sm);
+        background-color: transparent;
+        color: var(--fl-color-text-muted);
+        cursor: pointer;
+        transition:
+            background-color var(--fl-duration-fast) var(--fl-ease-out),
+            color var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="file_upload"][data-file_upload] [data-part="entry_remove"]:hover {
+        background-color: var(--fl-color-surface-strong);
+        color: var(--fl-color-text);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-element="file_upload"][data-file_upload] [data-part="progress_bar"],
+        [data-element="file_upload"][data-file_upload] [data-part="entry_remove"] {
+            transition: none;
+        }
+    }
+}

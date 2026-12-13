@@ -1,0 +1,259 @@
+@layer components {
+    /* Field primitive. Inputs: `--fl-field-fill`, `-border`, `-placeholder`.
+     * Inline padding is the control scale plus a small field inset. */
+    [data-field] {
+        --fl-field-fill: var(--fl-color-surface);
+        --fl-field-border: var(--fl-color-border);
+        --fl-field-placeholder: var(--fl-color-text-dimmed);
+
+        --fl-field-padding-x-xs: calc(var(--fl-control-padding-x-xs) + 0.125rem);
+        --fl-field-padding-x-sm: calc(var(--fl-control-padding-x-sm) + 0.125rem);
+        --fl-field-padding-x-md: calc(var(--fl-control-padding-x-md) + 0.125rem);
+        --fl-field-padding-x-lg: calc(var(--fl-control-padding-x-lg) + 0.125rem);
+        --fl-field-padding-x-xl: calc(var(--fl-control-padding-x-xl) + 0.25rem);
+
+        display: grid;
+        gap: var(--fl-spacing-sm);
+        min-inline-size: 0;
+        color: var(--fl-color-text);
+        font-family: var(--fl-font-sans);
+        font-size: var(--fl-control-font-size-md);
+        line-height: var(--fl-control-line-height-md);
+    }
+
+    /* The label stack. */
+    [data-field] > [data-part="label_group"] {
+        display: grid;
+        gap: var(--fl-spacing-xs);
+        line-height: 1;
+        min-inline-size: 0;
+    }
+
+    [data-field] [data-part="label"] {
+        display: block;
+        min-inline-size: 0;
+    }
+
+    /* A filled field keeps the surface without an edge; an outlined field keeps
+     * the edge without the surface. Nested field roots, such as the known date
+     * parts, reset the inputs, so the variant reaches them explicitly. */
+    [data-field][data-variant="filled"],
+    [data-field][data-variant="filled"] [data-field] {
+        --fl-field-border: transparent;
+    }
+
+    [data-field][data-variant="outlined"],
+    [data-field][data-variant="outlined"] [data-field] {
+        --fl-field-fill: transparent;
+    }
+
+    [data-field] [data-field-control] {
+        box-sizing: border-box;
+        inline-size: 100%;
+        min-inline-size: 0;
+        min-block-size: var(--fl-control-height-md);
+        padding-inline: var(--fl-field-padding-x-md);
+        border: 1px solid var(--fl-field-border);
+        border-radius: var(--fl-control-radius);
+        background-color: var(--fl-field-fill);
+        color: var(--fl-color-text);
+        font-family: inherit;
+        font-size: inherit;
+        font-weight: var(--fl-font-weight-normal);
+        line-height: inherit;
+        transition:
+            background-color var(--fl-duration-fast) var(--fl-ease-out),
+            border-color var(--fl-duration-fast) var(--fl-ease-out),
+            box-shadow var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-field] [data-field-control] > :is(input, select, textarea) {
+        font-family: inherit;
+        font-size: inherit;
+        line-height: inherit;
+    }
+
+    [data-field] [data-field-control]::placeholder,
+    [data-field] [data-field-control] [data-part="control"]::placeholder {
+        color: var(--fl-field-placeholder);
+        opacity: 1;
+    }
+
+    [data-field]:not([data-disabled]):not([data-readonly]) [data-field-control]:hover {
+        border-color: color-mix(in oklab, var(--fl-field-border), var(--fl-color-text) 20%);
+    }
+
+    /* The ring belongs on the bordered box, not on a nested native control. */
+    [data-field] [data-field-control]:focus-visible,
+    [data-field] [data-field-control]:has(> [data-part="control"]:focus-visible) {
+        outline: var(--fl-focus-ring-width) var(--fl-focus-ring-style) color-mix(in oklab, var(--fl-focus-ring-color) var(--fl-focus-ring-alpha), transparent);
+        outline-offset: var(--fl-focus-ring-offset);
+    }
+
+    [data-field] [data-field-control] > [data-part="control"]:focus-visible {
+        outline: none;
+    }
+
+    [data-field][data-disabled] {
+        opacity: var(--fl-disabled-opacity, 0.5);
+    }
+
+    [data-field] [data-field-control]:disabled {
+        cursor: not-allowed;
+    }
+
+    [data-field][data-readonly] [data-field-control] {
+        background-color: var(--fl-color-surface-subtle);
+        cursor: default;
+    }
+
+    /* Invalid is announced through ARIA and reinforced with the error role. */
+    [data-field][data-invalid] [data-field-control] {
+        border-color: var(--fl-color-danger);
+    }
+
+    [data-field][data-invalid] [data-field-control]:focus-visible,
+    [data-field][data-invalid] [data-field-control]:has(> [data-part="control"]:focus-visible) {
+        --fl-focus-ring-color: var(--fl-focus-color-danger);
+        --fl-focus-border-color: var(--fl-focus-color-danger);
+    }
+
+    /* Every text part of the field uses the responsive type scale.
+     * `--fl-field-text-size` maps the field size onto the matching font-size
+     * token, so the label, sublabel, hint, help, description, and error stay in
+     * step instead of mixing static control sizes with fluid tokens. */
+    [data-field] [data-part="label_text"] {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--fl-spacing-sm);
+        inline-size: 100%;
+        min-inline-size: 0;
+        color: var(--fl-color-text);
+        font-size: var(--fl-field-text-size, var(--fl-font-size-sm));
+        font-weight: var(--fl-font-weight-medium);
+        line-height: inherit;
+    }
+
+    [data-field] [data-part="hint"] {
+        margin-inline-start: auto;
+        color: var(--fl-color-text-muted);
+        font-size: var(--fl-field-text-size, var(--fl-font-size-sm));
+        font-weight: var(--fl-font-weight-normal);
+        line-height: inherit;
+    }
+
+    [data-field] [data-part="sublabel"] {
+        color: var(--fl-color-text-muted);
+        font-size: var(--fl-field-text-size, var(--fl-font-size-sm));
+        font-weight: var(--fl-font-weight-normal);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-field] [data-part="description"],
+    [data-field] [data-part="help"] {
+        margin: 0;
+        font-size: var(--fl-field-text-size, var(--fl-font-size-sm));
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-field] [data-part="description"] {
+        color: var(--fl-color-text-toned);
+    }
+
+    [data-field] [data-part="help"] {
+        color: var(--fl-color-text-muted);
+    }
+
+    [data-field] [data-part="error"] {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--fl-spacing-xs);
+        margin: 0;
+        color: var(--fl-color-danger-text);
+        font-size: var(--fl-field-text-size, var(--fl-font-size-sm));
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-field] [data-part="error"] > [data-part="error_icon"] {
+        flex: none;
+        inline-size: 1rem;
+        block-size: 1rem;
+        margin-block-start: calc((var(--fl-line-height-sm) - 1rem) / 2);
+    }
+
+    [data-field][data-size="xs"] {
+        --fl-field-text-size: var(--fl-font-size-xs);
+        font-size: var(--fl-control-font-size-xs);
+        line-height: var(--fl-control-line-height-xs);
+    }
+
+    [data-field][data-size="xs"] [data-field-control] {
+        min-block-size: var(--fl-control-height-xs);
+        padding-inline: var(--fl-field-padding-x-xs);
+    }
+
+    [data-field][data-size="sm"] {
+        --fl-field-text-size: var(--fl-font-size-xs);
+        font-size: var(--fl-control-font-size-sm);
+        line-height: var(--fl-control-line-height-sm);
+    }
+
+    [data-field][data-size="sm"] [data-field-control] {
+        min-block-size: var(--fl-control-height-sm);
+        padding-inline: var(--fl-field-padding-x-sm);
+    }
+
+    [data-field][data-size="md"] {
+        --fl-field-text-size: var(--fl-font-size-sm);
+        font-size: var(--fl-control-font-size-md);
+        line-height: var(--fl-control-line-height-md);
+    }
+
+    [data-field][data-size="md"] [data-field-control] {
+        min-block-size: var(--fl-control-height-md);
+        padding-inline: var(--fl-field-padding-x-md);
+    }
+
+    [data-field][data-size="lg"] {
+        --fl-field-text-size: var(--fl-font-size-sm);
+        font-size: var(--fl-control-font-size-lg);
+        line-height: var(--fl-control-line-height-lg);
+    }
+
+    [data-field][data-size="lg"] [data-field-control] {
+        min-block-size: var(--fl-control-height-lg);
+        padding-inline: var(--fl-field-padding-x-lg);
+    }
+
+    [data-field][data-size="xl"] {
+        --fl-field-text-size: var(--fl-font-size-md);
+        font-size: var(--fl-control-font-size-xl);
+        line-height: var(--fl-control-line-height-xl);
+    }
+
+    [data-field][data-size="xl"] [data-field-control] {
+        min-block-size: var(--fl-control-height-xl);
+        padding-inline: var(--fl-field-padding-x-xl);
+    }
+
+    [data-field][data-radius="none"] {
+        --fl-control-radius: 0;
+    }
+
+    [data-field][data-radius="xs"] {
+        --fl-control-radius: var(--fl-radius-xs);
+    }
+
+    [data-field][data-radius="sm"] {
+        --fl-control-radius: var(--fl-radius-sm);
+    }
+
+    [data-field][data-radius="lg"] {
+        --fl-control-radius: var(--fl-radius-lg);
+    }
+
+    [data-field][data-radius="xl"] {
+        --fl-control-radius: var(--fl-radius-xl);
+    }
+}

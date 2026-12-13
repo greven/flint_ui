@@ -1,0 +1,198 @@
+defmodule FlintUI.JIT.Variants do
+  @moduledoc false
+
+  alias FlintUI.JIT.CSS
+
+  @breakpoints FlintUI.Utilities.breakpoints()
+               |> Enum.with_index(1)
+               |> Map.new(fn {{name, width}, rank} -> {name, {rank, width}} end)
+
+  @breakpoint_names Map.new(@breakpoints, fn {name, {rank, _width}} -> {rank, name} end)
+
+  @state_ranks %{
+    "motion-reduce" => 1,
+    "hover" => 2,
+    "focus-visible" => 3,
+    "disabled" => 4,
+    "aria-expanded" => 5,
+    "rtl" => 6,
+    "ltr" => 7
+  }
+
+  def parse(token) do
+    parts = String.split(token, ":")
+    {base, variants} = List.pop_at(parts, -1)
+
+    with true <- is_binary(base) and base != "",
+         {:ok, breakpoint, states} <- classify(variants) do
+      states = Enum.sort_by(states, &state_rank/1)
+      breakpoint_name = breakpoint_name(breakpoint)
+
+      canonical =
+        (List.wrap(breakpoint_name) ++ states ++ [base])
+        |> Enum.join(":")
+
+      {:ok,
+       %{
+         base: base,
+         breakpoint: breakpoint,
+         breakpoint_name: breakpoint_name,
+         states: states,
+         canonical: canonical,
+         rank: {breakpoint_rank(breakpoint), Enum.map(states, &state_rank/1)}
+       }}
+    else
+      false -> :error
+      :error -> :error
+    end
+  end
+
+  def base(token) do
+    case List.pop_at(String.split(token, ":"), -1) do
+      {base, _variants} -> base
+      _ -> token
+    end
+  end
+
+  def apply(rule, parsed) do
+    token = parsed.canonical
+
+    cond do
+      parsed.breakpoint == nil and parsed.states == [] ->
+        [Map.put(rule, :order, {parsed.rank, token})]
+
+      not contains_class?(rule.selector, parsed.base) ->
+        [Map.put(rule, :order, {{0, []}, rule.selector})]
+
+      parsed.states == [] ->
+        selector = rename_class(rule.selector, parsed.base, token)
+        media = combine_media(rule[:media], breakpoint_media(parsed.breakpoint))
+
+        [Map.merge(rule, %{selector: selector, media: media, order: {parsed.rank, token}})]
+
+      true ->
+        selector =
+          rule.selector
+          |> split_selectors()
+          |> Enum.filter(&contains_class?(&1, parsed.base))
+          |> Enum.filter(&simple_selector?/1)
+          |> Enum.flat_map(&compose_states(&1, parsed.states))
+          |> Enum.map(&rename_class(&1, parsed.base, token))
+          |> Enum.join(", ")
+
+        if selector == "" do
+          []
+        else
+          media =
+            [rule[:media], breakpoint_media(parsed.breakpoint), state_media(parsed.states)]
+            |> Enum.reject(&is_nil/1)
+            |> Enum.reduce(nil, &combine_media/2)
+
+          [Map.merge(rule, %{selector: selector, media: media, order: {parsed.rank, token}})]
+        end
+    end
+  end
+
+  def simple_selector?(selector) do
+    String.starts_with?(selector, ".") and
+      not String.contains?(selector, [",", " ", ">", "+", "~", "(", ")"])
+  end
+
+  defp classify(variants) do
+    {breakpoints, states} = Enum.split_with(variants, &Map.has_key?(@breakpoints, &1))
+
+    with true <- length(breakpoints) <= 1,
+         true <- Enum.all?(states, &state?/1) do
+      {:ok, breakpoint_config(List.first(breakpoints)), states}
+    else
+      _ -> :error
+    end
+  end
+
+  defp state?("aria-expanded"), do: true
+  defp state?("data-" <> rest), do: Regex.match?(~r/^[a-z0-9-]+(=[a-z0-9_-]+)?$/, rest)
+  defp state?(variant), do: Map.has_key?(@state_ranks, variant)
+
+  defp state_rank("data-" <> _ = variant), do: {8, variant}
+  defp state_rank(variant), do: {@state_ranks[variant], variant}
+
+  defp breakpoint_config(nil), do: nil
+  defp breakpoint_config(name), do: Map.fetch!(@breakpoints, name)
+  defp breakpoint_name(nil), do: nil
+  defp breakpoint_name({rank, _width}), do: Map.fetch!(@breakpoint_names, rank)
+  defp breakpoint_rank(nil), do: 0
+  defp breakpoint_rank({rank, _width}), do: rank
+  defp breakpoint_media(nil), do: nil
+  defp breakpoint_media({_rank, width}), do: "(min-width: #{width})"
+
+  defp state_media(states) do
+    if "motion-reduce" in states, do: "(prefers-reduced-motion: reduce)", else: nil
+  end
+
+  defp rename_class(selector, base, token) do
+    Regex.replace(
+      ~r/\.#{Regex.escape(CSS.escape(base))}(?![a-zA-Z0-9_-])/,
+      selector,
+      fn _ -> "." <> CSS.escape(token) end
+    )
+  end
+
+  defp contains_class?(selector, base) do
+    Regex.match?(~r/\.#{Regex.escape(CSS.escape(base))}(?![a-zA-Z0-9_-])/, selector)
+  end
+
+  defp compose_states(selector, states) do
+    Enum.reduce(states, [selector], fn state, selectors ->
+      cond do
+        state == "hover" -> Enum.map(selectors, &(&1 <> ":hover"))
+        state == "focus-visible" -> Enum.map(selectors, &(&1 <> ":focus-visible"))
+        state == "disabled" -> Enum.map(selectors, &(&1 <> ":disabled"))
+        state == "aria-expanded" -> Enum.map(selectors, &(&1 <> ~s([aria-expanded="true"])))
+        state == "rtl" -> dual(selectors, ~s([dir="rtl"]))
+        state == "ltr" -> dual(selectors, ~s([dir="ltr"]))
+        String.starts_with?(state, "data-") -> dual(selectors, attribute_selector(state))
+        true -> selectors
+      end
+    end)
+  end
+
+  defp dual(selectors, attribute) do
+    Enum.flat_map(selectors, fn selector ->
+      [selector <> attribute, attribute <> " " <> selector]
+    end)
+  end
+
+  defp attribute_selector(variant) do
+    case String.split(variant, "=", parts: 2) do
+      [name, value] -> "[#{name}=\"#{value}\"]"
+      [name] -> "[#{name}]"
+    end
+  end
+
+  defp combine_media(nil, media), do: media
+  defp combine_media(media, nil), do: media
+  defp combine_media(media, other), do: "#{media} and #{other}"
+
+  defp split_selectors(selector), do: split_selectors(selector, [], [], 0)
+
+  defp split_selectors("", current, acc, _depth) do
+    [current |> IO.iodata_to_binary() |> String.trim() | acc]
+    |> Enum.reverse()
+  end
+
+  defp split_selectors(<<char::utf8, rest::binary>>, current, acc, depth) do
+    cond do
+      char == ?( ->
+        split_selectors(rest, [current, "("], acc, depth + 1)
+
+      char == ?) ->
+        split_selectors(rest, [current, ")"], acc, max(depth - 1, 0))
+
+      char == ?, and depth == 0 ->
+        split_selectors(rest, [], [current |> IO.iodata_to_binary() |> String.trim() | acc], 0)
+
+      true ->
+        split_selectors(rest, [current, <<char::utf8>>], acc, depth)
+    end
+  end
+end

@@ -1,0 +1,17 @@
+@layer components {
+    /* A muted section label, not a heading level; padding aligns with the item label. */
+    [data-element="dropdown_header"][data-dropdown_header] {
+        padding: var(--fl-spacing-sm) var(--fl-spacing-sm) var(--fl-spacing-xs);
+        color: var(--fl-dropdown-header-text, var(--fl-color-text-muted));
+        font-family: var(--fl-font-sans);
+        font-size: var(--fl-font-size-xs);
+        font-weight: var(--fl-font-weight-light);
+        line-height: var(--fl-line-height-xs);
+        letter-spacing: 0.05em;
+        white-space: nowrap;
+    }
+
+    [data-element="dropdown_header"][data-dropdown_header][data-color] {
+        --fl-dropdown-header-text: var(--fl-tone-text, var(--fl-tone-text));
+    }
+}

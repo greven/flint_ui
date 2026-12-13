@@ -1,0 +1,137 @@
+@layer components {
+    /* Navlist item. The list item carries the rail; the content part carries the row. */
+    [data-element="navlist_item"][data-navlist_item] {
+        display: flex;
+        min-inline-size: 0;
+        margin-inline-start: -1px;
+        border-inline-start: 1px solid transparent;
+    }
+
+    [data-element="navlist_item"][data-navlist_item] > [data-part="content"] {
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: var(--fl-control-gap-sm);
+        inline-size: 100%;
+        min-block-size: var(--fl-control-height-md);
+        padding: var(--fl-spacing-xs) var(--fl-spacing-sm);
+        border-radius: var(--fl-radius-sm);
+        color: var(--fl-color-text-muted);
+        font-family: var(--fl-font-sans);
+        font-size: var(--fl-font-size-sm);
+        font-weight: var(--fl-font-weight-medium);
+        line-height: var(--fl-line-height-sm);
+        text-align: start;
+        text-decoration: none;
+        transition:
+            background-color var(--fl-duration-fast) var(--fl-ease-out),
+            color var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="navlist_item"][data-navlist_item]:not([data-disabled])
+        > [data-part="content"]:is(:hover, :focus-visible) {
+        background-color: var(--fl-color-surface-subtle);
+        color: var(--fl-color-text);
+    }
+
+    [data-element="navlist_item"][data-navlist_item][data-active] > [data-part="content"] {
+        color: var(--fl-navlist-text-active, var(--fl-color-text));
+    }
+
+    [data-element="navlist_item"][data-navlist_item][data-disabled] > [data-part="content"] {
+        cursor: not-allowed;
+        opacity: var(--fl-disabled-opacity, 0.5);
+    }
+
+    /* Wrappers let the label truncate and trailing content settle at the inline end. */
+    [data-element="navlist_item"][data-navlist_item]
+        > [data-part="content"]
+        > [data-part="leading"],
+    [data-element="navlist_item"][data-navlist_item]
+        > [data-part="content"]
+        > [data-part="trailing"] {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: var(--fl-control-gap-sm);
+        min-inline-size: 0;
+    }
+
+    [data-element="navlist_item"][data-navlist_item]
+        > [data-part="content"]
+        > [data-part="trailing"] {
+        margin-inline-start: auto;
+    }
+
+    [data-element="navlist_item"][data-navlist_item]
+        > [data-part="content"]
+        > [data-part="label"] {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Icon-only rails hide top-level labels; nested groups keep theirs. */
+    [data-element="navlist"][data-icon-only]
+        > [data-part="list"]
+        > [data-element="navlist_item"]
+        > [data-part="content"] {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    [data-element="navlist"][data-icon-only]
+        > [data-part="list"]
+        > [data-element="navlist_item"]
+        [data-part="label"] {
+        display: none;
+    }
+
+    [data-element="navlist_item"][data-navlist_item] [data-element="icon"] {
+        flex: none;
+        --fl-icon-size: var(--fl-control-icon-sm);
+        color: color-mix(in oklab, currentcolor 70%, transparent);
+        transition: color var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="navlist_item"][data-navlist_item]:not([data-disabled])
+        > [data-part="content"]:is(:hover, :focus-visible)
+        [data-element="icon"],
+    [data-element="navlist_item"][data-navlist_item][data-active] [data-element="icon"] {
+        color: currentcolor;
+    }
+
+    [data-element="navlist"][data-size="sm"]
+        [data-element="navlist_item"][data-navlist_item]
+        > [data-part="content"] {
+        min-block-size: var(--fl-control-height-sm);
+        gap: var(--fl-control-gap-xs);
+        padding: var(--fl-spacing-xs) var(--fl-spacing-sm);
+        font-size: var(--fl-control-font-size-xs);
+        line-height: var(--fl-control-line-height-xs);
+    }
+
+    [data-element="navlist"][data-size="sm"]
+        [data-element="navlist_item"][data-navlist_item]
+        [data-element="icon"] {
+        --fl-icon-size: var(--fl-control-icon-xs);
+    }
+
+    [data-element="navlist"][data-size="lg"]
+        [data-element="navlist_item"][data-navlist_item]
+        > [data-part="content"] {
+        min-block-size: 2.75rem;
+        gap: var(--fl-control-gap-lg);
+        padding: var(--fl-spacing-sm) var(--fl-spacing-md);
+        font-size: var(--fl-font-size-md);
+        line-height: var(--fl-line-height-md);
+    }
+
+    [data-element="navlist"][data-size="lg"]
+        [data-element="navlist_item"][data-navlist_item]
+        [data-element="icon"] {
+        --fl-icon-size: var(--fl-control-icon-xl);
+    }
+}

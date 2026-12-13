@@ -9,20 +9,22 @@ defmodule FlintUI.Palette do
   hue a role points at, never what a hue looks like.
 
   The eighteen hues are portable across palettes. The default palette mirrors
-  the Tailwind CSS v4 colors, with `gray` sourced from Tailwind's neutral.
-  Override the `--fl-color-gray-*` variables to use a warmer or cooler neutral.
-  Other palettes retune those ramps, and a palette may choose its own core shade
-  per hue,  so `color="blue"` can resolve to a lighter fill without changing
-  the shared hue vocabulary.
+  the Tailwind CSS v4 colors, with `gray` sourced from Tailwind's neutral ramp
+  so the chrome starts achromatic; override the `--fl-color-gray-*`
+  variables to use a warmer or cooler neutral. `bright` retunes those ramps.
+  FlintUI ships `tailwind` (the default) and `bright`.
 
   Applications can add a hue name with `config :flint_ui, extra_hues: [:brand]`.
-  The app supplies that hue's palette block and tone hooks.
-  `FlintUI.Styled.Color` accepts the configured names.
+  The app supplies that hue's palette block and tone hooks; `FlintUI.Styled.Color`
+  accepts the configured names.
 
   A palette source implements this behaviour and feeds
-  `FlintUI.Palette.CSS.render_palette/2`. The rendered CSS is shipped as a
-  plain stylesheet under `priv/templates/palettes/`. Selecting a palette is a
-  document-level choice (`data-palette` on `<html>`), like `data-theme`.
+  `FlintUI.Palette.CSS.render_palette/2`. The rendered CSS is generated into the
+  theme at compile time. Selecting a palette is a document-level choice
+  (`data-palette` on `<html>`), like `data-theme`. The default palette applies at
+  `:root`; a named palette outranks it by specificity
+  (`:root[data-palette="…"]`), so selecting a palette never depends on
+  stylesheet order. The docs' Resolution Order guide is the full contract.
   """
 
   @shade_keys [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
@@ -48,6 +50,20 @@ defmodule FlintUI.Palette do
     :gray
   ]
 
+  @roles [:primary, :neutral, :info, :success, :warning, :danger]
+
+  # `primary` and `info` both start on blue; an app can rebrand primary without
+  # touching the info role.
+  @role_hues %{
+    primary: :blue,
+    info: :blue,
+    success: :green,
+    warning: :yellow,
+    danger: :red
+  }
+
+  # Names that cannot become custom hues: semantic roles, chrome tokens, and
+  # removed roles kept reserved so an app cannot accidentally reintroduce them.
   @reserved [
     :primary,
     :secondary,
@@ -71,11 +87,11 @@ defmodule FlintUI.Palette do
   ]
 
   @palettes [
-    %{name: :tailwind, css: "palettes/tailwind.css", module: __MODULE__.Tailwind, default: true},
-    %{name: :natural, css: "palettes/natural.css", module: __MODULE__.Natural},
-    %{name: :bright, css: "palettes/bright.css", module: __MODULE__.Bright},
-    %{name: :pastel, css: "palettes/pastel.css", module: __MODULE__.Pastel}
+    %{name: :tailwind, module: __MODULE__.Tailwind, default: true},
+    %{name: :bright, module: __MODULE__.Bright}
   ]
+
+  @tone_tokens ~w(on text soft soft-border)
 
   @doc "The ordered shade keys every palette provides."
   def shade_keys, do: @shade_keys
@@ -85,6 +101,22 @@ defmodule FlintUI.Palette do
 
   @doc "The hue names as strings, for prop validation and docs."
   def hue_names, do: Enum.map(@hues, &Atom.to_string/1)
+
+  @doc "The semantic roles as atoms."
+  def roles, do: @roles
+
+  @doc "The semantic roles as strings, for prop validation and docs."
+  def role_names, do: Enum.map(@roles, &Atom.to_string/1)
+
+  @doc """
+  The palette hue a semantic role aliases.
+
+  `:neutral` is the page-opposite ink and has no hue; it returns `nil`.
+  """
+  def role_hue(role) when is_atom(role), do: Map.get(@role_hues, role)
+
+  @doc "The derived tone tokens every name provides, besides the fill itself."
+  def tone_tokens, do: @tone_tokens
 
   @doc """
   Returns the app-configured extra hue names.
@@ -120,8 +152,8 @@ defmodule FlintUI.Palette do
   @doc """
   Returns every shipped palette.
 
-  Each entry has `:name`, `:css` (relative to `priv/templates`), `:module` (the
-  palette source), and `:default` (true for the `:root` baseline).
+  Each entry has `:name`, `:module` (the palette source), and `:default` (true
+  for the `:root` baseline).
   """
   def palettes, do: @palettes
 
@@ -153,8 +185,7 @@ defmodule FlintUI.Palette do
   The shade a hue resolves to for its core fill.
 
   Light chromatic hues use a darker core so a light label clears AA; amber-like
-  hues stay bright and take a dark label. A palette can override these choices
-  by implementing the optional `c:core/1` callback; `core/2` resolves it.
+  hues stay bright and take a dark label.
   """
   def core_shade(:orange), do: 600
   def core_shade(:amber), do: 500
@@ -167,16 +198,28 @@ defmodule FlintUI.Palette do
   def core_shade(_hue), do: 600
 
   @doc """
-  The core shade for `hue` in `source`.
+  Defines the palette boilerplate.
 
-  A palette may implement `c:core/1` to pick a different core per hue, as the
-  pastel palette does; otherwise this falls back to `core_shade/1`.
+  The module name supplies `name/0`; `colors/0` always returns the shared hue
+  vocabulary. Implement `shades/1` to provide the ramps.
   """
-  def core(source, hue) when is_atom(source) do
-    if Code.ensure_loaded?(source) and function_exported?(source, :core, 1) do
-      source.core(hue)
-    else
-      core_shade(hue)
+  defmacro __using__(opts) do
+    name =
+      Keyword.get(opts, :name) ||
+        __CALLER__.module
+        |> Module.split()
+        |> List.last()
+        |> Macro.underscore()
+        |> String.to_atom()
+
+    quote do
+      @behaviour FlintUI.Palette
+
+      @impl true
+      def name, do: unquote(name)
+
+      @impl true
+      def colors, do: FlintUI.Palette.hues()
     end
   end
 
@@ -193,7 +236,4 @@ defmodule FlintUI.Palette do
   @callback name() :: atom()
   @callback colors() :: [atom()]
   @callback shades(color :: atom()) :: %{optional(shade()) => String.t()}
-  @callback core(color :: atom()) :: shade()
-
-  @optional_callbacks core: 1
 end

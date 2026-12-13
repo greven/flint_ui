@@ -16,7 +16,7 @@ defmodule FlintUI do
     # {:badge, []},
     # {:breadcrumbs, []},
     # {:breadcrumbs_item, []},
-    {:button, []}
+    {:button, []},
     # {:calendar, []},
     # {:card, []},
     # {:checkbox, []},
@@ -41,7 +41,7 @@ defmodule FlintUI do
     # {:group, []},
     # {:header, []},
     # {:heading, []},
-    # {:icon, []},
+    {:icon, []}
     # {:indicator, []},
     # {:input, []},
     # {:intersect, []},

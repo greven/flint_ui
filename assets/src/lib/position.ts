@@ -1,0 +1,153 @@
+import {
+  arrow,
+  autoUpdate,
+  computePosition,
+  flip,
+  offset,
+  shift,
+  type Middleware,
+  type Placement as FloatingPlacement,
+} from "@floating-ui/dom";
+
+export type Side = "top" | "bottom" | "left" | "right";
+
+export type Align = "start" | "center" | "end";
+
+/** Resolved placement after collision handling; may differ from the requested one. */
+export interface Placement {
+  side: Side;
+  align: Align;
+}
+
+export interface PositionOptions {
+  /** Preferred side. Defaults to `"top"`. */
+  placement?: Side;
+  /** Preferred alignment. Defaults to `"center"`. */
+  align?: Align;
+  /** Gap between the reference and the floating element, in pixels. */
+  offset?: number;
+  /** Viewport padding every collision middleware keeps free, in pixels. */
+  padding?: number;
+  /** Optional arrow element to keep aligned with the reference. */
+  arrow?: HTMLElement | null;
+  /** Namespace for `--_fl-{prefix}-arrow-{x,y}`. */
+  arrowVarPrefix?: string;
+}
+
+export interface Positioner {
+  /** Positions once, then tracks scroll/resize/layout shifts. */
+  start(): Promise<void>;
+  /** Stops tracking. The floating element keeps its last position. */
+  stop(): void;
+  update(): Promise<void>;
+  placement(): Placement;
+}
+
+const DEFAULT_OFFSET = 6;
+const DEFAULT_PADDING = 5;
+const ARROW_PADDING = 6;
+
+function toFloatingPlacement(side: Side, align: Align): FloatingPlacement {
+  return align === "center" ? side : (`${side}-${align}` as FloatingPlacement);
+}
+
+function parsePlacement(value: string, fallbackAlign: Align): Placement {
+  const [side, align] = value.split("-") as [Side, Align | undefined];
+
+  return { side, align: align ?? fallbackAlign };
+}
+
+/** Positions a floating element next to a reference element. */
+export function createPositioner(
+  reference: HTMLElement,
+  floating: HTMLElement,
+  options: PositionOptions = {},
+): Positioner {
+  const {
+    placement: requestedSide = "top",
+    align: requestedAlign = "center",
+    offset: gap = DEFAULT_OFFSET,
+    padding = DEFAULT_PADDING,
+    arrow: arrowElement = null,
+    arrowVarPrefix = "floating",
+  } = options;
+
+  let resolved: Placement = { side: requestedSide, align: requestedAlign };
+  let stopTracking: (() => void) | null = null;
+
+  function middleware(): Middleware[] {
+    const list: Middleware[] = [offset(gap), flip({ padding }), shift({ padding })];
+
+    if (arrowElement) {
+      list.push(arrow({ element: arrowElement, padding: ARROW_PADDING }));
+    }
+
+    return list;
+  }
+
+  function applyArrow(data: { x?: number; y?: number } | undefined): void {
+    if (!arrowElement) return;
+
+    if (typeof data?.x === "number") {
+      floating.style.setProperty(`--_fl-${arrowVarPrefix}-arrow-x`, `${Math.round(data.x)}px`);
+    }
+
+    if (typeof data?.y === "number") {
+      floating.style.setProperty(`--_fl-${arrowVarPrefix}-arrow-y`, `${Math.round(data.y)}px`);
+    }
+  }
+
+  async function update(): Promise<void> {
+    const result = await computePosition(reference, floating, {
+      strategy: "fixed",
+      placement: toFloatingPlacement(requestedSide, requestedAlign),
+      middleware: middleware(),
+    });
+
+    floating.style.position = "fixed";
+    floating.style.inset = "auto";
+    floating.style.margin = "0";
+    floating.style.left = "0";
+    floating.style.top = "0";
+    floating.style.transform = `translate3d(${Math.round(result.x)}px, ${Math.round(result.y)}px, 0)`;
+
+    resolved = parsePlacement(result.placement, requestedAlign);
+
+    floating.dataset.side = resolved.side;
+    floating.dataset.align = resolved.align;
+
+    applyArrow(result.middlewareData.arrow);
+  }
+
+  async function start(): Promise<void> {
+    stop();
+    await update();
+
+    stopTracking = autoUpdate(
+      reference,
+      floating,
+      () => {
+        void update();
+      },
+      {
+        ancestorScroll: true,
+        ancestorResize: true,
+        elementResize: true,
+        layoutShift: true,
+        animationFrame: false,
+      },
+    );
+  }
+
+  function stop(): void {
+    stopTracking?.();
+    stopTracking = null;
+  }
+
+  return {
+    start,
+    stop,
+    update,
+    placement: () => resolved,
+  };
+}

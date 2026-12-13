@@ -1,0 +1,30 @@
+{
+  "name": "flint-ui-assets",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node build.mjs --watch",
+    "build": "node build.mjs --deploy",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "format": "oxfmt"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.8.0"
+  },
+  "devDependencies": {
+    "@preact/signals-core": "^1.14",
+    "esbuild": "^0.28",
+    "jsdom": "^31.2.0",
+    "oxfmt": "^0.44",
+    "oxlint": "^1.59",
+    "typescript": "^6",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "phoenix": "*",
+    "phoenix_live_view": "*"
+  }
+}

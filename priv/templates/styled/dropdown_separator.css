@@ -1,0 +1,10 @@
+@layer components {
+    /* Spans the menu padding box and inherits the surface on both sides. */
+    [data-element="dropdown_separator"][data-dropdown_separator] {
+        block-size: 1px;
+        margin-block: calc(var(--fl-spacing-xs) * 1.5);
+        margin-inline: calc(var(--fl-spacing-xs) * -1.5);
+        border: 0;
+        background-color: var(--fl-dropdown-separator-color, var(--fl-color-border-subtle));
+    }
+}

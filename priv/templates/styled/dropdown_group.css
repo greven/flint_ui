@@ -1,0 +1,9 @@
+@layer components {
+    /* A named collection that stacks rows without a surface of its own. */
+    [data-element="dropdown_group"][data-dropdown_group] {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-inline-size: 0;
+    }
+}

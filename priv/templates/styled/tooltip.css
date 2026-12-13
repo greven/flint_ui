@@ -1,0 +1,112 @@
+@layer components {
+    /* Tooltip. `display: contents` keeps the trigger in place; content is a manual top-layer popover. Inputs: `--fl-tooltip-arrow-gap`, `-max-width`. */
+    [data-element="tooltip"][data-tooltip] {
+        display: contents;
+
+        /* The arrow protrudes into the gap; the hook adds this to `offset` when an arrow renders. */
+        --fl-tooltip-arrow-gap: 2px;
+    }
+
+    [data-element="tooltip"][data-tooltip] [data-part="content"] {
+        box-sizing: border-box;
+        inset: auto;
+        margin: 0;
+        width: max-content;
+        max-width: var(--fl-tooltip-max-width, 20rem);
+        padding: var(--fl-spacing-sm) var(--fl-spacing-md);
+        border: 0;
+        border-radius: var(--fl-radius-md);
+        background-color: var(--fl-color-inverted);
+        color: color-mix(in oklab, var(--fl-color-text-inverted) 90%, transparent);
+        font-family: var(--fl-font-sans);
+        font-size: var(--fl-font-size-xs);
+        font-weight: var(--fl-font-weight-medium);
+        line-height: 1.375;
+        text-align: start;
+        text-wrap: balance;
+        overflow: visible;
+        --_fl-tooltip-ring: light-dark(
+            color-mix(in oklab, var(--fl-color-text-inverted) 30%, var(--fl-color-inverted)),
+            color-mix(in oklab, var(--fl-color-text-inverted) 10%, var(--fl-color-inverted))
+        );
+        box-shadow: var(--fl-shadow-md);
+        pointer-events: none;
+        opacity: 0;
+    }
+
+    /* Without an arrow the hairline sits 1px in, leaving a 1px gap of fill to the outline. */
+    [data-element="tooltip"][data-tooltip] [data-part="content"]:not(:has([data-part="arrow"]))::before {
+        content: "";
+        position: absolute;
+        inset: 1px;
+        border-radius: calc(var(--fl-radius-md) - 1px);
+        box-shadow: inset 0 0 0 1px var(--_fl-tooltip-ring);
+        pointer-events: none;
+    }
+
+    /* With an arrow the hairline moves to the edge so it can run onto the arrow. */
+    [data-element="tooltip"][data-tooltip] [data-part="content"]:has([data-part="arrow"]) {
+        box-shadow:
+            var(--fl-shadow-md),
+            inset 0 0 0 1px var(--_fl-tooltip-ring);
+    }
+
+    [data-element="tooltip"][data-tooltip] [data-part="content"][data-state="open"] {
+        opacity: 1;
+        animation: fl-pop-in var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="tooltip"][data-tooltip] [data-part="content"][data-state="closed"] {
+        animation: fl-pop-out var(--fl-duration-fast) var(--fl-ease-in-out);
+    }
+
+    [data-element="tooltip"][data-tooltip] [data-part="arrow"] {
+        position: absolute;
+        box-sizing: border-box;
+        width: 8px;
+        height: 8px;
+        border: 0 solid var(--_fl-tooltip-ring);
+        border-radius: 0;
+        background-color: inherit;
+        transform: rotate(45deg);
+        pointer-events: none;
+    }
+
+    [data-element="tooltip"][data-tooltip] [data-part="content"][data-side="top"] [data-part="arrow"] {
+        bottom: -4px;
+        left: var(--_fl-tooltip-arrow-x, calc(50% - 4px));
+        border-right-width: 1px;
+        border-bottom-width: 1px;
+        border-radius: 0 0 2px 0;
+    }
+
+    [data-element="tooltip"][data-tooltip] [data-part="content"][data-side="bottom"] [data-part="arrow"] {
+        top: -4px;
+        left: var(--_fl-tooltip-arrow-x, calc(50% - 4px));
+        border-top-width: 1px;
+        border-left-width: 1px;
+        border-radius: 2px 0 0 0;
+    }
+
+    [data-element="tooltip"][data-tooltip] [data-part="content"][data-side="left"] [data-part="arrow"] {
+        right: -4px;
+        top: var(--_fl-tooltip-arrow-y, calc(50% - 4px));
+        border-top-width: 1px;
+        border-right-width: 1px;
+        border-radius: 0 2px 0 0;
+    }
+
+    [data-element="tooltip"][data-tooltip] [data-part="content"][data-side="right"] [data-part="arrow"] {
+        left: -4px;
+        top: var(--_fl-tooltip-arrow-y, calc(50% - 4px));
+        border-left-width: 1px;
+        border-bottom-width: 1px;
+        border-radius: 0 0 0 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-element="tooltip"][data-tooltip] [data-part="content"] {
+        animation: none;
+    }
+}

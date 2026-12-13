@@ -1,0 +1,52 @@
+@layer components {
+    /* Collapsible. Inputs: `--fl-collapsible-duration`, `-easing`; every selector is
+     * gated on `data-collapsible`. */
+    [data-element="collapsible"][data-collapsible] [data-part="trigger"] {
+        cursor: pointer;
+    }
+
+    [data-element="collapsible"][data-collapsible] [data-part="trigger"][data-disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
+
+/* Content clips the reveal; padding or borders would break the collapse. */
+[data-element="collapsible"][data-collapsible] [data-part="content"] {
+    overflow: hidden;
+    border-radius: inherit;
+}
+
+[data-element="collapsible"][data-collapsible][data-animate] [data-part="content"][data-state="open"] {
+    animation: fl-collapsible-expand var(--fl-collapsible-duration, var(--fl-duration-base)) var(--fl-collapsible-easing, var(--fl-ease-in-out));
+}
+
+[data-element="collapsible"][data-collapsible][data-animate] [data-part="content"][data-state="closed"] {
+    animation: fl-collapsible-collapse var(--fl-collapsible-duration, var(--fl-duration-base)) var(--fl-collapsible-easing, var(--fl-ease-in-out));
+}
+
+@keyframes fl-collapsible-expand {
+    from {
+        height: 0;
+    }
+
+    to {
+        height: var(--_fl-collapsible-height, auto);
+    }
+}
+
+@keyframes fl-collapsible-collapse {
+    from {
+        height: var(--_fl-collapsible-height, auto);
+    }
+
+    to {
+        height: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-element="collapsible"][data-collapsible][data-animate] [data-part="content"] {
+        animation: none;
+    }
+}

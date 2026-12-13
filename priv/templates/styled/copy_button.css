@@ -1,0 +1,125 @@
+@layer components {
+    /* Copy button anatomy. The control primitive supplies the shell; this stacks the three copy states in one grid cell so width never shifts. */
+    [data-element="copy_button"][data-copy_button] > [data-part="states"] {
+        display: grid;
+        grid-template-areas: "state";
+        place-items: center;
+        min-inline-size: 0;
+    }
+
+    [data-element="copy_button"][data-copy_button]
+        > [data-part="states"]
+        > :is([data-part="copy_state"], [data-part="success_state"], [data-part="error_state"]) {
+        grid-area: state;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--fl-control-gap-sm);
+        min-inline-size: 0;
+    }
+
+    [data-element="copy_button"][data-copy_button]
+        > [data-part="states"]
+        > :is([data-part="success_state"], [data-part="error_state"]) {
+        visibility: hidden;
+    }
+
+    [data-element="copy_button"][data-copy_button][data-state="success"]
+        > [data-part="states"]
+        > [data-part="success_state"],
+    [data-element="copy_button"][data-copy_button][data-state="error"]
+        > [data-part="states"]
+        > [data-part="error_state"] {
+        visibility: visible;
+    }
+
+    /* Only hide the default state when the matching state has content. */
+    [data-element="copy_button"][data-copy_button][data-state="success"]:has(
+            > [data-part="states"] > [data-part="success_state"]
+        )
+        > [data-part="states"]
+        > [data-part="copy_state"],
+    [data-element="copy_button"][data-copy_button][data-state="error"]:has(
+            > [data-part="states"] > [data-part="error_state"]
+        )
+        > [data-part="states"]
+        > [data-part="copy_state"] {
+        visibility: hidden;
+    }
+
+    /* Non-solid variants tint only the confirmation; solid keeps the label color. */
+    [data-element="copy_button"][data-copy_button][data-state="success"]:not(
+            [data-variant="solid"]
+        ):not([data-success-color])
+        > [data-part="states"]
+        > [data-part="success_state"] {
+        color: var(--fl-color-success-text);
+    }
+
+    [data-element="copy_button"][data-copy_button][data-state="error"]:not([data-variant="solid"])
+        > [data-part="states"]
+        > [data-part="error_state"] {
+        color: var(--fl-color-danger-text);
+    }
+
+    /* Success color feeds the control's shared inputs so every variant recolors. */
+    [data-element="copy_button"][data-state="success"][data-success-color][data-copy_button] {
+        --fl-control-color: var(--fl-active-tone, var(--fl-color-success));
+        --fl-control-color-content: var(--fl-active-tone-on, var(--fl-color-success-on));
+        --fl-control-text: var(--fl-active-tone-text, var(--fl-active-tone-text, var(--fl-color-success-text)));
+        --fl-control-soft-text: var(--fl-active-tone-text, var(--fl-color-success-text));
+        --fl-control-soft: var(--fl-active-tone-soft, var(--fl-color-success-soft));
+        --fl-control-soft-border: var(--fl-active-tone-soft-border, var(--fl-color-success-soft-border));
+    }
+
+    [data-element="copy_button"][data-state="success"][data-success-color="neutral"][data-copy_button] {
+        --fl-control-text: var(--fl-control-color);
+        --fl-control-soft-text: var(--fl-control-color);
+    }
+
+    /* The tooltip repeats the copy labels; button `data-state` and `data-tooltip-state` never overwrite each other. */
+    [data-copy-tooltip] [data-copy-tooltip-text] {
+        display: none;
+    }
+
+    [data-copy-tooltip]:not(:has([data-tooltip-trigger][data-state="success"])):not(
+            :has([data-tooltip-trigger][data-state="error"])
+        )
+        [data-copy-tooltip-text="idle"],
+    [data-copy-tooltip]:has([data-tooltip-trigger][data-state="success"])
+        [data-copy-tooltip-text="success"],
+    [data-copy-tooltip]:has([data-tooltip-trigger][data-state="error"])
+        [data-copy-tooltip-text="error"] {
+        display: inline;
+    }
+
+    [data-element="copy_button"][data-copy_button][data-size="xs"]
+        > [data-part="states"]
+        > :is([data-part="copy_state"], [data-part="success_state"], [data-part="error_state"]) {
+        gap: var(--fl-control-gap-xs);
+    }
+
+    [data-element="copy_button"][data-copy_button][data-size="sm"]
+        > [data-part="states"]
+        > :is([data-part="copy_state"], [data-part="success_state"], [data-part="error_state"]) {
+        gap: var(--fl-control-gap-sm);
+    }
+
+    [data-element="copy_button"][data-copy_button][data-size="md"]
+        > [data-part="states"]
+        > :is([data-part="copy_state"], [data-part="success_state"], [data-part="error_state"]) {
+        gap: var(--fl-control-gap-md);
+    }
+
+    [data-element="copy_button"][data-copy_button][data-size="lg"]
+        > [data-part="states"]
+        > :is([data-part="copy_state"], [data-part="success_state"], [data-part="error_state"]) {
+        gap: var(--fl-control-gap-lg);
+    }
+
+    [data-element="copy_button"][data-copy_button][data-size="xl"]
+        > [data-part="states"]
+        > :is([data-part="copy_state"], [data-part="success_state"], [data-part="error_state"]) {
+        gap: var(--fl-control-gap-xl);
+    }
+}

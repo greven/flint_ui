@@ -1,0 +1,641 @@
+@layer components {
+    /* Table. Inputs: `--fl-table-bleed`, `-padding-inline`, `-padding-block`,
+     * `-border`, `-surface`. The anatomy is keyed to the native table, so
+     * markup-mode tables get the same skin as generated data tables. */
+    [data-element="table"] {
+        --fl-table-bleed: var(--fl-bleed, var(--fl-card-spacing, calc(var(--fl-spacing) * 5)));
+        --fl-table-padding-inline: var(--fl-spacing-md);
+        --fl-table-padding-block: var(--fl-spacing-sm);
+        --fl-table-border: var(--fl-color-border);
+        --fl-table-surface: transparent;
+
+        position: relative;
+        display: block;
+        inline-size: 100%;
+        min-inline-size: 0;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        color: var(--fl-color-text);
+        font-family: var(--fl-font-sans);
+        font-size: var(--fl-font-size-sm);
+        line-height: var(--fl-line-height-sm);
+        -webkit-overflow-scrolling: touch;
+    }
+
+    [data-element="table"] > [data-part="table"] {
+        inline-size: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: var(--fl-table-surface);
+        color: inherit;
+        font: inherit;
+        text-align: start;
+    }
+
+    [data-element="table"] > [data-part="table"] > caption {
+        padding-block: var(--fl-spacing-sm);
+        color: var(--fl-color-text-muted);
+        font-size: var(--fl-font-size-sm);
+        line-height: var(--fl-line-height-sm);
+        text-align: start;
+        caption-side: top;
+    }
+
+    [data-element="table"] > [data-part="table"] > caption[data-caption-side="bottom"] {
+        caption-side: bottom;
+    }
+
+    [data-element="table"] > [data-part="table"] :is(th, td) {
+        padding-inline: var(--fl-table-padding-inline);
+        padding-block: var(--fl-table-padding-block);
+        border-block-end: 1px solid var(--fl-table-border);
+        text-align: start;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    [data-element="table"] > [data-part="table"] thead th {
+        color: var(--fl-color-text-toned);
+        font-weight: var(--fl-font-weight-medium);
+    }
+
+    [data-element="table"] > [data-part="table"] tbody th[scope="row"] {
+        color: var(--fl-color-text);
+        font-weight: var(--fl-font-weight-medium);
+    }
+
+    [data-element="table"] [data-align="center"] {
+        text-align: center;
+    }
+
+    [data-element="table"] [data-align="end"] {
+        text-align: end;
+    }
+
+    /* Hover is the default; false only removes the pointer and the fill. */
+    [data-element="table"][data-table][data-hover] tbody tr[data-part="row"]:hover > :is(th, td) {
+        background-color: var(--fl-color-surface-subtle);
+    }
+
+    [data-element="table"]:not([data-hover]) tbody tr[data-part="row"]:hover {
+        cursor: default;
+    }
+
+    [data-element="table"] tbody tr[data-interactive] > :is(th, td):not([data-part="select"]):not([data-part="expand"]) {
+        cursor: pointer;
+    }
+
+    /* Bordered variants keep the row next to the header clear. */
+    [data-element="table"][data-striped]:not(:is([data-variant="simple"], [data-variant="plain"])) tbody tr[data-part="row"]:nth-child(even of tr[data-part="row"]) > :is(th, td) {
+        background-color: var(--fl-color-surface-subtle);
+    }
+
+    /* Borderless variants stripe from the first row. */
+    [data-element="table"]:is([data-variant="simple"], [data-variant="plain"])[data-striped] tbody tr[data-part="row"]:nth-child(odd of tr[data-part="row"]) > :is(th, td) {
+        background-color: var(--fl-color-surface-subtle);
+    }
+
+    /* Selected rows win over the stripe and hover fills. */
+    [data-element="table"] tbody tr[data-part="row"][data-selected] > :is(th, td) {
+        background-color: color-mix(in oklab, var(--fl-color-primary) 8%, transparent);
+    }
+
+    [data-element="table"] tbody tr[data-part="row"][data-selected]:hover > :is(th, td) {
+        background-color: color-mix(in oklab, var(--fl-color-primary) 12%, transparent);
+    }
+
+    /* Variants: simple is the divider-only default, outlined adds a border,
+     * surface adds the border and a surface fill, plain removes dividers. */
+    [data-element="table"]:is([data-variant="outlined"], [data-variant="surface"]) {
+        border-radius: var(--fl-radius-lg);
+    }
+
+    /* The table box paints the surface; the caption sits outside it. */
+    [data-element="table"][data-variant="surface"] {
+        --fl-table-surface: var(--fl-color-surface);
+    }
+
+    [data-element="table"]:is([data-variant="outlined"], [data-variant="surface"]) > [data-part="table"] {
+        border: 1px solid var(--fl-table-border);
+        border-radius: var(--fl-radius-lg);
+    }
+
+    /* A sticky root sets the surface for its opaque header; outlined keeps the
+     * table body unfilled. */
+    [data-element="table"][data-variant="outlined"] > [data-part="table"] {
+        background: transparent;
+    }
+
+    /* Match the corner cells to the rounded border so their fills cannot paint
+     * square corners. The caption sits outside the table border box. */
+    [data-element="table"]:is([data-variant="outlined"], [data-variant="surface"]) > [data-part="table"] > thead > tr:first-child > :is(th, td):first-child {
+        border-start-start-radius: calc(var(--fl-radius-lg) - 1px);
+    }
+
+    [data-element="table"]:is([data-variant="outlined"], [data-variant="surface"]) > [data-part="table"] > thead > tr:first-child > :is(th, td):last-child {
+        border-start-end-radius: calc(var(--fl-radius-lg) - 1px);
+    }
+
+    [data-element="table"]:is([data-variant="outlined"], [data-variant="surface"])
+        > [data-part="table"]
+        > :is(tbody:last-child, tfoot)
+        > tr:last-child
+        > :is(th, td):first-child {
+        border-end-start-radius: calc(var(--fl-radius-lg) - 1px);
+    }
+
+    [data-element="table"]:is([data-variant="outlined"], [data-variant="surface"])
+        > [data-part="table"]
+        > :is(tbody:last-child, tfoot)
+        > tr:last-child
+        > :is(th, td):last-child {
+        border-end-end-radius: calc(var(--fl-radius-lg) - 1px);
+    }
+
+    [data-element="table"][data-variant="surface"] thead th {
+        background: var(--fl-color-surface-subtle);
+    }
+
+    [data-element="table"]:is([data-variant="outlined"], [data-variant="surface"]) tbody tr:last-child > :is(th, td) {
+        border-block-end: 0;
+    }
+
+    [data-element="table"][data-variant="plain"] > [data-part="table"] :is(th, td) {
+        border-block-end: 0;
+    }
+
+    [data-element="table"][data-variant="plain"] thead th {
+        background: transparent;
+    }
+
+    /* Borderless variants sit flush with the surrounding content, so the edge
+     * cells drop their outer inline padding. */
+    [data-element="table"]:is([data-variant="simple"], [data-variant="plain"]) > [data-part="table"] > :is(thead, tbody, tfoot) > tr > :is(th, td):first-child {
+        padding-inline-start: 0;
+    }
+
+    [data-element="table"]:is([data-variant="simple"], [data-variant="plain"]) > [data-part="table"] > :is(thead, tbody, tfoot) > tr > :is(th, td):last-child {
+        padding-inline-end: 0;
+    }
+
+    /* Sticky headers need an opaque surface; a tinted card can override the variable. */
+    [data-element="table"][data-sticky] {
+        --fl-table-surface: var(--fl-color-surface);
+    }
+
+    [data-element="table"][data-sticky] thead th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: var(--fl-table-surface);
+    }
+
+    [data-element="table"][data-variant="surface"][data-sticky] thead th {
+        background: var(--fl-color-surface-subtle);
+    }
+
+    /* Full bleed cancels the parent's inline padding and adds it back to the outer cells. */
+    [data-element="table"][data-bleed] {
+        margin-inline: calc(var(--fl-table-bleed) * -1);
+    }
+
+    [data-element="table"][data-bleed] > [data-part="table"] > :is(thead, tbody, tfoot) > tr > :is(th, td):first-child {
+        padding-inline-start: calc(var(--fl-table-padding-inline) + var(--fl-table-bleed));
+    }
+
+    [data-element="table"][data-bleed] > [data-part="table"] > :is(thead, tbody, tfoot) > tr > :is(th, td):last-child {
+        padding-inline-end: calc(var(--fl-table-padding-inline) + var(--fl-table-bleed));
+    }
+
+    /* The flush edge cells only need the gutter, not the padding they dropped. */
+    [data-element="table"][data-bleed]:is([data-variant="simple"], [data-variant="plain"])
+        > [data-part="table"]
+        > :is(thead, tbody, tfoot)
+        > tr:not([data-part="loading-row"])
+        > :is(th, td):first-child {
+        padding-inline-start: var(--fl-table-bleed);
+    }
+
+    [data-element="table"][data-bleed]:is([data-variant="simple"], [data-variant="plain"])
+        > [data-part="table"]
+        > :is(thead, tbody, tfoot)
+        > tr:not([data-part="loading-row"])
+        > :is(th, td):last-child {
+        padding-inline-end: var(--fl-table-bleed);
+    }
+
+    /* Loading line: a zero-content header row that carries the animated bar. */
+    [data-element="table"] [data-part="loading-row"] {
+        block-size: 2px;
+    }
+
+    [data-element="table"] [data-part="loading-row"] > th {
+        block-size: 2px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+
+    [data-element="table"][data-bleed] [data-part="loading-row"] > th {
+        padding-inline: 0;
+    }
+
+    [data-element="table"] [data-part="loading-bar"] {
+        position: relative;
+        display: block;
+        overflow: hidden;
+        block-size: 2px;
+        background: color-mix(in oklab, var(--fl-color-primary) 20%, transparent);
+    }
+
+    [data-element="table"] [data-part="loading-bar"]::after {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inline-size: 40%;
+        background: var(--fl-color-primary);
+        animation: fl-table-loading 1.2s var(--fl-ease-in-out) infinite;
+    }
+
+    /* Markup mode has no generated header row, so the line sits at the table top. */
+    [data-element="table"][data-mode="markup"] > [data-part="loading"] {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline: 0;
+        z-index: 3;
+        overflow: hidden;
+    }
+
+    @keyframes fl-table-loading {
+        from {
+            transform: translateX(-100%);
+        }
+
+        to {
+            transform: translateX(250%);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-element="table"] [data-part="loading-bar"]::after {
+            inline-size: 100%;
+            animation: none;
+            transform: none;
+        }
+    }
+
+    [data-element="table"] > [data-part="status"] {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        border: 0;
+        white-space: nowrap;
+    }
+
+    [data-element="table"] [data-part="empty-cell"] {
+        padding-block: calc(var(--fl-spacing) * 8);
+        color: var(--fl-color-text-muted);
+        text-align: center;
+        white-space: normal;
+    }
+
+    [data-element="table"] > [data-part="table"] tfoot > tr > :is(th, td) {
+        border-block-start: 1px solid var(--fl-table-border);
+        border-block-end: 0;
+        background: var(--fl-color-surface-subtle);
+        font-weight: var(--fl-font-weight-medium);
+    }
+
+    [data-element="table"] thead th[data-part="action-column"] {
+        inline-size: 1%;
+        text-align: end;
+    }
+
+    [data-element="table"] tbody td[data-part="action"] {
+        text-align: end;
+    }
+
+    [data-element="table"] [data-part="action-label"],
+    [data-element="table"] [data-part="cell-label"] {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        border: 0;
+        white-space: nowrap;
+    }
+
+    [data-element="table"] [data-part="actions"] {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: var(--fl-spacing-xs);
+    }
+
+    /* Group headers are full-width separators and stay out of hover and striping. */
+    [data-element="table"] tbody tr[data-part="group"] > [data-part="group-cell"] {
+        padding-block: calc(var(--fl-table-padding-block) * 1.5);
+        border-block-end: 1px solid var(--fl-table-border);
+        background: var(--fl-color-surface-subtle);
+        color: var(--fl-color-text);
+        font-weight: var(--fl-font-weight-medium);
+        text-align: start;
+        white-space: normal;
+    }
+
+    [data-element="table"][data-variant="plain"] tbody tr[data-part="group"] > [data-part="group-cell"] {
+        border-block-end: 0;
+    }
+
+    /* Sortable headers: the whole header text becomes a native button. */
+    [data-element="table"] [data-part="sort-button"] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: var(--fl-spacing-xs);
+        inline-size: 100%;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: inherit;
+        cursor: pointer;
+    }
+
+    [data-element="table"] [data-part="column"][data-align="center"] > [data-part="sort-button"] {
+        justify-content: center;
+    }
+
+    [data-element="table"] [data-part="column"][data-align="end"] > [data-part="sort-button"] {
+        justify-content: flex-end;
+    }
+
+    [data-element="table"] [data-part="column"][aria-sort] > [data-part="sort-button"] {
+        color: var(--fl-color-text);
+    }
+
+    [data-element="table"] [data-part="sort-button"]:hover {
+        color: var(--fl-color-text);
+    }
+
+    [data-element="table"] [data-part="sort-indicator"] {
+        position: relative;
+        flex: none;
+        inline-size: 0.5rem;
+        block-size: 0.75rem;
+    }
+
+    [data-element="table"] [data-part="sort-indicator"]::before,
+    [data-element="table"] [data-part="sort-indicator"]::after {
+        content: "";
+        position: absolute;
+        inset-inline-start: 50%;
+        translate: -50% 0;
+        border-inline: 0.25rem solid transparent;
+        opacity: 0.35;
+    }
+
+    [data-element="table"] [data-part="sort-indicator"]::before {
+        inset-block-start: 0;
+        border-block-end: 0.3rem solid currentColor;
+    }
+
+    [data-element="table"] [data-part="sort-indicator"]::after {
+        inset-block-end: 0;
+        border-block-start: 0.3rem solid currentColor;
+    }
+
+    [data-element="table"] [data-part="sort-indicator"][data-direction="asc"]::before,
+    [data-element="table"] [data-part="sort-indicator"][data-direction="desc"]::after {
+        opacity: 1;
+    }
+
+    /* Selection and disclosure columns stay narrow and centered. */
+    [data-element="table"] thead th[data-part="select-column"],
+    [data-element="table"] thead th[data-part="expand-column"] {
+        inline-size: 1%;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    [data-element="table"] tbody :is(td, th)[data-part="select"],
+    [data-element="table"] tbody :is(td, th)[data-part="expand"] {
+        inline-size: 1%;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    [data-element="table"] [data-part="select-checkbox"],
+    [data-element="table"] [data-part="select-all"] {
+        inline-size: 1rem;
+        block-size: 1rem;
+        margin: 0;
+        accent-color: var(--fl-color-primary);
+        vertical-align: middle;
+        cursor: pointer;
+    }
+
+    [data-element="table"] [data-part="select-all"]:disabled {
+        cursor: default;
+        opacity: 0.5;
+    }
+
+    /* Partial selection is a styling hook, not a JavaScript indeterminate state. */
+    [data-element="table"] [data-part="select-all"][data-state="some"] {
+        outline: 2px solid color-mix(in oklab, var(--fl-color-primary) 45%, transparent);
+        outline-offset: 1px;
+    }
+
+    [data-element="table"] [data-part="expand-button"] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--fl-color-text-muted);
+        cursor: pointer;
+    }
+
+    [data-element="table"] [data-part="expand-button"]:hover {
+        color: var(--fl-color-text);
+    }
+
+    [data-element="table"] [data-part="expand-indicator"] {
+        inline-size: 0.4rem;
+        block-size: 0.4rem;
+        border-inline-end: 1.5px solid currentColor;
+        border-block-end: 1.5px solid currentColor;
+        rotate: -45deg;
+        transition: rotate var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="table"] [data-part="expand-button"][aria-expanded="true"] [data-part="expand-indicator"] {
+        rotate: 45deg;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-element="table"] [data-part="expand-indicator"] {
+            transition: none;
+        }
+    }
+
+    [data-element="table"] tbody tr[data-part="detail"] > [data-part="detail-cell"] {
+        padding-block: calc(var(--fl-table-padding-block) * 2);
+        border-block-end: 1px solid var(--fl-table-border);
+        background: var(--fl-color-surface-subtle);
+        white-space: normal;
+    }
+
+    [data-element="table"][data-variant="plain"] tbody tr[data-part="detail"] > [data-part="detail-cell"] {
+        border-block-end: 0;
+    }
+
+    [data-element="table"] [data-part="sort-button"]:focus-visible,
+    [data-element="table"] [data-part="expand-button"]:focus-visible {
+        outline: var(--fl-focus-ring-width) var(--fl-focus-ring-style) color-mix(in oklab, var(--fl-focus-ring-color) var(--fl-focus-ring-alpha), transparent);
+        outline-offset: var(--fl-focus-ring-offset);
+        border-radius: var(--fl-radius-sm);
+    }
+
+    [data-element="table"][data-size="sm"] {
+        --fl-table-padding-inline: var(--fl-spacing-sm);
+        --fl-table-padding-block: var(--fl-spacing-xs);
+        font-size: var(--fl-font-size-xs);
+    }
+
+    [data-element="table"][data-size="md"] {
+        --fl-table-padding-inline: var(--fl-spacing-md);
+        --fl-table-padding-block: var(--fl-spacing-sm);
+        font-size: var(--fl-font-size-sm);
+    }
+
+    [data-element="table"][data-size="lg"] {
+        --fl-table-padding-inline: var(--fl-spacing-lg);
+        --fl-table-padding-block: var(--fl-spacing-md);
+        font-size: var(--fl-font-size-md);
+    }
+
+    /* Stacked mode: a container query keyed to the table root's own width. */
+    [data-element="table"][data-stack] {
+        container-type: inline-size;
+    }
+
+    @container (max-width: 39.999rem) {
+        [data-element="table"][data-stack] > [data-part="table"] {
+            display: block;
+        }
+
+        [data-element="table"][data-stack] > [data-part="table"] > thead {
+            display: none;
+        }
+
+        [data-element="table"][data-stack] > [data-part="table"] > :is(tbody, tfoot) {
+            display: block;
+        }
+
+        [data-element="table"][data-stack] > [data-part="table"] > :is(tbody, tfoot) > tr {
+            display: block;
+            border-block-end: 1px solid var(--fl-table-border);
+        }
+
+        [data-element="table"][data-stack] > [data-part="table"] > tbody > tr[data-part="row"] {
+            padding: var(--fl-spacing-sm) var(--fl-table-padding-inline);
+        }
+
+        [data-element="table"][data-stack] > [data-part="table"] > tbody > tr[data-part="row"] > :is(th, td) {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: var(--fl-spacing-md);
+            inline-size: auto;
+            padding-inline: 0;
+            padding-block: var(--fl-spacing-xs);
+            border: 0;
+            text-align: start;
+            white-space: normal;
+        }
+
+        /* A bleed on a stacked row stays on the row, not on its cells. */
+        [data-element="table"][data-stack][data-bleed]:is([data-variant="simple"], [data-variant="plain"])
+            > [data-part="table"]
+            > tbody
+            > tr[data-part="row"]
+            > :is(th, td) {
+            padding-inline: 0;
+        }
+
+        [data-element="table"][data-stack] [data-part="cell-label"] {
+            position: static;
+            inline-size: auto;
+            block-size: auto;
+            padding: 0;
+            margin: 0;
+            overflow: visible;
+            clip-path: none;
+            flex: none;
+            color: var(--fl-color-text-toned);
+            font-weight: var(--fl-font-weight-medium);
+            white-space: normal;
+        }
+
+        [data-element="table"][data-stack] > [data-part="table"] > tbody > tr > :is([data-part="select"], [data-part="expand"]) {
+            display: inline-flex;
+            inline-size: auto;
+            padding-block: 0;
+        }
+
+        [data-element="table"][data-stack] > [data-part="table"] > tbody > tr > td[data-part="action"] {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        [data-element="table"][data-stack] > [data-part="table"] > tbody > tr[data-part="detail"] {
+            padding: var(--fl-spacing-sm) var(--fl-table-padding-inline);
+            background: var(--fl-color-surface-subtle);
+        }
+
+        [data-element="table"][data-stack] > [data-part="table"] > tbody > tr[data-part="detail"] > [data-part="detail-cell"] {
+            display: block;
+            padding: 0;
+            border: 0;
+            background: transparent;
+        }
+
+        [data-element="table"][data-stack] > [data-part="table"] > tbody > tr[data-part="group"] {
+            padding: calc(var(--fl-table-padding-block) * 1.5) var(--fl-table-padding-inline);
+            background: var(--fl-color-surface-subtle);
+        }
+
+        [data-element="table"][data-stack] > [data-part="table"] > tbody > tr[data-part="group"] > [data-part="group-cell"] {
+            display: block;
+            padding: 0;
+            border: 0;
+            background: transparent;
+        }
+
+        [data-element="table"][data-stack] > [data-part="table"] > tbody > tr[data-part="empty"] {
+            padding: var(--fl-spacing-md) var(--fl-table-padding-inline);
+        }
+
+        [data-element="table"][data-stack] > [data-part="table"] > tbody > tr[data-part="empty"] > [data-part="empty-cell"] {
+            display: block;
+            padding: 0;
+        }
+
+        [data-element="table"][data-stack] > [data-part="table"] > tfoot > tr > :is(th, td) {
+            display: block;
+            padding: 0;
+            border: 0;
+            white-space: normal;
+        }
+    }
+}

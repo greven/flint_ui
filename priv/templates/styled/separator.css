@@ -1,0 +1,159 @@
+@layer components {
+    /* Separator. Inputs: `--fl-separator-color`, `-size`, `-gap`. With content
+     * the root becomes a flex row/column and draws two pseudo-element segments. */
+    [data-element="separator"][data-separator] {
+        --fl-separator-color: var(--fl-tone, var(--fl-color-border));
+        --fl-separator-size: 1px;
+        --fl-separator-gap: var(--fl-spacing-md);
+        --_separator-style: solid;
+        --_separator-line: var(--fl-separator-color);
+        --_separator-border: var(--fl-separator-size) var(--_separator-style) var(--_separator-line);
+
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--fl-color-text-muted);
+        font-family: var(--fl-font-sans);
+        font-size: var(--fl-font-size-sm);
+        line-height: var(--fl-line-height-sm);
+        text-align: center;
+    }
+
+    [data-element="separator"][data-orientation="horizontal"][data-separator] {
+        gap: var(--fl-separator-gap);
+        border-block-start: var(--_separator-border);
+    }
+
+    /* A vertical separator has no intrinsic length: `align-self: stretch` fills
+     * a flex/grid row, and `block-size: 100%` would resolve to zero. */
+    [data-element="separator"][data-orientation="vertical"][data-separator] {
+        flex-direction: column;
+        align-self: stretch;
+        inline-size: max-content;
+        min-block-size: var(--fl-spacing-xl);
+        gap: var(--fl-separator-gap);
+        border-inline-start: var(--_separator-border);
+    }
+
+    [data-element="separator"][data-orientation="horizontal"][data-separator]:has(> [data-part="content"]) {
+        border-block-start-width: 0;
+    }
+
+    [data-element="separator"][data-orientation="vertical"][data-separator]:has(> [data-part="content"]) {
+        border-inline-start-width: 0;
+    }
+
+    [data-element="separator"][data-separator]:has(> [data-part="content"])::before,
+    [data-element="separator"][data-separator]:has(> [data-part="content"])::after {
+        content: "";
+        flex: 1 1 0;
+        min-inline-size: 0;
+    }
+
+    [data-element="separator"][data-orientation="horizontal"][data-separator]:has(> [data-part="content"])::before,
+    [data-element="separator"][data-orientation="horizontal"][data-separator]:has(> [data-part="content"])::after {
+        border-block-start: var(--_separator-border);
+    }
+
+    [data-element="separator"][data-orientation="vertical"][data-separator]:has(> [data-part="content"])::before,
+    [data-element="separator"][data-orientation="vertical"][data-separator]:has(> [data-part="content"])::after {
+        border-inline-start: var(--_separator-border);
+    }
+
+    [data-element="separator"][data-position="start"][data-separator]:has(> [data-part="content"])::before {
+        content: none;
+    }
+
+    [data-element="separator"][data-position="end"][data-separator]:has(> [data-part="content"])::after {
+        content: none;
+    }
+
+    [data-element="separator"][data-separator] > [data-part="content"] {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: var(--fl-spacing-xs);
+        max-inline-size: 100%;
+        white-space: nowrap;
+    }
+
+    [data-element="separator"][data-separator] > [data-part="content"] > [data-element="icon"] {
+        flex: none;
+        --fl-icon-size: 1em;
+    }
+
+    [data-element="separator"][data-type="dashed"][data-separator] {
+        --_separator-style: dashed;
+    }
+
+    [data-element="separator"][data-type="dotted"][data-separator] {
+        --_separator-style: dotted;
+    }
+
+    [data-element="separator"][data-size="xs"][data-separator] {
+        --fl-separator-size: 1px;
+    }
+
+    [data-element="separator"][data-size="sm"][data-separator] {
+        --fl-separator-size: 2px;
+    }
+
+    [data-element="separator"][data-size="md"][data-separator] {
+        --fl-separator-size: 3px;
+    }
+
+    [data-element="separator"][data-size="lg"][data-separator] {
+        --fl-separator-size: 4px;
+    }
+
+    [data-element="separator"][data-size="xl"][data-separator] {
+        --fl-separator-size: 5px;
+    }
+
+    [data-element="separator"][data-variant="subtle"]:not([data-color])[data-separator] {
+        --_separator-line: color-mix(
+            in oklab,
+            var(--fl-separator-color) 50%,
+            var(--fl-color-surface)
+        );
+    }
+
+    [data-element="separator"][data-variant="strong"]:not([data-color])[data-separator] {
+        --_separator-line: color-mix(
+            in oklab,
+            var(--fl-separator-color) 80%,
+            var(--fl-color-text-highlighted)
+        );
+    }
+    /* Neutral follows the border ladder; other tones use the shared `--fl-tone-*` set. */
+    [data-element="separator"][data-color="neutral"][data-separator] {
+        --fl-separator-color: var(--fl-color-border);
+    }
+
+    [data-element="separator"][data-color="neutral"][data-variant="subtle"][data-separator] {
+        --_separator-line: var(--fl-color-border-subtle);
+    }
+
+    [data-element="separator"][data-color="neutral"][data-variant="strong"][data-separator] {
+        --_separator-line: var(--fl-color-border-strong);
+    }
+
+    [data-element="separator"][data-variant="subtle"]:not([data-color="neutral"])[data-separator] {
+        --_separator-line: var(
+            --fl-tone-soft-border,
+            color-mix(in oklab, var(--fl-separator-color) 50%, var(--fl-color-surface))
+        );
+    }
+
+    [data-element="separator"][data-variant="strong"]:not([data-color="neutral"])[data-separator] {
+        --_separator-line: var(
+            --fl-tone-text,
+            color-mix(in oklab, var(--fl-separator-color) 80%, var(--fl-color-text-highlighted))
+        );
+    }
+
+}

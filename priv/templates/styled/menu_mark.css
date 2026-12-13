@@ -1,0 +1,45 @@
+@layer components {
+    /* Menu mark. Input: `--fl-menu-mark-size`; the nearest open ancestor folds the bars. */
+    [data-element="menu_mark"] {
+        display: inline-flex;
+        inline-size: var(--fl-menu-mark-size, var(--fl-control-icon-md));
+        color: inherit;
+        vertical-align: middle;
+    }
+
+    [data-element="menu_mark"] > svg {
+        display: block;
+        inline-size: 100%;
+        block-size: auto;
+        aspect-ratio: 4 / 3;
+    }
+
+    [data-element="menu_mark"] [data-part="bar"] {
+        transform-box: fill-box;
+        transform-origin: center;
+        transition:
+            transform var(--fl-duration-base) var(--fl-ease-in-out),
+            opacity var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    :is([data-state="open"] [data-element="menu_mark"], [data-element="menu_mark"][data-state="open"])
+        [data-part="bar"]:nth-of-type(1) {
+        transform: translateY(5px) rotate(45deg);
+    }
+
+    :is([data-state="open"] [data-element="menu_mark"], [data-element="menu_mark"][data-state="open"])
+        [data-part="bar"]:nth-of-type(2) {
+        opacity: 0;
+    }
+
+    :is([data-state="open"] [data-element="menu_mark"], [data-element="menu_mark"][data-state="open"])
+        [data-part="bar"]:nth-of-type(3) {
+        transform: translateY(-5px) rotate(-45deg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-element="menu_mark"] [data-part="bar"] {
+            transition: none;
+        }
+    }
+}

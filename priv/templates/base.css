@@ -1,0 +1,41 @@
+@layer base {
+    /* Document defaults. Components own their own type and spacing; these only
+     * fill in the page around them. */
+    body {
+        line-height: 1.5;
+    }
+
+    img,
+    picture,
+    video,
+    canvas,
+    svg {
+        display: block;
+        max-inline-size: 100%;
+    }
+
+    img,
+    video {
+        block-size: auto;
+    }
+
+    p,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        overflow-wrap: break-word;
+    }
+}
+
+@layer components {
+    /* Shared focus ring. Zero specificity via `:where()`; an outline (not a
+     * shadow) so elevation composes; `data-focus-ring` repaints it. */
+    :where([data-element], [data-part]):where(:focus-visible, [data-focus-ring]) {
+        outline: var(--fl-focus-ring-width) var(--fl-focus-ring-style)
+            color-mix(in oklab, var(--fl-focus-ring-color) var(--fl-focus-ring-alpha), transparent);
+        outline-offset: var(--fl-focus-ring-offset);
+    }
+}

@@ -1,0 +1,102 @@
+@layer components {
+    /* Text. Inputs: `--fl-text-line-clamp`. The component owns the block reset,
+     * link decoration, inline code, and truncation. */
+    [data-element="text"] {
+        margin: 0;
+        min-inline-size: 0;
+        text-wrap: pretty;
+    }
+
+    [data-element="text"]:is(code, kbd, samp, pre) {
+        font-family: var(--fl-font-mono);
+    }
+
+    /* Underline keeps links identifiable without relying on color. */
+    [data-element="text"]:is(a),
+    [data-element="text"] :is(a):not([data-element]) {
+        text-decoration-line: underline;
+        text-decoration-color: color-mix(in oklab, currentColor, transparent 75%);
+        text-decoration-thickness: from-font;
+        text-underline-offset: 0.15em;
+        transition: text-decoration-color var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="text"] :is(a):not([data-element]) {
+        color: inherit;
+    }
+
+    [data-element="text"]:is(a)[data-color="default"],
+    [data-element="text"][data-color="default"] :is(a):not([data-element]) {
+        color: var(--fl-color-primary-text);
+        text-decoration-color: color-mix(in oklab, var(--fl-color-primary-text), transparent 75%);
+    }
+
+    [data-element="text"]:is(a):is(:hover, :focus-visible),
+    [data-element="text"] :is(a):not([data-element]):is(:hover, :focus-visible) {
+        text-decoration-color: currentColor;
+    }
+
+    /* External-link arrow is decorative; the link text carries the meaning. */
+    [data-element="text"][data-external] > [data-part="trailing"] {
+        display: inline-block;
+        margin-inline-start: 0.125em;
+    }
+
+    [data-element="text"][data-external] > [data-part="trailing"] [data-element="icon"] {
+        --fl-icon-size: 1em;
+    }
+
+    [data-element="text"] :is(code, kbd, samp) {
+        font-family: var(--fl-font-mono);
+        font-size: 0.875em;
+    }
+
+    /* Truncation needs a block box for the ellipsis. */
+    [data-element="text"][data-truncate] {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* `line_clamp` wins over `truncate`, so the wrapper emits one hook. */
+    [data-element="text"][data-line-clamp] {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: var(--fl-text-line-clamp);
+        line-clamp: var(--fl-text-line-clamp);
+        text-wrap: wrap;
+    }
+
+    [data-element="text"][data-line-clamp="1"] {
+        --fl-text-line-clamp: 1;
+    }
+
+    [data-element="text"][data-line-clamp="2"] {
+        --fl-text-line-clamp: 2;
+    }
+
+    [data-element="text"][data-line-clamp="3"] {
+        --fl-text-line-clamp: 3;
+    }
+
+    [data-element="text"][data-line-clamp="4"] {
+        --fl-text-line-clamp: 4;
+    }
+
+    [data-element="text"][data-line-clamp="5"] {
+        --fl-text-line-clamp: 5;
+    }
+
+    [data-element="text"][data-line-clamp="6"] {
+        --fl-text-line-clamp: 6;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-element="text"]:is(a),
+        [data-element="text"] :is(a):not([data-element]) {
+            transition: none;
+        }
+    }
+}

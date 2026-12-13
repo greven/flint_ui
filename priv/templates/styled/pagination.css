@@ -1,0 +1,81 @@
+@layer components {
+    /* Pagination. Inputs: `--fl-pagination-gap`, `--fl-pagination-ellipsis-color`. */
+    [data-element="pagination"][data-pagination] {
+        color: var(--fl-color-text);
+        font-family: var(--fl-font-sans);
+    }
+
+    [data-element="pagination"][data-pagination] > [data-part="list"] {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: var(--fl-pagination-gap, var(--fl-spacing-xs));
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    [data-element="pagination"][data-justify="center"] > [data-part="list"] {
+        justify-content: center;
+    }
+
+    [data-element="pagination"][data-justify="start"] > [data-part="list"] {
+        justify-content: flex-start;
+    }
+
+    [data-element="pagination"][data-justify="end"] > [data-part="list"] {
+        justify-content: flex-end;
+    }
+
+    [data-element="pagination"][data-justify="between"] > [data-part="list"] {
+        justify-content: space-between;
+    }
+
+    [data-element="pagination"] [data-part="ellipsis"] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        min-inline-size: var(--fl-control-height-md);
+        block-size: var(--fl-control-height-md);
+        color: var(--fl-pagination-ellipsis-color, var(--fl-color-text-muted));
+        font-size: var(--fl-control-font-size-md);
+        line-height: var(--fl-control-line-height-md);
+    }
+
+    [data-element="pagination"][data-size="xs"] [data-part="ellipsis"] {
+        min-inline-size: var(--fl-control-height-xs);
+        block-size: var(--fl-control-height-xs);
+        font-size: var(--fl-control-font-size-xs);
+        line-height: var(--fl-control-line-height-xs);
+    }
+
+    [data-element="pagination"][data-size="sm"] [data-part="ellipsis"] {
+        min-inline-size: var(--fl-control-height-sm);
+        block-size: var(--fl-control-height-sm);
+        font-size: var(--fl-control-font-size-sm);
+        line-height: var(--fl-control-line-height-sm);
+    }
+
+    [data-element="pagination"][data-size="lg"] [data-part="ellipsis"] {
+        min-inline-size: var(--fl-control-height-lg);
+        block-size: var(--fl-control-height-lg);
+        font-size: var(--fl-control-font-size-lg);
+        line-height: var(--fl-control-line-height-lg);
+    }
+
+    [data-element="pagination"][data-size="xl"] [data-part="ellipsis"] {
+        min-inline-size: var(--fl-control-height-xl);
+        block-size: var(--fl-control-height-xl);
+        font-size: var(--fl-control-font-size-xl);
+        line-height: var(--fl-control-line-height-xl);
+    }
+
+    /* Chevrons point outward in the writing direction. */
+    [dir="rtl"] [data-element="pagination"] [data-part="prev"] [data-element="icon"],
+    [dir="rtl"] [data-element="pagination"] [data-part="next"] [data-element="icon"] {
+        display: inline-block;
+        transform: scaleX(-1);
+    }
+}

@@ -1,0 +1,164 @@
+@layer components {
+    /* Toaster. Inputs: `--fl-toaster-offset`, `-width`, `-gap`, `-stack-peek`. The hook adds `popover="manual"` so the stack stays above native dialogs. */
+    [data-element="toaster"] {
+        --fl-toaster-offset: 1rem;
+        --fl-toaster-width: 22rem;
+        --fl-toaster-gap: var(--fl-spacing-sm);
+        --fl-toaster-stack-peek: 0.75rem;
+        --_fl-toaster-stack-scale-step: 0.1;
+        --_fl-toaster-ease: cubic-bezier(0.22, 1, 0.36, 1);
+        --fl-motion-pop-translate: 0 -100%;
+
+        position: fixed;
+        inset: auto;
+        z-index: 60;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        inline-size: min(
+            var(--fl-toaster-width),
+            calc(100vw - (var(--fl-toaster-offset) * 2))
+        );
+        gap: var(--fl-toaster-gap);
+        max-block-size: calc(100dvh - (var(--fl-toaster-offset) * 2));
+        padding: 0;
+        margin: 0;
+        overflow: visible;
+        border: 0;
+        background: transparent;
+        color: var(--fl-color-text);
+        font-family: var(--fl-font-sans);
+        pointer-events: none;
+    }
+
+    [data-element="toaster"][popover] {
+        margin: 0;
+        padding: 0;
+        overflow: visible;
+        border: 0;
+        background: transparent;
+    }
+
+    [data-element="toaster"]:popover-open {
+        display: flex;
+    }
+
+    /* DOM order stays oldest to newest; only the flex direction flips between top and bottom. */
+    [data-element="toaster"][data-position="top-start"],
+    [data-element="toaster"][data-position="top-center"],
+    [data-element="toaster"][data-position="top-end"] {
+        inset-block-start: max(var(--fl-toaster-offset), env(safe-area-inset-top, 0px));
+        flex-direction: column-reverse;
+        --fl-motion-pop-translate: 0 -100%;
+        --_fl-toaster-stack-lift: 1;
+        --_fl-toaster-stack-origin: top;
+    }
+
+    [data-element="toaster"][data-position="bottom-start"],
+    [data-element="toaster"][data-position="bottom-center"],
+    [data-element="toaster"][data-position="bottom-end"] {
+        inset-block-end: max(var(--fl-toaster-offset), env(safe-area-inset-bottom, 0px));
+        --fl-motion-pop-translate: 0 100%;
+        --_fl-toaster-stack-lift: -1;
+        --_fl-toaster-stack-origin: bottom;
+    }
+
+    [data-element="toaster"][data-position="top-start"],
+    [data-element="toaster"][data-position="bottom-start"] {
+        inset-inline-start: max(var(--fl-toaster-offset), env(safe-area-inset-left, 0px));
+    }
+
+    [data-element="toaster"][data-position="top-end"],
+    [data-element="toaster"][data-position="bottom-end"] {
+        inset-inline-end: max(var(--fl-toaster-offset), env(safe-area-inset-right, 0px));
+    }
+
+    [data-element="toaster"][data-position="top-center"],
+    [data-element="toaster"][data-position="bottom-center"] {
+        inset-inline: 0;
+        margin-inline: auto;
+    }
+
+    [data-element="toaster"] > [data-element="toast"] {
+        pointer-events: auto;
+    }
+
+    /* `data-stack-ready` lands only after the hook sets every input, so the server-rendered list stays flat until mount. */
+    [data-element="toaster"][data-stack-ready] {
+        max-block-size: none;
+        overflow: visible;
+    }
+
+    [data-element="toaster"][data-stack-ready] [data-element="toast"] {
+        position: absolute;
+        inset-inline: 0;
+        transition:
+            transform var(--fl-duration-slow) var(--_fl-toaster-ease),
+            opacity var(--fl-duration-slow) var(--_fl-toaster-ease);
+        transform-origin: center var(--_fl-toaster-stack-origin, top);
+        transform: translateY(
+                calc(
+                    var(--_fl-toast-depth, 0) * var(--fl-toaster-stack-peek) *
+                        var(--_fl-toaster-stack-lift, 1)
+                )
+            )
+            translateX(var(--_fl-toast-swipe-x, 0px))
+            scale(max(0.7, calc(1 - var(--_fl-toast-depth, 0) * var(--_fl-toaster-stack-scale-step))));
+    }
+
+    [data-element="toaster"][data-stack-ready][data-position^="top"] [data-element="toast"] {
+        inset-block-start: 0;
+        inset-block-end: auto;
+    }
+
+    [data-element="toaster"][data-stack-ready][data-position^="bottom"] [data-element="toast"] {
+        inset-block-start: auto;
+        inset-block-end: 0;
+    }
+
+    [data-element="toaster"][data-stack-ready][data-expanded] [data-element="toast"] {
+        transform: translateY(
+                calc(var(--_fl-toast-expanded-y, 0px) * var(--_fl-toaster-stack-lift, 1))
+            )
+            translateX(var(--_fl-toast-swipe-x, 0px)) scale(1);
+    }
+
+    /* The fanned root owns its box so crossing the gaps keeps it open. */
+    [data-element="toaster"][data-stack-ready][data-expanded] {
+        block-size: var(--_fl-toaster-expanded-height, auto);
+        pointer-events: auto;
+    }
+
+    [data-element="toaster"][data-stack-ready] [data-element="toast"] > * {
+        transition: opacity var(--fl-duration-base) var(--_fl-toaster-ease);
+    }
+
+    /* Transitions off while the hook restores geometry a patch stripped. */
+    [data-element="toaster"][data-stack-resync] [data-element="toast"],
+    [data-element="toaster"][data-stack-resync] [data-element="toast"] > * {
+        transition: none;
+    }
+
+    [data-element="toaster"][data-stack-ready]:not([data-expanded]) [data-element="toast"]:not([data-stack-front]) > * {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    [data-element="toaster"]:not([data-stack]) [data-element="toast"] {
+        position: relative;
+        inset-block: auto;
+        transform: none;
+    }
+
+    /* Client-cloned toasts live in a `phx-update="ignore"` container so server patches cannot remove them. */
+    [data-element="toaster"] > [data-part="client-toasts"] {
+        display: contents;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-element="toaster"][data-stack-ready] [data-element="toast"],
+        [data-element="toaster"][data-stack-ready] [data-element="toast"] > * {
+            transition: none;
+        }
+    }
+}

@@ -1,0 +1,82 @@
+@layer components {
+    /* Skeleton. Input: `--fl-skeleton-fill`. The theme supplies a default line
+     * and motion; size, shape, and layout come from utilities or a style. */
+    [data-element="skeleton"][data-skeleton] {
+        --fl-skeleton-fill: var(--fl-color-surface-strong);
+        --fl-skeleton-line: var(--fl-color-border);
+        box-sizing: border-box;
+        display: block;
+        position: relative;
+        overflow: clip;
+        inline-size: 100%;
+        block-size: 1rem;
+        border-radius: var(--fl-radius-md);
+        background-color: var(--fl-skeleton-fill);
+        animation: fl-skeleton-pulse 2s var(--fl-ease-in-out) infinite;
+        pointer-events: none;
+        user-select: none;
+    }
+
+    /* Hatched turns the fill into a static content placeholder. Border and
+     * radius stay in utilities so the placeholder can match its frame. */
+    [data-element="skeleton"][data-pattern="hatched"][data-skeleton] {
+        background-image: repeating-linear-gradient(
+            45deg,
+            var(--fl-skeleton-line) 0,
+            var(--fl-skeleton-line) 1px,
+            transparent 1px,
+            transparent 8px
+        );
+    }
+
+    [data-element="skeleton"][data-animation="none"][data-skeleton] {
+        animation: none;
+    }
+
+    /* Shimmer keeps the box still and sweeps a highlight across it instead. */
+    [data-element="skeleton"][data-animation="shimmer"][data-skeleton] {
+        animation: none;
+    }
+
+    [data-element="skeleton"][data-animation="shimmer"][data-skeleton]::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(
+            90deg,
+            transparent 0%,
+            color-mix(in oklab, var(--fl-skeleton-fill), white 35%) 50%,
+            transparent 100%
+        );
+        background-repeat: no-repeat;
+        background-size: 200% 100%;
+        animation: fl-skeleton-shimmer 2s linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-element="skeleton"][data-skeleton],
+        [data-element="skeleton"][data-animation="shimmer"][data-skeleton]::after {
+            animation: none;
+        }
+
+        [data-element="skeleton"][data-animation="shimmer"][data-skeleton]::after {
+            content: none;
+        }
+    }
+}
+
+@keyframes fl-skeleton-pulse {
+    50% {
+        opacity: 0.5;
+    }
+}
+
+@keyframes fl-skeleton-shimmer {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: -200% 0;
+    }
+}

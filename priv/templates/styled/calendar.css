@@ -1,0 +1,452 @@
+@layer components {
+    /* Calendar anatomy. The grid is rendered by the hook; every state is a data
+     * attribute so application CSS can target the same hooks. */
+    [data-element="calendar"] {
+        --_fl-calendar-cell: var(--fl-control-height-sm);
+        --_fl-calendar-cell-radius: var(--fl-radius-sm);
+        --_fl-calendar-font-size: var(--fl-font-size-sm);
+        --_fl-calendar-line-height: var(--fl-line-height-sm);
+        --_fl-calendar-weekday-size: var(--fl-font-size-xs);
+        --_fl-calendar-gap: 2px;
+        --_fl-calendar-nav-size: calc(var(--_fl-calendar-cell) + var(--fl-spacing-xs));
+        --_fl-calendar-week-number-size: calc(var(--_fl-calendar-cell) * 0.7);
+
+        box-sizing: border-box;
+        color: var(--fl-color-text);
+        font-family: var(--fl-font-sans);
+        font-size: var(--_fl-calendar-font-size);
+        line-height: var(--_fl-calendar-line-height);
+    }
+
+    [data-element="calendar"][data-calendar] {
+        display: inline-block;
+        min-inline-size: 0;
+    }
+
+    [data-element="calendar"] [data-part="view"] {
+        display: flex;
+        flex-direction: column;
+        gap: var(--fl-spacing-sm);
+        min-inline-size: 0;
+    }
+
+    [data-element="calendar"] [data-part="month-panels"] {
+        display: flex;
+        align-items: flex-start;
+        gap: calc(var(--fl-spacing) * 4);
+        min-inline-size: 0;
+        max-inline-size: 100%;
+        overflow-x: auto;
+    }
+
+    [data-element="calendar"] [data-part="month-panel"] {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        gap: var(--fl-spacing-xs);
+        min-inline-size: 0;
+    }
+
+    [data-element="calendar"] [data-part="month-title"] {
+        color: var(--fl-color-text);
+        font-size: inherit;
+        font-weight: var(--fl-font-weight-medium);
+        line-height: inherit;
+        text-align: center;
+    }
+
+    [data-element="calendar"][data-bordered] {
+        padding: calc(var(--fl-spacing) * 1.25);
+        border: 1px solid var(--fl-color-border);
+        border-radius: var(--fl-radius-lg);
+        background-color: var(--fl-color-surface);
+    }
+
+    [data-element="calendar"] [data-part="header"] {
+        display: flex;
+        align-items: center;
+        gap: var(--fl-spacing-xs);
+        min-block-size: var(--_fl-calendar-nav-size);
+        min-inline-size: 0;
+    }
+
+    [data-element="calendar"] [data-part="header"] > :is([data-part="prev"], [data-part="next"]) {
+        box-sizing: border-box;
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        inline-size: var(--_fl-calendar-nav-size);
+        block-size: var(--_fl-calendar-nav-size);
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: var(--fl-radius-sm);
+        background: transparent;
+        color: var(--fl-color-text-muted);
+        cursor: pointer;
+        transition:
+            background-color var(--fl-duration-fast) var(--fl-ease-out),
+            color var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="calendar"] [data-part="header"] > :is([data-part="prev"], [data-part="next"]):hover {
+        background-color: var(--fl-color-surface-subtle);
+        color: var(--fl-color-text);
+    }
+
+    [data-element="calendar"] [data-part="header"] > :is([data-part="prev"], [data-part="next"]):focus-visible {
+        outline: var(--fl-focus-ring-width) var(--fl-focus-ring-style) color-mix(in oklab, var(--fl-focus-ring-color) var(--fl-focus-ring-alpha), transparent);
+        outline-offset: var(--fl-focus-ring-offset);
+    }
+
+    [data-element="calendar"] [data-part="header"] > :is([data-part="prev"], [data-part="next"]):disabled {
+        opacity: var(--fl-disabled-opacity, 0.5);
+        cursor: not-allowed;
+    }
+
+    [data-element="calendar"] [data-part="level"] {
+        box-sizing: border-box;
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        margin: 0;
+        min-block-size: var(--_fl-calendar-nav-size);
+        padding: var(--fl-spacing-xs) var(--fl-spacing-sm);
+        border: 0;
+        border-radius: var(--fl-radius-sm);
+        background: transparent;
+        color: var(--fl-color-text);
+        font-family: inherit;
+        font-size: inherit;
+        font-weight: var(--fl-font-weight-medium);
+        line-height: inherit;
+        text-align: center;
+        cursor: pointer;
+        transition: background-color var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="calendar"] [data-part="level"]:hover {
+        background-color: var(--fl-color-surface-subtle);
+    }
+
+    [data-element="calendar"] [data-part="level"]:focus-visible {
+        outline: var(--fl-focus-ring-width) var(--fl-focus-ring-style) color-mix(in oklab, var(--fl-focus-ring-color) var(--fl-focus-ring-alpha), transparent);
+        outline-offset: var(--fl-focus-ring-offset);
+    }
+
+    [data-element="calendar"] [data-part="grid"],
+    [data-element="calendar"] [data-part="months"],
+    [data-element="calendar"] [data-part="years"] {
+        display: flex;
+        flex-direction: column;
+        gap: var(--_fl-calendar-gap);
+        min-inline-size: 0;
+    }
+
+    [data-element="calendar"] [data-part="weekdays"],
+    [data-element="calendar"] [data-part="week"] {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: var(--_fl-calendar-gap);
+        inline-size: calc(var(--_fl-calendar-cell) * 7 + var(--_fl-calendar-gap) * 6);
+    }
+
+    [data-element="calendar"][data-week-numbers] [data-part="weekdays"],
+    [data-element="calendar"][data-week-numbers] [data-part="week"] {
+        grid-template-columns:
+            var(--_fl-calendar-week-number-size)
+            repeat(7, minmax(0, 1fr));
+        inline-size: calc(var(--_fl-calendar-cell) * 7 + var(--_fl-calendar-gap) * 7 + var(--_fl-calendar-week-number-size));
+    }
+
+    /* One continuous band per week row. The band is a grid item behind the days
+     * so it spans the gaps; each row rounds its own segment like a range row. */
+    [data-element="calendar"] [data-part="week"]::before {
+        content: "";
+        display: none;
+        grid-row: 1;
+        grid-column: var(--_fl-calendar-range-start) / var(--_fl-calendar-range-end);
+        border-radius: var(--_fl-calendar-cell-radius);
+        background-color: var(--fl-color-primary-soft);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    [data-element="calendar"] [data-part="week"][data-range]::before {
+        display: block;
+    }
+
+    [data-element="calendar"] [data-part="week"][data-range-preview]::before {
+        background-color: color-mix(in oklab, var(--fl-color-primary) 8%, transparent);
+    }
+
+    [data-element="calendar"] [data-part="week"] > [role="gridcell"] {
+        position: relative;
+        grid-row: 1;
+        z-index: 1;
+    }
+
+    [data-element="calendar"] [data-part="week-number-header"],
+    [data-element="calendar"] [data-part="week-number"] {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--fl-color-text-dimmed);
+        font-size: var(--_fl-calendar-weekday-size);
+        font-variant-numeric: tabular-nums;
+        font-weight: var(--fl-font-weight-medium);
+        letter-spacing: 0.02em;
+    }
+
+    [data-element="calendar"] [data-part="week-number-header"] {
+        min-block-size: calc(var(--_fl-calendar-cell) * 0.6);
+        text-transform: uppercase;
+    }
+
+    [data-element="calendar"] [data-part="week-number"] {
+        min-block-size: var(--_fl-calendar-cell);
+    }
+
+    [data-element="calendar"] [data-part="weekday"] {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-block-size: calc(var(--_fl-calendar-cell) * 0.6);
+        color: var(--fl-color-text-muted);
+        font-size: var(--_fl-calendar-weekday-size);
+        font-weight: var(--fl-font-weight-medium);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    [data-element="calendar"] [data-part="grid"] > [data-part="week"] > [role="gridcell"] {
+        display: flex;
+        min-inline-size: 0;
+    }
+
+    [data-element="calendar"] [data-part="day"],
+    [data-element="calendar"] [data-part="month"],
+    [data-element="calendar"] [data-part="year"] {
+        box-sizing: border-box;
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 0;
+        margin: 0;
+        padding: 0;
+        border: 1px solid transparent;
+        border-radius: var(--_fl-calendar-cell-radius);
+        background: transparent;
+        color: inherit;
+        font-family: inherit;
+        font-size: inherit;
+        font-variant-numeric: tabular-nums;
+        line-height: inherit;
+        cursor: pointer;
+        transition:
+            background-color var(--fl-duration-fast) var(--fl-ease-out),
+            color var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="calendar"] [data-part="day"] {
+        inline-size: 100%;
+        block-size: var(--_fl-calendar-cell);
+    }
+
+    [data-element="calendar"] [data-part="day"][data-custom] {
+        padding: 2px;
+    }
+
+    [data-element="calendar"] [data-part="day-content"] {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        inline-size: 100%;
+        block-size: 100%;
+        line-height: 1;
+    }
+
+    [data-element="calendar"] [data-part="day"]:hover:not([data-disabled]):not([data-selected]) {
+        background-color: var(--fl-color-surface-subtle);
+    }
+
+    [data-element="calendar"] [data-part="day"][data-in-range]:hover:not([data-selected]),
+    [data-element="calendar"] [data-part="day"][data-preview]:hover:not([data-selected]) {
+        background-color: transparent;
+    }
+
+    [data-element="calendar"] [data-part="day"]:focus-visible,
+    [data-element="calendar"] [data-part="month"]:focus-visible,
+    [data-element="calendar"] [data-part="year"]:focus-visible {
+        outline: var(--fl-focus-ring-width) var(--fl-focus-ring-style) color-mix(in oklab, var(--fl-focus-ring-color) var(--fl-focus-ring-alpha), transparent);
+        /* Inset so the scroll container cannot clip the ring at the grid edges. */
+        outline-offset: calc(-1 * var(--fl-focus-ring-width));
+    }
+
+    /* A selected fill matches the focus hue, so the ring uses the on-color. */
+    [data-element="calendar"] [data-part="day"][data-selected]:focus-visible,
+    [data-element="calendar"] [data-part="month"][aria-selected="true"]:focus-visible,
+    [data-element="calendar"] [data-part="year"][aria-selected="true"]:focus-visible {
+        outline-color: color-mix(in oklab, currentColor 40%, transparent);
+    }
+
+    [data-element="calendar"] [data-part="day"][data-outside] {
+        color: var(--fl-color-text-dimmed);
+    }
+
+    [data-element="calendar"] [data-part="day"][data-today],
+    [data-element="calendar"] [data-part="month"][data-today],
+    [data-element="calendar"] [data-part="year"][data-today] {
+        position: relative;
+    }
+
+    [data-element="calendar"] [data-part="day"][data-today]::after,
+    [data-element="calendar"] [data-part="month"][data-today]::after,
+    [data-element="calendar"] [data-part="year"][data-today]::after {
+        content: "";
+        position: absolute;
+        inset-block-end: 3px;
+        inset-inline-start: 50%;
+        inline-size: 0.75rem;
+        block-size: 2px;
+        border-radius: 999px;
+        background-color: currentColor;
+        transform: translateX(-50%);
+        pointer-events: none;
+    }
+
+    [data-element="calendar"] [data-part="day"][data-selected] {
+        background-color: var(--fl-color-primary);
+        color: var(--fl-color-primary-on);
+        font-weight: var(--fl-font-weight-medium);
+    }
+
+    [data-element="calendar"] [data-part="day"][data-in-range] {
+        color: var(--fl-color-primary-text);
+        background-color: transparent;
+    }
+
+    [data-element="calendar"] [data-part="day"][data-range-start],
+    [data-element="calendar"] [data-part="day"][data-range-end] {
+        border-radius: var(--_fl-calendar-cell-radius);
+    }
+
+    [data-element="calendar"] [data-part="day"][data-preview] {
+        color: var(--fl-color-primary-text);
+        background-color: transparent;
+    }
+
+    [data-element="calendar"] [data-part="day"][data-disabled] {
+        opacity: var(--fl-disabled-opacity, 0.5);
+        color: var(--fl-color-text-dimmed);
+        text-decoration: line-through;
+        text-decoration-thickness: 1px;
+        cursor: not-allowed;
+    }
+
+    [data-element="calendar"] [data-part="day"][data-disabled][data-today]::after {
+        display: none;
+    }
+
+    [data-element="calendar"] [data-part="months"],
+    [data-element="calendar"] [data-part="years"] {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--fl-spacing-xs);
+        inline-size: calc(var(--_fl-calendar-cell) * 7 + var(--_fl-calendar-gap) * 6);
+    }
+
+    [data-element="calendar"] [data-part="months"] > [role="gridcell"],
+    [data-element="calendar"] [data-part="years"] > [role="gridcell"] {
+        display: flex;
+        min-inline-size: 0;
+    }
+
+    [data-element="calendar"] [data-part="month"],
+    [data-element="calendar"] [data-part="year"] {
+        min-block-size: var(--_fl-calendar-cell);
+        min-inline-size: 0;
+        padding-inline: var(--fl-spacing-xs);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    [data-element="calendar"] [data-part="month"]:hover,
+    [data-element="calendar"] [data-part="year"]:hover {
+        background-color: var(--fl-color-surface-subtle);
+    }
+
+    [data-element="calendar"] [data-part="month"][aria-selected="true"],
+    [data-element="calendar"] [data-part="year"][aria-selected="true"] {
+        background-color: var(--fl-color-primary);
+        color: var(--fl-color-primary-on);
+    }
+
+    [data-element="calendar"] [data-part="month"][data-today]::after,
+    [data-element="calendar"] [data-part="year"][data-today]::after {
+        inset-block-end: 4px;
+        inline-size: 1rem;
+    }
+
+    [data-element="calendar"][data-size="xs"] {
+        --_fl-calendar-cell: var(--fl-control-height-xs);
+        --_fl-calendar-font-size: var(--fl-font-size-xs);
+        --_fl-calendar-line-height: var(--fl-line-height-xs);
+        --_fl-calendar-weekday-size: calc(var(--fl-font-size-xs) * 0.9);
+    }
+
+    [data-element="calendar"][data-size="sm"] {
+        --_fl-calendar-cell: var(--fl-control-height-sm);
+        --_fl-calendar-font-size: var(--fl-font-size-sm);
+        --_fl-calendar-line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="calendar"][data-size="md"] {
+        --_fl-calendar-cell: var(--fl-control-height-md);
+        --_fl-calendar-font-size: var(--fl-font-size-sm);
+        --_fl-calendar-line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="calendar"][data-size="lg"] {
+        --_fl-calendar-cell: var(--fl-control-height-lg);
+        --_fl-calendar-font-size: var(--fl-font-size-md);
+        --_fl-calendar-line-height: var(--fl-line-height-md);
+        --_fl-calendar-weekday-size: var(--fl-font-size-sm);
+    }
+
+    [data-element="calendar"][data-size="xl"] {
+        --_fl-calendar-cell: var(--fl-control-height-xl);
+        --_fl-calendar-font-size: var(--fl-font-size-lg);
+        --_fl-calendar-line-height: var(--fl-line-height-lg);
+        --_fl-calendar-weekday-size: var(--fl-font-size-sm);
+    }
+
+    [data-element="calendar"][data-radius="none"] {
+        --_fl-calendar-cell-radius: 0;
+    }
+
+    [data-element="calendar"][data-radius="xs"] {
+        --_fl-calendar-cell-radius: var(--fl-radius-xs);
+    }
+
+    [data-element="calendar"][data-radius="sm"] {
+        --_fl-calendar-cell-radius: var(--fl-radius-sm);
+    }
+
+    [data-element="calendar"][data-radius="md"] {
+        --_fl-calendar-cell-radius: var(--fl-radius-md);
+    }
+
+    [data-element="calendar"][data-radius="lg"] {
+        --_fl-calendar-cell-radius: var(--fl-radius-lg);
+    }
+
+    [data-element="calendar"][data-radius="xl"] {
+        --_fl-calendar-cell-radius: var(--fl-radius-xl);
+    }
+}
