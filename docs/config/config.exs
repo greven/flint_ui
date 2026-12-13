@@ -71,7 +71,7 @@ config :phoenix, :json_library, JSON
 config :flint_ui, :jit,
   mode: :jit,
   runtime: true,
-  sources: ["lib", "../lib"]
+  sources: ["lib"]
 
 # Reuse the app's Gettext catalogs for form errors, without a CoreComponents
 # helper module.

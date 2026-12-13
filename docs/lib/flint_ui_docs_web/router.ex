@@ -14,7 +14,6 @@ defmodule FlintUIDocsWeb.Router do
     plug(:accepts, ["json"])
   end
 
-  # FlintUI JIT Plug
   scope "/" do
     get("/flint/jit.css", FlintUI.JIT.Plug, [])
   end

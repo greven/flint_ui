@@ -98,7 +98,7 @@ defmodule FlintUIDocs.MixProject do
     [
       setup: ["deps.get", "assets.setup", "assets.build"],
       "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
-      "assets.build": ["compile", "tailwind flint_ui_docs", "esbuild flint_ui_docs"],
+      "assets.build": ["flint.jit", "compile", "tailwind flint_ui_docs", "esbuild flint_ui_docs"],
       "assets.deploy": [
         "tailwind flint_ui_docs --minify",
         "esbuild flint_ui_docs --minify",
