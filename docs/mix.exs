@@ -57,7 +57,7 @@ defmodule FlintUIDocs.MixProject do
       {:esbuild, "~> 0.10", runtime: Mix.env() == :dev},
       {:tailwind, "~> 0.5", runtime: Mix.env() == :dev},
       {:igniter, "~> 0.9", only: [:dev, :test]},
-      {:lucide,
+      {:lucide_icons,
        github: "lucide-icons/lucide",
        tag: "1.91.0",
        sparse: "icons",

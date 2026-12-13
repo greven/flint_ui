@@ -805,9 +805,9 @@ defmodule FlintUI.Utilities do
     ]
 
     widths =
-      numeric_sizes("w", "inline-size") ++
+      numeric_sizes("w", "width") ++
         Enum.map(width_values, fn {name, value} ->
-          util("fl-w-#{name}", "inline-size: #{value}")
+          util("fl-w-#{name}", "width: #{value}")
         end)
 
     heights =
@@ -817,7 +817,7 @@ defmodule FlintUI.Utilities do
         end)
 
     min_widths =
-      numeric_sizes("min-w", "min-inline-size") ++
+      numeric_sizes("min-w", "min-width") ++
         Enum.map(
           [
             {"full", "100%"},
@@ -826,11 +826,11 @@ defmodule FlintUI.Utilities do
             {"max", "max-content"},
             {"fit", "fit-content"}
           ],
-          fn {name, value} -> util("fl-min-w-#{name}", "min-inline-size: #{value}") end
+          fn {name, value} -> util("fl-min-w-#{name}", "min-width: #{value}") end
         )
 
     max_widths =
-      numeric_sizes("max-w", "max-inline-size") ++
+      numeric_sizes("max-w", "max-width") ++
         Enum.map(
           [
             {"none", "none"},
@@ -841,21 +841,21 @@ defmodule FlintUI.Utilities do
             {"fit", "fit-content"},
             {"prose", "65ch"}
           ],
-          fn {name, value} -> util("fl-max-w-#{name}", "max-inline-size: #{value}") end
+          fn {name, value} -> util("fl-max-w-#{name}", "max-width: #{value}") end
         )
 
     max_width_tokens =
       Enum.map(@container_sizes, fn size ->
-        util("fl-max-w-#{size}", "max-inline-size: var(--fl-container-#{size})")
+        util("fl-max-w-#{size}", "max-width: var(--fl-container-#{size})")
       end)
 
     fraction_axes = [
-      {"w", "inline-size"},
-      {"h", "block-size"},
-      {"min-w", "min-inline-size"},
-      {"max-w", "max-inline-size"},
-      {"min-h", "min-block-size"},
-      {"max-h", "max-block-size"}
+      {"w", "width"},
+      {"h", "height"},
+      {"min-w", "min-width"},
+      {"max-w", "max-width"},
+      {"min-h", "min-height"},
+      {"max-h", "max-height"}
     ]
 
     fractions =
@@ -865,7 +865,7 @@ defmodule FlintUI.Utilities do
       end
 
     min_heights =
-      numeric_sizes("min-h", "min-block-size") ++
+      numeric_sizes("min-h", "min-height") ++
         Enum.map(
           [
             {"full", "100%"},
@@ -874,11 +874,11 @@ defmodule FlintUI.Utilities do
             {"max", "max-content"},
             {"fit", "fit-content"}
           ],
-          fn {name, value} -> util("fl-min-h-#{name}", "min-block-size: #{value}") end
+          fn {name, value} -> util("fl-min-h-#{name}", "min-height: #{value}") end
         )
 
     max_heights =
-      numeric_sizes("max-h", "max-block-size") ++
+      numeric_sizes("max-h", "max-height") ++
         Enum.map(
           [
             {"none", "none"},
@@ -888,22 +888,22 @@ defmodule FlintUI.Utilities do
             {"max", "max-content"},
             {"fit", "fit-content"}
           ],
-          fn {name, value} -> util("fl-max-h-#{name}", "max-block-size: #{value}") end
+          fn {name, value} -> util("fl-max-h-#{name}", "max-height: #{value}") end
         )
 
     token_sizes =
       @spacing_steps
       |> Enum.reject(fn {name, _} -> name in ["0", "px"] end)
       |> Enum.map(fn {name, value} ->
-        util("fl-size-#{name}", "inline-size: #{value}; block-size: #{value}")
+        util("fl-size-#{name}", "width: #{value}; height: #{value}")
       end)
 
     sizes =
       numeric_size_utilities() ++
         token_sizes ++
-        [util("fl-size-full", "inline-size: 100%; block-size: 100%")] ++
+        [util("fl-size-full", "width: 100%; height: 100%")] ++
         Enum.map(fraction_pairs(), fn {name, value} ->
-          util("fl-size-#{name}", "inline-size: #{value}; block-size: #{value}")
+          util("fl-size-#{name}", "width: #{value}; height: #{value}")
         end)
 
     aspect = [
@@ -928,7 +928,7 @@ defmodule FlintUI.Utilities do
 
   defp numeric_size_utilities do
     Enum.map(@size_steps, fn {name, value} ->
-      util("fl-size-#{name}", "inline-size: #{value}; block-size: #{value}")
+      util("fl-size-#{name}", "width: #{value}; height: #{value}")
     end)
   end
 
