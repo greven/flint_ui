@@ -1,9 +1,12 @@
 defmodule FlintUI.Field do
   @moduledoc false
 
-  # Shared plumbing for form fields.
-
   use Phoenix.Component
+
+  # Shared plumbing for form fields: error translation, the ids that link a
+  # help or description and its errors, `aria-describedby` assembly, the
+  # decorative error icon, and the small attribute helpers every field uses. The
+  # component modules keep the markup and the field-specific state derivation.
 
   @doc """
   The decorative warning icon that precedes every field error.
@@ -12,7 +15,7 @@ defmodule FlintUI.Field do
   message text carries the error, so the icon is hidden from assistive
   technology. Pass the field's `error_icon` part attributes as `attrs`.
   """
-  attr(:attrs, :map, default: %{})
+  attr :attrs, :map, default: %{}
 
   def error_icon(assigns) do
     ~H"""

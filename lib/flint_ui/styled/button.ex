@@ -32,8 +32,7 @@ defmodule FlintUI.Styled.Button do
           values: [true, false],
           default: false,
           doc:
-            "Whether the button's border is dashed. Composes with any variant; variants without a visible
-            border are unaffected."
+            "Whether the button's border is dashed. Composes with any variant; variants without a visible border are unaffected."
         ),
         Prop.new(
           name: :color,
@@ -42,8 +41,7 @@ defmodule FlintUI.Styled.Button do
           default: "neutral",
           allow_custom: true,
           doc:
-            "The theme color the variant is built from, a palette hue such as `pink` or `cyan`, or a raw CSS color
-            such as `#1D72FE` for a one-off accent."
+            "The theme color the variant is built from, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent."
         ),
         Prop.new(
           name: :size,
@@ -66,8 +64,7 @@ defmodule FlintUI.Styled.Button do
           values: [true, false],
           default: false,
           doc:
-            "Whether the button renders as a full-radius pill. The control keeps its height and padding; combine it with
-            `square` for a circular icon-only button."
+            "Whether the button renders as a full-radius pill. The control keeps its height and padding; combine it with `square` for a circular icon-only button."
         ),
         Prop.new(
           name: :square,
@@ -98,8 +95,7 @@ defmodule FlintUI.Styled.Button do
           values: [true, false],
           default: true,
           doc:
-            "Whether solid and surface buttons show their highlight/inner line. Shadows are always on for solid, subtle,
-            and surface; remove them with `--fl-control-shadow`."
+            "Whether solid and surface buttons show their highlight/inner line. Shadows are always on for solid, subtle, and surface; remove them with `--fl-control-shadow`."
         ),
         Prop.new(
           name: :inset,
@@ -108,9 +104,7 @@ defmodule FlintUI.Styled.Button do
           default: false,
           multi: true,
           doc:
-            "Negates the control's padding on the selected sides so its content aligns with surrounding content. Pass `inset` for every side,
-            or a space-separated combination of `top`, `bottom`, `left`, `right`, and `all` (for example, `inset=\"top bottom\"`).
-            Left and right follow the writing direction. The hit area is unchanged. Most useful on ghost and link variants."
+            "Negates the control's padding on the selected sides so its content aligns with surrounding content. Pass `inset` for every side, or a space-separated combination of `top`, `bottom`, `left`, `right`, and `all` (for example, `inset=\"top bottom\"`). Left and right follow the writing direction. The hit area is unchanged. Most useful on ghost and link variants."
         )
       ],
       content_attrs: [

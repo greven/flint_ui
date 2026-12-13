@@ -36,8 +36,8 @@ defmodule FlintUI.Helpers do
 
   alias Phoenix.LiveView.JS
 
-  # Keep these class strings literal:
-  # the Tailwind installer safelists them and the JIT compiler reads them as-is.
+  # Keep these class strings literal: the Tailwind installer safelists them and
+  # the JIT compiler reads them as-is.
   @tailwind_show {"transition-all ease-out duration-300",
                   "opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95",
                   "opacity-100 translate-y-0 sm:scale-100"}

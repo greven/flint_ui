@@ -194,22 +194,19 @@ if Code.ensure_loaded?(Igniter) do
             if String.contains?(content, "/flint/jit.css") do
               source
             else
-              updated =
-                Regex.replace(
-                  ~r/([ \t]*)<\/head>/,
-                  content,
-                  fn _, indent ->
-                    indent <>
-                      ~s(  <link rel="stylesheet" href="/flint/jit.css" />\n) <>
-                      indent <> "</head>"
-                  end,
-                  global: false
-                )
+              case Regex.run(~r/<head[^>]*>/, content, return: :index) do
+                [{start, length}] ->
+                  at = start + length
 
-              if updated == content do
-                source
-              else
-                Rewrite.Source.update(source, :content, updated)
+                  updated =
+                    binary_part(content, 0, at) <>
+                      ~s(\n    <link rel="stylesheet" href="/flint/jit.css" />) <>
+                      binary_part(content, at, byte_size(content) - at)
+
+                  Rewrite.Source.update(source, :content, updated)
+
+                nil ->
+                  source
               end
             end
           end)
