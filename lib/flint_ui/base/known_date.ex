@@ -464,83 +464,98 @@ defmodule FlintUI.Base.KnownDate do
   # connectors only.
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
+  attr(:flint_parts, :map, default: nil, doc: false)
 
   # The styled wrapper puts its presentational hooks on the group root while the
   # caller's global attributes stay on the native part inputs. This connector is
   # internal.
-  attr :root_attrs, :map, default: %{}, doc: false
+  attr(:root_attrs, :map, default: %{}, doc: false)
 
-  attr :id, :any,
+  attr(:id, :any,
     default: nil,
     doc:
       "The group id. Derived from `field` when omitted, and generated when neither is given. The part inputs derive their ids from it."
+  )
 
-  attr :name, :any,
+  attr(:name, :any,
     doc:
       "The form parameter name. Derived from `field` when omitted. Only the hidden canonical input submits it."
+  )
 
-  attr :label, :string,
+  attr(:label, :string,
     default: nil,
     doc: "The group label, named by the root with `aria-labelledby`."
+  )
 
-  attr :sublabel, :string,
+  attr(:sublabel, :string,
     default: nil,
     doc: "A short qualifier shown beside the label, such as `Optional`."
+  )
 
-  attr :value, :any,
+  attr(:value, :any,
     doc: "The date as an ISO 8601 string or a `Date`. Derived from `field` when omitted."
+  )
 
-  attr :field, Phoenix.HTML.FormField,
+  attr(:field, Phoenix.HTML.FormField,
     doc: "A form field struct retrieved from the form, for example `@form[:date_of_birth]`."
+  )
 
-  attr :errors, :list,
+  attr(:errors, :list,
     default: [],
     doc:
       "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+  )
 
-  attr :locale, :string,
+  attr(:locale, :string,
     default: nil,
     doc:
       "A BCP-47 locale that selects the field order. `en-US` is month-first; `ja-JP`, `zh-CN`, `ko-KR`, `hu-HU`, `lt-LT`, and `sv-SE` are year-first; everything else is day-first. Defaults to a `lang` attribute from the global attributes, then day-first."
+  )
 
-  attr :min, :any,
+  attr(:min, :any,
     default: nil,
     doc: "The earliest accepted date as an ISO 8601 string or a `Date`."
+  )
 
-  attr :max, :any,
+  attr(:max, :any,
     default: nil,
     doc: "The latest accepted date as an ISO 8601 string or a `Date`."
+  )
 
-  attr :autocomplete, :string,
+  attr(:autocomplete, :string,
     default: nil,
     doc:
       "Browser autofill family. `bday` expands to `bday-day`, `bday-month`, and `bday-year`; `on` and `off` apply to every part; any other value is forwarded only to the year part."
+  )
 
-  attr :description, :string,
+  attr(:description, :string,
     default: nil,
     doc:
       "Explanatory text shown between the label and the fields and linked with `aria-describedby`."
+  )
 
-  attr :help, :string,
+  attr(:help, :string,
     default: nil,
     doc: "Supporting text shown below the control and linked with `aria-describedby`."
+  )
 
-  attr :disabled, :boolean, default: false, doc: "Whether the group is disabled."
+  attr(:disabled, :boolean, default: false, doc: "Whether the group is disabled.")
 
-  attr :readonly, :boolean,
+  attr(:readonly, :boolean,
     default: false,
     doc:
       "Whether the parts are read-only. The values stay focusable and selectable, and the hidden canonical value still submits."
+  )
 
-  attr :required, :boolean, default: false, doc: "Whether the date must be complete."
+  attr(:required, :boolean, default: false, doc: "Whether the date must be complete.")
 
-  attr :class, :any, default: nil, doc: "Additional classes for the group root."
+  attr(:class, :any, default: nil, doc: "Additional classes for the group root.")
 
-  attr :rest, :global,
+  attr(:rest, :global,
     include: ~w(autofocus form tabindex),
     doc:
       "Additional HTML and LiveView attributes, rendered on every part input. A `lang` attribute also selects the field order."
+  )
 
   @impl true
   def render(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do
@@ -784,15 +799,12 @@ defmodule FlintUI.Base.KnownDate do
   end
 
   defp part_id(id, key) when is_binary(id), do: "#{id}-#{key}"
-  defp part_id(_id, _key), do: nil
 
   defp group_label_id(assigns, id) when is_binary(id) do
     if Field.present?(Map.get(assigns, :label)) or Field.present?(Map.get(assigns, :sublabel)) do
       "#{id}-label"
     end
   end
-
-  defp group_label_id(_assigns, _id), do: nil
 
   defp field_errors(%{field: %Phoenix.HTML.FormField{} = field}) do
     if Phoenix.Component.used_input?(field), do: Field.translate_errors(field.errors), else: []

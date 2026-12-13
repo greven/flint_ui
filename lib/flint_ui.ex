@@ -202,7 +202,7 @@ defmodule FlintUI do
 
     ~H"""
     <% message = render_slot(@inner_block) || Phoenix.Flash.get(@flash, @kind) %>
-    <%!-- <FlintUI.toast
+    <FlintUI.toast
       :if={message}
       id={@id}
       intent={flash_intent(@kind)}
@@ -212,7 +212,7 @@ defmodule FlintUI do
       {@rest}
     >
       {message}
-    </FlintUI.toast> --%>
+    </FlintUI.toast>
     """
   end
 
@@ -277,7 +277,7 @@ defmodule FlintUI do
 
   def flash_group(assigns) do
     ~H"""
-    <%!-- <FlintUI.toaster
+    <FlintUI.toaster
       id={@id}
       flash={@flash}
       flash_keys={[:info, :error]}
@@ -332,12 +332,12 @@ defmodule FlintUI do
           </FlintUI.toast>
         <% true -> %>
       <% end %>
-    </FlintUI.toaster> --%>
+    </FlintUI.toaster>
     """
   end
 
-  # defp flash_intent(:error), do: "danger"
-  # defp flash_intent(:info), do: "info"
-  # defp flash_intent(:success), do: "success"
-  # defp flash_intent(:warning), do: "warning"
+  defp flash_intent(:error), do: "danger"
+  defp flash_intent(:info), do: "info"
+  defp flash_intent(:success), do: "success"
+  defp flash_intent(:warning), do: "warning"
 end
