@@ -63,7 +63,8 @@ defmodule FlintUI.Styled do
           name: "--fl-control-soft",
           default: "color-mix(in oklab, var(--fl-control-color) 10%, var(--fl-color-surface))",
           doc:
-            "The tinted surface behind soft and subtle variants (soft paints it at half strength), and the base for the ghost, soft, and subtle interaction overlays."
+            "The tinted surface behind soft and subtle variants (soft paints it at half strength), and the base for the ghost, soft, and subtle
+            interaction overlays."
         ),
         Var.new(
           name: "--fl-control-soft-border",
@@ -75,7 +76,8 @@ defmodule FlintUI.Styled do
           name: "--fl-control-surface",
           default: "color-mix(in oklab, var(--fl-color-surface) 50%, transparent)",
           doc:
-            "The surface variant's neutral raised fill. Cards, overlays, toasts, and solid alerts publish `--fl-color-surface-raised` here for their descendants. Set it to give a surface button a different fill."
+            "The surface variant's neutral raised fill. Cards, overlays, toasts, and solid alerts publish `--fl-color-surface-raised` here for their descendants.
+            Set it to give a surface button a different fill."
         ),
         Var.new(
           name: "--fl-control-surface-border",
@@ -93,7 +95,8 @@ defmodule FlintUI.Styled do
           name: "--fl-control-tinted",
           default: "var(--fl-control-soft)",
           doc:
-            "The elevated tint a tinted surface publishes for filled controls. The surface, soft, and subtle variants paint it at their own strength; a soft alert fills it from `--fl-alert-soft-elevated` and a soft or outline toast derives the same step."
+            "The elevated tint a tinted surface publishes for filled controls. The surface, soft, and subtle variants paint it at their own strength.
+            A soft alert fills it from `--fl-alert-soft-elevated` and a soft or outline toast derives the same step."
         ),
         Var.new(
           name: "--fl-control-tinted-border",

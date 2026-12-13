@@ -11,30 +11,51 @@
     </script>
     <script>
       (() => {
-        const systemTheme = () => matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-
-        const setTheme = (theme) => {
-          if (theme === "system") {
-            localStorage.removeItem("phx:theme");
-            document.documentElement.setAttribute("data-theme", systemTheme());
-            document.documentElement.setAttribute("data-theme-source", "system");
+        const setScheme = (scheme) => {
+          if (scheme === "system") {
+            localStorage.removeItem("phx:scheme");
+            document.documentElement.removeAttribute("data-color-scheme");
           } else {
-            localStorage.setItem("phx:theme", theme);
-            document.documentElement.setAttribute("data-theme", theme);
-            document.documentElement.setAttribute("data-theme-source", "user");
+            localStorage.setItem("phx:scheme", scheme);
+            document.documentElement.setAttribute("data-color-scheme", scheme);
           }
         };
-        if (!document.documentElement.hasAttribute("data-theme")) {
-          setTheme(localStorage.getItem("phx:theme") || "system");
-        }
-        window.addEventListener("storage", (e) => e.key === "phx:theme" && setTheme(e.newValue || "system"));
-        window.addEventListener("phx:set-theme", (e) => setTheme(e.target.dataset.phxTheme));
-
-        matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
-          if (document.documentElement.getAttribute("data-theme-source") === "system") {
-            document.documentElement.setAttribute("data-theme", systemTheme());
+        const setPreset = (preset) => {
+          if (!preset || preset === "default") {
+            localStorage.removeItem("phx:preset");
+            document.documentElement.removeAttribute("data-theme");
+          } else {
+            localStorage.setItem("phx:preset", preset);
+            document.documentElement.setAttribute("data-theme", preset);
           }
+        };
+        const setPalette = (palette) => {
+          if (!palette || palette === "default") {
+            localStorage.removeItem("phx:palette");
+            document.documentElement.removeAttribute("data-palette");
+          } else {
+            localStorage.setItem("phx:palette", palette);
+            document.documentElement.setAttribute("data-palette", palette);
+          }
+        };
+        if (!document.documentElement.hasAttribute("data-color-scheme")) {
+          setScheme(localStorage.getItem("phx:scheme") || "system");
+        }
+        if (!document.documentElement.hasAttribute("data-theme")) {
+          setPreset(localStorage.getItem("phx:preset") || "default");
+        }
+        if (!document.documentElement.hasAttribute("data-palette")) {
+          setPalette(localStorage.getItem("phx:palette") || "default");
+        }
+        window.addEventListener("storage", (e) => {
+          if (e.key === "phx:scheme") setScheme(e.newValue || "system");
+          if (e.key === "phx:preset") setPreset(e.newValue || "default");
+          if (e.key === "phx:palette") setPalette(e.newValue || "default");
         });
+
+        window.addEventListener("phx:set-scheme", (e) => setScheme(e.target.dataset.phxScheme));
+        window.addEventListener("phx:set-preset", (e) => setPreset(e.target.dataset.phxPreset));
+        window.addEventListener("phx:set-palette", (e) => setPalette(e.target.dataset.phxPalette));
       })();
     </script>
   </head>

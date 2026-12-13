@@ -336,8 +336,8 @@ defmodule FlintUI do
     """
   end
 
-  defp flash_intent(:error), do: "danger"
-  defp flash_intent(:info), do: "info"
-  defp flash_intent(:success), do: "success"
-  defp flash_intent(:warning), do: "warning"
+  # defp flash_intent(:error), do: "danger"
+  # defp flash_intent(:info), do: "info"
+  # defp flash_intent(:success), do: "success"
+  # defp flash_intent(:warning), do: "warning"
 end
