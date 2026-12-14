@@ -18,10 +18,13 @@ defmodule FlintUIDocsWeb.Router do
     get("/flint/jit.css", FlintUI.JIT.Plug, [])
   end
 
+  # Public
   scope "/", FlintUIDocsWeb do
     pipe_through(:browser)
 
     get("/", PageController, :home)
+
+    live("/themes", ThemesLive, :index)
   end
 
   # Other scopes may use custom stacks.

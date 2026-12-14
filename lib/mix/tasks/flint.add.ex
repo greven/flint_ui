@@ -13,6 +13,9 @@ if Code.ensure_loaded?(Igniter) do
     the `data-*` hooks the theme targets, and delegates behavior to the headless
     component. Styling lives in the theme stylesheet (see `mix flint.setup`).
 
+    `--all` generates enough code that Igniter cannot display the diff, so it
+    implies `--yes` and writes the changes without the preview prompt.
+
     A component that is already generated is left alone with a notice. Use
     `mix flint.update` to refresh it from the library.
 
@@ -52,6 +55,7 @@ if Code.ensure_loaded?(Igniter) do
 
     @impl Igniter.Mix.Task
     def igniter(igniter) do
+      igniter = force_yes_if_all(igniter)
       positional = igniter.args.positional[:components] || []
       {names, unknown} = resolve(positional, igniter.args.options)
 
@@ -70,6 +74,15 @@ if Code.ensure_loaded?(Igniter) do
 
         true ->
           add_components(igniter, names)
+      end
+    end
+
+    defp force_yes_if_all(igniter) do
+      if igniter.args.options[:all] do
+        options = Keyword.put(igniter.args.options, :yes, true)
+        %{igniter | args: %{igniter.args | options: options}}
+      else
+        igniter
       end
     end
 
@@ -131,12 +144,53 @@ if Code.ensure_loaded?(Igniter) do
 
         names ->
           source = Enum.map_join(names, "\n\n", &Generator.component_source/1)
+          statements = attach_root_comments(Sourceror.parse_string!(source))
 
           igniter
           |> Igniter.Project.Module.find_and_update_module!(module, fn zipper ->
-            {:ok, Igniter.Code.Common.add_code(zipper, source, placement: :after)}
+            {:ok, Igniter.Code.Common.add_code(zipper, statements, placement: :after)}
           end)
           |> sync_markers(path)
+      end
+    end
+
+    # Igniter inserts a block with leading comments as a single parenthesized
+    # expression, which puts the marker before the `(` instead of before the
+    # wrapper. Move the root comments onto the first and last statements so the
+    # block flattens into the module body like any other top-level statements.
+    defp attach_root_comments({:__block__, meta, statements}) do
+      leading = Keyword.get(meta, :leading_comments, [])
+      trailing = Keyword.get(meta, :trailing_comments, [])
+      meta = Keyword.drop(meta, [:leading_comments, :trailing_comments])
+
+      statements =
+        statements
+        |> add_leading(leading)
+        |> add_trailing(trailing)
+
+      {:__block__, meta, statements}
+    end
+
+    defp attach_root_comments(node), do: node
+
+    defp add_leading([{form, meta, args} | rest], comments) when is_list(meta) do
+      comments = comments ++ Keyword.get(meta, :leading_comments, [])
+      [{form, Keyword.put(meta, :leading_comments, comments), args} | rest]
+    end
+
+    defp add_leading(statements, _comments), do: statements
+
+    defp add_trailing(statements, comments) do
+      case Enum.reverse(statements) do
+        [{form, meta, args} | rest] when is_list(meta) ->
+          comments = Keyword.get(meta, :trailing_comments, []) ++ comments
+
+          Enum.reverse([
+            {form, Keyword.put(meta, :trailing_comments, comments), args} | rest
+          ])
+
+        _ ->
+          statements
       end
     end
 
