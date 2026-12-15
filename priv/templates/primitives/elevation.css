@@ -15,7 +15,6 @@
                 color-mix(in oklab, var(--fl-elevation-shadow-color) 80%, transparent),
             0 calc(var(--_fl-elevation-scale) * 4px) calc(var(--_fl-elevation-scale) * 8px) calc(var(--_fl-elevation-scale) * -3px)
                 color-mix(in oklab, var(--fl-elevation-shadow-color) 70%, transparent);
-        /* Highlight before border: the first box-shadow layer paints on top. */
         --fl-elevation-surface:
             var(--fl-elevation-highlight-layer), var(--fl-elevation-border-layer), var(--fl-elevation-ring-layer), var(--fl-elevation-depth);
     }
@@ -23,7 +22,6 @@
     :where([data-elevation]) {
         /* Components can override `-fill` or recompose `--fl-elevation-surface`. */
         background-color: var(--fl-elevation-fill, var(--fl-color-surface));
-        /* `.fl-surface` supplies its own box-shadow; only `data-elevation` adds the inner rim. */
         box-shadow: var(--fl-elevation-surface), var(--fl-elevation-inner-layer);
     }
 }

@@ -88,7 +88,7 @@ defmodule FlintUI.Utilities do
                   {Integer.to_string(number), "calc(var(--fl-spacing) * #{number})"}
                 end)
 
-  @container_sizes ~w(3xs 2xs xs sm md lg xl 2xl 3xl 4xl 5xl 6xl 7xl)
+  @container_sizes ~w(3xs 2xs xs sm md lg xl 2xl 3xl 4xl 5xl 6xl 7xl 8xl 9xl)
 
   @doc "The class-name prefix used by every utility."
   def prefix, do: @prefix
@@ -402,12 +402,12 @@ defmodule FlintUI.Utilities do
 
   defp container_utilities do
     base =
-      "inline-size: 100%; margin-inline: auto; padding-inline: var(--fl-spacing-lg);"
+      "inline-size: 100%; margin-inline: auto; padding-inline: var(--fl-gutter, var(--fl-spacing-lg));"
 
     [
       util(
         "fl-center",
-        "max-inline-size: var(--fl-center-size, var(--fl-container-6xl)); margin-inline: auto; no padding"
+        "max-inline-size: var(--fl-center-size, var(--fl-container-size, var(--fl-container-6xl))); margin-inline: auto; no padding"
       ),
       util("fl-container", base <> " responsive max-inline-size at each breakpoint"),
       util("fl-container-fluid", base <> " max-inline-size: none")
@@ -436,10 +436,12 @@ defmodule FlintUI.Utilities do
       .fl-container-4xl,
       .fl-container-5xl,
       .fl-container-6xl,
-      .fl-container-7xl {
+      .fl-container-7xl,
+      .fl-container-8xl,
+      .fl-container-9xl {
         inline-size: 100%;
         margin-inline: auto;
-        padding-inline: var(--fl-spacing-lg);
+        padding-inline: var(--fl-gutter, var(--fl-spacing-lg));
       }
 
       .fl-container {
@@ -451,7 +453,7 @@ defmodule FlintUI.Utilities do
       }
 
       .fl-center {
-        max-inline-size: var(--fl-center-size, var(--fl-container-6xl));
+        max-inline-size: var(--fl-center-size, var(--fl-container-size, var(--fl-container-6xl)));
         margin-inline: auto;
       }
     """
@@ -474,7 +476,7 @@ defmodule FlintUI.Utilities do
         fn {width, size} ->
           """
             @media (min-width: #{width}) {
-              .fl-container { max-inline-size: var(--fl-container-#{size}); }
+              .fl-container { max-inline-size: var(--fl-container-size, var(--fl-container-#{size})); }
             }
           """
           |> String.trim_trailing()

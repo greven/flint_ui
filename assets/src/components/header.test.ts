@@ -5,10 +5,18 @@ interface SetupOptions {
   state?: "open" | "closed";
   mobile?: boolean;
   toggleLast?: boolean;
+  measure?: boolean;
+  shell?: boolean;
 }
 
 function setup(options: SetupOptions = {}) {
-  const { state = "closed", mobile = false, toggleLast = false } = options;
+  const {
+    state = "closed",
+    mobile = false,
+    toggleLast = false,
+    measure = false,
+    shell = false,
+  } = options;
 
   const brand = `<div data-part="brand">Acme</div>`;
   const toggleButton = `
@@ -38,19 +46,24 @@ function setup(options: SetupOptions = {}) {
     ? [brand, navMarkup, actions, mobileMarkup, toggleButton].join("")
     : [brand, toggleButton, navMarkup, actions, mobileMarkup].join("");
 
-  document.body.innerHTML = `
+  const headerMarkup = `
     <header
       id="site-header"
       data-element="header"
       data-part="root"
       data-state="${state}"
       ${mobile ? "data-mobile" : ""}
+      ${measure ? "data-measure" : ""}
     >
       <div data-part="bar">
         ${children}
       </div>
     </header>
   `;
+
+  document.body.innerHTML = shell
+    ? `<div data-element="shell">${headerMarkup}</div>`
+    : headerMarkup;
 
   const el = document.getElementById("site-header") as HTMLElement;
   const view = { isDead: false, liveSocket: {} };
@@ -77,8 +90,36 @@ function setup(options: SetupOptions = {}) {
 
 afterEach(() => {
   document.body.innerHTML = "";
+  document.documentElement.style.removeProperty("--fl-header-measured-height");
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
+
+function stubResizeObserver() {
+  let callback: ResizeObserverCallback | null = null;
+  const instance = {
+    observe: vi.fn(),
+    unobserve: vi.fn(),
+    disconnect: vi.fn(),
+  };
+
+  class MockResizeObserver {
+    constructor(next: ResizeObserverCallback) {
+      callback = next;
+    }
+
+    observe = instance.observe;
+    unobserve = instance.unobserve;
+    disconnect = instance.disconnect;
+  }
+
+  vi.stubGlobal("ResizeObserver", MockResizeObserver);
+
+  return {
+    trigger: () => callback?.([], {} as ResizeObserver),
+    instance,
+  };
+}
 
 describe("Header hook", () => {
   it("toggles the nav panel and reflects the state in ARIA", () => {
@@ -144,9 +185,7 @@ describe("Header hook", () => {
     const { el, toggle } = setup({ state: "open" });
 
     toggle.focus();
-    toggle.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
-    );
+    toggle.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
 
     expect(el.getAttribute("data-state")).toBe("closed");
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
@@ -204,5 +243,68 @@ describe("Header hook", () => {
 
     expect(el.getAttribute("data-state")).toBe("closed");
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("publishes the measured height on the nearest shell when opted in", () => {
+    const resize = stubResizeObserver();
+    const { el } = setup({ measure: true, shell: true });
+    const shell = document.querySelector<HTMLElement>('[data-element="shell"]') as HTMLElement;
+
+    vi.spyOn(el, "getBoundingClientRect").mockReturnValue({
+      height: 64,
+    } as DOMRect);
+    resize.trigger();
+
+    expect(shell.style.getPropertyValue("--fl-header-measured-height")).toBe("64px");
+    expect(resize.instance.observe).toHaveBeenCalledWith(el);
+  });
+
+  it("falls back to the document root without a shell", () => {
+    stubResizeObserver();
+    const { el } = setup({ measure: true });
+
+    vi.spyOn(el, "getBoundingClientRect").mockReturnValue({
+      height: 48,
+    } as DOMRect);
+    window.dispatchEvent(new Event("resize"));
+
+    expect(document.documentElement.style.getPropertyValue("--fl-header-measured-height")).toBe(
+      "48px",
+    );
+  });
+
+  it("does not measure unless opted in", () => {
+    const resize = stubResizeObserver();
+    const { el } = setup({ shell: true });
+
+    vi.spyOn(el, "getBoundingClientRect").mockReturnValue({
+      height: 64,
+    } as DOMRect);
+    resize.trigger();
+
+    expect(document.documentElement.style.getPropertyValue("--fl-header-measured-height")).toBe("");
+    expect(
+      document
+        .querySelector<HTMLElement>('[data-element="shell"]')
+        ?.style.getPropertyValue("--fl-header-measured-height"),
+    ).toBe("");
+  });
+
+  it("stops measuring and clears the variable when the opt-in is removed", () => {
+    const resize = stubResizeObserver();
+    const { el, hook } = setup({ measure: true, shell: true });
+    const shell = document.querySelector<HTMLElement>('[data-element="shell"]') as HTMLElement;
+
+    vi.spyOn(el, "getBoundingClientRect").mockReturnValue({
+      height: 64,
+    } as DOMRect);
+    window.dispatchEvent(new Event("resize"));
+    expect(shell.style.getPropertyValue("--fl-header-measured-height")).toBe("64px");
+
+    el.removeAttribute("data-measure");
+    hook.updated();
+
+    expect(shell.style.getPropertyValue("--fl-header-measured-height")).toBe("");
+    expect(resize.instance.disconnect).toHaveBeenCalled();
   });
 });

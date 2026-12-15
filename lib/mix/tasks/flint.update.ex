@@ -29,9 +29,10 @@ if Code.ensure_loaded?(Igniter) do
     library so you can run `mix flint.add <name>`, and leaves components that
     no longer exist in the library in place.
 
-    The theme and utility stylesheets are regenerated too, so generated code
-    and generated CSS stay in step. Pass `--no-theme` to skip that. The theme
-    reset follows `config :flint_ui, :theme, reset: false` (set by
+    The theme and, when they use the static sheet, the utility stylesheet are
+    regenerated too, so generated code and generated CSS stay in step. A
+    project on the JIT utility pipeline is left alone. Pass `--no-theme` to
+    skip that. The theme reset follows `config :flint_ui, :theme, reset: false` (set by
     `mix flint.setup --no-reset`); pass `--no-reset` here to override it.
     """
 
@@ -139,10 +140,18 @@ if Code.ensure_loaded?(Igniter) do
     defp maybe_theme(igniter, true, reset?) do
       igniter
       |> Installer.install_theme_css(on_exists: :overwrite, reset: reset?)
-      |> Installer.install_utilities_css(on_exists: :overwrite)
+      |> maybe_utilities()
     end
 
     defp maybe_theme(igniter, false, _reset?), do: igniter
+
+    defp maybe_utilities(igniter) do
+      if Installer.static_utilities?() do
+        Installer.install_utilities_css(igniter, on_exists: :overwrite)
+      else
+        igniter
+      end
+    end
 
     # The content updater is pure so it can be exercised without writing files.
     # It returns notices and warnings for the caller to surface.

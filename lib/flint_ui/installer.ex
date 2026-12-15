@@ -66,6 +66,21 @@ if Code.ensure_loaded?(Igniter) do
     end
 
     @doc """
+    Whether the utility layer uses the static stylesheet managed by setup/update.
+
+    An unconfigured project keeps the legacy static install. Once `:jit` is
+    configured, only `mode: :static` uses the static sheet; `mode: :jit` builds
+    the JIT stylesheet and `mode: :off` disables utilities.
+    """
+    def static_utilities? do
+      case Application.get_env(:flint_ui, :jit) do
+        nil -> true
+        config when is_list(config) -> Keyword.get(config, :mode) == :static
+        _ -> false
+      end
+    end
+
+    @doc """
     Configures the JIT pipeline in `config.exs`.
 
     Pass `mode: :static` for a build-time sheet without variants, or

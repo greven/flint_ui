@@ -37,6 +37,10 @@ defmodule FlintUI.Base.PageHeader do
   shell, and the title and the content stay aligned across breakpoints.
   `--fl-page-header-padding-inline` overrides it for the header alone.
 
+  Inside a shell, the main region also pads with the framework's responsive
+  `--fl-gutter`; set `--fl-shell-main-padding-inline: 0` on the shell when the
+  page header and content own the page padding.
+
   ## Title level
 
   `title_as` chooses the heading element. It defaults to `h1`, which is right

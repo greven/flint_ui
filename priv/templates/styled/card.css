@@ -113,6 +113,7 @@
     [data-element="card"]:not([data-shadow])[data-card] {
         --fl-card-shadow: 0 0 #0000;
         --fl-elevation-ring-layer: 0 0 #0000;
+        --fl-elevation-inner-layer: 0;
     }
 
     [data-element="card"][data-inverted] {

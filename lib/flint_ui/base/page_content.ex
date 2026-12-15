@@ -43,6 +43,11 @@ defmodule FlintUI.Base.PageContent do
   the region should supply the inline padding instead, so the page does not
   double it.
 
+  Inside a shell, the main region already pads with the framework's responsive
+  `--fl-gutter`; set `--fl-shell-main-padding-inline: 0` on the shell, or
+  `--fl-page-content-padding-inline: 0` here, so the gutter is not applied
+  twice.
+
   ## Rhythm
 
   The region is a column with `gap`, which defaults to `xl`. Use `gap` for the

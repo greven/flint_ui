@@ -40,6 +40,25 @@ defmodule FlintUI.Base.Shell do
   `:footer` is optional. The inner block is the main content and is always
   rendered.
 
+  ## Page gutter
+
+  The framework ships a responsive `--fl-gutter` (`1rem`, `1.5rem` from the
+  `sm` breakpoint, and `2rem` from `lg`) that pads the main content, footer
+  content, header bar, and containers. Override it on `:root` or an ancestor to
+  change it, or set it to `0px` on the shell to remove it. The header's
+  `container` option also reads `--fl-container-size`, so one pair of variables
+  on `:root` lines up the header content with a container or the page content.
+
+  `container` on the shell caps and centers the main content and trims the
+  footer content to the same `--fl-container-size` while the header, footer
+  surface, sidebar, and aside stay full width. Pair it with `container` on the
+  header so the bar content and main content share one measure.
+
+  The `inset` option wraps either the whole body plus footer (`"body"`) or the
+  main region alone (`"main"`) in a bordered, rounded panel. The surface,
+  sidebar, aside, footer, and divider are exposed as `--fl-shell-*` variables,
+  so a theme can restyle the scaffold without targeting its parts.
+
   ## Layout
 
   The base shell is a structural scaffold. The styled layer adds `layout`:
@@ -52,6 +71,11 @@ defmodule FlintUI.Base.Shell do
   end of a rail continues into the content. In `app` layout each region
   contains its own scroll, so a rail never moves an adjacent pane. Overlay
   drawers, modals, menus, and scroll areas always contain.
+
+  The styled layer's `sidebar_size` and `aside_size` accept the `sm`, `md`, and
+  `lg` rail presets, a pixel number, an arbitrary CSS length, or a breakpoint map
+  such as `%{base: "md", lg: 320}`. Each step writes the corresponding
+  `--fl-shell-*-size` variable.
 
   ## Responsive sidebar
 
@@ -452,26 +476,24 @@ defmodule FlintUI.Base.Shell do
           {render_slot(@aside)}
         </.dynamic_tag>
 
-        <FlintUI.drawer
+        <.sidebar
           :if={@sidebar != [] and @sidebar_position == "start"}
-          {@flint_parts[:sidebar]}
-          id={"#{@id}-sidebar"}
-          opened={@open}
+          flint_parts={@flint_parts}
+          id={@id}
           side="start"
+          open={@open}
           collapse={@collapse}
-          drag="none"
-          show_close
           close_label={@close_label}
-          aria_label={@sidebar_label}
+          sidebar_label={@sidebar_label}
         >
-          <:header :if={@sidebar_header != []} class={slot_class_value(@sidebar_header)}>
+          <:sidebar_header :if={@sidebar_header != []} class={slot_class_value(@sidebar_header)}>
             {render_slot(@sidebar_header)}
-          </:header>
-          {render_slot(@sidebar)}
-          <:footer :if={@sidebar_footer != []} class={slot_class_value(@sidebar_footer)}>
+          </:sidebar_header>
+          <:content>{render_slot(@sidebar)}</:content>
+          <:sidebar_footer :if={@sidebar_footer != []} class={slot_class_value(@sidebar_footer)}>
             {render_slot(@sidebar_footer)}
-          </:footer>
-        </FlintUI.drawer>
+          </:sidebar_footer>
+        </.sidebar>
 
         <.dynamic_tag tag_name={@main_as} {@flint_parts[:main]}>
           {render_slot(@inner_block)}
@@ -485,32 +507,72 @@ defmodule FlintUI.Base.Shell do
           {render_slot(@aside)}
         </.dynamic_tag>
 
-        <FlintUI.drawer
+        <.sidebar
           :if={@sidebar != [] and @sidebar_position == "end"}
-          {@flint_parts[:sidebar]}
-          id={"#{@id}-sidebar"}
-          opened={@open}
+          flint_parts={@flint_parts}
+          id={@id}
           side="end"
+          open={@open}
           collapse={@collapse}
-          drag="none"
-          show_close
           close_label={@close_label}
-          aria_label={@sidebar_label}
+          sidebar_label={@sidebar_label}
         >
-          <:header :if={@sidebar_header != []} class={slot_class_value(@sidebar_header)}>
+          <:sidebar_header :if={@sidebar_header != []} class={slot_class_value(@sidebar_header)}>
             {render_slot(@sidebar_header)}
-          </:header>
-          {render_slot(@sidebar)}
-          <:footer :if={@sidebar_footer != []} class={slot_class_value(@sidebar_footer)}>
+          </:sidebar_header>
+          <:content>{render_slot(@sidebar)}</:content>
+          <:sidebar_footer :if={@sidebar_footer != []} class={slot_class_value(@sidebar_footer)}>
             {render_slot(@sidebar_footer)}
-          </:footer>
-        </FlintUI.drawer>
+          </:sidebar_footer>
+        </.sidebar>
       </div>
 
       <.dynamic_tag :if={@footer != []} tag_name={@footer_as} {@flint_parts[:footer]}>
         {render_slot(@footer)}
       </.dynamic_tag>
     </.dynamic_tag>
+    """
+  end
+
+  attr :flint_parts, :map, required: true
+  attr :id, :string, required: true
+  attr :side, :string, required: true
+  attr :open, :boolean, default: false
+  attr :collapse, :string, required: true
+  attr :close_label, :string, required: true
+  attr :sidebar_label, :string, required: true
+
+  slot :sidebar_header do
+    attr :class, :any
+  end
+
+  slot :content, required: true
+
+  slot :sidebar_footer do
+    attr :class, :any
+  end
+
+  defp sidebar(assigns) do
+    ~H"""
+    <FlintUI.drawer
+      {@flint_parts[:sidebar]}
+      id={"#{@id}-sidebar"}
+      opened={@open}
+      side={@side}
+      collapse={@collapse}
+      drag="none"
+      show_close
+      close_label={@close_label}
+      aria_label={@sidebar_label}
+    >
+      <:header :if={@sidebar_header != []} class={slot_class_value(@sidebar_header)}>
+        {render_slot(@sidebar_header)}
+      </:header>
+      {render_slot(@content)}
+      <:footer :if={@sidebar_footer != []} class={slot_class_value(@sidebar_footer)}>
+        {render_slot(@sidebar_footer)}
+      </:footer>
+    </FlintUI.drawer>
     """
   end
 end

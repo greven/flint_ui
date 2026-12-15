@@ -62,6 +62,10 @@
     --fl-spacing-2xl: calc(var(--fl-spacing) * 8);
     --fl-spacing-3xl: calc(var(--fl-spacing) * 12);
 
+    /* Page gutter. Components that align with the page read this; override it
+     * on :root or an ancestor, or set it to 0px to remove it. */
+    --fl-gutter: var(--fl-spacing-lg);
+
     /* Breakpoints (40/48/64/80/96rem).
      * The variables are for reference and JS. */
     --fl-breakpoint-sm: 40rem;
@@ -83,6 +87,8 @@
     --fl-container-5xl: 64rem;
     --fl-container-6xl: 72rem;
     --fl-container-7xl: 80rem;
+    --fl-container-8xl: 88rem;
+    --fl-container-9xl: 96rem;
 
     /* Elevation. `base` is the scheme-aware default control shadow. */
     --fl-shadow-base: 0 1px 2px 0 light-dark(#0000000d, #0000004d);
@@ -181,6 +187,18 @@
     --fl-focus-ring-color: var(--fl-color-blue-500);
     --fl-focus-border-color: var(--fl-focus-ring-color);
     --fl-focus-color-danger: var(--fl-color-danger);
+}
+
+@media (min-width: 40rem) {
+    :root {
+        --fl-gutter: var(--fl-spacing-xl);
+    }
+}
+
+@media (min-width: 64rem) {
+    :root {
+        --fl-gutter: var(--fl-spacing-2xl);
+    }
 }
 
 /* Static scales. Set `data-fluid="static"` on <html> (or any ancestor) to

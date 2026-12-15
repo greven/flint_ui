@@ -88,6 +88,17 @@ defmodule FlintUI.Styled.Drawer do
             "The gutter between the panel and the viewport edge. `inset` sets it to `var(--fl-spacing-sm)`; `offset` sets it in pixels."
         ),
         Var.new(
+          name: "--fl-drawer-surface",
+          default: "var(--fl-color-surface)",
+          doc: "The panel surface. The shell sets it to its sidebar surface for the in-flow rail."
+        ),
+        Var.new(
+          name: "--fl-drawer-border",
+          default: "var(--fl-color-border)",
+          doc:
+            "The panel border and the footer hairline. The shell sets it to `--fl-shell-divider`."
+        ),
+        Var.new(
           name: "--fl-drawer-backdrop",
           default: "light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.55))",
           doc: "The backdrop color behind an open drawer."

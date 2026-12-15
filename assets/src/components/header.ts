@@ -6,6 +6,7 @@ const TOGGLE_SELECTOR = ':scope > [data-part="bar"] > [data-part="toggle"]';
 const NAV_SELECTOR = ':scope > [data-part="bar"] > [data-part="nav"]';
 const MOBILE_SELECTOR = ':scope > [data-part="bar"] > [data-part="mobile"]';
 const ICON_SELECTOR = "[data-toggle-icon]";
+const MEASURED_HEIGHT_VAR = "--fl-header-measured-height";
 const FOCUSABLE_SELECTOR = [
   "a[href]",
   "button:not([disabled])",
@@ -19,6 +20,8 @@ const FOCUSABLE_SELECTOR = [
 export class Header extends FlintHook {
   private state: HeaderState = "closed";
   private boundToggle: HTMLElement | null = null;
+  private measureObserver: ResizeObserver | null = null;
+  private measureTarget: HTMLElement | null = null;
 
   private get open(): boolean {
     return this.state === "open";
@@ -48,11 +51,7 @@ export class Header extends FlintHook {
 
     const toggle = this.toggle();
     if (toggle) {
-      this.js().setAttribute(
-        toggle,
-        "aria-expanded",
-        state === "open" ? "true" : "false",
-      );
+      this.js().setAttribute(toggle, "aria-expanded", state === "open" ? "true" : "false");
     }
 
     this.syncToggleIcons();
@@ -65,9 +64,7 @@ export class Header extends FlintHook {
 
     const js = this.js();
 
-    for (const icon of Array.from(
-      toggle.querySelectorAll<HTMLElement>(ICON_SELECTOR),
-    )) {
+    for (const icon of Array.from(toggle.querySelectorAll<HTMLElement>(ICON_SELECTOR))) {
       const openIcon = icon.getAttribute("data-toggle-icon") === "open";
       if (openIcon === this.open) {
         js.removeAttribute(icon, "hidden");
@@ -83,8 +80,7 @@ export class Header extends FlintHook {
     const toggle = this.toggle();
     if (!panel || !toggle) return;
 
-    const panelFollows =
-      toggle.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING;
+    const panelFollows = toggle.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING;
     if (panelFollows) return;
 
     const target = panel.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) ?? panel;
@@ -142,11 +138,51 @@ export class Header extends FlintHook {
   };
 
   private handleResize = (): void => {
+    if (this.measuring()) this.publishHeight();
+
     if (!this.open) return;
 
     const toggle = this.toggle();
     if (toggle && getComputedStyle(toggle).display === "none") this.close();
   };
+
+  private measuring(): boolean {
+    return this.el.hasAttribute("data-measure");
+  }
+
+  private publishHeight(): void {
+    const target =
+      this.el.closest<HTMLElement>('[data-element="shell"]') ?? document.documentElement;
+
+    target.style.setProperty(MEASURED_HEIGHT_VAR, `${this.el.getBoundingClientRect().height}px`);
+
+    if (this.measureTarget && this.measureTarget !== target) {
+      this.measureTarget.style.removeProperty(MEASURED_HEIGHT_VAR);
+    }
+
+    this.measureTarget = target;
+  }
+
+  private stopMeasure(): void {
+    this.measureObserver?.disconnect();
+    this.measureObserver = null;
+    this.measureTarget?.style.removeProperty(MEASURED_HEIGHT_VAR);
+    this.measureTarget = null;
+  }
+
+  private syncMeasure(): void {
+    if (!this.measuring()) {
+      this.stopMeasure();
+      return;
+    }
+
+    this.publishHeight();
+
+    if (this.measureObserver || typeof ResizeObserver === "undefined") return;
+
+    this.measureObserver = new ResizeObserver(() => this.publishHeight());
+    this.measureObserver.observe(this.el);
+  }
 
   private syncToggle(): void {
     const toggle = this.toggle();
@@ -166,29 +202,24 @@ export class Header extends FlintHook {
 
     this.el.addEventListener("keydown", this.handleKeydown);
     this.el.addEventListener("click", this.handleClick);
-    document.addEventListener(
-      "pointerdown",
-      this.handleOutsidePointerDown,
-      true,
-    );
+    document.addEventListener("pointerdown", this.handleOutsidePointerDown, true);
     document.addEventListener("phx:page-loading-start", this.handlePageLoading);
     window.addEventListener("resize", this.handleResize, { passive: true });
+    this.syncMeasure();
   }
 
   updated() {
     this.syncToggle();
     this.applyState(this.readState());
+    this.syncMeasure();
   }
 
   destroyed() {
+    this.stopMeasure();
     this.boundToggle?.removeEventListener("click", this.handleToggleClick);
     this.el.removeEventListener("keydown", this.handleKeydown);
     this.el.removeEventListener("click", this.handleClick);
-    document.removeEventListener(
-      "pointerdown",
-      this.handleOutsidePointerDown,
-      true,
-    );
+    document.removeEventListener("pointerdown", this.handleOutsidePointerDown, true);
     document.removeEventListener("phx:page-loading-start", this.handlePageLoading);
     window.removeEventListener("resize", this.handleResize);
   }

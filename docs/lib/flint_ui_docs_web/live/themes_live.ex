@@ -11,39 +11,23 @@ defmodule FlintUIDocsWeb.ThemesLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash}>
-      <div class="fl-grid fl-grid-cols-4">
-        <.card variant="solid" outline={false} shadow={false}>
-          <div class="fl-stack">
-            <.button>Sign in</.button>
+    <.container>
+      <Layouts.site_header surface="transparent" outline={false} container={false} />
+      <main>
+        <div
+          class="fl-h-full fl-border fl-border-default fl-rounded-lg"
+          style="padding: var(--fl-gutter);"
+        >
+          <div class="fl-grid fl-grid-cols-4">
+            <.card variant="solid" shadow={false}>
+              <div class="fl-stack">
+                <.button>Sign in</.button>
+              </div>
+            </.card>
           </div>
-        </.card>
-
-        <.card variant="solid" outline={false} shadow={false}>
-          <div class="fl-stack">
-            <.button>Sign in</.button>
-          </div>
-        </.card>
-
-        <.card variant="solid" outline={false} shadow={false}>
-          <div class="fl-stack">
-            <.button>Sign in</.button>
-          </div>
-        </.card>
-
-        <.card variant="solid" outline={false} shadow={false}>
-          <div class="fl-stack">
-            <.button>Sign in</.button>
-          </div>
-        </.card>
-
-        <.card variant="solid" outline={false} shadow={false}>
-          <div class="fl-stack">
-            <.button>Sign in</.button>
-          </div>
-        </.card>
-      </div>
-    </Layouts.app>
+        </div>
+      </main>
+    </.container>
     """
   end
 end

@@ -2,19 +2,19 @@
     /* Container. Inputs: `--fl-container-size`, `-size-*`, `-padding`; breakpoint widths
      * are literal because media queries cannot read custom properties. */
     [data-element="container"][data-container] {
-        /* Each step defaults to the previous one, so an override carries up the ladder. */
-        --fl-container-size: var(--fl-container-6xl);
-        --fl-container-size-sm: var(--fl-container-size);
+        /* The base size inherits `--fl-container-size`, so a page-level value reaches
+         * every unsized container. Each breakpoint defaults to the previous step. */
+        --fl-container-size-sm: var(--fl-container-size, var(--fl-container-6xl));
         --fl-container-size-md: var(--fl-container-size-sm);
         --fl-container-size-lg: var(--fl-container-size-md);
         --fl-container-size-xl: var(--fl-container-size-lg);
         --fl-container-size-2xl: var(--fl-container-size-xl);
-        --fl-container-padding: var(--fl-spacing-lg);
+        --fl-container-padding: var(--fl-gutter, var(--fl-spacing-lg));
 
         box-sizing: border-box;
         display: block;
         inline-size: 100%;
-        max-inline-size: var(--fl-container-size);
+        max-inline-size: var(--fl-container-size, var(--fl-container-6xl));
         margin-inline: auto;
         padding-inline: var(--fl-container-padding);
     }
@@ -57,6 +57,14 @@
 
     [data-element="container"][data-size="7xl"] {
         --fl-container-size: var(--fl-container-7xl);
+    }
+
+    [data-element="container"][data-size="8xl"] {
+        --fl-container-size: var(--fl-container-8xl);
+    }
+
+    [data-element="container"][data-size="9xl"] {
+        --fl-container-size: var(--fl-container-9xl);
     }
 
     [data-element="container"][data-size="fluid"] {

@@ -43,7 +43,7 @@ defmodule FlintUI.Generator do
   alias FlintUI.Styled
   alias FlintUI.Theme
 
-  @wrapper_api 1
+  @wrapper_api 3
   @library_version Mix.Project.config()[:version] || "0.0.0"
 
   @start_marker ~r/^\s*# flint_ui: component=(?<name>[a-z0-9_]+) wrapper_api=(?<wrapper_api>\d+) lib=(?<lib>\S+) nodes=(?<nodes>\d+) hash=(?<hash>[0-9a-f]+)$/
@@ -606,10 +606,10 @@ defmodule FlintUI.Generator do
 
     case include do
       [] ->
-        "attr(:rest, :global, doc: #{inspect(doc)})"
+        "attr(:rest, :global, #{opt({:doc, doc})})"
 
       include ->
-        "attr(:rest, :global, include: ~w(#{Enum.join(include, " ")}), doc: #{inspect(doc)})"
+        "attr(:rest, :global, include: ~w(#{Enum.join(include, " ")}), #{opt({:doc, doc})})"
     end
   end
 
@@ -629,11 +629,11 @@ defmodule FlintUI.Generator do
     cond do
       FlintUI.Styled.Prop.boolean?(prop) ->
         "attr(:#{prop.name}, :boolean, " <>
-          "default: #{inspect(prop.default)}, doc: #{inspect(prop.doc)})"
+          "default: #{inspect(prop.default)}, #{opt({:doc, prop.doc})})"
 
       FlintUI.Styled.Prop.multi?(prop) ->
         "attr(:#{prop.name}, :any, " <>
-          "default: #{inspect(prop.default)}, doc: #{inspect(prop.doc)})"
+          "default: #{inspect(prop.default)}, #{opt({:doc, prop.doc})})"
 
       prop.allow_custom ->
         roles = custom_roles(prop, sentinels)
@@ -644,13 +644,13 @@ defmodule FlintUI.Generator do
         type = prop.type || :string
 
         "attr(:#{prop.name}, #{inspect(type)}, " <>
-          "default: #{inspect(prop.default)}, doc: #{inspect(doc)})"
+          "default: #{inspect(prop.default)}, #{opt({:doc, doc})})"
 
       true ->
         values = "~w(#{Enum.join(prop.values, " ")})"
 
         "attr(:#{prop.name}, :string, values: #{values}, " <>
-          "default: #{inspect(prop.default)}, doc: #{inspect(prop.doc)})"
+          "default: #{inspect(prop.default)}, #{opt({:doc, prop.doc})})"
     end
   end
 
@@ -807,5 +807,42 @@ defmodule FlintUI.Generator do
     end
   end
 
+  defp opt({:doc, doc}) when is_binary(doc), do: "doc: " <> doc_literal(doc)
   defp opt({key, value}), do: "#{key}: #{inspect(value)}"
+
+  # Multi-line docs become heredocs so the generated wrapper shows real line
+  # breaks instead of escaped `\n` sequences. A quoted string wrapped across
+  # source lines carries their indentation, so strip it; a heredoc-authored doc
+  # already ends with a newline and keeps its indentation. A doc without a
+  # trailing newline gains one, since a heredoc must close on its own line.
+  defp doc_literal(doc) do
+    if String.contains?(doc, "\n") do
+      doc = if String.ends_with?(doc, "\n"), do: doc, else: dedent_continuation(doc)
+
+      if String.contains?(doc, ~s(""")) do
+        inspect(doc)
+      else
+        body = if String.ends_with?(doc, "\n"), do: doc, else: doc <> "\n"
+        "~S\"\"\"\n" <> body <> "\"\"\""
+      end
+    else
+      inspect(doc)
+    end
+  end
+
+  defp dedent_continuation(doc) do
+    [first | rest] = String.split(doc, "\n")
+
+    indent =
+      rest
+      |> Enum.reject(&(String.trim(&1) == ""))
+      |> Enum.map(&(String.length(&1) - String.length(String.trim_leading(&1))))
+      |> Enum.min(fn -> 0 end)
+
+    [first | Enum.map(rest, &dedent_line(&1, indent))] |> Enum.join("\n")
+  end
+
+  defp dedent_line(line, indent) do
+    if String.trim(line) == "", do: "", else: String.slice(line, indent..-1//1)
+  end
 end

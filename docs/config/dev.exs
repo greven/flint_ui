@@ -64,6 +64,9 @@ config :flint_ui_docs, FlintUIDocsWeb.Endpoint,
 # Enable dev routes for dashboard and mailbox
 config :flint_ui_docs, dev_routes: true
 
+# Rebuild docs/assets/css/flint.css when the library theme templates change.
+config :flint_ui_docs, theme_watcher: true
+
 # Do not include metadata nor timestamps in development logs
 config :logger, :default_formatter, format: "[$level] $message\n"
 

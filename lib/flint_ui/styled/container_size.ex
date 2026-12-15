@@ -12,7 +12,7 @@ defmodule FlintUI.Styled.ContainerSize do
   The token list and the CSS produced for each value are not frozen.
   """
 
-  @tokens ~w(xs sm md lg xl 2xl 3xl 4xl 5xl 6xl 7xl)
+  @tokens ~w(xs sm md lg xl 2xl 3xl 4xl 5xl 6xl 7xl 8xl 9xl)
   @values @tokens ++ ["fluid"]
   @breakpoints ~w(sm md lg xl 2xl)
   @default "6xl"
@@ -163,7 +163,7 @@ defmodule FlintUI.Styled.ContainerSize do
   end
 
   defp invalid_size_message(value) do
-    "invalid container size #{inspect(value)}; expected xs..7xl, fluid, a number, " <>
+    "invalid container size #{inspect(value)}; expected xs..9xl, fluid, a number, " <>
       "an arbitrary CSS length, or a breakpoint map"
   end
 end

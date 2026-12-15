@@ -54,6 +54,18 @@ defmodule FlintUI.Base.Header do
   `data-toggle-icon="open"` to custom `:toggle` content to opt into the same
   state swap.
 
+  ## Sizing
+
+  The bar is at least `--fl-header-height` tall, and content taller than that
+  grows it. The token is inherited, so setting it on the shell or another common
+  ancestor lets the shell use the same value for its sticky offset.
+
+  Set `measure` to opt into the header hook's `ResizeObserver`: it publishes the
+  rendered height of the whole header (bar, secondary row, and open mobile
+  panel) as `--fl-header-measured-height` on the nearest shell, or on the
+  document root when there is no shell. The shell prefers that measured value
+  over `--fl-header-height`.
+
   ## Accessibility
 
   The root is the chosen native element. A top-level `header` is exposed as the
@@ -108,7 +120,7 @@ defmodule FlintUI.Base.Header do
           name: "phx-hook",
           value: "FlintUI.Header",
           description:
-            "The header hook that toggles the mobile panel, swaps the toggle icon, closes it on dismiss, and syncs ARIA."
+            "The header hook that toggles the mobile panel, swaps the toggle icon, closes it on dismiss, syncs ARIA, and publishes the measured height when `measure` is set."
         },
         %Meta.PartAttr{
           name: "[data-element]",
@@ -129,6 +141,12 @@ defmodule FlintUI.Base.Header do
           name: "[data-mobile]",
           value: "boolean",
           description: "Present when a custom `:mobile` panel is supplied."
+        },
+        %Meta.PartAttr{
+          name: "[data-measure]",
+          value: "boolean",
+          description:
+            "Present when `measure` is set; the header hook publishes the rendered height as `--fl-header-measured-height`."
         },
         %Meta.PartAttr{
           name: "[data-toggle-position]",
@@ -305,17 +323,19 @@ defmodule FlintUI.Base.Header do
     id = assigns.id || FlintUI.API.use_id("fl-header")
     mobile? = assigns.mobile != []
     toggle? = mobile? or assigns.nav != []
+    measure? = assigns.measure
     panel_id = if mobile?, do: "#{id}-mobile", else: "#{id}-nav"
     state = if assigns.open, do: "open", else: "closed"
 
     %{
       root: %{
         "id" => id,
-        "phx-hook" => toggle? && "FlintUI.Header",
+        "phx-hook" => (toggle? or measure?) && "FlintUI.Header",
         "data-element" => "header",
         "data-part" => "root",
         "data-state" => state,
         "data-mobile" => mobile?,
+        "data-measure" => measure?,
         "data-toggle-position" => assigns.toggle_position
       },
       bar: %{"data-part" => "bar"},
@@ -388,6 +408,11 @@ defmodule FlintUI.Base.Header do
     default: false,
     doc:
       "Whether the mobile panel is rendered open. Bind it to an assign to make the server the source of truth."
+
+  attr :measure, :boolean,
+    default: false,
+    doc:
+      "Publish the rendered height of the whole header as `--fl-header-measured-height` on the nearest shell, or the document root without a shell, using a `ResizeObserver`. Attaches the header hook even without navigation."
 
   attr :toggle_label, :string,
     default: "Menu",

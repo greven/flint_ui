@@ -6,7 +6,7 @@ defmodule FlintUI.Base.Container do
   It adds a maximum inline size, centers itself with auto inline margins, and
   adds inline padding, so content keeps a readable measure on wide screens. The
   generated styled component sets the cap through `size`: a container token
-  from `xs` to `7xl`, `fluid` for no cap, a number of pixels converted to rem,
+  from `xs` to `9xl`, `fluid` for no cap, a number of pixels converted to rem,
   an arbitrary CSS length, or a map of breakpoint overrides.
 
       <FlintUI.container>
@@ -17,8 +17,12 @@ defmodule FlintUI.Base.Container do
   an `article`. The headless component is the chosen element with the caller's
   attributes; it adds no role and no behavior.
 
-  The generated wrapper defaults to `size="6xl"`. Use `as="main"` for the page's
-  main region and `as="section"` with a heading for one region of a larger page.
+  The generated wrapper inherits its cap from the page-level
+  `--fl-container-size` and falls back to `6xl`. Its inline padding reads
+  the framework's responsive `--fl-gutter` before falling back to
+  `--fl-spacing-lg`. Set `--fl-container-size` on `:root` to align every unsized
+  container with the rest of the page. Use `as="main"` for the page's main
+  region and `as="section"` with a heading for one region of a larger page.
 
   ## Accessibility
 
