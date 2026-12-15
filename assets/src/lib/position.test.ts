@@ -171,18 +171,26 @@ describe("createPositioner", () => {
     expect(floating.style.getPropertyValue("--_fl-tooltip-arrow-y")).toBe("");
   });
 
-  it("aligns an anchor item over the reference without collision middleware", async () => {
+  it("aligns an anchor item with its text reference and covers the control", async () => {
     vi.stubGlobal("innerWidth", 800);
     vi.stubGlobal("innerHeight", 600);
     const item = document.createElement("div");
-    const { reference, floating, positioner } = setup({ anchorItem: () => item });
+    const target = document.createElement("div");
+    const { reference, floating, positioner } = setup({
+      anchorItem: () => item,
+      anchorReference: () => target,
+    });
     setRect(reference, rect(50, 100, 200, 40));
+    setRect(target, rect(62, 110, 100, 20));
     setRect(floating, rect(400, 500, 200, 120));
-    setRect(item, rect(420, 540, 160, 40));
+    setRect(item, rect(420, 540, 160, 20));
 
     await positioner.update();
 
-    expect(floating.style.transform).toBe("translate3d(50px, 60px, 0px)");
+    expect(floating.style.transform).toBe("none");
+    expect(floating.style.left).toBe("42px");
+    expect(floating.style.top).toBe("70px");
+    expect(floating.style.getPropertyValue("--_fl-item-align-bleed")).toBe("8px");
     expect(floating.hasAttribute("data-item-aligned")).toBe(true);
     expect(floating.dataset.side).toBe("bottom");
     expect(floating.dataset.align).toBe("start");
@@ -224,6 +232,7 @@ describe("createPositioner", () => {
     await positioner.update();
 
     expect(floating.hasAttribute("data-item-aligned")).toBe(false);
+    expect(floating.style.getPropertyValue("--_fl-item-align-bleed")).toBe("");
     expect(compute).toHaveBeenCalledTimes(1);
   });
 

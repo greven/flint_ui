@@ -306,6 +306,12 @@ function key(element: EventTarget, key: string): void {
   element.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
 }
 
+function pointer(element: HTMLElement, type: "pointerover" | "pointermove"): void {
+  const event = new MouseEvent(type, { bubbles: true, cancelable: true });
+  Object.defineProperty(event, "pointerType", { value: "mouse" });
+  element.dispatchEvent(event);
+}
+
 function type(input: HTMLInputElement, value: string): void {
   input.value = value;
   input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -411,7 +417,10 @@ describe("Select hook", () => {
     );
 
     const options = create.mock.calls.at(-1)![2]!;
-    expect(options.anchorItem?.()).toBe(option(el, "us"));
+    expect(options.anchorItem?.()).toBe(
+      option(el, "us").querySelector('[data-part="option_label"]'),
+    );
+    expect(options.anchorReference?.()).toBe(el.querySelector('[data-part="trigger"]'));
   });
 
   it("keeps normal positioning when nothing is selected", async () => {
@@ -1245,6 +1254,24 @@ describe("Select hook", () => {
 
     expect(hiddenValues(el)).toEqual(["us"]);
     expect(el.dataset.state).toBe("closed");
+  });
+
+  it("keeps a single active option across pointer and keyboard input", async () => {
+    const { el, search } = setup();
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    pointer(option(el, "us"), "pointerover");
+    expect(option(el, "us").hasAttribute("data-active")).toBe(true);
+
+    key(search, "ArrowDown");
+    expect(option(el, "pt").hasAttribute("data-active")).toBe(true);
+    expect(option(el, "us").hasAttribute("data-active")).toBe(false);
+
+    pointer(option(el, "us"), "pointermove");
+    expect(option(el, "us").hasAttribute("data-active")).toBe(true);
+    expect(option(el, "pt").hasAttribute("data-active")).toBe(false);
   });
 
   it("skips disabled options and supports Home and End", async () => {

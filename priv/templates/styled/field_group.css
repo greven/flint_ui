@@ -1,0 +1,51 @@
+@layer components {
+    /* Field group: the vertical rhythm of fields. Inputs: `--fl-field-group-gap`. */
+    [data-element="field_group"][data-field_group] {
+        --fl-field-group-gap: var(--fl-spacing-lg);
+
+        display: grid;
+        gap: var(--fl-field-group-gap);
+        min-inline-size: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    /* The legend sits outside the fieldset grid, so it carries the first gap. */
+    [data-element="field_group"][data-field_group] > [data-part="legend"] {
+        margin-block-end: var(--fl-field-group-gap);
+        padding: 0;
+        color: var(--fl-color-text-toned);
+        font-size: var(--fl-control-font-size-md);
+        font-weight: var(--fl-font-weight-medium);
+        line-height: var(--fl-control-line-height-md);
+    }
+
+    [data-element="field_group"][data-field_group][data-gap="0"] {
+        --fl-field-group-gap: 0;
+    }
+
+    [data-element="field_group"][data-field_group][data-gap="xs"] {
+        --fl-field-group-gap: var(--fl-spacing-xs);
+    }
+
+    [data-element="field_group"][data-field_group][data-gap="sm"] {
+        --fl-field-group-gap: var(--fl-spacing-sm);
+    }
+
+    [data-element="field_group"][data-field_group][data-gap="md"] {
+        --fl-field-group-gap: var(--fl-spacing-md);
+    }
+
+    [data-element="field_group"][data-field_group][data-gap="xl"] {
+        --fl-field-group-gap: var(--fl-spacing-xl);
+    }
+
+    [data-element="field_group"][data-field_group][data-gap="2xl"] {
+        --fl-field-group-gap: var(--fl-spacing-2xl);
+    }
+
+    [data-element="field_group"][data-field_group][data-gap="3xl"] {
+        --fl-field-group-gap: var(--fl-spacing-3xl);
+    }
+}

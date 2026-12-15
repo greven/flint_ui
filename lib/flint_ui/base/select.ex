@@ -127,8 +127,9 @@ defmodule FlintUI.Base.Select do
 
   Set `align_item_with_trigger` on a single, non-searchable select to open the
   list with the selected option over the control, like a native macOS menu. The
-  popup overlays the control and extends above and below it when there is room,
-  so the selected row reads as part of the input. Opening with `ArrowDown` or
+  selected option's text lines up with the trigger label, and the popup overlays
+  the control and extends above and below it when there is room, so the selected
+  row reads as part of the input. Opening with `ArrowDown` or
   `ArrowUp` targets the first or last option instead, and multiple selects,
   searchable selects, typeahead, and touch or pen input use normal positioning.
   The aligned list falls back to `placement`, `align`, and `offset` when it does

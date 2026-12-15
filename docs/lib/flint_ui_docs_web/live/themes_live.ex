@@ -3,15 +3,23 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
   use FlintUIDocsWeb, :live_view
 
-  defp options do
-    [
-      %{value: "pt", label: "Portugal", keywords: ["lisboa"]},
-      %{value: "us", label: "United States"},
-      %{value: "br", label: "Brazil", keywords: ["sao paulo"]},
-      %{value: "jp", label: "Japan"},
-      %{value: "aq", label: "Antarctica", disabled: true}
-    ]
-  end
+  # defp options do
+  #   [
+  #     %{value: "pt", label: "Portugal", keywords: ["lisboa"]},
+  #     %{value: "es", label: "Spain"},
+  #     %{value: "br", label: "Brazil", keywords: ["sao paulo"]},
+  #     %{value: "us", label: "United States"},
+  #     %{value: "jp", label: "Japan"},
+  #     %{value: "aq", label: "Antarctica", disabled: true}
+  #   ]
+  # end
+
+  # <.select
+  # label="Country"
+  # options={options()}
+  # value="pt"
+  # align_item_with_trigger
+  # />
 
   @impl true
   def mount(_params, _session, socket) do
@@ -31,20 +39,17 @@ defmodule FlintUIDocsWeb.ThemesLive do
           <div class="fl-grid fl-grid-cols-4">
             <div class="fl-flex fl-flex-col fl-gap-xl">
               <.card variant="solid" shadow={false}>
-                <div class="fl-stack">
+                <:title>Payment Method</:title>
+                <:description>Secured with post-quantum encryption!</:description>
+
+                <.field_group>
+                  <.input name="email" type="email" label="Email" placeholder="you@example.com" />
                   <.button>Sign in</.button>
-                </div>
+                </.field_group>
               </.card>
 
               <.card variant="solid" shadow={false}>
-                <div class="fl-stack">
-                  <.select
-                    label="Country"
-                    options={options()}
-                    value="pt"
-                    align_item_with_trigger
-                  />
-                </div>
+                <div class="fl-stack"></div>
               </.card>
             </div>
           </div>

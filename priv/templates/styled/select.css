@@ -312,9 +312,28 @@
         --fl-motion-pop-translate: 0 -2px;
     }
 
-    /* The selected option already sits over the control; fade in without sliding it off. */
+    /* The selected option text overlays the control, so match the trigger type. */
     [data-element="select"][data-select] > [data-part="content"][data-item-aligned] {
         --fl-motion-pop-translate: 0 0;
+
+        min-inline-size: calc(var(--_fl-select-anchor-width, 12rem) + var(--_fl-item-align-bleed, 0px));
+        font-size: inherit;
+        line-height: inherit;
+    }
+
+    [data-element="select"][data-select]
+        > [data-part="content"][data-item-aligned]
+        > [data-part="listbox"]
+        [data-part="option"] {
+        font-size: inherit;
+        line-height: inherit;
+    }
+
+    [data-element="select"][data-select]
+        > [data-part="content"][data-item-aligned]
+        > [data-part="listbox"]
+        [data-part="option"][aria-selected="true"] {
+        font-weight: var(--fl-font-weight-normal);
     }
 
     [data-element="select"][data-select] > [data-part="content"] > [data-part="search_header"] {
@@ -453,7 +472,7 @@
     [data-element="select"][data-select]
         > [data-part="content"]
         > [data-part="listbox"]
-        [data-part="option"]:not([data-disabled], [aria-disabled="true"]):is(:hover, [data-active]) {
+        [data-part="option"]:not([data-disabled], [aria-disabled="true"])[data-active] {
         background-color: var(--fl-color-surface-subtle);
         color: var(--fl-color-text);
     }
@@ -532,7 +551,7 @@
         display: none;
     }
 
-    [data-element="select"][data-select] > [data-part="content"] > [data-part="listbox"] > [data-part="create_option"]:is(:hover, [data-active]) {
+    [data-element="select"][data-select] > [data-part="content"] > [data-part="listbox"] > [data-part="create_option"][data-active] {
         background-color: var(--fl-color-surface-subtle);
         color: var(--fl-color-primary);
     }
@@ -584,7 +603,7 @@
         display: none;
     }
 
-    [data-element="select"][data-select] > [data-part="content"] > [data-part="listbox"] > [data-part="load_more"]:is(:hover, [data-active]) {
+    [data-element="select"][data-select] > [data-part="content"] > [data-part="listbox"] > [data-part="load_more"][data-active] {
         background-color: var(--fl-color-surface-subtle);
         color: var(--fl-color-text);
     }

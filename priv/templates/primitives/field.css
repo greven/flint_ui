@@ -1,8 +1,8 @@
 @layer components {
-    /* Field primitive. Inputs: `--fl-field-fill`, `-border`, `-placeholder`.
+    /* Field primitive. Inputs: `--fl-field-fill`, `-surface`, `-border`, `-placeholder`.
      * Inline padding is the control scale plus a small field inset. */
     [data-field] {
-        --fl-field-fill: var(--fl-color-surface);
+        --fl-field-fill: var(--fl-field-surface, var(--fl-color-surface));
         --fl-field-border: var(--fl-color-border);
         --fl-field-placeholder: var(--fl-color-text-dimmed);
 
@@ -19,6 +19,14 @@
         font-family: var(--fl-font-sans);
         font-size: var(--fl-control-font-size-md);
         line-height: var(--fl-control-line-height-md);
+    }
+
+    /* Raised surfaces publish a translucent dark-mode step so fields stay distinct from the surface they sit on. */
+    :where([data-elevation], .fl-surface) {
+        --fl-field-surface: light-dark(
+            var(--fl-color-surface),
+            color-mix(in oklab, var(--fl-color-surface-raised) 60%, transparent)
+        );
     }
 
     /* The label stack. */

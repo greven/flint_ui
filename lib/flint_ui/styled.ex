@@ -149,9 +149,16 @@ defmodule FlintUI.Styled do
       props: [:variant, :size, :radius],
       vars: [
         Var.new(
-          name: "--fl-field-fill",
+          name: "--fl-field-surface",
           default: "var(--fl-color-surface)",
-          doc: "The field box background."
+          doc:
+            "The neutral fill fields read. In dark mode, raised surfaces publish a translucent `--fl-color-surface-raised` step here for their descendants; set it to change the field fill inside a surface."
+        ),
+        Var.new(
+          name: "--fl-field-fill",
+          default: "var(--fl-field-surface, var(--fl-color-surface))",
+          doc:
+            "The field box background. It follows `--fl-field-surface`, so fields inside a raised surface lift with it."
         ),
         Var.new(
           name: "--fl-field-border",
@@ -258,6 +265,7 @@ defmodule FlintUI.Styled do
     FlintUI.Styled.DropdownSeparator,
     FlintUI.Styled.DropdownSub,
     FlintUI.Styled.Empty,
+    FlintUI.Styled.FieldGroup,
     FlintUI.Styled.FileUpload,
     FlintUI.Styled.Flag,
     FlintUI.Styled.Group,

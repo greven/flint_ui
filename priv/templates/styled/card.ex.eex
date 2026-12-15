@@ -41,10 +41,10 @@ def <%= @name %>(assigns) do
       {render_slot(@corner)}
       <FlintUI.icon :if={@show_indicator_icon} name={@indicator_icon} />
     </:corner>
-    <:title>{render_slot(@title)}</:title>
-    <:description>{render_slot(@description)}</:description>
     <:header_actions>{render_slot(@header_actions)}</:header_actions>
     <:header>{render_slot(@header)}</:header>
+    <:title>{render_slot(@title)}</:title>
+    <:description>{render_slot(@description)}</:description>
     {render_slot(@inner_block)}
     <:section :for={section <- @section}>
       {render_slot(section)}

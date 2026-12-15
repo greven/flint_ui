@@ -38,6 +38,11 @@ export interface PositionOptions {
    * followed. Falls back to normal placement when the result does not fit.
    */
   anchorItem?: (() => HTMLElement | null) | null;
+  /**
+   * Optional element the anchor item aligns against, such as the trigger's
+   * text box. Defaults to the reference element.
+   */
+  anchorReference?: (() => HTMLElement | null) | null;
 }
 
 export interface Positioner {
@@ -77,6 +82,7 @@ export function createPositioner(
     arrow: arrowElement = null,
     arrowVarPrefix = "floating",
     anchorItem = null,
+    anchorReference = null,
   } = options;
 
   let resolved: Placement = { side: requestedSide, align: requestedAlign };
@@ -104,26 +110,30 @@ export function createPositioner(
     }
   }
 
-  function fitsViewport(x: number, y: number): boolean {
+  function fitsViewport(x: number, y: number, bleed: number): boolean {
     const { width, height } = floating.getBoundingClientRect();
 
     return (
       x >= padding &&
       y >= padding &&
-      x + width <= window.innerWidth - padding &&
+      x + width + bleed <= window.innerWidth - padding &&
       y + height <= window.innerHeight - padding
     );
   }
 
-  function itemPosition(item: HTMLElement): { x: number; y: number } | null {
-    const referenceRect = reference.getBoundingClientRect();
+  function itemPosition(item: HTMLElement): { x: number; y: number; bleed: number } | null {
+    const controlRect = reference.getBoundingClientRect();
+    const target = anchorReference?.() ?? reference;
+    const targetRect = target.getBoundingClientRect();
     const floatingRect = floating.getBoundingClientRect();
     const itemRect = item.getBoundingClientRect();
     const itemCenter = itemRect.top + itemRect.height / 2 - floatingRect.top;
-    const x = referenceRect.left;
-    const y = referenceRect.top + referenceRect.height / 2 - itemCenter;
+    const desiredX = targetRect.left - (itemRect.left - floatingRect.left);
+    const x = Math.min(desiredX, controlRect.left);
+    const y = targetRect.top + targetRect.height / 2 - itemCenter;
+    const bleed = Math.max(0, controlRect.left - x);
 
-    return fitsViewport(x, y) ? { x, y } : null;
+    return fitsViewport(x, y, bleed) ? { x, y, bleed } : null;
   }
 
   function applyPosition(
@@ -132,19 +142,34 @@ export function createPositioner(
     side: Side,
     align: Align,
     itemAligned: boolean,
+    bleed: number,
   ): void {
     floating.style.position = "fixed";
     floating.style.inset = "auto";
     floating.style.margin = "0";
-    floating.style.left = "0";
-    floating.style.top = "0";
-    floating.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+
+    if (itemAligned) {
+      // Layout positioning keeps the aligned text on the same subpixel grid as the trigger.
+      floating.style.transform = "none";
+      floating.style.left = `${x}px`;
+      floating.style.top = `${y}px`;
+    } else {
+      floating.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+      floating.style.left = "0";
+      floating.style.top = "0";
+    }
 
     resolved = { side, align };
 
     floating.dataset.side = side;
     floating.dataset.align = align;
     floating.toggleAttribute("data-item-aligned", itemAligned);
+
+    if (itemAligned) {
+      floating.style.setProperty("--_fl-item-align-bleed", `${bleed}px`);
+    } else {
+      floating.style.removeProperty("--_fl-item-align-bleed");
+    }
   }
 
   async function update(): Promise<void> {
@@ -152,7 +177,7 @@ export function createPositioner(
     const anchored = item ? itemPosition(item) : null;
 
     if (anchored) {
-      applyPosition(anchored.x, anchored.y, "bottom", "start", true);
+      applyPosition(anchored.x, anchored.y, "bottom", "start", true, anchored.bleed);
       return;
     }
 
@@ -164,7 +189,7 @@ export function createPositioner(
 
     const placement = parsePlacement(result.placement, requestedAlign);
 
-    applyPosition(result.x, result.y, placement.side, placement.align, false);
+    applyPosition(result.x, result.y, placement.side, placement.align, false, 0);
 
     applyArrow(result.middlewareData.arrow);
   }

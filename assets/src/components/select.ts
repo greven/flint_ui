@@ -298,6 +298,7 @@ export class Select extends FlintHook {
     this.el.addEventListener("click", this.handleClick, options);
     this.el.addEventListener("pointerdown", this.handlePointerDown, options);
     this.el.addEventListener("pointerover", this.handlePointerOver, options);
+    this.el.addEventListener("pointermove", this.handlePointerMove, options);
     this.el.addEventListener("focusin", this.handleFocusIn, options);
     this.el.addEventListener("input", this.handleInput, options);
     this.el.addEventListener("keydown", this.handleKeydown, options);
@@ -571,6 +572,12 @@ export class Select extends FlintHook {
         (option) => !option.hidden && this.values.includes(this.optionValue(option)),
       ) ?? null
     );
+  }
+
+  private selectedAlignmentTarget(): HTMLElement | null {
+    const option = this.selectedOption();
+
+    return option?.querySelector<HTMLElement>('[data-part="option_label"]') ?? option;
   }
 
   private optionLabel(option: HTMLElement): string {
@@ -1204,7 +1211,12 @@ export class Select extends FlintHook {
       placement: this.placement,
       align: this.align,
       offset: this.offset,
-      ...(this.itemAligned ? { anchorItem: () => this.selectedOption() } : {}),
+      ...(this.itemAligned
+        ? {
+            anchorItem: () => this.selectedAlignmentTarget(),
+            anchorReference: () => this.trigger,
+          }
+        : {}),
     });
     this.positionedControl = control;
     this.positionedContent = content;
@@ -1598,15 +1610,29 @@ export class Select extends FlintHook {
   private handlePointerOver = (event: PointerEvent): void => {
     if (this.state !== "open") return;
 
+    const option = this.pointerOption(event);
+    if (option) this.setActive(option);
+  };
+
+  private handlePointerMove = (event: PointerEvent): void => {
+    if (this.state !== "open" || event.pointerType !== "mouse") return;
+
+    const option = this.pointerOption(event);
+    if (option && !option.hasAttribute("data-active")) this.setActive(option);
+  };
+
+  private pointerOption(event: PointerEvent): HTMLElement | null {
     const target = event.target;
-    if (!(target instanceof Element)) return;
+    if (!(target instanceof Element)) return null;
 
     const option = target.closest(
       '[data-part="option"], [data-part="create_option"], [data-part="load_more"]',
     );
-    if (option instanceof HTMLElement && !option.hidden && !this.isOptionDisabled(option)) {
-      this.setActive(option);
-    }
+
+    if (!(option instanceof HTMLElement)) return null;
+    if (option.hidden || this.isOptionDisabled(option)) return null;
+
+    return option;
   };
 
   private handleFocusIn = (event: FocusEvent): void => {

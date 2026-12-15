@@ -36,6 +36,7 @@ defmodule FlintUI do
     {:dropdown_separator, []},
     {:dropdown_sub, []},
     {:empty, []},
+    {:field_group, []},
     {:file_upload, []},
     {:flag, []},
     {:group, []},
