@@ -123,6 +123,24 @@ defmodule FlintUI.Base.Select do
   when you need them. Inline search needs the visible combobox input, so
   `:toggle` requires `search_mode="popup"` when `searchable` is set.
 
+  ## Native-style positioning
+
+  Set `align_item_with_trigger` on a single, non-searchable select to open the
+  list with the selected option over the control, like a native macOS menu. The
+  popup overlays the control and extends above and below it when there is room,
+  so the selected row reads as part of the input. Opening with `ArrowDown` or
+  `ArrowUp` targets the first or last option instead, and multiple selects,
+  searchable selects, typeahead, and touch or pen input use normal positioning.
+  The aligned list falls back to `placement`, `align`, and `offset` when it does
+  not fit in the viewport:
+
+      <.select
+        field={@form[:country]}
+        label="Country"
+        options={@countries}
+        align_item_with_trigger
+      />
+
   ## Search and typeahead
 
   `searchable` filters options against their label, value, description, and
@@ -436,6 +454,11 @@ defmodule FlintUI.Base.Select do
           description: "Present when the field is required."
         },
         %Meta.PartAttr{
+          name: "[data-align-item-with-trigger]",
+          value: "boolean",
+          description: "Present when the list can open with the selected option over the control."
+        },
+        %Meta.PartAttr{
           name: "[data-placement]",
           value: ~s("top" | "bottom" | "left" | "right"),
           description: "Preferred side of the control, from the `placement` attribute."
@@ -724,6 +747,12 @@ defmodule FlintUI.Base.Select do
           name: "[data-align]",
           value: ~s("start" | "center" | "end"),
           description: "The resolved alignment after collision handling."
+        },
+        %Meta.PartAttr{
+          name: "[data-item-aligned]",
+          value: "boolean",
+          description:
+            "Present while the open list is positioned with the selected option over the control."
         },
         %Meta.PartAttr{
           name: "[data-empty]",
@@ -1365,6 +1394,8 @@ defmodule FlintUI.Base.Select do
         "data-disabled" => Map.get(assigns, :disabled, false),
         "data-invalid" => errors != [],
         "data-required" => Map.get(assigns, :required, false),
+        "data-align-item-with-trigger" =>
+          Map.get(assigns, :align_item_with_trigger, false) and not multiple and not searchable,
         "data-placement" => Map.get(assigns, :placement, "bottom"),
         "data-align" => Map.get(assigns, :align, "start"),
         "data-offset" => to_string(Map.get(assigns, :offset, 4)),
@@ -1784,6 +1815,11 @@ defmodule FlintUI.Base.Select do
   attr :offset, :integer,
     default: 4,
     doc: "Gap between the control and the listbox, in pixels."
+
+  attr :align_item_with_trigger, :boolean,
+    default: false,
+    doc:
+      "Whether the list opens with the selected option over the control, like a native menu. Applies to single, non-searchable selects and falls back to normal positioning for touch or pen input, arrow-key opens at an edge, and lists that do not fit in the viewport."
 
   attr :form, :string,
     default: nil,

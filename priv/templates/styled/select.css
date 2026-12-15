@@ -312,6 +312,11 @@
         --fl-motion-pop-translate: 0 -2px;
     }
 
+    /* The selected option already sits over the control; fade in without sliding it off. */
+    [data-element="select"][data-select] > [data-part="content"][data-item-aligned] {
+        --fl-motion-pop-translate: 0 0;
+    }
+
     [data-element="select"][data-select] > [data-part="content"] > [data-part="search_header"] {
         display: flex;
         align-items: center;

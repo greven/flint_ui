@@ -32,6 +32,24 @@ function result(overrides: Partial<Result> = {}): Result {
   };
 }
 
+function rect(left: number, top: number, width: number, height: number): DOMRect {
+  return {
+    left,
+    top,
+    width,
+    height,
+    right: left + width,
+    bottom: top + height,
+    x: left,
+    y: top,
+    toJSON: () => ({}),
+  } as DOMRect;
+}
+
+function setRect(element: Element, value: DOMRect): void {
+  element.getBoundingClientRect = () => value;
+}
+
 function setup(options: Parameters<typeof createPositioner>[2] = {}) {
   const reference = document.createElement("button");
   const floating = document.createElement("div");
@@ -51,6 +69,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("createPositioner", () => {
@@ -123,7 +142,7 @@ describe("createPositioner", () => {
     expect(floating.style.position).toBe("fixed");
     expect(floating.style.left).toBe("0px");
     expect(floating.style.top).toBe("0px");
-    expect(floating.style.transform).toBe("translate3d(10px, 21px, 0)");
+    expect(floating.style.transform).toBe("translate3d(10px, 21px, 0px)");
     expect(floating.style.margin).toBe("0px");
   });
 
@@ -150,6 +169,62 @@ describe("createPositioner", () => {
 
     expect(floating.style.getPropertyValue("--_fl-tooltip-arrow-x")).toBe("5px");
     expect(floating.style.getPropertyValue("--_fl-tooltip-arrow-y")).toBe("");
+  });
+
+  it("aligns an anchor item over the reference without collision middleware", async () => {
+    vi.stubGlobal("innerWidth", 800);
+    vi.stubGlobal("innerHeight", 600);
+    const item = document.createElement("div");
+    const { reference, floating, positioner } = setup({ anchorItem: () => item });
+    setRect(reference, rect(50, 100, 200, 40));
+    setRect(floating, rect(400, 500, 200, 120));
+    setRect(item, rect(420, 540, 160, 40));
+
+    await positioner.update();
+
+    expect(floating.style.transform).toBe("translate3d(50px, 60px, 0px)");
+    expect(floating.hasAttribute("data-item-aligned")).toBe(true);
+    expect(floating.dataset.side).toBe("bottom");
+    expect(floating.dataset.align).toBe("start");
+    expect(compute).not.toHaveBeenCalled();
+  });
+
+  it("falls back to normal placement when the anchor item does not fit", async () => {
+    vi.stubGlobal("innerWidth", 800);
+    vi.stubGlobal("innerHeight", 600);
+    compute.mockResolvedValue(result() as never);
+    const item = document.createElement("div");
+    const { reference, floating, positioner } = setup({ anchorItem: () => item });
+    setRect(reference, rect(50, 10, 200, 40));
+    setRect(floating, rect(400, 500, 200, 120));
+    setRect(item, rect(420, 540, 160, 40));
+
+    await positioner.update();
+
+    expect(compute).toHaveBeenCalledTimes(1);
+    expect(floating.style.transform).toBe("translate3d(10px, 21px, 0px)");
+    expect(floating.hasAttribute("data-item-aligned")).toBe(false);
+    expect(positioner.placement()).toEqual({ side: "top", align: "start" });
+  });
+
+  it("removes item alignment when the anchor item disappears", async () => {
+    vi.stubGlobal("innerWidth", 800);
+    vi.stubGlobal("innerHeight", 600);
+    compute.mockResolvedValue(result() as never);
+    let item: HTMLElement | null = document.createElement("div");
+    const { reference, floating, positioner } = setup({ anchorItem: () => item });
+    setRect(reference, rect(50, 100, 200, 40));
+    setRect(floating, rect(400, 500, 200, 120));
+    setRect(item, rect(420, 540, 160, 40));
+
+    await positioner.update();
+    expect(floating.hasAttribute("data-item-aligned")).toBe(true);
+
+    item = null;
+    await positioner.update();
+
+    expect(floating.hasAttribute("data-item-aligned")).toBe(false);
+    expect(compute).toHaveBeenCalledTimes(1);
   });
 
   it("keeps tracking with autoUpdate until stopped", async () => {

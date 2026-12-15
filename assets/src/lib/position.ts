@@ -32,6 +32,12 @@ export interface PositionOptions {
   arrow?: HTMLElement | null;
   /** Namespace for `--_fl-{prefix}-arrow-{x,y}`. */
   arrowVarPrefix?: string;
+  /**
+   * Optional element to align over the reference instead of aligning the
+   * floating edges. The getter runs on every update so patched content is
+   * followed. Falls back to normal placement when the result does not fit.
+   */
+  anchorItem?: (() => HTMLElement | null) | null;
 }
 
 export interface Positioner {
@@ -70,6 +76,7 @@ export function createPositioner(
     padding = DEFAULT_PADDING,
     arrow: arrowElement = null,
     arrowVarPrefix = "floating",
+    anchorItem = null,
   } = options;
 
   let resolved: Placement = { side: requestedSide, align: requestedAlign };
@@ -97,24 +104,67 @@ export function createPositioner(
     }
   }
 
+  function fitsViewport(x: number, y: number): boolean {
+    const { width, height } = floating.getBoundingClientRect();
+
+    return (
+      x >= padding &&
+      y >= padding &&
+      x + width <= window.innerWidth - padding &&
+      y + height <= window.innerHeight - padding
+    );
+  }
+
+  function itemPosition(item: HTMLElement): { x: number; y: number } | null {
+    const referenceRect = reference.getBoundingClientRect();
+    const floatingRect = floating.getBoundingClientRect();
+    const itemRect = item.getBoundingClientRect();
+    const itemCenter = itemRect.top + itemRect.height / 2 - floatingRect.top;
+    const x = referenceRect.left;
+    const y = referenceRect.top + referenceRect.height / 2 - itemCenter;
+
+    return fitsViewport(x, y) ? { x, y } : null;
+  }
+
+  function applyPosition(
+    x: number,
+    y: number,
+    side: Side,
+    align: Align,
+    itemAligned: boolean,
+  ): void {
+    floating.style.position = "fixed";
+    floating.style.inset = "auto";
+    floating.style.margin = "0";
+    floating.style.left = "0";
+    floating.style.top = "0";
+    floating.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+
+    resolved = { side, align };
+
+    floating.dataset.side = side;
+    floating.dataset.align = align;
+    floating.toggleAttribute("data-item-aligned", itemAligned);
+  }
+
   async function update(): Promise<void> {
+    const item = anchorItem?.() ?? null;
+    const anchored = item ? itemPosition(item) : null;
+
+    if (anchored) {
+      applyPosition(anchored.x, anchored.y, "bottom", "start", true);
+      return;
+    }
+
     const result = await computePosition(reference, floating, {
       strategy: "fixed",
       placement: toFloatingPlacement(requestedSide, requestedAlign),
       middleware: middleware(),
     });
 
-    floating.style.position = "fixed";
-    floating.style.inset = "auto";
-    floating.style.margin = "0";
-    floating.style.left = "0";
-    floating.style.top = "0";
-    floating.style.transform = `translate3d(${Math.round(result.x)}px, ${Math.round(result.y)}px, 0)`;
+    const placement = parsePlacement(result.placement, requestedAlign);
 
-    resolved = parsePlacement(result.placement, requestedAlign);
-
-    floating.dataset.side = resolved.side;
-    floating.dataset.align = resolved.align;
+    applyPosition(result.x, result.y, placement.side, placement.align, false);
 
     applyArrow(result.middlewareData.arrow);
   }

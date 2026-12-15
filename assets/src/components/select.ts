@@ -19,6 +19,7 @@ interface OpenOptions {
   focus?: boolean;
   query?: string;
   active?: ActiveTarget;
+  alignItem?: boolean;
 }
 
 interface CloseOptions {
@@ -114,6 +115,9 @@ export class Select extends FlintHook {
   private placement: Side = DEFAULT_PLACEMENT;
   private align: Align = DEFAULT_ALIGN;
   private offset = DEFAULT_OFFSET;
+  private alignItemWithTrigger = false;
+  private itemAligned = false;
+  private pointerType: "mouse" | "touch" | "pen" | "keyboard" = "mouse";
 
   private values: string[] = [];
   private serverValues: string[] = [];
@@ -241,6 +245,8 @@ export class Select extends FlintHook {
     this.placement = (this.el.dataset.placement as Side | undefined) ?? DEFAULT_PLACEMENT;
     this.align = (this.el.dataset.align as Align | undefined) ?? DEFAULT_ALIGN;
     this.offset = readNumber(this.el.dataset.offset, DEFAULT_OFFSET);
+    this.alignItemWithTrigger =
+      this.el.hasAttribute("data-align-item-with-trigger") && !this.multiple && !this.searchable;
     this.placeholder = this.el.dataset.placeholder ?? "";
     this.searchPlaceholder = this.el.dataset.searchPlaceholder || this.placeholder;
     this.removeLabel = this.el.dataset.removeLabel || "Remove";
@@ -557,6 +563,14 @@ export class Select extends FlintHook {
 
   private optionValue(option: HTMLElement): string {
     return option.dataset.value ?? "";
+  }
+
+  private selectedOption(): HTMLElement | null {
+    return (
+      this.optionElements().find(
+        (option) => !option.hidden && this.values.includes(this.optionValue(option)),
+      ) ?? null
+    );
   }
 
   private optionLabel(option: HTMLElement): string {
@@ -1174,7 +1188,7 @@ export class Select extends FlintHook {
 
     if (!control || !content) return null;
 
-    const key = `${this.placement}:${this.align}:${this.offset}`;
+    const key = `${this.placement}:${this.align}:${this.offset}:${this.itemAligned ? "item" : "control"}`;
 
     if (
       this.positioner &&
@@ -1190,6 +1204,7 @@ export class Select extends FlintHook {
       placement: this.placement,
       align: this.align,
       offset: this.offset,
+      ...(this.itemAligned ? { anchorItem: () => this.selectedOption() } : {}),
     });
     this.positionedControl = control;
     this.positionedContent = content;
@@ -1207,6 +1222,17 @@ export class Select extends FlintHook {
     content.style.setProperty("--_fl-select-anchor-width", `${control.offsetWidth}px`);
   }
 
+  private shouldAlignItem(options: OpenOptions): boolean {
+    if (!this.alignItemWithTrigger || options.alignItem === false) return false;
+    if (options.active === "first" || options.active === "last") return false;
+    if (this.pointerType === "touch" || this.pointerType === "pen") return false;
+
+    const active = this.optionById(this.activeId);
+    const selected = this.selectedOption();
+
+    return active !== null && active === selected;
+  }
+
   private open(options: OpenOptions = {}): void {
     if (this.state === "open" || this.disabled) return;
 
@@ -1222,12 +1248,22 @@ export class Select extends FlintHook {
     this.updateInputValue();
     this.applyFilter();
     this.setInitialActive(options.active ?? "selected");
+    const alignItem = this.shouldAlignItem(options);
+    this.itemAligned = alignItem;
     this.setState("open");
 
     try {
       content.showPopover?.();
     } catch {
       // The content may already be open after a patch.
+    }
+
+    if (alignItem) {
+      try {
+        this.optionById(this.activeId)?.scrollIntoView?.({ block: "nearest" });
+      } catch {
+        // Scrolling is a geometric best effort.
+      }
     }
 
     content.setAttribute("data-state", "closed");
@@ -1260,6 +1296,7 @@ export class Select extends FlintHook {
 
     this.state = "closed";
     this.generation++;
+    this.itemAligned = false;
     this.positioner?.stop();
     if (!this.onSearch) this.query = "";
 
@@ -1531,6 +1568,9 @@ export class Select extends FlintHook {
   };
 
   private handlePointerDown = (event: PointerEvent): void => {
+    this.pointerType =
+      event.pointerType === "touch" ? "touch" : event.pointerType === "pen" ? "pen" : "mouse";
+
     const target = event.target;
     if (!(target instanceof Element)) return;
 
@@ -1614,6 +1654,8 @@ export class Select extends FlintHook {
   private handleKeydown = (event: KeyboardEvent): void => {
     if (this.disabled || event.defaultPrevented) return;
     if (event.isComposing || this.composing) return;
+
+    this.pointerType = "keyboard";
 
     const target = event.target;
     if (!(target instanceof Element)) return;
@@ -1863,7 +1905,7 @@ export class Select extends FlintHook {
     if (!match) return;
 
     if (this.state === "closed") {
-      this.open({ focus: true });
+      this.open({ focus: true, alignItem: false });
     }
 
     this.setActive(match);

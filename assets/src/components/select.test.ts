@@ -34,6 +34,7 @@ interface SetupOptions {
   disabled?: boolean;
   selected?: string[];
   onChange?: string;
+  alignItemWithTrigger?: boolean;
 }
 
 const mounted: Select[] = [];
@@ -85,6 +86,7 @@ function setup(options: SetupOptions = {}) {
     disabled = false,
     selected = ["pt"],
     onChange = "",
+    alignItemWithTrigger = false,
   } = options;
 
   const values = JSON.stringify(selected);
@@ -168,6 +170,7 @@ function setup(options: SetupOptions = {}) {
         ${clearable ? "data-clearable" : ""}
         ${disabled ? "data-disabled" : ""}
         ${onChange ? `data-on-change="${onChange}"` : ""}
+        ${alignItemWithTrigger ? "data-align-item-with-trigger" : ""}
       >
         <label data-part="label" id="select-label" for="select-combobox">Tags</label>
         <div data-part="control" data-field-control>
@@ -393,6 +396,75 @@ describe("Select hook", () => {
       content,
       expect.objectContaining({ placement: "bottom", align: "start", offset: 4 }),
     );
+  });
+
+  it("aligns the selected option over the trigger when opted in", async () => {
+    const { el, content } = setup({ alignItemWithTrigger: true, selected: ["us"] });
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    expect(create).toHaveBeenLastCalledWith(
+      el.querySelector('[data-part="control"]'),
+      content,
+      expect.objectContaining({ anchorItem: expect.any(Function) }),
+    );
+
+    const options = create.mock.calls.at(-1)![2]!;
+    expect(options.anchorItem?.()).toBe(option(el, "us"));
+  });
+
+  it("keeps normal positioning when nothing is selected", async () => {
+    const { el } = setup({ alignItemWithTrigger: true, selected: [] });
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    expect(create.mock.calls.at(-1)![2]!.anchorItem).toBeUndefined();
+  });
+
+  it("does not align the selected option for searchable or multiple selects", async () => {
+    for (const options of [
+      { alignItemWithTrigger: true, searchable: true },
+      { alignItemWithTrigger: true, multiple: true },
+    ]) {
+      const { el } = setup(options);
+
+      click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+      await flush();
+
+      expect(create.mock.calls.at(-1)![2]!.anchorItem).toBeUndefined();
+      mounted.splice(0).forEach((hook) => hook.destroyed());
+    }
+  });
+
+  it("uses normal positioning on touch and when arrow keys target an edge option", async () => {
+    const touch = setup({ alignItemWithTrigger: true });
+    const trigger = touch.el.querySelector('[data-part="trigger"]') as HTMLElement;
+    const down = new MouseEvent("pointerdown", { bubbles: true, cancelable: true });
+    Object.defineProperty(down, "pointerType", { value: "touch" });
+    trigger.dispatchEvent(down);
+    click(trigger);
+    await flush();
+
+    expect(create.mock.calls.at(-1)![2]!.anchorItem).toBeUndefined();
+    mounted.splice(0).forEach((hook) => hook.destroyed());
+
+    const keyboard = setup({ alignItemWithTrigger: true });
+    key(keyboard.search, "ArrowDown");
+    await flush();
+
+    expect(create.mock.calls.at(-1)![2]!.anchorItem).toBeUndefined();
+  });
+
+  it("does not align the selected option while typeahead opens", async () => {
+    const { el, search } = setup({ alignItemWithTrigger: true });
+
+    key(search, "u");
+    await flush();
+
+    expect(el.dataset.state).toBe("open");
+    expect(create.mock.calls.at(-1)![2]!.anchorItem).toBeUndefined();
   });
 
   it("closes on Escape and on an outside pointerdown", async () => {
