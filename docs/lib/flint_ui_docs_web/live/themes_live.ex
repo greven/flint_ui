@@ -12,7 +12,31 @@ defmodule FlintUIDocsWeb.ThemesLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash}>
-      <div class="fl-grid">
+      <div class="fl-grid fl-grid-cols-4">
+        <.card variant="solid" outline={false} shadow={false}>
+          <div class="fl-stack">
+            <.button>Sign in</.button>
+          </div>
+        </.card>
+
+        <.card variant="solid" outline={false} shadow={false}>
+          <div class="fl-stack">
+            <.button>Sign in</.button>
+          </div>
+        </.card>
+
+        <.card variant="solid" outline={false} shadow={false}>
+          <div class="fl-stack">
+            <.button>Sign in</.button>
+          </div>
+        </.card>
+
+        <.card variant="solid" outline={false} shadow={false}>
+          <div class="fl-stack">
+            <.button>Sign in</.button>
+          </div>
+        </.card>
+
         <.card variant="solid" outline={false} shadow={false}>
           <div class="fl-stack">
             <.button>Sign in</.button>

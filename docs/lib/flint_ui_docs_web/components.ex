@@ -5563,7 +5563,10 @@ defmodule FlintUIDocsWeb.Components do
     values: ~w(page app),
     default: "page",
     doc:
-      "How the shell relates to the page. `page` keeps the document flow, so the page scrollbar moves everything and the rails stick under `--fl-shell-offset`; use it for docs and long-form pages, and leave the shell free to grow in block size. `app` fills the viewport (`100dvh`), keeps the header and footer in place, and lets the main region and rails scroll independently; use it for dashboards and tools, and give it a bounded height when it is embedded in normal flow. This is the usual document-flow versus viewport-frame split used by app shells."
+      "How the shell relates to the page. `page` keeps the document flow, so the page scrollbar moves everything and the rails stick under `--fl-shell-offset`;
+      use it for docs and long-form pages, and leave the shell free to grow in block size. `app` fills the viewport (`100dvh`), keeps the header and footer in place,
+      and lets the main region and rails scroll independently; use it for dashboards and tools, and give it a bounded height when it is embedded in normal flow.
+      This is the usual document-flow versus viewport-frame split used by app shells."
   )
 
   attr(:sidebar_position, :string,

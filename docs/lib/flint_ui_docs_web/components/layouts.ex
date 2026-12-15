@@ -71,50 +71,31 @@ defmodule FlintUIDocsWeb.Layouts do
 
     <.flash_group flash={@flash} /> --%>
 
-    <main class="px-4 py-16 sm:px-6 lg:px-8">
-      {render_slot(@inner_block)}
-    </main>
+    <.shell id="docs-shell" layout="app" surface="solid" inset>
+      <:header class="sticky top-0 z-20">
+        <.site_header />
+      </:header>
+
+      <main class="">
+        {render_slot(@inner_block)}
+      </main>
+    </.shell>
 
     <.flash_group flash={@flash} />
     """
   end
 
-  #   @doc """
-  #   Provides dark vs light theme toggle based on themes defined in app.css.
-  #
-  #   See <head> in root.html.heex which applies the theme before page load.
-  #   """
-  #   def theme_toggle(assigns) do
-  #     ~H"""
-  #     <div class="card relative flex flex-row items-center border-2 border-base-300 bg-base-300 rounded-full">
-  #       <div class="absolute w-1/3 h-full rounded-full border border-base-200 bg-base-100 brightness-200 left-0
-  #         in-data-[theme=light]:left-1/3 in-data-[theme=dark]:left-2/3 in-data-[theme-source=system]:left-0!
-  #         transition-[left]" />
-  #
-  #       <button
-  #         class="flex p-2 cursor-pointer w-1/3"
-  #         phx-click={JS.dispatch("phx:set-theme")}
-  #         data-phx-theme="system"
-  #       >
-  #         <.icon name="hero-computer-desktop-micro" class="size-4 opacity-75 hover:opacity-100" />
-  #       </button>
-  #
-  #       <button
-  #         class="flex p-2 cursor-pointer w-1/3"
-  #         phx-click={JS.dispatch("phx:set-theme")}
-  #         data-phx-theme="light"
-  #       >
-  #         <.icon name="hero-sun-micro" class="size-4 opacity-75 hover:opacity-100" />
-  #       </button>
-  #
-  #       <button
-  #         class="flex p-2 cursor-pointer w-1/3"
-  #         phx-click={JS.dispatch("phx:set-theme")}
-  #         data-phx-theme="dark"
-  #       >
-  #         <.icon name="hero-moon-micro" class="size-4 opacity-75 hover:opacity-100" />
-  #       </button>
-  #     </div>
-  #     """
-  #   end
+  @doc false
+
+  def site_header(assigns) do
+    ~H"""
+    <.header surface="transparent" outline={false}>
+      <:brand>
+        <.link navigate={~p"/"} class="fl-flex fl-items-center fl-gap-2">
+          <span class="fl-font-semibold fl-tracking-tight">FlintUI</span>
+        </.link>
+      </:brand>
+    </.header>
+    """
+  end
 end
