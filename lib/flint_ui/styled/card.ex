@@ -36,6 +36,13 @@ defmodule FlintUI.Styled.Card do
           doc: "How the header, body and footer are set apart."
         ),
         Prop.new(
+          name: :footer_layout,
+          values: ["inline", "stack"],
+          default: "inline",
+          doc:
+            "How the footer actions are laid out. `inline` keeps them at the inline end; `stack` puts each action on its own full-width line, primary first. The last action slot stays the primary action: stacked, it renders on top."
+        ),
+        Prop.new(
           name: :spacing,
           values: ["xs", "sm", "md", "lg", "xl"],
           default: "md",

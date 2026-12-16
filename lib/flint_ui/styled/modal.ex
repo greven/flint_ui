@@ -57,6 +57,14 @@ defmodule FlintUI.Styled.Modal do
           forwarded_to: :card,
           doc:
             "The internal spacing of the card surface. It sets the header, body, and footer inset and the gap between regions."
+        ),
+        Prop.new(
+          name: :footer_layout,
+          values: ["inline", "stack"],
+          default: "inline",
+          forwarded_to: :card,
+          doc:
+            "How the footer actions are laid out. `inline` keeps them at the inline end; `stack` puts each action on its own full-width line, primary first. The last action slot stays the primary action: stacked, it renders on top."
         )
       ],
       vars: [

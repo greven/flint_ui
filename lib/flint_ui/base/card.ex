@@ -311,7 +311,8 @@ defmodule FlintUI.Base.Card do
   slot :footer, doc: "Content rendered at the start of the footer."
 
   slot :footer_actions,
-    doc: "Actions rendered at the end of the footer, such as buttons. May be repeated."
+    doc:
+      "Actions rendered at the end of the footer, such as buttons. May be repeated. The styled card's `footer_layout=\"stack\"` puts each action on its own full-width line, primary first."
 
   @impl true
   def render(assigns) do

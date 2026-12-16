@@ -39,7 +39,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
           <%!-- Column 1 --%>
           <div id="kitchen-sink" class="fl-grid fl-grid-cols-4">
             <div class="fl-flex fl-flex-col fl-gap-xl">
-              <.card variant="solid" shadow={false} body="separated-footer">
+              <.card variant="solid" shadow={false} footer_layout="stack">
                 <:title>Payment Method</:title>
                 <:description>Post-Quantum secured!</:description>
 

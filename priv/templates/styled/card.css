@@ -381,6 +381,20 @@
         margin-inline-start: auto;
     }
 
+    /* Stacked footer actions run full width with the last action (the primary) on top. */
+    [data-element="card"][data-footer-layout="stack"][data-card] > [data-part="footer"] {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    [data-element="card"][data-footer-layout="stack"][data-card]
+        > [data-part="footer"]
+        > [data-part="footer-actions"] {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        margin-inline-start: 0;
+    }
+
     [data-element="card"][data-orientation="horizontal"] > [data-part="footer"] {
         flex-direction: column;
         align-items: flex-start;

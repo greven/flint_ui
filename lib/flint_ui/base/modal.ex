@@ -526,7 +526,8 @@ defmodule FlintUI.Base.Modal do
   slot :inner_block, doc: "The dialog body."
 
   slot :footer,
-    doc: "Actions rendered at the end of the card's footer, aligned to the inline end."
+    doc:
+      "Actions rendered at the end of the card's footer. `footer_layout=\"stack\"` puts each action on its own full-width line, primary first."
 
   slot :close,
     doc:
