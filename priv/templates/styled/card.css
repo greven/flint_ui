@@ -70,7 +70,7 @@
 
     /* Keep horizontal regions shrinkable so long content does not widen the row. */
     [data-element="card"][data-orientation="horizontal"] > :is([data-part="header"], [data-part="body"], [data-part="footer"]),
-    [data-element="card"][data-orientation="horizontal"] [data-part="body"] > [data-part="section"] {
+    [data-element="card"][data-orientation="horizontal"] > [data-part="body"] > [data-part="section"] {
         min-width: 0;
     }
 
@@ -271,11 +271,12 @@
     }
 
     /* Regions own the inline inset so dividers can run edge to edge. */
-    [data-element="card"][data-card] :is([data-part="header"], [data-part="footer"], [data-part="section"]) {
+    [data-element="card"][data-card] > :is([data-part="header"], [data-part="footer"]),
+    [data-element="card"][data-card] > [data-part="body"] > [data-part="section"] {
         padding-inline: var(--fl-card-spacing, calc(var(--fl-spacing) * 5));
     }
 
-    [data-element="card"][data-card] [data-part="section"]:not([data-padded]) {
+    [data-element="card"][data-card] > [data-part="body"] > [data-part="section"]:not([data-padded]) {
         padding-inline: 0;
     }
 
@@ -283,7 +284,7 @@
         padding-block: var(--fl-card-spacing, calc(var(--fl-spacing) * 5));
     }
 
-    [data-element="card"][data-card][data-orientation="horizontal"] [data-part="section"][data-padded] {
+    [data-element="card"][data-card][data-orientation="horizontal"] > [data-part="body"] > [data-part="section"][data-padded] {
         padding-block: var(--fl-card-spacing, calc(var(--fl-spacing) * 5));
     }
 
@@ -324,14 +325,14 @@
         border-inline-start: 1px solid var(--fl-card-border, var(--fl-color-border));
     }
 
-    [data-element="card"][data-card] [data-part="header"] {
+    [data-element="card"][data-card] > [data-part="header"] {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: start;
         gap: var(--fl-spacing-xs) var(--fl-spacing-md);
     }
 
-    [data-element="card"][data-card] [data-part="title"] {
+    [data-element="card"][data-card] > [data-part="header"] > [data-part="title"] {
         grid-column: 1;
         margin: 0;
         font-size: inherit;
@@ -339,7 +340,7 @@
         line-height: var(--fl-line-height-sm);
     }
 
-    [data-element="card"][data-card] [data-part="description"] {
+    [data-element="card"][data-card] > [data-part="header"] > [data-part="description"] {
         grid-column: 1;
         color: var(--fl-color-text-muted);
         font-size: var(--fl-font-size-sm);
@@ -350,7 +351,7 @@
         color: color-mix(in oklab, var(--fl-color-text-inverted) 75%, transparent);
     }
 
-    [data-element="card"][data-card] [data-part="header-actions"] {
+    [data-element="card"][data-card] > [data-part="header"] > [data-part="header-actions"] {
         grid-column: 2;
         grid-row: 1 / span 2;
         justify-self: end;
@@ -359,33 +360,33 @@
         gap: var(--fl-spacing-sm);
     }
 
-    [data-element="card"][data-card] [data-part="header-content"] {
+    [data-element="card"][data-card] > [data-part="header"] > [data-part="header-content"] {
         grid-column: 1 / -1;
     }
 
-    [data-element="card"][data-card] [data-part="footer"] {
+    [data-element="card"][data-card] > [data-part="footer"] {
         display: flex;
         align-items: center;
         gap: var(--fl-spacing-md);
     }
 
-    [data-element="card"][data-card] [data-part="footer-content"] {
+    [data-element="card"][data-card] > [data-part="footer"] > [data-part="footer-content"] {
         min-width: 0;
     }
 
-    [data-element="card"][data-card] [data-part="footer-actions"] {
+    [data-element="card"][data-card] > [data-part="footer"] > [data-part="footer-actions"] {
         display: flex;
         align-items: center;
         gap: var(--fl-spacing-sm);
         margin-inline-start: auto;
     }
 
-    [data-element="card"][data-orientation="horizontal"] [data-part="footer"] {
+    [data-element="card"][data-orientation="horizontal"] > [data-part="footer"] {
         flex-direction: column;
         align-items: flex-start;
     }
 
-    [data-element="card"][data-orientation="horizontal"] [data-part="footer-actions"] {
+    [data-element="card"][data-orientation="horizontal"] > [data-part="footer"] > [data-part="footer-actions"] {
         margin-inline-start: 0;
         margin-block-start: auto;
     }

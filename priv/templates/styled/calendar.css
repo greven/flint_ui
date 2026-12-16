@@ -216,7 +216,7 @@
         color: var(--fl-color-text-muted);
         font-size: var(--_fl-calendar-weekday-size);
         font-weight: var(--fl-font-weight-medium);
-        text-transform: uppercase;
+        text-transform: capitalize;
         letter-spacing: 0.04em;
     }
 

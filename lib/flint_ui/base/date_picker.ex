@@ -65,7 +65,9 @@ defmodule FlintUI.Base.DatePicker do
 
   `number_of_months` shows up to four consecutive day-view months side by side
   in the popup, which is the common layout for a range picker. `week_numbers`
-  adds an ISO-8601 week column. Both forward to the shared calendar engine.
+  adds an ISO-8601 week column. `weekday_format` abbreviates the weekday
+  headers as `"two_letter"` (`Su`, the default), `"short"` (`Sun`), `"narrow"`
+  (`S`), or `"long"` (`Sunday`). All forward to the shared calendar engine.
 
   The `:day` slot replaces a specific date's day number with server-rendered
   content. Each entry needs a `date`; the client copies the content into the
@@ -259,6 +261,11 @@ defmodule FlintUI.Base.DatePicker do
           name: "[data-week-numbers]",
           value: "boolean",
           description: "Present when the popup calendar shows ISO-8601 week numbers."
+        },
+        %Meta.PartAttr{
+          name: "[data-weekday-format]",
+          value: "short | narrow | two_letter | long",
+          description: "How weekday header labels in the popup calendar are abbreviated."
         },
         %Meta.PartAttr{
           name: "[data-typeable]",
@@ -733,6 +740,7 @@ defmodule FlintUI.Base.DatePicker do
         "data-indicator-position" => derived.indicator_position,
         "data-number-of-months" => to_string(derived.number_of_months),
         "data-input-format" => if(derived.typeable, do: derived.input_format),
+        "data-weekday-format" => derived.weekday_format,
         "data-disabled-dates" => JSON.encode!(derived.disabled_dates)
       }
       |> Field.put_present("data-month", derived.month)
@@ -911,6 +919,12 @@ defmodule FlintUI.Base.DatePicker do
     default: nil,
     doc:
       "The first day of the week, from `1` (Monday) to `7` (Sunday). Defaults to the locale's first day, then Monday."
+
+  attr :weekday_format, :string,
+    default: "two_letter",
+    values: ~w(short narrow two_letter long),
+    doc:
+      "How weekday header labels are abbreviated: `two_letter` (`Su`), `short` (`Sun`), `narrow` (`S`), or `long` (`Sunday`)."
 
   attr :today, :any,
     default: nil,
@@ -1351,6 +1365,7 @@ defmodule FlintUI.Base.DatePicker do
       month: month && Date.to_iso8601(month),
       today: Values.iso(Map.get(assigns, :today), :today),
       week_start: Values.week_start(Map.get(assigns, :week_start)),
+      weekday_format: Values.weekday_format!(Map.get(assigns, :weekday_format, "two_letter")),
       disabled_dates: Values.disabled_dates(Map.get(assigns, :disabled_dates)),
       hide_outside_days: Map.get(assigns, :hide_outside_days, false),
       number_of_months: number_of_months(assigns),

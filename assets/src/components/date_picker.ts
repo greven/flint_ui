@@ -4,6 +4,7 @@ import {
   type DateFormat,
   type DisabledPattern,
   type Selection,
+  type WeekdayFormat,
 } from "../lib/calendar";
 import { applyMask, deleteDigitAfter, deleteDigitBefore, formatMasked } from "../lib/date-mask";
 import { CalendarView, type CalendarViewName } from "../lib/calendar-view";
@@ -54,6 +55,12 @@ function readValues(raw: string | undefined): string[] {
   return Array.isArray(parsed) ? parsed.map(String).filter((value) => value !== "") : [];
 }
 
+function readWeekdayFormat(raw: string | undefined): WeekdayFormat | undefined {
+  return raw === "short" || raw === "narrow" || raw === "two_letter" || raw === "long"
+    ? raw
+    : undefined;
+}
+
 function readWeekStart(raw: string | undefined): number | undefined {
   if (raw === undefined || raw === "") return undefined;
 
@@ -74,6 +81,7 @@ export class DatePicker extends FlintHook {
   private serverMonth: string | undefined;
   private locale: string | undefined;
   private weekStart: number | undefined;
+  private weekdayFormat: WeekdayFormat | undefined;
   private today: string | undefined;
   private min: string | undefined;
   private max: string | undefined;
@@ -268,6 +276,7 @@ export class DatePicker extends FlintHook {
     this.selection = (this.el.dataset.selection as Selection | undefined) ?? "single";
     this.locale = this.el.dataset.locale || document.documentElement.lang || undefined;
     this.weekStart = readWeekStart(this.el.dataset.weekStart);
+    this.weekdayFormat = readWeekdayFormat(this.el.dataset.weekdayFormat);
     this.today = this.el.dataset.today || undefined;
     this.min = this.el.dataset.min || undefined;
     this.max = this.el.dataset.max || undefined;
@@ -298,6 +307,7 @@ export class DatePicker extends FlintHook {
       selection: this.selection,
       locale: this.locale,
       weekStart: this.weekStart,
+      weekdayFormat: this.weekdayFormat,
       today: this.today,
       min: this.min,
       max: this.max,
@@ -327,6 +337,7 @@ export class DatePicker extends FlintHook {
       month: month ?? this.serverMonth,
       locale: this.locale,
       weekStart: this.weekStart,
+      weekdayFormat: this.weekdayFormat,
       today: this.today,
       min: this.min,
       max: this.max,

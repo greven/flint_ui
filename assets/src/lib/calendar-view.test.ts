@@ -192,10 +192,27 @@ describe("calendar view", () => {
     expect(el.querySelectorAll('[data-part="day"]').length).toBeLessThan(42);
   });
 
-  it("follows the requested week start", () => {
+  it("follows the requested week start with the default two-letter labels", () => {
     const { el } = setup({ weekStart: 7 });
 
-    expect(el.querySelector('[data-part="weekday"]')!.textContent).toBe("Sun");
+    expect(el.querySelector('[data-part="weekday"]')!.textContent).toBe("Su");
+  });
+
+  it("abbreviates weekday headers with the requested format", () => {
+    const narrow = setup({ weekStart: 7, weekdayFormat: "narrow" });
+    expect(
+      Array.from(narrow.el.querySelectorAll('[data-part="weekday"]')).map(
+        (cell) => cell.textContent,
+      ),
+    ).toEqual(["S", "M", "T", "W", "T", "F", "S"]);
+
+    narrow.el.remove();
+    mounted.splice(0).forEach((view) => view.destroy());
+
+    const twoLetter = setup({ weekStart: 7, weekdayFormat: "two_letter" });
+    const cell = twoLetter.el.querySelector('[data-part="weekday"]')!;
+    expect(cell.textContent).toBe("Su");
+    expect(cell.getAttribute("abbr")).toBe("Sunday");
   });
 
   it("renders consecutive months and pages the window", () => {

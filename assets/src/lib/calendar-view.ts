@@ -15,6 +15,7 @@ import {
   yearLabel,
   type DisabledPattern,
   type Selection,
+  type WeekdayFormat,
 } from "./calendar";
 
 export type CalendarViewName = "day" | "month" | "year";
@@ -25,6 +26,7 @@ export interface CalendarViewConfig {
   month?: string;
   locale?: string;
   weekStart?: number;
+  weekdayFormat?: WeekdayFormat;
   today?: string;
   min?: string;
   max?: string;
@@ -147,6 +149,7 @@ export class CalendarView {
   private controller = new AbortController();
   private locale: string | undefined;
   private weekStart: number;
+  private weekdayFormat: WeekdayFormat;
   private today: string;
   private min: string | undefined;
   private max: string | undefined;
@@ -163,6 +166,7 @@ export class CalendarView {
     this.values = [...config.values];
     this.locale = config.locale;
     this.weekStart = config.weekStart ?? localeWeekStart(config.locale);
+    this.weekdayFormat = config.weekdayFormat ?? "two_letter";
     this.today = config.today ?? todayIso();
     this.min = config.min;
     this.max = config.max;
@@ -675,7 +679,7 @@ export class CalendarView {
       disabled: this.disabled,
     });
 
-    const labels = weekdayLabels(this.locale, this.weekStart);
+    const labels = weekdayLabels(this.locale, this.weekStart, this.weekdayFormat);
     const header = h("div", { "data-part": "weekdays", role: "row" });
 
     if (this.weekNumbers) {

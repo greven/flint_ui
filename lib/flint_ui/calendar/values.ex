@@ -8,10 +8,13 @@ defmodule FlintUI.Calendar.Values do
 
   @selections ~w(single multiple range)
   @formats ~w(short medium long full)
+  @weekday_formats ~w(short narrow two_letter long)
 
   def selections, do: @selections
 
   def formats, do: @formats
+
+  def weekday_formats, do: @weekday_formats
 
   def selection!(value) do
     if value in @selections do
@@ -108,6 +111,17 @@ defmodule FlintUI.Calendar.Values do
   def month(value, attr) do
     date = date(value, attr)
     %{date | day: 1}
+  end
+
+  @doc "Validates `weekday_format` against the supported header formats."
+  def weekday_format!(value) do
+    if value in @weekday_formats do
+      value
+    else
+      raise ArgumentError,
+            "expected :weekday_format to be one of #{inspect(@weekday_formats)}, " <>
+              "got: #{inspect(value)}"
+    end
   end
 
   @doc "Validates and normalizes `week_start` to 1..7 (Monday..Sunday)."

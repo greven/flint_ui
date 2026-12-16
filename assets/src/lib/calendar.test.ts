@@ -360,7 +360,7 @@ describe("labels", () => {
   });
 
   it("orders weekday labels from the requested week start", () => {
-    const sundayFirst = weekdayLabels("en-US", 7);
+    const sundayFirst = weekdayLabels("en-US", 7, "short");
 
     expect(sundayFirst).toHaveLength(7);
     expect(sundayFirst.map((label) => label.short)).toEqual([
@@ -382,10 +382,53 @@ describe("labels", () => {
       "Saturday",
     ]);
 
-    const mondayFirst = weekdayLabels("en-US", 1);
+    const mondayFirst = weekdayLabels("en-US", 1, "short");
 
     expect(mondayFirst[0]?.short).toBe("Mon");
     expect(mondayFirst[6]?.short).toBe("Sun");
+  });
+
+  it("formats weekday labels as narrow, two-letter, short, or long", () => {
+    expect(weekdayLabels("en-US", 7).map((label) => label.short)).toEqual([
+      "Su",
+      "Mo",
+      "Tu",
+      "We",
+      "Th",
+      "Fr",
+      "Sa",
+    ]);
+    expect(weekdayLabels("en-US", 7, "short").map((label) => label.short)).toEqual([
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+    ]);
+    expect(weekdayLabels("en-US", 7, "narrow").map((label) => label.short)).toEqual([
+      "S",
+      "M",
+      "T",
+      "W",
+      "T",
+      "F",
+      "S",
+    ]);
+    expect(weekdayLabels("en-US", 7, "two_letter").map((label) => label.short)).toEqual([
+      "Su",
+      "Mo",
+      "Tu",
+      "We",
+      "Th",
+      "Fr",
+      "Sa",
+    ]);
+    expect(weekdayLabels("en-US", 7, "long")[0]).toEqual({
+      short: "Sunday",
+      long: "Sunday",
+    });
   });
 
   it("falls back without throwing for invalid locales", () => {

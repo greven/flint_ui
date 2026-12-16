@@ -34,8 +34,19 @@
     /* Shared focus ring. Zero specificity via `:where()`; an outline (not a
      * shadow) so elevation composes; `data-focus-ring` repaints it. */
     :where([data-element], [data-part]):where(:focus-visible, [data-focus-ring]) {
-        outline: var(--fl-focus-ring-width) var(--fl-focus-ring-style)
-            color-mix(in oklab, var(--fl-focus-ring-color) var(--fl-focus-ring-alpha), transparent);
+        outline: var(--fl-focus-ring-width) var(--fl-focus-ring-style) color-mix(in oklab, var(--fl-focus-ring-color) var(--fl-focus-ring-alpha), transparent);
         outline-offset: var(--fl-focus-ring-offset);
+    }
+}
+
+@media (min-width: 40rem) {
+    :root {
+        --fl-gutter: var(--fl-spacing-xl);
+    }
+}
+
+@media (min-width: 64rem) {
+    :root {
+        --fl-gutter: var(--fl-spacing-2xl);
     }
 }

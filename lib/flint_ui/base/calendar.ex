@@ -54,6 +54,11 @@ defmodule FlintUI.Base.Calendar do
   `Date.day_of_week/1`; when omitted, the browser locale's first day is used,
   falling back to Monday.
 
+  `weekday_format` controls the width of the weekday header labels:
+  `"two_letter"` (`Su`, the default), `"short"` (`Sun`), `"narrow"` (`S`), or
+  `"long"` (`Sunday`). Narrow and two-letter labels follow the locale's own
+  abbreviations.
+
   `today` overrides the highlighted day, which is useful for deterministic
   rendering and tests. When omitted, the browser's local date is highlighted.
   The current day gets a short underline, including in the month and year
@@ -191,6 +196,11 @@ defmodule FlintUI.Base.Calendar do
           name: "[data-week-start]",
           value: "1..7",
           description: "The first day of the week, when explicitly set."
+        },
+        %Meta.PartAttr{
+          name: "[data-weekday-format]",
+          value: "short | narrow | two_letter | long",
+          description: "How weekday header labels are abbreviated."
         },
         %Meta.PartAttr{
           name: "[data-today]",
@@ -560,6 +570,7 @@ defmodule FlintUI.Base.Calendar do
     month = displayed_month(assigns, values)
     today = Values.iso(Map.get(assigns, :today), :today)
     week_start = Values.week_start(Map.get(assigns, :week_start))
+    weekday_format = Values.weekday_format!(Map.get(assigns, :weekday_format, "two_letter"))
     disabled = Values.disabled_dates(Map.get(assigns, :disabled_dates))
     months = number_of_months(assigns)
 
@@ -573,6 +584,7 @@ defmodule FlintUI.Base.Calendar do
         "data-values" => JSON.encode!(values),
         "data-view" => default_view(assigns),
         "data-number-of-months" => to_string(months),
+        "data-weekday-format" => weekday_format,
         "data-disabled-dates" => JSON.encode!(disabled)
       }
       |> Field.put_present("data-month", month)
@@ -631,6 +643,12 @@ defmodule FlintUI.Base.Calendar do
     default: nil,
     doc:
       "The first day of the week, from `1` (Monday) to `7` (Sunday). Defaults to the locale's first day, then Monday."
+
+  attr :weekday_format, :string,
+    default: "two_letter",
+    values: ~w(short narrow two_letter long),
+    doc:
+      "How weekday header labels are abbreviated: `two_letter` (`Su`), `short` (`Sun`), `narrow` (`S`), or `long` (`Sunday`)."
 
   attr :today, :any,
     default: nil,

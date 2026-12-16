@@ -42,8 +42,12 @@ export interface MonthGrid {
   weeks: CalendarWeek[];
 }
 
+export type WeekdayFormat = "short" | "narrow" | "two_letter" | "long";
+
 export interface WeekdayLabel {
+  /** The label as displayed in the header for the requested format. */
   short: string;
+  /** The full weekday name, used for the header's `abbr` and accessible text. */
   long: string;
 }
 
@@ -432,9 +436,16 @@ export function yearLabel(year: number, locale?: string): string {
 }
 
 /** Seven weekday labels in grid order, starting at `weekStart`. */
-export function weekdayLabels(locale: string | undefined, weekStart = 1): WeekdayLabel[] {
+export function weekdayLabels(
+  locale: string | undefined,
+  weekStart = 1,
+  format: WeekdayFormat = "two_letter",
+): WeekdayLabel[] {
   const start = normalizeWeekStart(weekStart);
   const monday = localDate(2024, 1, 1);
+  const labelFormatter = createFormatter(locale, {
+    weekday: format === "long" ? "long" : format === "narrow" ? "narrow" : "short",
+  });
   const shortFormatter = createFormatter(locale, { weekday: "short" });
   const longFormatter = createFormatter(locale, { weekday: "long" });
   const labels: WeekdayLabel[] = [];
@@ -443,9 +454,13 @@ export function weekdayLabels(locale: string | undefined, weekStart = 1): Weekda
     const weekdayIndex = (start - 1 + index) % DAYS_IN_WEEK;
     const date = new Date(monday.getTime());
     date.setDate(monday.getDate() + weekdayIndex);
+    const label =
+      format === "two_letter"
+        ? Array.from(shortFormatter.format(date)).slice(0, 2).join("")
+        : labelFormatter.format(date);
 
     labels.push({
-      short: shortFormatter.format(date),
+      short: label,
       long: longFormatter.format(date),
     });
   }

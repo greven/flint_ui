@@ -15,6 +15,7 @@ function setup(values: string[] = [], onChange = "calendar_changed") {
       data-view="day"
       data-locale="en-US"
       data-week-start="1"
+      data-weekday-format="two_letter"
       data-today="2026-12-07"
       data-month="2026-12-01"
       data-disabled-dates="[]"
@@ -60,6 +61,12 @@ describe("calendar hook", () => {
       selection: "single",
       values: ["2026-12-15"],
     });
+  });
+
+  it("reads the weekday format from the root", () => {
+    const { el } = setup();
+
+    expect(el.querySelector('[data-part="weekday"]')!.textContent).toBe("Mo");
   });
 
   it("applies a server value change to the grid", () => {

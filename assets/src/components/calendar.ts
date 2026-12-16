@@ -1,5 +1,5 @@
 import { CalendarView, type CalendarViewName } from "../lib/calendar-view";
-import type { DisabledPattern, Selection } from "../lib/calendar";
+import type { DisabledPattern, Selection, WeekdayFormat } from "../lib/calendar";
 import { FlintHook } from "../lib/core";
 
 const EVENT_CHANGE = "fl:calendar:change";
@@ -30,6 +30,7 @@ interface CalendarConfig {
   month?: string;
   locale?: string;
   weekStart?: number;
+  weekdayFormat?: WeekdayFormat;
   today?: string;
   min?: string;
   max?: string;
@@ -115,6 +116,7 @@ export class Calendar extends FlintHook {
       month: this.el.dataset.month || undefined,
       locale: this.el.dataset.locale || document.documentElement.lang || undefined,
       weekStart: readWeekStart(this.el.dataset.weekStart),
+      weekdayFormat: readWeekdayFormat(this.el.dataset.weekdayFormat),
       today: this.el.dataset.today || undefined,
       min: this.el.dataset.min || undefined,
       max: this.el.dataset.max || undefined,
@@ -164,6 +166,12 @@ function readWeekStart(raw: string | undefined): number | undefined {
   const value = Number(raw);
 
   return Number.isInteger(value) && value >= 1 && value <= 7 ? value : undefined;
+}
+
+function readWeekdayFormat(raw: string | undefined): WeekdayFormat | undefined {
+  return raw === "short" || raw === "narrow" || raw === "two_letter" || raw === "long"
+    ? raw
+    : undefined;
 }
 
 function readNumber(raw: string | undefined, fallback: number): number {

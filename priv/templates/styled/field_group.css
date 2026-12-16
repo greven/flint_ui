@@ -1,7 +1,7 @@
 @layer components {
     /* Field group: the vertical rhythm of fields. Inputs: `--fl-field-group-gap`. */
     [data-element="field_group"][data-field_group] {
-        --fl-field-group-gap: var(--fl-spacing-lg);
+        --fl-field-group-gap: var(--fl-spacing-xl);
 
         display: grid;
         gap: var(--fl-field-group-gap);

@@ -15,6 +15,7 @@ interface SetupOptions {
   disabled?: boolean;
   readonly?: boolean;
   locale?: string;
+  weekStart?: number;
   min?: string;
   max?: string;
   today?: string;
@@ -25,6 +26,7 @@ interface SetupOptions {
   inputFormat?: string;
   numberOfMonths?: number;
   weekNumbers?: boolean;
+  weekdayFormat?: string;
   dayTemplates?: string;
 }
 
@@ -61,6 +63,7 @@ function setup(options: SetupOptions = {}) {
     disabled = false,
     readonly = false,
     locale = "en-US",
+    weekStart = 1,
     min,
     max,
     today = "2026-12-07",
@@ -71,6 +74,7 @@ function setup(options: SetupOptions = {}) {
     inputFormat = "yyyy-mm-dd",
     numberOfMonths = 1,
     weekNumbers = false,
+    weekdayFormat = "two_letter",
     dayTemplates = "",
   } = options;
 
@@ -117,7 +121,8 @@ function setup(options: SetupOptions = {}) {
       data-input-format="${inputFormat}"
       ${month ? `data-month="${month}"` : ""}
       data-locale="${locale}"
-      data-week-start="1"
+      data-week-start="${weekStart}"
+      data-weekday-format="${weekdayFormat}"
       data-today="${today}"
       data-format="medium"
       data-range-separator=" – "
@@ -322,6 +327,20 @@ describe("date picker", () => {
 
     expect(day("2026-12-15").hasAttribute("data-selected")).toBe(true);
     expect(day("2026-12-06").hasAttribute("data-selected")).toBe(false);
+  });
+
+  it("forwards the weekday format to the popup calendar", async () => {
+    const { el, open } = setup({
+      month: "2026-12-01",
+      weekdayFormat: "narrow",
+      weekStart: 1,
+    });
+
+    await open();
+
+    expect(
+      Array.from(el.querySelectorAll('[data-part="weekday"]')).map((cell) => cell.textContent),
+    ).toEqual(["M", "T", "W", "T", "F", "S", "S"]);
   });
 
   it("anchors the popup to the field control", async () => {
