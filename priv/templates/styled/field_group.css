@@ -13,12 +13,22 @@
 
     /* The legend sits outside the fieldset grid, so it carries the first gap. */
     [data-element="field_group"][data-field_group] > [data-part="legend"] {
-        margin-block-end: var(--fl-field-group-gap);
         padding: 0;
-        color: var(--fl-color-text-toned);
-        font-size: var(--fl-control-font-size-md);
+        color: var(--fl-color-text);
+        font-size: var(--fl-control-font-size-xl);
         font-weight: var(--fl-font-weight-medium);
         line-height: var(--fl-control-line-height-md);
+    }
+
+    [data-element="field_group"][data-field_group] > [data-part="description"] {
+        margin: 0;
+        color: var(--fl-color-text-toned);
+        font-size: var(--fl-font-size-sm);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="field_group"][data-field_group] > [data-part="legend"] + [data-part="description"] {
+        margin-block-start: var(--fl-spacing-xs);
     }
 
     [data-element="field_group"][data-field_group][data-gap="0"] {

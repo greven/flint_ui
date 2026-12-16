@@ -909,7 +909,10 @@ defmodule FlintUIDocsWeb.Components do
   attr(:indicator, :boolean,
     default: false,
     doc:
-      "Marks a linked card as clickable with a dimmed arrow in the top-right corner and the `data-indicator` hook. Use it to show that the card is a link, that it leaves the site, or another purpose. It only applies to a linked card and does not change where the link opens; set `target` and `rel` when it should open in a new tab."
+      "Marks a linked card as clickable with a dimmed arrow in the top-right corner and the `data-indicator` hook.
+      Use it to show that the card is a link, that it leaves the site, or another purpose.
+      It only applies to a linked card and does not change where the link opens;
+      set `target` and `rel` when it should open in a new tab."
   )
 
   attr(:class, :any, default: nil, doc: "Additional classes appended to the generated component.")
@@ -7468,7 +7471,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=field_group wrapper_api=5 lib=0.1.0 nodes=6 hash=447e32161fd7f163
+  # flint_ui: component=field_group wrapper_api=5 lib=0.1.0 nodes=6 hash=df8d50f88b87f133
   @doc """
   Renders a styled field group.
 
@@ -7488,7 +7491,7 @@ defmodule FlintUIDocsWeb.Components do
   attr(:class, :any, default: nil, doc: "Additional classes appended to the generated component.")
 
   attr(:rest, :global,
-    include: ~w(legend),
+    include: ~w(description id legend),
     doc: "Additional HTML attributes, forwarded to the headless component."
   )
 

@@ -15,7 +15,7 @@ defmodule FlintUI.Styled.FieldGroupTest do
 
       def legend(assigns) do
         ~H"""
-        <.field_group legend="Account" gap="xl">
+        <.field_group id="account" legend="Account" description="Your account details." gap="xl">
           <div data-test="field">Email</div>
         </.field_group>
         """
@@ -44,5 +44,8 @@ defmodule FlintUI.Styled.FieldGroupTest do
     assert LazyHTML.tag(root(document, :field_group)) == ["fieldset"]
     assert attr(document, :field_group, "data-gap") == ["xl"]
     assert part(document, "legend") |> LazyHTML.text() == "Account"
+
+    assert part(document, "description") |> LazyHTML.text() == "Your account details."
+    assert attr(document, :field_group, "aria-describedby") == ["account-description"]
   end
 end

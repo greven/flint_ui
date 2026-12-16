@@ -10,6 +10,8 @@
         --_fl-calendar-gap: 2px;
         --_fl-calendar-nav-size: calc(var(--_fl-calendar-cell) + var(--fl-spacing-xs));
         --_fl-calendar-week-number-size: calc(var(--_fl-calendar-cell) * 0.7);
+        --_fl-calendar-day-width: calc(var(--_fl-calendar-cell) * 7 + var(--_fl-calendar-gap) * 6);
+        --_fl-calendar-day-height: calc(var(--_fl-calendar-cell) * 6.6 + var(--_fl-calendar-gap) * 6);
 
         box-sizing: border-box;
         color: var(--fl-color-text);
@@ -28,6 +30,41 @@
         flex-direction: column;
         gap: var(--fl-spacing-sm);
         min-inline-size: 0;
+    }
+
+    /* Reserve the grid box until the hook fills the empty view, so the page
+     * keeps its height between the server render and hydration. */
+    [data-element="calendar"][data-view="day"] [data-part="view"]:empty {
+        min-inline-size: var(--_fl-calendar-day-width);
+        min-block-size: calc(var(--_fl-calendar-nav-size) + var(--fl-spacing-sm) + var(--_fl-calendar-day-height));
+    }
+
+    [data-element="calendar"][data-week-numbers] {
+        --_fl-calendar-day-width: calc(var(--_fl-calendar-cell) * 7 + var(--_fl-calendar-gap) * 7 + var(--_fl-calendar-week-number-size));
+    }
+
+    [data-element="calendar"][data-view="day"]:is([data-number-of-months="2"], [data-number-of-months="3"], [data-number-of-months="4"])
+        [data-part="view"]:empty {
+        min-block-size: calc(
+            var(--_fl-calendar-nav-size) + var(--fl-spacing-sm) + var(--_fl-calendar-day-height) + var(--_fl-calendar-line-height) + var(--fl-spacing-xs)
+        );
+    }
+
+    [data-element="calendar"][data-view="day"][data-number-of-months="2"] [data-part="view"]:empty {
+        min-inline-size: calc(var(--_fl-calendar-day-width) * 2 + var(--fl-spacing) * 4);
+    }
+
+    [data-element="calendar"][data-view="day"][data-number-of-months="3"] [data-part="view"]:empty {
+        min-inline-size: calc(var(--_fl-calendar-day-width) * 3 + var(--fl-spacing) * 8);
+    }
+
+    [data-element="calendar"][data-view="day"][data-number-of-months="4"] [data-part="view"]:empty {
+        min-inline-size: calc(var(--_fl-calendar-day-width) * 4 + var(--fl-spacing) * 12);
+    }
+
+    [data-element="calendar"]:is([data-view="month"], [data-view="year"]) [data-part="view"]:empty {
+        min-inline-size: calc(var(--_fl-calendar-cell) * 7 + var(--_fl-calendar-gap) * 6);
+        min-block-size: calc(var(--_fl-calendar-nav-size) + var(--fl-spacing-sm) + var(--_fl-calendar-cell) * 4 + var(--fl-spacing-xs) * 3);
     }
 
     [data-element="calendar"] [data-part="month-panels"] {

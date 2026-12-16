@@ -23,6 +23,19 @@ defmodule FlintUI.Base.FieldGroupTest do
       """
     end
 
+    def described(assigns) do
+      ~H"""
+      <.field_group
+        id="billing"
+        legend="Billing"
+        description="These details appear on your invoice."
+        aria-describedby="billing-summary"
+      >
+        <p>Email</p>
+      </.field_group>
+      """
+    end
+
     def attributed(assigns) do
       ~H"""
       <.field_group id="filters" role="group" aria-label="Filters" class="custom" data-testid="fields">
@@ -55,6 +68,19 @@ defmodule FlintUI.Base.FieldGroupTest do
     assert LazyHTML.tag(root(document)) == ["fieldset"]
     assert LazyHTML.tag(legend) == ["legend"]
     assert LazyHTML.text(legend) == "Account"
+  end
+
+  test "description renders and links to the group" do
+    document = render(&TestComponent.described/1)
+    description = LazyHTML.query(root(document), ~s([data-part="description"]))
+
+    assert LazyHTML.tag(description) == ["p"]
+    assert LazyHTML.attribute(description, "id") == ["billing-description"]
+    assert LazyHTML.text(description) == "These details appear on your invoice."
+
+    assert attr(document, "aria-describedby") == [
+             "billing-summary billing-description"
+           ]
   end
 
   test "forwards rest attributes and classes" do

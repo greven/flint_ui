@@ -22,12 +22,24 @@ defmodule FlintUI.Base.FieldGroup do
   The group only lays out fields and provides optional group semantics. Each
   field still owns its label, description, help, and errors.
 
+  `description` adds supporting text between the legend and the fields. When the
+  group has an `id`, the description gets the id `<id>-description` and the root
+  links to it with `aria-describedby`. The description is most useful with
+  `legend`, where the root is a `fieldset` and the text describes the named
+  group.
+
   ## Accessibility
 
   Without `legend` the root is a plain `<div>` with no implicit role. With
   `legend` the root is a `<fieldset>` and the legend names it, so assistive
   technology announces the group around its controls. Keep the legend short and
   unique; it follows the same reading order as the fields.
+
+  The group uses the native `fieldset` only when it has a legend. A `fieldset`
+  without a legend has no accessible name, so the plain `div` is the default.
+  Reach for a native `<fieldset>` directly when you need its group-wide
+  behavior, such as `disabled` reaching every descendant, rather than this
+  component's layout.
 
   ## Keyboard
 
@@ -36,6 +48,8 @@ defmodule FlintUI.Base.FieldGroup do
   """
 
   use FlintUI.Component
+
+  alias FlintUI.Field
 
   @impl true
   def meta do
@@ -69,6 +83,19 @@ defmodule FlintUI.Base.FieldGroup do
           value: "legend",
           description: "The group label, rendered as a native `legend` when `legend` is set."
         }
+      ],
+      description: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "description",
+          description:
+            "Explanatory text shown between the legend and the fields and linked with `aria-describedby` when the root has an id."
+        },
+        %Meta.PartAttr{
+          name: "id",
+          value: "string",
+          description: "The description id, derived from the group id."
+        }
       ]
     ]
   end
@@ -77,7 +104,8 @@ defmodule FlintUI.Base.FieldGroup do
   def build_attrs(_assigns) do
     %{
       root: %{"data-element" => "field_group", "data-part" => "root"},
-      legend: %{"data-part" => "legend"}
+      legend: %{"data-part" => "legend"},
+      description: %{"data-part" => "description"}
     }
   end
 
@@ -85,10 +113,16 @@ defmodule FlintUI.Base.FieldGroup do
 
   attr :flint_parts, :map, default: nil, doc: false
 
+  attr :id, :any, default: nil, doc: "The group id. Derives the description id."
+
   attr :legend, :string,
     default: nil,
     doc:
       "An optional group name rendered as a native `legend`. When set, the root is a native `fieldset`."
+
+  attr :description, :string,
+    default: nil,
+    doc: "Explanatory text shown below the legend and linked with `aria-describedby`."
 
   attr :rest, :global, doc: "Additional HTML attributes."
 
@@ -96,15 +130,34 @@ defmodule FlintUI.Base.FieldGroup do
 
   @impl true
   def render(assigns) do
+    assigns = prepare(assigns)
+
     ~H"""
     <.dynamic_tag
       tag_name={if @legend, do: "fieldset", else: "div"}
-      {@rest}
+      id={@id}
+      {@root_rest}
+      aria-describedby={@described_by}
       {@flint_parts[:root]}
     >
       <legend :if={@legend} {@flint_parts[:legend]}>{@legend}</legend>
+      <p :if={@description} id={@description_id} {@flint_parts[:description]}>{@description}</p>
       {render_slot(@inner_block)}
     </.dynamic_tag>
     """
+  end
+
+  defp prepare(assigns) do
+    description = Map.get(assigns, :description)
+    description_id = Field.description_id(Map.get(assigns, :id), description)
+    rest = Map.get(assigns, :rest, %{})
+    described_by = Field.described_by(rest, [description_id])
+
+    assign(assigns,
+      description: description,
+      description_id: description_id,
+      described_by: if(described_by == "", do: nil, else: described_by),
+      root_rest: Map.drop(rest, [:"aria-describedby", "aria-describedby"])
+    )
   end
 end
