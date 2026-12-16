@@ -34,6 +34,14 @@ defmodule FlintUI.Styled.SwitchGroup do
           forwarded_to: :switch,
           doc:
             "The on track fill and border, forwarded to every option. Accepts a semantic role, a palette hue such as `pink`, or a raw CSS color. The thumb is a neutral ink that only flips on a light fill."
+        ),
+        Prop.new(
+          name: :control_position,
+          values: ["start", "end"],
+          default: "start",
+          forwarded_to: :switch,
+          doc:
+            "Where the track sits relative to each option label, forwarded to every option. `end` places it at the far end of the row."
         )
       ],
       color_vars: [

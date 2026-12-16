@@ -34,6 +34,13 @@ defmodule FlintUI.Styled.Checkbox do
             "The corner radius of the box, following the shared radius scale. A card surface rounds to twice the box radius so it keeps the theme's card curve."
         ),
         Prop.new(
+          name: :control_position,
+          values: ["start", "end"],
+          default: "start",
+          doc:
+            "Where the box sits relative to the label. `start` keeps it before the label text; `end` moves it to the far end of the row so the label and description read on the left."
+        ),
+        Prop.new(
           name: :color,
           values: ["neutral", "info", "success", "warning", "danger", "primary"],
           default: "primary",

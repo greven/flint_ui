@@ -15,10 +15,10 @@ defmodule FlintUI.Styled.Calendar do
       props: [
         Prop.new(
           name: :size,
-          values: ["xs", "sm", "md", "lg", "xl"],
+          values: ["xs", "sm", "md", "lg", "xl", "fluid"],
           default: "md",
           doc:
-            "The day cell and label scale, from the shared control scale. The grid follows `number_of_months`."
+            "The day cell and label scale, from the shared control scale. `fluid` fills the available inline width with square day cells instead of using a fixed cell size. The grid follows `number_of_months`."
         ),
         Prop.new(
           name: :radius,

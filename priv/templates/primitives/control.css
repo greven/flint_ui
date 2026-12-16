@@ -193,7 +193,7 @@
     }
 
     [data-control]:is([data-variant="solid"]:not([data-state="on"]), [data-state="on"][data-active-variant="solid"])::before {
-        border-color: rgb(255 255 255 / calc(12% * var(--fl-control-depth, 1)));
+        border-color: rgb(255 255 255 / calc(16% * var(--fl-control-depth, 1)));
     }
 
     [data-control]:is(

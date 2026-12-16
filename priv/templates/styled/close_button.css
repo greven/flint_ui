@@ -9,17 +9,16 @@
         inline-size: var(--fl-close-button-size, var(--fl-control-height-xs));
         block-size: var(--fl-close-button-size, var(--fl-control-height-xs));
         padding: 0;
-        /* Transparent so the focus layer can color the border without shifting the icon. */
         border: 1px solid transparent;
         border-radius: var(--fl-radius-sm);
-        background: transparent;
+        background: color-mix(in oklab, currentColor 6%, transparent);
         color: inherit;
         cursor: pointer;
         transition: background-color var(--fl-duration-fast) var(--fl-ease-out);
     }
 
     [data-element="close_button"]:hover {
-        background: color-mix(in oklab, currentColor 10%, transparent);
+        background: color-mix(in oklab, currentColor 12%, transparent);
     }
 
     [data-element="close_button"] > [data-part="close-icon"] {

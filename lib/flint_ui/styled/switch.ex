@@ -20,6 +20,13 @@ defmodule FlintUI.Styled.Switch do
           doc: "The switch size, from the shared control scale."
         ),
         Prop.new(
+          name: :control_position,
+          values: ["start", "end"],
+          default: "start",
+          doc:
+            "Where the track sits relative to the label. `start` keeps it before the label text; `end` moves it to the far end of the row so the label and description read on the left."
+        ),
+        Prop.new(
           name: :color,
           values: ["neutral", "info", "success", "warning", "danger", "primary"],
           default: "primary",

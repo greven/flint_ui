@@ -46,10 +46,8 @@
         min-inline-size: 0;
     }
 
-    /* The generated icon sits in a tinted tile; a custom media slot keeps its own frame. */
-    [data-element="empty"][data-empty]
-        > [data-part="header"]
-        > [data-part="media"][data-media="icon"] {
+    /* The generated icon sits in a tinted tile. */
+    [data-element="empty"][data-empty] > [data-part="header"] > [data-part="media"][data-media="icon"] {
         inline-size: var(--fl-empty-media-size);
         block-size: var(--fl-empty-media-size);
         border-radius: var(--fl-radius-lg);
@@ -57,18 +55,12 @@
         color: var(--fl-empty-media-text);
     }
 
-    [data-element="empty"][data-empty]
-        > [data-part="header"]
-        > [data-part="media"][data-media="icon"]
-        > [data-element="icon"] {
+    [data-element="empty"][data-empty] > [data-part="header"] > [data-part="media"][data-media="icon"] > [data-element="icon"] {
         inline-size: var(--_fl-empty-icon-size);
         block-size: var(--_fl-empty-icon-size);
     }
 
-    [data-element="empty"][data-empty]
-        > [data-part="header"]
-        > [data-part="media"][data-media="custom"]
-        > img {
+    [data-element="empty"][data-empty] > [data-part="header"] > [data-part="media"][data-media="custom"] > img {
         max-inline-size: 100%;
         block-size: auto;
     }
@@ -89,7 +81,8 @@
         font-size: var(--_fl-empty-description-size);
         line-height: 1.6;
         overflow-wrap: anywhere;
-        text-wrap: pretty;
+        text-wrap: balance;
+        text-align: center;
     }
 
     [data-element="empty"][data-empty] > [data-part="body"] {

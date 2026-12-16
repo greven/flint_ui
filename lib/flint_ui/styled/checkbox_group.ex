@@ -39,6 +39,14 @@ defmodule FlintUI.Styled.CheckboxGroup do
           default: "sm",
           forwarded_to: :checkbox,
           doc: "The box and card radius, forwarded to every option."
+        ),
+        Prop.new(
+          name: :control_position,
+          values: ["start", "end"],
+          default: "start",
+          forwarded_to: :checkbox,
+          doc:
+            "Where the box sits relative to each option label, forwarded to every option. `end` places it at the far end of the row."
         )
       ]
     }

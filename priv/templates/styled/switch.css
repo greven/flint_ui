@@ -18,13 +18,15 @@
 
     [data-element="switch"][data-switch] > [data-part="label_group"] {
         display: grid;
-        gap: var(--fl-spacing-xs);
+        grid-template-columns: 2.5em minmax(0, 1fr);
+        column-gap: var(--fl-spacing-md);
         line-height: 1;
         min-inline-size: 0;
     }
 
     [data-element="switch"][data-switch] > [data-part="label_group"] > [data-part="label"] {
         display: inline-flex;
+        grid-column: 1 / -1;
         align-items: center;
         gap: var(--fl-spacing-sm);
         min-inline-size: 0;
@@ -37,6 +39,7 @@
         align-items: baseline;
         gap: var(--fl-spacing-sm);
         min-inline-size: 0;
+        font-weight: var(--fl-font-weight-medium);
     }
 
     [data-element="switch"][data-switch] [data-part="sublabel"] {
@@ -139,8 +142,9 @@
     }
 
     [data-element="switch"][data-switch] > [data-part="label_group"] > [data-part="description"] {
+        grid-column: 2;
         margin: 0;
-        color: var(--fl-color-text-toned);
+        color: var(--fl-color-text-muted);
         font-size: var(--fl-font-size-sm);
         line-height: var(--fl-line-height-sm);
     }
@@ -213,6 +217,10 @@
         line-height: var(--fl-control-line-height-xs);
     }
 
+    [data-element="switch"][data-size="xs"][data-switch] > [data-part="label_group"] {
+        column-gap: var(--fl-control-gap-xs);
+    }
+
     [data-element="switch"][data-size="xs"][data-switch] > [data-part="label_group"] > [data-part="label"] {
         gap: var(--fl-control-gap-xs);
     }
@@ -220,6 +228,10 @@
     [data-element="switch"][data-size="sm"][data-switch] {
         font-size: var(--fl-control-font-size-sm);
         line-height: var(--fl-control-line-height-sm);
+    }
+
+    [data-element="switch"][data-size="sm"][data-switch] > [data-part="label_group"] {
+        column-gap: var(--fl-control-gap-sm);
     }
 
     [data-element="switch"][data-size="sm"][data-switch] > [data-part="label_group"] > [data-part="label"] {
@@ -231,6 +243,10 @@
         line-height: var(--fl-control-line-height-lg);
     }
 
+    [data-element="switch"][data-size="lg"][data-switch] > [data-part="label_group"] {
+        column-gap: var(--fl-control-gap-lg);
+    }
+
     [data-element="switch"][data-size="lg"][data-switch] > [data-part="label_group"] > [data-part="label"] {
         gap: var(--fl-control-gap-lg);
     }
@@ -238,6 +254,10 @@
     [data-element="switch"][data-size="xl"][data-switch] {
         font-size: var(--fl-control-font-size-xl);
         line-height: var(--fl-control-line-height-xl);
+    }
+
+    [data-element="switch"][data-size="xl"][data-switch] > [data-part="label_group"] {
+        column-gap: var(--fl-control-gap-xl);
     }
 
     [data-element="switch"][data-size="xl"][data-switch] > [data-part="label_group"] > [data-part="label"] {
@@ -249,5 +269,20 @@
         [data-element="switch"][data-switch] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"] > [data-part="thumb"] {
             transition: none;
         }
+    }
+
+    /* End placement: label and description stay in the first column, the track at the far end. */
+    [data-element="switch"][data-switch][data-control-position="end"] > [data-part="label_group"] {
+        grid-template-columns: minmax(0, 1fr) 2.5em;
+    }
+
+    [data-element="switch"][data-switch][data-control-position="end"] > [data-part="label_group"] > [data-part="label"] {
+        inline-size: 100%;
+        flex-direction: row-reverse;
+        justify-content: space-between;
+    }
+
+    [data-element="switch"][data-switch][data-control-position="end"] > [data-part="label_group"] > [data-part="description"] {
+        grid-column: 1;
     }
 }

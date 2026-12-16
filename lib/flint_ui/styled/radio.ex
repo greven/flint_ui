@@ -34,6 +34,13 @@ defmodule FlintUI.Styled.Radio do
             "The corner radius of the card, following the shared radius scale; the card rounds to twice the value so it keeps the theme's card curve. The radio indicator stays circular."
         ),
         Prop.new(
+          name: :control_position,
+          values: ["start", "end"],
+          default: "start",
+          doc:
+            "Where the circle sits relative to the label. `start` keeps it before the label text; `end` moves it to the far end of the row so the label and description read on the left."
+        ),
+        Prop.new(
           name: :color,
           values: ["neutral", "info", "success", "warning", "danger", "primary"],
           default: "primary",

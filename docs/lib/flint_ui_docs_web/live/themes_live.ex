@@ -33,13 +33,13 @@ defmodule FlintUIDocsWeb.ThemesLive do
       <Layouts.site_header surface="transparent" outline={false} container={false} />
       <main>
         <div
-          class="fl-h-full fl-border fl-border-default fl-rounded-lg"
-          style="padding: var(--fl-gutter);"
+          class="fl-h-full fl-border fl-border-subtle fl-rounded-xl"
+          style="padding: var(--fl-spacing-lg);"
         >
           <%!-- Column 1 --%>
           <div id="kitchen-sink" class="fl-grid fl-grid-cols-4">
-            <div class="fl-flex fl-flex-col fl-gap-xl">
-              <.card variant="solid" shadow={false} footer_layout="stack">
+            <div class="fl-flex fl-flex-col fl-gap-lg">
+              <.card variant="solid" footer_layout="stack">
                 <.field_group legend="Payment Method" description="Post-Quantum secured!">
                   <.input name="name" label="Name" placeholder="Jack Shephard">
                     <:inner_prefix><.icon name="lucide-user" /></:inner_prefix>
@@ -60,31 +60,66 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 </:footer_actions>
               </.card>
 
-              <.card variant="solid" shadow={false}></.card>
-              <.card variant="solid" shadow={false}></.card>
+              <.card variant="solid"></.card>
+              <.card variant="solid"></.card>
             </div>
 
             <%!-- Column 2 --%>
-            <div class="fl-flex fl-flex-col fl-gap-xl">
-              <.card variant="solid" shadow={false}></.card>
-              <.card variant="solid" shadow={false}></.card>
-              <.card variant="solid" shadow={false}></.card>
+            <div class="fl-flex fl-flex-col fl-gap-lg">
+              <.card variant="solid">
+                <.empty
+                  icon="lucide-inbox"
+                  title="Inbox Zero"
+                  description="You've done Champion, you have won life!"
+                  size="sm"
+                >
+                  <:actions>
+                    <.button variant="surface" size="sm">Refresh</.button>
+                  </:actions>
+                </.empty>
+              </.card>
+              <.card variant="solid">
+                <:title>Notification Preferences</:title>
+                <:description>How you want to be notified</:description>
+                <:header_actions><.close_button /></:header_actions>
+
+                <.field_group>
+                  <.switch
+                    name="email"
+                    label="Email"
+                    description="Non-marketing emails from us"
+                    control_position="end"
+                    checked
+                  />
+                  <.switch
+                    name="messages"
+                    label="Messages"
+                    description="Direct messages from other users users users users users!"
+                    control_position="start"
+                  />
+                </.field_group>
+              </.card>
+              <.card variant="solid"></.card>
             </div>
 
             <%!-- Column 3 --%>
-            <div class="fl-flex fl-flex-col fl-gap-xl">
-              <.card variant="solid" shadow={false} class="fl-flex fl-items-center fl-justify-center">
-                <.calendar bordered value="2026-12-25" />
+            <div class="fl-flex fl-flex-col fl-gap-lg">
+              <.card variant="solid"></.card>
+              <.card variant="solid">
+                <:title>Upcoming</:title>
+                <:description>Your Rent is Due!</:description>
+                <div class="fl-flex fl-items-center fl-justify-center">
+                  <.calendar size="fluid" value={Date.utc_today()} />
+                </div>
               </.card>
-              <.card variant="solid" shadow={false}></.card>
-              <.card variant="solid" shadow={false}></.card>
+              <.card variant="solid"></.card>
             </div>
 
             <%!-- Column 4 --%>
-            <div class="fl-flex fl-flex-col fl-gap-xl">
-              <.card variant="solid" shadow={false}></.card>
-              <.card variant="solid" shadow={false}></.card>
-              <.card variant="solid" shadow={false}></.card>
+            <div class="fl-flex fl-flex-col fl-gap-lg">
+              <.card variant="solid"></.card>
+              <.card variant="solid"></.card>
+              <.card variant="solid"></.card>
             </div>
           </div>
         </div>

@@ -36,6 +36,7 @@
         align-items: baseline;
         gap: var(--fl-spacing-sm);
         min-inline-size: 0;
+        font-weight: var(--fl-font-weight-medium);
     }
 
     [data-element="radio"][data-variant] [data-part="sublabel"] {
@@ -90,7 +91,8 @@
 
     [data-element="radio"][data-variant] > [data-part="label_group"] > [data-part="description"] {
         margin: 0;
-        color: var(--fl-color-text-toned);
+        padding-inline-start: calc(var(--fl-control-icon-md) + var(--fl-spacing-sm));
+        color: var(--fl-color-text-muted);
         font-size: var(--fl-font-size-sm);
         line-height: var(--fl-line-height-sm);
     }
@@ -205,6 +207,10 @@
         block-size: var(--fl-control-icon-xs);
     }
 
+    [data-element="radio"][data-size="xs"][data-radio] > [data-part="label_group"] > [data-part="description"] {
+        padding-inline-start: calc(var(--fl-control-icon-xs) + var(--fl-control-gap-xs));
+    }
+
     [data-element="radio"][data-size="sm"][data-radio] {
         font-size: var(--fl-control-font-size-sm);
         line-height: var(--fl-control-line-height-sm);
@@ -217,6 +223,10 @@
     [data-element="radio"][data-size="sm"][data-radio] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"] {
         inline-size: var(--fl-control-icon-sm);
         block-size: var(--fl-control-icon-sm);
+    }
+
+    [data-element="radio"][data-size="sm"][data-radio] > [data-part="label_group"] > [data-part="description"] {
+        padding-inline-start: calc(var(--fl-control-icon-sm) + var(--fl-control-gap-sm));
     }
 
     [data-element="radio"][data-size="lg"][data-radio] {
@@ -233,6 +243,10 @@
         block-size: var(--fl-control-icon-lg);
     }
 
+    [data-element="radio"][data-size="lg"][data-radio] > [data-part="label_group"] > [data-part="description"] {
+        padding-inline-start: calc(var(--fl-control-icon-lg) + var(--fl-control-gap-lg));
+    }
+
     [data-element="radio"][data-size="xl"][data-radio] {
         font-size: var(--fl-control-font-size-xl);
         line-height: var(--fl-control-line-height-xl);
@@ -245,6 +259,10 @@
     [data-element="radio"][data-size="xl"][data-radio] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"] {
         inline-size: var(--fl-control-icon-xl);
         block-size: var(--fl-control-icon-xl);
+    }
+
+    [data-element="radio"][data-size="xl"][data-radio] > [data-part="label_group"] > [data-part="description"] {
+        padding-inline-start: calc(var(--fl-control-icon-xl) + var(--fl-control-gap-xl));
     }
 
     /* The radio stays circular; `radius` shapes the card surface. */
@@ -266,5 +284,43 @@
 
     [data-element="radio"][data-radius="xl"][data-radio] {
         --fl-control-radius: var(--fl-radius-xl);
+    }
+
+    /* End placement: label and description stay in the first column, the circle at the far end. */
+    [data-element="radio"][data-variant][data-control-position="end"] > [data-part="label_group"] {
+        grid-template-columns: minmax(0, 1fr) var(--fl-control-icon-md);
+        column-gap: var(--fl-spacing-sm);
+    }
+
+    [data-element="radio"][data-variant][data-control-position="end"] > [data-part="label_group"] > [data-part="label"] {
+        grid-column: 1 / -1;
+        inline-size: 100%;
+        flex-direction: row-reverse;
+        justify-content: space-between;
+    }
+
+    [data-element="radio"][data-variant][data-control-position="end"][data-size] > [data-part="label_group"] > [data-part="description"] {
+        grid-column: 1;
+        padding-inline-start: 0;
+    }
+
+    [data-element="radio"][data-size="xs"][data-variant][data-control-position="end"] > [data-part="label_group"] {
+        grid-template-columns: minmax(0, 1fr) var(--fl-control-icon-xs);
+        column-gap: var(--fl-control-gap-xs);
+    }
+
+    [data-element="radio"][data-size="sm"][data-variant][data-control-position="end"] > [data-part="label_group"] {
+        grid-template-columns: minmax(0, 1fr) var(--fl-control-icon-sm);
+        column-gap: var(--fl-control-gap-sm);
+    }
+
+    [data-element="radio"][data-size="lg"][data-variant][data-control-position="end"] > [data-part="label_group"] {
+        grid-template-columns: minmax(0, 1fr) var(--fl-control-icon-lg);
+        column-gap: var(--fl-control-gap-lg);
+    }
+
+    [data-element="radio"][data-size="xl"][data-variant][data-control-position="end"] > [data-part="label_group"] {
+        grid-template-columns: minmax(0, 1fr) var(--fl-control-icon-xl);
+        column-gap: var(--fl-control-gap-xl);
     }
 }

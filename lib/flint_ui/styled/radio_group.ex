@@ -39,6 +39,14 @@ defmodule FlintUI.Styled.RadioGroup do
           default: "sm",
           forwarded_to: :radio,
           doc: "The card radius, forwarded to every option. The indicators stay circular."
+        ),
+        Prop.new(
+          name: :control_position,
+          values: ["start", "end"],
+          default: "start",
+          forwarded_to: :radio,
+          doc:
+            "Where the circle sits relative to each option label, forwarded to every option. `end` places it at the far end of the row."
         )
       ]
     }

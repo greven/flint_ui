@@ -17,8 +17,8 @@ defmodule FlintUI.Palette.Tone do
   @white "oklch(100% 0 0)"
   @black "oklch(0% 0 0)"
 
-  # The chrome ladder's mix percentages, shared by the generated CSS and the
-  # contrast reference surfaces.
+  # The chrome ladder's mix percentages, shared by the
+  # generated CSS and the contrast reference surfaces.
   @chrome %{
     page_tint: 0.0175,
     surface_light: 0.995,
@@ -28,7 +28,7 @@ defmodule FlintUI.Palette.Tone do
     subtle: 0.03,
     strong: 0.06,
     border_subtle: 0.07,
-    border: 0.12,
+    border: 0.11,
     border_strong: 0.18,
     neutral_soft_light: 0.06,
     neutral_soft_dark: 0.09,

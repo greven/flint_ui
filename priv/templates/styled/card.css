@@ -387,9 +387,7 @@
         align-items: stretch;
     }
 
-    [data-element="card"][data-footer-layout="stack"][data-card]
-        > [data-part="footer"]
-        > [data-part="footer-actions"] {
+    [data-element="card"][data-footer-layout="stack"][data-card] > [data-part="footer"] > [data-part="footer-actions"] {
         flex-direction: column-reverse;
         align-items: stretch;
         margin-inline-start: 0;

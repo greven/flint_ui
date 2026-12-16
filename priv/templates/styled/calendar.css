@@ -486,4 +486,90 @@
     [data-element="calendar"][data-radius="xl"] {
         --_fl-calendar-cell-radius: var(--fl-radius-xl);
     }
+
+    /* Fluid: fill the available inline width with square day cells. The root
+     * is the query container; the view derives the cell from its inline size so
+     * the reserved empty state and week-number track keep the same proportions. */
+    [data-element="calendar"][data-calendar][data-size="fluid"] {
+        container-type: inline-size;
+        display: block;
+        inline-size: 100%;
+    }
+
+    [data-element="calendar"][data-size="fluid"] [data-part="view"] {
+        --_fl-calendar-cell: calc((100cqw - 6 * var(--_fl-calendar-gap)) / 7);
+        --_fl-calendar-nav-size: calc(var(--_fl-calendar-cell) + var(--fl-spacing-xs));
+        --_fl-calendar-week-number-size: calc(var(--_fl-calendar-cell) * 0.7);
+        --_fl-calendar-day-width: calc(var(--_fl-calendar-cell) * 7 + var(--_fl-calendar-gap) * 6);
+        --_fl-calendar-day-height: calc(var(--_fl-calendar-cell) * 6.6 + var(--_fl-calendar-gap) * 6);
+    }
+
+    [data-element="calendar"][data-size="fluid"][data-week-numbers] [data-part="view"] {
+        --_fl-calendar-day-width: calc(
+            var(--_fl-calendar-cell) * 7 + var(--_fl-calendar-gap) * 7 + var(--_fl-calendar-week-number-size)
+        );
+    }
+
+    [data-element="calendar"][data-size="fluid"][data-view="day"][data-number-of-months="2"] [data-part="view"] {
+        --_fl-calendar-cell: calc((100cqw - var(--fl-spacing) * 4 - 12 * var(--_fl-calendar-gap)) / 14);
+    }
+
+    [data-element="calendar"][data-size="fluid"][data-view="day"][data-number-of-months="3"] [data-part="view"] {
+        --_fl-calendar-cell: calc((100cqw - var(--fl-spacing) * 8 - 18 * var(--_fl-calendar-gap)) / 21);
+    }
+
+    [data-element="calendar"][data-size="fluid"][data-view="day"][data-number-of-months="4"] [data-part="view"] {
+        --_fl-calendar-cell: calc((100cqw - var(--fl-spacing) * 12 - 24 * var(--_fl-calendar-gap)) / 28);
+    }
+
+    [data-element="calendar"][data-size="fluid"][data-week-numbers][data-view="day"] [data-part="view"] {
+        --_fl-calendar-cell: calc((100cqw - 7 * var(--_fl-calendar-gap)) / 7.7);
+    }
+
+    [data-element="calendar"][data-size="fluid"][data-week-numbers][data-view="day"][data-number-of-months="2"]
+        [data-part="view"] {
+        --_fl-calendar-cell: calc((100cqw - var(--fl-spacing) * 4 - 14 * var(--_fl-calendar-gap)) / 15.4);
+    }
+
+    [data-element="calendar"][data-size="fluid"][data-week-numbers][data-view="day"][data-number-of-months="3"]
+        [data-part="view"] {
+        --_fl-calendar-cell: calc((100cqw - var(--fl-spacing) * 8 - 21 * var(--_fl-calendar-gap)) / 23.1);
+    }
+
+    [data-element="calendar"][data-size="fluid"][data-week-numbers][data-view="day"][data-number-of-months="4"]
+        [data-part="view"] {
+        --_fl-calendar-cell: calc((100cqw - var(--fl-spacing) * 12 - 28 * var(--_fl-calendar-gap)) / 30.8);
+    }
+
+    [data-element="calendar"][data-size="fluid"] [data-part="month-panels"] {
+        overflow-x: visible;
+    }
+
+    [data-element="calendar"][data-size="fluid"] [data-part="month-panel"] {
+        flex: 1 1 0;
+    }
+
+    [data-element="calendar"][data-size="fluid"] [data-part="weekdays"],
+    [data-element="calendar"][data-size="fluid"] [data-part="week"],
+    [data-element="calendar"][data-size="fluid"] [data-part="months"],
+    [data-element="calendar"][data-size="fluid"] [data-part="years"] {
+        inline-size: 100%;
+    }
+
+    [data-element="calendar"][data-size="fluid"][data-week-numbers] [data-part="weekdays"],
+    [data-element="calendar"][data-size="fluid"][data-week-numbers] [data-part="week"] {
+        grid-template-columns: minmax(0, 0.7fr) repeat(7, minmax(0, 1fr));
+    }
+
+    [data-element="calendar"][data-size="fluid"] [data-part="day"] {
+        block-size: auto;
+        aspect-ratio: 1 / 1;
+    }
+
+    [data-element="calendar"][data-size="fluid"] [data-part="month"],
+    [data-element="calendar"][data-size="fluid"] [data-part="year"] {
+        min-block-size: 0;
+        block-size: auto;
+        aspect-ratio: 7 / 3;
+    }
 }
