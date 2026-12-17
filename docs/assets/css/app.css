@@ -18,6 +18,12 @@
 @plugin "../vendor/phosphor";
 @plugin "../vendor/lucide";
 
+/* App-level semantic icons resolve to these raw classes at render time, so
+   Tailwind must see them literally for the three plugins to emit the glyphs. */
+@source inline("lucide-user lucide-credit-card lucide-key-square lucide-inbox lucide-rotate-ccw lucide-info lucide-circle-check lucide-triangle-exclamation-point");
+@source inline("hero-user hero-credit-card hero-key hero-inbox hero-arrow-uturn-left hero-information-circle hero-check-circle hero-exclamation-triangle");
+@source inline("ph-user-duotone ph-credit-card-duotone ph-key-duotone ph-tray-duotone ph-arrow-counter-clockwise-duotone ph-info-duotone ph-check-circle-duotone ph-warning-duotone");
+
 /* FlintUI */
 @import "./flint.css";
 @import "./flint-icons.css";

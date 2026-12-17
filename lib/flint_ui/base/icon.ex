@@ -17,6 +17,11 @@ defmodule FlintUI.Base.Icon do
       <.icon name="lucide-x" class="size-5" />
       <.icon name="lucide-circle-alert" label="Error" class="size-5 text-red-500" />
 
+  For an app-level icon that follows the selected icon set, resolve its raw
+  class first. The mapping emits no CSS; the host's icon setup supplies it:
+
+      <.icon name={FlintUI.Icons.resolve(:card, @icon_set)} />
+
   ## Styling
 
   The base is unstyled. The generated styled component adds `size` and an

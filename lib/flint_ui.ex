@@ -311,7 +311,7 @@ defmodule FlintUI do
               |> Phoenix.LiveView.JS.set_attribute({"hidden", ""}, to: "#client-error")
             }
           >
-            Attempting to reconnect <FlintUI.icon name="fl-icon-refresh" class="fl-animate-spin" />
+            Attempting to reconnect <FlintUI.icon name="fl-icon-loading" class="fl-animate-spin" />
           </FlintUI.toast>
           <FlintUI.toast
             id="server-error"

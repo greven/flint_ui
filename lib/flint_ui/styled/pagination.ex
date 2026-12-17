@@ -78,13 +78,13 @@ defmodule FlintUI.Styled.Pagination do
         Attr.new(
           name: :prev_icon,
           type: :string,
-          default: "lucide-chevron-left",
+          default: "fl-icon-chevron-left",
           doc: "The icon class for the previous control."
         ),
         Attr.new(
           name: :next_icon,
           type: :string,
-          default: "lucide-chevron-right",
+          default: "fl-icon-chevron-right",
           doc: "The icon class for the next control."
         ),
         Attr.new(

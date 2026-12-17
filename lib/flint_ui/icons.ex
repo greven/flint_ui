@@ -44,6 +44,14 @@ defmodule FlintUI.Icons do
   A `nil` mapping removes that set from the key; a `nil` key removes the key.
   Only Lucide, Heroicons, and Phosphor can supply glyphs. Re-run
   `mix flint.icons.generate` after changing the map.
+
+  ## App-level icons
+
+  The CSS aliases cover only the icons built-in components render themselves.
+  For an application's own semantic icons, use `resolve/2`. It maps a wider
+  vocabulary to the raw class of the active icon set and emits no CSS or SVG.
+  Add or override keys under `config :flint_ui, :app_icons`; see
+  `FlintUI.Icons.Registry`.
   """
 
   @sets %{
@@ -160,59 +168,29 @@ defmodule FlintUI.Icons do
     }
   }
 
-  # Stable names for the icons FlintUI itself renders. Each key maps to the
-  # closest glyph in the UI sets; `simple_icons` and `flags` are deliberately
-  # absent because brand marks and flags have no UI meaning to translate.
-  @semantic %{
-    close: %{lucide_icons: "x", heroicons: "x-mark", phosphor_icons: "x"},
-    user: %{lucide_icons: "user", heroicons: "user", phosphor_icons: "user"},
-    copy: %{
-      lucide_icons: "copy",
-      heroicons: "document-duplicate",
-      phosphor_icons: "copy"
-    },
-    check: %{lucide_icons: "check", heroicons: "check", phosphor_icons: "check"},
-    error: %{
-      lucide_icons: "circle-x",
-      heroicons: "x-circle",
-      phosphor_icons: "x-circle"
-    },
-    info: %{
-      lucide_icons: "info",
-      heroicons: "information-circle",
-      phosphor_icons: "info"
-    },
-    success: %{
-      lucide_icons: "circle-check",
-      heroicons: "check-circle",
-      phosphor_icons: "check-circle"
-    },
-    warning: %{
-      lucide_icons: "circle-exclamation-point",
-      heroicons: "exclamation-circle",
-      phosphor_icons: "warning-circle"
-    },
-    exclamation: %{
-      lucide_icons: "exclamation-mark",
-      heroicons: "exclamation-triangle",
-      phosphor_icons: "warning"
-    },
-    external: %{
-      lucide_icons: "arrow-up-right",
-      heroicons: "arrow-up-right",
-      phosphor_icons: "arrow-up-right"
-    },
-    spinner: %{
-      lucide_icons: "loader-circle",
-      heroicons: "arrow-path",
-      phosphor_icons: "circle-notch"
-    },
-    refresh: %{
-      lucide_icons: "refresh-cw",
-      heroicons: "arrow-path",
-      phosphor_icons: "arrows-clockwise"
-    }
-  }
+  # The CSS alias layer is only for icons FlintUI's own components render. The
+  # shared glyph data comes from the app-level catalog so both layers agree on
+  # names; app-level keys stay out of this map. `simple_icons` and `flags` are
+  # deliberately absent because brand marks and flags have no UI meaning.
+  @chrome_keys [
+    :caution,
+    :check,
+    :chevronLeft,
+    :chevronRight,
+    :close,
+    :copy,
+    :error,
+    :external,
+    :info,
+    :loading,
+    :success,
+    :user,
+    :warning
+  ]
+
+  @semantic Map.new(@chrome_keys, fn key ->
+              {key, Map.fetch!(FlintUI.Icons.Catalog.catalog(), key)}
+            end)
 
   @semantic_sets @semantic
                  |> Map.values()
@@ -310,6 +288,31 @@ defmodule FlintUI.Icons do
   @spec semantic_name(set(), atom()) :: String.t() | nil
   def semantic_name(set, key), do: get_in(semantic(), [key, set])
 
+  @doc """
+  The merged app-level semantic icon map.
+
+  Built-in keys follow Nuxt UI's icon vocabulary and can be extended under
+  `config :flint_ui, :app_icons`.
+  """
+  def app_icons, do: FlintUI.Icons.Registry.catalog()
+
+  @doc "The app-level semantic keys, sorted."
+  def app_icon_keys, do: FlintUI.Icons.Registry.keys()
+
+  @doc """
+  Resolves an app-level semantic key and set to a raw icon class.
+
+  The returned class must be supplied by the host application's icon setup.
+  """
+  def resolve(key, set), do: FlintUI.Icons.Registry.resolve(key, set)
+
+  @doc "Like `resolve/2`, but raises when the key or set cannot be resolved."
+  def resolve!(key, set), do: FlintUI.Icons.Registry.resolve!(key, set)
+
+  @doc "Reports app-level semantic keys a set cannot supply."
+  def app_icon_gaps(sets \\ [:heroicons, :lucide_icons, :phosphor_icons]),
+    do: FlintUI.Icons.Registry.gaps(sets)
+
   @doc "Whether a set can supply semantic aliases."
   @spec semantic_set?(set()) :: boolean()
   def semantic_set?(set),
@@ -370,8 +373,9 @@ defmodule FlintUI.Icons do
   @doc """
   Generates the semantic alias stylesheet.
 
-  The file defines `fl-icon-<key>` classes plus the `--fl-icon-<key>` variables
-  they read. Variables live on `:root` for the default set and on
+  The file defines `fl-icon-<kebab-key>` classes plus the `--fl-icon-<kebab-key>`
+  variables they read; a key such as `:chevronLeft` becomes
+  `.fl-icon-chevron-left`. Variables live on `:root` for the default set and on
   `[data-icon-set="<set>"]` for every installed set, so a theme can switch them
   by setting one attribute on an ancestor.
 
@@ -703,9 +707,15 @@ defmodule FlintUI.Icons do
     do: Path.join([base, "24", "outline", name <> ".svg"])
 
   defp semantic_path(:phosphor_icons, base, name),
-    do: Path.join([base, "regular", name <> ".svg"])
+    do: Path.join([base, phosphor_weight(name), name <> ".svg"])
 
   defp semantic_path(_set, base, name), do: Path.join(base, name <> ".svg")
+
+  defp phosphor_weight(name) do
+    Enum.find(~w(thin light bold fill duotone), "regular", fn weight ->
+      String.ends_with?(name, "-" <> weight)
+    end)
+  end
 
   defp semantic_clean(:lucide_icons, svg), do: clean_lucide(svg)
   defp semantic_clean(:heroicons, svg), do: clean_heroicons(svg)
@@ -743,14 +753,17 @@ defmodule FlintUI.Icons do
   end
 
   defp semantic_var(key, %{svg: svg}) do
-    "  --fl-icon-#{key}: url('data:image/svg+xml;utf8,#{encode_svg(svg)}');"
+    "  #{semantic_css_var(key)}: url('data:image/svg+xml;utf8,#{encode_svg(svg)}');"
   end
 
   defp semantic_rule(key) do
+    css_key = semantic_css_key(key)
+    css_var = semantic_css_var(key)
+
     """
-    .fl-icon-#{key} {
-      -webkit-mask: var(--fl-icon-#{key}) center / contain no-repeat;
-      mask: var(--fl-icon-#{key}) center / contain no-repeat;
+    .fl-icon-#{css_key} {
+      -webkit-mask: var(#{css_var}) center / contain no-repeat;
+      mask: var(#{css_var}) center / contain no-repeat;
       background-color: currentColor;
       display: inline-block;
       width: var(--fl-icon-size, 1.5rem);
@@ -759,6 +772,15 @@ defmodule FlintUI.Icons do
     }
     """
   end
+
+  defp semantic_css_key(key) do
+    key
+    |> Atom.to_string()
+    |> Macro.underscore()
+    |> String.replace("_", "-")
+  end
+
+  defp semantic_css_var(key), do: "--fl-icon-#{semantic_css_key(key)}"
 
   defp clean_heroicons(svg) do
     svg

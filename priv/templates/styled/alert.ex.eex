@@ -18,7 +18,7 @@ def <%= @name %>(assigns) do
 <%= @color %>
   # `intent_icon/1` picks these at runtime, so Tailwind cannot discover them by
   # scanning the wrapper. Keep the class names literal for the scanner:
-  # fl-icon-info fl-icon-success fl-icon-warning fl-icon-error
+  # fl-icon-info fl-icon-success fl-icon-caution fl-icon-error
   intent_icon =
     if assigns.icon == [] and assigns.show_icon do
       intent_icon_for(intent)
@@ -57,6 +57,6 @@ end
 defp intent_icon_for("neutral"), do: "fl-icon-info"
 defp intent_icon_for("info"), do: "fl-icon-info"
 defp intent_icon_for("success"), do: "fl-icon-success"
-defp intent_icon_for("warning"), do: "fl-icon-warning"
+defp intent_icon_for("warning"), do: "fl-icon-caution"
 defp intent_icon_for("danger"), do: "fl-icon-error"
 defp intent_icon_for(_intent), do: nil

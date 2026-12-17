@@ -69,6 +69,10 @@ if Code.ensure_loaded?(Igniter) do
     `config :flint_ui, semantic_icons: %{...}`. Simple Icons and flags do not
     generate aliases.
 
+    App-level semantic icons use `FlintUI.Icons.resolve/2` instead. They resolve
+    to raw icon classes at render time and are configured under
+    `config :flint_ui, :app_icons`; they do not add glyphs to this stylesheet.
+
     Assets keep their upstream licenses: Heroicons (MIT), Lucide (ISC),
     Phosphor (MIT), Simple Icons (CC0-1.0), and Flag Icons (MIT).
     """

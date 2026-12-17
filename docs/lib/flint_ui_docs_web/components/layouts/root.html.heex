@@ -38,6 +38,16 @@
             document.documentElement.setAttribute("data-palette", palette);
           }
         };
+        const iconSets = ["lucide", "heroicons", "phosphor"];
+        const setIconSet = (iconSet) => {
+          if (!iconSet || iconSet === "lucide" || !iconSets.includes(iconSet)) {
+            localStorage.removeItem("phx:icon-set");
+            document.documentElement.removeAttribute("data-icon-set");
+          } else {
+            localStorage.setItem("phx:icon-set", iconSet);
+            document.documentElement.setAttribute("data-icon-set", iconSet);
+          }
+        };
         if (!document.documentElement.hasAttribute("data-color-scheme")) {
           setScheme(localStorage.getItem("phx:scheme") || "system");
         }
@@ -47,15 +57,20 @@
         if (!document.documentElement.hasAttribute("data-palette")) {
           setPalette(localStorage.getItem("phx:palette") || "default");
         }
+        if (!document.documentElement.hasAttribute("data-icon-set")) {
+          setIconSet(localStorage.getItem("phx:icon-set") || "lucide");
+        }
         window.addEventListener("storage", (e) => {
           if (e.key === "phx:scheme") setScheme(e.newValue || "system");
           if (e.key === "phx:preset") setPreset(e.newValue || "default");
           if (e.key === "phx:palette") setPalette(e.newValue || "default");
+          if (e.key === "phx:icon-set") setIconSet(e.newValue || "lucide");
         });
 
         window.addEventListener("phx:set-scheme", (e) => setScheme(e.target.dataset.phxScheme));
         window.addEventListener("phx:set-preset", (e) => setPreset(e.target.dataset.phxPreset));
         window.addEventListener("phx:set-palette", (e) => setPalette(e.target.dataset.phxPalette));
+        window.addEventListener("phx:set-icon-set", (e) => setIconSet(e.detail));
       })();
     </script>
   </head>

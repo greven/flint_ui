@@ -504,16 +504,16 @@ defmodule FlintUI.Base.Toast do
   defp default_icon("neutral", :badge), do: "fl-icon-info"
   defp default_icon("info", :badge), do: "fl-icon-info"
   defp default_icon("success", :badge), do: "fl-icon-check"
-  defp default_icon("warning", :badge), do: "fl-icon-exclamation"
+  defp default_icon("warning", :badge), do: "fl-icon-warning"
   defp default_icon("danger", :badge), do: "fl-icon-close"
-  defp default_icon("loading", :badge), do: "fl-icon-spinner"
+  defp default_icon("loading", :badge), do: "fl-icon-loading"
 
   defp default_icon("neutral", :compact), do: "fl-icon-info"
   defp default_icon("info", :compact), do: "fl-icon-info"
   defp default_icon("success", :compact), do: "fl-icon-success"
-  defp default_icon("warning", :compact), do: "fl-icon-warning"
+  defp default_icon("warning", :compact), do: "fl-icon-caution"
   defp default_icon("danger", :compact), do: "fl-icon-error"
-  defp default_icon("loading", :compact), do: "fl-icon-spinner"
+  defp default_icon("loading", :compact), do: "fl-icon-loading"
 
   defp show_icon?(nil, rest), do: icon_style(rest) == :compact
   defp show_icon?(value, _rest), do: value

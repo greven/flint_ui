@@ -73,6 +73,27 @@ config :flint_ui, :jit,
   runtime: true,
   sources: ["lib"]
 
+# App-level semantic icons. The built-in vocabulary follows Nuxt UI's keys;
+# these are the docs-only additions used by the themes page.
+config :flint_ui,
+  app_icons: %{
+    card: %{
+      lucide_icons: "credit-card",
+      heroicons: "credit-card",
+      phosphor_icons: "credit-card-duotone"
+    },
+    key: %{
+      lucide_icons: "key-square",
+      heroicons: "key",
+      phosphor_icons: "key-duotone"
+    },
+    inbox: %{
+      lucide_icons: "inbox",
+      heroicons: "inbox",
+      phosphor_icons: "tray-duotone"
+    }
+  }
+
 # Reuse the app's Gettext catalogs for form errors, without a CoreComponents
 # helper module.
 config :flint_ui, :gettext_backend, FlintUIDocsWeb.Gettext

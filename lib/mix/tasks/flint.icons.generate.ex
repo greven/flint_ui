@@ -28,6 +28,10 @@ defmodule Mix.Tasks.Flint.Icons.Generate do
 
       mix flint.icons.generate --semantic
 
+  App-level semantic icons are not written here. They resolve at render time to
+  raw icon classes through `FlintUI.Icons.resolve/2`, so their CSS comes from
+  the host's icon setup instead of this stylesheet.
+
   Output defaults to `assets/css/flint-<set>.css`. Run the task again after
   updating an asset dependency.
   """
