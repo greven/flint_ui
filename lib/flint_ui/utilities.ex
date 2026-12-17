@@ -20,6 +20,9 @@ defmodule FlintUI.Utilities do
   with a custom property or add a class in your own `@layer utilities` when the
   catalogue is not enough.
 
+  Margins also accept a negative step with a leading hyphen (`-fl-m-md`); zero
+  and `auto` have no negative form. Padding and gap stay non-negative.
+
   The stylesheet declares `@layer base, components, utilities, focus;`. Utilities
   therefore win over the component theme, while focus treatments stay last.
   """
@@ -720,7 +723,8 @@ defmodule FlintUI.Utilities do
     desc("""
     Padding, margin, and gap on the `--fl-spacing-*` scale. `t`/`b` mean block
     start/end and `s`/`e` mean inline start/end, so the axis utilities follow
-    the writing direction.
+    the writing direction. Margins accept a leading hyphen for negative values
+    (`-fl-m-md`, `md:-fl-mx-sm`); zero and `auto` have no negative form.
     """)
   end
 
@@ -757,6 +761,13 @@ defmodule FlintUI.Utilities do
         util("fl-#{short}-#{step}", "#{property}: #{value}")
       end
 
+    negative_margins =
+      for {short, property} <- margin_props,
+          {step, value} <- @spacing_steps,
+          step != "0" do
+        util("-fl-#{short}-#{step}", "#{property}: #{negate(value)}")
+      end
+
     margin_auto =
       for {short, property} <- margin_props do
         util("fl-#{short}-auto", "#{property}: auto")
@@ -774,8 +785,11 @@ defmodule FlintUI.Utilities do
         util("fl-#{short}-#{step}", "#{property}: #{value}")
       end
 
-    margins ++ margin_auto ++ paddings ++ gaps
+    margins ++ negative_margins ++ margin_auto ++ paddings ++ gaps
   end
+
+  defp negate("var(" <> _ = value), do: "calc(#{value} * -1)"
+  defp negate(value), do: "-" <> value
 
   # Sizing -------------------------------------------------------------------
 

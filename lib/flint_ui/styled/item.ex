@@ -26,6 +26,13 @@ defmodule FlintUI.Styled.Item do
           values: ["sm", "md"],
           default: "md",
           doc: "The row spacing. `sm` tightens the padding and gap for dense lists."
+        ),
+        Prop.new(
+          name: :outline,
+          values: [true, false],
+          default: true,
+          doc:
+            "Draws the row edge. The surface still follows `variant`; `ghost` already drops both the surface and the edge."
         )
       ],
       vars: [

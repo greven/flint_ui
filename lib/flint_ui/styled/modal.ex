@@ -60,11 +60,11 @@ defmodule FlintUI.Styled.Modal do
         ),
         Prop.new(
           name: :footer_layout,
-          values: ["inline", "stack"],
+          values: ["inline", "between", "stack"],
           default: "inline",
           forwarded_to: :card,
           doc:
-            "How the footer actions are laid out. `inline` keeps them at the inline end; `stack` puts each action on its own full-width line, primary first. The last action slot stays the primary action: stacked, it renders on top."
+            "How the footer actions are laid out. `inline` keeps them at the inline end; `between` keeps them inline and spreads them across the footer, first at the start and last at the end; `stack` puts each action on its own full-width line, primary first. The last action slot stays the primary action: stacked, it renders on top."
         )
       ],
       vars: [

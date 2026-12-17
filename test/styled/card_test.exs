@@ -29,6 +29,28 @@ defmodule FlintUI.Styled.CardTest do
         </.card>
         """
       end
+
+      def between(assigns) do
+        ~H"""
+        <.card footer_layout="between">
+          <:title>Savings</:title>
+          <:footer_actions>
+            <button data-test="cancel">Cancel</button>
+            <button data-test="create">Create Goal</button>
+          </:footer_actions>
+          <p>Body</p>
+        </.card>
+        """
+      end
+
+      def title_after_description(assigns) do
+        ~H"""
+        <.card title_position="end">
+          <:title>Savings</:title>
+          <:description>Updated just now</:description>
+        </.card>
+        """
+      end
       ''')
 
     %{wrapper: wrapper}
@@ -49,5 +71,21 @@ defmodule FlintUI.Styled.CardTest do
     assert part(document, "footer-actions")
            |> LazyHTML.query("button")
            |> LazyHTML.attribute("data-test") == ["cancel", "create"]
+  end
+
+  test "maps footer_layout=\"between\" onto the root hook", %{wrapper: wrapper} do
+    document = render(wrapper, :between)
+
+    assert attr(document, :card, "data-footer-layout") == ["between"]
+  end
+
+  test "forwards title_position to the headless card", %{wrapper: wrapper} do
+    document = render(wrapper, :title_after_description)
+
+    assert attr(document, :card, "data-title-position") == ["end"]
+
+    assert document
+           |> LazyHTML.query(~s([data-part="header"] > [data-part]))
+           |> LazyHTML.attribute("data-part") == ["description", "title"]
   end
 end

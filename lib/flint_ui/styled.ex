@@ -169,6 +169,11 @@ defmodule FlintUI.Styled do
           name: "--fl-field-placeholder",
           default: "var(--fl-color-text-dimmed)",
           doc: "The placeholder text color."
+        ),
+        Var.new(
+          name: "--fl-field-shadow",
+          default: "var(--fl-shadow-base)",
+          doc: "The drop shadow under the field box. Set to `none` for a flat field."
         )
       ]
     },

@@ -57,6 +57,7 @@
         border-radius: 50%;
         background-color: var(--fl-radio-fill);
         color: var(--fl-radio-color-content);
+        box-shadow: var(--fl-shadow-base);
         transition:
             background-color var(--fl-duration-fast) var(--fl-ease-out),
             border-color var(--fl-duration-fast) var(--fl-ease-out);

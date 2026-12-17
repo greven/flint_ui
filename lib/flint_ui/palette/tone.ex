@@ -32,7 +32,7 @@ defmodule FlintUI.Palette.Tone do
     border_strong: 0.18,
     neutral_soft_light: 0.06,
     neutral_soft_dark: 0.09,
-    neutral_soft_border: 0.18
+    neutral_soft_border: 0.20
   }
 
   @doc "The AA contrast ratio threshold (normal text)."

@@ -51,7 +51,7 @@ defmodule FlintUI.Styled.Table do
       vars: [
         Var.new(
           name: "--fl-table-bleed",
-          default: "var(--fl-bleed, var(--fl-card-spacing, calc(var(--fl-spacing) * 5)))",
+          default: "var(--fl-bleed, var(--fl-card-spacing, calc(var(--fl-spacing) * 6)))",
           doc:
             "How far a bleeding table extends past the parent's inline padding. A card supplies `--fl-card-spacing`; a custom container can set `--fl-bleed`."
         ),

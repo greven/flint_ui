@@ -27,4 +27,60 @@
     [data-element="icon"][data-size="xl"] {
         --fl-icon-size: var(--fl-control-icon-xl);
     }
+
+    /* Optional tile. The glyph sits inside the wrapper so the icon class keeps
+     * its own mask; the wrapper owns the tinted surface, edge, and shape. */
+    [data-element="icon"][data-icon][data-variant] {
+        --fl-icon-color: var(--fl-tone, var(--fl-color-inverted));
+        --fl-icon-content: var(--fl-tone-on, var(--fl-color-text-inverted));
+        --fl-icon-text: var(--fl-tone-text, var(--fl-color-text-toned));
+
+        box-sizing: content-box;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: var(--fl-icon-padding, calc(var(--fl-icon-size) * 0.625));
+        border: 1px solid transparent;
+        border-radius: var(--fl-radius-lg);
+        background: transparent;
+        color: var(--fl-icon-text);
+        vertical-align: middle;
+    }
+
+    [data-element="icon"][data-icon][data-variant][data-color="neutral"] {
+        --fl-icon-text: var(--fl-color-text-toned);
+    }
+
+    [data-element="icon"][data-icon][data-variant="soft"] {
+        background: var(--fl-tone-soft, color-mix(in oklab, var(--fl-icon-color) 10%, var(--fl-color-surface)));
+        color: var(--fl-icon-text);
+    }
+
+    [data-element="icon"][data-icon][data-variant="soft"][data-color="neutral"] {
+        background: var(--fl-color-surface-subtle);
+    }
+
+    [data-element="icon"][data-icon][data-variant="solid"] {
+        background: var(--fl-icon-color);
+        border-color: color-mix(in oklab, var(--fl-icon-color), oklch(0% 0 0) var(--fl-border-strength-solid));
+        color: var(--fl-icon-content);
+    }
+
+    [data-element="icon"][data-icon][data-variant="outline"] {
+        background: transparent;
+        border-color: var(--fl-icon-color);
+        color: var(--fl-icon-text);
+    }
+
+    [data-element="icon"][data-icon][data-variant][data-shape="square"] {
+        border-radius: 0;
+    }
+
+    [data-element="icon"][data-icon][data-variant][data-shape="rounded"] {
+        border-radius: var(--fl-radius-lg);
+    }
+
+    [data-element="icon"][data-icon][data-variant][data-shape="circle"] {
+        border-radius: var(--fl-radius-full);
+    }
 }

@@ -19,7 +19,7 @@
     [data-element="switch"][data-switch] > [data-part="label_group"] {
         display: grid;
         grid-template-columns: 2.5em minmax(0, 1fr);
-        column-gap: var(--fl-spacing-md);
+        column-gap: var(--fl-spacing-sm);
         line-height: 1;
         min-inline-size: 0;
     }
@@ -274,6 +274,7 @@
     /* End placement: label and description stay in the first column, the track at the far end. */
     [data-element="switch"][data-switch][data-control-position="end"] > [data-part="label_group"] {
         grid-template-columns: minmax(0, 1fr) 2.5em;
+        column-gap: var(--fl-spacing-md);
     }
 
     [data-element="switch"][data-switch][data-control-position="end"] > [data-part="label_group"] > [data-part="label"] {

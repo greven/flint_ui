@@ -59,7 +59,12 @@ defmodule FlintUIDocsWeb.Layouts do
 
   def site_header(assigns) do
     ~H"""
-    <.header class="docs-header" surface={@surface} outline={@outline} container={@container}>
+    <.header
+      class="docs-header"
+      surface={@surface}
+      outline={@outline}
+      container={@container}
+    >
       <:brand>
         <.link navigate={~p"/"} class="fl-flex fl-items-center fl-gap-2">
           <span class="fl-font-semibold fl-tracking-tight">FlintUI</span>

@@ -5,7 +5,7 @@ defmodule FlintUI.JIT.Plugins.Utilities do
   alias FlintUI.JIT.Variants
   alias FlintUI.Utilities
 
-  @token ~r/(?<![a-zA-Z0-9_-])(?:(?:[a-z0-9-]+(?:=[a-z0-9_-]+)?):)*fl-[a-z0-9-\/]+/
+  @token ~r/(?<![a-zA-Z0-9_-])(?:(?:[a-z0-9-]+(?:=[a-z0-9_-]+)?):)*-?fl-[a-z0-9-\/]+/
 
   @impl true
   def layer, do: :utilities

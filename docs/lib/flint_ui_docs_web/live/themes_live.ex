@@ -60,7 +60,31 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 </:footer_actions>
               </.card>
 
-              <.card variant="solid"></.card>
+              <.card variant="solid" class="fl-flex fl-flex-col fl-items-center fl-text-center">
+                <:header>
+                  <.icon
+                    name="lucide-key-square"
+                    variant="soft"
+                    shape="circle"
+                    color="primary"
+                    size="20"
+                  />
+                  <h3 class="fl-mt-md fl-text-md">Verify your account</h3>
+                  <p class="fl-text-muted fl-text-sm">Enter the 6-digit code we sent you.</p>
+                </:header>
+
+                <.pin_input
+                  id="very-secret-pin"
+                  name="secret-code"
+                  aria-label="Six-digit code"
+                  value="481"
+                  length={6}
+                  size="sm"
+                />
+                <p class="fl-mt-md fl-text-sm fl-text-muted">
+                  Didn't receive a code? <span class="fl-text-primary">Resend</span>.
+                </p>
+              </.card>
               <.card variant="solid"></.card>
             </div>
 
@@ -70,15 +94,16 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 <.empty
                   icon="lucide-inbox"
                   title="Inbox Zero"
-                  description="You've done Champion, you have won life!"
+                  description="You've done it Champion, you have won at life!"
                   size="sm"
                 >
                   <:actions>
-                    <.button variant="surface" size="sm">Refresh</.button>
+                    <.button variant="surface" size="sm" icon="lucide-rotate-ccw">Refresh</.button>
                   </:actions>
                 </.empty>
               </.card>
-              <.card variant="solid">
+
+              <.card variant="solid" footer_layout="between">
                 <:title>Notification Preferences</:title>
                 <:description>How you want to be notified</:description>
                 <:header_actions><.close_button /></:header_actions>
@@ -94,17 +119,80 @@ defmodule FlintUIDocsWeb.ThemesLive do
                   <.switch
                     name="messages"
                     label="Messages"
-                    description="Direct messages from other users users users users users!"
-                    control_position="start"
+                    description="Direct messages from users"
+                    control_position="end"
                   />
+                  <.separator />
                 </.field_group>
+
+                <:footer_actions>
+                  <.button>Reset</.button>
+                  <.button variant="solid" color="primary">Save</.button>
+                </:footer_actions>
               </.card>
               <.card variant="solid"></.card>
             </div>
 
             <%!-- Column 3 --%>
             <div class="fl-flex fl-flex-col fl-gap-lg">
-              <.card variant="solid"></.card>
+              <.card variant="solid" title_position="end">
+                <:description>Getaway Expenses</:description>
+                <:title><.number value={481} format="currency" currency="EUR" size="4xl" /></:title>
+
+                <:header>
+                  <.badge variant="dot" color="warning" pill>Pending</.badge>
+                </:header>
+
+                <:footer>
+                  <p class="fl-text-muted fl-text-sm">
+                    Expenses can only be claimed between
+                    <.date
+                      value={~D[2004-09-22]}
+                      format="medium"
+                      class="fl-text-default fl-font-medium"
+                    /> and
+                    <.date
+                      value={~D[2009-02-18]}
+                      format="medium"
+                      class="fl-text-default fl-font-medium"
+                    />.
+                  </p>
+                </:footer>
+
+                <.item_group attached>
+                  <.item variant="soft" outline={false}>
+                    <div class="fl-flex fl-items-center fl-justify-between">
+                      <span class="">Ajira Flight 316</span>
+                      <.number
+                        value={815}
+                        size="sm"
+                        format="currency"
+                        currency="EUR"
+                        class="fl-text-highlighted"
+                      />
+                    </div>
+                  </.item>
+                  <.item variant="soft" outline={false}>
+                    <div class="fl-flex fl-items-center fl-justify-between">
+                      <span class="">Locke's Coffin</span>
+                      <.number
+                        value={2342}
+                        size="sm"
+                        format="currency"
+                        currency="EUR"
+                        class="fl-text-highlighted"
+                      />
+                    </div>
+                  </.item>
+                  <.separator />
+                  <.item variant="soft" outline={false}>
+                    <div class="fl-flex fl-items-center fl-justify-between">
+                      <span class="fl-font-medium fl-text-default">Total</span>
+                      <span class="fl-font-medium fl-text-highlighted">Priceless</span>
+                    </div>
+                  </.item>
+                </.item_group>
+              </.card>
               <.card variant="solid">
                 <:title>Upcoming</:title>
                 <:description>Your Rent is Due!</:description>

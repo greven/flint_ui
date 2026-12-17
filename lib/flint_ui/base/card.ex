@@ -39,6 +39,11 @@ defmodule FlintUI.Base.Card do
   use the repeatable `:section` slot. All body sections share the card's
   `padded` setting; set `padded={false}` on the card for full-bleed content.
 
+  The title renders before the description by default. Set
+  `title_position="end"` to render it after the description, for example when
+  the description is a label above the title. The title moves in DOM order, so
+  reading order matches the visual order.
+
   The card is structural: it renders a root element with `data-part` hooks for
   each region (`root`, `corner`, `header`, `title`, `description`,
   `header-actions`, `header-content`, `body`, `section`, `footer`,
@@ -122,6 +127,11 @@ defmodule FlintUI.Base.Card do
           name: "[data-link]",
           value: "boolean",
           description: "Present when `href`, `navigate`, or `patch` renders the root as a link."
+        },
+        %Meta.PartAttr{
+          name: "[data-title-position]",
+          value: ~s("start" | "end"),
+          description: "The title position, from the `title_position` attribute."
         }
       ],
       corner: [
@@ -234,6 +244,7 @@ defmodule FlintUI.Base.Card do
         "data-element" => "card",
         "data-part" => "root",
         "data-orientation" => assigns.orientation,
+        "data-title-position" => assigns.title_position,
         "data-link" => link?,
         "aria-labelledby" => link? && assigns.title_id && !aria_label?(rest) && assigns.title_id
       },
@@ -278,6 +289,12 @@ defmodule FlintUI.Base.Card do
     values: ~w(vertical horizontal),
     doc: "The layout direction of the card's direct regions."
 
+  attr :title_position, :string,
+    default: "start",
+    values: ~w(start end),
+    doc:
+      "Where the title sits relative to the description. `start` renders it before the description; `end` renders it after it."
+
   attr :padded, :boolean,
     default: true,
     doc: "Adds the card inset to every body section. Set false for full-bleed content."
@@ -290,7 +307,8 @@ defmodule FlintUI.Base.Card do
 
   slot :title, doc: "The card title. Rendered in the header."
 
-  slot :description, doc: "Supporting text rendered under the title."
+  slot :description,
+    doc: "Supporting text rendered under the title, or above it when `title_position=\"end\"`."
 
   slot :corner,
     doc:
@@ -312,7 +330,7 @@ defmodule FlintUI.Base.Card do
 
   slot :footer_actions,
     doc:
-      "Actions rendered at the end of the footer, such as buttons. May be repeated. The styled card's `footer_layout=\"stack\"` puts each action on its own full-width line, primary first."
+      "Actions rendered at the end of the footer, such as buttons. May be repeated. The styled card's `footer_layout` prop can spread them across the footer or stack them on their own full-width lines, primary first."
 
   @impl true
   def render(assigns) do
@@ -355,8 +373,21 @@ defmodule FlintUI.Base.Card do
       :if={title? || description? || header_actions? || header_content?}
       {@flint_parts[:header]}
     >
-      <.dynamic_tag :if={title?} tag_name={@title_as} {@flint_parts[:title]}>{title}</.dynamic_tag>
+      <.dynamic_tag
+        :if={title? and @title_position == "start"}
+        tag_name={@title_as}
+        {@flint_parts[:title]}
+      >
+        {title}
+      </.dynamic_tag>
       <div :if={description?} {@flint_parts[:description]}>{description}</div>
+      <.dynamic_tag
+        :if={title? and @title_position == "end"}
+        tag_name={@title_as}
+        {@flint_parts[:title]}
+      >
+        {title}
+      </.dynamic_tag>
       <div :if={header_actions?} {@flint_parts[:header_actions]}>{header_actions}</div>
       <div :if={header_content?} {@flint_parts[:header_content]}>{header_content}</div>
     </div>

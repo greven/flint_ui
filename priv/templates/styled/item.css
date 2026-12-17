@@ -113,6 +113,11 @@
         --fl-item-border: transparent;
     }
 
+    /* Outline is independent from the surface; transparent keeps the border box. */
+    [data-element="item"]:not([data-outline])[data-item] {
+        --fl-item-border: transparent;
+    }
+
     [data-element="item"][data-size="sm"] {
         --fl-item-padding-block: var(--fl-spacing-xs);
         --fl-item-padding-inline: var(--fl-spacing-sm);

@@ -58,6 +58,7 @@
         border-radius: var(--fl-control-radius);
         background-color: var(--fl-checkbox-fill);
         color: var(--fl-checkbox-color-content);
+        box-shadow: var(--fl-shadow-base);
         transition:
             background-color var(--fl-duration-fast) var(--fl-ease-out),
             border-color var(--fl-duration-fast) var(--fl-ease-out);

@@ -37,10 +37,10 @@ defmodule FlintUI.Styled.Card do
         ),
         Prop.new(
           name: :footer_layout,
-          values: ["inline", "stack"],
+          values: ["inline", "between", "stack"],
           default: "inline",
           doc:
-            "How the footer actions are laid out. `inline` keeps them at the inline end; `stack` puts each action on its own full-width line, primary first. The last action slot stays the primary action: stacked, it renders on top."
+            "How the footer actions are laid out. `inline` keeps them at the inline end; `between` keeps them inline and spreads them across the footer, first at the start and last at the end; `stack` puts each action on its own full-width line, primary first. The last action slot stays the primary action: stacked, it renders on top."
         ),
         Prop.new(
           name: :spacing,
@@ -88,7 +88,7 @@ defmodule FlintUI.Styled.Card do
       vars: [
         Var.new(
           name: "--fl-card-spacing",
-          default: "calc(var(--fl-spacing) * 5)",
+          default: "calc(var(--fl-spacing) * 6)",
           doc: "The inline inset and gap between regions; the `spacing` prop sets it."
         ),
         Var.new(

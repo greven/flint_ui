@@ -17,6 +17,18 @@ defmodule FlintUI.Base.Icon do
       <.icon name="lucide-x" class="size-5" />
       <.icon name="lucide-circle-alert" label="Error" class="size-5 text-red-500" />
 
+  ## Styling
+
+  The base is unstyled. The generated styled component adds `size` and an
+  optional tile through `variant`, `shape`, and `color`:
+
+      <.icon name="lucide-bell" variant="soft" shape="circle" color="primary" />
+
+  `variant="ghost"` is the default plain icon. `soft`, `solid`, and `outline`
+  wrap the glyph in a shaped tile; `shape` selects `square`, `rounded`, or
+  `circle`, and `color` follows the shared color roles and palette hues. The
+  tile padding and colors are exposed as CSS variables.
+
   ## Accessibility
 
   Icons are decorative by default and hidden from assistive technology. When an

@@ -21,6 +21,28 @@ defmodule FlintUI.Styled.Icon do
           type: :any,
           doc:
             "The icon size, from `xs` to `xl` on the control icon scale, or a number of pixels converted to rem (`40` becomes `2.5rem`)."
+        ),
+        Prop.new(
+          name: :variant,
+          values: ["ghost", "soft", "solid", "outline"],
+          default: "ghost",
+          doc:
+            "The tile behind the icon. `ghost` keeps the plain icon with no background, `soft` adds a translucent tint, `solid` fills the tile with the color, and `outline` draws a colored edge with no fill."
+        ),
+        Prop.new(
+          name: :shape,
+          values: ["square", "rounded", "circle"],
+          default: "rounded",
+          doc:
+            "The tile shape. `square` has no corner radius, `rounded` uses the large radius, and `circle` is fully round. Only applies when `variant` is not `ghost`."
+        ),
+        Prop.new(
+          name: :color,
+          values: ["neutral", "info", "success", "warning", "danger", "primary"],
+          default: "neutral",
+          allow_custom: true,
+          doc:
+            "The color the tile is built from, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent. Only applies when `variant` is not `ghost`."
         )
       ],
       vars: [
@@ -29,7 +51,34 @@ defmodule FlintUI.Styled.Icon do
           default: "var(--fl-control-icon-md)",
           doc:
             "The icon box. Icon sets that read this variable, such as the docs' Lucide plugin, follow the selected `size`; a numeric `size` writes this input directly."
+        ),
+        Var.new(
+          name: "--fl-icon-padding",
+          default: "calc(var(--fl-icon-size) * 0.75)",
+          doc:
+            "The padding around the glyph in the tile. The tile grows from the icon size by this padding."
+        ),
+        Var.new(
+          name: "--fl-icon-color",
+          default: "var(--fl-tone, var(--fl-color-inverted))",
+          doc:
+            "The tile fill for solid and outline variants, and the tint source for the soft variant."
+        ),
+        Var.new(
+          name: "--fl-icon-content",
+          default: "var(--fl-tone-on, var(--fl-color-text-inverted))",
+          doc: "The glyph color on a solid tile."
+        ),
+        Var.new(
+          name: "--fl-icon-text",
+          default: "var(--fl-tone-text, var(--fl-color-text-toned))",
+          doc: "The glyph color on soft and outline tiles."
         )
+      ],
+      color_vars: [
+        fill: "--fl-icon-color",
+        on_fill: "--fl-icon-content",
+        on_text: "--fl-icon-text"
       ]
     }
   end

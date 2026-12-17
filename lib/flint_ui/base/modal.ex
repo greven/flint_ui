@@ -527,7 +527,7 @@ defmodule FlintUI.Base.Modal do
 
   slot :footer,
     doc:
-      "Actions rendered at the end of the card's footer. `footer_layout=\"stack\"` puts each action on its own full-width line, primary first."
+      "Actions rendered at the end of the card's footer. `footer_layout` spreads them across the footer or stacks them on their own full-width lines, primary first."
 
   slot :close,
     doc:
