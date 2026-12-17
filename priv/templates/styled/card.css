@@ -20,7 +20,8 @@
     }
 
     /* A linked card is one anchor; hover and focus strengthen the edge and raise elevation. */
-    [data-element="card"][data-card][data-link] {
+    [data-element="card"][data-card][data-link],
+    [data-element="card"][data-card][data-link]::after {
         text-decoration: none;
         transition: box-shadow var(--fl-duration-fast) var(--fl-ease-out);
     }
@@ -56,7 +57,8 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        [data-element="card"][data-card][data-link] {
+        [data-element="card"][data-card][data-link],
+        [data-element="card"][data-card][data-link]::after {
             transition: none;
         }
     }
@@ -235,6 +237,23 @@
             color-mix(in oklab, black 1.5%, var(--fl-card-surface, var(--fl-color-surface))),
             color-mix(in oklab, black 10%, var(--fl-card-surface, var(--fl-color-surface)))
         );
+    }
+
+    /* Separated bands paint over the root, so lift the inset outline above them. */
+    [data-element="card"][data-card]:is([data-body="separated"], [data-body="separated-header"], [data-body="separated-footer"]) {
+        box-shadow:
+            var(--fl-elevation-ring-layer), var(--fl-card-shadow, var(--fl-elevation-depth)),
+            var(--fl-elevation-inner-layer);
+    }
+
+    [data-element="card"][data-card]:is([data-body="separated"], [data-body="separated-header"], [data-body="separated-footer"])::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        box-shadow:
+            var(--fl-elevation-highlight-layer), var(--fl-elevation-border-layer);
     }
 
     /* Inverted surfaces flip lightness, so swap the band strengths with them. */
