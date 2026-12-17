@@ -30,8 +30,10 @@ defmodule FlintUI.Base.NumberInput do
   value under `name`, not the formatted display, so an enclosing form receives a
   plain numeric string. `min`, `max`, and `step` bound the value and drive the
   steppers; `step` also sets the decimal precision used when a value is rounded
-  on blur. A value typed outside the bounds is kept until blur, then clamped;
-  the server remains the source of truth for validation.
+  on blur. With `format="currency"` and decimals allowed, `step` defaults to the
+  currency's minor unit and blur always rounds to that unit. A value typed
+  outside the bounds is kept until blur, then clamped; the server remains the
+  source of truth for validation.
 
   An empty field starts stepping at `min`, or `0` when no minimum is set.
   `allow_negative` defaults to `true`; set it to `false` to reject a minus sign
@@ -48,9 +50,29 @@ defmodule FlintUI.Base.NumberInput do
   ## Prefix and suffix
 
   `prefix` and `suffix` render text immediately around the value, such as a
-  currency symbol or a unit. They are decorative and are never submitted; the
-  value stays a plain number. Both are hidden from assistive technology and
-  folded into the control's `aria-valuetext`.
+  unit. They are decorative and are never submitted; the value stays a plain
+  number. Both are hidden from assistive technology and folded into the
+  control's `aria-valuetext`. For money, prefer `format="currency"`, which
+  includes the currency label in the formatted value.
+
+  ## Formatting
+
+  `format` displays the value through the same formatter as `FlintUI.number`.
+  `decimal` groups the number; `currency` also adds the currency label and
+  requires `currency` as an ISO 4217 code. `locale`, `currency_display`, and
+  `use_grouping` select the presentation.
+
+      <.number_input name="price" value={12.5} format="currency" currency="USD" />
+
+  The form still submits the plain value: the hook keeps the raw control
+  hidden, shows the formatted value while the field is not focused, and
+  switches to an editable localized number on focus. Without the hook the
+  field renders the raw value.
+
+  The built-in formatter is English and ignores `locale`; configure
+  `:flint_ui, :number` for another locale and set `locale` so the hook's browser
+  formatting agrees. The hook formats with `Intl.NumberFormat`, so a custom
+  server formatter is not used while editing.
 
   ## Affixes and icons
 
@@ -79,10 +101,11 @@ defmodule FlintUI.Base.NumberInput do
   ## Accessibility and keyboard
 
   The input exposes `role="spinbutton"` with `aria-valuemin`, `aria-valuemax`,
-  `aria-valuenow`, and `aria-valuetext`. The stepper buttons are named and point
-  at the input with `aria-controls`; they stay out of the tab order, so the field
-  is one tab stop. `disabled` disables the input and the steppers; `readonly`
-  keeps the value selectable and submitted but stops editing and stepping.
+  `aria-valuenow`, and `aria-valuetext`. With `format` set, `aria-valuetext`
+  carries the formatted value. The stepper buttons are named and point at the
+  input with `aria-controls`; they stay out of the tab order, so the field is one
+  tab stop. `disabled` disables the input and the steppers; `readonly` keeps the
+  value selectable and submitted but stops editing and stepping.
 
   - `Tab` - moves focus into and out of the field.
   - `ArrowUp` / `ArrowDown` - step by `step`.
@@ -95,8 +118,16 @@ defmodule FlintUI.Base.NumberInput do
   use FlintUI.Component
 
   alias FlintUI.Field
+  alias FlintUI.Format.Number, as: NumberFormat
 
   @controls ~w(none start end both)
+  @formats %{"decimal" => :decimal, "currency" => :currency}
+  @currency_displays %{
+    "symbol" => :symbol,
+    "code" => :code,
+    "name" => :name,
+    "narrow_symbol" => :narrow_symbol
+  }
   @default_step 1
   @default_increment_label "Increase"
   @default_decrement_label "Decrease"
@@ -156,7 +187,8 @@ defmodule FlintUI.Base.NumberInput do
         %Meta.PartAttr{
           name: "[data-step]",
           value: "number",
-          description: "The step, including its decimal precision, read by the hook."
+          description:
+            "The step, including its decimal precision, read by the hook. Defaults to the currency's minor unit when `format` is `currency`."
         },
         %Meta.PartAttr{
           name: "[data-large-step]",
@@ -182,6 +214,31 @@ defmodule FlintUI.Base.NumberInput do
           name: "[data-select-on-focus]",
           value: "boolean",
           description: "Present when the value is selected when the input gains focus."
+        },
+        %Meta.PartAttr{
+          name: "[data-format]",
+          value: "decimal | currency",
+          description: "The display format read by the hook. Omitted when no format is set."
+        },
+        %Meta.PartAttr{
+          name: "[data-currency]",
+          value: "string",
+          description: "The ISO currency code, when `format` is `currency`."
+        },
+        %Meta.PartAttr{
+          name: "[data-currency-display]",
+          value: "symbol | code | name | narrow_symbol",
+          description: "The currency label display, when `format` is `currency`."
+        },
+        %Meta.PartAttr{
+          name: "[data-use-grouping]",
+          value: ~s("false"),
+          description: "Present when thousands grouping is off."
+        },
+        %Meta.PartAttr{
+          name: "[data-locale]",
+          value: "string",
+          description: "The locale, when one is set and a format is active."
         },
         %Meta.PartAttr{
           name: "[data-disabled]",
@@ -456,6 +513,19 @@ defmodule FlintUI.Base.NumberInput do
           description: "Set when the field has errors."
         }
       ],
+      raw: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "raw",
+          description:
+            "The hidden raw input rendered when a format is set. The hook moves `name` here so the form submits the plain value while the visible control shows the formatted text."
+        },
+        %Meta.PartAttr{
+          name: "type",
+          value: ~s("hidden"),
+          description: "The raw value input is hidden."
+        }
+      ],
       suffix: [
         %Meta.PartAttr{
           name: "[data-part]",
@@ -603,6 +673,14 @@ defmodule FlintUI.Base.NumberInput do
         "data-allow-negative" => settings.allow_negative,
         "data-allow-decimal" => settings.allow_decimal,
         "data-select-on-focus" => settings.select_on_focus,
+        "data-format" => settings.format && Atom.to_string(settings.format.format),
+        "data-currency" => settings.format && settings.format.currency,
+        "data-currency-display" =>
+          settings.format && settings.format.currency &&
+            Atom.to_string(settings.format.currency_display),
+        "data-use-grouping" =>
+          if(settings.format && not settings.format.use_grouping, do: "false"),
+        "data-locale" => settings.format && settings.format.locale,
         "data-disabled" => settings.disabled,
         "data-readonly" => settings.readonly,
         "data-required" => settings.required,
@@ -666,6 +744,9 @@ defmodule FlintUI.Base.NumberInput do
       },
       control: %{
         "data-part" => "control"
+      },
+      raw: %{
+        "data-part" => "raw"
       },
       suffix: %{
         "data-part" => "suffix",
@@ -758,8 +839,9 @@ defmodule FlintUI.Base.NumberInput do
     doc: "The largest allowed value. Defaults to none."
 
   attr :step, :any,
-    default: @default_step,
-    doc: "The amount added or removed by a step. Also sets the decimal precision used on blur."
+    default: nil,
+    doc:
+      "The amount added or removed by a step. Also sets the decimal precision used on blur. Defaults to `1`, or the currency's minor unit when `format` is `currency` and decimals are allowed."
 
   attr :large_step, :any,
     default: nil,
@@ -777,12 +859,36 @@ defmodule FlintUI.Base.NumberInput do
   attr :prefix, :string,
     default: nil,
     doc:
-      "Decorative text shown immediately before the value. It is not submitted; the value stays a plain number."
+      "Decorative text shown immediately before the value. It is not submitted; the value stays a plain number. For money, prefer `format=\"currency\"`."
 
   attr :suffix, :string,
     default: nil,
     doc:
       "Decorative text shown immediately after the value. It is not submitted; the value stays a plain number."
+
+  attr :format, :string,
+    default: nil,
+    values: [nil, "decimal", "currency"],
+    doc:
+      "How the value is displayed when the field is not focused. `decimal` groups and localizes the number; `currency` also adds the currency label. Omit to display the raw value."
+
+  attr :currency, :string,
+    default: nil,
+    doc: "The ISO 4217 currency code, required when `format` is `currency`."
+
+  attr :currency_display, :string,
+    default: "symbol",
+    values: ~w(symbol code name narrow_symbol),
+    doc: "How the currency is labelled when `format` is `currency`."
+
+  attr :use_grouping, :boolean,
+    default: true,
+    doc: "Whether thousands are grouped when a format is set."
+
+  attr :locale, :string,
+    default: nil,
+    doc:
+      "The locale passed to the formatter and used by the hook while editing. The built-in server formatter is English and ignores it."
 
   attr :select_on_focus, :boolean,
     default: false,
@@ -930,6 +1036,13 @@ defmodule FlintUI.Base.NumberInput do
           spellcheck="false"
           autocapitalize="off"
         />
+        <input
+          :if={@formatting}
+          {@flint_parts[:raw]}
+          type="hidden"
+          value={@value}
+          disabled={@disabled}
+        />
         <span :if={@suffix} {@flint_parts[:suffix]}>{@suffix}</span>
         <span :if={present?(render_slot(@end_slot))} {@flint_parts[:end]}>{render_slot(@end_slot)}</span>
         <.step_controls
@@ -1045,6 +1158,7 @@ defmodule FlintUI.Base.NumberInput do
       |> Field.put_present(:class, Map.get(assigns, :class))
 
     value_number = parse_number(value)
+    formatted = formatted_value(value, settings)
     at_min = at_min?(value, settings)
     at_max = at_max?(value, settings)
     split? = settings.controls in ["start", "end"]
@@ -1081,7 +1195,8 @@ defmodule FlintUI.Base.NumberInput do
       aria_valuemin: number_string(settings.min),
       aria_valuemax: number_string(settings.max),
       aria_valuenow: value_number && number_string(value_number),
-      aria_valuetext: value_text(value, assigns),
+      aria_valuetext: value_text(value, assigns, formatted),
+      formatting: not is_nil(settings.format),
       increment_disabled: settings.disabled or settings.readonly or at_max,
       decrement_disabled: settings.disabled or settings.readonly or at_min
     )
@@ -1112,14 +1227,25 @@ defmodule FlintUI.Base.NumberInput do
   defp settings(assigns) do
     min = number_attr!(assigns, :min)
     max = number_attr!(assigns, :max)
-    step_string = number_source(assigns, :step) || to_string(@default_step)
+    allow_negative = Map.get(assigns, :allow_negative, true)
+    allow_decimal = Map.get(assigns, :allow_decimal, true)
+    format = format!(Map.get(assigns, :format))
+    format = format && resolve_format!(assigns, format)
+    currency_digits = currency_digits(format)
+
+    default_step =
+      if format && format.format == :currency && allow_decimal && currency_digits != nil do
+        minor_step_string(currency_digits)
+      else
+        to_string(@default_step)
+      end
+
+    step_string = number_source(assigns, :step) || default_step
     step = parse_number!(step_string, :step)
     large_step_string = number_source(assigns, :large_step)
     small_step_string = number_source(assigns, :small_step)
     large_step = large_step_string && parse_number!(large_step_string, :large_step)
     small_step = small_step_string && parse_number!(small_step_string, :small_step)
-    allow_negative = Map.get(assigns, :allow_negative, true)
-    allow_decimal = Map.get(assigns, :allow_decimal, true)
 
     if step <= 0 do
       raise ArgumentError, "expected step to be a positive number, got: #{inspect(step_string)}"
@@ -1155,11 +1281,30 @@ defmodule FlintUI.Base.NumberInput do
             "expected an integer small_step when allow_decimal is false, got: #{inspect(small_step_string)}"
     end
 
+    if format && format.format == :currency && allow_decimal do
+      validate_currency_step_precision!(:step, step_string, format.currency, currency_digits)
+
+      validate_currency_step_precision!(
+        :large_step,
+        large_step_string,
+        format.currency,
+        currency_digits
+      )
+
+      validate_currency_step_precision!(
+        :small_step,
+        small_step_string,
+        format.currency,
+        currency_digits
+      )
+    end
+
     effective_min =
       if not allow_negative and (is_nil(min) or min < 0), do: 0, else: min
 
     %{
       controls: Map.get(assigns, :controls, "both"),
+      format: format,
       min: effective_min,
       max: max,
       step: step,
@@ -1175,6 +1320,84 @@ defmodule FlintUI.Base.NumberInput do
       readonly: Map.get(assigns, :readonly, false),
       required: Map.get(assigns, :required, false)
     }
+  end
+
+  defp format!(nil), do: nil
+  defp format!(""), do: nil
+
+  defp format!(value) do
+    case Map.fetch(@formats, value) do
+      {:ok, format} ->
+        format
+
+      :error ->
+        raise ArgumentError,
+              "expected format to be one of #{inspect(Map.keys(@formats) |> Enum.sort())}, " <>
+                "got: #{inspect(value)}"
+    end
+  end
+
+  defp resolve_format!(assigns, format) do
+    NumberFormat.resolve!(0,
+      format: format,
+      currency: Map.get(assigns, :currency),
+      currency_display: currency_display!(Map.get(assigns, :currency_display, "symbol")),
+      use_grouping: Map.get(assigns, :use_grouping, true),
+      locale: Map.get(assigns, :locale)
+    )
+  end
+
+  defp currency_display!(nil), do: :symbol
+
+  defp currency_display!(value) do
+    case Map.fetch(@currency_displays, value) do
+      {:ok, display} ->
+        display
+
+      :error ->
+        raise ArgumentError,
+              "expected currency_display to be one of " <>
+                "#{inspect(Map.keys(@currency_displays) |> Enum.sort())}, " <>
+                "got: #{inspect(value)}"
+    end
+  end
+
+  defp currency_digits(%{format: :currency, currency: currency}) do
+    NumberFormat.currency_fraction_digits(currency)
+  end
+
+  defp currency_digits(_format), do: nil
+
+  defp minor_step_string(0), do: "1"
+
+  defp minor_step_string(digits) do
+    "0." <> String.duplicate("0", digits - 1) <> "1"
+  end
+
+  defp validate_currency_step_precision!(_key, nil, _currency, _digits), do: :ok
+
+  defp validate_currency_step_precision!(key, source, currency, digits) do
+    if decimal_places(source) > digits do
+      raise ArgumentError,
+            "expected #{key} to have at most #{digits} decimal places for currency " <>
+              "#{currency}, got: #{inspect(source)}"
+    end
+  end
+
+  defp decimal_places(source) do
+    {mantissa, exponent} =
+      case String.split(String.downcase(source), "e", parts: 2) do
+        [mantissa, exponent] -> {mantissa, String.to_integer(exponent)}
+        [mantissa] -> {mantissa, 0}
+      end
+
+    fraction =
+      case String.split(mantissa, ".", parts: 2) do
+        [_integer, fraction] -> String.length(fraction)
+        _ -> 0
+      end
+
+    max(0, fraction - exponent)
   end
 
   defp control_id(assigns) do
@@ -1286,14 +1509,27 @@ defmodule FlintUI.Base.NumberInput do
       if(settings.allow_decimal, do: "decimal", else: "numeric")
   end
 
-  defp value_text("", _assigns), do: nil
+  defp formatted_value(_value, %{format: nil}), do: nil
+  defp formatted_value("", _settings), do: nil
 
-  defp value_text(value, assigns) do
+  defp formatted_value(value, %{format: format}) do
+    case parse_number(value) do
+      nil -> nil
+      number -> NumberFormat.format_resolved!(%{format | value: number})
+    end
+  end
+
+  defp value_text("", _assigns, _formatted), do: nil
+
+  defp value_text(value, assigns, formatted) do
     prefix = Map.get(assigns, :prefix)
     suffix = Map.get(assigns, :suffix)
+    display = formatted || value
 
     if Field.present?(prefix) or Field.present?(suffix) do
-      "#{prefix}#{value}#{suffix}"
+      "#{prefix}#{display}#{suffix}"
+    else
+      formatted
     end
   end
 

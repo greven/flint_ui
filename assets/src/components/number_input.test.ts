@@ -15,6 +15,12 @@ interface SetupOptions {
   readonly?: boolean;
   prefix?: string;
   suffix?: string;
+  format?: string | null;
+  currency?: string | null;
+  currencyDisplay?: string | null;
+  locale?: string | null;
+  useGrouping?: boolean;
+  name?: string | null;
 }
 
 let hook: NumberInputHook | null = null;
@@ -34,6 +40,12 @@ function setup(options: SetupOptions = {}) {
     readonly = false,
     prefix = "",
     suffix = "",
+    format = null,
+    currency = null,
+    currencyDisplay = null,
+    locale = null,
+    useGrouping = true,
+    name = "quantity",
   } = options;
 
   document.body.innerHTML = `
@@ -42,6 +54,11 @@ function setup(options: SetupOptions = {}) {
       data-element="number_input"
       data-part="root"
       data-step="${step}"
+      ${format ? `data-format="${format}"` : ""}
+      ${currency ? `data-currency="${currency}"` : ""}
+      ${currencyDisplay ? `data-currency-display="${currencyDisplay}"` : ""}
+      ${locale ? `data-locale="${locale}"` : ""}
+      ${useGrouping ? "" : 'data-use-grouping="false"'}
       ${min !== null ? `data-min="${min}"` : ""}
       ${max !== null ? `data-max="${max}"` : ""}
       ${largeStep !== null ? `data-large-step="${largeStep}"` : ""}
@@ -61,10 +78,16 @@ function setup(options: SetupOptions = {}) {
           id="control"
           data-part="control"
           type="text"
+          ${name !== null ? `name="${name}"` : ""}
           value="${value}"
           ${disabled ? "disabled" : ""}
           ${readonly ? "readonly" : ""}
         />
+        ${
+          format
+            ? `<input data-part="raw" type="hidden" value="${value}" ${disabled ? "disabled" : ""} />`
+            : ""
+        }
         ${suffix ? `<span data-part="suffix">${suffix}</span>` : ""}
         <div data-part="controls" data-position="end">
           <button data-part="increment" type="button" tabindex="-1">+</button>
@@ -75,6 +98,7 @@ function setup(options: SetupOptions = {}) {
 
   const el = document.getElementById("number-input") as HTMLElement;
   const control = document.getElementById("control") as HTMLInputElement;
+  const raw = el.querySelector<HTMLInputElement>('[data-part="raw"]');
   const increment = el.querySelector<HTMLButtonElement>('[data-part="increment"]')!;
   const decrement = el.querySelector<HTMLButtonElement>('[data-part="decrement"]')!;
   const view = { isDead: false, liveSocket: {} };
@@ -86,7 +110,7 @@ function setup(options: SetupOptions = {}) {
   hook = new NumberInputHook(view as never, el);
   hook.mounted();
 
-  return { el, control, increment, decrement, changes };
+  return { el, control, raw, increment, decrement, changes };
 }
 
 function pointer(target: Element, init: MouseEventInit = {}) {
@@ -327,5 +351,161 @@ describe("NumberInput hook", () => {
     expect(control.getAttribute("aria-valuenow")).toBe("10");
     expect(el.hasAttribute("data-at-max")).toBe(true);
     expect(increment.disabled).toBe(true);
+  });
+
+  it("leaves the control named and unformatted without a format", () => {
+    const { control, raw } = setup({ value: "2" });
+
+    expect(control.getAttribute("name")).toBe("quantity");
+    expect(raw).toBeNull();
+  });
+
+  it("formats on blur while the raw input holds the submitted value", () => {
+    const { control, raw, changes } = setup({
+      value: "1234.5",
+      step: "0.01",
+      format: "currency",
+      currency: "USD",
+      locale: "en-US",
+      name: "price",
+    });
+
+    expect(control.value).toBe("$1,234.50");
+    expect(raw!.value).toBe("1234.5");
+    expect(raw!.getAttribute("name")).toBe("price");
+    expect(control.hasAttribute("name")).toBe(false);
+    expect(control.getAttribute("aria-valuetext")).toBe("$1,234.50");
+
+    control.focus();
+    expect(control.value).toBe("1234.5");
+
+    control.value = "1234.6";
+    control.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(raw!.value).toBe("1234.6");
+
+    control.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    expect(control.value).toBe("$1,234.60");
+    expect(raw!.value).toBe("1234.6");
+    expect(control.getAttribute("aria-valuetext")).toBe("$1,234.60");
+    expect(changes.input).toBe(1);
+  });
+
+  it("uses the locale decimal separator while editing", () => {
+    const { control, raw } = setup({
+      value: "1234.5",
+      step: "0.01",
+      format: "currency",
+      currency: "EUR",
+      locale: "de-DE",
+    });
+    const formatter = new Intl.NumberFormat("de-DE", {
+      style: "currency",
+      currency: "EUR",
+    });
+
+    expect(control.value).toBe(formatter.format(1234.5));
+
+    control.focus();
+    expect(control.value).toBe("1234,5");
+
+    control.value = "1234,6";
+    control.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(raw!.value).toBe("1234.6");
+
+    control.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    expect(control.value).toBe(formatter.format(1234.6));
+  });
+
+  it("steps the hidden raw value while the formatted control is focused", () => {
+    const { control, raw, increment } = setup({
+      value: "10",
+      step: "0.01",
+      format: "currency",
+      currency: "USD",
+      locale: "en-US",
+    });
+
+    pointer(increment);
+    expect(raw!.value).toBe("10.01");
+    expect(control.value).toBe("10.01");
+
+    control.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    expect(control.value).toBe("$10.01");
+  });
+
+  it("accepts pasted grouped currency text", () => {
+    const { control, raw } = setup({
+      value: "",
+      step: "0.01",
+      format: "currency",
+      currency: "USD",
+      locale: "en-US",
+    });
+
+    control.focus();
+    control.value = "$1,234.56";
+    control.dispatchEvent(new Event("input", { bubbles: true }));
+
+    expect(control.value).toBe("1234.56");
+    expect(raw!.value).toBe("1234.56");
+
+    control.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    expect(control.value).toBe("$1,234.56");
+  });
+
+  it("keeps cents on blur even with a whole-unit step", () => {
+    const { control, raw } = setup({
+      value: "",
+      step: "1",
+      format: "currency",
+      currency: "USD",
+      locale: "en-US",
+    });
+
+    control.focus();
+    control.value = "12.34";
+    control.dispatchEvent(new Event("input", { bubbles: true }));
+    control.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+
+    expect(raw!.value).toBe("12.34");
+    expect(control.value).toBe("$12.34");
+  });
+
+  it("reclaims the name after a server patch restores it on the control", () => {
+    const { control, raw } = setup({
+      value: "2",
+      step: "0.01",
+      format: "currency",
+      currency: "USD",
+      locale: "en-US",
+      name: "price",
+    });
+
+    control.setAttribute("name", "price");
+    raw!.removeAttribute("name");
+    control.value = "2";
+    hook?.updated();
+
+    expect(raw!.getAttribute("name")).toBe("price");
+    expect(control.hasAttribute("name")).toBe(false);
+    expect(control.value).toBe("$2.00");
+  });
+
+  it("restores the control name when the format is removed", () => {
+    const { el, control, raw } = setup({
+      value: "2",
+      step: "0.01",
+      format: "currency",
+      currency: "USD",
+      locale: "en-US",
+      name: "price",
+    });
+
+    el.removeAttribute("data-format");
+    raw!.remove();
+    control.value = "2";
+    hook?.updated();
+
+    expect(control.getAttribute("name")).toBe("price");
   });
 });

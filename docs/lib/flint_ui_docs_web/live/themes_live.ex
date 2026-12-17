@@ -193,6 +193,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                   </.item>
                 </.item_group>
               </.card>
+
               <.card variant="solid">
                 <:title>Upcoming</:title>
                 <:description>Your Rent is Due!</:description>
@@ -205,7 +206,55 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
             <%!-- Column 4 --%>
             <div class="fl-flex fl-flex-col fl-gap-lg">
-              <.card variant="solid"></.card>
+              <.card variant="solid">
+                <:title>Transfer Money</:title>
+                <:description>Transfer funds between accounts</:description>
+
+                <.field_group>
+                  <.number_input
+                    id="transfer-funds"
+                    name="amount"
+                    value="1516.23"
+                    label="Amount"
+                    hint="Max. 10K"
+                    min={0}
+                    max={10_000}
+                    select_on_focus
+                    format="currency"
+                    currency="EUR"
+                    locale="pt-PT"
+                    color="primary"
+                  />
+                  <.select
+                    id="transnfer-funds-from"
+                    label="From"
+                    options={[
+                      %{value: "jack", label: "Jack Shephard • 4815"},
+                      %{value: "jin", label: "Jin-Soo Kwon • 1623"},
+                      %{value: "locke", label: "John Locke • 4248"}
+                    ]}
+                    value="jack"
+                    align_item_with_trigger
+                  />
+
+                  <.select
+                    id="transnfer-funds-to"
+                    label="To"
+                    options={[
+                      %{value: "kate", label: "Kate Austen • 1516"},
+                      %{value: "sun", label: "Sun-Hwa Kwon • 2342"},
+                      %{value: "sayid", label: "Sayid Jarrah • 8151"}
+                    ]}
+                    value="kate"
+                    align_item_with_trigger
+                  />
+
+                  <div class="fl-w-full fl-flex fl-flex-row fl-justify-between">
+                    <div class="fl-text-muted fl-text-sm">Transaction Fee</div>
+                    <.number value="42" class="fl-text-sm" format="currency" currency="EUR" />
+                  </div>
+                </.field_group>
+              </.card>
               <.card variant="solid"></.card>
               <.card variant="solid"></.card>
             </div>

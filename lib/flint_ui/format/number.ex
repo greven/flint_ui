@@ -181,6 +181,11 @@ defmodule FlintUI.Format.Number do
   def number_string(value) when is_integer(value), do: Integer.to_string(value)
   def number_string(value) when is_float(value), do: Float.to_string(value)
 
+  @doc false
+  def currency_fraction_digits(currency) when is_binary(currency) do
+    currency_digits(String.upcase(currency))
+  end
+
   defp enum!(value, name, allowed) do
     if value in allowed do
       value

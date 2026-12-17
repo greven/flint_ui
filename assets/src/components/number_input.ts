@@ -1,6 +1,7 @@
 import { FlintHook } from "../lib/core";
 
 type StepKind = "normal" | "large" | "small";
+type CurrencyDisplay = "symbol" | "code" | "name" | "narrowSymbol";
 
 const HOLD_DELAY = 500;
 const HOLD_INTERVAL = 80;
@@ -15,11 +16,40 @@ export class NumberInput extends FlintHook {
   private controller: AbortController | null = null;
   private holdTimeout: number | null = null;
   private holdInterval: number | null = null;
+  private formatterKey = "";
+  private cachedFormatter: Intl.NumberFormat | null = null;
+  private claimedName: string | null = null;
 
   private get control(): HTMLInputElement | null {
-    return this.parts.control instanceof HTMLInputElement
-      ? this.parts.control
-      : null;
+    return this.parts.control instanceof HTMLInputElement ? this.parts.control : null;
+  }
+
+  private get rawControl(): HTMLInputElement | null {
+    return this.parts.raw instanceof HTMLInputElement ? this.parts.raw : null;
+  }
+
+  private get format(): string | null {
+    return this.el.getAttribute("data-format");
+  }
+
+  private get currency(): string | null {
+    return this.el.getAttribute("data-currency");
+  }
+
+  private get currencyDisplay(): string | null {
+    return this.el.getAttribute("data-currency-display");
+  }
+
+  private get locale(): string {
+    return this.el.getAttribute("data-locale") || "en";
+  }
+
+  private get useGrouping(): boolean {
+    return this.el.getAttribute("data-use-grouping") !== "false";
+  }
+
+  private get formatting(): boolean {
+    return this.format !== null && this.rawControl !== null;
   }
 
   private get disabled(): boolean {
@@ -69,7 +99,12 @@ export class NumberInput extends FlintHook {
     const small = this.numberData("small-step");
     if (small && small > 0) return small;
     if (!this.allowDecimal) return this.step;
-    return this.round(this.step / 10, this.stepPrecision() + 1);
+
+    const derived = this.round(this.step / 10, this.stepPrecision() + 1);
+    const digits = this.currencyDigits();
+    if (digits !== null) return Math.max(derived, 10 ** -digits);
+
+    return derived;
   }
 
   mounted(): void {
@@ -89,12 +124,14 @@ export class NumberInput extends FlintHook {
     window.addEventListener("pointerup", this.handlePointerUp, options);
     window.addEventListener("pointercancel", this.handlePointerUp, options);
 
+    this.activateFormatting();
     this.sync();
   }
 
   updated(): void {
     this.refreshParts();
     this.stopHold();
+    this.activateFormatting();
     this.sync();
   }
 
@@ -102,6 +139,20 @@ export class NumberInput extends FlintHook {
     this.stopHold();
     this.controller?.abort();
     this.controller = null;
+
+    const control = this.control;
+    const raw = this.rawControl;
+    const name = this.claimedName ?? (raw ? raw.getAttribute("name") : null);
+
+    if (control && name !== null) {
+      if (raw) {
+        control.value = raw.value;
+        raw.removeAttribute("name");
+      }
+
+      control.setAttribute("name", name);
+      this.claimedName = null;
+    }
   }
 
   private numberData(name: string): number | null {
@@ -110,6 +161,217 @@ export class NumberInput extends FlintHook {
 
     const value = Number(raw);
     return Number.isFinite(value) ? value : null;
+  }
+
+  private activateFormatting(): void {
+    if (!this.formatting) {
+      this.releaseFormatting();
+      return;
+    }
+
+    const control = this.control;
+    const raw = this.rawControl;
+    if (!control || !raw) return;
+
+    this.claimName();
+
+    if (document.activeElement === control && !this.readonly) {
+      this.renderEditable();
+    } else {
+      this.renderFormatted();
+    }
+  }
+
+  private claimName(): void {
+    const control = this.control;
+    const raw = this.rawControl;
+    if (!control || !raw) return;
+
+    const name = control.getAttribute("name");
+    if (name !== null) {
+      this.claimedName = name;
+      raw.setAttribute("name", name);
+      control.removeAttribute("name");
+    }
+
+    const form = control.getAttribute("form");
+    if (form === null) {
+      raw.removeAttribute("form");
+    } else {
+      raw.setAttribute("form", form);
+    }
+  }
+
+  private releaseFormatting(): void {
+    const control = this.control;
+    if (!control || this.claimedName === null) return;
+
+    if (!control.hasAttribute("name")) {
+      control.setAttribute("name", this.claimedName);
+    }
+
+    this.claimedName = null;
+  }
+
+  private renderFormatted(): void {
+    const control = this.control;
+    const raw = this.rawControl;
+    if (!control || !raw) return;
+
+    control.value = raw.value === "" ? "" : this.formatRaw(raw.value);
+  }
+
+  private renderEditable(): void {
+    const control = this.control;
+    const raw = this.rawControl;
+    if (!control || !raw) return;
+
+    control.value = this.editableValue(raw.value);
+  }
+
+  private renderControlDisplay(): void {
+    if (document.activeElement === this.control && !this.readonly) {
+      this.renderEditable();
+    } else {
+      this.renderFormatted();
+    }
+  }
+
+  private editableValue(raw: string): string {
+    if (!this.formatting || raw === "") return raw;
+    return raw.replace(".", this.decimalSeparator());
+  }
+
+  private rawValue(): string {
+    if (this.formatting) return this.rawControl!.value;
+    return this.control?.value ?? "";
+  }
+
+  private formatRaw(value: string): string {
+    const parsed = this.parse(value);
+    if (parsed === null) return value;
+
+    const formatter = this.numberFormatter();
+    if (!formatter) return value;
+
+    try {
+      return formatter.format(parsed);
+    } catch {
+      return value;
+    }
+  }
+
+  private numberFormatter(): Intl.NumberFormat | null {
+    const format = this.format;
+    if (!format) return null;
+
+    const key = [
+      format,
+      this.currency ?? "",
+      this.currencyDisplay ?? "",
+      this.locale,
+      String(this.useGrouping),
+    ].join("|");
+
+    if (key === this.formatterKey) return this.cachedFormatter;
+    this.formatterKey = key;
+
+    const options: Intl.NumberFormatOptions = {
+      style: format === "currency" || format === "percent" ? format : "decimal",
+      useGrouping: this.useGrouping,
+    };
+
+    if (this.currency) options.currency = this.currency;
+
+    const display = this.currencyDisplay;
+    if (display) {
+      options.currencyDisplay =
+        display === "narrow_symbol" ? "narrowSymbol" : (display as CurrencyDisplay);
+    }
+
+    try {
+      this.cachedFormatter = new Intl.NumberFormat(this.locale, options);
+    } catch {
+      this.cachedFormatter = null;
+    }
+
+    return this.cachedFormatter;
+  }
+
+  private decimalSeparator(): string {
+    try {
+      const formatter = new Intl.NumberFormat(this.locale);
+      const decimal = formatter.formatToParts(1.1).find((part) => part.type === "decimal");
+      return decimal?.value ?? ".";
+    } catch {
+      return ".";
+    }
+  }
+
+  private currencyDigits(): number | null {
+    if (this.format !== "currency") return null;
+
+    const formatter = this.numberFormatter();
+    if (!formatter) return null;
+
+    return formatter.resolvedOptions().maximumFractionDigits ?? null;
+  }
+
+  private sanitizeFormatted(value: string): { editable: string; raw: string } {
+    const decimal = this.decimalSeparator();
+    let editable = "";
+    let raw = "";
+    let hasMinus = false;
+    let hasDecimal = false;
+
+    for (const char of value) {
+      if (char >= "0" && char <= "9") {
+        editable += char;
+        raw += char;
+      } else if (char === "-" && this.allowNegative && !hasMinus && raw === "") {
+        editable += char;
+        raw += char;
+        hasMinus = true;
+      } else if (char === decimal && this.allowDecimal && !hasDecimal) {
+        editable += char;
+        raw += ".";
+        hasDecimal = true;
+      }
+    }
+
+    return { editable, raw };
+  }
+
+  private valueCharCount(value: string, end: number): number {
+    const decimal = this.decimalSeparator();
+    let count = 0;
+
+    for (const char of Array.from(value.slice(0, end))) {
+      if ((char >= "0" && char <= "9") || char === "-" || char === decimal) {
+        count += 1;
+      }
+    }
+
+    return count;
+  }
+
+  private caretAfterValueChars(value: string, count: number): number {
+    if (count <= 0) return 0;
+
+    const decimal = this.decimalSeparator();
+    let seen = 0;
+    let index = 0;
+
+    for (const char of Array.from(value)) {
+      if ((char >= "0" && char <= "9") || char === "-" || char === decimal) {
+        seen += 1;
+      }
+
+      index += char.length;
+      if (seen >= count) break;
+    }
+
+    return index;
   }
 
   private decimalPlaces(value: string): number {
@@ -131,6 +393,9 @@ export class NumberInput extends FlintHook {
   // small step is not rounded away when the field loses focus.
   private valuePrecision(): number {
     if (!this.allowDecimal) return 0;
+
+    const digits = this.currencyDigits();
+    if (digits !== null) return digits;
 
     return Math.max(
       this.stepPrecision(),
@@ -155,19 +420,13 @@ export class NumberInput extends FlintHook {
 
   private parse(value: string): number | null {
     const trimmed = value.trim();
-    if (
-      trimmed === "" ||
-      trimmed === "-" ||
-      trimmed === "." ||
-      trimmed === "-."
-    )
-      return null;
+    if (trimmed === "" || trimmed === "-" || trimmed === "." || trimmed === "-.") return null;
 
     const parsed = Number(trimmed);
     return Number.isFinite(parsed) ? parsed : null;
   }
 
-  private format(value: number): string {
+  private numberString(value: number): string {
     if (Object.is(value, -0)) return "0";
     return String(value);
   }
@@ -186,12 +445,7 @@ export class NumberInput extends FlintHook {
     for (const char of value) {
       if (char >= "0" && char <= "9") {
         result += char;
-      } else if (
-        char === "-" &&
-        this.allowNegative &&
-        !hasMinus &&
-        result === ""
-      ) {
+      } else if (char === "-" && this.allowNegative && !hasMinus && result === "") {
         result += "-";
         hasMinus = true;
       } else if (char === "." && this.allowDecimal && !hasDot) {
@@ -207,15 +461,29 @@ export class NumberInput extends FlintHook {
     const control = this.control;
     if (!control) return;
 
+    if (this.formatting) {
+      const raw = this.rawControl!;
+
+      if (raw.value !== value) {
+        raw.value = value;
+        this.renderControlDisplay();
+        control.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+        if (dispatchChange) {
+          control.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+        }
+      } else {
+        this.renderControlDisplay();
+      }
+
+      this.sync();
+      return;
+    }
+
     if (control.value !== value) {
       control.value = value;
-      control.dispatchEvent(
-        new Event("input", { bubbles: true, composed: true }),
-      );
+      control.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
       if (dispatchChange) {
-        control.dispatchEvent(
-          new Event("change", { bubbles: true, composed: true }),
-        );
+        control.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
       }
     }
 
@@ -228,42 +496,37 @@ export class NumberInput extends FlintHook {
     const control = this.control;
     if (!control) return;
 
-    const delta =
-      kind === "large"
-        ? this.largeStep
-        : kind === "small"
-          ? this.smallStep
-          : this.step;
-    const current = this.parse(control.value);
+    const delta = kind === "large" ? this.largeStep : kind === "small" ? this.smallStep : this.step;
+    const raw = this.rawValue();
+    const current = this.parse(raw);
 
     if (current === null) {
-      this.setValue(this.format(this.startValue()), true);
+      this.setValue(this.numberString(this.startValue()), true);
       return;
     }
 
     // Keep any precision already in the value or the applied step, so a small
     // step followed by a normal step does not drop its fractional part.
-    const precision = Math.max(
-      this.precisionFor(delta),
-      this.decimalPlaces(control.value),
-    );
+    const precision = Math.max(this.precisionFor(delta), this.decimalPlaces(raw));
     const next = this.clamp(this.round(current + direction * delta, precision));
-    this.setValue(this.format(next), true);
+    this.setValue(this.numberString(next), true);
   }
 
   private normalizeOnBlur(): void {
     const control = this.control;
     if (!control || this.disabled || this.readonly) return;
 
-    const parsed = this.parse(control.value);
+    const parsed = this.parse(this.rawValue());
 
     if (parsed === null) {
       this.setValue("", true);
+      if (this.formatting) this.renderFormatted();
       return;
     }
 
     const precision = this.valuePrecision();
-    this.setValue(this.format(this.clamp(this.round(parsed, precision))), true);
+    this.setValue(this.numberString(this.clamp(this.round(parsed, precision))), true);
+    if (this.formatting) this.renderFormatted();
   }
 
   private sync(): void {
@@ -272,7 +535,7 @@ export class NumberInput extends FlintHook {
     const control = this.control;
     if (!control) return;
 
-    const value = control.value;
+    const value = this.rawValue();
     const parsed = this.parse(value);
     const min = this.min;
     const max = this.max;
@@ -289,15 +552,12 @@ export class NumberInput extends FlintHook {
       control.setAttribute("aria-valuenow", String(parsed));
     }
 
-    const prefix =
-      this.el.querySelector<HTMLElement>('[data-part="prefix"]')?.textContent ??
-      "";
-    const suffix =
-      this.el.querySelector<HTMLElement>('[data-part="suffix"]')?.textContent ??
-      "";
+    const prefix = this.el.querySelector<HTMLElement>('[data-part="prefix"]')?.textContent ?? "";
+    const suffix = this.el.querySelector<HTMLElement>('[data-part="suffix"]')?.textContent ?? "";
 
-    if (value !== "" && (prefix !== "" || suffix !== "")) {
-      control.setAttribute("aria-valuetext", `${prefix}${value}${suffix}`);
+    if (value !== "" && (this.formatting || prefix !== "" || suffix !== "")) {
+      const display = this.formatting ? this.formatRaw(value) : value;
+      control.setAttribute("aria-valuetext", `${prefix}${display}${suffix}`);
     } else {
       control.removeAttribute("aria-valuetext");
     }
@@ -312,9 +572,7 @@ export class NumberInput extends FlintHook {
   }
 
   private buttons(part: "increment" | "decrement"): HTMLButtonElement[] {
-    return Array.from(
-      this.el.querySelectorAll<HTMLButtonElement>(`[data-part="${part}"]`),
-    );
+    return Array.from(this.el.querySelectorAll<HTMLButtonElement>(`[data-part="${part}"]`));
   }
 
   private buttonFromEvent(event: Event): HTMLButtonElement | null {
@@ -355,6 +613,23 @@ export class NumberInput extends FlintHook {
     const control = this.control;
     if (!control || event.target !== control) return;
 
+    if (this.formatting) {
+      const original = control.value;
+      const caret = control.selectionStart ?? original.length;
+      const { editable, raw } = this.sanitizeFormatted(original);
+      this.rawControl!.value = raw;
+
+      if (editable !== original) {
+        control.value = editable;
+        const next = this.caretAfterValueChars(editable, this.valueCharCount(original, caret));
+        control.setSelectionRange(next, next);
+        control.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+      }
+
+      this.sync();
+      return;
+    }
+
     const original = control.value;
     const sanitized = this.sanitize(original);
 
@@ -363,24 +638,45 @@ export class NumberInput extends FlintHook {
       control.value = sanitized;
       const next = Math.max(0, caret - (original.length - sanitized.length));
       control.setSelectionRange(next, next);
-      control.dispatchEvent(
-        new Event("input", { bubbles: true, composed: true }),
-      );
+      control.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
     }
 
     this.sync();
   };
 
   private handleFocusIn = (event: Event): void => {
-    if (event.target !== this.control || !this.selectOnFocus) return;
+    if (event.target !== this.control) return;
     if (this.disabled || this.readonly) return;
 
     const control = this.control;
     if (!control) return;
 
-    window.setTimeout(() => {
-      if (document.activeElement === control) control.select();
-    }, 0);
+    let caret: number | null = null;
+
+    if (this.formatting) {
+      const before = control.value;
+      const position = control.selectionStart ?? before.length;
+      const editable = this.editableValue(this.rawControl!.value);
+
+      if (editable !== before) {
+        const count = this.valueCharCount(before, position);
+        control.value = editable;
+        caret = this.caretAfterValueChars(editable, count);
+      }
+    }
+
+    if (this.selectOnFocus) {
+      window.setTimeout(() => {
+        if (document.activeElement === control) control.select();
+      }, 0);
+    } else if (caret !== null) {
+      const next = caret;
+      window.setTimeout(() => {
+        if (document.activeElement === control) {
+          control.setSelectionRange(next, next);
+        }
+      }, 0);
+    }
   };
 
   private handleFocusOut = (event: Event): void => {
@@ -395,11 +691,7 @@ export class NumberInput extends FlintHook {
     if (this.disabled || this.readonly) return;
 
     const kind: StepKind =
-      event.altKey && !event.shiftKey
-        ? "small"
-        : event.shiftKey
-          ? "large"
-          : "normal";
+      event.altKey && !event.shiftKey ? "small" : event.shiftKey ? "large" : "normal";
 
     switch (event.key) {
       case "ArrowUp":
@@ -422,7 +714,7 @@ export class NumberInput extends FlintHook {
         if (bound === null) return;
 
         event.preventDefault();
-        this.setValue(this.format(this.clamp(bound)), true);
+        this.setValue(this.numberString(this.clamp(bound)), true);
         break;
       }
     }
@@ -443,11 +735,7 @@ export class NumberInput extends FlintHook {
 
     const direction = button.dataset.part === "increment" ? 1 : -1;
     const kind: StepKind =
-      event.altKey && !event.shiftKey
-        ? "small"
-        : event.shiftKey
-          ? "large"
-          : "normal";
+      event.altKey && !event.shiftKey ? "small" : event.shiftKey ? "large" : "normal";
 
     this.stepValue(direction, kind);
     this.startHold(direction, kind);
@@ -477,11 +765,7 @@ export class NumberInput extends FlintHook {
     event.preventDefault();
     const direction = button.dataset.part === "increment" ? 1 : -1;
     const kind: StepKind =
-      event.altKey && !event.shiftKey
-        ? "small"
-        : event.shiftKey
-          ? "large"
-          : "normal";
+      event.altKey && !event.shiftKey ? "small" : event.shiftKey ? "large" : "normal";
     this.stepValue(direction, kind);
   };
 }
