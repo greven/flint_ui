@@ -21,10 +21,24 @@ defmodule FlintUIDocsWeb.ThemesLive do
   # align_item_with_trigger
   # />
 
+  @icon_sets [
+    %{value: "lucide", label: "Lucide"},
+    %{value: "heroicons", label: "Heroicons"},
+    %{value: "phosphor", label: "Phosphor"}
+  ]
+
   @impl true
   def mount(_params, _session, socket) do
-    {:ok, assign(socket, page_title: "Themes")}
+    {:ok, assign(socket, page_title: "Themes", icon_set: "lucide", icon_sets: @icon_sets)}
   end
+
+  @impl true
+  def handle_event("themes_icon_set", %{"value" => icon_set}, socket)
+      when icon_set in ["lucide", "heroicons", "phosphor"] do
+    {:noreply, assign(socket, :icon_set, icon_set)}
+  end
+
+  def handle_event("themes_icon_set", _params, socket), do: {:noreply, socket}
 
   @impl true
   def render(assigns) do
@@ -33,16 +47,49 @@ defmodule FlintUIDocsWeb.ThemesLive do
       <Layouts.site_header surface="transparent" outline={false} container={false} />
       <main>
         <div
+          id="theme-preview"
           class="fl-h-full fl-border fl-border-subtle fl-rounded-xl"
           style="padding: var(--fl-spacing-lg);"
         >
+          <div
+            id="themes-icon-set-picker"
+            class="fl-flex fl-justify-end"
+            style="margin-block-end: var(--fl-spacing-lg);"
+            phx-hook=".ThemesIconSet"
+          >
+            <.select
+              id="themes-icon-set"
+              name="icon_set"
+              label="Icon set"
+              options={@icon_sets}
+              value={@icon_set}
+              on_change="themes_icon_set"
+            />
+          </div>
+
+          <script :type={Phoenix.LiveView.ColocatedHook} name=".ThemesIconSet">
+            export default {
+              mounted() {
+                const stored = localStorage.getItem("phx:icon-set")
+                if (stored) this.pushEvent("themes_icon_set", { value: stored })
+
+                this.el.addEventListener("fl:select:change", (event) => {
+                  const value = event.detail && event.detail.value
+                  if (value) {
+                    window.dispatchEvent(new CustomEvent("phx:set-icon-set", { detail: value }))
+                  }
+                })
+              }
+            }
+          </script>
+
           <%!-- Column 1 --%>
           <div id="kitchen-sink" class="fl-grid fl-grid-cols-4">
             <div class="fl-flex fl-flex-col fl-gap-lg">
               <.card variant="solid" footer_layout="stack">
                 <.field_group legend="Payment Method" description="Post-Quantum secured!">
                   <.input name="name" label="Name" placeholder="Jack Shephard">
-                    <:inner_prefix><.icon name="lucide-user" /></:inner_prefix>
+                    <:inner_prefix><.icon name="fl-icon-user" /></:inner_prefix>
                   </.input>
                   <.input
                     name="car"
@@ -50,7 +97,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     placeholder="4 8 15 16 23 42"
                     help="Enter your lost card number"
                   >
-                    <:inner_prefix><.icon name="lucide-credit-card" /></:inner_prefix>
+                    <:inner_prefix><.icon name="fl-icon-card" /></:inner_prefix>
                   </.input>
                 </.field_group>
 
@@ -63,7 +110,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
               <.card variant="solid" class="fl-flex fl-flex-col fl-items-center fl-text-center">
                 <:header>
                   <.icon
-                    name="lucide-key-square"
+                    name="fl-icon-key"
                     variant="soft"
                     shape="circle"
                     color="primary"
@@ -92,13 +139,13 @@ defmodule FlintUIDocsWeb.ThemesLive do
             <div class="fl-flex fl-flex-col fl-gap-lg">
               <.card variant="solid">
                 <.empty
-                  icon="lucide-inbox"
+                  icon="fl-icon-inbox"
                   title="Inbox Zero"
                   description="You've done it Champion, you have won at life!"
                   size="sm"
                 >
                   <:actions>
-                    <.button variant="surface" size="sm" icon="lucide-rotate-ccw">Refresh</.button>
+                    <.button variant="surface" size="sm" icon="fl-icon-refresh">Refresh</.button>
                   </:actions>
                 </.empty>
               </.card>
