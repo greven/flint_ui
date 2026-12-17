@@ -2,6 +2,7 @@ defmodule FlintUI.Icons.Catalog do
   @moduledoc false
 
   # The built-in app-level vocabulary.
+  # Catalog list taken from NuxtUI!
   @catalog %{
     arrowDown: %{
       lucide_icons: "arrow-down",

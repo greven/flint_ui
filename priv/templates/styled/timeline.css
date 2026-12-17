@@ -17,8 +17,7 @@
             [content-end];
         column-gap: 0;
         row-gap: var(--fl-timeline-gap);
-        margin: 0;
-        padding: 0;
+        margin-block-start: var(--fl-spacing-xs);
         list-style: none;
         color: var(--fl-color-text);
         font-family: var(--fl-font-sans);

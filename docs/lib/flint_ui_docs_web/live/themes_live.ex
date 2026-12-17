@@ -127,49 +127,6 @@ defmodule FlintUIDocsWeb.ThemesLive do
           <div id="kitchen-sink" class="fl-grid fl-grid-cols-4">
             <%!-- Column 1 --%>
             <div class="fl-flex fl-flex-col fl-gap-lg">
-              <%!-- <.card id="themes-island" variant="solid" body="seamless" padded={false} spacing="sm">
-                <:section>
-                  <img
-                    src="https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=800&q=80"
-                    alt="A forested island at sunset"
-                    class="fl-block fl-w-full fl-aspect-video fl-object-cover"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </:section>
-                <:section>
-                  <div class="fl-flex fl-flex-col fl-gap-sm fl-px-md">
-                    <.heading as="h3" size="sm">The Island</.heading>
-                    <.text size="sm" color="muted">
-                      Six stations, one button, and a pressing need for a rescue boat.
-                    </.text>
-                    <div class="fl-grid fl-grid-cols-3 fl-gap-sm">
-                      <div class="fl-flex fl-flex-col">
-                        <.number value={108} size="xl" />
-                        <span class="fl-text-xs fl-text-muted fl-uppercase">minutes</span>
-                      </div>
-                      <div class="fl-flex fl-flex-col">
-                        <.number value={48} size="xl" />
-                        <span class="fl-text-xs fl-text-muted fl-uppercase">survivors</span>
-                      </div>
-                      <div class="fl-flex fl-flex-col">
-                        <.number value={6} size="xl" />
-                        <span class="fl-text-xs fl-text-muted fl-uppercase">stations</span>
-                      </div>
-                    </div>
-                    <.cluster justify="between" gap="sm">
-                      <.avatar_group label="Some of the survivors" size="sm" overlap="sm" ring>
-                        <.avatar alt="Jack Shephard" color="primary" />
-                        <.avatar alt="Kate Austen" color="warning" />
-                        <.avatar alt="John Locke" color="success" />
-                        <.avatar text="+45" alt="45 more survivors" color="neutral" />
-                      </.avatar_group>
-                      <.badge variant="soft" color="warning" pill>Day 44</.badge>
-                    </.cluster>
-                  </div>
-                </:section>
-              </.card> --%>
-
               <.card variant="solid" footer_layout="stack">
                 <.field_group legend="Payment Method" description="Post-Quantum secured!">
                   <.input name="name" label="Name" placeholder="Jack Shephard">
@@ -217,42 +174,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 </p>
               </.card>
 
-              <%!-- <.card variant="solid">
-                <:title>Find Your Way</:title>
-                <:description>Island hierarchy, in links.</:description>
-
-                <.stack gap="sm">
-                  <.breadcrumbs label="Station trail">
-                    <.breadcrumbs_item href="/themes">Island</.breadcrumbs_item>
-                    <.breadcrumbs_item href="#themes-station-log">DHARMA</.breadcrumbs_item>
-                    <.breadcrumbs_item current>The Swan</.breadcrumbs_item>
-                  </.breadcrumbs>
-
-                  <.navlist label="DHARMA stations" rail>
-                    <.navlist_group
-                      label="Active stations"
-                      icon={icon(:key, @icon_set)}
-                      collapsible={false}
-                    >
-                      <.navlist_item
-                        href="#themes-station-log"
-                        active
-                        icon={icon(:key, @icon_set)}
-                      >
-                        The Swan
-                      </.navlist_item>
-                      <.navlist_item href="#themes-station-log" icon={icon(:inbox, @icon_set)}>
-                        The Pearl
-                      </.navlist_item>
-                      <.navlist_item href="#themes-station-log" icon={icon(:reload, @icon_set)}>
-                        The Orchid
-                      </.navlist_item>
-                    </.navlist_group>
-                  </.navlist>
-                </.stack>
-              </.card> --%>
-              <%!--
-              <.card variant="solid">
+              <%!--<.card variant="solid">
                 <:title>The Numbers</:title>
                 <:description>4, 8, 15, 16, 23, 42. Do not use them in a lottery.</:description>
 
@@ -313,6 +235,49 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
             <%!-- Column 2 --%>
             <div class="fl-flex fl-flex-col fl-gap-lg">
+              <%!-- <.card id="themes-island" variant="solid" body="seamless" padded={false} spacing="sm">
+                <:section>
+                  <img
+                    src="https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=800&q=80"
+                    alt="A forested island at sunset"
+                    class="fl-block fl-w-full fl-aspect-video fl-object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </:section>
+                <:section>
+                  <div class="fl-flex fl-flex-col fl-gap-sm fl-px-md">
+                    <.heading as="h3" size="sm">The Island</.heading>
+                    <.text size="sm" color="muted">
+                      Six stations, one button, and a pressing need for a rescue boat.
+                    </.text>
+                    <div class="fl-grid fl-grid-cols-3 fl-gap-sm">
+                      <div class="fl-flex fl-flex-col">
+                        <.number value={108} size="xl" />
+                        <span class="fl-text-xs fl-text-muted fl-uppercase">minutes</span>
+                      </div>
+                      <div class="fl-flex fl-flex-col">
+                        <.number value={48} size="xl" />
+                        <span class="fl-text-xs fl-text-muted fl-uppercase">survivors</span>
+                      </div>
+                      <div class="fl-flex fl-flex-col">
+                        <.number value={6} size="xl" />
+                        <span class="fl-text-xs fl-text-muted fl-uppercase">stations</span>
+                      </div>
+                    </div>
+                    <.cluster justify="between" gap="sm">
+                      <.avatar_group label="Some of the survivors" size="sm" overlap="sm" ring>
+                        <.avatar alt="Jack Shephard" color="primary" />
+                        <.avatar alt="Kate Austen" color="warning" />
+                        <.avatar alt="John Locke" color="success" />
+                        <.avatar text="+45" alt="45 more survivors" color="neutral" />
+                      </.avatar_group>
+                      <.badge variant="soft" color="warning" pill>Day 44</.badge>
+                    </.cluster>
+                  </div>
+                </:section>
+              </.card> --%>
+
               <.card variant="solid">
                 <.empty
                   icon={icon(:inbox, @icon_set)}
@@ -383,7 +348,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 </.list>
               </.card> --%>
 
-              <%!-- <.card id="themes-station-log" variant="solid">
+              <.card id="themes-station-log" variant="solid">
                 <:title>Station Log</:title>
                 <:description>Three stations, one island.</:description>
 
@@ -410,107 +375,34 @@ defmodule FlintUIDocsWeb.ThemesLive do
                   </:panel>
                   <:panel value="orchid">
                     <p class="fl-text-sm fl-text-muted">
-                      The greenhouse. It does not grow plants; it moves time and rabbits.
+                      The greenhouse. It does not grow plants, it moves time and rabbits.
                     </p>
                   </:panel>
                 </.tabs>
-              </.card> --%>
+              </.card>
 
-              <%!-- <.card variant="solid">
-                <:title>Island FAQ</:title>
-                <:description>The questions nobody wants answered.</:description>
+              <.card variant="solid">
+                <:title>Frequently Asked Questions</:title>
+                <:description>The Island Edition</:description>
 
-                <.accordion id="themes-island-faq">
+                <.accordion id="themes-island-faq" variant="separated">
                   <.accordion_item id="themes-faq-island" label="Who built the stations?" expanded>
-                    <:panel>
-                      The DHARMA Initiative, back when the island was still a research project.
+                    <:panel class="fl-text-sm">
+                      The DHARMA Initiative.
                     </:panel>
                   </.accordion_item>
                   <.accordion_item id="themes-faq-smoke" label="What is the smoke monster?">
-                    <:panel>
-                      The security system, probably. Do not ask it for directions.
+                    <:panel class="fl-text-sm">
+                      The security system. Do not ask it for directions.
                     </:panel>
                   </.accordion_item>
                   <.accordion_item id="themes-faq-rescue" label="Will they ever be rescued?">
-                    <:panel>
+                    <:panel class="fl-text-sm">
                       Not before one more flashback and at least one more hatch.
                     </:panel>
                   </.accordion_item>
                 </.accordion>
-              </.card> --%>
-              <%!--
-              <.card variant="solid">
-                <:title>Hatch Controls</:title>
-                <:description>Everything is a button. Push one.</:description>
-
-                <.stack gap="sm">
-                  <.cluster gap="sm">
-                    <.dropdown label="Station actions" placement="bottom" align="start">
-                      <.dropdown_header>DHARMA</.dropdown_header>
-                      <.dropdown_item>Trace the signal</.dropdown_item>
-                      <.dropdown_item>Lock the hatch</.dropdown_item>
-                      <.dropdown_separator />
-                      <.dropdown_item intent="danger">Initiate purge</.dropdown_item>
-                    </.dropdown>
-
-                    <.indicator label="3" color="warning" size="sm">
-                      <.button
-                        variant="surface"
-                        size="sm"
-                        icon={icon(:inbox, @icon_set)}
-                        aria-label="Messages, 3 unread"
-                      >
-                        Messages
-                      </.button>
-                    </.indicator>
-
-                    <.tooltip text="The button must be pushed every 108 minutes." placement="top">
-                      <.button
-                        variant="surface"
-                        size="sm"
-                        square
-                        icon={icon(:info, @icon_set)}
-                        aria-label="Countdown help"
-                      />
-                    </.tooltip>
-                  </.cluster>
-
-                  <.popover id="themes-numbers-popover" placement="top">
-                    <.button variant="surface" size="sm">Why the numbers?</.button>
-                    <:content>
-                      <div class="fl-flex fl-flex-col fl-gap-xs">
-                        <strong class="fl-text-highlighted">The Valenzetti Equation</strong>
-                        <p class="fl-text-sm fl-text-muted">
-                          Six numbers that predict the end of the world. They also make a terrible
-                          lottery ticket.
-                        </p>
-                      </div>
-                    </:content>
-                  </.popover>
-
-                  <.cluster gap="sm">
-                    <.button
-                      variant="solid"
-                      color="primary"
-                      phx-click={FlintUI.open_modal("themes-hatch-modal")}
-                    >
-                      Open the hatch
-                    </.button>
-                    <.button
-                      variant="surface"
-                      phx-click={FlintUI.open_drawer("themes-station-drawer")}
-                    >
-                      Station drawer
-                    </.button>
-                    <.button
-                      variant="ghost"
-                      phx-click={FlintUI.show_toast("themes-pushed-toast")}
-                    >
-                      Sound the toast
-                    </.button>
-                  </.cluster>
-                </.stack>
-              </.card> --%>
+              </.card>
             </div>
 
             <%!-- Column 3 --%>
@@ -582,97 +474,38 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 </div>
               </.card>
 
-              <%!-- <.card variant="solid">
-                <:title>Rations</:title>
-                <:description>Stretch it until the rescue boat arrives.</:description>
-
-                <.stack gap="md">
-                  <.progress_group label="Supplies" max={100} show_status size="md">
-                    <:segment label="Water" value={68} color="info" />
-                    <:segment label="Food" value={41} color="warning" />
-                    <:segment label="Medicine" value={12} color="danger" />
-                  </.progress_group>
-
-                  <.progress label="Fresh water" value={62} color="info" show_status striped />
-
-                  <.slider
-                    id="themes-tail-share"
-                    name="themes_tail_share"
-                    label="Share with the Tail Section"
-                    min="0"
-                    max="100"
-                    value="35"
-                    show_tooltip
-                  />
-                </.stack>
-              </.card> --%>
-
-              <%!-- <.card variant="solid">
-                <:title>Return to the Island</:title>
-                <:description>Pick the day the plane goes back.</:description>
-
-                <.field_group legend="Flight 316" description="A one-way trip, probably.">
-                  <.date_picker
-                    id="themes-return-date"
-                    name="themes_return_date"
-                    label="Return date"
-                    value={~D[2008-01-24]}
-                    min={~D[2008-01-01]}
-                    clearable
-                  />
-                  <.known_date
-                    id="themes-crash-date"
-                    name="themes_crash_date"
-                    label="Date of the original crash"
-                    value={~D[2004-09-22]}
-                    help="For example 22 9 2004"
-                  />
-                </.field_group>
-              </.card> --%>
-
-              <%!-- <.card variant="solid">
+              <.card variant="solid">
                 <:title>Previously on Lost</:title>
                 <:description>Every event that mattered, in order.</:description>
 
-                <.scroll_area
-                  id="themes-timeline-scroll"
-                  class="fl-w-full"
-                  style="block-size: 18rem"
-                  aria_label="Island timeline"
-                  fade
-                >
-                  <.timeline size="sm">
-                    <.timeline_item state="completed" icon={icon(:success, @icon_set)}>
-                      <:opposite>Day 1</:opposite>
-                      <:title>Oceanic 815 breaks apart</:title>
-                      <:description>
-                        The plane crashed on an island that was not on any map.
-                      </:description>
-                    </.timeline_item>
-                    <.timeline_item state="completed" icon={icon(:key, @icon_set)}>
-                      <:opposite>Day 44</:opposite>
-                      <:title>The hatch is opened</:title>
-                      <:description>Locke steps into the light. The countdown starts.</:description>
-                    </.timeline_item>
-                    <.timeline_item state="current" icon={icon(:warning, @icon_set)}>
-                      <:opposite>Day 108</:opposite>
-                      <:title>The button must be pushed</:title>
-                      <:description>
-                        It has been
-                        <.relative_time
-                          at={~U[2004-09-22 08:00:00Z]}
-                          now={~U[2004-10-08 08:00:00Z]}
-                        /> since the crash.
-                      </:description>
-                    </.timeline_item>
-                  </.timeline>
-                </.scroll_area>
-              </.card> --%>
+                <.timeline>
+                  <.timeline_item state="completed" icon="lucide-plane">
+                    <:time>Day 1</:time>
+                    <:title>Oceanic 815</:title>
+                    <:description>
+                      The plane crashed on an island.
+                    </:description>
+                  </.timeline_item>
+                  <.timeline_item state="completed" icon="lucide-key">
+                    <:time>Day 44</:time>
+                    <:title>The hatch is opened</:title>
+                    <:description>The countdown starts.</:description>
+                  </.timeline_item>
+                  <.timeline_item state="current" icon="lucide-power">
+                    <:time>Day 108</:time>
+                    <:title>The button must be pushed</:title>
+                    <:description>
+                      The crash was
+                      <.relative_time at={~U[2004-09-22 08:00:00Z]} now={~U[2004-10-08 08:00:00Z]} />.
+                    </:description>
+                  </.timeline_item>
+                </.timeline>
+              </.card>
             </div>
 
             <%!-- Column 4 --%>
             <div class="fl-flex fl-flex-col fl-gap-lg">
-              <.card variant="solid">
+              <.card variant="solid" body="separated-footer">
                 <:title>Transfer Money</:title>
                 <:description>Transfer funds between accounts</:description>
 
@@ -714,12 +547,36 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     value="kate"
                     align_item_with_trigger
                   />
-
-                  <div class="fl-w-full fl-flex fl-flex-row fl-justify-between">
-                    <div class="fl-text-muted fl-text-sm">Transaction Fee</div>
-                    <.number value="42" class="fl-text-sm" format="currency" currency="EUR" />
-                  </div>
                 </.field_group>
+
+                <:footer>
+                  <div class="fl-flex fl-flex-col fl-gap-sm">
+                    <div class="fl-flex fl-justify-between fl-gap-md">
+                      <span class="fl-text-muted fl-text-sm">Transaction Fee</span>
+                      <.number value="42" class="fl-text-sm" format="currency" currency="EUR" />
+                    </div>
+                    <div class="fl-flex fl-justify-between fl-gap-md">
+                      <span class="fl-text-muted fl-text-sm">Total</span>
+                      <.number
+                        value="1558.23"
+                        class="fl-text-sm"
+                        format="currency"
+                        currency="EUR"
+                      />
+                    </div>
+                  </div>
+                </:footer>
+              </.card>
+
+              <.card variant="solid">
+                <:title>Island Rations</:title>
+                <:description>Until rescue arrives</:description>
+
+                <.progress_group label="Supplies" max={100} show_status size="md">
+                  <:segment label="Water" value={68} color="blue" />
+                  <:segment label="Food" value={41} color="amber" />
+                  <:segment label="Medicine" value={12} color="rose" />
+                </.progress_group>
               </.card>
 
               <%!-- <.card variant="solid">

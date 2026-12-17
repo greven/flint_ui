@@ -202,9 +202,7 @@ defmodule FlintUI.Base.RelativeTime do
       |> assign(:rest, rest)
 
     ~H"""
-    <time {@rest} class={@class} datetime={@datetime} {@flint_parts[:root]}>
-      {@phrase}
-    </time>
+    <time {@rest} class={@class} datetime={@datetime} {@flint_parts[:root]}>{@phrase}</time>
     """
   end
 end

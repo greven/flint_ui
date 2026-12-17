@@ -22,7 +22,7 @@
         align-items: center;
         justify-content: flex-end;
         min-inline-size: fit-content;
-        color: var(--fl-color-text-muted);
+        color: var(--fl-color-text-tonned);
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
     }
@@ -38,17 +38,13 @@
         background-color: var(--fl-progress-group-track);
     }
 
-    [data-element="progress_group"][data-progress_group]
-        > [data-part="track"]
-        > [data-part="segment"] {
+    [data-element="progress_group"][data-progress_group] > [data-part="track"] > [data-part="segment"] {
         flex: none;
         block-size: 100%;
         background-color: var(--fl-progress-group-color);
     }
 
-    [data-element="progress_group"][data-progress_group][data-orientation="horizontal"]
-        > [data-part="track"]
-        > [data-part="segment"] {
+    [data-element="progress_group"][data-progress_group][data-orientation="horizontal"] > [data-part="track"] > [data-part="segment"] {
         transition: inline-size var(--fl-duration-base) var(--fl-ease-out);
     }
 
@@ -63,16 +59,14 @@
         min-block-size: 10rem;
     }
 
-    [data-element="progress_group"][data-progress_group][data-orientation="vertical"]
-        > [data-part="status"] {
+    [data-element="progress_group"][data-progress_group][data-orientation="vertical"] > [data-part="status"] {
         grid-column: 1 / -1;
         grid-row: 1;
         justify-self: end;
         margin-block-end: var(--fl-spacing-xs);
     }
 
-    [data-element="progress_group"][data-progress_group][data-orientation="vertical"]
-        > [data-part="track"] {
+    [data-element="progress_group"][data-progress_group][data-orientation="vertical"] > [data-part="track"] {
         grid-column: 1;
         grid-row: 2;
         align-self: stretch;
@@ -83,16 +77,13 @@
         block-size: auto;
     }
 
-    [data-element="progress_group"][data-progress_group][data-orientation="vertical"]
-        > [data-part="track"]
-        > [data-part="segment"] {
+    [data-element="progress_group"][data-progress_group][data-orientation="vertical"] > [data-part="track"] > [data-part="segment"] {
         inline-size: 100%;
         block-size: auto;
         transition: block-size var(--fl-duration-base) var(--fl-ease-out);
     }
 
-    [data-element="progress_group"][data-progress_group][data-orientation="vertical"]
-        > [data-part="legend"] {
+    [data-element="progress_group"][data-progress_group][data-orientation="vertical"] > [data-part="legend"] {
         grid-column: 2;
         grid-row: 2;
         align-self: center;
@@ -103,22 +94,18 @@
         display: flex;
         flex-direction: column;
         gap: var(--fl-spacing-xs);
+        margin-block-start: var(--fl-spacing-xs);
         min-inline-size: 0;
     }
 
-    [data-element="progress_group"][data-progress_group]
-        > [data-part="legend"]
-        > [data-part="item"] {
+    [data-element="progress_group"][data-progress_group] > [data-part="legend"] > [data-part="item"] {
         display: flex;
         align-items: center;
         gap: var(--fl-spacing-xs);
         min-inline-size: 0;
     }
 
-    [data-element="progress_group"][data-progress_group]
-        > [data-part="legend"]
-        > [data-part="item"]
-        > [data-part="dot"] {
+    [data-element="progress_group"][data-progress_group] > [data-part="legend"] > [data-part="item"] > [data-part="dot"] {
         flex: none;
         inline-size: var(--fl-progress-group-dot-size);
         block-size: var(--fl-progress-group-dot-size);
@@ -126,29 +113,20 @@
         background-color: var(--fl-progress-group-color);
     }
 
-    [data-element="progress_group"][data-progress_group]
-        > [data-part="legend"]
-        > [data-part="item"]
-        > [data-part="icon"] {
+    [data-element="progress_group"][data-progress_group] > [data-part="legend"] > [data-part="item"] > [data-part="icon"] {
         --fl-icon-size: 1em;
         flex: none;
         color: var(--fl-progress-group-color);
     }
 
-    [data-element="progress_group"][data-progress_group]
-        > [data-part="legend"]
-        > [data-part="item"]
-        > [data-part="label"] {
+    [data-element="progress_group"][data-progress_group] > [data-part="legend"] > [data-part="item"] > [data-part="label"] {
         min-inline-size: 0;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
-    [data-element="progress_group"][data-progress_group]
-        > [data-part="legend"]
-        > [data-part="item"]
-        > [data-part="value"] {
+    [data-element="progress_group"][data-progress_group] > [data-part="legend"] > [data-part="item"] > [data-part="value"] {
         flex: none;
         margin-inline-start: auto;
         color: var(--fl-color-text-muted);
@@ -192,45 +170,36 @@
     }
 
     /* The track clips the segments, so the radius applies to the track alone. */
-    [data-element="progress_group"][data-radius="none"][data-progress_group]
-        > [data-part="track"] {
+    [data-element="progress_group"][data-radius="none"][data-progress_group] > [data-part="track"] {
         border-radius: 0;
     }
 
-    [data-element="progress_group"][data-radius="xs"][data-progress_group]
-        > [data-part="track"] {
+    [data-element="progress_group"][data-radius="xs"][data-progress_group] > [data-part="track"] {
         border-radius: var(--fl-radius-xs);
     }
 
-    [data-element="progress_group"][data-radius="sm"][data-progress_group]
-        > [data-part="track"] {
+    [data-element="progress_group"][data-radius="sm"][data-progress_group] > [data-part="track"] {
         border-radius: var(--fl-radius-sm);
     }
 
-    [data-element="progress_group"][data-radius="md"][data-progress_group]
-        > [data-part="track"] {
+    [data-element="progress_group"][data-radius="md"][data-progress_group] > [data-part="track"] {
         border-radius: var(--fl-radius-md);
     }
 
-    [data-element="progress_group"][data-radius="lg"][data-progress_group]
-        > [data-part="track"] {
+    [data-element="progress_group"][data-radius="lg"][data-progress_group] > [data-part="track"] {
         border-radius: var(--fl-radius-lg);
     }
 
-    [data-element="progress_group"][data-radius="xl"][data-progress_group]
-        > [data-part="track"] {
+    [data-element="progress_group"][data-radius="xl"][data-progress_group] > [data-part="track"] {
         border-radius: var(--fl-radius-xl);
     }
 
-    [data-element="progress_group"][data-radius="full"][data-progress_group]
-        > [data-part="track"] {
+    [data-element="progress_group"][data-radius="full"][data-progress_group] > [data-part="track"] {
         border-radius: var(--fl-radius-full);
     }
 
     @media (prefers-reduced-motion: reduce) {
-        [data-element="progress_group"][data-progress_group]
-            > [data-part="track"]
-            > [data-part="segment"] {
+        [data-element="progress_group"][data-progress_group] > [data-part="track"] > [data-part="segment"] {
             transition: none;
         }
     }
@@ -239,5 +208,4 @@
     [data-element="progress_group"] [data-part="item"][data-color] {
         --fl-progress-group-color: var(--fl-tone, var(--fl-color-primary));
     }
-
 }
