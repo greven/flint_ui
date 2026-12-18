@@ -9,7 +9,6 @@
         margin-inline-end: 1em;
         color: var(--fl-color-text-muted);
         font-size: 0.875em;
-        line-height: 1.4;
         text-align: end;
         overflow-wrap: anywhere;
     }
@@ -39,12 +38,11 @@
     }
 
     [data-element="timeline_item"][data-timeline_item] > [data-part="content"] {
-        grid-column: content;
         grid-row: 1;
+        grid-column: content;
         align-self: start;
         display: flex;
         flex-direction: column;
-        gap: calc(var(--fl-spacing) * 0.5);
         min-inline-size: 0;
         margin-inline-start: 1em;
     }
@@ -299,10 +297,7 @@
         color: var(--fl-tone-on, var(--fl-color-text-inverted));
     }
 
-    /* A completed destination proves the edge was completed, so its incoming
-     * rail is solid and colored from either side. A current or upcoming
-     * destination is colored only when its source was reached. A missing state
-     * stays neutral, so a completed node can stand alone between unknown ones. */
+    /* A current or upcoming destination is colored only when its source was reached. */
     [data-element="timeline_item"][data-timeline_item]:has(+ [data-element="timeline_item"][data-state="completed"])
         > [data-part="rail"]
         > [data-part="connector"][data-connector="end"],

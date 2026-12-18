@@ -4,8 +4,8 @@
      * subgrids into them, so the rail stays straight. */
     [data-element="timeline"][data-timeline] {
         --fl-timeline-color: var(--fl-tone, var(--fl-color-primary));
+        --fl-timeline-marker-size: 1.75rem;
         --fl-timeline-line: var(--fl-color-border);
-        --fl-timeline-marker-size: 1.5rem;
         --fl-timeline-line-width: 2px;
         --fl-timeline-gap: var(--fl-spacing-lg);
 
@@ -22,7 +22,7 @@
         color: var(--fl-color-text);
         font-family: var(--fl-font-sans);
         font-size: var(--fl-font-size-sm);
-        line-height: var(--fl-line-height-sm);
+        line-height: calc(var(--fl-spacing) * 5);
     }
 
     [data-element="timeline"][data-timeline][data-marker-placement="end"] {
@@ -58,27 +58,19 @@
     }
 
     [data-element="timeline"][data-size="xs"] {
-        --fl-timeline-marker-size: 1rem;
-        font-size: var(--fl-font-size-xs);
-        line-height: var(--fl-line-height-xs);
+        --fl-timeline-marker-size: 1.25rem;
     }
 
     [data-element="timeline"][data-size="sm"] {
-        --fl-timeline-marker-size: 1.25rem;
-        font-size: var(--fl-font-size-xs);
-        line-height: var(--fl-line-height-xs);
+        --fl-timeline-marker-size: 1.5rem;
     }
 
     [data-element="timeline"][data-size="lg"] {
-        --fl-timeline-marker-size: 1.75rem;
-        font-size: var(--fl-font-size-md);
-        line-height: var(--fl-line-height-md);
+        --fl-timeline-marker-size: 2rem;
     }
 
     [data-element="timeline"][data-size="xl"] {
-        --fl-timeline-marker-size: 2rem;
-        font-size: var(--fl-font-size-md);
-        line-height: var(--fl-line-height-md);
+        --fl-timeline-marker-size: 2.5rem;
     }
 
     /* Horizontal: a row of equal-width events, with the rail between the

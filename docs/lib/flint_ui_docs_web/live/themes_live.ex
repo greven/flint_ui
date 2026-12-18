@@ -43,14 +43,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
         page_title: "Themes",
         icon_set: "lucide",
         icon_sets: @icon_sets,
-        manifest: @manifest,
-        manifest_page: 1
-      )
-      |> allow_upload(:island_map,
-        accept: ~w(.png .jpg .jpeg .pdf .svg),
-        max_entries: 1,
-        max_file_size: 5_000_000,
-        auto_upload: true
+        manifest: @manifest
       )
 
     {:ok, socket}
@@ -63,21 +56,6 @@ defmodule FlintUIDocsWeb.ThemesLive do
   end
 
   def handle_event("themes_icon_set", _params, socket), do: {:noreply, socket}
-
-  def handle_event("themes_manifest_page", %{"page" => page}, socket) do
-    {:noreply, assign(socket, :manifest_page, String.to_integer(page))}
-  end
-
-  def handle_event("themes_upload_validate", _params, socket), do: {:noreply, socket}
-
-  def handle_event("themes_upload_save", _params, socket) do
-    _ =
-      consume_uploaded_entries(socket, :island_map, fn %{path: path}, entry ->
-        {:ok, {entry.client_name, path}}
-      end)
-
-    {:noreply, socket}
-  end
 
   defp icon(key, set), do: FlintUI.Icons.resolve(key, set)
 
@@ -124,7 +102,11 @@ defmodule FlintUIDocsWeb.ThemesLive do
             }
           </script>
 
-          <div id="kitchen-sink" class="fl-grid fl-grid-cols-4">
+          <div
+            id="kitchen-sink"
+            class="fl-grid fl-overflow-auto"
+            style="grid-template-columns: repeat(4, minmax(380px, 1fr)); max-block-size: 80dvh;"
+          >
             <%!-- Column 1 --%>
             <div class="fl-flex fl-flex-col fl-gap-lg">
               <.card variant="solid" footer_layout="stack">
@@ -196,7 +178,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 <:title>Survivors</:title>
                 <:description>Everyone who made</:description>
                 <:header_actions>
-                  <.badge>9</.badge>
+                  <.badge>11</.badge>
                 </:header_actions>
 
                 <.cluster gap="sm">
@@ -208,7 +190,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     <.avatar alt="Claire Littleton" color="emerald" />
                     <.avatar alt="Richard Alpert" color="amber" />
                     <.avatar alt="Benjamin Linus" color="red" />
-                    <.avatar text="+4" alt="4 more survivors" color="gray" class="fl-opacity-80" />
+                    <.avatar text="+4" alt="4 more survivors" color="gray" class="fl-opacity-75" />
                   </.avatar_group>
                 </.cluster>
               </.card>
@@ -216,21 +198,22 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
             <%!-- Column 2 --%>
             <div class="fl-flex fl-flex-col fl-gap-lg">
-              <%!-- <.card id="themes-island" variant="solid" body="seamless" padded={false} spacing="sm">
-                <:section>
+              <.card id="themes-island" variant="solid" body="seamless" padded={false} spacing="sm">
+                <%!-- <:section>
                   <img
-                    src="https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=800&q=80"
+                    src="https://images.unsplash.com/photo-1688523767382-4f6ca765393c?auto=format&fit=crop&w=800&q=80"
                     alt="A forested island at sunset"
                     class="fl-block fl-w-full fl-aspect-video fl-object-cover"
                     loading="lazy"
                     decoding="async"
                   />
                 </:section>
+
                 <:section>
                   <div class="fl-flex fl-flex-col fl-gap-sm fl-px-md">
                     <.heading as="h3" size="sm">The Island</.heading>
                     <.text size="sm" color="muted">
-                      Six stations, one button, and a pressing need for a rescue boat.
+                      Six stations, one button.
                     </.text>
                     <div class="fl-grid fl-grid-cols-3 fl-gap-sm">
                       <div class="fl-flex fl-flex-col">
@@ -256,8 +239,18 @@ defmodule FlintUIDocsWeb.ThemesLive do
                       <.badge variant="soft" color="warning" pill>Day 44</.badge>
                     </.cluster>
                   </div>
+                </:section> --%>
+
+                <:section>
+                  <img
+                    src="https://images.unsplash.com/photo-1688523767382-4f6ca765393c?auto=format&fit=crop&w=800&q=80"
+                    alt="A forested island at sunset"
+                    class="fl-block fl-w-full fl-aspect-video fl-object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </:section>
-              </.card> --%>
+              </.card>
 
               <.card variant="solid">
                 <.empty
@@ -432,7 +425,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 <:title>Previously on Lost</:title>
                 <:description>Every event that mattered, in order.</:description>
 
-                <.timeline>
+                <.timeline size="md">
                   <.timeline_item state="completed" icon="lucide-plane">
                     <:time>Day 1</:time>
                     <:title>Oceanic 815</:title>
@@ -631,42 +624,6 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     Stay out of the jungle after dark.
                   </.alert>
                 </.stack>
-              </.card> --%>
-
-              <%!-- <.card variant="solid">
-                <:title>Manifest</:title>
-                <:description>Oceanic Flight 815, passenger by passenger.</:description>
-
-                <.table
-                  id="themes-manifest"
-                  rows={@manifest}
-                  row_id={&"themes-passenger-#{&1.id}"}
-                  caption="Oceanic Flight 815 manifest"
-                  size="sm"
-                  variant="simple"
-                  striped
-                  stack
-                >
-                  <:col :let={passenger} label="Passenger" scope="row">
-                    {passenger.name}
-                  </:col>
-                  <:col :let={passenger} label="Seat">{passenger.seat}</:col>
-                  <:col :let={passenger} label="Status">
-                    <.badge variant="dot" color={passenger.color} pill>
-                      {passenger.status}
-                    </.badge>
-                  </:col>
-                </.table>
-
-                <.pagination
-                  id="themes-manifest-pagination"
-                  page={@manifest_page}
-                  page_count={5}
-                  on_change="themes_manifest_page"
-                  label="Manifest pages"
-                  size="sm"
-                  justify="end"
-                />
               </.card> --%>
 
               <%!-- <.card variant="solid">

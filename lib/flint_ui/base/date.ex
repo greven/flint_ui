@@ -180,9 +180,7 @@ defmodule FlintUI.Base.Date do
       |> assign(:rest, rest)
 
     ~H"""
-    <time {@rest} class={@class} datetime={@datetime} {@flint_parts[:root]}>
-      {@text}
-    </time>
+    <time {@rest} class={@class} datetime={@datetime} {@flint_parts[:root]}>{@text}</time>
     """
   end
 end

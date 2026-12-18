@@ -1,7 +1,8 @@
 /* FlintUI theme tokens: plain `--fl-*` custom properties. Light/dark is automatic; force a scheme
  * with `data-color-scheme` and pick a preset from `themes/*.css` with `data-theme`.
  * Resolution order: palette ramps -> roles -> theme tokens -> presets -> app overrides.
- * Type is fluid; set `data-fluid="static"` to opt out. */
+ * Type is static; set `data-type-scale="fluid"` on <html> (or any ancestor) to
+ * opt into the fluid scale. */
 
 :root {
     color-scheme: light dark;
@@ -9,19 +10,17 @@
     --fl-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --fl-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
-    /* Fluid type: each size clamps between a 20rem and 90rem viewport.
-     * The paired line height is derived from the size. `data-fluid="static"`
-     * restores the fixed scale. */
-    --fl-font-size-xs: clamp(0.75rem, calc(0.7321rem + 0.0893vw), 0.8125rem);
-    --fl-font-size-sm: clamp(0.875rem, calc(0.8571rem + 0.0893vw), 0.9375rem);
-    --fl-font-size-md: clamp(1rem, calc(0.9821rem + 0.0893vw), 1.0625rem);
-    --fl-font-size-lg: clamp(1.125rem, calc(1.1071rem + 0.0893vw), 1.1875rem);
-    --fl-font-size-xl: clamp(1.25rem, calc(1.2143rem + 0.1786vw), 1.375rem);
-    --fl-font-size-2xl: clamp(1.5rem, calc(1.4643rem + 0.1786vw), 1.625rem);
-    --fl-font-size-3xl: clamp(1.875rem, calc(1.8036rem + 0.3571vw), 2.125rem);
-    --fl-font-size-4xl: clamp(2.25rem, calc(2.1429rem + 0.5357vw), 2.625rem);
-    --fl-font-size-5xl: clamp(3rem, calc(2.8571rem + 0.7143vw), 3.5rem);
-    --fl-font-size-6xl: clamp(3.75rem, calc(3.5357rem + 1.0714vw), 4.5rem);
+    /* Type scale. */
+    --fl-font-size-xs: 0.75rem;
+    --fl-font-size-sm: 0.875rem;
+    --fl-font-size-md: 1rem;
+    --fl-font-size-lg: 1.125rem;
+    --fl-font-size-xl: 1.25rem;
+    --fl-font-size-2xl: 1.5rem;
+    --fl-font-size-3xl: 1.875rem;
+    --fl-font-size-4xl: 2.25rem;
+    --fl-font-size-5xl: 3rem;
+    --fl-font-size-6xl: 3.75rem;
 
     /* Leading is a ratio of the paired size, so it scales with it. */
     --fl-line-height-xs: calc(var(--fl-font-size-xs) * 1.3333);
@@ -188,31 +187,19 @@
     --fl-gutter: var(--fl-spacing-lg);
 }
 
-/* Static scales. Set `data-fluid="static"` on <html> (or any ancestor) to
- * opt out of the fluid type clamps. Leading is restated because a
- * computed length does not re-derive below the element that declares it. */
-[data-fluid="static"] {
-    --fl-font-size-xs: 0.75rem;
-    --fl-font-size-sm: 0.875rem;
-    --fl-font-size-md: 1rem;
-    --fl-font-size-lg: 1.125rem;
-    --fl-font-size-xl: 1.25rem;
-    --fl-font-size-2xl: 1.5rem;
-    --fl-font-size-3xl: 1.875rem;
-    --fl-font-size-4xl: 2.25rem;
-    --fl-font-size-5xl: 3rem;
-    --fl-font-size-6xl: 3.75rem;
-
-    --fl-line-height-xs: 1rem;
-    --fl-line-height-sm: 1.25rem;
-    --fl-line-height-md: 1.5rem;
-    --fl-line-height-lg: 1.75rem;
-    --fl-line-height-xl: 2rem;
-    --fl-line-height-2xl: 2rem;
-    --fl-line-height-3xl: 2.25rem;
-    --fl-line-height-4xl: 2.5rem;
-    --fl-line-height-5xl: 3rem;
-    --fl-line-height-6xl: 3.75rem;
+/* Fluid type scale. Each size clamps between a 20rem and 90rem viewport.
+ * Leading follows because it is derived from the size. */
+[data-type-scale="fluid"] {
+    --fl-font-size-xs: clamp(0.75rem, calc(0.7321rem + 0.0893vw), 0.8125rem);
+    --fl-font-size-sm: clamp(0.875rem, calc(0.8571rem + 0.0893vw), 0.9375rem);
+    --fl-font-size-md: clamp(1rem, calc(0.9821rem + 0.0893vw), 1.0625rem);
+    --fl-font-size-lg: clamp(1.125rem, calc(1.1071rem + 0.0893vw), 1.1875rem);
+    --fl-font-size-xl: clamp(1.25rem, calc(1.2143rem + 0.1786vw), 1.375rem);
+    --fl-font-size-2xl: clamp(1.5rem, calc(1.4643rem + 0.1786vw), 1.625rem);
+    --fl-font-size-3xl: clamp(1.875rem, calc(1.8036rem + 0.3571vw), 2.125rem);
+    --fl-font-size-4xl: clamp(2.25rem, calc(2.1429rem + 0.5357vw), 2.625rem);
+    --fl-font-size-5xl: clamp(3rem, calc(2.8571rem + 0.7143vw), 3.5rem);
+    --fl-font-size-6xl: clamp(3.75rem, calc(3.5357rem + 1.0714vw), 4.5rem);
 }
 
 /* Focus presets. `ring`, `outline`, and `inset`. */

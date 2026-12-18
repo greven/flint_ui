@@ -19,6 +19,14 @@
         overflow: hidden;
     }
 
+    /* Soften the solid card's sides and bottom without touching the top edge or its highlight layer. */
+    [data-element="card"][data-card][data-outline][data-variant="solid"] {
+        --fl-elevation-border-layer:
+            inset 0 1px 0 0 var(--fl-elevation-border), inset 1px 0 0 color-mix(in oklab, var(--fl-elevation-border) 75%, transparent),
+            inset -1px 0 0 color-mix(in oklab, var(--fl-elevation-border) 75%, transparent),
+            inset 0 -1px 0 color-mix(in oklab, var(--fl-elevation-border) 75%, transparent);
+    }
+
     /* A linked card is one anchor; hover and focus strengthen the edge and raise elevation. */
     [data-element="card"][data-card][data-link],
     [data-element="card"][data-card][data-link]::after {
@@ -241,9 +249,7 @@
 
     /* Separated bands paint over the root, so lift the inset outline above them. */
     [data-element="card"][data-card]:is([data-body="separated"], [data-body="separated-header"], [data-body="separated-footer"]) {
-        box-shadow:
-            var(--fl-elevation-ring-layer), var(--fl-card-shadow, var(--fl-elevation-depth)),
-            var(--fl-elevation-inner-layer);
+        box-shadow: var(--fl-elevation-ring-layer), var(--fl-card-shadow, var(--fl-elevation-depth)), var(--fl-elevation-inner-layer);
     }
 
     [data-element="card"][data-card]:is([data-body="separated"], [data-body="separated-header"], [data-body="separated-footer"])::after {
@@ -252,8 +258,7 @@
         inset: 0;
         border-radius: inherit;
         pointer-events: none;
-        box-shadow:
-            var(--fl-elevation-highlight-layer), var(--fl-elevation-border-layer);
+        box-shadow: var(--fl-elevation-highlight-layer), var(--fl-elevation-border-layer);
     }
 
     /* Inverted surfaces flip lightness, so swap the band strengths with them. */
@@ -393,9 +398,7 @@
         min-width: 0;
     }
 
-    [data-element="card"][data-card]
-        > [data-part="footer"]
-        > [data-part="footer-content"]:only-child {
+    [data-element="card"][data-card] > [data-part="footer"] > [data-part="footer-content"]:only-child {
         flex: 1 1 auto;
     }
 
