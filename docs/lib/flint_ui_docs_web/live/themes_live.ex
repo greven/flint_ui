@@ -174,44 +174,9 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 </p>
               </.card>
 
-              <%!--<.card variant="solid">
-                <:title>The Numbers</:title>
-                <:description>4, 8, 15, 16, 23, 42. Do not use them in a lottery.</:description>
-
-                <div class="fl-flex fl-flex-col fl-items-center fl-gap-sm">
-                  <.progress_ring
-                    value={42}
-                    max={108}
-                    show_status
-                    size="lg"
-                    color="warning"
-                    label="Minutes remaining on the Swan countdown"
-                  />
-                  <.cluster gap="xs" justify="center">
-                    <.kbd>4</.kbd>
-                    <.kbd>8</.kbd>
-                    <.kbd>15</.kbd>
-                    <.kbd>16</.kbd>
-                    <.kbd>23</.kbd>
-                    <.kbd>42</.kbd>
-                  </.cluster>
-                  <.cluster gap="sm" justify="center">
-                    <.copy_button
-                      value="4815162342"
-                      text="Copy numbers"
-                      size="sm"
-                      variant="surface"
-                      tooltip
-                    />
-                    <span class="fl-text-xs fl-text-muted">or press</span>
-                    <.kbd size="sm">Enter</.kbd>
-                  </.cluster>
-                </div>
-              </.card> --%>
-
-              <%!-- <.card variant="solid">
+              <.card variant="solid">
                 <:title>Loading the Hatch</:title>
-                <:description>Give it a minute. Or 108.</:description>
+                <:description>Give it a minute or 108!</:description>
 
                 <.stack gap="sm">
                   <.cluster gap="sm">
@@ -220,17 +185,33 @@ defmodule FlintUIDocsWeb.ThemesLive do
                       color="primary"
                       label="Loading the manifest"
                     />
-                    <.loading_text text="Decrypting the manifest" variant="shimmer" />
+                    <.loading_text text="Decrypting the manifest..." variant="shimmer" />
                   </.cluster>
                   <.skeleton class="fl-h-4 fl-w-full" />
                   <.skeleton class="fl-h-4 fl-w-40" />
-                  <.skeleton
-                    class="fl-h-24 fl-w-full fl-rounded-lg"
-                    pattern="hatched"
-                    animation="none"
-                  />
                 </.stack>
-              </.card> --%>
+              </.card>
+
+              <.card variant="solid">
+                <:title>Survivors</:title>
+                <:description>Everyone who made</:description>
+                <:header_actions>
+                  <.badge>9</.badge>
+                </:header_actions>
+
+                <.cluster gap="sm">
+                  <.avatar_group label="Some survivors" size="sm" ring>
+                    <.avatar alt="Kate Austen" color="rose" />
+                    <.avatar alt="James Ford" color="purple" />
+                    <.avatar alt="Hugo Reyes" color="indigo" />
+                    <.avatar alt="Desmond Hume" color="cyan" />
+                    <.avatar alt="Claire Littleton" color="emerald" />
+                    <.avatar alt="Richard Alpert" color="amber" />
+                    <.avatar alt="Benjamin Linus" color="red" />
+                    <.avatar text="+4" alt="4 more survivors" color="gray" class="fl-opacity-80" />
+                  </.avatar_group>
+                </.cluster>
+              </.card>
             </div>
 
             <%!-- Column 2 --%>
@@ -320,33 +301,6 @@ defmodule FlintUIDocsWeb.ThemesLive do
                   <.button variant="solid" color="primary">Save</.button>
                 </:footer_actions>
               </.card>
-
-              <%!-- <.card variant="solid">
-                <:title>Survivors</:title>
-                <:description>Seat 23B, and everyone who made it out.</:description>
-
-                <.cluster gap="sm">
-                  <.avatar_group label="Some survivors" size="sm" overlap="sm" ring>
-                    <.avatar alt="Jack Shephard" color="primary" />
-                    <.avatar alt="Kate Austen" color="warning" />
-                    <.avatar alt="John Locke" color="success" />
-                    <.avatar text="+45" alt="45 more survivors" color="neutral" />
-                  </.avatar_group>
-                  <.badge variant="soft" color="success" pill>48 alive</.badge>
-                </.cluster>
-
-                <.list>
-                  <:item title="Jack Shephard">
-                    Doctor · <span class="fl-text-success">Alive</span>
-                  </:item>
-                  <:item title="John Locke">
-                    Walked again · <span class="fl-text-warning">Missing</span>
-                  </:item>
-                  <:item title="Charlie Pace">
-                    Bassist · <span class="fl-text-danger">Deceased</span>
-                  </:item>
-                </.list>
-              </.card> --%>
 
               <.card id="themes-station-log" variant="solid">
                 <:title>Station Log</:title>
@@ -486,12 +440,12 @@ defmodule FlintUIDocsWeb.ThemesLive do
                       The plane crashed on an island.
                     </:description>
                   </.timeline_item>
-                  <.timeline_item state="completed" icon="lucide-key">
+                  <.timeline_item state="current" icon="lucide-key">
                     <:time>Day 44</:time>
                     <:title>The hatch is opened</:title>
                     <:description>The countdown starts.</:description>
                   </.timeline_item>
-                  <.timeline_item state="current" icon="lucide-power">
+                  <.timeline_item state="upcoming" icon="lucide-power">
                     <:time>Day 108</:time>
                     <:title>The button must be pushed</:title>
                     <:description>
@@ -505,6 +459,17 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
             <%!-- Column 4 --%>
             <div class="fl-flex fl-flex-col fl-gap-lg">
+              <.card variant="solid">
+                <:title>Island Rations</:title>
+                <:description>Until rescue arrives</:description>
+
+                <.progress_group label="Supplies" max={100} show_status size="md">
+                  <:segment label="Water" value={68} color="blue" />
+                  <:segment label="Food" value={41} color="amber" />
+                  <:segment label="Medicine" value={12} color="rose" />
+                </.progress_group>
+              </.card>
+
               <.card variant="solid" body="separated-footer">
                 <:title>Transfer Money</:title>
                 <:description>Transfer funds between accounts</:description>
@@ -568,16 +533,40 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 </:footer>
               </.card>
 
-              <.card variant="solid">
-                <:title>Island Rations</:title>
-                <:description>Until rescue arrives</:description>
+              <%!--<.card variant="solid">
+                <:title>The Numbers</:title>
+                <:description>4, 8, 15, 16, 23, 42. Do not use them in a lottery.</:description>
 
-                <.progress_group label="Supplies" max={100} show_status size="md">
-                  <:segment label="Water" value={68} color="blue" />
-                  <:segment label="Food" value={41} color="amber" />
-                  <:segment label="Medicine" value={12} color="rose" />
-                </.progress_group>
-              </.card>
+                <div class="fl-flex fl-flex-col fl-items-center fl-gap-sm">
+                  <.progress_ring
+                    value={42}
+                    max={108}
+                    show_status
+                    size="lg"
+                    color="warning"
+                    label="Minutes remaining on the Swan countdown"
+                  />
+                  <.cluster gap="xs" justify="center">
+                    <.kbd>4</.kbd>
+                    <.kbd>8</.kbd>
+                    <.kbd>15</.kbd>
+                    <.kbd>16</.kbd>
+                    <.kbd>23</.kbd>
+                    <.kbd>42</.kbd>
+                  </.cluster>
+                  <.cluster gap="sm" justify="center">
+                    <.copy_button
+                      value="4815162342"
+                      text="Copy numbers"
+                      size="sm"
+                      variant="surface"
+                      tooltip
+                    />
+                    <span class="fl-text-xs fl-text-muted">or press</span>
+                    <.kbd size="sm">Enter</.kbd>
+                  </.cluster>
+                </div>
+              </.card> --%>
 
               <%!-- <.card variant="solid">
                 <:title>The Candidate</:title>
