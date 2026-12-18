@@ -406,6 +406,41 @@ describe("Select hook", () => {
     );
   });
 
+  it("closes a non-searchable inline select when its input or trigger is clicked", async () => {
+    const { el, search } = setup();
+    const trigger = el.querySelector('[data-part="trigger"]') as HTMLElement;
+
+    click(search);
+    await flush();
+    expect(el.dataset.state).toBe("open");
+
+    click(search);
+    await flush();
+    expect(el.dataset.state).toBe("closed");
+    expect(document.activeElement).toBe(search);
+
+    click(trigger);
+    await flush();
+    expect(el.dataset.state).toBe("open");
+
+    click(trigger);
+    await flush();
+    expect(el.dataset.state).toBe("closed");
+  });
+
+  it("keeps searchable inline selects open when the input is clicked", async () => {
+    const { el, search } = setup({ searchable: true });
+
+    click(search);
+    await flush();
+    expect(el.dataset.state).toBe("open");
+
+    click(search);
+    await flush();
+    expect(el.dataset.state).toBe("open");
+    expect(document.activeElement).toBe(search);
+  });
+
   it("aligns the selected option over the trigger when opted in", async () => {
     const { el, content } = setup({ alignItemWithTrigger: true, selected: ["us"] });
 

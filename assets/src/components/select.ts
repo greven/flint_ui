@@ -1562,6 +1562,7 @@ export class Select extends FlintHook {
     if (search) {
       if (this.state === "closed") this.open({ focus: true });
       else if (this.searchMode === "popup") this.focusInput();
+      else if (!this.searchable) this.close({ returnFocus: true });
       return;
     }
 

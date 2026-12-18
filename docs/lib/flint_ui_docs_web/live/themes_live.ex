@@ -87,6 +87,15 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 options={@icon_sets}
                 on_change="themes_icon_set"
               >
+                <:option :let={option}>
+                  <span class="fl-inline-flex fl-items-center fl-gap-sm">
+                    <.icon
+                      name={Enum.find_value(@icon_sets, &(&1.value == option.value && &1.icon))}
+                      class="fl-text-gray"
+                    />
+                    {option.label}
+                  </span>
+                </:option>
               </.select>
             </div>
           </.group>
