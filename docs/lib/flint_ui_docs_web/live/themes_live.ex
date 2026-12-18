@@ -23,8 +23,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
       socket
       |> assign(
         page_title: "Themes",
-        icon_set: "lucide",
         icon_sets: @icon_sets,
+        icon_set: "lucide",
         manifest: @manifest
       )
 
@@ -103,20 +103,14 @@ defmodule FlintUIDocsWeb.ThemesLive do
           <div
             id="theme-preview-scroller"
             class="fl-overflow-x-auto fl-overflow-y-hidden"
-            style="--themes-column-min: 380px; block-size: 80dvh;"
+            style="block-size: 80dvh;"
           >
             <div
               id="theme-preview-viewport"
               class="fl-overflow-x-hidden fl-overflow-y-auto"
-              style="block-size: 100%;
-              min-inline-size: calc(4 * var(--themes-column-min) + 3 * var(--fl-spacing-md) + 2 * var(--fl-spacing-lg));
-              scrollbar-width: none;"
+              style="block-size: 100%; scrollbar-width: none;"
             >
-              <div
-                id="kitchen-sink"
-                class="fl-grid"
-                style="grid-template-columns: repeat(4, minmax(var(--themes-column-min), 1fr)); padding: var(--fl-spacing-lg);"
-              >
+              <div id="kitchen-sink" class="fl-grid fl-p-lg">
                 <%!-- Column 1 --%>
                 <div class="fl-flex fl-flex-col fl-gap-lg">
                   <.card variant="solid" footer_layout="stack">
