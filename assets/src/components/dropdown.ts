@@ -1399,6 +1399,8 @@ export class Dropdown extends FlintHook {
     }
 
     this.setState(this.state);
+    // A LiveView patch drops hook-owned inline styles; keep the content anchored.
+    this.positioner?.restore();
   }
 
   private reset(): void {

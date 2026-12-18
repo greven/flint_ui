@@ -22,6 +22,7 @@ interface SetupOptions {
 interface PositionerMock {
   start: Mock;
   stop: Mock;
+  restore: Mock;
 }
 
 let positioner: PositionerMock;
@@ -32,6 +33,7 @@ function makePositioner(start?: Mock): PositionerMock {
   positioner = {
     start: start ?? vi.fn(() => Promise.resolve()),
     stop: vi.fn(),
+    restore: vi.fn(),
   };
 
   return positioner;
@@ -256,6 +258,20 @@ describe("Popover hook", () => {
     expect(content.dataset.state).toBe("closed");
     expect(content.dataset.popover).toBeUndefined();
     expect(document.activeElement).toBe(trigger);
+  });
+
+  it("keeps the leaving content anchored when a server patch strips inline styles", async () => {
+    const { trigger, content, hook } = setup();
+
+    click(trigger);
+    await flush();
+    click(trigger);
+
+    content.removeAttribute("style");
+    hook.updated();
+
+    expect(positioner.restore).toHaveBeenCalled();
+    expect(content.dataset.state).toBe("closed");
   });
 
   it("opens immediately on click even when hover delays are set", async () => {

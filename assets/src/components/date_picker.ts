@@ -245,8 +245,12 @@ export class DatePicker extends FlintHook {
         // Already open.
       }
 
+      this.positioner?.restore();
       this.position();
       if (remounted || hadCalendarFocus) this.calendar?.focus();
+    } else if (this.content) {
+      // A LiveView patch drops hook-owned inline styles; keep the leaving popup anchored.
+      this.positioner?.restore();
     }
 
     this.renderChrome(false);

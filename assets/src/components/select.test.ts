@@ -42,6 +42,7 @@ const mounted: Select[] = [];
 interface PositionerMock {
   start: Mock;
   stop: Mock;
+  restore: Mock;
 }
 
 let positioners: PositionerMock[];
@@ -50,6 +51,7 @@ function makePositioner(): PositionerMock {
   const positioner = {
     start: vi.fn(() => Promise.resolve()),
     stop: vi.fn(),
+    restore: vi.fn(),
   };
 
   positioners.push(positioner);
@@ -516,6 +518,24 @@ describe("Select hook", () => {
     expect(option(el, "pt").getAttribute("aria-selected")).toBe("false");
     expect(inputEvent).toHaveBeenCalled();
     expect(document.activeElement).toBe(search);
+  });
+
+  it("keeps the leaving popup anchored when a server patch strips inline styles", async () => {
+    const { el, content, hook } = setup();
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    const positioner = positioners.at(-1)!;
+    click(option(el, "us"));
+
+    // Morphdom drops inline styles the server did not render while the leave animation runs.
+    content.removeAttribute("style");
+    content.removeAttribute("data-item-aligned");
+    hook.updated();
+
+    expect(positioner.restore).toHaveBeenCalled();
+    expect(el.dataset.state).toBe("closed");
   });
 
   it("moves data-selected across custom toggle items", async () => {

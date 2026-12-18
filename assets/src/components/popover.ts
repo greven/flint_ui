@@ -723,6 +723,8 @@ export class Popover extends FlintHook {
     }
 
     this.setState(this.state);
+    // A LiveView patch drops hook-owned inline styles; keep the content anchored.
+    this.positioner?.restore();
   }
 
   /** Drops state after the server replaced the content element. */

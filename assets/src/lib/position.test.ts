@@ -255,4 +255,22 @@ describe("createPositioner", () => {
 
     expect(cleanup).toHaveBeenCalledTimes(1);
   });
+
+  it("re-applies the last position after a patch strips inline styles", async () => {
+    compute.mockResolvedValue(result() as never);
+    const { floating, positioner } = setup();
+
+    await positioner.update();
+
+    floating.removeAttribute("style");
+    floating.removeAttribute("data-side");
+    floating.removeAttribute("data-align");
+    positioner.restore();
+
+    expect(floating.style.position).toBe("fixed");
+    expect(floating.style.transform).toBe("translate3d(10px, 21px, 0px)");
+    expect(floating.dataset.side).toBe("top");
+    expect(floating.dataset.align).toBe("start");
+    expect(compute).toHaveBeenCalledTimes(1);
+  });
 });

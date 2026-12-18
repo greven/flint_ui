@@ -3,8 +3,14 @@ import { formatMasked } from "../lib/date-mask";
 import { createPositioner } from "../lib/position";
 import { DatePicker } from "./date_picker";
 
+const create = vi.mocked(createPositioner);
+
 vi.mock("../lib/position", () => ({
-  createPositioner: vi.fn(() => ({ start: vi.fn(() => Promise.resolve()), stop: vi.fn() })),
+  createPositioner: vi.fn(() => ({
+    start: vi.fn(() => Promise.resolve()),
+    stop: vi.fn(),
+    restore: vi.fn(),
+  })),
 }));
 
 interface SetupOptions {
@@ -236,6 +242,22 @@ describe("date picker", () => {
     expect(el.dataset.state).toBe("closed");
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(trigger);
+  });
+
+  it("keeps the leaving popup anchored when a server patch strips inline styles", async () => {
+    const { el, hook, content, open } = setup({ month: "2026-12-01" });
+
+    await open();
+    const positioner = create.mock.results.at(-1)?.value as {
+      restore: ReturnType<typeof vi.fn>;
+    };
+
+    key(el, "Escape");
+    content.removeAttribute("style");
+    hook.updated();
+
+    expect(positioner.restore).toHaveBeenCalled();
+    expect(content.dataset.state).toBe("closed");
   });
 
   it("selects a single date, updates the label and input, and closes", async () => {

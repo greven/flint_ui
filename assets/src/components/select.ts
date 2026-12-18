@@ -391,7 +391,12 @@ export class Select extends FlintHook {
       this.updateAnchorWidth();
 
       const positioner = this.ensurePositioner();
+      positioner?.restore();
       if (positioner) void positioner.start().catch(() => {});
+    } else if (this.content) {
+      // LiveView patches drop hook-owned inline styles; keep the leaving popup anchored.
+      this.updateAnchorWidth();
+      this.positioner?.restore();
     }
 
     if (

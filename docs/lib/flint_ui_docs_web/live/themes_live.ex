@@ -3,28 +3,10 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
   use FlintUIDocsWeb, :live_view
 
-  # defp options do
-  #   [
-  #     %{value: "pt", label: "Portugal", keywords: ["lisboa"]},
-  #     %{value: "es", label: "Spain"},
-  #     %{value: "br", label: "Brazil", keywords: ["sao paulo"]},
-  #     %{value: "us", label: "United States"},
-  #     %{value: "jp", label: "Japan"},
-  #     %{value: "aq", label: "Antarctica", disabled: true}
-  #   ]
-  # end
-
-  # <.select
-  # label="Country"
-  # options={options()}
-  # value="pt"
-  # align_item_with_trigger
-  # />
-
   @icon_sets [
-    %{value: "lucide", label: "Lucide"},
-    %{value: "heroicons", label: "Heroicons"},
-    %{value: "phosphor", label: "Phosphor"}
+    %{value: "lucide", label: "Lucide", icon: "lucide-feather"},
+    %{value: "heroicons", label: "Heroicons", icon: "hero-trophy"},
+    %{value: "phosphor", label: "Phosphor", icon: "ph-lightbulb"}
   ]
 
   @manifest [
@@ -62,144 +44,169 @@ defmodule FlintUIDocsWeb.ThemesLive do
   @impl true
   def render(assigns) do
     ~H"""
+    <script :type={Phoenix.LiveView.ColocatedHook} name=".ThemesIconSet">
+      export default {
+        mounted() {
+          const stored = localStorage.getItem("phx:icon-set")
+          if (stored) this.pushEvent("themes_icon_set", { value: stored })
+
+          this.el.addEventListener("fl:select:change", (event) => {
+            const value = event.detail && event.detail.value
+            if (value) {
+              window.dispatchEvent(new CustomEvent("phx:set-icon-set", { detail: value }))
+            }
+          })
+        }
+      }
+    </script>
+
     <.container>
       <Layouts.site_header surface="transparent" outline={false} container={false} />
+
       <main>
         <div
           id="theme-preview"
-          class="fl-h-full fl-border fl-border-subtle fl-rounded-xl"
-          style="padding: var(--fl-spacing-lg);"
+          class="fl-h-full fl-border fl-border-subtle fl-rounded-xl fl-overflow-hidden"
         >
-          <div
-            id="themes-icon-set-picker"
-            class="fl-flex fl-justify-end"
-            style="margin-block-end: var(--fl-spacing-lg);"
-            phx-hook=".ThemesIconSet"
+          <.group
+            id="theme-preview-bar"
+            label="Theme preview controls"
+            class="fl-w-full fl-flex fl-flex-wrap fl-items-center fl-justify-between fl-gap-md fl-border-b fl-border-default fl-bg-surface fl-px-lg fl-py-sm"
+            style="min-block-size: 3.125rem;"
           >
-            <.select
-              id="themes-icon-set"
-              name="icon_set"
-              label="Icon set"
-              options={@icon_sets}
-              value={@icon_set}
-              on_change="themes_icon_set"
-            />
-          </div>
+            <%!-- Left --%>
+            <div class="fl-flex fl-flex-wrap fl-items-center fl-gap-sm"></div>
 
-          <script :type={Phoenix.LiveView.ColocatedHook} name=".ThemesIconSet">
-            export default {
-              mounted() {
-                const stored = localStorage.getItem("phx:icon-set")
-                if (stored) this.pushEvent("themes_icon_set", { value: stored })
-
-                this.el.addEventListener("fl:select:change", (event) => {
-                  const value = event.detail && event.detail.value
-                  if (value) {
-                    window.dispatchEvent(new CustomEvent("phx:set-icon-set", { detail: value }))
-                  }
-                })
-              }
-            }
-          </script>
-
-          <div
-            id="kitchen-sink"
-            class="fl-grid fl-overflow-auto"
-            style="grid-template-columns: repeat(4, minmax(380px, 1fr)); max-block-size: 80dvh;"
-          >
-            <%!-- Column 1 --%>
-            <div class="fl-flex fl-flex-col fl-gap-lg">
-              <.card variant="solid" footer_layout="stack">
-                <.field_group legend="Payment Method" description="Post-Quantum secured!">
-                  <.input name="name" label="Name" placeholder="Jack Shephard">
-                    <:inner_prefix><.icon name={icon(:user, @icon_set)} /></:inner_prefix>
-                  </.input>
-                  <.input
-                    name="car"
-                    label="Card Number"
-                    placeholder="4 8 15 16 23 42"
-                    help="Enter your lost card number"
-                  >
-                    <:inner_prefix><.icon name={icon(:card, @icon_set)} /></:inner_prefix>
-                  </.input>
-                </.field_group>
-
-                <:footer_actions>
-                  <.button>Cancel</.button>
-                  <.button variant="solid">Submit</.button>
-                </:footer_actions>
-              </.card>
-
-              <.card variant="solid" class="fl-flex fl-flex-col fl-items-center fl-text-center">
-                <:header>
-                  <.icon
-                    name={icon(:key, @icon_set)}
-                    variant="soft"
-                    shape="circle"
-                    color="primary"
-                    size="20"
-                  />
-                  <h3 class="fl-mt-md fl-text-md">Verify your account</h3>
-                  <p class="fl-text-muted fl-text-sm">Enter the 6-digit code we sent you.</p>
-                </:header>
-
-                <.pin_input
-                  id="very-secret-pin"
-                  name="secret-code"
-                  aria-label="Six-digit code"
-                  value="481"
-                  length={6}
-                  size="sm"
-                />
-                <p class="fl-mt-md fl-text-sm fl-text-muted">
-                  Didn't receive a code? <span class="fl-text-primary">Resend</span>.
-                </p>
-              </.card>
-
-              <.card variant="solid">
-                <:title>Loading the Hatch</:title>
-                <:description>Give it a minute or 108!</:description>
-
-                <.stack gap="sm">
-                  <.cluster gap="sm">
-                    <.loading
-                      variant="dots-bounce"
-                      color="primary"
-                      label="Loading the manifest"
-                    />
-                    <.loading_text text="Decrypting the manifest..." variant="shimmer" />
-                  </.cluster>
-                  <.skeleton class="fl-h-4 fl-w-full" />
-                  <.skeleton class="fl-h-4 fl-w-40" />
-                </.stack>
-              </.card>
-
-              <.card variant="solid">
-                <:title>Survivors</:title>
-                <:description>Everyone who made</:description>
-                <:header_actions>
-                  <.badge>11</.badge>
-                </:header_actions>
-
-                <.cluster gap="sm">
-                  <.avatar_group label="Some survivors" size="sm" ring>
-                    <.avatar alt="Kate Austen" color="rose" />
-                    <.avatar alt="James Ford" color="purple" />
-                    <.avatar alt="Hugo Reyes" color="indigo" />
-                    <.avatar alt="Desmond Hume" color="cyan" />
-                    <.avatar alt="Claire Littleton" color="emerald" />
-                    <.avatar alt="Richard Alpert" color="amber" />
-                    <.avatar alt="Benjamin Linus" color="red" />
-                    <.avatar text="+4" alt="4 more survivors" color="gray" class="fl-opacity-75" />
-                  </.avatar_group>
-                </.cluster>
-              </.card>
+            <%!-- Right --%>
+            <div class="fl-flex fl-flex-wrap fl-items-center fl-gap-sm">
+              <.select
+                id="themes-icon-set"
+                name="icon_set"
+                aria-label="Icon set"
+                value={@icon_set}
+                options={@icon_sets}
+                on_change="themes_icon_set"
+              >
+              </.select>
             </div>
+          </.group>
 
-            <%!-- Column 2 --%>
-            <div class="fl-flex fl-flex-col fl-gap-lg">
-              <.card id="themes-island" variant="solid" body="seamless" padded={false} spacing="sm">
-                <%!-- <:section>
+          <div
+            id="theme-preview-scroller"
+            class="fl-overflow-x-auto fl-overflow-y-hidden"
+            style="--themes-column-min: 380px; block-size: 80dvh;"
+          >
+            <div
+              id="theme-preview-viewport"
+              class="fl-overflow-x-hidden fl-overflow-y-auto"
+              style="block-size: 100%;
+              min-inline-size: calc(4 * var(--themes-column-min) + 3 * var(--fl-spacing-md) + 2 * var(--fl-spacing-lg));
+              scrollbar-width: none;"
+            >
+              <div
+                id="kitchen-sink"
+                class="fl-grid"
+                style="grid-template-columns: repeat(4, minmax(var(--themes-column-min), 1fr)); padding: var(--fl-spacing-lg);"
+              >
+                <%!-- Column 1 --%>
+                <div class="fl-flex fl-flex-col fl-gap-lg">
+                  <.card variant="solid" footer_layout="stack">
+                    <.field_group legend="Payment Method" description="Post-Quantum secured!">
+                      <.input name="name" label="Name" placeholder="Jack Shephard">
+                        <:inner_prefix><.icon name={icon(:user, @icon_set)} /></:inner_prefix>
+                      </.input>
+                      <.input
+                        name="car"
+                        label="Card Number"
+                        placeholder="4 8 15 16 23 42"
+                        help="Enter your lost card number"
+                      >
+                        <:inner_prefix><.icon name={icon(:card, @icon_set)} /></:inner_prefix>
+                      </.input>
+                    </.field_group>
+
+                    <:footer_actions>
+                      <.button>Cancel</.button>
+                      <.button variant="solid">Submit</.button>
+                    </:footer_actions>
+                  </.card>
+
+                  <.card variant="solid" class="fl-flex fl-flex-col fl-items-center fl-text-center">
+                    <:header>
+                      <.icon
+                        name={icon(:key, @icon_set)}
+                        variant="soft"
+                        shape="circle"
+                        color="primary"
+                        size="20"
+                      />
+                      <h3 class="fl-mt-md fl-text-md">Verify your account</h3>
+                      <p class="fl-text-muted fl-text-sm">Enter the 6-digit code we sent you.</p>
+                    </:header>
+
+                    <.pin_input
+                      id="very-secret-pin"
+                      name="secret-code"
+                      aria-label="Six-digit code"
+                      value="481"
+                      length={6}
+                      size="sm"
+                    />
+                    <p class="fl-mt-md fl-text-sm fl-text-muted">
+                      Didn't receive a code? <span class="fl-text-primary">Resend</span>.
+                    </p>
+                  </.card>
+
+                  <.card variant="solid">
+                    <:title>Loading the Hatch</:title>
+                    <:description>Give it a minute or 108!</:description>
+
+                    <.stack gap="sm">
+                      <.cluster gap="sm">
+                        <.loading
+                          variant="dots-bounce"
+                          color="primary"
+                          label="Loading the manifest"
+                        />
+                        <.loading_text text="Decrypting the manifest..." variant="shimmer" />
+                      </.cluster>
+                      <.skeleton class="fl-h-4 fl-w-full" />
+                      <.skeleton class="fl-h-4 fl-w-40" />
+                    </.stack>
+                  </.card>
+
+                  <.card variant="solid">
+                    <:title>Survivors</:title>
+                    <:description>Everyone who made</:description>
+                    <:header_actions>
+                      <.badge>11</.badge>
+                    </:header_actions>
+
+                    <.cluster gap="sm">
+                      <.avatar_group label="Some survivors" size="sm" ring>
+                        <.avatar alt="Kate Austen" color="rose" />
+                        <.avatar alt="James Ford" color="purple" />
+                        <.avatar alt="Hugo Reyes" color="indigo" />
+                        <.avatar alt="Desmond Hume" color="cyan" />
+                        <.avatar alt="Claire Littleton" color="emerald" />
+                        <.avatar alt="Richard Alpert" color="amber" />
+                        <.avatar alt="Benjamin Linus" color="red" />
+                        <.avatar text="+4" alt="4 more survivors" color="gray" class="fl-opacity-75" />
+                      </.avatar_group>
+                    </.cluster>
+                  </.card>
+                </div>
+
+                <%!-- Column 2 --%>
+                <div class="fl-flex fl-flex-col fl-gap-lg">
+                  <.card
+                    id="themes-island"
+                    variant="solid"
+                    body="seamless"
+                    padded={false}
+                    spacing="sm"
+                  >
+                    <%!-- <:section>
                   <img
                     src="https://images.unsplash.com/photo-1688523767382-4f6ca765393c?auto=format&fit=crop&w=800&q=80"
                     alt="A forested island at sunset"
@@ -241,292 +248,297 @@ defmodule FlintUIDocsWeb.ThemesLive do
                   </div>
                 </:section> --%>
 
-                <:section>
-                  <img
-                    src="https://images.unsplash.com/photo-1688523767382-4f6ca765393c?auto=format&fit=crop&w=800&q=80"
-                    alt="A forested island at sunset"
-                    class="fl-block fl-w-full fl-aspect-video fl-object-cover"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </:section>
-              </.card>
-
-              <.card variant="solid">
-                <.empty
-                  icon={icon(:inbox, @icon_set)}
-                  title="Inbox Zero"
-                  description="You've done it Champion, you have won at life!"
-                  size="sm"
-                >
-                  <:actions>
-                    <.button variant="surface" size="sm" icon={icon(:reload, @icon_set)}>
-                      Refresh
-                    </.button>
-                  </:actions>
-                </.empty>
-              </.card>
-
-              <.card variant="solid" footer_layout="between">
-                <:title>Notification Preferences</:title>
-                <:description>How you want to be notified</:description>
-                <:header_actions><.close_button /></:header_actions>
-
-                <.field_group>
-                  <.switch
-                    name="email"
-                    label="Email"
-                    description="Non-marketing emails from us"
-                    control_position="end"
-                    checked
-                  />
-                  <.switch
-                    name="messages"
-                    label="Messages"
-                    description="Direct messages from users"
-                    control_position="end"
-                  />
-                  <.separator />
-                </.field_group>
-
-                <:footer_actions>
-                  <.button>Reset</.button>
-                  <.button variant="solid" color="primary">Save</.button>
-                </:footer_actions>
-              </.card>
-
-              <.card id="themes-station-log" variant="solid">
-                <:title>Station Log</:title>
-                <:description>Three stations, one island.</:description>
-
-                <.tabs
-                  id="themes-stations-tabs"
-                  value="swan"
-                  label="DHARMA stations"
-                  variant="segmented"
-                  size="sm"
-                >
-                  <:tab value="swan">Swan</:tab>
-                  <:tab value="pearl">Pearl</:tab>
-                  <:tab value="orchid">Orchid</:tab>
-
-                  <:panel value="swan">
-                    <p class="fl-text-sm fl-text-muted">
-                      The Hatch. Push the button every 108 minutes, or the sky turns purple.
-                    </p>
-                  </:panel>
-                  <:panel value="pearl">
-                    <p class="fl-text-sm fl-text-muted">
-                      The observation station. Someone has been watching the watchers.
-                    </p>
-                  </:panel>
-                  <:panel value="orchid">
-                    <p class="fl-text-sm fl-text-muted">
-                      The greenhouse. It does not grow plants, it moves time and rabbits.
-                    </p>
-                  </:panel>
-                </.tabs>
-              </.card>
-
-              <.card variant="solid">
-                <:title>Frequently Asked Questions</:title>
-                <:description>The Island Edition</:description>
-
-                <.accordion id="themes-island-faq" variant="separated">
-                  <.accordion_item id="themes-faq-island" label="Who built the stations?" expanded>
-                    <:panel class="fl-text-sm">
-                      The DHARMA Initiative.
-                    </:panel>
-                  </.accordion_item>
-                  <.accordion_item id="themes-faq-smoke" label="What is the smoke monster?">
-                    <:panel class="fl-text-sm">
-                      The security system. Do not ask it for directions.
-                    </:panel>
-                  </.accordion_item>
-                  <.accordion_item id="themes-faq-rescue" label="Will they ever be rescued?">
-                    <:panel class="fl-text-sm">
-                      Not before one more flashback and at least one more hatch.
-                    </:panel>
-                  </.accordion_item>
-                </.accordion>
-              </.card>
-            </div>
-
-            <%!-- Column 3 --%>
-            <div class="fl-flex fl-flex-col fl-gap-lg">
-              <.card variant="solid" title_position="end">
-                <:description>Getaway Expenses</:description>
-                <:title><.number value={481} format="currency" currency="EUR" size="4xl" /></:title>
-
-                <:header>
-                  <.badge variant="dot" color="warning" pill>Pending</.badge>
-                </:header>
-
-                <:footer>
-                  <p class="fl-text-muted fl-text-sm">
-                    Expenses can only be claimed between
-                    <.date
-                      value={~D[2004-09-22]}
-                      format="medium"
-                      class="fl-text-default fl-font-medium"
-                    /> and
-                    <.date
-                      value={~D[2009-02-18]}
-                      format="medium"
-                      class="fl-text-default fl-font-medium"
-                    />.
-                  </p>
-                </:footer>
-
-                <.item_group attached>
-                  <.item variant="soft" outline={false}>
-                    <div class="fl-flex fl-items-center fl-justify-between">
-                      <span class="">Ajira Flight 316</span>
-                      <.number
-                        value={815}
-                        size="sm"
-                        format="currency"
-                        currency="EUR"
-                        class="fl-text-highlighted"
+                    <:section>
+                      <img
+                        src="https://images.unsplash.com/photo-1688523767382-4f6ca765393c?auto=format&fit=crop&w=800&q=80"
+                        alt="A forested island at sunset"
+                        class="fl-block fl-w-full fl-aspect-video fl-object-cover"
+                        loading="lazy"
+                        decoding="async"
                       />
-                    </div>
-                  </.item>
-                  <.item variant="soft" outline={false}>
-                    <div class="fl-flex fl-items-center fl-justify-between">
-                      <span class="">Locke's Coffin</span>
-                      <.number
-                        value={2342}
-                        size="sm"
-                        format="currency"
-                        currency="EUR"
-                        class="fl-text-highlighted"
-                      />
-                    </div>
-                  </.item>
-                  <.separator />
-                  <.item variant="soft" outline={false}>
-                    <div class="fl-flex fl-items-center fl-justify-between">
-                      <span class="fl-font-medium fl-text-default">Total</span>
-                      <span class="fl-font-medium fl-text-highlighted">Priceless</span>
-                    </div>
-                  </.item>
-                </.item_group>
-              </.card>
+                    </:section>
+                  </.card>
 
-              <.card variant="solid">
-                <:title>Upcoming</:title>
-                <:description>Your Rent is Due!</:description>
-                <div class="fl-flex fl-items-center fl-justify-center">
-                  <.calendar size="fluid" value={Date.utc_today()} />
+                  <.card variant="solid">
+                    <.empty
+                      icon={icon(:inbox, @icon_set)}
+                      title="Inbox Zero"
+                      description="You've done it Champion, you have won at life!"
+                      size="sm"
+                    >
+                      <:actions>
+                        <.button variant="surface" size="sm" icon={icon(:reload, @icon_set)}>
+                          Refresh
+                        </.button>
+                      </:actions>
+                    </.empty>
+                  </.card>
+
+                  <.card variant="solid" footer_layout="between">
+                    <:title>Notification Preferences</:title>
+                    <:description>How you want to be notified</:description>
+                    <:header_actions><.close_button /></:header_actions>
+
+                    <.field_group>
+                      <.switch
+                        name="email"
+                        label="Email"
+                        description="Non-marketing emails from us"
+                        control_position="end"
+                        checked
+                      />
+                      <.switch
+                        name="messages"
+                        label="Messages"
+                        description="Direct messages from users"
+                        control_position="end"
+                      />
+                      <.separator />
+                    </.field_group>
+
+                    <:footer_actions>
+                      <.button>Reset</.button>
+                      <.button variant="solid" color="primary">Save</.button>
+                    </:footer_actions>
+                  </.card>
+
+                  <.card id="themes-station-log" variant="solid">
+                    <:title>Station Log</:title>
+                    <:description>Three stations, one island.</:description>
+
+                    <.tabs
+                      id="themes-stations-tabs"
+                      value="swan"
+                      label="DHARMA stations"
+                      variant="segmented"
+                      size="sm"
+                    >
+                      <:tab value="swan">Swan</:tab>
+                      <:tab value="pearl">Pearl</:tab>
+                      <:tab value="orchid">Orchid</:tab>
+
+                      <:panel value="swan">
+                        <p class="fl-text-sm fl-text-muted">
+                          The Hatch. Push the button every 108 minutes, or the sky turns purple.
+                        </p>
+                      </:panel>
+                      <:panel value="pearl">
+                        <p class="fl-text-sm fl-text-muted">
+                          The observation station. Someone has been watching the watchers.
+                        </p>
+                      </:panel>
+                      <:panel value="orchid">
+                        <p class="fl-text-sm fl-text-muted">
+                          The greenhouse. It does not grow plants, it moves time and rabbits.
+                        </p>
+                      </:panel>
+                    </.tabs>
+                  </.card>
+
+                  <.card variant="solid">
+                    <:title>Frequently Asked Questions</:title>
+                    <:description>The Island Edition</:description>
+
+                    <.accordion id="themes-island-faq" variant="separated">
+                      <.accordion_item id="themes-faq-island" label="Who built the stations?" expanded>
+                        <:panel class="fl-text-sm">
+                          The DHARMA Initiative.
+                        </:panel>
+                      </.accordion_item>
+                      <.accordion_item id="themes-faq-smoke" label="What is the smoke monster?">
+                        <:panel class="fl-text-sm">
+                          The security system. Do not ask it for directions.
+                        </:panel>
+                      </.accordion_item>
+                      <.accordion_item id="themes-faq-rescue" label="Will they ever be rescued?">
+                        <:panel class="fl-text-sm">
+                          Not before one more flashback and at least one more hatch.
+                        </:panel>
+                      </.accordion_item>
+                    </.accordion>
+                  </.card>
                 </div>
-              </.card>
 
-              <.card variant="solid">
-                <:title>Previously on Lost</:title>
-                <:description>Every event that mattered, in order.</:description>
+                <%!-- Column 3 --%>
+                <div class="fl-flex fl-flex-col fl-gap-lg">
+                  <.card variant="solid" title_position="end">
+                    <:description>Getaway Expenses</:description>
+                    <:title>
+                      <.number value={481} format="currency" currency="EUR" size="4xl" />
+                    </:title>
 
-                <.timeline size="md">
-                  <.timeline_item state="completed" icon="lucide-plane">
-                    <:time>Day 1</:time>
-                    <:title>Oceanic 815</:title>
-                    <:description>
-                      The plane crashed on an island.
-                    </:description>
-                  </.timeline_item>
-                  <.timeline_item state="current" icon="lucide-key">
-                    <:time>Day 44</:time>
-                    <:title>The hatch is opened</:title>
-                    <:description>The countdown starts.</:description>
-                  </.timeline_item>
-                  <.timeline_item state="upcoming" icon="lucide-power">
-                    <:time>Day 108</:time>
-                    <:title>The button must be pushed</:title>
-                    <:description>
-                      The crash was
-                      <.relative_time at={~U[2004-09-22 08:00:00Z]} now={~U[2004-10-08 08:00:00Z]} />.
-                    </:description>
-                  </.timeline_item>
-                </.timeline>
-              </.card>
-            </div>
+                    <:header>
+                      <.badge variant="dot" color="warning" pill>Pending</.badge>
+                    </:header>
 
-            <%!-- Column 4 --%>
-            <div class="fl-flex fl-flex-col fl-gap-lg">
-              <.card variant="solid">
-                <:title>Island Rations</:title>
-                <:description>Until rescue arrives</:description>
+                    <:footer>
+                      <p class="fl-text-muted fl-text-sm">
+                        Expenses can only be claimed between
+                        <.date
+                          value={~D[2004-09-22]}
+                          format="medium"
+                          class="fl-text-default fl-font-medium"
+                        /> and
+                        <.date
+                          value={~D[2009-02-18]}
+                          format="medium"
+                          class="fl-text-default fl-font-medium"
+                        />.
+                      </p>
+                    </:footer>
 
-                <.progress_group label="Supplies" max={100} show_status size="md">
-                  <:segment label="Water" value={68} color="blue" />
-                  <:segment label="Food" value={41} color="amber" />
-                  <:segment label="Medicine" value={12} color="rose" />
-                </.progress_group>
-              </.card>
+                    <.item_group attached>
+                      <.item variant="soft" outline={false}>
+                        <div class="fl-flex fl-items-center fl-justify-between">
+                          <span class="">Ajira Flight 316</span>
+                          <.number
+                            value={815}
+                            size="sm"
+                            format="currency"
+                            currency="EUR"
+                            class="fl-text-highlighted"
+                          />
+                        </div>
+                      </.item>
+                      <.item variant="soft" outline={false}>
+                        <div class="fl-flex fl-items-center fl-justify-between">
+                          <span class="">Locke's Coffin</span>
+                          <.number
+                            value={2342}
+                            size="sm"
+                            format="currency"
+                            currency="EUR"
+                            class="fl-text-highlighted"
+                          />
+                        </div>
+                      </.item>
+                      <.separator />
+                      <.item variant="soft" outline={false}>
+                        <div class="fl-flex fl-items-center fl-justify-between">
+                          <span class="fl-font-medium fl-text-default">Total</span>
+                          <span class="fl-font-medium fl-text-highlighted">Priceless</span>
+                        </div>
+                      </.item>
+                    </.item_group>
+                  </.card>
 
-              <.card variant="solid" body="separated-footer">
-                <:title>Transfer Money</:title>
-                <:description>Transfer funds between accounts</:description>
-
-                <.field_group>
-                  <.number_input
-                    id="transfer-funds"
-                    name="amount"
-                    value="1516.23"
-                    label="Amount"
-                    hint="Max. 10K"
-                    min={0}
-                    max={10_000}
-                    select_on_focus
-                    format="currency"
-                    currency="EUR"
-                    locale="pt-PT"
-                    color="primary"
-                  />
-                  <.select
-                    id="transfer-funds-from"
-                    label="From"
-                    options={[
-                      %{value: "jack", label: "Jack Shephard • 4815"},
-                      %{value: "jin", label: "Jin-Soo Kwon • 1623"},
-                      %{value: "locke", label: "John Locke • 4248"}
-                    ]}
-                    value="jack"
-                    align_item_with_trigger
-                  />
-
-                  <.select
-                    id="transfer-funds-to"
-                    label="To"
-                    options={[
-                      %{value: "kate", label: "Kate Austen • 1516"},
-                      %{value: "sun", label: "Sun-Hwa Kwon • 2342"},
-                      %{value: "sayid", label: "Sayid Jarrah • 8151"}
-                    ]}
-                    value="kate"
-                    align_item_with_trigger
-                  />
-                </.field_group>
-
-                <:footer>
-                  <div class="fl-flex fl-flex-col fl-gap-sm">
-                    <div class="fl-flex fl-justify-between fl-gap-md">
-                      <span class="fl-text-muted fl-text-sm">Transaction Fee</span>
-                      <.number value="42" class="fl-text-sm" format="currency" currency="EUR" />
+                  <.card variant="solid">
+                    <:title>Upcoming</:title>
+                    <:description>Your Rent is Due!</:description>
+                    <div class="fl-flex fl-items-center fl-justify-center">
+                      <.calendar size="fluid" value={Date.utc_today()} />
                     </div>
-                    <div class="fl-flex fl-justify-between fl-gap-md">
-                      <span class="fl-text-muted fl-text-sm">Total</span>
-                      <.number
-                        value="1558.23"
-                        class="fl-text-sm"
+                  </.card>
+
+                  <.card variant="solid">
+                    <:title>Previously on Lost</:title>
+                    <:description>Every event that mattered, in order.</:description>
+
+                    <.timeline size="md">
+                      <.timeline_item state="completed" icon="lucide-plane">
+                        <:time>Day 1</:time>
+                        <:title>Oceanic 815</:title>
+                        <:description>
+                          The plane crashed on an island.
+                        </:description>
+                      </.timeline_item>
+                      <.timeline_item state="current" icon="lucide-key">
+                        <:time>Day 44</:time>
+                        <:title>The hatch is opened</:title>
+                        <:description>The countdown starts.</:description>
+                      </.timeline_item>
+                      <.timeline_item state="upcoming" icon="lucide-power">
+                        <:time>Day 108</:time>
+                        <:title>The button must be pushed</:title>
+                        <:description>
+                          The crash was
+                          <.relative_time
+                            at={~U[2004-09-22 08:00:00Z]}
+                            now={~U[2004-10-08 08:00:00Z]}
+                          />.
+                        </:description>
+                      </.timeline_item>
+                    </.timeline>
+                  </.card>
+                </div>
+
+                <%!-- Column 4 --%>
+                <div class="fl-flex fl-flex-col fl-gap-lg">
+                  <.card variant="solid">
+                    <:title>Island Rations</:title>
+                    <:description>Until rescue arrives</:description>
+
+                    <.progress_group label="Supplies" max={100} show_status size="md">
+                      <:segment label="Water" value={68} color="blue" />
+                      <:segment label="Food" value={41} color="amber" />
+                      <:segment label="Medicine" value={12} color="rose" />
+                    </.progress_group>
+                  </.card>
+
+                  <.card variant="solid" body="separated-footer">
+                    <:title>Transfer Money</:title>
+                    <:description>Transfer funds between accounts</:description>
+
+                    <.field_group>
+                      <.number_input
+                        id="transfer-funds"
+                        name="amount"
+                        value="1516.23"
+                        label="Amount"
+                        hint="Max. 10K"
+                        min={0}
+                        max={10_000}
+                        select_on_focus
                         format="currency"
                         currency="EUR"
+                        locale="pt-PT"
+                        color="primary"
                       />
-                    </div>
-                  </div>
-                </:footer>
-              </.card>
+                      <.select
+                        id="transfer-funds-from"
+                        label="From"
+                        options={[
+                          %{value: "jack", label: "Jack Shephard • 4815"},
+                          %{value: "jin", label: "Jin-Soo Kwon • 1623"},
+                          %{value: "locke", label: "John Locke • 4248"}
+                        ]}
+                        value="jack"
+                        align_item_with_trigger
+                      />
 
-              <%!--<.card variant="solid">
+                      <.select
+                        id="transfer-funds-to"
+                        label="To"
+                        options={[
+                          %{value: "kate", label: "Kate Austen • 1516"},
+                          %{value: "sun", label: "Sun-Hwa Kwon • 2342"},
+                          %{value: "sayid", label: "Sayid Jarrah • 8151"}
+                        ]}
+                        value="kate"
+                        align_item_with_trigger
+                      />
+                    </.field_group>
+
+                    <:footer>
+                      <div class="fl-flex fl-flex-col fl-gap-sm">
+                        <div class="fl-flex fl-justify-between fl-gap-md">
+                          <span class="fl-text-muted fl-text-sm">Transaction Fee</span>
+                          <.number value="42" class="fl-text-sm" format="currency" currency="EUR" />
+                        </div>
+                        <div class="fl-flex fl-justify-between fl-gap-md">
+                          <span class="fl-text-muted fl-text-sm">Total</span>
+                          <.number
+                            value="1558.23"
+                            class="fl-text-sm"
+                            format="currency"
+                            currency="EUR"
+                          />
+                        </div>
+                      </div>
+                    </:footer>
+                  </.card>
+
+                  <%!--<.card variant="solid">
                 <:title>The Numbers</:title>
                 <:description>4, 8, 15, 16, 23, 42. Do not use them in a lottery.</:description>
 
@@ -561,7 +573,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 </div>
               </.card> --%>
 
-              <%!-- <.card variant="solid">
+                  <%!-- <.card variant="solid">
                 <:title>The Candidate</:title>
                 <:description>Someone has to go back.</:description>
 
@@ -601,7 +613,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 </.stack>
               </.card> --%>
 
-              <%!-- <.card variant="solid">
+                  <%!-- <.card variant="solid">
                 <:title>Island Alerts</:title>
                 <:description>What the survivors need to know.</:description>
 
@@ -626,7 +638,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 </.stack>
               </.card> --%>
 
-              <%!-- <.card variant="solid">
+                  <%!-- <.card variant="solid">
                 <:title>Supply Drop</:title>
                 <:description>Send the map and a message to the mainland.</:description>
 
@@ -657,6 +669,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
                   </div>
                 </.form>
               </.card> --%>
+                </div>
+              </div>
             </div>
           </div>
 

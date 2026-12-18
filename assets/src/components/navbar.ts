@@ -21,6 +21,7 @@ export class Navbar extends FlintHook {
     }
   >();
 
+  private closingPositioners = new Map<HTMLElement, Positioner>();
   private boundList: HTMLElement | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private hoverOpened = new Set<HTMLElement>();
@@ -138,6 +139,8 @@ export class Navbar extends FlintHook {
 
     if (!content || !trigger) return;
 
+    this.closingPositioners.delete(content);
+
     try {
       content.showPopover?.();
     } catch {
@@ -182,6 +185,8 @@ export class Navbar extends FlintHook {
 
     if (!content) return;
 
+    if (entry) this.closingPositioners.set(content, entry.positioner);
+
     awaitAnimationsPromise(content).then(() => {
       if (menu.getAttribute("data-state") === "open") return;
 
@@ -189,6 +194,10 @@ export class Navbar extends FlintHook {
         content.hidePopover?.();
       } catch {
         // Already hidden or detached.
+      }
+
+      if (this.closingPositioners.get(content) === entry?.positioner) {
+        this.closingPositioners.delete(content);
       }
     });
   }
@@ -535,6 +544,7 @@ export class Navbar extends FlintHook {
       for (const menu of Array.from(this.positioners.keys()))
         this.hideMenu(menu);
 
+      this.restoreClosingMenus();
       return;
     }
 
@@ -545,6 +555,13 @@ export class Navbar extends FlintHook {
     }
 
     for (const menu of open) this.showMenu(menu);
+
+    this.restoreClosingMenus();
+  }
+
+  // A LiveView patch drops hook-owned inline styles; keep leaving panels anchored.
+  private restoreClosingMenus(): void {
+    for (const positioner of this.closingPositioners.values()) positioner.restore();
   }
 
   destroyed() {
@@ -578,5 +595,6 @@ export class Navbar extends FlintHook {
     }
 
     this.positioners.clear();
+    this.closingPositioners.clear();
   }
 }

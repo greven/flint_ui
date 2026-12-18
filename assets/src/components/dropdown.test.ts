@@ -17,6 +17,7 @@ interface SetupOptions {
 interface PositionerMock {
   start: Mock;
   stop: Mock;
+  restore: Mock;
 }
 
 let positioners: PositionerMock[];
@@ -27,6 +28,7 @@ function makePositioner(start?: Mock): PositionerMock {
   const positioner = {
     start: start ?? vi.fn(() => Promise.resolve()),
     stop: vi.fn(),
+    restore: vi.fn(),
   };
 
   positioners.push(positioner);
@@ -395,6 +397,21 @@ describe("Dropdown hook", () => {
 
     expect(content.dataset.state).toBe("closed");
     expect(document.activeElement).toBe(trigger);
+  });
+
+  it("keeps the leaving menu anchored when a server patch strips inline styles", async () => {
+    const { trigger, content, hook } = setup();
+
+    click(trigger);
+    await flush();
+    click(trigger);
+
+    const positioner = positioners.at(-1)!;
+    content.removeAttribute("style");
+    hook.updated();
+
+    expect(positioner.restore).toHaveBeenCalled();
+    expect(content.dataset.state).toBe("closed");
   });
 
   it("opens with ArrowDown and ArrowUp and focuses the first or last item", async () => {

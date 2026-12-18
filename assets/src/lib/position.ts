@@ -51,6 +51,8 @@ export interface Positioner {
   /** Stops tracking. The floating element keeps its last position. */
   stop(): void;
   update(): Promise<void>;
+  /** Re-applies the last computed position without measuring again. */
+  restore(): void;
   placement(): Placement;
 }
 
@@ -87,6 +89,15 @@ export function createPositioner(
 
   let resolved: Placement = { side: requestedSide, align: requestedAlign };
   let stopTracking: (() => void) | null = null;
+  let lastPosition: {
+    x: number;
+    y: number;
+    side: Side;
+    align: Align;
+    itemAligned: boolean;
+    bleed: number;
+  } | null = null;
+  let lastArrow: { x?: number; y?: number } | undefined;
 
   function middleware(): Middleware[] {
     const list: Middleware[] = [offset(gap), flip({ padding }), shift({ padding })];
@@ -99,6 +110,8 @@ export function createPositioner(
   }
 
   function applyArrow(data: { x?: number; y?: number } | undefined): void {
+    lastArrow = data;
+
     if (!arrowElement) return;
 
     if (typeof data?.x === "number") {
@@ -144,6 +157,8 @@ export function createPositioner(
     itemAligned: boolean,
     bleed: number,
   ): void {
+    lastPosition = { x, y, side, align, itemAligned, bleed };
+
     floating.style.position = "fixed";
     floating.style.inset = "auto";
     floating.style.margin = "0";
@@ -219,10 +234,20 @@ export function createPositioner(
     stopTracking = null;
   }
 
+  function restore(): void {
+    if (lastPosition) {
+      const { x, y, side, align, itemAligned, bleed } = lastPosition;
+      applyPosition(x, y, side, align, itemAligned, bleed);
+    }
+
+    applyArrow(lastArrow);
+  }
+
   return {
     start,
     stop,
     update,
+    restore,
     placement: () => resolved,
   };
 }

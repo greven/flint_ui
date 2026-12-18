@@ -410,6 +410,9 @@ export class Tooltip extends FlintHook {
     }
 
     if (this.disabled) this.hide();
+
+    // A LiveView patch drops hook-owned inline styles; keep the content anchored.
+    this.positioner?.restore();
   }
 
   /** `phx:update` reaches this hook even when LiveView skipped `updated/0`. */

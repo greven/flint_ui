@@ -10,6 +10,7 @@ interface PositionerMock {
   start: Mock;
   stop: Mock;
   update: Mock;
+  restore: Mock;
   placement: Mock;
 }
 
@@ -20,6 +21,7 @@ function makePositioner(): PositionerMock {
     start: vi.fn(() => Promise.resolve()),
     stop: vi.fn(),
     update: vi.fn(() => Promise.resolve()),
+    restore: vi.fn(),
     placement: vi.fn(() => ({ side: "bottom", align: "start" })),
   };
 
@@ -347,6 +349,25 @@ describe("Navbar", () => {
 
     expect(hide).toHaveBeenCalledTimes(1);
     expect(positioners[0]?.stop).toHaveBeenCalled();
+  });
+
+  it("keeps the leaving panel anchored when a server patch strips inline styles", () => {
+    const { hook, menus } = setup(1);
+    const menu = menuAt(menus, 1);
+    const content = menu.querySelector<HTMLElement>('[data-part="content"]')!;
+
+    menu.dataset.state = "closed";
+    menu.dispatchEvent(
+      new CustomEvent("fl:collapsible:change", {
+        bubbles: true,
+        detail: { state: "closed" },
+      }),
+    );
+
+    content.removeAttribute("style");
+    hook.updated();
+
+    expect(positioners[0]?.restore).toHaveBeenCalled();
   });
 
   it("moves focus across top-level controls and wraps when loop is on", () => {
