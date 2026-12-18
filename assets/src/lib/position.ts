@@ -140,6 +140,12 @@ export function createPositioner(
     const targetRect = target.getBoundingClientRect();
     const floatingRect = floating.getBoundingClientRect();
     const itemRect = item.getBoundingClientRect();
+
+    // A hidden anchor (for example, an option inside a display:none listbox) has no
+    // box to align to, and measuring it would make the floating position feedback on
+    // itself. Fall back to regular placement until it has layout again.
+    if (itemRect.width === 0 && itemRect.height === 0) return null;
+
     const itemCenter = itemRect.top + itemRect.height / 2 - floatingRect.top;
     const desiredX = targetRect.left - (itemRect.left - floatingRect.left);
     const x = Math.min(desiredX, controlRect.left);

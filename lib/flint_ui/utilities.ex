@@ -42,6 +42,9 @@ defmodule FlintUI.Utilities do
 
   @roles FlintUI.Palette.role_names()
 
+  # `gray` is the neutral hue utility; `neutral` is its inverted counterpart.
+  @color_names @roles ++ ["gray"]
+
   @spacing_steps [
     {"0", "0"},
     {"px", "1px"},
@@ -1090,15 +1093,17 @@ defmodule FlintUI.Utilities do
 
   defp color_description do
     desc("""
-    Semantic roles and chrome surfaces. `fl-{role}` utilities apply a color
-    directly; `fl-tone-{role}` remaps the five `--fl-tone*` inputs so your own
-    CSS can respond to a role, the same way components respond to `data-color`.
+    Semantic roles, the neutral `gray` hue, and chrome surfaces. `fl-{role}`
+    utilities apply a color directly; `fl-tone-{role}` remaps the five
+    `--fl-tone*` inputs so your own CSS can respond to a role, the same way
+    components respond to `data-color`. `gray` is the page neutral hue and is
+    not exposed as a shade scale; use `neutral` for its inverted counterpart.
     """)
   end
 
   defp color_utilities do
     tones =
-      Enum.map(@roles, fn role ->
+      Enum.map(@color_names, fn role ->
         util(
           "fl-tone-#{role}",
           "--fl-tone: var(--fl-color-#{role}); --fl-tone-on: var(--fl-color-#{role}-on); --fl-tone-text: var(--fl-color-#{role}-text); --fl-tone-soft: var(--fl-color-#{role}-soft); --fl-tone-soft-border: var(--fl-color-#{role}-soft-border)"
@@ -1106,7 +1111,7 @@ defmodule FlintUI.Utilities do
       end)
 
     role_backgrounds =
-      Enum.flat_map(@roles, fn role ->
+      Enum.flat_map(@color_names, fn role ->
         [
           util("fl-bg-#{role}", "background-color: var(--fl-color-#{role})"),
           util("fl-bg-#{role}-soft", "background-color: var(--fl-color-#{role}-soft)")
@@ -1114,7 +1119,7 @@ defmodule FlintUI.Utilities do
       end)
 
     role_text =
-      Enum.flat_map(@roles, fn role ->
+      Enum.flat_map(@color_names, fn role ->
         [
           util("fl-text-#{role}", "color: var(--fl-color-#{role}-text)"),
           util("fl-text-#{role}-on", "color: var(--fl-color-#{role}-on)")
@@ -1122,7 +1127,7 @@ defmodule FlintUI.Utilities do
       end)
 
     role_borders =
-      Enum.flat_map(@roles, fn role ->
+      Enum.flat_map(@color_names, fn role ->
         [
           util("fl-border-#{role}", "border-color: var(--fl-color-#{role})"),
           util("fl-border-#{role}-soft", "border-color: var(--fl-color-#{role}-soft-border)")

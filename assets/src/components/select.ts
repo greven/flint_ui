@@ -1241,6 +1241,7 @@ export class Select extends FlintHook {
 
   private shouldAlignItem(options: OpenOptions): boolean {
     if (!this.alignItemWithTrigger || options.alignItem === false) return false;
+    if (this.loading) return false;
     if (options.active === "first" || options.active === "last") return false;
     if (this.pointerType === "touch" || this.pointerType === "pen") return false;
 
@@ -1639,7 +1640,7 @@ export class Select extends FlintHook {
     if (option.hidden || this.isOptionDisabled(option)) return null;
 
     return option;
-  };
+  }
 
   private handleFocusIn = (event: FocusEvent): void => {
     if (!this.searchable || this.searchMode === "popup" || this.state === "open") return;

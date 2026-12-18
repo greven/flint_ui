@@ -17,6 +17,7 @@
         > [data-part="dropzone"]:has(> [data-part="input"]:focus-visible),
     [data-element="file_upload"] [data-part="entry_remove"]:focus-visible,
     [data-element="select"][data-select]
+        > [data-part="row"]
         > [data-part="control"][data-field-control]:has(
             [data-part="search"]:focus-visible
         ),
@@ -56,9 +57,11 @@
         > [data-part="row"]
         > [data-part="clear"]:focus-visible,
     [data-element="select"][data-select]
+        > [data-part="row"]
         > [data-part="control"]
         > [data-part="clear"]:focus-visible,
     [data-element="select"][data-select]
+        > [data-part="row"]
         > [data-part="control"]
         > [data-part="trigger"]
         > [data-part="chips"]
@@ -69,6 +72,7 @@
 
     /* The combobox input sits inside the control box, so the ring belongs on the box. */
     [data-element="select"][data-select]
+        > [data-part="row"]
         > [data-part="control"][data-field-control]:has(
             [data-part="search"]:focus-visible
         ) {
@@ -78,10 +82,30 @@
     }
 
     [data-element="select"][data-select][data-invalid]
+        > [data-part="row"]
         > [data-part="control"][data-field-control]:has(
             [data-part="search"]:focus-visible
         ) {
         --fl-focus-ring-color: var(--fl-focus-color-danger);
+        --fl-focus-border-color: var(--fl-focus-color-danger);
+    }
+
+    [data-element="select"][data-select]
+        > [data-part="row"]:has(
+            > [data-part="control"]
+                > [data-part="trigger"]
+                > [data-part="search"]:focus-visible
+        )
+        > :is([data-part="outer_prefix"], [data-part="outer_suffix"]) {
+        border-color: var(--fl-focus-border-color, revert-layer);
+    }
+
+    [data-element="select"][data-select][data-invalid]
+        > [data-part="row"]:has(
+            > [data-part="control"]
+                > [data-part="trigger"]
+                > [data-part="search"]:focus-visible
+        ) {
         --fl-focus-border-color: var(--fl-focus-color-danger);
     }
 
@@ -92,13 +116,13 @@
         outline-offset: var(--fl-focus-ring-offset);
     }
 
-    [data-element="checkbox"][data-variant] > [data-part="label"] > [data-part="indicator"]:has(> [data-part="control"]:focus-visible) {
+    [data-element="checkbox"][data-variant] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"]:has(> [data-part="control"]:focus-visible) {
         border-color: var(--fl-focus-border-color, revert-layer);
         outline: var(--fl-focus-ring-width) var(--fl-focus-ring-style) color-mix(in oklab, var(--fl-focus-ring-color) var(--fl-focus-ring-alpha), transparent);
         outline-offset: var(--fl-focus-ring-offset);
     }
 
-    [data-element="radio"][data-variant] > [data-part="label"] > [data-part="indicator"]:has(> [data-part="control"]:focus-visible) {
+    [data-element="radio"][data-variant] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"]:has(> [data-part="control"]:focus-visible) {
         border-color: var(--fl-focus-border-color, revert-layer);
         outline: var(--fl-focus-ring-width) var(--fl-focus-ring-style) color-mix(in oklab, var(--fl-focus-ring-color) var(--fl-focus-ring-alpha), transparent);
         outline-offset: var(--fl-focus-ring-offset);
@@ -117,7 +141,7 @@
         outline-offset: calc(var(--fl-focus-ring-offset) * -1);
     }
 
-    [data-element="switch"][data-switch] > [data-part="label"] > [data-part="indicator"]:has(> [data-part="control"]:focus-visible) {
+    [data-element="switch"][data-switch] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"]:has(> [data-part="control"]:focus-visible) {
         border-color: var(--fl-focus-border-color, revert-layer);
         outline: var(--fl-focus-ring-width) var(--fl-focus-ring-style) color-mix(in oklab, var(--fl-focus-ring-color) var(--fl-focus-ring-alpha), transparent);
         outline-offset: var(--fl-focus-ring-offset);

@@ -484,6 +484,15 @@ describe("Select hook", () => {
     }
   });
 
+  it("keeps normal positioning while the option list is loading", async () => {
+    const { el } = setup({ alignItemWithTrigger: true, selected: ["us"], loading: true });
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    expect(create.mock.calls.at(-1)![2]!.anchorItem).toBeUndefined();
+  });
+
   it("uses normal positioning on touch and when arrow keys target an edge option", async () => {
     const touch = setup({ alignItemWithTrigger: true });
     const trigger = touch.el.querySelector('[data-part="trigger"]') as HTMLElement;

@@ -7,6 +7,7 @@
         /* The trigger's first row drives action alignment; it never shrinks below the tag line box. */
         --_select-control-height: var(--fl-control-height-md);
         --_select-icon-size: var(--fl-control-icon-md);
+        --_select-field-padding: var(--fl-field-padding-x-md);
         --_select-row-height: max(calc(var(--_select-control-height) * 0.66), calc(var(--fl-control-line-height-sm) + 2px));
         --_select-tag-inset: calc((var(--_select-control-height) - var(--_select-row-height)) / 2 - 1px);
         --_select-tag-search-min: 1.5rem;
@@ -17,66 +18,200 @@
     [data-element="select"][data-select][data-size="xs"] {
         --_select-control-height: var(--fl-control-height-xs);
         --_select-icon-size: var(--fl-control-icon-xs);
+        --_select-field-padding: var(--fl-field-padding-x-xs);
     }
 
     [data-element="select"][data-select][data-size="sm"] {
         --_select-control-height: var(--fl-control-height-sm);
         --_select-icon-size: var(--fl-control-icon-sm);
+        --_select-field-padding: var(--fl-field-padding-x-sm);
     }
 
     [data-element="select"][data-select][data-size="lg"] {
         --_select-control-height: var(--fl-control-height-lg);
         --_select-icon-size: var(--fl-control-icon-lg);
+        --_select-field-padding: var(--fl-field-padding-x-lg);
     }
 
     [data-element="select"][data-select][data-size="xl"] {
         --_select-control-height: var(--fl-control-height-xl);
         --_select-icon-size: var(--fl-control-icon-xl);
+        --_select-field-padding: var(--fl-field-padding-x-xl);
     }
 
-    [data-element="select"][data-select] > [data-part="control"] {
+    /* The row places outer affixes beside the control, like an input group. */
+    [data-element="select"][data-select] > [data-part="row"] {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: stretch;
+        min-inline-size: 0;
+    }
+
+    [data-element="select"][data-select] > [data-part="row"] > [data-part="control"] {
         position: relative;
         display: flex;
+        grid-column: 2;
         align-items: center;
         gap: var(--fl-spacing-xs);
         padding-block: 0;
         cursor: pointer;
     }
 
+    [data-element="select"][data-select] > [data-part="row"] > :is([data-part="outer_prefix"], [data-part="outer_suffix"]) {
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        align-self: stretch;
+        min-block-size: var(--_select-control-height);
+        padding-inline: var(--_select-field-padding);
+        border: 1px solid var(--fl-field-border, var(--fl-color-border));
+        background-color: var(--fl-field-fill, var(--fl-color-surface));
+        box-shadow: var(--fl-field-shadow, var(--fl-shadow-base));
+        color: var(--fl-color-text-muted);
+        font-size: inherit;
+        line-height: inherit;
+    }
+
+    [data-element="select"][data-select] > [data-part="row"] > [data-part="outer_prefix"] {
+        grid-column: 1;
+        border-start-start-radius: var(--fl-control-radius);
+        border-end-start-radius: var(--fl-control-radius);
+        border-inline-end-width: 0;
+    }
+
+    [data-element="select"][data-select] > [data-part="row"] > [data-part="outer_suffix"] {
+        grid-column: 3;
+        border-start-end-radius: var(--fl-control-radius);
+        border-end-end-radius: var(--fl-control-radius);
+        border-inline-start-width: 0;
+    }
+
+    /* A control in an outer slot supplies the segment chrome; the field supplies the edge. */
+    [data-element="select"][data-select]
+        > [data-part="row"]
+        > :is([data-part="outer_prefix"], [data-part="outer_suffix"]):has(> [data-control]) {
+        padding-inline: 0;
+        border-width: 0;
+        background-color: transparent;
+        box-shadow: none;
+    }
+
+    [data-element="select"][data-select]
+        > [data-part="row"]
+        > :is([data-part="outer_prefix"], [data-part="outer_suffix"]):has(> [data-control])
+        > [data-control]::before {
+        border-radius: inherit;
+    }
+
+    [data-element="select"][data-select]
+        > [data-part="row"]
+        > [data-part="outer_prefix"]:has(> [data-control])
+        > [data-control] {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+        border-inline-end-width: 0;
+    }
+
+    [data-element="select"][data-select]
+        > [data-part="row"]
+        > [data-part="outer_prefix"]:has(> [data-control])
+        > [data-control]::before {
+        border-inline-end-width: 0;
+    }
+
+    [data-element="select"][data-select]
+        > [data-part="row"]
+        > [data-part="outer_suffix"]:has(> [data-control])
+        > [data-control] {
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+        border-inline-start-width: 0;
+    }
+
+    [data-element="select"][data-select]
+        > [data-part="row"]
+        > [data-part="outer_suffix"]:has(> [data-control])
+        > [data-control]::before {
+        border-inline-start-width: 0;
+    }
+
+    [data-element="select"][data-select]
+        > [data-part="row"]
+        > :is([data-part="outer_prefix"], [data-part="outer_suffix"])
+        > [data-control] {
+        --fl-control-soft-border: var(--fl-field-border, var(--fl-color-border));
+        --fl-control-active-soft-border: var(--fl-field-border, var(--fl-color-border));
+    }
+
+    /* The field keeps its own border where an addon joins it. */
+    [data-element="select"][data-select]
+        > [data-part="row"]:has(> [data-part="outer_prefix"])
+        > [data-part="control"] {
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+    }
+
+    [data-element="select"][data-select]
+        > [data-part="row"]:has(> [data-part="outer_suffix"])
+        > [data-part="control"] {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    [data-element="select"][data-select]
+        > [data-part="row"]
+        > [data-part="control"]
+        > :is([data-part="inner_prefix"], [data-part="inner_suffix"]) {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        color: var(--fl-color-text-muted);
+    }
+
+    [data-element="select"][data-select][data-invalid] {
+        --fl-field-border: var(--fl-color-danger);
+    }
+
+    [data-element="select"][data-select][data-invalid]
+        > [data-part="row"]
+        > :is([data-part="outer_prefix"], [data-part="outer_suffix"]) {
+        border-color: var(--fl-color-danger);
+    }
+
     /* Tags wrap inside the trigger; keep clear and chevron pinned to the first row. */
-    [data-element="select"][data-select][data-multiple][data-display="tags"] > [data-part="control"] {
+    [data-element="select"][data-select][data-multiple][data-display="tags"] > [data-part="row"] > [data-part="control"] {
         align-items: flex-start;
         padding-block: var(--_select-tag-inset);
     }
 
-    [data-element="select"][data-select][data-multiple][data-display="tags"][data-filled] > [data-part="control"] {
+    [data-element="select"][data-select][data-multiple][data-display="tags"][data-filled] > [data-part="row"] > [data-part="control"] {
         padding-inline-start: var(--_select-tag-inset);
     }
 
     /* Collapse tags into one row; the hook hides overflow behind the `+n` tag. */
-    [data-element="select"][data-select][data-tag-overflow="collapse"] > [data-part="control"] > [data-part="trigger"],
-    [data-element="select"][data-select][data-tag-overflow="collapse"] > [data-part="control"] > [data-part="trigger"] > [data-part="chips"] {
+    [data-element="select"][data-select][data-tag-overflow="collapse"] > [data-part="row"] > [data-part="control"] > [data-part="trigger"],
+    [data-element="select"][data-select][data-tag-overflow="collapse"] > [data-part="row"] > [data-part="control"] > [data-part="trigger"] > [data-part="chips"] {
         flex-wrap: nowrap;
     }
 
-    [data-element="select"][data-select][data-tag-overflow="collapse"] > [data-part="control"] > [data-part="trigger"] > [data-part="chips"] {
+    [data-element="select"][data-select][data-tag-overflow="collapse"] > [data-part="row"] > [data-part="control"] > [data-part="trigger"] > [data-part="chips"] {
         overflow: hidden;
     }
 
     [data-element="select"][data-select][data-tag-overflow="collapse"]
-        > [data-part="control"]
+        > [data-part="row"] > [data-part="control"]
         > [data-part="trigger"]
         > [data-part="chips"]
         > [data-part="chip"] {
         flex: none;
     }
 
-    [data-element="select"][data-select][data-tag-overflow="collapse"] > [data-part="control"] > [data-part="trigger"] > [data-part="search"] {
+    [data-element="select"][data-select][data-tag-overflow="collapse"] > [data-part="row"] > [data-part="control"] > [data-part="trigger"] > [data-part="search"] {
         flex: 1 1 var(--_select-tag-search-min);
         min-inline-size: var(--_select-tag-search-min);
     }
 
-    [data-element="select"][data-select] > [data-part="control"] > [data-part="trigger"] {
+    [data-element="select"][data-select] > [data-part="row"] > [data-part="control"] > [data-part="trigger"] {
         display: flex;
         flex: 1 1 auto;
         flex-wrap: wrap;
@@ -85,14 +220,14 @@
         min-inline-size: 0;
     }
 
-    [data-element="select"][data-select][data-search-mode="popup"] > [data-part="control"] > [data-part="trigger"] > [data-part="search"] {
+    [data-element="select"][data-select][data-search-mode="popup"] > [data-part="row"] > [data-part="control"] > [data-part="trigger"] > [data-part="search"] {
         cursor: pointer;
         caret-color: transparent;
     }
 
     /* The popup owns the search field on a filled tag trigger; keep the input focusable. */
     [data-element="select"][data-select][data-search-mode="popup"][data-display="tags"][data-filled]
-        > [data-part="control"]
+        > [data-part="row"] > [data-part="control"]
         > [data-part="trigger"]
         > [data-part="search"] {
         flex: 0 0 0;
@@ -100,7 +235,7 @@
         min-inline-size: 0;
     }
 
-    [data-element="select"][data-select] > [data-part="control"] > [data-part="trigger"] > [data-part="search"] {
+    [data-element="select"][data-select] > [data-part="row"] > [data-part="control"] > [data-part="trigger"] > [data-part="search"] {
         order: 2;
         flex: 1 1 4rem;
         min-inline-size: 0;
@@ -115,22 +250,22 @@
         cursor: text;
     }
 
-    [data-element="select"][data-select]:not([data-searchable]) > [data-part="control"] > [data-part="trigger"] > [data-part="search"] {
+    [data-element="select"][data-select]:not([data-searchable]) > [data-part="row"] > [data-part="control"] > [data-part="trigger"] > [data-part="search"] {
         cursor: pointer;
         /* A read-only combobox still receives focus, but it is not editable. */
         caret-color: transparent;
     }
 
-    [data-element="select"][data-select] > [data-part="control"] > [data-part="trigger"] > [data-part="search"]:focus-visible {
+    [data-element="select"][data-select] > [data-part="row"] > [data-part="control"] > [data-part="trigger"] > [data-part="search"]:focus-visible {
         outline: none;
     }
 
-    [data-element="select"][data-select] > [data-part="control"] > [data-part="trigger"] > [data-part="search"]::placeholder {
+    [data-element="select"][data-select] > [data-part="row"] > [data-part="control"] > [data-part="trigger"] > [data-part="search"]::placeholder {
         color: var(--fl-field-placeholder, var(--fl-color-text-dimmed));
         opacity: 1;
     }
 
-    [data-element="select"][data-select] > [data-part="control"] > [data-part="trigger"] > [data-part="chips"] {
+    [data-element="select"][data-select] > [data-part="row"] > [data-part="control"] > [data-part="trigger"] > [data-part="chips"] {
         order: 1;
         display: flex;
         flex: 0 1 auto;
@@ -140,12 +275,12 @@
         min-inline-size: 0;
     }
 
-    [data-element="select"][data-select] > [data-part="control"] > [data-part="trigger"] > [data-part="chips"]:empty {
+    [data-element="select"][data-select] > [data-part="row"] > [data-part="control"] > [data-part="trigger"] > [data-part="chips"]:empty {
         display: none;
     }
 
     [data-element="select"][data-select]
-        > [data-part="control"]
+        > [data-part="row"] > [data-part="control"]
         > [data-part="trigger"]
         > [data-part="chips"]
         > :is([data-part="chip"], [data-part="chip_overflow"]) {
@@ -164,7 +299,7 @@
         line-height: var(--fl-control-line-height-sm);
     }
 
-    [data-element="select"][data-select] > [data-part="control"] > [data-part="trigger"] > [data-part="chips"] > [data-part="chip_overflow"] {
+    [data-element="select"][data-select] > [data-part="row"] > [data-part="control"] > [data-part="trigger"] > [data-part="chips"] > [data-part="chip_overflow"] {
         flex: none;
         padding-inline: calc(var(--fl-spacing-sm) * 0.75);
         color: var(--fl-color-text);
@@ -175,14 +310,14 @@
     }
 
     [data-element="select"][data-select]
-        > [data-part="control"]
+        > [data-part="row"] > [data-part="control"]
         > [data-part="trigger"]
         > [data-part="chips"]
         > :is([data-part="chip"], [data-part="chip_overflow"])[hidden] {
         display: none;
     }
 
-    [data-element="select"][data-select] > [data-part="control"] > [data-part="trigger"] > [data-part="chips"] > [data-part="chip"] > [data-part="chip_label"] {
+    [data-element="select"][data-select] > [data-part="row"] > [data-part="control"] > [data-part="trigger"] > [data-part="chips"] > [data-part="chip"] > [data-part="chip_label"] {
         min-inline-size: 0;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -190,7 +325,7 @@
     }
 
     [data-element="select"][data-select]
-        > [data-part="control"]
+        > [data-part="row"] > [data-part="control"]
         > [data-part="trigger"]
         > [data-part="chips"]
         > [data-part="chip"]
@@ -214,7 +349,7 @@
     }
 
     [data-element="select"][data-select]
-        > [data-part="control"]
+        > [data-part="row"] > [data-part="control"]
         > [data-part="trigger"]
         > [data-part="chips"]
         > [data-part="chip"]
@@ -224,7 +359,7 @@
     }
 
     [data-element="select"][data-select]
-        > [data-part="control"]
+        > [data-part="row"] > [data-part="control"]
         > [data-part="trigger"]
         > [data-part="chips"]
         > [data-part="chip"]
@@ -236,7 +371,7 @@
         block-size: 0.875rem;
     }
 
-    [data-element="select"][data-select] > [data-part="control"] > [data-part="indicator"] {
+    [data-element="select"][data-select] > [data-part="row"] > [data-part="control"] > [data-part="indicator"] {
         display: inline-flex;
         flex: none;
         align-items: center;
@@ -247,16 +382,16 @@
         transition: transform var(--fl-duration-fast) var(--fl-ease-out);
     }
 
-    [data-element="select"][data-select][data-state="open"] > [data-part="control"] > [data-part="indicator"] {
+    [data-element="select"][data-select][data-state="open"] > [data-part="row"] > [data-part="control"] > [data-part="indicator"] {
         transform: rotate(180deg);
     }
 
-    [data-element="select"][data-select] > [data-part="control"] > [data-part="indicator"] svg {
+    [data-element="select"][data-select] > [data-part="row"] > [data-part="control"] > [data-part="indicator"] svg {
         inline-size: 100%;
         block-size: 100%;
     }
 
-    [data-element="select"][data-select] > [data-part="control"] > [data-part="clear"] {
+    [data-element="select"][data-select] > [data-part="row"] > [data-part="control"] > [data-part="clear"] {
         box-sizing: border-box;
         display: inline-flex;
         flex: none;
@@ -274,18 +409,18 @@
     }
 
     /* Center actions on the first tag row, then keep them there as the trigger wraps. */
-    [data-element="select"][data-select][data-multiple][data-display="tags"] > [data-part="control"] > [data-part="clear"],
-    [data-element="select"][data-select][data-multiple][data-display="tags"] > [data-part="control"] > [data-part="indicator"] {
+    [data-element="select"][data-select][data-multiple][data-display="tags"] > [data-part="row"] > [data-part="control"] > [data-part="clear"],
+    [data-element="select"][data-select][data-multiple][data-display="tags"] > [data-part="row"] > [data-part="control"] > [data-part="indicator"] {
         align-self: flex-start;
         margin-block-start: calc((var(--_select-row-height) - var(--_select-icon-size)) / 2);
     }
 
-    [data-element="select"][data-select] > [data-part="control"] > [data-part="clear"]:hover {
+    [data-element="select"][data-select] > [data-part="row"] > [data-part="control"] > [data-part="clear"]:hover {
         background-color: var(--fl-color-surface-subtle);
         color: var(--fl-color-text);
     }
 
-    [data-element="select"][data-select] > [data-part="control"] > [data-part="clear"][hidden] {
+    [data-element="select"][data-select] > [data-part="row"] > [data-part="control"] > [data-part="clear"][hidden] {
         display: none;
     }
 
@@ -705,23 +840,66 @@
         display: none;
     }
 
-    /* The toggle slot renders one item per option; only the selected item is laid out. */
-    [data-element="select"][data-select] > [data-part="control"][data-custom-toggle] [data-part="toggle_label_item"] {
+    /* The toggle and toggle_label slots render one item per option; only the selected item is laid out. */
+    [data-element="select"][data-select] > [data-part="row"] > [data-part="control"][data-custom-toggle] [data-part="toggle_label_item"],
+    [data-element="select"][data-select][data-toggle-label] [data-part="toggle_label_item"] {
         display: none;
     }
 
-    [data-element="select"][data-select] > [data-part="control"][data-custom-toggle] [data-part="toggle_label_item"][data-selected] {
+    [data-element="select"][data-select] > [data-part="row"] > [data-part="control"][data-custom-toggle] [data-part="toggle_label_item"][data-selected],
+    [data-element="select"][data-select][data-toggle-label] [data-part="toggle_label_item"][data-selected] {
         display: contents;
     }
 
+    /* The toggle_label content overlays the input without changing its flow width. */
+    [data-element="select"][data-select][data-toggle-label]
+        > [data-part="row"]
+        > [data-part="control"]
+        > [data-part="trigger"] {
+        position: relative;
+    }
+
+    [data-element="select"][data-select][data-toggle-label]
+        > [data-part="row"]
+        > [data-part="control"]
+        > [data-part="trigger"]
+        > [data-part="toggle_label"] {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        gap: var(--fl-spacing-xs);
+        min-inline-size: 0;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    /* The input stays in flow as the width basis; only its text is hidden. */
+    [data-element="select"][data-select][data-toggle-label]
+        > [data-part="row"]
+        > [data-part="control"]
+        > [data-part="trigger"]
+        > [data-part="search"] {
+        color: transparent;
+        caret-color: transparent;
+    }
+
+    [data-element="select"][data-select][data-toggle-label]
+        > [data-part="row"]
+        > [data-part="control"]
+        > [data-part="trigger"]
+        > [data-part="search"]::placeholder {
+        color: transparent;
+    }
+
     /* The toggle slot owns the chrome; the input stays an invisible focus target for ARIA and typeahead. */
-    [data-element="select"][data-select] > [data-part="control"][data-custom-toggle] > [data-part="trigger"] {
+    [data-element="select"][data-select] > [data-part="row"] > [data-part="control"][data-custom-toggle] > [data-part="trigger"] {
         display: block;
         flex: 1 1 auto;
         min-inline-size: 0;
     }
 
-    [data-element="select"][data-select] > [data-part="control"][data-custom-toggle] > [data-part="trigger"] > [data-part="search"] {
+    [data-element="select"][data-select] > [data-part="row"] > [data-part="control"][data-custom-toggle] > [data-part="trigger"] > [data-part="search"] {
         position: absolute;
         inset: 0;
         z-index: 1;

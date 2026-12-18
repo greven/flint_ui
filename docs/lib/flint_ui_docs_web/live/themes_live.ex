@@ -5,8 +5,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
   @icon_sets [
     %{value: "lucide", label: "Lucide", icon: "lucide-feather"},
-    %{value: "heroicons", label: "Heroicons", icon: "hero-trophy"},
-    %{value: "phosphor", label: "Phosphor", icon: "ph-lightbulb"}
+    %{value: "heroicons", label: "Heroicons", icon: "hero-shield-check"},
+    %{value: "phosphor", label: "Phosphor", icon: "ph-shooting-star-duotone"}
   ]
 
   @manifest [
@@ -17,6 +17,14 @@ defmodule FlintUIDocsWeb.ThemesLive do
     %{id: "hugo", name: "Hugo Reyes", seat: "42F", status: "Alive", color: "success"}
   ]
 
+  @status [
+    %{value: "undefined", label: "Undefined"},
+    %{value: "operational", label: "Operational"},
+    %{value: "malfunction", label: "Malfunction"},
+    %{value: "critical", label: "Critical"},
+    %{value: "destroyed", label: "Destroyed"}
+  ]
+
   @impl true
   def mount(_params, _session, socket) do
     socket =
@@ -25,7 +33,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
         page_title: "Themes",
         icon_sets: @icon_sets,
         icon_set: "lucide",
-        manifest: @manifest
+        manifest: @manifest,
+        status: @status
       )
 
     {:ok, socket}
@@ -79,6 +88,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
             <%!-- Right --%>
             <div class="fl-flex fl-flex-wrap fl-items-center fl-gap-sm">
+              <%!-- Icons --%>
               <.select
                 id="themes-icon-set"
                 name="icon_set"
@@ -87,11 +97,21 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 options={@icon_sets}
                 on_change="themes_icon_set"
               >
+                <:toggle_label :let={option}>
+                  <span class="fl-inline-flex fl-items-center fl-gap-sm">
+                    <.icon
+                      name={Enum.find_value(@icon_sets, &(&1.value == option.value && &1.icon))}
+                      class="fl-text-muted"
+                    />
+                    {option.label}
+                  </span>
+                </:toggle_label>
+
                 <:option :let={option}>
                   <span class="fl-inline-flex fl-items-center fl-gap-sm">
                     <.icon
                       name={Enum.find_value(@icon_sets, &(&1.value == option.value && &1.icon))}
-                      class="fl-text-gray"
+                      class="fl-text-muted"
                     />
                     {option.label}
                   </span>
@@ -260,6 +280,34 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         decoding="async"
                       />
                     </:section>
+                  </.card>
+
+                  <.card variant="solid">
+                    <:title>Station Status</:title>
+
+                    <.select
+                      id="hatch-status"
+                      options={@status}
+                      value="operational"
+                      align_item_with_trigger
+                      loading
+                    >
+                      <:toggle_label :let={option}>
+                        <span class="fl-inline-flex fl-items-center fl-gap-sm">
+                          <span class={[
+                            "fl-size-2 fl-rounded-full",
+                            option.value == "undefined" && "fl-bg-info",
+                            option.value == "operational" && "fl-bg-success",
+                            option.value == "malfunction" && "fl-bg-warning",
+                            option.value == "critical" && "fl-bg-danger",
+                            option.value == "destroyed" && "fl-bg-gray"
+                          ]} />
+                          {option.label}
+                        </span>
+                      </:toggle_label>
+
+                      <:inner_suffix><.icon name="lucide-chevrons-up-down" /></:inner_suffix>
+                    </.select>
                   </.card>
 
                   <.card variant="solid">

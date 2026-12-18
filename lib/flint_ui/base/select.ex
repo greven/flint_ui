@@ -29,6 +29,58 @@ defmodule FlintUI.Base.Select do
   description and help sit outside the label and are linked with
   `aria-describedby`.
 
+  ## Prefix and suffix slots
+
+  Four slots frame the control, matching `FlintUI.input`. `:inner_prefix` and
+  `:inner_suffix` render inside the control border, and `:outer_prefix` and
+  `:outer_suffix` render outside it, on either side of the control box.
+
+      <.select name="category" label="Category" options={@categories}>
+        <:inner_prefix>
+          <.icon name="lucide-folder" class="fl-size-sm" />
+        </:inner_prefix>
+      </.select>
+
+      <.select name="filtered" label="Filtered" options={@options}>
+        <:outer_prefix>Filter:</:outer_prefix>
+        <:outer_suffix>
+          <.button size="md">Apply</.button>
+        </:outer_suffix>
+      </.select>
+
+  Each slot also takes a `class` attribute that lands on the wrapper the slot
+  renders. An `:inner_suffix` replaces the default chevron indicator. The
+  styled theme renders outer slots as addons that share the control's fill and
+  height; a styled button placed directly in an outer slot becomes the segment
+  itself, so give it the same `size` as the select. Inner slots sit inside the
+  clickable trigger, so keep their content decorative or textual and put
+  interactive content in an outer slot.
+
+  ## Custom toggle label
+
+  `:toggle_label` replaces only the content displayed for the selected value.
+  The default control chrome, clear button, indicator, and affixes stay in
+  place. The block runs once per option plus a placeholder item and receives the
+  option map with `label`, `value`, `selected`, `description`, `keywords`, and
+  `option_disabled`, plus the field-level values. Only the selected item is
+  displayed; the hook moves `data-selected` on selection without a server
+  round-trip. For multiple selects without `display="tags"`, every selected
+  value renders its own item.
+
+      <.select field={@form[:user]} label="User" options={@users}>
+        <:toggle_label :let={toggle}>
+          <span class="fl-inline-flex fl-items-center fl-gap-sm">
+            <.avatar name={toggle.label} size="xs" />
+            {toggle.label || toggle.placeholder}
+          </span>
+        </:toggle_label>
+      </.select>
+
+  Inline search needs the visible combobox input, so `:toggle_label` requires
+  `search_mode="popup"` when `searchable` is set. Use the `:tag` slot for chips
+  when `display="tags"`. The slot is ignored when `:toggle` replaces the whole
+  control.
+
   ## Options
 
   `options` is a list of maps or keyword lists. `value` is required. `label`
@@ -121,7 +173,9 @@ defmodule FlintUI.Base.Select do
   target, so avoid nested controls except for the clear button. A custom toggle
   replaces the default clear button and indicator; render them from the slot
   when you need them. Inline search needs the visible combobox input, so
-  `:toggle` requires `search_mode="popup"` when `searchable` is set.
+  `:toggle` requires `search_mode="popup"` when `searchable` is set. Use
+  `:toggle_label` to customize only the selected-value content and keep the
+  default control chrome.
 
   ## Native-style positioning
 
@@ -254,9 +308,9 @@ defmodule FlintUI.Base.Select do
   `%{id, value, values}` after the optimistic selection, so add the value to
   `options` and to the field's value in the handler. If the server normalizes
   the value, the patched `data-values` reconciles the control. `creatable`
-  requires `searchable`. It cannot be combined with the `:toggle` slot yet:
-  custom toggle items are rendered per option, so a value the server has not
-  rendered has nothing to display.
+  requires `searchable`. It cannot be combined with the `:toggle` or
+  `:toggle_label` slots yet: custom toggle items are rendered per option, so a
+  value the server has not rendered has nothing to display.
 
   The create row is inline because a modal or a header button would move focus
   out of the combobox and break the one-focus-owner pattern. Use the `:header`,
@@ -460,6 +514,12 @@ defmodule FlintUI.Base.Select do
           description: "Present when the list can open with the selected option over the control."
         },
         %Meta.PartAttr{
+          name: "[data-toggle-label]",
+          value: "boolean",
+          description:
+            "Present when the `:toggle_label` slot supplies the selected-value content."
+        },
+        %Meta.PartAttr{
           name: "[data-placement]",
           value: ~s("top" | "bottom" | "left" | "right"),
           description: "Preferred side of the control, from the `placement` attribute."
@@ -535,6 +595,22 @@ defmodule FlintUI.Base.Select do
           description: "The description id, derived from the component id."
         }
       ],
+      row: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "row",
+          description:
+            "The control row. It places the outer affix slots on either side of the control box."
+        }
+      ],
+      outer_prefix: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "outer_prefix",
+          description:
+            "Content outside the control border, before the control. It may contain an interactive control."
+        }
+      ],
       control: [
         %Meta.PartAttr{
           name: "[data-part]",
@@ -548,6 +624,14 @@ defmodule FlintUI.Base.Select do
           description: "Opts the control into the shared field primitive."
         }
       ],
+      inner_prefix: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "inner_prefix",
+          description:
+            "Content inside the control border, before the trigger. Keep it decorative or textual."
+        }
+      ],
       trigger: [
         %Meta.PartAttr{
           name: "[data-part]",
@@ -556,12 +640,20 @@ defmodule FlintUI.Base.Select do
             "The clickable row inside the control. It holds the tags and the search input."
         }
       ],
+      toggle_label: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "toggle_label",
+          description:
+            "The wrapper for the custom selected-value content rendered by the `:toggle_label` slot."
+        }
+      ],
       toggle_label_item: [
         %Meta.PartAttr{
           name: "[data-part]",
           value: "toggle_label_item",
           description:
-            "One item rendered by the `:toggle` slot. Only the selected item is visible; the placeholder item has no `data-value`."
+            "One item rendered by the `:toggle` or `:toggle_label` slot. Only the selected item is visible; the placeholder item has no `data-value`."
         },
         %Meta.PartAttr{
           name: "[data-value]",
@@ -720,6 +812,22 @@ defmodule FlintUI.Base.Select do
           name: "aria-hidden",
           value: "true",
           description: "The chevron is decorative; the input carries the state."
+        }
+      ],
+      inner_suffix: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "inner_suffix",
+          description:
+            "Content inside the control border, after the trigger. It replaces the default indicator; keep it decorative or textual."
+        }
+      ],
+      outer_suffix: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "outer_suffix",
+          description:
+            "Content outside the control border, after the control. It may contain an interactive control."
         }
       ],
       content: [
@@ -1397,6 +1505,7 @@ defmodule FlintUI.Base.Select do
         "data-required" => Map.get(assigns, :required, false),
         "data-align-item-with-trigger" =>
           Map.get(assigns, :align_item_with_trigger, false) and not multiple and not searchable,
+        "data-toggle-label" => toggle_label_active?(assigns),
         "data-placement" => Map.get(assigns, :placement, "bottom"),
         "data-align" => Map.get(assigns, :align, "start"),
         "data-offset" => to_string(Map.get(assigns, :offset, 4)),
@@ -1428,12 +1537,34 @@ defmodule FlintUI.Base.Select do
       description: %{
         "data-part" => "description"
       },
+      row: %{
+        "data-part" => "row"
+      },
+      outer_prefix:
+        slot_class(
+          %{
+            "data-part" => "outer_prefix"
+          },
+          assigns,
+          :outer_prefix
+        ),
       control: %{
         "data-part" => "control",
         "data-field-control" => true
       },
+      inner_prefix:
+        slot_class(
+          %{
+            "data-part" => "inner_prefix"
+          },
+          assigns,
+          :inner_prefix
+        ),
       trigger: %{
         "data-part" => "trigger"
+      },
+      toggle_label: %{
+        "data-part" => "toggle_label"
       },
       chips: %{
         "data-part" => "chips"
@@ -1478,6 +1609,22 @@ defmodule FlintUI.Base.Select do
         "data-part" => "indicator",
         "aria-hidden" => "true"
       },
+      inner_suffix:
+        slot_class(
+          %{
+            "data-part" => "inner_suffix"
+          },
+          assigns,
+          :inner_suffix
+        ),
+      outer_suffix:
+        slot_class(
+          %{
+            "data-part" => "outer_suffix"
+          },
+          assigns,
+          :outer_suffix
+        ),
       clear: %{
         "data-part" => "clear",
         "type" => "button",
@@ -1603,6 +1750,35 @@ defmodule FlintUI.Base.Select do
 
   defp max_height_style(nil), do: nil
   defp max_height_style(height), do: "--fl-select-max-height: #{height}px"
+
+  # A slot's `class` styles the wrapper the slot renders, matching input affixes.
+  defp slot_class(attrs, assigns, slot) do
+    case Map.get(assigns, slot) do
+      [entry | _] -> Field.put_present(attrs, "class", Map.get(entry, :class))
+      _ -> attrs
+    end
+  end
+
+  defp toggle_label_active?(assigns) do
+    toggle_label = Map.get(assigns, :toggle_label, [])
+    toggle = Map.get(assigns, :toggle, [])
+    multiple = Map.get(assigns, :multiple, false)
+    searchable = Map.get(assigns, :searchable, false)
+    search_mode = Map.get(assigns, :search_mode, "inline")
+    display = selection_display(assigns, multiple)
+
+    toggle_label != [] and toggle == [] and not (multiple and display == "tags") and
+      not (searchable and search_mode == "inline")
+  end
+
+  # A generated wrapper forwards every optional slot, so an unfilled one still
+  # arrives as a one-entry list whose rendered output is blank. Treat blank
+  # output as absent so the wrappers around the slots are skipped.
+  defp present?(nil), do: false
+
+  defp present?(rendered) do
+    rendered |> Phoenix.HTML.Safe.to_iodata() |> IO.iodata_to_binary() |> String.trim() != ""
+  end
 
   # The public attrs are also the docs API, so keep `doc: false` on internal
   # connectors only.
@@ -1849,6 +2025,36 @@ defmodule FlintUI.Base.Select do
       clear and indicator attributes. Only the selected item is displayed; the hook moves `data-selected` on selection. The base keeps the combobox input,
       focus, ARIA, keyboard, popup, and hidden form inputs; the slot owns the control chrome. Requires `search_mode=\"popup\"` when `searchable`."
 
+  slot :toggle_label,
+    doc:
+      "Replaces only the selected-value content inside the default control chrome. The block runs once per option plus a placeholder item,
+      receives the option map and field-level values, and the hook moves `data-selected` on selection. For multiple selects without
+      `display=\"tags\"`, every selected value renders its own item. Requires `search_mode=\"popup\"` when `searchable`. Use `:tag` for chips."
+
+  slot :inner_prefix,
+    doc:
+      "Content inside the control border, before the trigger. Keep it decorative or textual; use `:outer_prefix` for interactive content." do
+    attr :class, :any, doc: "Additional classes for the inner prefix wrapper."
+  end
+
+  slot :inner_suffix,
+    doc:
+      "Content inside the control border, after the trigger. Replaces the default chevron indicator; keep it decorative or textual." do
+    attr :class, :any, doc: "Additional classes for the inner suffix wrapper."
+  end
+
+  slot :outer_prefix,
+    doc:
+      "Content outside the control border, before the control. It may contain interactive content." do
+    attr :class, :any, doc: "Additional classes for the outer prefix wrapper."
+  end
+
+  slot :outer_suffix,
+    doc:
+      "Content outside the control border, after the control. It may contain interactive content." do
+    attr :class, :any, doc: "Additional classes for the outer suffix wrapper."
+  end
+
   slot :header,
     doc:
       "Content rendered above the listbox, inside the popup, and separated from the options by a divider."
@@ -1885,6 +2091,11 @@ defmodule FlintUI.Base.Select do
     assigns = prepare(assigns)
 
     ~H"""
+    <% inner_prefix = render_slot(@inner_prefix) %>
+    <% inner_suffix = render_slot(@inner_suffix) %>
+    <% outer_prefix = render_slot(@outer_prefix) %>
+    <% outer_suffix = render_slot(@outer_suffix) %>
+
     <div {@rest} {@flint_parts[:root]} {@root_attrs}>
       <div
         :if={
@@ -1909,94 +2120,123 @@ defmodule FlintUI.Base.Select do
         </p>
       </div>
 
-      <div {@flint_parts[:control]}>
-        <%= if @toggle == [] do %>
-          <div {@flint_parts[:trigger]}>
-            <span :if={@multiple and @display == "tags"} {@flint_parts[:chips]}>
-              <span :for={option <- @selected_options} {@flint_parts[:chip]} data-value={option.value}>
-                <%= if @tag == [] do %>
-                  <span {@flint_parts[:chip_label]}>{option.label}</span>
-                <% else %>
-                  {render_slot(@tag, option)}
-                <% end %>
-                <button
-                  :if={!@disabled}
-                  {@flint_parts[:chip_remove]}
-                  data-value={option.value}
-                  aria-label={"#{@remove_label} #{option.label}"}
-                >
-                  <svg viewBox="0 0 24 24" fill="none" width="14" height="14" aria-hidden="true">
-                    <path
-                      d="M6 6l12 12M18 6L6 18"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-width="2"
-                    />
-                  </svg>
-                </button>
-              </span>
-              <span
-                :if={@display == "tags" and @tag_overflow == "collapse" and @selected_options != []}
-                {@flint_parts[:chip_overflow]}
-                hidden
-              >
-                +<span {@flint_parts[:chip_overflow_count]}>0</span>
-              </span>
-            </span>
-
-            <input
-              type="text"
-              {@flint_parts[:search]}
-              value={@input_value}
-              placeholder={@input_placeholder}
-            />
-          </div>
-
-          <button
-            :if={@clearable}
-            {@flint_parts[:clear]}
-            hidden={@values == [] or @disabled}
-            disabled={@disabled}
-          >
-            <svg viewBox="0 0 24 24" fill="none" width="14" height="14" aria-hidden="true">
-              <path
-                d="M6 6l12 12M18 6L6 18"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-width="2"
-              />
-            </svg>
-          </button>
-
-          <span {@flint_parts[:indicator]}>
-            <svg viewBox="0 0 24 24" fill="none" width="16" height="16" focusable="false">
-              <path
-                d="m6 9 6 6 6-6"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-              />
-            </svg>
+      <div {@flint_parts[:row]}>
+        <span :if={present?(outer_prefix)} {@flint_parts[:outer_prefix]}>
+          {outer_prefix}
+        </span>
+        <div {@flint_parts[:control]}>
+          <span :if={present?(inner_prefix)} {@flint_parts[:inner_prefix]}>
+            {inner_prefix}
           </span>
-        <% else %>
-          <div {@flint_parts[:trigger]}>
-            <span
-              :for={toggle <- @toggle_items}
-              data-part="toggle_label_item"
-              data-value={toggle.value}
-              data-selected={toggle.selected}
+          <%= if @toggle == [] do %>
+            <div {@flint_parts[:trigger]}>
+              <span :if={@multiple and @display == "tags"} {@flint_parts[:chips]}>
+                <span
+                  :for={option <- @selected_options}
+                  {@flint_parts[:chip]}
+                  data-value={option.value}
+                >
+                  <%= if @tag == [] do %>
+                    <span {@flint_parts[:chip_label]}>{option.label}</span>
+                  <% else %>
+                    {render_slot(@tag, option)}
+                  <% end %>
+                  <button
+                    :if={!@disabled}
+                    {@flint_parts[:chip_remove]}
+                    data-value={option.value}
+                    aria-label={"#{@remove_label} #{option.label}"}
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" width="14" height="14" aria-hidden="true">
+                      <path
+                        d="M6 6l12 12M18 6L6 18"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-width="2"
+                      />
+                    </svg>
+                  </button>
+                </span>
+                <span
+                  :if={@display == "tags" and @tag_overflow == "collapse" and @selected_options != []}
+                  {@flint_parts[:chip_overflow]}
+                  hidden
+                >
+                  +<span {@flint_parts[:chip_overflow_count]}>0</span>
+                </span>
+              </span>
+
+              <span :if={@toggle_label_active} {@flint_parts[:toggle_label]}>
+                <span
+                  :for={toggle <- @toggle_items}
+                  data-part="toggle_label_item"
+                  data-value={toggle.value}
+                  data-selected={toggle.selected}
+                >
+                  {render_slot(@toggle_label, toggle)}
+                </span>
+              </span>
+
+              <input
+                type="text"
+                {@flint_parts[:search]}
+                value={@input_value}
+                placeholder={@input_placeholder}
+              />
+            </div>
+
+            <button
+              :if={@clearable}
+              {@flint_parts[:clear]}
+              hidden={@values == [] or @disabled}
+              disabled={@disabled}
             >
-              {render_slot(@toggle, toggle)}
+              <svg viewBox="0 0 24 24" fill="none" width="14" height="14" aria-hidden="true">
+                <path
+                  d="M6 6l12 12M18 6L6 18"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-width="2"
+                />
+              </svg>
+            </button>
+
+            <span :if={not present?(inner_suffix)} {@flint_parts[:indicator]}>
+              <svg viewBox="0 0 24 24" fill="none" width="16" height="16" focusable="false">
+                <path
+                  d="m6 9 6 6 6-6"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                />
+              </svg>
             </span>
-            <input
-              type="text"
-              {@flint_parts[:search]}
-              value={@input_value}
-              placeholder={@input_placeholder}
-            />
-          </div>
-        <% end %>
+          <% else %>
+            <div {@flint_parts[:trigger]}>
+              <span
+                :for={toggle <- @toggle_items}
+                data-part="toggle_label_item"
+                data-value={toggle.value}
+                data-selected={toggle.selected}
+              >
+                {render_slot(@toggle, toggle)}
+              </span>
+              <input
+                type="text"
+                {@flint_parts[:search]}
+                value={@input_value}
+                placeholder={@input_placeholder}
+              />
+            </div>
+          <% end %>
+          <span :if={present?(inner_suffix)} {@flint_parts[:inner_suffix]}>
+            {inner_suffix}
+          </span>
+        </div>
+        <span :if={present?(outer_suffix)} {@flint_parts[:outer_suffix]}>
+          {outer_suffix}
+        </span>
       </div>
 
       <template
@@ -2265,6 +2505,7 @@ defmodule FlintUI.Base.Select do
     search_mode = Map.get(assigns, :search_mode, "inline")
     creatable = Map.get(assigns, :creatable, false)
     toggle = Map.get(assigns, :toggle, [])
+    toggle_label = Map.get(assigns, :toggle_label, [])
     on_load_more = Map.get(assigns, :on_load_more)
     has_more = on_load_more != nil and Map.get(assigns, :has_more, false)
     loading_more = on_load_more != nil and Map.get(assigns, :loading_more, false)
@@ -2288,6 +2529,16 @@ defmodule FlintUI.Base.Select do
     if toggle != [] and searchable and search_mode == "inline" do
       raise ArgumentError,
             "the :toggle slot requires search_mode=\"popup\" when searchable; inline search needs the visible combobox input"
+    end
+
+    if creatable and toggle == [] and toggle_label != [] and not (multiple and display == "tags") do
+      raise ArgumentError,
+            "creatable cannot be combined with the :toggle_label slot; custom toggle label items are rendered per option"
+    end
+
+    if toggle == [] and toggle_label != [] and searchable and search_mode == "inline" do
+      raise ArgumentError,
+            "the :toggle_label slot requires search_mode=\"popup\" when searchable; inline search needs the visible combobox input"
     end
 
     options =
@@ -2446,6 +2697,7 @@ defmodule FlintUI.Base.Select do
       on_change: Map.get(assigns, :on_change),
       flint_parts: flint_parts,
       toggle_items: toggle_items,
+      toggle_label_active: toggle_label_active?(assigns),
       root_attrs: Map.get(assigns, :root_attrs, %{})
     )
   end

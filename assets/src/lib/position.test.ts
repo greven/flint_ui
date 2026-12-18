@@ -215,6 +215,23 @@ describe("createPositioner", () => {
     expect(positioner.placement()).toEqual({ side: "top", align: "start" });
   });
 
+  it("falls back to normal placement when the anchor item has no layout box", async () => {
+    vi.stubGlobal("innerWidth", 800);
+    vi.stubGlobal("innerHeight", 600);
+    compute.mockResolvedValue(result() as never);
+    const item = document.createElement("div");
+    const { reference, floating, positioner } = setup({ anchorItem: () => item });
+    setRect(reference, rect(50, 100, 200, 40));
+    setRect(floating, rect(400, 500, 200, 120));
+    setRect(item, rect(0, 0, 0, 0));
+
+    await positioner.update();
+
+    expect(compute).toHaveBeenCalledTimes(1);
+    expect(floating.style.transform).toBe("translate3d(10px, 21px, 0px)");
+    expect(floating.hasAttribute("data-item-aligned")).toBe(false);
+  });
+
   it("removes item alignment when the anchor item disappears", async () => {
     vi.stubGlobal("innerWidth", 800);
     vi.stubGlobal("innerHeight", 600);
