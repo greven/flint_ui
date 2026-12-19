@@ -1892,7 +1892,7 @@ export class Select extends FlintHook {
     if (!(target instanceof Node)) return;
     if (this.el.contains(target)) return;
 
-    this.close({ returnFocus: false });
+    this.deferOutsideDismiss(() => this.close({ returnFocus: false }), true);
   };
 
   private handleScroll = (event: Event): void => {

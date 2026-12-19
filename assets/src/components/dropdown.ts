@@ -1167,7 +1167,7 @@ export class Dropdown extends FlintHook {
     if (!(target instanceof Node)) return;
     if (this.el.contains(target)) return;
 
-    this.hide({ returnFocus: false, source: "click" });
+    this.deferOutsideDismiss(() => this.hide({ returnFocus: false, source: "click" }), true);
   };
 
   private handleFocusIn = (event: FocusEvent): void => {
@@ -1177,7 +1177,7 @@ export class Dropdown extends FlintHook {
     if (!(target instanceof Node)) return;
 
     if (!this.el.contains(target)) {
-      this.hide({ returnFocus: false, source: "server" });
+      this.deferOutsideDismiss(() => this.hide({ returnFocus: false, source: "server" }));
       return;
     }
 

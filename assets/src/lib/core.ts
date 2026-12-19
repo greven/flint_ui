@@ -102,6 +102,9 @@ export abstract class FlintHook extends ViewHook {
   parts = {} as Record<string, HTMLElement>;
   private commandListener: ((event: Event) => void) | null = null;
   private commandEventRef: ReturnType<ViewHook["handleEvent"]> | null = null;
+  private pendingOutsideDismiss: (() => void) | null = null;
+  private outsideDismissTimer: ReturnType<typeof setTimeout> | null = null;
+  private outsidePointerEnd: (() => void) | null = null;
 
   mounted() {
     this.refreshParts();
@@ -109,6 +112,8 @@ export abstract class FlintHook extends ViewHook {
   }
 
   destroyed() {
+    this.cancelPendingOutsideDismiss();
+
     if (this.commandListener) {
       this.el.removeEventListener(COMMAND_EVENT, this.commandListener);
       this.commandListener = null;
@@ -129,6 +134,68 @@ export abstract class FlintHook extends ViewHook {
   /** Declares the commands this hook accepts. Override in command-capable hooks. */
   protected commands(): CommandTable {
     return {};
+  }
+
+  /**
+   * Defers an outside dismissal so a click on an external command control can
+   * cancel it first. Pointer-driven dismissals wait for pointerup and then a
+   * macrotask, letting the click command run against the still-open state.
+   */
+  protected deferOutsideDismiss(dismiss: () => void, waitForPointerUp = false): void {
+    this.pendingOutsideDismiss = dismiss;
+    this.clearOutsideDismissTimer();
+
+    if (this.outsidePointerEnd) return;
+
+    if (!waitForPointerUp) {
+      this.scheduleOutsideDismiss();
+      return;
+    }
+
+    const end = () => {
+      this.removeOutsidePointerEnd();
+      this.scheduleOutsideDismiss();
+    };
+
+    this.outsidePointerEnd = end;
+    window.addEventListener("pointerup", end, true);
+    window.addEventListener("pointercancel", end, true);
+  }
+
+  /** Whether a client command cancels a pending outside dismissal. */
+  protected commandCancelsOutsideDismiss(command: string): boolean {
+    return command === "open" || command === "close" || command === "toggle";
+  }
+
+  private scheduleOutsideDismiss(): void {
+    this.clearOutsideDismissTimer();
+    if (!this.pendingOutsideDismiss) return;
+
+    const dismiss = this.pendingOutsideDismiss;
+    this.outsideDismissTimer = setTimeout(() => {
+      this.outsideDismissTimer = null;
+      this.pendingOutsideDismiss = null;
+      dismiss();
+    }, 0);
+  }
+
+  private clearOutsideDismissTimer(): void {
+    if (this.outsideDismissTimer === null) return;
+    clearTimeout(this.outsideDismissTimer);
+    this.outsideDismissTimer = null;
+  }
+
+  private removeOutsidePointerEnd(): void {
+    if (!this.outsidePointerEnd) return;
+    window.removeEventListener("pointerup", this.outsidePointerEnd, true);
+    window.removeEventListener("pointercancel", this.outsidePointerEnd, true);
+    this.outsidePointerEnd = null;
+  }
+
+  private cancelPendingOutsideDismiss(): void {
+    this.clearOutsideDismissTimer();
+    this.pendingOutsideDismiss = null;
+    this.removeOutsidePointerEnd();
   }
 
   private installCommands(): void {
@@ -194,6 +261,10 @@ export abstract class FlintHook extends ViewHook {
     const handler = Object.prototype.hasOwnProperty.call(table, command)
       ? table[command]
       : undefined;
+
+    if (source === "client" && this.commandCancelsOutsideDismiss(command)) {
+      this.cancelPendingOutsideDismiss();
+    }
 
     let outcome: CommandResult;
 

@@ -48,7 +48,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
   def handle_event("themes_icon_set", _params, socket), do: {:noreply, socket}
 
-  defp icon(key, set), do: FlintUI.Icons.resolve(key, set)
+  defp icon_alias(key), do: FlintUI.Icons.icon_name(key)
 
   @impl true
   def render(assigns) do
@@ -81,6 +81,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
           <.group
             id="theme-preview-bar"
             label="Theme preview controls"
+            phx-hook=".ThemesIconSet"
             class="fl-w-full fl-flex fl-flex-wrap fl-items-center fl-justify-between fl-gap-md fl-border-b fl-border-default fl-bg-surface fl-px-lg fl-py-sm"
             style="min-block-size: 3.125rem;"
           >
@@ -137,7 +138,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                   <.card variant="solid" footer_layout="stack">
                     <.field_group legend="Payment Method" description="Post-Quantum secured!">
                       <.input name="name" label="Name" placeholder="Jack Shephard">
-                        <:inner_prefix><.icon name={icon(:user, @icon_set)} /></:inner_prefix>
+                        <:inner_prefix><.icon name={icon_alias(:user)} /></:inner_prefix>
                       </.input>
                       <.input
                         name="car"
@@ -145,7 +146,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         placeholder="4 8 15 16 23 42"
                         help="Enter your lost card number"
                       >
-                        <:inner_prefix><.icon name={icon(:card, @icon_set)} /></:inner_prefix>
+                        <:inner_prefix><.icon name={icon_alias(:card)} /></:inner_prefix>
                       </.input>
                     </.field_group>
 
@@ -158,7 +159,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                   <.card variant="solid" class="fl-flex fl-flex-col fl-items-center fl-text-center">
                     <:header>
                       <.icon
-                        name={icon(:key, @icon_set)}
+                        name={icon_alias(:key)}
                         variant="soft"
                         shape="circle"
                         color="primary"
@@ -309,13 +310,13 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
                   <.card variant="solid">
                     <.empty
-                      icon={icon(:inbox, @icon_set)}
+                      icon={icon_alias(:inbox)}
                       title="Inbox Zero"
                       description="You've done it Champion, you have won at life!"
                       size="sm"
                     >
                       <:actions>
-                        <.button variant="surface" size="sm" icon={icon(:reload, @icon_set)}>
+                        <.button variant="surface" size="sm" icon={icon_alias(:reload)}>
                           Refresh
                         </.button>
                       </:actions>

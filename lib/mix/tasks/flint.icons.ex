@@ -61,17 +61,16 @@ if Code.ensure_loaded?(Igniter) do
     ## Semantic icons
 
     Lucide, Heroicons, and Phosphor also get `assets/css/flint-icons.css`, a
-    small stylesheet of stable `fl-icon-<key>` classes for the icons the built-in
-    components choose themselves. It defaults to Lucide and follows
-    `data-icon-set="heroicons"` on `<html>` or any ancestor, so several themes
-    can share one component tree. Set `config :flint_ui, :icon_set, :heroicons`
-    to change the default, or merge extra keys and glyph remaps with
-    `config :flint_ui, semantic_icons: %{...}`. Simple Icons and flags do not
-    generate aliases.
+    stylesheet of stable `fl-icon-<key>` classes for the merged app-level
+    vocabulary. It defaults to Lucide and follows `data-icon-set="heroicons"`
+    on `<html>` or any ancestor, so several themes can share one component tree
+    without a server round trip. Set `config :flint_ui, :icon_set, :heroicons`
+    to change the default, add app keys with `config :flint_ui, app_icons: %{...}`,
+    or remap alias glyphs with `config :flint_ui, semantic_icons: %{...}`.
+    Simple Icons and flags do not generate aliases.
 
-    App-level semantic icons use `FlintUI.Icons.resolve/2` instead. They resolve
-    to raw icon classes at render time and are configured under
-    `config :flint_ui, :app_icons`; they do not add glyphs to this stylesheet.
+    Set `config :flint_ui, icon_sets: [:lucide_icons]` to limit generated aliases
+    to the sets the app supports.
 
     Assets keep their upstream licenses: Heroicons (MIT), Lucide (ISC),
     Phosphor (MIT), Simple Icons (CC0-1.0), and Flag Icons (MIT).

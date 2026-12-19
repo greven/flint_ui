@@ -2,24 +2,24 @@ defmodule FlintUI.Icons.Catalog do
   @moduledoc false
 
   # The built-in app-level vocabulary.
-  # Catalog list taken from NuxtUI!
+  # Orignal catalog list taken from NuxtUI!
   @catalog %{
-    arrowDown: %{
+    arrow_down: %{
       lucide_icons: "arrow-down",
       heroicons: "arrow-down",
       phosphor_icons: "arrow-down-duotone"
     },
-    arrowLeft: %{
+    arrow_left: %{
       lucide_icons: "arrow-left",
       heroicons: "arrow-left",
       phosphor_icons: "arrow-left-duotone"
     },
-    arrowRight: %{
+    arrow_right: %{
       lucide_icons: "arrow-right",
       heroicons: "arrow-right",
       phosphor_icons: "arrow-right-duotone"
     },
-    arrowUp: %{
+    arrow_up: %{
       lucide_icons: "arrow-up",
       heroicons: "arrow-up",
       phosphor_icons: "arrow-up-duotone"
@@ -30,39 +30,39 @@ defmodule FlintUI.Icons.Catalog do
       phosphor_icons: "warning-circle-duotone"
     },
     check: %{lucide_icons: "check", heroicons: "check", phosphor_icons: "check-duotone"},
-    chevronDoubleLeft: %{
+    chevron_double_left: %{
       lucide_icons: "chevrons-left",
       heroicons: "chevron-double-left",
       phosphor_icons: "caret-double-left-duotone"
     },
-    chevronDoubleRight: %{
+    chevron_double_right: %{
       lucide_icons: "chevrons-right",
       heroicons: "chevron-double-right",
       phosphor_icons: "caret-double-right-duotone"
     },
-    chevronDown: %{
+    chevron_down: %{
       lucide_icons: "chevron-down",
       heroicons: "chevron-down",
       phosphor_icons: "caret-down-duotone"
     },
-    chevronLeft: %{
+    chevron_left: %{
       lucide_icons: "chevron-left",
       heroicons: "chevron-left",
       phosphor_icons: "caret-left-duotone"
     },
-    chevronRight: %{
+    chevron_right: %{
       lucide_icons: "chevron-right",
       heroicons: "chevron-right",
       phosphor_icons: "caret-right-duotone"
     },
-    chevronUp: %{
+    chevron_up: %{
       lucide_icons: "chevron-up",
       heroicons: "chevron-up",
       phosphor_icons: "caret-up-duotone"
     },
     close: %{lucide_icons: "x", heroicons: "x-mark", phosphor_icons: "x-duotone"},
     copy: %{lucide_icons: "copy", heroicons: "clipboard", phosphor_icons: "copy-duotone"},
-    copyCheck: %{
+    copy_check: %{
       lucide_icons: "copy-check",
       heroicons: "clipboard-document-check",
       phosphor_icons: "check-circle-duotone"
@@ -94,7 +94,7 @@ defmodule FlintUI.Icons.Catalog do
       phosphor_icons: "arrow-up-right-duotone"
     },
     eye: %{lucide_icons: "eye", heroicons: "eye", phosphor_icons: "eye-duotone"},
-    eyeOff: %{
+    eye_off: %{
       lucide_icons: "eye-off",
       heroicons: "eye-slash",
       phosphor_icons: "eye-slash-duotone"
@@ -105,7 +105,7 @@ defmodule FlintUI.Icons.Catalog do
       heroicons: "folder",
       phosphor_icons: "folder-duotone"
     },
-    folderOpen: %{
+    folder_open: %{
       lucide_icons: "folder-open",
       heroicons: "folder-open",
       phosphor_icons: "folder-open-duotone"
@@ -128,12 +128,12 @@ defmodule FlintUI.Icons.Catalog do
       heroicons: "minus",
       phosphor_icons: "minus-duotone"
     },
-    panelClose: %{
+    panel_close: %{
       lucide_icons: "panel-left-close",
       heroicons: "chevron-left",
       phosphor_icons: "caret-left-duotone"
     },
-    panelOpen: %{
+    panel_open: %{
       lucide_icons: "panel-left-open",
       heroicons: "chevron-right",
       phosphor_icons: "caret-right-duotone"

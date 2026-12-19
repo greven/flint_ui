@@ -152,6 +152,7 @@ function click(element: HTMLElement, detail = 1) {
 
 function outsidePointerDown(element: HTMLElement = document.getElementById("outside")!) {
   element.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true }));
+  element.dispatchEvent(new MouseEvent("pointerup", { bubbles: true, cancelable: true }));
 }
 
 function key(key: string, options: KeyboardEventInit = {}) {
@@ -368,6 +369,7 @@ describe("Popover hook", () => {
     click(trigger);
     await flush();
     outsidePointerDown();
+    await flush();
 
     expect(content.dataset.state).toBe("closed");
   });
@@ -390,6 +392,7 @@ describe("Popover hook", () => {
     click(trigger);
     await flush();
     outsidePointerDown();
+    await flush();
     key("Escape");
 
     expect(content.dataset.state).toBe("open");

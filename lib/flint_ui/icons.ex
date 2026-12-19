@@ -25,15 +25,24 @@ defmodule FlintUI.Icons do
   ## Semantic aliases
 
   Lucide, Heroicons, and Phosphor also generate `fl-icon-<key>` classes for the
-  handful of icons the built-in components choose themselves, such as
-  `fl-icon-close` and `fl-icon-warning`. They are written to
+  merged app-level vocabulary, including the built-in icons and keys added under
+  `:app_icons`. They are written to
   `assets/css/flint-icons.css` and default to Lucide, falling back to the first
   installed set. Put `data-icon-set="heroicons"` on `<html>` or any ancestor to
-  switch the semantic icons for that subtree; set
-  `config :flint_ui, :icon_set, :heroicons` to change the default. Raw classes
-  such as `name="hero-cube"` keep working unchanged.
+  switch the semantic icons for that subtree. Set it from an inline `<head>`
+  script (or render it on the server), not a hook, so the first paint has the
+  selected set. Set `config :flint_ui, :icon_set, :heroicons` to change the
+  default. Raw classes such as `name="hero-cube"` keep working unchanged.
 
-  Apps can merge more keys or remap glyphs:
+  The generated aliases default to the installed semantic sets. Configure the
+  sets your app supports to keep that output smaller:
+
+      config :flint_ui, icon_sets: [:lucide_icons]
+
+  Use `icon_name/1` for icons that should follow `data-icon-set`. The browser
+  switches the CSS alias without a server round trip.
+
+  Apps can remap alias glyphs:
 
       config :flint_ui,
         semantic_icons: %{
@@ -47,11 +56,8 @@ defmodule FlintUI.Icons do
 
   ## App-level icons
 
-  The CSS aliases cover only the icons built-in components render themselves.
-  For an application's own semantic icons, use `resolve/2`. It maps a wider
-  vocabulary to the raw class of the active icon set and emits no CSS or SVG.
-  Add or override keys under `config :flint_ui, :app_icons`; see
-  `FlintUI.Icons.Registry`.
+  `:app_icons` adds or overrides keys in the same vocabulary and also generates
+  CSS aliases for them; see `FlintUI.Icons.Registry`.
   """
 
   @sets %{
@@ -168,35 +174,9 @@ defmodule FlintUI.Icons do
     }
   }
 
-  # The CSS alias layer is only for icons FlintUI's own components render. The
-  # shared glyph data comes from the app-level catalog so both layers agree on
-  # names; app-level keys stay out of this map. `simple_icons` and `flags` are
-  # deliberately absent because brand marks and flags have no UI meaning.
-  @chrome_keys [
-    :caution,
-    :check,
-    :chevronLeft,
-    :chevronRight,
-    :close,
-    :copy,
-    :error,
-    :external,
-    :info,
-    :loading,
-    :success,
-    :user,
-    :warning
-  ]
-
-  @semantic Map.new(@chrome_keys, fn key ->
-              {key, Map.fetch!(FlintUI.Icons.Catalog.catalog(), key)}
-            end)
-
-  @semantic_sets @semantic
-                 |> Map.values()
-                 |> Enum.flat_map(&Map.keys/1)
-                 |> Enum.uniq()
-                 |> Enum.sort()
+  # `simple_icons` and `flags` are deliberately absent because brand marks and
+  # flags have no UI meaning.
+  @semantic_sets [:heroicons, :lucide_icons, :phosphor_icons]
 
   @aliases %{
     "hero" => :heroicons,
@@ -273,9 +253,8 @@ defmodule FlintUI.Icons do
   @doc """
   The semantic icon keys and their glyph names per set.
 
-  The keys cover only the icons the built-in components choose themselves.
-  An app can merge more keys or remap existing ones with
-  `config :flint_ui, :semantic_icons, %{...}`; see the module docs.
+  Keys come from the merged app-level catalog; an app can remap glyphs or add
+  alias-only keys with `config :flint_ui, :semantic_icons, %{...}`.
   """
   @spec semantic() :: %{atom() => %{set() => String.t()}}
   def semantic, do: semantic_map()
@@ -288,6 +267,12 @@ defmodule FlintUI.Icons do
   @spec semantic_name(set(), atom()) :: String.t() | nil
   def semantic_name(set, key), do: get_in(semantic(), [key, set])
 
+  @doc "The stable CSS alias class for a semantic key, or nil for an unknown key."
+  @spec icon_name(atom()) :: String.t() | nil
+  def icon_name(key) when is_atom(key) do
+    if Map.has_key?(semantic(), key), do: "fl-icon-#{semantic_css_key(key)}"
+  end
+
   @doc """
   The merged app-level semantic icon map.
 
@@ -299,18 +284,8 @@ defmodule FlintUI.Icons do
   @doc "The app-level semantic keys, sorted."
   def app_icon_keys, do: FlintUI.Icons.Registry.keys()
 
-  @doc """
-  Resolves an app-level semantic key and set to a raw icon class.
-
-  The returned class must be supplied by the host application's icon setup.
-  """
-  def resolve(key, set), do: FlintUI.Icons.Registry.resolve(key, set)
-
-  @doc "Like `resolve/2`, but raises when the key or set cannot be resolved."
-  def resolve!(key, set), do: FlintUI.Icons.Registry.resolve!(key, set)
-
   @doc "Reports app-level semantic keys a set cannot supply."
-  def app_icon_gaps(sets \\ [:heroicons, :lucide_icons, :phosphor_icons]),
+  def app_icon_gaps(sets \\ supported_semantic_sets()),
     do: FlintUI.Icons.Registry.gaps(sets)
 
   @doc "Whether a set can supply semantic aliases."
@@ -322,10 +297,54 @@ defmodule FlintUI.Icons do
   @spec semantic_sets() :: [set()]
   def semantic_sets, do: Enum.filter(sets(), &semantic_set?/1)
 
-  @doc "The semantic-capable sets whose assets are present in the project."
+  @doc """
+  The semantic sets enabled by the application.
+
+  Defaults to the semantic sets whose assets are installed. Configure a subset
+  with `config :flint_ui, icon_sets: [:lucide_icons]` to keep the generated
+  aliases smaller. Set names use the same aliases as `normalize/1`.
+  """
+  @spec supported_semantic_sets() :: [set()]
+  def supported_semantic_sets do
+    case Application.get_env(:flint_ui, :icon_sets) do
+      nil ->
+        physical_semantic_sets()
+
+      sets when is_list(sets) ->
+        normalize_icon_sets!(sets)
+
+      sets ->
+        raise ArgumentError, "config :flint_ui, :icon_sets must be a list, got: #{inspect(sets)}"
+    end
+  end
+
+  @doc "The supported semantic sets whose assets are present in the project."
   @spec installed_semantic_sets() :: [set()]
   def installed_semantic_sets do
+    Enum.filter(supported_semantic_sets(), &File.dir?(semantic_dir(&1)))
+  end
+
+  defp physical_semantic_sets do
     Enum.filter(semantic_sets(), &File.dir?(semantic_dir(&1)))
+  end
+
+  defp normalize_icon_sets!(sets) do
+    {known, unsupported} =
+      Enum.reduce(sets, {[], []}, fn name, {known, unsupported} ->
+        case normalize(name) do
+          set when set in @semantic_sets -> {[set | known], unsupported}
+          _ -> {known, [name | unsupported]}
+        end
+      end)
+
+    if unsupported != [] do
+      raise ArgumentError,
+            "config :flint_ui, :icon_sets contains unsupported sets: " <>
+              "#{Enum.map_join(Enum.reverse(unsupported), ", ", &inspect/1)}. " <>
+              "Use one of #{inspect(@semantic_sets)}."
+    end
+
+    Enum.filter(semantic_sets(), &(&1 in known))
   end
 
   @doc """
@@ -374,7 +393,7 @@ defmodule FlintUI.Icons do
   Generates the semantic alias stylesheet.
 
   The file defines `fl-icon-<kebab-key>` classes plus the `--fl-icon-<kebab-key>`
-  variables they read; a key such as `:chevronLeft` becomes
+  variables they read; a key such as `:chevron_left` becomes
   `.fl-icon-chevron-left`. Variables live on `:root` for the default set and on
   `[data-icon-set="<set>"]` for every installed set, so a theme can switch them
   by setting one attribute on an ancestor.
@@ -623,7 +642,10 @@ defmodule FlintUI.Icons do
   ## Semantic aliases
 
   defp semantic_map do
-    merge_semantic(@semantic, Application.get_env(:flint_ui, :semantic_icons, %{}))
+    merge_semantic(
+      FlintUI.Icons.Registry.catalog(),
+      Application.get_env(:flint_ui, :semantic_icons, %{})
+    )
   end
 
   defp merge_semantic(base, overrides) when is_map(overrides) do

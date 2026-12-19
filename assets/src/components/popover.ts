@@ -560,7 +560,7 @@ export class Popover extends FlintHook {
 
     if (this.trigger?.contains(target) || this.content?.contains(target)) return;
 
-    this.hide({ returnFocus: false, source: "click" });
+    this.deferOutsideDismiss(() => this.hide({ returnFocus: false, source: "click" }), true);
   };
 
   private handleFocusIn = (event: FocusEvent): void => {
@@ -571,7 +571,9 @@ export class Popover extends FlintHook {
 
     if (this.trigger?.contains(target) || this.content?.contains(target)) return;
 
-    if (this.dismissible) this.hide({ returnFocus: false, source: "click" });
+    if (this.dismissible) {
+      this.deferOutsideDismiss(() => this.hide({ returnFocus: false, source: "click" }));
+    }
   };
 
   private handleKeydown = (event: KeyboardEvent): void => {

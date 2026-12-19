@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
+import { dispatchCommand } from "../lib/core";
 import { createPositioner } from "../lib/position";
 import { Select } from "./select";
 
@@ -539,6 +540,25 @@ describe("Select hook", () => {
     document
       .getElementById("outside")!
       .dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true }));
+    document
+      .getElementById("outside")!
+      .dispatchEvent(new MouseEvent("pointerup", { bubbles: true, cancelable: true }));
+    await flush();
+
+    expect(el.dataset.state).toBe("closed");
+  });
+
+  it("toggles closed from an external control during the same click", async () => {
+    const { el } = setup();
+    const outside = document.getElementById("outside")!;
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+    expect(el.dataset.state).toBe("open");
+
+    outside.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true }));
+    outside.dispatchEvent(new MouseEvent("pointerup", { bubbles: true, cancelable: true }));
+    dispatchCommand(el, "select", "toggle");
     await flush();
 
     expect(el.dataset.state).toBe("closed");

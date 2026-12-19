@@ -73,6 +73,10 @@ config :flint_ui, :jit,
   runtime: true,
   sources: ["lib"]
 
+# The docs preview switches between all three semantic icon sets. Most apps
+# should list only the set or sets they ship.
+config :flint_ui, icon_sets: [:heroicons, :lucide_icons, :phosphor_icons]
+
 # App-level semantic icons. The built-in vocabulary follows Nuxt UI's keys;
 # these are the docs-only additions used by the themes page.
 config :flint_ui,

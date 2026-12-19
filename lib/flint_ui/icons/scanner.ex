@@ -23,6 +23,7 @@ defmodule FlintUI.Icons.Scanner do
       opts[:safelist]
       |> List.wrap()
       |> Enum.map(&to_string/1)
+      |> Enum.uniq()
 
     globs
     |> List.wrap()

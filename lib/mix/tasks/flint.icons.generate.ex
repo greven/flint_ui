@@ -21,16 +21,19 @@ defmodule Mix.Tasks.Flint.Icons.Generate do
   `lucide-house` or `flag-pt-square`.
 
   The task also writes `assets/css/flint-icons.css`, the stable `fl-icon-*`
-  aliases the built-in components use. That file always contains all semantic
-  keys (including any merged from `config :flint_ui, semantic_icons: %{...}`),
+  aliases for the merged app-level vocabulary. That file always contains all
+  semantic keys (including keys from `:app_icons` and `:semantic_icons`),
   ignores `--only` and `--scan`, and is skipped when no Lucide, Heroicons, or
-  Phosphor checkout is installed. Use `--semantic` to write only that file:
+  Phosphor checkout is installed. Use `--semantic` to skip the per-set CSS and
+  write only the semantic stylesheet:
 
       mix flint.icons.generate --semantic
 
-  App-level semantic icons are not written here. They resolve at render time to
-  raw icon classes through `FlintUI.Icons.resolve/2`, so their CSS comes from
-  the host's icon setup instead of this stylesheet.
+  Every app-level icon has a CSS alias, so `data-icon-set` switches it without
+  a server round trip.
+
+  The semantic stylesheet follows `config :flint_ui, icon_sets` when it is set,
+  so an app that supports one set does not pay for aliases from the others.
 
   Output defaults to `assets/css/flint-<set>.css`. Run the task again after
   updating an asset dependency.

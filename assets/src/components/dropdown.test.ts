@@ -234,6 +234,7 @@ function rect(left: number, top: number, width: number, height: number): DOMRect
 
 function outsidePointerDown(element: HTMLElement = document.getElementById("outside")!) {
   element.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true }));
+  element.dispatchEvent(new MouseEvent("pointerup", { bubbles: true, cancelable: true }));
 }
 
 beforeEach(() => {
@@ -481,6 +482,7 @@ describe("Dropdown hook", () => {
     click(trigger);
     await flush();
     outsidePointerDown();
+    await flush();
 
     expect(content.dataset.state).toBe("closed");
   });
@@ -953,6 +955,7 @@ describe("Dropdown hook", () => {
     click(document.getElementById("more-trigger") as HTMLElement);
     await flush();
     outsidePointerDown();
+    await flush();
 
     expect(submenu.dataset.state).toBe("closed");
     expect(content.dataset.state).toBe("closed");

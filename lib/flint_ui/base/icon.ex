@@ -10,17 +10,18 @@ defmodule FlintUI.Base.Icon do
 
   FlintUI's own components default to the semantic `fl-icon-*` aliases
   (`fl-icon-close`, `fl-icon-warning`, and so on). Those follow the installed
-  icon set and switch with `data-icon-set` on an ancestor. Pass a set class
-  directly to opt out. Size and color are controlled through `class`:
+  icon set and switch with `data-icon-set` on an ancestor. Every app-level
+  catalog key has an alias too. Pass a set class directly to opt out. Size and
+  color are controlled through `class`:
 
       <.icon name="lucide-house" />
       <.icon name="lucide-x" class="size-5" />
       <.icon name="lucide-circle-alert" label="Error" class="size-5 text-red-500" />
 
-  For an app-level icon that follows the selected icon set, resolve its raw
-  class first. The mapping emits no CSS; the host's icon setup supplies it:
+  For an app-level icon that follows `data-icon-set`, use its generated alias.
+  That switch is pure CSS and needs no server render:
 
-      <.icon name={FlintUI.Icons.resolve(:card, @icon_set)} />
+      <.icon name={FlintUI.Icons.icon_name(:card)} />
 
   ## Styling
 
