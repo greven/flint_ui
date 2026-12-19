@@ -261,8 +261,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
                           Island Challenge
                         </.heading>
                         <div class="fl-flex fl-items-center fl-gap-sm">
-                          <span class="fl-text-xs fl-text-muted">65% Complete</span>
-                          <.progress_ring value="65" size={16} label="Challenge Progress" />
+                          <span class="fl-text-xs fl-text-muted">42% Complete</span>
+                          <.progress_ring value="42" size={16} label="Challenge Progress" />
                         </div>
                       </div>
 
@@ -272,10 +272,31 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     </:section>
 
                     <:section padded divided>
-                      <.item_group>
-                        <.item>Item 1</.item>
-                        <.item>Item 2</.item>
-                      </.item_group>
+                      <.data_list
+                        orientation="horizontal"
+                        gap="lg"
+                        justify="between"
+                        align="center"
+                        size="sm"
+                      >
+                        <.data_list_item
+                          :for={
+                            item <- [
+                              {"Distance", "48.15 km"},
+                              {"Runs", "16"},
+                              {"Score", "62/100"}
+                            ]
+                          }
+                          orientation="vertical"
+                        >
+                          <.data_list_item_label class="fl-text-xs">
+                            {elem(item, 0)}
+                          </.data_list_item_label>
+                          <.data_list_item_value>
+                            {elem(item, 1)}
+                          </.data_list_item_value>
+                        </.data_list_item>
+                      </.data_list>
                     </:section>
                   </.card>
 

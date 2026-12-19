@@ -1,0 +1,31 @@
+@layer components {
+    /* Data list item: one label/value pair. Horizontal is the default; the item's
+     * orientation stacks the pair. Inputs: `--fl-spacing-*` tokens. */
+    [data-element="data_list_item"][data-data_list_item] {
+        display: grid;
+        grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
+        align-items: baseline;
+        column-gap: var(--fl-spacing-md);
+        row-gap: 0;
+        min-inline-size: 0;
+    }
+
+    [data-element="data_list_item"][data-data_list_item][data-orientation="vertical"] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* End position is visual only: the DOM keeps the term before its definition. */
+    [data-element="data_list_item"][data-data_list_item][data-orientation="horizontal"][data-label-position="end"] {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 7.5rem);
+    }
+
+    [data-element="data_list_item"][data-data_list_item][data-label-position="end"]
+        > [data-part="label"] {
+        order: 2;
+    }
+
+    [data-element="data_list_item"][data-data_list_item][data-label-position="end"]
+        > [data-part="value"] {
+        order: 1;
+    }
+}

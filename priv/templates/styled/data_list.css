@@ -1,0 +1,136 @@
+@layer components {
+    /* Data list: a description list of label/value pairs. Inputs:
+     * `--fl-data-list-gap`, `-justify`, `-align`. */
+    [data-element="data_list"][data-data_list] {
+        --fl-data-list-gap: var(--fl-spacing-sm);
+        --fl-data-list-justify: flex-start;
+        --fl-data-list-align: stretch;
+
+        display: flex;
+        flex-direction: column;
+        justify-content: var(--fl-data-list-justify);
+        gap: var(--fl-data-list-gap);
+        margin: 0;
+        padding: 0;
+        color: var(--fl-color-text);
+        font-family: var(--fl-font-sans);
+        font-size: var(--fl-font-size-md);
+        line-height: var(--fl-line-height-md);
+    }
+
+    [data-element="data_list"][data-data_list][data-orientation="horizontal"] {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: var(--fl-data-list-align);
+    }
+
+    [data-element="data_list"][data-data_list][data-align="start"] {
+        --fl-data-list-align: flex-start;
+    }
+
+    [data-element="data_list"][data-data_list][data-align="center"] {
+        --fl-data-list-align: center;
+    }
+
+    [data-element="data_list"][data-data_list][data-align="end"] {
+        --fl-data-list-align: flex-end;
+    }
+
+    [data-element="data_list"][data-data_list][data-align="baseline"] {
+        --fl-data-list-align: baseline;
+    }
+
+    [data-element="data_list"][data-data_list][data-align="stretch"] {
+        --fl-data-list-align: stretch;
+    }
+
+    [data-element="data_list"][data-data_list][data-gap="0"] {
+        --fl-data-list-gap: 0;
+    }
+
+    [data-element="data_list"][data-data_list][data-gap="xs"] {
+        --fl-data-list-gap: var(--fl-spacing-xs);
+    }
+
+    [data-element="data_list"][data-data_list][data-gap="md"] {
+        --fl-data-list-gap: var(--fl-spacing-md);
+    }
+
+    [data-element="data_list"][data-data_list][data-gap="lg"] {
+        --fl-data-list-gap: var(--fl-spacing-lg);
+    }
+
+    [data-element="data_list"][data-data_list][data-gap="xl"] {
+        --fl-data-list-gap: var(--fl-spacing-xl);
+    }
+
+    [data-element="data_list"][data-data_list][data-gap="2xl"] {
+        --fl-data-list-gap: var(--fl-spacing-2xl);
+    }
+
+    [data-element="data_list"][data-data_list][data-gap="3xl"] {
+        --fl-data-list-gap: var(--fl-spacing-3xl);
+    }
+
+    [data-element="data_list"][data-data_list][data-justify="center"] {
+        --fl-data-list-justify: center;
+    }
+
+    [data-element="data_list"][data-data_list][data-justify="end"] {
+        --fl-data-list-justify: flex-end;
+    }
+
+    [data-element="data_list"][data-data_list][data-justify="between"] {
+        --fl-data-list-justify: space-between;
+    }
+
+    [data-element="data_list"][data-data_list][data-justify="around"] {
+        --fl-data-list-justify: space-around;
+    }
+
+    [data-element="data_list"][data-data_list][data-justify="evenly"] {
+        --fl-data-list-justify: space-evenly;
+    }
+
+    /* `split` pins the last item to the inline end even after the row wraps. */
+    [data-element="data_list"][data-data_list][data-justify="split"] {
+        --fl-data-list-justify: flex-start;
+    }
+
+    [data-element="data_list"][data-data_list][data-justify="split"] > :last-child {
+        margin-inline-start: auto;
+    }
+
+    [data-element="data_list"][data-data_list][data-size="xs"] {
+        font-size: var(--fl-font-size-xs);
+        line-height: var(--fl-line-height-xs);
+    }
+
+    [data-element="data_list"][data-data_list][data-size="sm"] {
+        font-size: var(--fl-font-size-sm);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="data_list"][data-data_list][data-size="lg"] {
+        font-size: var(--fl-font-size-lg);
+        line-height: var(--fl-line-height-lg);
+    }
+
+    [data-element="data_list"][data-data_list][data-size="xl"] {
+        font-size: var(--fl-font-size-xl);
+        line-height: var(--fl-line-height-xl);
+    }
+
+    /* Divided: adjacent items draw one seam in place of the gap, on the stacked axis. */
+    [data-element="data_list"][data-data_list][data-orientation="vertical"][data-divided] {
+        gap: 0;
+    }
+
+    [data-element="data_list"][data-data_list][data-orientation="vertical"][data-divided]
+        > [data-element="data_list_item"]
+        + [data-element="data_list_item"] {
+        margin-block-start: var(--fl-data-list-gap);
+        padding-block-start: var(--fl-data-list-gap);
+        border-block-start: 1px solid var(--fl-color-border-subtle);
+    }
+}
