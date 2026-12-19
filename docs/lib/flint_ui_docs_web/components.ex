@@ -3,7 +3,7 @@ defmodule FlintUIDocsWeb.Components do
 
   use Phoenix.Component
 
-  # flint_ui: component=accordion wrapper_api=15 lib=0.1.0 nodes=11 hash=c431d6e41b51a3fb
+  # flint_ui: component=accordion wrapper_api=16 lib=0.1.0 nodes=11 hash=c431d6e41b51a3fb
   @doc """
   Renders a styled accordion.
 
@@ -91,7 +91,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=accordion_item wrapper_api=15 lib=0.1.0 nodes=7 hash=06059a1757609012
+  # flint_ui: component=accordion_item wrapper_api=16 lib=0.1.0 nodes=7 hash=06059a1757609012
   @doc """
   Renders a styled accordion item.
 
@@ -143,7 +143,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=alert wrapper_api=15 lib=0.1.0 nodes=21 hash=c27a72f93e5a31dc
+  # flint_ui: component=alert wrapper_api=16 lib=0.1.0 nodes=21 hash=c27a72f93e5a31dc
   @doc """
   Renders a styled alert.
 
@@ -276,7 +276,7 @@ defmodule FlintUIDocsWeb.Components do
   defp intent_icon_for("danger"), do: "fl-icon-error"
   defp intent_icon_for(_intent), do: nil
 
-  # flint_ui: component=avatar wrapper_api=15 lib=0.1.0 nodes=15 hash=9d085f2642c819a3
+  # flint_ui: component=avatar wrapper_api=16 lib=0.1.0 nodes=15 hash=9d085f2642c819a3
   @doc """
   Renders a styled avatar.
 
@@ -402,7 +402,7 @@ defmodule FlintUIDocsWeb.Components do
   defp blank?(value) when is_binary(value), do: String.trim(value) == ""
   defp blank?(value), do: is_nil(value)
 
-  # flint_ui: component=avatar_group wrapper_api=15 lib=0.1.0 nodes=8 hash=ffae0a87a3312eeb
+  # flint_ui: component=avatar_group wrapper_api=16 lib=0.1.0 nodes=8 hash=ffae0a87a3312eeb
   @doc """
   Renders a styled avatar group.
 
@@ -453,7 +453,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=badge wrapper_api=15 lib=0.1.0 nodes=17 hash=c269e08b7b4dcfd4
+  # flint_ui: component=badge wrapper_api=16 lib=0.1.0 nodes=17 hash=c269e08b7b4dcfd4
   @doc """
   Renders a styled badge.
 
@@ -573,7 +573,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=breadcrumbs wrapper_api=15 lib=0.1.0 nodes=5 hash=16cdb710f9a99e7a
+  # flint_ui: component=breadcrumbs wrapper_api=16 lib=0.1.0 nodes=5 hash=16cdb710f9a99e7a
   @doc """
   Renders a styled breadcrumb trail.
 
@@ -600,7 +600,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=breadcrumbs_item wrapper_api=15 lib=0.1.0 nodes=8 hash=4185ca722aa92b95
+  # flint_ui: component=breadcrumbs_item wrapper_api=16 lib=0.1.0 nodes=8 hash=4185ca722aa92b95
   @doc """
   Renders a styled breadcrumb item.
 
@@ -653,7 +653,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=button wrapper_api=15 lib=0.1.0 nodes=20 hash=9e569fc9afac42df
+  # flint_ui: component=button wrapper_api=16 lib=0.1.0 nodes=20 hash=9e569fc9afac42df
   @doc """
   Renders a styled button.
 
@@ -787,7 +787,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=calendar wrapper_api=15 lib=0.1.0 nodes=9 hash=7018ae0c72dec190
+  # flint_ui: component=calendar wrapper_api=16 lib=0.1.0 nodes=9 hash=7018ae0c72dec190
   @doc """
   Renders a styled inline calendar.
 
@@ -850,7 +850,7 @@ defmodule FlintUIDocsWeb.Components do
   defp calendar_data_size("fluid"), do: "fluid"
   defp calendar_data_size(size), do: FlintUI.Styled.Size.scale(size)
 
-  # flint_ui: component=card wrapper_api=15 lib=0.1.0 nodes=23 hash=8c5186f9915ba958
+  # flint_ui: component=card wrapper_api=16 lib=0.1.0 nodes=23 hash=8c5186f9915ba958
   @doc """
   Renders a styled card.
 
@@ -1014,7 +1014,7 @@ defmodule FlintUIDocsWeb.Components do
 
   defp card_link?(rest), do: not is_nil(rest[:href] || rest[:navigate] || rest[:patch])
 
-  # flint_ui: component=checkbox wrapper_api=15 lib=0.1.0 nodes=10 hash=80a174b4827a20df
+  # flint_ui: component=checkbox wrapper_api=16 lib=0.1.0 nodes=10 hash=80a174b4827a20df
   @doc """
   Renders a styled checkbox.
 
@@ -1101,7 +1101,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=checkbox_group wrapper_api=15 lib=0.1.0 nodes=10 hash=a2b43f6dedd25b75
+  # flint_ui: component=checkbox_group wrapper_api=16 lib=0.1.0 nodes=10 hash=a2b43f6dedd25b75
   @doc """
   Renders a styled checkbox group.
 
@@ -1234,7 +1234,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=close_button wrapper_api=15 lib=0.1.0 nodes=7 hash=446a4f395fb3da7a
+  # flint_ui: component=close_button wrapper_api=16 lib=0.1.0 nodes=7 hash=446a4f395fb3da7a
   @doc """
   Renders a styled close button.
 
@@ -1285,7 +1285,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=cluster wrapper_api=15 lib=0.1.0 nodes=8 hash=beaa67d8ec30e993
+  # flint_ui: component=cluster wrapper_api=16 lib=0.1.0 nodes=8 hash=beaa67d8ec30e993
   @doc """
   Renders a styled cluster.
 
@@ -1342,7 +1342,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=collapsible wrapper_api=15 lib=0.1.0 nodes=6 hash=6cc0cacf86d20a12
+  # flint_ui: component=collapsible wrapper_api=16 lib=0.1.0 nodes=6 hash=6cc0cacf86d20a12
   @doc """
   Renders a styled collapsible.
 
@@ -1373,7 +1373,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=container wrapper_api=15 lib=0.1.0 nodes=6 hash=e1bb8124c7b00284
+  # flint_ui: component=container wrapper_api=16 lib=0.1.0 nodes=6 hash=e1bb8124c7b00284
   @doc """
   Renders a styled container.
 
@@ -1419,7 +1419,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=copy_button wrapper_api=15 lib=0.1.0 nodes=29 hash=75939d1188b7df50
+  # flint_ui: component=copy_button wrapper_api=16 lib=0.1.0 nodes=29 hash=75939d1188b7df50
   @doc """
   Renders a styled copy button.
 
@@ -1688,7 +1688,7 @@ defmodule FlintUIDocsWeb.Components do
     _ -> false
   end
 
-  # flint_ui: component=date wrapper_api=15 lib=0.1.0 nodes=4 hash=8ad84325ccf85a0f
+  # flint_ui: component=date wrapper_api=16 lib=0.1.0 nodes=4 hash=8ad84325ccf85a0f
   @doc """
   Renders a styled date.
 
@@ -1710,7 +1710,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=date_picker wrapper_api=15 lib=0.1.0 nodes=16 hash=a99c21afbcf6440c
+  # flint_ui: component=date_picker wrapper_api=16 lib=0.1.0 nodes=16 hash=a99c21afbcf6440c
   @doc """
   Renders a styled date picker.
 
@@ -1836,7 +1836,7 @@ defmodule FlintUIDocsWeb.Components do
   defp date_picker_affix_class([slot | _]), do: Map.get(slot, :class)
   defp date_picker_affix_class(_), do: nil
 
-  # flint_ui: component=drawer wrapper_api=15 lib=0.1.0 nodes=20 hash=d79778adbe457ada
+  # flint_ui: component=drawer wrapper_api=16 lib=0.1.0 nodes=20 hash=d79778adbe457ada
   @doc """
   Renders a styled drawer.
 
@@ -1981,7 +1981,7 @@ defmodule FlintUIDocsWeb.Components do
   defp drawer_slot_class([slot | _]), do: Map.get(slot, :class)
   defp drawer_slot_class(_), do: nil
 
-  # flint_ui: component=dropdown wrapper_api=15 lib=0.1.0 nodes=7 hash=afbf67b5bff25329
+  # flint_ui: component=dropdown wrapper_api=16 lib=0.1.0 nodes=7 hash=afbf67b5bff25329
   @doc """
   Renders a styled dropdown menu.
 
@@ -2032,7 +2032,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=dropdown_group wrapper_api=15 lib=0.1.0 nodes=5 hash=15647b87e3ac5b93
+  # flint_ui: component=dropdown_group wrapper_api=16 lib=0.1.0 nodes=5 hash=15647b87e3ac5b93
   @doc """
   Renders a styled dropdown group.
 
@@ -2057,7 +2057,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=dropdown_header wrapper_api=15 lib=0.1.0 nodes=5 hash=d213ab63ba092cb8
+  # flint_ui: component=dropdown_header wrapper_api=16 lib=0.1.0 nodes=5 hash=d213ab63ba092cb8
   @doc """
   Renders a styled dropdown header.
 
@@ -2082,7 +2082,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=dropdown_item wrapper_api=15 lib=0.1.0 nodes=7 hash=8d9435fe606eb476
+  # flint_ui: component=dropdown_item wrapper_api=16 lib=0.1.0 nodes=7 hash=8d9435fe606eb476
   @doc """
   Renders a styled dropdown item.
 
@@ -2122,7 +2122,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=dropdown_separator wrapper_api=15 lib=0.1.0 nodes=4 hash=3082f30f150d3720
+  # flint_ui: component=dropdown_separator wrapper_api=16 lib=0.1.0 nodes=4 hash=3082f30f150d3720
   @doc """
   Renders a styled dropdown separator.
 
@@ -2139,7 +2139,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=dropdown_sub wrapper_api=15 lib=0.1.0 nodes=5 hash=dbebff1517cec4cc
+  # flint_ui: component=dropdown_sub wrapper_api=16 lib=0.1.0 nodes=5 hash=dbebff1517cec4cc
   @doc """
   Renders a styled dropdown submenu trigger.
 
@@ -2165,7 +2165,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=empty wrapper_api=15 lib=0.1.0 nodes=10 hash=fd0c2f796337d5c6
+  # flint_ui: component=empty wrapper_api=16 lib=0.1.0 nodes=10 hash=fd0c2f796337d5c6
   @doc """
   Renders a styled empty state.
 
@@ -2226,7 +2226,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=file_upload wrapper_api=15 lib=0.1.0 nodes=8 hash=5daf4a3649e344de
+  # flint_ui: component=file_upload wrapper_api=16 lib=0.1.0 nodes=8 hash=5daf4a3649e344de
   @doc """
   Renders a styled LiveView upload surface.
 
@@ -2313,7 +2313,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=flag wrapper_api=15 lib=0.1.0 nodes=9 hash=443b8dac9a972a7a
+  # flint_ui: component=flag wrapper_api=16 lib=0.1.0 nodes=9 hash=443b8dac9a972a7a
   @doc """
   Renders a styled flag.
 
@@ -2381,7 +2381,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=group wrapper_api=15 lib=0.1.0 nodes=8 hash=375cc3f60dcbe356
+  # flint_ui: component=group wrapper_api=16 lib=0.1.0 nodes=8 hash=375cc3f60dcbe356
   @doc """
   Renders a styled group.
 
@@ -2434,7 +2434,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=header wrapper_api=15 lib=0.1.0 nodes=23 hash=3979163065053477
+  # flint_ui: component=header wrapper_api=16 lib=0.1.0 nodes=23 hash=3979163065053477
   @doc """
   Renders a styled header.
 
@@ -2644,7 +2644,7 @@ defmodule FlintUIDocsWeb.Components do
   defp header_slot_class([slot | _]), do: Map.get(slot, :class)
   defp header_slot_class(_), do: nil
 
-  # flint_ui: component=heading wrapper_api=15 lib=0.1.0 nodes=22 hash=447d0e20a4e2f97b
+  # flint_ui: component=heading wrapper_api=16 lib=0.1.0 nodes=22 hash=447d0e20a4e2f97b
   @doc """
   Renders a styled heading.
 
@@ -2766,7 +2766,7 @@ defmodule FlintUIDocsWeb.Components do
   defp heading_line_clamp_style(nil), do: nil
   defp heading_line_clamp_style(lines), do: "--fl-heading-line-clamp: #{lines}"
 
-  # flint_ui: component=icon wrapper_api=15 lib=0.1.0 nodes=8 hash=059897cadb9b519d
+  # flint_ui: component=icon wrapper_api=16 lib=0.1.0 nodes=8 hash=059897cadb9b519d
   @doc """
   Renders a styled icon.
 
@@ -2866,7 +2866,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=indicator wrapper_api=15 lib=0.1.0 nodes=14 hash=0722ec8ec62215d9
+  # flint_ui: component=indicator wrapper_api=16 lib=0.1.0 nodes=14 hash=0722ec8ec62215d9
   @doc """
   Renders a styled indicator.
 
@@ -2995,7 +2995,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=input wrapper_api=15 lib=0.1.0 nodes=13 hash=3f3321debda9fce1
+  # flint_ui: component=input wrapper_api=16 lib=0.1.0 nodes=13 hash=3f3321debda9fce1
   @doc """
   Renders a styled input.
 
@@ -3112,7 +3112,7 @@ defmodule FlintUIDocsWeb.Components do
   defp input_affix_class([slot | _]), do: Map.get(slot, :class)
   defp input_affix_class(_), do: nil
 
-  # flint_ui: component=intersect wrapper_api=15 lib=0.1.0 nodes=5 hash=e1ffc019778b6ccf
+  # flint_ui: component=intersect wrapper_api=16 lib=0.1.0 nodes=5 hash=e1ffc019778b6ccf
   @doc """
   Renders a styled intersection observer.
 
@@ -3141,7 +3141,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=item wrapper_api=15 lib=0.1.0 nodes=13 hash=3189c09e723cd444
+  # flint_ui: component=item wrapper_api=16 lib=0.1.0 nodes=13 hash=3189c09e723cd444
   @doc """
   Renders a styled item.
 
@@ -3206,7 +3206,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=item_group wrapper_api=15 lib=0.1.0 nodes=8 hash=d60a65d463a1133a
+  # flint_ui: component=item_group wrapper_api=16 lib=0.1.0 nodes=8 hash=d60a65d463a1133a
   @doc """
   Renders a styled item group.
 
@@ -3260,7 +3260,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=kbd wrapper_api=15 lib=0.1.0 nodes=7 hash=d5cacc3cfc1d112c
+  # flint_ui: component=kbd wrapper_api=16 lib=0.1.0 nodes=7 hash=d5cacc3cfc1d112c
   @doc """
   Renders a styled keyboard key.
 
@@ -3303,7 +3303,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=known_date wrapper_api=15 lib=0.1.0 nodes=7 hash=c83d358ec399ebb1
+  # flint_ui: component=known_date wrapper_api=16 lib=0.1.0 nodes=7 hash=c83d358ec399ebb1
   @doc """
   Renders a styled known date.
 
@@ -3361,7 +3361,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=label wrapper_api=15 lib=0.1.0 nodes=6 hash=bbb603aa51cc227f
+  # flint_ui: component=label wrapper_api=16 lib=0.1.0 nodes=6 hash=bbb603aa51cc227f
   @doc """
   Renders a styled label.
 
@@ -3406,7 +3406,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=list wrapper_api=15 lib=0.1.0 nodes=5 hash=c7c0f4131cebfc71
+  # flint_ui: component=list wrapper_api=16 lib=0.1.0 nodes=5 hash=c7c0f4131cebfc71
   @doc """
   Renders a styled CoreComponents-compatible list.
 
@@ -3432,7 +3432,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=loading wrapper_api=15 lib=0.1.0 nodes=7 hash=a49713ab9170e4ca
+  # flint_ui: component=loading wrapper_api=16 lib=0.1.0 nodes=7 hash=a49713ab9170e4ca
   @doc """
   Renders a styled loading indicator.
 
@@ -3481,7 +3481,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=loading_text wrapper_api=15 lib=0.1.0 nodes=6 hash=cb4ad6f48daa889e
+  # flint_ui: component=loading_text wrapper_api=16 lib=0.1.0 nodes=6 hash=cb4ad6f48daa889e
   @doc """
   Renders text with a loading animation.
 
@@ -3528,7 +3528,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=menu_mark wrapper_api=15 lib=0.1.0 nodes=4 hash=0360c50f22de9082
+  # flint_ui: component=menu_mark wrapper_api=16 lib=0.1.0 nodes=4 hash=0360c50f22de9082
   @doc """
   Renders a styled menu mark.
 
@@ -3548,7 +3548,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=modal wrapper_api=15 lib=0.1.0 nodes=15 hash=574400057b4c51f6
+  # flint_ui: component=modal wrapper_api=16 lib=0.1.0 nodes=15 hash=574400057b4c51f6
   @doc """
   Renders a styled modal.
 
@@ -3660,7 +3660,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=navbar wrapper_api=15 lib=0.1.0 nodes=13 hash=28b5d88d5aad8849
+  # flint_ui: component=navbar wrapper_api=16 lib=0.1.0 nodes=13 hash=28b5d88d5aad8849
   @doc """
   Renders a styled navbar.
 
@@ -3759,7 +3759,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=navbar_item wrapper_api=15 lib=0.1.0 nodes=10 hash=f1b534883bfc584e
+  # flint_ui: component=navbar_item wrapper_api=16 lib=0.1.0 nodes=10 hash=f1b534883bfc584e
   @doc """
   Renders a styled navbar item.
 
@@ -3811,7 +3811,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=navbar_menu wrapper_api=15 lib=0.1.0 nodes=10 hash=b265a1e13ade5fb9
+  # flint_ui: component=navbar_menu wrapper_api=16 lib=0.1.0 nodes=10 hash=b265a1e13ade5fb9
   @doc """
   Renders a styled navbar menu.
 
@@ -3876,7 +3876,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=navbar_menu_item wrapper_api=15 lib=0.1.0 nodes=10 hash=5944b57b957f7e74
+  # flint_ui: component=navbar_menu_item wrapper_api=16 lib=0.1.0 nodes=10 hash=5944b57b957f7e74
   @doc """
   Renders a styled navbar menu item.
 
@@ -3928,7 +3928,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=navlist wrapper_api=15 lib=0.1.0 nodes=8 hash=613a8913a0b77940
+  # flint_ui: component=navlist wrapper_api=16 lib=0.1.0 nodes=8 hash=613a8913a0b77940
   @doc """
   Renders a styled navlist.
 
@@ -3979,7 +3979,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=navlist_group wrapper_api=15 lib=0.1.0 nodes=15 hash=41ce63ae671d17ff
+  # flint_ui: component=navlist_group wrapper_api=16 lib=0.1.0 nodes=15 hash=41ce63ae671d17ff
   @doc """
   Renders a styled navlist group.
 
@@ -4068,7 +4068,7 @@ defmodule FlintUIDocsWeb.Components do
   defp navlist_group_slot_class([slot | _]), do: Map.get(slot, :class)
   defp navlist_group_slot_class(_), do: nil
 
-  # flint_ui: component=navlist_item wrapper_api=15 lib=0.1.0 nodes=11 hash=e2691f5b2f9eed48
+  # flint_ui: component=navlist_item wrapper_api=16 lib=0.1.0 nodes=11 hash=e2691f5b2f9eed48
   @doc """
   Renders a styled navlist item.
 
@@ -4135,7 +4135,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=number wrapper_api=15 lib=0.1.0 nodes=6 hash=06de636d0805529e
+  # flint_ui: component=number wrapper_api=16 lib=0.1.0 nodes=6 hash=06de636d0805529e
   @doc """
   Renders a styled number.
 
@@ -4184,7 +4184,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=number_input wrapper_api=15 lib=0.1.0 nodes=14 hash=fa9f573597c8b963
+  # flint_ui: component=number_input wrapper_api=16 lib=0.1.0 nodes=14 hash=fa9f573597c8b963
   @doc """
   Renders a styled number input.
 
@@ -4309,7 +4309,7 @@ defmodule FlintUIDocsWeb.Components do
   defp number_input_slot_class([slot | _]), do: Map.get(slot, :class)
   defp number_input_slot_class(_), do: nil
 
-  # flint_ui: component=page_content wrapper_api=15 lib=0.1.0 nodes=6 hash=ac4a6b18abdf2e65
+  # flint_ui: component=page_content wrapper_api=16 lib=0.1.0 nodes=6 hash=ac4a6b18abdf2e65
   @doc """
   Renders a styled page content region.
 
@@ -4352,7 +4352,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=page_header wrapper_api=15 lib=0.1.0 nodes=15 hash=627ddec8bdbad6d7
+  # flint_ui: component=page_header wrapper_api=16 lib=0.1.0 nodes=15 hash=627ddec8bdbad6d7
   @doc """
   Renders a styled page header.
 
@@ -4446,7 +4446,7 @@ defmodule FlintUIDocsWeb.Components do
   defp page_header_slot_class([slot | _]), do: Map.get(slot, :class)
   defp page_header_slot_class(_), do: nil
 
-  # flint_ui: component=page_section wrapper_api=15 lib=0.1.0 nodes=11 hash=ed436a10b6e5444d
+  # flint_ui: component=page_section wrapper_api=16 lib=0.1.0 nodes=11 hash=ed436a10b6e5444d
   @doc """
   Renders a styled page section.
 
@@ -4516,7 +4516,7 @@ defmodule FlintUIDocsWeb.Components do
   defp page_section_slot_class([slot | _]), do: Map.get(slot, :class)
   defp page_section_slot_class(_), do: nil
 
-  # flint_ui: component=pagination wrapper_api=15 lib=0.1.0 nodes=14 hash=7fbca118857059b6
+  # flint_ui: component=pagination wrapper_api=16 lib=0.1.0 nodes=14 hash=7fbca118857059b6
   @doc """
   Renders a styled pagination.
 
@@ -4650,7 +4650,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=pin_input wrapper_api=15 lib=0.1.0 nodes=8 hash=c340455eb215e85b
+  # flint_ui: component=pin_input wrapper_api=16 lib=0.1.0 nodes=8 hash=c340455eb215e85b
   @doc """
   Renders a styled pin input.
 
@@ -4722,7 +4722,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=popover wrapper_api=15 lib=0.1.0 nodes=6 hash=9b5f9e47edc0c282
+  # flint_ui: component=popover wrapper_api=16 lib=0.1.0 nodes=6 hash=9b5f9e47edc0c282
   @doc """
   Renders a styled popover.
 
@@ -4755,7 +4755,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=progress wrapper_api=15 lib=0.1.0 nodes=10 hash=37c885c51a4278b6
+  # flint_ui: component=progress wrapper_api=16 lib=0.1.0 nodes=10 hash=37c885c51a4278b6
   @doc """
   Renders a styled progress bar.
 
@@ -4852,7 +4852,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=progress_group wrapper_api=15 lib=0.1.0 nodes=10 hash=eb23725fb7853f64
+  # flint_ui: component=progress_group wrapper_api=16 lib=0.1.0 nodes=10 hash=eb23725fb7853f64
   @doc """
   Renders a styled progress group.
 
@@ -5020,7 +5020,7 @@ defmodule FlintUIDocsWeb.Components do
     |> Map.put(:color_style, if(style == "", do: nil, else: style))
   end
 
-  # flint_ui: component=progress_ring wrapper_api=15 lib=0.1.0 nodes=8 hash=6d2892df5c19d22e
+  # flint_ui: component=progress_ring wrapper_api=16 lib=0.1.0 nodes=8 hash=5d99a05cc38b3784
   @doc """
   Renders a styled progress ring.
 
@@ -5028,14 +5028,13 @@ defmodule FlintUIDocsWeb.Components do
   wrapper maps `size`, `thickness`, `color`, and `indeterminate` onto the ring
   root, writes a raw color to the root's CSS inputs, and forwards `value`, `max`,
   `label`, `show_status`, and the rest of the `FlintUI.progress_ring` contract. A
-  caller `style` also lands on the root. Headless behavior comes from
-  `FlintUI.progress_ring`.
+  caller `style` also lands on the root, and a numeric `size` is converted from
+  pixels to rem. Headless behavior comes from `FlintUI.progress_ring`.
   """
-  attr(:size, :string,
-    values: ~w(xs sm md lg xl),
+  attr(:size, :any,
     default: "md",
     doc:
-      "The outer diameter of the ring and the size of the status text. `xs` is 2.5rem, `sm` 3rem, `md` 4rem, `lg` 6rem, and `xl` 8rem."
+      "The outer diameter of the ring and the size of the status text. `xs` is 2.5rem, `sm` 3rem, `md` 4rem, `lg` 6rem, and `xl` 8rem, or a number of pixels converted to rem (`40` becomes `2.5rem`)."
   )
 
   attr(:thickness, :string,
@@ -5076,14 +5075,18 @@ defmodule FlintUIDocsWeb.Components do
     {rest_style, rest} = Map.pop(assigns.rest, :style)
 
     style =
-      [assigns.color_style, rest_style]
+      [
+        assigns.color_style,
+        FlintUI.Styled.Size.style(assigns.size, "--fl-progress-ring-size"),
+        rest_style
+      ]
       |> Enum.reject(&(&1 in [nil, ""]))
       |> Enum.join("; ")
 
     root_attrs =
       %{
         "data-progress_ring" => true,
-        "data-size" => assigns.size,
+        "data-size" => FlintUI.Styled.Size.scale(assigns.size),
         "data-thickness" => assigns.thickness,
         "data-color" => assigns.data_color,
         "data-indeterminate" => assigns.indeterminate,
@@ -5102,7 +5105,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=radio wrapper_api=15 lib=0.1.0 nodes=10 hash=ad71b987b11ba9a1
+  # flint_ui: component=radio wrapper_api=16 lib=0.1.0 nodes=10 hash=ad71b987b11ba9a1
   @doc """
   Renders a styled radio.
 
@@ -5189,7 +5192,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=radio_group wrapper_api=15 lib=0.1.0 nodes=10 hash=dcd426af8ad4fa01
+  # flint_ui: component=radio_group wrapper_api=16 lib=0.1.0 nodes=10 hash=dcd426af8ad4fa01
   @doc """
   Renders a styled radio group.
 
@@ -5322,7 +5325,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=relative_time wrapper_api=15 lib=0.1.0 nodes=4 hash=2e3453a3a62a6945
+  # flint_ui: component=relative_time wrapper_api=16 lib=0.1.0 nodes=4 hash=2e3453a3a62a6945
   @doc """
   Renders a styled relative time.
 
@@ -5345,7 +5348,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=scroll_area wrapper_api=15 lib=0.1.0 nodes=10 hash=13a1912d4c5885a5
+  # flint_ui: component=scroll_area wrapper_api=16 lib=0.1.0 nodes=10 hash=13a1912d4c5885a5
   @doc """
   Renders a styled scroll area.
 
@@ -5425,7 +5428,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=select wrapper_api=15 lib=0.1.0 nodes=21 hash=1a58c7df33093535
+  # flint_ui: component=select wrapper_api=16 lib=0.1.0 nodes=21 hash=1a58c7df33093535
   @doc """
   Renders a styled custom select.
 
@@ -5602,7 +5605,7 @@ defmodule FlintUIDocsWeb.Components do
   defp select_affix_class([slot | _]), do: Map.get(slot, :class)
   defp select_affix_class(_), do: nil
 
-  # flint_ui: component=separator wrapper_api=15 lib=0.1.0 nodes=12 hash=3abac63223249cee
+  # flint_ui: component=separator wrapper_api=16 lib=0.1.0 nodes=12 hash=3abac63223249cee
   @doc """
   Renders a styled separator.
 
@@ -5705,7 +5708,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=shell wrapper_api=15 lib=0.1.0 nodes=28 hash=a94f581d5dedc9af
+  # flint_ui: component=shell wrapper_api=16 lib=0.1.0 nodes=28 hash=a94f581d5dedc9af
   @doc """
   Renders a styled shell.
 
@@ -5953,7 +5956,7 @@ defmodule FlintUIDocsWeb.Components do
   defp shell_slot_class([slot | _]), do: Map.get(slot, :class)
   defp shell_slot_class(_), do: nil
 
-  # flint_ui: component=skeleton wrapper_api=15 lib=0.1.0 nodes=6 hash=4cf893e92f81745c
+  # flint_ui: component=skeleton wrapper_api=16 lib=0.1.0 nodes=6 hash=4cf893e92f81745c
   @doc """
   Renders a styled skeleton.
 
@@ -6003,7 +6006,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=slider wrapper_api=15 lib=0.1.0 nodes=6 hash=f278ef44a5d960fe
+  # flint_ui: component=slider wrapper_api=16 lib=0.1.0 nodes=6 hash=f278ef44a5d960fe
   @doc """
   Renders a styled slider.
 
@@ -6071,7 +6074,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=stack wrapper_api=15 lib=0.1.0 nodes=13 hash=cf780a814e77fbfc
+  # flint_ui: component=stack wrapper_api=16 lib=0.1.0 nodes=13 hash=cf780a814e77fbfc
   @doc """
   Renders a styled stack.
 
@@ -6177,7 +6180,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=switch wrapper_api=15 lib=0.1.0 nodes=10 hash=acd3475e65fe69ae
+  # flint_ui: component=switch wrapper_api=16 lib=0.1.0 nodes=10 hash=acd3475e65fe69ae
   @doc """
   Renders a styled switch.
 
@@ -6262,7 +6265,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=switch_group wrapper_api=15 lib=0.1.0 nodes=9 hash=e596ce8270e4aff1
+  # flint_ui: component=switch_group wrapper_api=16 lib=0.1.0 nodes=9 hash=e596ce8270e4aff1
   @doc """
   Renders a styled switch group.
 
@@ -6411,7 +6414,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=table wrapper_api=15 lib=0.1.0 nodes=16 hash=3ce4b71d27e14733
+  # flint_ui: component=table wrapper_api=16 lib=0.1.0 nodes=16 hash=3ce4b71d27e14733
   @doc """
   Renders a styled table.
 
@@ -6558,7 +6561,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=tabs wrapper_api=15 lib=0.1.0 nodes=11 hash=08d8d72118e93890
+  # flint_ui: component=tabs wrapper_api=16 lib=0.1.0 nodes=11 hash=08d8d72118e93890
   @doc """
   Renders a styled tabs component.
 
@@ -6687,7 +6690,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=text wrapper_api=15 lib=0.1.0 nodes=17 hash=ea1e0eb327265161
+  # flint_ui: component=text wrapper_api=16 lib=0.1.0 nodes=17 hash=ea1e0eb327265161
   @doc """
   Renders a styled text block or link.
 
@@ -6811,7 +6814,7 @@ defmodule FlintUIDocsWeb.Components do
   defp text_line_clamp_style(nil), do: nil
   defp text_line_clamp_style(lines), do: "--fl-text-line-clamp: #{lines}"
 
-  # flint_ui: component=textarea wrapper_api=15 lib=0.1.0 nodes=11 hash=8840622cd84146f2
+  # flint_ui: component=textarea wrapper_api=16 lib=0.1.0 nodes=11 hash=8840622cd84146f2
   @doc """
   Renders a styled textarea.
 
@@ -6926,7 +6929,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=timeline wrapper_api=15 lib=0.1.0 nodes=8 hash=6b25d96d51fd8783
+  # flint_ui: component=timeline wrapper_api=16 lib=0.1.0 nodes=8 hash=6b25d96d51fd8783
   @doc """
   Renders a styled timeline.
 
@@ -6998,7 +7001,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=timeline_item wrapper_api=15 lib=0.1.0 nodes=11 hash=db057824b8c1f396
+  # flint_ui: component=timeline_item wrapper_api=16 lib=0.1.0 nodes=11 hash=db057824b8c1f396
   @doc """
   Renders one styled timeline item.
 
@@ -7058,7 +7061,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=toast wrapper_api=15 lib=0.1.0 nodes=14 hash=2f4d203f9cc89f35
+  # flint_ui: component=toast wrapper_api=16 lib=0.1.0 nodes=14 hash=2f4d203f9cc89f35
   @doc """
   Renders a styled toast.
 
@@ -7159,7 +7162,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=toaster wrapper_api=15 lib=0.1.0 nodes=9 hash=34655283a490d285
+  # flint_ui: component=toaster wrapper_api=16 lib=0.1.0 nodes=9 hash=34655283a490d285
   @doc """
   Renders the styled toast stack.
 
@@ -7247,7 +7250,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=toggle wrapper_api=15 lib=0.1.0 nodes=24 hash=7b9dcad1a70b9021
+  # flint_ui: component=toggle wrapper_api=16 lib=0.1.0 nodes=24 hash=7b9dcad1a70b9021
   @doc """
   Renders a styled toggle.
 
@@ -7429,7 +7432,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=toggle_group wrapper_api=15 lib=0.1.0 nodes=14 hash=e4461e7d4a2b7dfe
+  # flint_ui: component=toggle_group wrapper_api=16 lib=0.1.0 nodes=14 hash=e4461e7d4a2b7dfe
   @doc """
   Renders a styled toggle group.
 
@@ -7625,7 +7628,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=tooltip wrapper_api=15 lib=0.1.0 nodes=6 hash=d94b694d964a70fc
+  # flint_ui: component=tooltip wrapper_api=16 lib=0.1.0 nodes=6 hash=d94b694d964a70fc
   @doc """
   Renders a styled tooltip.
 
@@ -7657,7 +7660,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=field_group wrapper_api=15 lib=0.1.0 nodes=6 hash=df8d50f88b87f133
+  # flint_ui: component=field_group wrapper_api=16 lib=0.1.0 nodes=6 hash=df8d50f88b87f133
   @doc """
   Renders a styled field group.
 

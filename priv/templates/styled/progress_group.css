@@ -101,7 +101,7 @@
     [data-element="progress_group"][data-progress_group] > [data-part="legend"] > [data-part="item"] {
         display: flex;
         align-items: center;
-        gap: var(--fl-spacing-xs);
+        gap: var(--fl-spacing-sm);
         min-inline-size: 0;
     }
 

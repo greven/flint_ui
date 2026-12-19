@@ -17,8 +17,10 @@ defmodule FlintUI.Styled.ProgressRing do
           name: :size,
           values: ["xs", "sm", "md", "lg", "xl"],
           default: "md",
+          allow_custom: true,
+          type: :any,
           doc:
-            "The outer diameter of the ring and the size of the status text. `xs` is 2.5rem, `sm` 3rem, `md` 4rem, `lg` 6rem, and `xl` 8rem."
+            "The outer diameter of the ring and the size of the status text. `xs` is 2.5rem, `sm` 3rem, `md` 4rem, `lg` 6rem, and `xl` 8rem, or a number of pixels converted to rem (`40` becomes `2.5rem`)."
         ),
         Prop.new(
           name: :thickness,

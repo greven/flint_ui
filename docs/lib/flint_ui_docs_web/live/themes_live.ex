@@ -25,6 +25,19 @@ defmodule FlintUIDocsWeb.ThemesLive do
     %{value: "destroyed", label: "Destroyed"}
   ]
 
+  @country_islands [
+    %{code: "se", name: "Sweden", islands: 267_570},
+    %{code: "no", name: "Norway", islands: 239_057},
+    %{code: "fi", name: "Finland", islands: 198_146},
+    %{code: "ca", name: "Canada", islands: 52_455},
+    %{code: "cl", name: "Chile", islands: 43_471},
+    %{code: "us", name: "United States", islands: 28_449},
+    %{code: "id", name: "Indonesia", islands: 17_508},
+    %{code: "jp", name: "Japan", islands: 14_125},
+    %{code: "au", name: "Australia", islands: 8_222},
+    %{code: "ph", name: "Philippines", islands: 7_641}
+  ]
+
   @impl true
   def mount(_params, _session, socket) do
     socket =
@@ -34,6 +47,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
         icon_sets: @icon_sets,
         icon_set: "lucide",
         manifest: @manifest,
+        country_islands: @country_islands,
         status: @status
       )
 
@@ -242,41 +256,41 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     </:section>
 
                     <:section padded>
-                      Section
+                      <div class="fl-flex fl-items-center fl-justify-between fl-gap-md">
+                        <.heading as="h4" class="fl-text-sm fl-font-medium">
+                          Island Challenge
+                        </.heading>
+                        <div class="fl-flex fl-items-center fl-gap-sm">
+                          <span class="fl-text-xs fl-text-muted">65% Complete</span>
+                          <.progress_ring value="65" size={16} label="Challenge Progress" />
+                        </div>
+                      </div>
+
+                      <p class="fl-mt-md fl-text-sm fl-text-toned">
+                        A doctor playing golf. Whoo, boy howdy! Now I've heard everything. What's next? A cop eating a doughnut?
+                      </p>
                     </:section>
 
-                    <%!-- <:section>
-                      <div class="fl-flex fl-flex-col fl-gap-sm fl-px-md">
-                        <.heading as="h3" size="sm">The Island</.heading>
-                        <.text size="sm" color="muted">
-                          Six stations, one button.
-                        </.text>
-                        <div class="fl-grid fl-grid-cols-3 fl-gap-sm">
-                          <div class="fl-flex fl-flex-col">
-                            <.number value={108} size="xl" />
-                            <span class="fl-text-xs fl-text-muted fl-uppercase">minutes</span>
-                          </div>
-                          <div class="fl-flex fl-flex-col">
-                            <.number value={48} size="xl" />
-                            <span class="fl-text-xs fl-text-muted fl-uppercase">survivors</span>
-                          </div>
-                          <div class="fl-flex fl-flex-col">
-                            <.number value={6} size="xl" />
-                            <span class="fl-text-xs fl-text-muted fl-uppercase">stations</span>
-                          </div>
-                        </div>
-                        <.cluster justify="between" gap="sm">
-                          <.avatar_group label="Some of the survivors" size="sm" overlap="sm" ring>
-                            <.avatar alt="Jack Shephard" color="primary" />
-                            <.avatar alt="Kate Austen" color="warning" />
-                            <.avatar alt="John Locke" color="success" />
-                            <.avatar text="+45" alt="45 more survivors" color="neutral" />
-                          </.avatar_group>
-                          <.badge variant="soft" color="warning" pill>Day 44</.badge>
-                        </.cluster>
-                      </div>
+                    <:section padded divided>
+                      <.item_group>
+                        <.item>Item 1</.item>
+                        <.item>Item 2</.item>
+                      </.item_group>
                     </:section>
-                    --%>
+                  </.card>
+
+                  <.card variant="solid">
+                    <:title>Countries by number of Islands</:title>
+                    <:description>Or places where you can get LOST</:description>
+
+                    <div class="fl-flex fl-items-center fl-justify-between fl-gap-md">
+                      <span class="fl-font-medium fl-text-sm">Countries</span>
+                      <span class="fl-font-medium fl-text-sm fl-text-muted">Islands</span>
+                    </div>
+
+                    <.item_group>
+                      <.item :for={item <- @country_islands}>{item.name}</.item>
+                    </.item_group>
                   </.card>
 
                   <.card variant="solid">
@@ -349,39 +363,6 @@ defmodule FlintUIDocsWeb.ThemesLive do
                       <.button>Reset</.button>
                       <.button variant="solid" color="primary">Save</.button>
                     </:footer_actions>
-                  </.card>
-
-                  <.card id="themes-station-log" variant="solid">
-                    <:title>Station Log</:title>
-                    <:description>Three stations, one island.</:description>
-
-                    <.tabs
-                      id="themes-stations-tabs"
-                      value="swan"
-                      label="DHARMA stations"
-                      variant="segmented"
-                      size="sm"
-                    >
-                      <:tab value="swan">Swan</:tab>
-                      <:tab value="pearl">Pearl</:tab>
-                      <:tab value="orchid">Orchid</:tab>
-
-                      <:panel value="swan">
-                        <p class="fl-text-sm fl-text-muted">
-                          The Hatch. Push the button every 108 minutes, or the sky turns purple.
-                        </p>
-                      </:panel>
-                      <:panel value="pearl">
-                        <p class="fl-text-sm fl-text-muted">
-                          The observation station. Someone has been watching the watchers.
-                        </p>
-                      </:panel>
-                      <:panel value="orchid">
-                        <p class="fl-text-sm fl-text-muted">
-                          The greenhouse. It does not grow plants, it moves time and rabbits.
-                        </p>
-                      </:panel>
-                    </.tabs>
                   </.card>
 
                   <.card variant="solid">
@@ -585,6 +566,39 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         </div>
                       </div>
                     </:footer>
+                  </.card>
+
+                  <.card id="themes-station-log" variant="solid">
+                    <:title>Station Log</:title>
+                    <:description>Three stations, one island.</:description>
+
+                    <.tabs
+                      id="themes-stations-tabs"
+                      value="swan"
+                      label="DHARMA stations"
+                      variant="segmented"
+                      size="sm"
+                    >
+                      <:tab value="swan">Swan</:tab>
+                      <:tab value="pearl">Pearl</:tab>
+                      <:tab value="orchid">Orchid</:tab>
+
+                      <:panel value="swan">
+                        <p class="fl-text-sm fl-text-muted">
+                          The Hatch. Push the button every 108 minutes, or the sky turns purple.
+                        </p>
+                      </:panel>
+                      <:panel value="pearl">
+                        <p class="fl-text-sm fl-text-muted">
+                          The observation station. Someone has been watching the watchers.
+                        </p>
+                      </:panel>
+                      <:panel value="orchid">
+                        <p class="fl-text-sm fl-text-muted">
+                          The greenhouse. It does not grow plants, it moves time and rabbits.
+                        </p>
+                      </:panel>
+                    </.tabs>
                   </.card>
 
                   <%!--<.card variant="solid">
