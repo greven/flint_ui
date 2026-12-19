@@ -1,7 +1,6 @@
 import { FlintHook } from "../lib/core";
 
 const FINISH_EVENT = "fl:number:finish";
-const REPLAY_EVENT = "fl:number:replay";
 const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
 
 type Mode = "ticker" | "roll";
@@ -31,6 +30,17 @@ function readMode(el: HTMLElement): Mode | null {
 
 /** Animates a number: `ticker` counts up on first intersect, `roll` odometer-rolls on value changes. */
 export class Number extends FlintHook {
+  static component = "number";
+
+  protected commands() {
+    return {
+      replay: () => {
+        this.replay();
+        return { ok: true as const };
+      },
+    };
+  }
+
   private valueEl: HTMLElement | null = null;
   private visualEl: HTMLElement | null = null;
   private observer: IntersectionObserver | null = null;
@@ -58,7 +68,6 @@ export class Number extends FlintHook {
     this.visualEl = this.parts.visual ?? null;
     this.previous = this.text();
     this.mode = readMode(this.el);
-    this.el.addEventListener(REPLAY_EVENT, this.replay);
     this.reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
     if (this.mode === null || this.visualEl === null) return;
@@ -93,7 +102,7 @@ export class Number extends FlintHook {
   }
 
   destroyed(): void {
-    this.el.removeEventListener(REPLAY_EVENT, this.replay);
+    super.destroyed();
     this.observer?.disconnect();
     this.observer = null;
     this.reset();

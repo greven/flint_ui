@@ -323,7 +323,7 @@ defmodule FlintUI.Base.Drawer do
         %Meta.PartAttr{
           name: "phx-click",
           value: "Phoenix.LiveView.JS",
-          description: "Dispatches `fl:drawer:close` to the closest drawer."
+          description: "Dispatches the `close` command to the closest drawer."
         }
       ],
       body: [
@@ -363,26 +363,29 @@ defmodule FlintUI.Base.Drawer do
   end
 
   @impl true
+  def commands do
+    [
+      %Meta.Command{
+        name: "open",
+        doc: "Opens the drawer.",
+        result: "`open` boolean state."
+      },
+      %Meta.Command{
+        name: "close",
+        doc: "Closes the drawer.",
+        result: "`open` boolean state."
+      },
+      %Meta.Command{
+        name: "toggle",
+        doc: "Toggles the drawer.",
+        result: "`open` boolean state."
+      }
+    ]
+  end
+
+  @impl true
   def events do
     [
-      %Meta.Event{
-        name: "fl:drawer:open",
-        source: :client,
-        doc:
-          "Client command event that opens the drawer. Dispatch it with `open_drawer/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
-      },
-      %Meta.Event{
-        name: "fl:drawer:close",
-        source: :client,
-        doc:
-          "Client command event that closes the drawer. Dispatch it with `close_drawer/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
-      },
-      %Meta.Event{
-        name: "fl:drawer:toggle",
-        source: :client,
-        doc:
-          "Client command event that toggles the drawer. Dispatch it with `toggle_drawer/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
-      },
       %Meta.Event{
         name: "fl:drawer:change",
         source: :client,
@@ -675,26 +678,28 @@ defmodule FlintUI.Base.Drawer do
 
       <FlintUI.button phx-click={FlintUI.open_drawer("filters")}>Filters</FlintUI.button>
   """
-  def open_drawer(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:drawer:open", to: "##{id}")
+  def open_drawer(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :drawer, id, :open)
   end
 
   @doc """
   Closes the drawer with the given DOM id from a `Phoenix.LiveView.JS` command.
   """
-  def close_drawer(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:drawer:close", to: "##{id}")
+  def close_drawer(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :drawer, id, :close)
   end
 
   @doc """
   Toggles the drawer with the given DOM id from a `Phoenix.LiveView.JS` command.
   """
-  def toggle_drawer(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:drawer:toggle", to: "##{id}")
+  def toggle_drawer(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :drawer, id, :toggle)
   end
 
   defp close_click do
-    JS.dispatch(%JS{}, "fl:drawer:close", to: {:closest, ~s([data-element="drawer"])})
+    FlintUI.Command.dispatch(%JS{}, :drawer, nil, :close, %{},
+      to: {:closest, ~s([data-element="drawer"])}
+    )
   end
 
   defp slot_class([entry | _]), do: Map.get(entry, :class)

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { isTopOverlay } from "../lib/overlay";
 import { resetScrollLock } from "../lib/scroll-lock";
+import { dispatchCommand } from "../lib/core";
 import { Drawer } from "./drawer";
 import { Modal } from "./modal";
 
@@ -163,9 +164,6 @@ function click(element: HTMLElement) {
   element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
 }
 
-function command(element: HTMLElement, name: string) {
-  element.dispatchEvent(new CustomEvent(name, { bubbles: true }));
-}
 
 beforeEach(() => {
   resetScrollLock();
@@ -342,14 +340,14 @@ describe("Drawer hook", () => {
   it("lets commands open, close, and toggle", () => {
     const { el, toggle, close } = setup();
 
-    command(el, "fl:drawer:open");
+    dispatchCommand(el, "drawer", "open");
     expect(el.dataset.state).toBe("open");
 
-    command(el, "fl:drawer:toggle");
+    dispatchCommand(el, "drawer", "toggle");
     expect(el.dataset.state).toBe("closed");
 
-    command(el, "fl:drawer:open");
-    command(el, "fl:drawer:close");
+    dispatchCommand(el, "drawer", "open");
+    dispatchCommand(el, "drawer", "close");
     expect(el.dataset.state).toBe("closed");
 
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
@@ -616,14 +614,14 @@ describe("Drawer hook", () => {
     openModals.push(modal);
     modal.mounted();
 
-    command(modalEl, "fl:modal:open");
+    dispatchCommand(modalEl, "modal", "open");
 
     expect(modalEl.dataset.state).toBe("open");
     expect(el.dataset.state).toBe("open");
     expect(isTopOverlay(modalEl)).toBe(true);
     expect(isTopOverlay(el)).toBe(false);
 
-    command(modalEl, "fl:modal:close");
+    dispatchCommand(modalEl, "modal", "close");
 
     expect(isTopOverlay(el)).toBe(true);
   });

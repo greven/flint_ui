@@ -264,6 +264,20 @@ defmodule FlintUI.Base.ToggleGroup do
   end
 
   @impl true
+  def commands do
+    [
+      %Meta.Command{
+        name: "set",
+        doc:
+          "Sets the selected value or values. Rejects disabled groups and unknown or disabled options.",
+        payload:
+          "`value` string for single groups or `values` list of strings for multiple groups.",
+        result: "`value` scalar for single groups or list for multiple groups."
+      }
+    ]
+  end
+
+  @impl true
   def events do
     [
       %Meta.Event{
@@ -563,5 +577,25 @@ defmodule FlintUI.Base.ToggleGroup do
       root_attrs: Map.get(assigns, :root_attrs, %{}),
       root_rest: Map.drop(rest, [:form, "form"])
     )
+  end
+
+  ## JS Helpers
+
+  @doc """
+  Sets the selection of a toggle group from a `Phoenix.LiveView.JS` command or
+  a LiveView socket.
+
+  Pass a single value for a single group or a list of values for a multiple
+  group. The command rejects disabled groups and option values that are not
+  rendered or are disabled.
+  """
+  def set_toggle_group(target \\ %JS{}, id, value)
+
+  def set_toggle_group(target, id, value) when is_binary(value) do
+    FlintUI.Command.dispatch(target, :toggle_group, id, :set, %{value: value})
+  end
+
+  def set_toggle_group(target, id, values) when is_list(values) do
+    FlintUI.Command.dispatch(target, :toggle_group, id, :set, %{values: values})
   end
 end

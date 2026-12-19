@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { dispatchCommand } from "../lib/core";
 import { Tabs } from "./tabs";
 
 interface TabOptions {
@@ -227,13 +228,10 @@ describe("Tabs hook", () => {
     const { el } = setup();
     el.addEventListener("fl:tabs:before-change", (event) => event.preventDefault());
 
-    el.dispatchEvent(
-      new CustomEvent("fl:tabs:select", {
-        bubbles: true,
-        detail: { value: "c" },
-      }),
-    );
+    dispatchCommand(el, "tabs", "select", { value: "c" });
+    expect(state(el, "a")).toBe("active");
 
+    dispatchCommand(el, "tabs", "select", { value: "c" }, { force: true });
     expect(state(el, "c")).toBe("active");
   });
 
@@ -388,12 +386,7 @@ describe("Tabs hook", () => {
     });
     const click = vi.spyOn(tab(el, "b"), "click").mockImplementation(() => {});
 
-    el.dispatchEvent(
-      new CustomEvent("fl:tabs:select", {
-        bubbles: true,
-        detail: { value: "b" },
-      }),
-    );
+    dispatchCommand(el, "tabs", "select", { value: "b" });
 
     expect(click).toHaveBeenCalledTimes(1);
     expect(state(el, "a")).toBe("active");
@@ -511,12 +504,7 @@ describe("Tabs hook", () => {
     `;
     const inner = document.getElementById("inner") as HTMLElement;
 
-    inner.dispatchEvent(
-      new CustomEvent("fl:tabs:select", {
-        bubbles: true,
-        detail: { value: "y" },
-      }),
-    );
+    dispatchCommand(inner, "tabs", "select", { value: "y" });
 
     expect(state(el, "a")).toBe("active");
   });

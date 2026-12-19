@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetScrollLock } from "../lib/scroll-lock";
+import { dispatchCommand } from "../lib/core";
 import { Modal } from "./modal";
 
 interface SetupOptions {
@@ -86,9 +87,6 @@ function setup(options: SetupOptions = {}) {
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 
-function command(element: HTMLElement, name: string) {
-  element.dispatchEvent(new CustomEvent(name, { bubbles: true }));
-}
 
 function escape(element: HTMLElement) {
   return element.dispatchEvent(new Event("cancel", { cancelable: true, bubbles: true }));
@@ -123,7 +121,7 @@ describe("Modal hook", () => {
     const { el, opener } = setup();
 
     opener.focus();
-    command(el, "fl:modal:open");
+    dispatchCommand(el, "modal", "open");
 
     expect(el.dataset.state).toBe("open");
     expect(el.hasAttribute("open")).toBe(true);
@@ -143,7 +141,7 @@ describe("Modal hook", () => {
   it("prefers an autofocus element over the first focusable control", () => {
     const { el } = setup({ autofocus: true });
 
-    command(el, "fl:modal:open");
+    dispatchCommand(el, "modal", "open");
 
     expect(document.activeElement?.id).toBe("inside");
   });
@@ -152,7 +150,7 @@ describe("Modal hook", () => {
     const { el } = setup({ focusable: false });
 
     el.querySelectorAll("button").forEach((button) => button.remove());
-    command(el, "fl:modal:open");
+    dispatchCommand(el, "modal", "open");
 
     expect(document.activeElement).toBe(el.querySelector('[data-part="content"]'));
   });
@@ -161,8 +159,8 @@ describe("Modal hook", () => {
     const { el, opener } = setup();
 
     opener.focus();
-    command(el, "fl:modal:open");
-    command(el, "fl:modal:close");
+    dispatchCommand(el, "modal", "open");
+    dispatchCommand(el, "modal", "close");
     await flush();
 
     expect(el.dataset.state).toBe("closed");
@@ -174,7 +172,7 @@ describe("Modal hook", () => {
   it("closes on Escape", async () => {
     const { el } = setup();
 
-    command(el, "fl:modal:open");
+    dispatchCommand(el, "modal", "open");
     const prevented = !escape(el);
     await flush();
 
@@ -186,7 +184,7 @@ describe("Modal hook", () => {
   it("keeps the dialog open on Escape when close_on_esc is false", async () => {
     const { el } = setup({ closeOnEsc: false });
 
-    command(el, "fl:modal:open");
+    dispatchCommand(el, "modal", "open");
     escape(el);
     await flush();
 
@@ -197,7 +195,7 @@ describe("Modal hook", () => {
   it("closes on a backdrop pointer sequence", async () => {
     const { el } = setup();
 
-    command(el, "fl:modal:open");
+    dispatchCommand(el, "modal", "open");
     backdrop(el);
     await flush();
 
@@ -207,7 +205,7 @@ describe("Modal hook", () => {
   it("does not close on a backdrop click when close_on_backdrop is false", async () => {
     const { el } = setup({ closeOnBackdrop: false });
 
-    command(el, "fl:modal:open");
+    dispatchCommand(el, "modal", "open");
     backdrop(el);
     await flush();
 
@@ -217,7 +215,7 @@ describe("Modal hook", () => {
   it("syncs a native close event and pushes close", async () => {
     const { el, pushEvent } = setup({ onClose: "modal_closed" });
 
-    command(el, "fl:modal:open");
+    dispatchCommand(el, "modal", "open");
     el.close();
 
     expect(el.dataset.state).toBe("closed");
@@ -235,8 +233,8 @@ describe("Modal hook", () => {
       onToggle: "toggled",
     });
 
-    command(el, "fl:modal:open");
-    command(el, "fl:modal:close");
+    dispatchCommand(el, "modal", "open");
+    dispatchCommand(el, "modal", "close");
     await flush();
 
     expect(pushEvent).toHaveBeenCalledWith("opened", {
@@ -260,10 +258,10 @@ describe("Modal hook", () => {
   it("toggles between open and closed", async () => {
     const { el } = setup();
 
-    command(el, "fl:modal:toggle");
+    dispatchCommand(el, "modal", "toggle");
     expect(el.dataset.state).toBe("open");
 
-    command(el, "fl:modal:toggle");
+    dispatchCommand(el, "modal", "toggle");
     await flush();
     expect(el.dataset.state).toBe("closed");
   });
@@ -291,7 +289,7 @@ describe("Modal hook", () => {
   it("does not lock scroll when lock_scroll is false", () => {
     const { el } = setup({ lockScroll: false });
 
-    command(el, "fl:modal:open");
+    dispatchCommand(el, "modal", "open");
 
     expect(document.documentElement.style.overflow).toBe("");
   });
@@ -299,7 +297,7 @@ describe("Modal hook", () => {
   it("releases the lock and closes the dialog when destroyed", () => {
     const { el, hook } = setup();
 
-    command(el, "fl:modal:open");
+    dispatchCommand(el, "modal", "open");
     hook.destroyed();
     mounted.splice(mounted.indexOf(hook), 1);
 

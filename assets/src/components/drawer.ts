@@ -14,9 +14,6 @@ import {
 } from "../lib/overlay";
 
 enum Events {
-  Open = "fl:drawer:open",
-  Close = "fl:drawer:close",
-  Toggle = "fl:drawer:toggle",
   Change = "fl:drawer:change",
   Snap = "fl:drawer:snap",
 }
@@ -50,6 +47,8 @@ const BREAKPOINTS: Record<string, string> = {
 
 /** Client half of a drawer: in-flow rail above the breakpoint, native modal overlay below it, plus drag/snap. */
 export class Drawer extends FlintHook {
+  static component = "drawer";
+
   private state: OverlayState = "closed";
   private overlay = true;
   private modal = true;
@@ -587,21 +586,26 @@ export class Drawer extends FlintHook {
     }
   };
 
-  private handleOpenCommand = (): void => {
-    this.show(true, true);
-  };
-
-  private handleCloseCommand = (): void => {
-    this.hide(true, true);
-  };
-
-  private handleToggleCommand = (): void => {
-    if (this.state === "open") {
-      this.hide(true, true);
-    } else {
-      this.show(true, true);
-    }
-  };
+  protected commands() {
+    return {
+      open: (_payload: Record<string, unknown>, context: { notify: boolean }) => {
+        this.show(context.notify, true);
+        return { ok: true as const };
+      },
+      close: (_payload: Record<string, unknown>, context: { notify: boolean }) => {
+        this.hide(context.notify, true);
+        return { ok: true as const };
+      },
+      toggle: (_payload: Record<string, unknown>, context: { notify: boolean }) => {
+        if (this.state === "open") {
+          this.hide(context.notify, true);
+        } else {
+          this.show(context.notify, true);
+        }
+        return { ok: true as const };
+      },
+    };
+  }
 
   private handlePointerDownRoot = (event: PointerEvent): void => {
     const backdrop = this.backdrop;
@@ -724,9 +728,6 @@ export class Drawer extends FlintHook {
     this.bindToggles();
     this.setupMedia();
 
-    this.el.addEventListener(Events.Open, this.handleOpenCommand);
-    this.el.addEventListener(Events.Close, this.handleCloseCommand);
-    this.el.addEventListener(Events.Toggle, this.handleToggleCommand);
     this.el.addEventListener("cancel", this.handleCancel);
     this.el.addEventListener("close", this.handleNativeClose);
     this.el.addEventListener("pointerdown", this.handlePointerDownRoot);
@@ -779,9 +780,8 @@ export class Drawer extends FlintHook {
   }
 
   destroyed(): void {
-    this.el.removeEventListener(Events.Open, this.handleOpenCommand);
-    this.el.removeEventListener(Events.Close, this.handleCloseCommand);
-    this.el.removeEventListener(Events.Toggle, this.handleToggleCommand);
+    super.destroyed();
+
     this.el.removeEventListener("cancel", this.handleCancel);
     this.el.removeEventListener("close", this.handleNativeClose);
     this.el.removeEventListener("pointerdown", this.handlePointerDownRoot);

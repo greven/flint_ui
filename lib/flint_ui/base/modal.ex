@@ -323,7 +323,7 @@ defmodule FlintUI.Base.Modal do
         %Meta.PartAttr{
           name: "phx-click",
           value: "Phoenix.LiveView.JS",
-          description: "Dispatches `fl:modal:close` to the closest modal."
+          description: "Dispatches the `close` command to the closest modal."
         }
       ]
     ]
@@ -349,26 +349,29 @@ defmodule FlintUI.Base.Modal do
   end
 
   @impl true
+  def commands do
+    [
+      %Meta.Command{
+        name: "open",
+        doc: "Opens the modal.",
+        result: "`open` boolean state."
+      },
+      %Meta.Command{
+        name: "close",
+        doc: "Closes the modal.",
+        result: "`open` boolean state."
+      },
+      %Meta.Command{
+        name: "toggle",
+        doc: "Toggles the modal.",
+        result: "`open` boolean state."
+      }
+    ]
+  end
+
+  @impl true
   def events do
     [
-      %Meta.Event{
-        name: "fl:modal:open",
-        source: :client,
-        doc:
-          "Client command event that opens the modal. Dispatch it with `open_modal/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
-      },
-      %Meta.Event{
-        name: "fl:modal:close",
-        source: :client,
-        doc:
-          "Client command event that closes the modal. Dispatch it with `close_modal/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
-      },
-      %Meta.Event{
-        name: "fl:modal:toggle",
-        source: :client,
-        doc:
-          "Client command event that toggles the modal. Dispatch it with `toggle_modal/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
-      },
       %Meta.Event{
         name: "fl:modal:change",
         source: :client,
@@ -570,8 +573,8 @@ defmodule FlintUI.Base.Modal do
 
       <FlintUI.button phx-click={FlintUI.open_modal("invite")}>Invite</FlintUI.button>
   """
-  def open_modal(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:modal:open", to: "##{id}")
+  def open_modal(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :modal, id, :open)
   end
 
   @doc """
@@ -581,19 +584,21 @@ defmodule FlintUI.Base.Modal do
 
       <FlintUI.button phx-click={FlintUI.close_modal("invite")}>Cancel</FlintUI.button>
   """
-  def close_modal(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:modal:close", to: "##{id}")
+  def close_modal(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :modal, id, :close)
   end
 
   @doc """
   Toggles the modal with the given DOM id from a `Phoenix.LiveView.JS` command.
   """
-  def toggle_modal(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:modal:toggle", to: "##{id}")
+  def toggle_modal(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :modal, id, :toggle)
   end
 
   defp close_click do
-    JS.dispatch(%JS{}, "fl:modal:close", to: {:closest, ~s([data-element="modal"])})
+    FlintUI.Command.dispatch(%JS{}, :modal, nil, :close, %{},
+      to: {:closest, ~s([data-element="modal"])}
+    )
   end
 
   defp slot_present?(assigns, name) do

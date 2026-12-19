@@ -1,16 +1,268 @@
 import { ViewHook } from "phoenix_live_view";
 
+export const COMMAND_EVENT = "fl:command";
+export const COMMAND_RESULT_EVENT = "fl:command:result";
+
+export type CommandSource = "client" | "server";
+
+export interface CommandEnvelope {
+  component: string;
+  id: string | null;
+  command: string;
+  payload: Record<string, unknown>;
+  source: CommandSource;
+  notify: boolean;
+  force: boolean;
+  result_event: string | null;
+  ref: unknown;
+}
+
+export interface CommandContext {
+  component: string;
+  id: string;
+  command: string;
+  source: CommandSource;
+  notify: boolean;
+  force: boolean;
+}
+
+export type CommandResult =
+  | { ok: true; result?: Record<string, unknown> }
+  | { ok: false; reason: string; message?: string };
+
+export type CommandHandler = (
+  payload: Record<string, unknown>,
+  context: CommandContext
+) => CommandResult | void;
+
+export type CommandTable = Record<string, CommandHandler>;
+
+export interface CommandResultDetail {
+  component: string;
+  id: string;
+  command: string;
+  ok: boolean;
+  source: CommandSource;
+  result?: Record<string, unknown>;
+  reason?: string;
+  message?: string;
+}
+
+export function commandError(reason: string, message?: string): CommandResult {
+  return message === undefined
+    ? { ok: false, reason }
+    : { ok: false, reason, message };
+}
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Dispatches a client-side `fl:command` event at a component root (or a
+ * descendant for commands that target an internal element, such as toast
+ * templates).
+ */
+export function dispatchCommand(
+  target: Element,
+  component: string,
+  command: string,
+  payload: Record<string, unknown> = {},
+  options: {
+    id?: string | null;
+    bubbles?: boolean;
+    force?: boolean;
+    notify?: boolean;
+  } = {}
+): CustomEvent<CommandEnvelope> {
+  const envelope: CommandEnvelope = {
+    component,
+    id: options.id ?? target.id ?? null,
+    command,
+    payload,
+    source: "client",
+    notify: options.notify ?? true,
+    force: options.force ?? false,
+    result_event: null,
+    ref: null,
+  };
+  const event = new CustomEvent<CommandEnvelope>(COMMAND_EVENT, {
+    detail: envelope,
+    bubbles: options.bubbles ?? true,
+    composed: true,
+  });
+  target.dispatchEvent(event);
+  return event;
+}
+
 export abstract class FlintHook extends ViewHook {
+  static component = "";
+  static commandTargetsDescendants = false;
+
   parts = {} as Record<string, HTMLElement>;
+  private commandListener: ((event: Event) => void) | null = null;
+  private commandEventRef: ReturnType<ViewHook["handleEvent"]> | null = null;
 
   mounted() {
     this.refreshParts();
+    this.installCommands();
+  }
+
+  destroyed() {
+    if (this.commandListener) {
+      this.el.removeEventListener(COMMAND_EVENT, this.commandListener);
+      this.commandListener = null;
+    }
+
+    if (this.commandEventRef) {
+      this.removeHandleEvent(this.commandEventRef);
+      this.commandEventRef = null;
+    }
   }
 
   /** Re-reads `[data-part]` elements; call from `updated/0` after server patches. */
   refreshParts(): Record<string, HTMLElement> {
     this.parts = getParts(this.el);
     return this.parts;
+  }
+
+  /** Declares the commands this hook accepts. Override in command-capable hooks. */
+  protected commands(): CommandTable {
+    return {};
+  }
+
+  private installCommands(): void {
+    const table = this.commands();
+    if (Object.keys(table).length === 0) return;
+
+    const component = (this.constructor as typeof FlintHook).component;
+    if (!component) return;
+
+    const acceptsDescendants = (this.constructor as typeof FlintHook)
+      .commandTargetsDescendants;
+
+    this.commandListener = (event: Event) => {
+      const detail = (event as CustomEvent<Partial<CommandEnvelope>>).detail;
+      if (!isRecord(detail) || detail.component !== component) return;
+
+      const target = event.target;
+      const targetMatches =
+        target === this.el ||
+        (acceptsDescendants && target instanceof Node && this.el.contains(target));
+
+      if (!targetMatches) return;
+
+      event.stopPropagation();
+      this.runCommand(table, detail, "client");
+    };
+
+    this.el.addEventListener(COMMAND_EVENT, this.commandListener);
+
+    this.commandEventRef = this.handleEvent(COMMAND_EVENT, (raw: unknown) => {
+      if (!isRecord(raw)) return;
+      if (raw.component !== component) return;
+      if (typeof raw.id !== "string" || raw.id !== this.el.id) return;
+
+      this.runCommand(table, raw as Partial<CommandEnvelope>, "server");
+    });
+  }
+
+  private runCommand(
+    table: CommandTable,
+    envelope: Partial<CommandEnvelope>,
+    fallbackSource: CommandSource
+  ): void {
+    const component = (this.constructor as typeof FlintHook).component;
+    const source: CommandSource =
+      envelope.source === "server" || envelope.source === "client"
+        ? envelope.source
+        : fallbackSource;
+    const command = typeof envelope.command === "string" ? envelope.command : "";
+    const payload = isRecord(envelope.payload) ? envelope.payload : {};
+    const context: CommandContext = {
+      component,
+      id: this.el.id || (typeof envelope.id === "string" ? envelope.id : ""),
+      command,
+      source,
+      notify:
+        typeof envelope.notify === "boolean"
+          ? envelope.notify
+          : source === "client",
+      force: envelope.force === true,
+    };
+
+    const handler = Object.prototype.hasOwnProperty.call(table, command)
+      ? table[command]
+      : undefined;
+
+    let outcome: CommandResult;
+
+    if (!handler) {
+      outcome = commandError("unknown_command");
+    } else {
+      try {
+        const returned = handler(payload, context);
+        if (returned === undefined) {
+          outcome = { ok: true };
+        } else if (
+          returned !== null &&
+          typeof returned === "object" &&
+          typeof returned.ok === "boolean"
+        ) {
+          outcome = returned;
+        } else {
+          outcome = commandError("error", "Command handler returned an invalid result");
+        }
+      } catch (error) {
+        console.error(
+          `[FlintUI] ${component}.${command} failed`,
+          error
+        );
+        outcome = commandError(
+          "error",
+          error instanceof Error ? error.message : String(error)
+        );
+      }
+    }
+
+    const detail: CommandResultDetail = {
+      component,
+      id: context.id,
+      command,
+      ok: outcome.ok,
+      source,
+      ...(outcome.ok && outcome.result !== undefined
+        ? { result: outcome.result }
+        : {}),
+      ...(!outcome.ok
+        ? {
+            reason: outcome.reason,
+            ...(outcome.message !== undefined ? { message: outcome.message } : {}),
+          }
+        : {}),
+    };
+
+    if (!outcome.ok) {
+      console.warn(
+        `[FlintUI] ${component}.${command} rejected: ${outcome.reason}`,
+        detail
+      );
+    }
+
+    this.el.dispatchEvent(
+      new CustomEvent<CommandResultDetail>(COMMAND_RESULT_EVENT, {
+        detail,
+        bubbles: true,
+        composed: true,
+      })
+    );
+
+    if (typeof envelope.result_event === "string" && envelope.result_event !== "") {
+      this.pushEvent(envelope.result_event, {
+        ...detail,
+        ref: envelope.ref ?? null,
+      });
+    }
   }
 }
 

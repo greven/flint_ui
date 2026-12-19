@@ -113,8 +113,9 @@ defmodule FlintUI.Base.Number do
   formatting. Keep a ticker under about five seconds; WCAG asks for a pause
   control on longer motion, and this component does not render one.
 
-  Dispatch `fl:number:replay` on the element to run a ticker again. Only a
-  ticker listens; a roll waits for the next value change:
+  Run a ticker again with `FlintUI.replay_number/2` (or push the `replay`
+  command from a LiveView socket). Only a ticker listens; a roll waits for the
+  next value change:
 
       <button phx-click={FlintUI.replay_number("revenue")}>Replay</button>
 
@@ -292,6 +293,16 @@ defmodule FlintUI.Base.Number do
           description: "The animated digits are decorative; the value part carries the text."
         }
       ]
+    ]
+  end
+
+  @impl true
+  def commands do
+    [
+      %Meta.Command{
+        name: "replay",
+        doc: "Replays a ticker animation."
+      }
     ]
   end
 
@@ -483,8 +494,8 @@ defmodule FlintUI.Base.Number do
 
       <FlintUI.button phx-click={FlintUI.replay_number("revenue")}>Replay</FlintUI.button>
   """
-  def replay_number(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:number:replay", to: "##{id}")
+  def replay_number(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :number, id, :replay)
   end
 
   # Options

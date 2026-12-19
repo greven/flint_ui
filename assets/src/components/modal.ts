@@ -5,9 +5,6 @@ import { lockScroll, unlockScroll } from "../lib/scroll-lock";
 import { awaitAnimationsPromise } from "../lib/util";
 
 enum Events {
-  Open = "fl:modal:open",
-  Close = "fl:modal:close",
-  Toggle = "fl:modal:toggle",
   Change = "fl:modal:change",
 }
 
@@ -23,6 +20,8 @@ interface HideOptions {
 
 /** Client half of a native `<dialog>` modal: server-driven state, scroll lock, backdrop dismissal. */
 export class Modal extends FlintHook {
+  static component = "modal";
+
   private state: ModalState = "closed";
   private closeOnEsc = true;
   private closeOnBackdrop = true;
@@ -216,21 +215,26 @@ export class Modal extends FlintHook {
     this.hide({ emit: true });
   };
 
-  private handleOpenCommand = (): void => {
-    this.show({ emit: true });
-  };
-
-  private handleCloseCommand = (): void => {
-    this.hide({ emit: true });
-  };
-
-  private handleToggleCommand = (): void => {
-    if (this.state === "open") {
-      this.hide({ emit: true });
-    } else {
-      this.show({ emit: true });
-    }
-  };
+  protected commands() {
+    return {
+      open: (_payload: Record<string, unknown>, context: { notify: boolean }) => {
+        this.show({ emit: context.notify });
+        return { ok: true as const };
+      },
+      close: (_payload: Record<string, unknown>, context: { notify: boolean }) => {
+        this.hide({ emit: context.notify });
+        return { ok: true as const };
+      },
+      toggle: (_payload: Record<string, unknown>, context: { notify: boolean }) => {
+        if (this.state === "open") {
+          this.hide({ emit: context.notify });
+        } else {
+          this.show({ emit: context.notify });
+        }
+        return { ok: true as const };
+      },
+    };
+  }
 
   mounted() {
     super.mounted();
@@ -243,10 +247,6 @@ export class Modal extends FlintHook {
     this.el.addEventListener("close", this.handleNativeClose);
     this.el.addEventListener("pointerdown", this.handlePointerDown);
     this.el.addEventListener("click", this.handleClick);
-
-    this.el.addEventListener(Events.Open, this.handleOpenCommand);
-    this.el.addEventListener(Events.Close, this.handleCloseCommand);
-    this.el.addEventListener(Events.Toggle, this.handleToggleCommand);
 
     if (this.syncedOpened) this.show({ emit: false });
   }
@@ -286,9 +286,7 @@ export class Modal extends FlintHook {
     this.el.removeEventListener("pointerdown", this.handlePointerDown);
     this.el.removeEventListener("click", this.handleClick);
 
-    this.el.removeEventListener(Events.Open, this.handleOpenCommand);
-    this.el.removeEventListener(Events.Close, this.handleCloseCommand);
-    this.el.removeEventListener(Events.Toggle, this.handleToggleCommand);
+    super.destroyed();
 
     this.releaseScroll();
     this.opener = null;

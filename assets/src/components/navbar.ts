@@ -1,4 +1,4 @@
-import { FlintHook } from "../lib/core";
+import { FlintHook, dispatchCommand } from "../lib/core";
 import { createPositioner, type Align, type Positioner } from "../lib/position";
 import { awaitAnimationsPromise, readCssLength } from "../lib/util";
 
@@ -206,9 +206,7 @@ export class Navbar extends FlintHook {
     this.hoverOpened.delete(menu);
     if (this.hoverCloseMenu === menu) this.clearHoverCloseTimer();
 
-    menu.dispatchEvent(
-      new CustomEvent("fl:collapsible:close", { bubbles: true }),
-    );
+    dispatchCommand(menu, "collapsible", "close");
 
     if (!returnFocus) return;
 
@@ -238,9 +236,7 @@ export class Navbar extends FlintHook {
     if (menu.getAttribute("data-state") === "open") return;
 
     this.hoverOpened.add(menu);
-    menu.dispatchEvent(
-      new CustomEvent("fl:collapsible:open", { bubbles: true }),
-    );
+    dispatchCommand(menu, "collapsible", "open");
   }
 
   // Waits out the trigger-panel gap; a focused menu stays open and is pinned.

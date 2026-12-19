@@ -1,4 +1,4 @@
-import { FlintHook } from "../lib/core";
+import { FlintHook, commandError, type CommandContext, type CommandResult } from "../lib/core";
 
 const TOAST = '[data-element="toast"]';
 const CLOSE = '[data-part="close"]';
@@ -35,6 +35,50 @@ interface Swipe {
 
 /** Owns the client half of a toast stack: timers, pause, cap, dismissal, top layer. */
 export class Toaster extends FlintHook {
+  static component = "toaster";
+  static commandTargetsDescendants = true;
+
+  protected commands() {
+    return {
+      show: (payload: Record<string, unknown>, _context: CommandContext) =>
+        this.showCommand(payload),
+      dismiss: (payload: Record<string, unknown>, context: CommandContext) =>
+        this.dismissCommand(payload, context),
+    };
+  }
+
+  private showCommand(payload: Record<string, unknown>): CommandResult {
+    if (typeof payload.template !== "string" || payload.template === "") {
+      return commandError("invalid_payload");
+    }
+
+    const template = Array.from(
+      this.el.querySelectorAll<HTMLTemplateElement>("template[data-toast-template]"),
+    ).find((candidate) => candidate.getAttribute("data-toast-template") === payload.template);
+    if (!template) return commandError("not_found");
+
+    this.showTemplate(template);
+    return { ok: true };
+  }
+
+  private dismissCommand(payload: Record<string, unknown>, context: CommandContext): CommandResult {
+    if (payload.id !== undefined && typeof payload.id !== "string") {
+      return commandError("invalid_payload");
+    }
+    if (payload.reason !== undefined && typeof payload.reason !== "string") {
+      return commandError("invalid_payload");
+    }
+
+    const toast =
+      typeof payload.id === "string"
+        ? this.findToast(payload.id)
+        : this.newestToast();
+    if (!toast) return commandError("not_found");
+
+    this.dismiss(toast, typeof payload.reason === "string" ? payload.reason : "closed", context.notify);
+    return { ok: true };
+  }
+
   private observer: MutationObserver | null = null;
   private timers = new Map<string, Timer>();
   private paused = false;
@@ -52,6 +96,7 @@ export class Toaster extends FlintHook {
   private dismissed = new Set<string>();
 
   mounted() {
+    super.mounted();
     this.warnIfDuplicate();
     this.ensurePopover();
     this.bind();
@@ -65,6 +110,7 @@ export class Toaster extends FlintHook {
   }
 
   destroyed() {
+    super.destroyed();
     this.observer?.disconnect();
     this.observer = null;
 
@@ -134,8 +180,6 @@ export class Toaster extends FlintHook {
     this.listen("pointermove", (event) => this.handlePointerMove(event as PointerEvent));
     this.listen("pointerup", (event) => this.finishSwipe(event as PointerEvent, false));
     this.listen("pointercancel", (event) => this.finishSwipe(event as PointerEvent, true));
-    this.listen("fl:toast:dismiss", (event) => this.handleDismissEvent(event as CustomEvent));
-    this.listen("fl:toast:show", (event) => this.handleShowEvent(event as CustomEvent));
     this.listen("animationstart", (event) => this.handleTimerBarStart(event as AnimationEvent));
 
     this.listenTo(document, "visibilitychange", () => this.updatePause());
@@ -821,27 +865,7 @@ export class Toaster extends FlintHook {
     this.dismiss(toast, "escape");
   }
 
-  private handleDismissEvent(event: CustomEvent) {
-    const detail = event.detail as { id?: unknown; reason?: unknown } | undefined;
-    const requestedId = typeof detail?.id === "string" ? detail.id : null;
-    const target = event.target;
-
-    const toast = requestedId
-      ? this.findToast(requestedId)
-      : target instanceof Element
-        ? this.toastFrom(target)
-        : this.newestToast();
-
-    if (!toast) return;
-
-    const reason = typeof detail?.reason === "string" ? detail.reason : "closed";
-    this.dismiss(toast, reason);
-  }
-
-  private handleShowEvent(event: CustomEvent) {
-    const target = event.target;
-    if (!(target instanceof HTMLTemplateElement)) return;
-
+  private showTemplate(target: HTMLTemplateElement) {
     const name = target.getAttribute("data-toast-template");
     if (!name) return;
 
@@ -863,7 +887,7 @@ export class Toaster extends FlintHook {
     this.sync();
   }
 
-  private dismiss(toast: HTMLElement, reason: string) {
+  private dismiss(toast: HTMLElement, reason: string, notify = true) {
     if (toast.getAttribute("data-state") === "closing") return;
 
     const id = this.idFor(toast);
@@ -904,11 +928,11 @@ export class Toaster extends FlintHook {
       this.push("lv:clear-flash", { key: flashKey });
     }
 
-    if (onDismiss) {
+    if (onDismiss && notify) {
       this.push(onDismiss, { ...this.dismissParams(toast), id: toast.id, reason });
     }
 
-    if (!flashKey && !onDismiss) {
+    if (!flashKey && !(onDismiss && notify)) {
       if (reduced) {
         toast.remove();
       } else {

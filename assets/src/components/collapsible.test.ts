@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { dispatchCommand } from "../lib/core";
 import { Collapsible } from "./collapsible";
 
 interface SetupOptions {
@@ -84,10 +85,10 @@ describe("Collapsible hook", () => {
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("toggles in response to the fl:collapsible:toggle command", () => {
+  it("toggles in response to the toggle command", () => {
     const { el } = setup();
 
-    el.dispatchEvent(new CustomEvent("fl:collapsible:toggle", { bubbles: true }));
+    dispatchCommand(el, "collapsible", "toggle");
 
     expect(el.getAttribute("data-state")).toBe("open");
   });
@@ -241,7 +242,7 @@ describe("Collapsible hook", () => {
     trigger.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(el.getAttribute("data-state")).toBe("closed");
 
-    el.dispatchEvent(new CustomEvent("fl:collapsible:toggle", { bubbles: true }));
+    dispatchCommand(el, "collapsible", "toggle");
     expect(el.getAttribute("data-state")).toBe("closed");
   });
 
@@ -336,7 +337,7 @@ describe("Collapsible hook", () => {
   it("deactivates the beforematch listener when hidden_until_found is disabled by the server", () => {
     const { el, content, hook } = setup({ hiddenUntilFound: true });
 
-    el.dispatchEvent(new CustomEvent("fl:collapsible:close", { bubbles: true }));
+    dispatchCommand(el, "collapsible", "close");
     expect(el.getAttribute("data-state")).toBe("closed");
 
     el.removeAttribute("data-hidden-until-found");

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { dispatchCommand } from "../lib/core";
 import { Accordion } from "./accordion";
 import { Collapsible } from "./collapsible";
 
@@ -159,7 +160,7 @@ describe("Accordion hook", () => {
       requireOpen: true,
     });
 
-    itemEls[0]!.dispatchEvent(new CustomEvent("fl:collapsible:close"));
+    dispatchCommand(itemEls[0]!, "collapsible", "close");
 
     expect(itemEls[0]!.getAttribute("data-state")).toBe("open");
   });

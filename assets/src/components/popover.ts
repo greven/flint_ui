@@ -4,9 +4,6 @@ import { createPositioner, type Align, type Positioner, type Side } from "../lib
 import { awaitAnimationsPromise, readCssLength } from "../lib/util";
 
 enum Events {
-  Open = "fl:popover:open",
-  Close = "fl:popover:close",
-  Toggle = "fl:popover:toggle",
   Change = "fl:popover:change",
 }
 
@@ -39,6 +36,8 @@ function readNumber(value: string | undefined, fallback: number): number {
 
 /** Owns the client half of a popover: opening, hover intent, dismissal, focus, positioning. */
 export class Popover extends FlintHook {
+  static component = "popover";
+
   private state: PopoverState = "closed";
   private placement: Side = DEFAULT_PLACEMENT;
   private align: Align = DEFAULT_ALIGN;
@@ -586,21 +585,26 @@ export class Popover extends FlintHook {
     }
   };
 
-  private handleOpenCommand = (): void => {
-    this.show({ focus: true, source: "command" });
-  };
-
-  private handleCloseCommand = (): void => {
-    this.hide({ returnFocus: true, source: "command" });
-  };
-
-  private handleToggleCommand = (): void => {
-    if (this.state === "open") {
-      this.hide({ returnFocus: true, source: "command" });
-    } else {
-      this.show({ focus: true, source: "command" });
-    }
-  };
+  protected commands() {
+    return {
+      open: (_payload: Record<string, unknown>, context: { notify: boolean }) => {
+        this.show({ focus: true, source: "command", emit: context.notify });
+        return { ok: true as const };
+      },
+      close: (_payload: Record<string, unknown>, context: { notify: boolean }) => {
+        this.hide({ returnFocus: true, source: "command", emit: context.notify });
+        return { ok: true as const };
+      },
+      toggle: (_payload: Record<string, unknown>, context: { notify: boolean }) => {
+        if (this.state === "open") {
+          this.hide({ returnFocus: true, source: "command", emit: context.notify });
+        } else {
+          this.show({ focus: true, source: "command", emit: context.notify });
+        }
+        return { ok: true as const };
+      },
+    };
+  }
 
   private handlePageUpdate = (): void => {
     const content = this.content;
@@ -628,10 +632,6 @@ export class Popover extends FlintHook {
     this.state = "closed";
     this.setState("closed");
     this.syncedOpened = this.serverOpened();
-
-    this.el.addEventListener(Events.Open, this.handleOpenCommand);
-    this.el.addEventListener(Events.Close, this.handleCloseCommand);
-    this.el.addEventListener(Events.Toggle, this.handleToggleCommand);
 
     // Escape and outside-pointer dismissal must work from portalled content.
     document.addEventListener("keydown", this.handleKeydown);
@@ -667,9 +667,7 @@ export class Popover extends FlintHook {
     this.positioner?.stop();
     this.positioner = null;
 
-    this.el.removeEventListener(Events.Open, this.handleOpenCommand);
-    this.el.removeEventListener(Events.Close, this.handleCloseCommand);
-    this.el.removeEventListener(Events.Toggle, this.handleToggleCommand);
+    super.destroyed();
 
     document.removeEventListener("keydown", this.handleKeydown);
     document.removeEventListener("pointerdown", this.handleOutsidePointerDown, true);

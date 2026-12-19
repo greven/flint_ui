@@ -268,13 +268,13 @@ defmodule FlintUI.Base.ScrollArea do
   end
 
   @impl true
-  def events do
+  def commands do
     [
-      %Meta.Event{
-        name: "fl:scroll-area:scroll-to",
-        source: :client,
-        doc:
-          "Client command event that scrolls the viewport. Dispatch it with `scroll_to/3`. The detail carries an edge, an x/y coordinate, or both, plus a `behavior`."
+      %Meta.Command{
+        name: "scroll_to",
+        doc: "Scrolls the viewport to an edge or coordinate.",
+        payload:
+          "Optional `target` (`\"top\"`, `\"bottom\"`, `\"left\"`, `\"right\"`), `x`, `y`, and `behavior` (`\"smooth\"` or `\"auto\"`)."
       }
     ]
   end
@@ -428,15 +428,17 @@ defmodule FlintUI.Base.ScrollArea do
 
   `target` may be `:top`, `:bottom`, `:left`, `:right`, `{:x, value}`,
   `{:y, value}`, or `{x, y}`. Use `scroll_to/3` to compose the command into a
-  `Phoenix.LiveView.JS` pipeline or to set options.
+  `Phoenix.LiveView.JS` pipeline, push it from a LiveView socket, or set
+  options.
   """
   def scroll_to(id, target) when is_binary(id), do: scroll_to(id, target, [])
 
   @doc """
-  Like `scroll_to/2`, with either a `Phoenix.LiveView.JS` command to compose
-  into or an options list.
+  Like `scroll_to/2`, with either a `Phoenix.LiveView.JS` command or a LiveView
+  socket to compose into, or an options list.
 
-  Accepts `scroll_to(js, id, target)` or `scroll_to(id, target, opts)`.
+  Accepts `scroll_to(js, id, target)`, `scroll_to(socket, id, target)`, or
+  `scroll_to(id, target, opts)`.
   Options:
 
     * `:behavior` — `:smooth` (default) or `:auto`. Smooth scrolling is
@@ -444,25 +446,33 @@ defmodule FlintUI.Base.ScrollArea do
   """
   def scroll_to(%JS{} = js, id, target), do: scroll_to(js, id, target, [])
 
+  def scroll_to(%Phoenix.LiveView.Socket{} = socket, id, target) do
+    scroll_to(socket, id, target, [])
+  end
+
   def scroll_to(id, target, opts) when is_binary(id) do
     dispatch_scroll_to(%JS{}, id, target, opts)
   end
 
   @doc """
-  Like `scroll_to/2`, with both a `Phoenix.LiveView.JS` command to compose into
+  Like `scroll_to/2`, with a `Phoenix.LiveView.JS` command or a LiveView socket
   and an options list.
   """
   def scroll_to(%JS{} = js, id, target, opts) do
     dispatch_scroll_to(js, id, target, opts)
   end
 
-  defp dispatch_scroll_to(js, id, target, opts) do
-    detail =
-      target
+  def scroll_to(%Phoenix.LiveView.Socket{} = socket, id, target, opts) do
+    dispatch_scroll_to(socket, id, target, opts)
+  end
+
+  defp dispatch_scroll_to(target, id, scroll_target, opts) do
+    payload =
+      scroll_target
       |> target_detail()
       |> Map.put(:behavior, behavior(opts))
 
-    JS.dispatch(js, "fl:scroll-area:scroll-to", to: "##{id}", detail: detail)
+    FlintUI.Command.dispatch(target, :scroll_area, id, :scroll_to, payload)
   end
 
   defp target_detail(:top), do: %{target: "top"}

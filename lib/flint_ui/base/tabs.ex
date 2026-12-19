@@ -97,10 +97,13 @@ defmodule FlintUI.Base.Tabs do
         }
       })
 
-  After an asynchronous confirmation, cancel the change now and continue with
-  `FlintUI.select_tab/3` (or a `fl:tabs:select` dispatch). The select command
-  bypasses the guard. With a guard, use `activation_mode="manual"` so moving
-  focus with the arrow keys does not ask again.
+  Because `FlintUI.select_tab/3` respects the guard by default, continue after
+  an asynchronous confirmation with `force: true`:
+
+      FlintUI.command(js, :tabs, "account", :select, %{value: "billing"}, force: true)
+
+  With a guard, use `activation_mode="manual"` so moving focus with the arrow
+  keys does not ask again.
 
   Link triggers use LiveView's `phx:before-navigate` event instead. It is
   cancelable and fires before `<.link navigate>` and `<.link patch>`
@@ -421,25 +424,32 @@ defmodule FlintUI.Base.Tabs do
   end
 
   @impl true
+  def commands do
+    [
+      %Meta.Command{
+        name: "select",
+        doc:
+          "Selects a tab by value. Respects `fl:tabs:before-change` unless `force: true` is passed.",
+        payload: "`value` string.",
+        result: "`value` selected tab value."
+      }
+    ]
+  end
+
+  @impl true
   def events do
     [
       %Meta.Event{
         name: "fl:tabs:before-change",
         source: :client,
         doc:
-          "Cancelable event dispatched on the trigger before a button tab changes. Call `preventDefault()` to abort the local change and the server push. Continue with `select_tab/3`. Find-in-page selection bypasses this event."
+          "Cancelable event dispatched on the trigger before a button tab changes. Call `preventDefault()` to abort the local change and the server push. Continue with `FlintUI.command/6` and `force: true`. Find-in-page selection bypasses this event."
       },
       %Meta.Event{
         name: "fl:tabs:change",
         source: :client,
         doc:
           "Dispatched on the root after the active tab changes, including find-in-page selection. The event detail is a map with `id`, `value`, and `previous`."
-      },
-      %Meta.Event{
-        name: "fl:tabs:select",
-        source: :client,
-        doc:
-          "Client command event that selects a tab. Dispatch it with `select_tab/3` or `Phoenix.LiveView.JS.dispatch/3`. Carries a `value` detail and bypasses `fl:tabs:before-change`."
       }
     ]
   end
@@ -733,15 +743,15 @@ defmodule FlintUI.Base.Tabs do
   ## JS Helpers
 
   @doc """
-  Selects a tab from a `Phoenix.LiveView.JS` command.
+  Selects a tab from a `Phoenix.LiveView.JS` command or a LiveView socket.
 
-  The command dispatches `fl:tabs:select` and bypasses
-  `fl:tabs:before-change`, so it is the explicit way to continue after a
-  cancelled change:
+  The command respects `fl:tabs:before-change` like a user interaction. Use
+  `FlintUI.command(target, :tabs, id, :select, %{value: value}, force: true)` to
+  bypass the guard:
 
-      <button phx-click={FlintUI.select_tab("account", "billing")}>Continue</button>
+      <button phx-click={FlintUI.select_tab("account", "billing")}>Billing</button>
   """
-  def select_tab(js \\ %JS{}, id, value) do
-    JS.dispatch(js, "fl:tabs:select", to: "##{id}", detail: %{value: value})
+  def select_tab(target \\ %JS{}, id, value) do
+    FlintUI.Command.dispatch(target, :tabs, id, :select, %{value: value})
   end
 end

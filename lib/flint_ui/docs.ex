@@ -348,6 +348,20 @@ defmodule FlintUI.Docs do
   end
 
   @doc """
+  Fetches the client commands a component accepts (`:commands`).
+  Returns a list of `FlintUI.Meta.Command` structs.
+  """
+  def commands(component) when is_atom(component) do
+    component_module = component_module(component)
+
+    if exported?(component_module, :commands, 0) do
+      component_module.commands()
+    else
+      []
+    end
+  end
+
+  @doc """
   Fetches the CSS custom properties for a component (`:css_vars`).
   Returns a list of `FlintUI.Meta.CSSVar` structs.
   """

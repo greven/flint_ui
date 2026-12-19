@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { createPositioner } from "../lib/position";
+import { dispatchCommand } from "../lib/core";
 import { Popover } from "./popover";
 
 vi.mock("../lib/position", () => ({ createPositioner: vi.fn() }));
@@ -535,15 +536,15 @@ describe("Popover hook", () => {
   it("responds to open, close, and toggle commands", async () => {
     const { el, content } = setup();
 
-    el.dispatchEvent(new CustomEvent("fl:popover:open"));
+    dispatchCommand(el, "popover", "open");
     await flush();
     expect(content.dataset.state).toBe("open");
 
-    el.dispatchEvent(new CustomEvent("fl:popover:close"));
+    dispatchCommand(el, "popover", "close");
     await flush();
     expect(content.dataset.state).toBe("closed");
 
-    el.dispatchEvent(new CustomEvent("fl:popover:toggle"));
+    dispatchCommand(el, "popover", "toggle");
     await flush();
     expect(content.dataset.state).toBe("open");
   });

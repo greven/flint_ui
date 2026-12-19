@@ -1381,6 +1381,40 @@ defmodule FlintUI.Base.Select do
   end
 
   @impl true
+  def commands do
+    [
+      %Meta.Command{
+        name: "open",
+        doc: "Opens the select.",
+        result: "`open` boolean state."
+      },
+      %Meta.Command{
+        name: "close",
+        doc: "Closes the select.",
+        result: "`open` boolean state."
+      },
+      %Meta.Command{
+        name: "toggle",
+        doc: "Toggles the select.",
+        result: "`open` boolean state."
+      },
+      %Meta.Command{
+        name: "set",
+        doc:
+          "Sets the selected value or values. Accepts `value` for a single select or `values` for a multiple select.",
+        payload:
+          "`value` string for single selects or `values` list of strings for multiple selects.",
+        result: "`value` scalar for single selects or `values` list for multiple selects."
+      },
+      %Meta.Command{
+        name: "clear",
+        doc: "Clears the selection.",
+        result: "`value` scalar for single selects or `values` list for multiple selects."
+      }
+    ]
+  end
+
+  @impl true
   def events do
     [
       %Meta.Event{
@@ -1400,24 +1434,6 @@ defmodule FlintUI.Base.Select do
         source: :server,
         doc:
           "The event configured by the `on_load_more` attribute, pushed with `%{id, query, values}` when the list approaches its end or the load-more row is chosen. Requires a connected LiveView."
-      },
-      %Meta.Event{
-        name: "fl:select:open",
-        source: :client,
-        doc:
-          "Client command event that opens the select. Dispatch it with `open_select/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
-      },
-      %Meta.Event{
-        name: "fl:select:close",
-        source: :client,
-        doc:
-          "Client command event that closes the select. Dispatch it with `close_select/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
-      },
-      %Meta.Event{
-        name: "fl:select:toggle",
-        source: :client,
-        doc:
-          "Client command event that toggles the select. Dispatch it with `toggle_select/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
       },
       %Meta.Event{
         name: "fl:select:change",
@@ -2877,27 +2893,56 @@ defmodule FlintUI.Base.Select do
   defp rest(assigns), do: Map.get(assigns, :rest, %{})
 
   @doc """
-  Opens the select with the given DOM id from a `Phoenix.LiveView.JS` command.
+  Opens the select with the given DOM id from a `Phoenix.LiveView.JS` command
+  or a LiveView socket.
 
   The command targets the select root, so it works from any element:
 
       <FlintUI.button phx-click={FlintUI.open_select("country")}>Choose a country</FlintUI.button>
   """
-  def open_select(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:select:open", to: "##{id}")
+  def open_select(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :select, id, :open)
   end
 
   @doc """
-  Closes the select with the given DOM id from a `Phoenix.LiveView.JS` command.
+  Closes the select with the given DOM id from a `Phoenix.LiveView.JS` command
+  or a LiveView socket.
   """
-  def close_select(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:select:close", to: "##{id}")
+  def close_select(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :select, id, :close)
   end
 
   @doc """
-  Toggles the select with the given DOM id from a `Phoenix.LiveView.JS` command.
+  Toggles the select with the given DOM id from a `Phoenix.LiveView.JS` command
+  or a LiveView socket.
   """
-  def toggle_select(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:select:toggle", to: "##{id}")
+  def toggle_select(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :select, id, :toggle)
+  end
+
+  @doc """
+  Sets the select value from a `Phoenix.LiveView.JS` command or a LiveView
+  socket.
+
+  Pass a single value for a single select or a list of values for a multiple
+  select. Unknown values are kept, so a server may set a value whose option is
+  not currently rendered. The command respects `disabled`.
+  """
+  def set_select(target \\ %JS{}, id, value)
+
+  def set_select(target, id, value) when is_binary(value) do
+    FlintUI.Command.dispatch(target, :select, id, :set, %{value: value})
+  end
+
+  def set_select(target, id, values) when is_list(values) do
+    FlintUI.Command.dispatch(target, :select, id, :set, %{values: values})
+  end
+
+  @doc """
+  Clears the select value from a `Phoenix.LiveView.JS` command or a LiveView
+  socket.
+  """
+  def clear_select(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :select, id, :clear)
   end
 end

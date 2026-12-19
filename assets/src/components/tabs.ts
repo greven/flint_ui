@@ -1,15 +1,45 @@
-import { FlintHook } from "../lib/core";
+import { FlintHook, commandError, type CommandContext, type CommandResult } from "../lib/core";
 
 enum Events {
   BeforeChange = "fl:tabs:before-change",
   Change = "fl:tabs:change",
-  Select = "fl:tabs:select",
 }
 
 type Orientation = "horizontal" | "vertical";
 type ActivationMode = "automatic" | "manual";
 
 export class Tabs extends FlintHook {
+  static component = "tabs";
+
+  protected commands() {
+    return {
+      select: (payload: Record<string, unknown>, context: CommandContext) =>
+        this.selectCommand(payload, context),
+    };
+  }
+
+  private selectCommand(payload: Record<string, unknown>, context: CommandContext): CommandResult {
+    if (this.disabled) return commandError("disabled");
+    if (typeof payload.value !== "string") return commandError("invalid_payload");
+
+    const value = payload.value;
+    if (value === this.currentValue) return { ok: true };
+
+    const tab = this.findTab(value);
+    if (!tab) return commandError("not_found");
+    if (this.isDisabledTab(tab)) return commandError("disabled");
+
+    if (this.isLink(tab)) {
+      tab.click();
+      return { ok: true };
+    }
+
+    if (!context.force && !this.beforeChange(tab, value)) return commandError("cancelled");
+
+    this.activate(value, context.notify);
+    return { ok: true, result: { value } };
+  }
+
   private currentValue: string | null = null;
   private lastServerValue: string | null = null;
   private boundTablist: HTMLElement | null = null;
@@ -250,7 +280,7 @@ export class Tabs extends FlintHook {
     );
   }
 
-  private activate(value: string): void {
+  private activate(value: string, notify = true): void {
     const previous = this.currentValue;
     if (value === previous) return;
 
@@ -258,7 +288,7 @@ export class Tabs extends FlintHook {
     this.syncDom(value);
     this.scrollTabIntoView(this.findTab(value));
     this.emitChange(value, previous);
-    this.pushChange(value);
+    if (notify) this.pushChange(value);
     this.syncFade();
   }
 
@@ -330,23 +360,6 @@ export class Tabs extends FlintHook {
 
   private handleScroll = (): void => {
     this.syncFade();
-  };
-
-  private handleSelect = (event: Event): void => {
-    if (event.target !== this.el) return;
-
-    const value = (event as CustomEvent<{ value?: unknown }>).detail?.value;
-    if (typeof value !== "string" || value === this.currentValue) return;
-
-    const tab = this.findTab(value);
-    if (!tab || this.isDisabledTab(tab)) return;
-
-    if (this.isLink(tab)) {
-      tab.click();
-      return;
-    }
-
-    this.activate(value);
   };
 
   private handleClick = (event: MouseEvent): void => {
@@ -433,7 +446,6 @@ export class Tabs extends FlintHook {
     this.lastServerValue = this.readServerValue();
     this.currentValue = this.lastServerValue;
     this.syncParts();
-    this.el.addEventListener(Events.Select, this.handleSelect);
 
     if (!this.currentValue || !this.findTab(this.currentValue)) {
       this.currentValue = this.defaultValue();
@@ -470,7 +482,7 @@ export class Tabs extends FlintHook {
   }
 
   destroyed(): void {
-    this.el.removeEventListener(Events.Select, this.handleSelect);
+    super.destroyed();
     this.boundTablist?.removeEventListener("click", this.handleClick);
     this.boundTablist?.removeEventListener("keydown", this.handleKeydown);
     this.boundTablist?.removeEventListener("scroll", this.handleScroll);

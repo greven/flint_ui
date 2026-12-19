@@ -1,4 +1,4 @@
-import { FlintHook } from "../lib/core";
+import { FlintHook, commandError, type CommandContext, type CommandResult } from "../lib/core";
 
 type Orientation = "vertical" | "horizontal" | "both";
 type Visibility = "hover" | "scroll" | "always" | "native";
@@ -14,6 +14,51 @@ interface DragState {
 }
 
 export class ScrollArea extends FlintHook {
+  static component = "scroll_area";
+
+  protected commands() {
+    return {
+      scroll_to: (payload: Record<string, unknown>, context: CommandContext) =>
+        this.scrollToCommand(payload, context),
+    };
+  }
+
+  private scrollToCommand(payload: Record<string, unknown>, _context: CommandContext): CommandResult {
+    const target = payload.target;
+    const x = payload.x;
+    const y = payload.y;
+    const behavior = payload.behavior;
+
+    if (target !== undefined && typeof target !== "string") return commandError("invalid_payload");
+    if (x !== undefined && typeof x !== "number") return commandError("invalid_payload");
+    if (y !== undefined && typeof y !== "number") return commandError("invalid_payload");
+    if (behavior !== undefined && typeof behavior !== "string") return commandError("invalid_payload");
+
+    const viewport = this.viewport;
+    if (!viewport) return commandError("unavailable");
+
+    const scrollBehavior: ScrollBehavior =
+      behavior === "auto" ||
+      (typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        ? "auto"
+        : "smooth";
+
+    let top = viewport.scrollTop;
+    let left = viewport.scrollLeft;
+
+    if (target === "top") top = 0;
+    if (target === "bottom") top = viewport.scrollHeight;
+    if (target === "left") left = this.rtl ? this.endLeft() : 0;
+    if (target === "right") left = this.rtl ? 0 : this.endLeft();
+
+    if (typeof x === "number") left = x;
+    if (typeof y === "number") top = y;
+
+    this.scrollViewport(viewport, { top, left, behavior: scrollBehavior });
+    return { ok: true };
+  }
+
   private viewport: HTMLElement | null = null;
   private content: HTMLElement | null = null;
   private bars: HTMLElement[] = [];
@@ -306,37 +351,6 @@ export class ScrollArea extends FlintHook {
     this.schedule();
   };
 
-  private handleScrollTo = (event: Event): void => {
-    if (event.target !== this.el) return;
-
-    const viewport = this.viewport;
-    if (!viewport) return;
-
-    const detail =
-      (event as CustomEvent<{ target?: string; x?: number; y?: number; behavior?: string }>)
-        .detail ?? {};
-
-    const behavior: ScrollBehavior =
-      detail.behavior === "auto" ||
-      (typeof window.matchMedia === "function" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-        ? "auto"
-        : "smooth";
-
-    let top = viewport.scrollTop;
-    let left = viewport.scrollLeft;
-
-    if (detail.target === "top") top = 0;
-    if (detail.target === "bottom") top = viewport.scrollHeight;
-    if (detail.target === "left") left = this.rtl ? this.endLeft() : 0;
-    if (detail.target === "right") left = this.rtl ? 0 : this.endLeft();
-
-    if (typeof detail.x === "number") left = detail.x;
-    if (typeof detail.y === "number") top = detail.y;
-
-    this.scrollViewport(viewport, { top, left, behavior });
-  };
-
   private handlePointerDown = (event: PointerEvent): void => {
     if (event.button !== 0) return;
     const target = event.target;
@@ -449,7 +463,6 @@ export class ScrollArea extends FlintHook {
     this.el.addEventListener("pointerup", this.handlePointerUp);
     this.el.addEventListener("pointercancel", this.handlePointerUp);
     this.el.addEventListener("wheel", this.handleWheel, { passive: false });
-    this.el.addEventListener("fl:scroll-area:scroll-to", this.handleScrollTo);
 
     this.syncParts();
     this.enhance();
@@ -473,6 +486,7 @@ export class ScrollArea extends FlintHook {
   }
 
   destroyed(): void {
+    super.destroyed();
     this.el.removeEventListener("pointerenter", this.handlePointerEnter);
     this.el.removeEventListener("pointerleave", this.handlePointerLeave);
     this.el.removeEventListener("pointerdown", this.handlePointerDown);
@@ -480,7 +494,6 @@ export class ScrollArea extends FlintHook {
     this.el.removeEventListener("pointerup", this.handlePointerUp);
     this.el.removeEventListener("pointercancel", this.handlePointerUp);
     this.el.removeEventListener("wheel", this.handleWheel);
-    this.el.removeEventListener("fl:scroll-area:scroll-to", this.handleScrollTo);
 
     this.viewport?.removeEventListener("scroll", this.handleScroll);
     this.resizeObserver?.disconnect();

@@ -380,26 +380,29 @@ defmodule FlintUI.Base.Popover do
   end
 
   @impl true
+  def commands do
+    [
+      %Meta.Command{
+        name: "open",
+        doc: "Opens the popover.",
+        result: "`open` boolean state."
+      },
+      %Meta.Command{
+        name: "close",
+        doc: "Closes the popover.",
+        result: "`open` boolean state."
+      },
+      %Meta.Command{
+        name: "toggle",
+        doc: "Toggles the popover.",
+        result: "`open` boolean state."
+      }
+    ]
+  end
+
+  @impl true
   def events do
     [
-      %Meta.Event{
-        name: "fl:popover:open",
-        source: :client,
-        doc:
-          "Client command event that opens the popover. Dispatch it with `open_popover/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
-      },
-      %Meta.Event{
-        name: "fl:popover:close",
-        source: :client,
-        doc:
-          "Client command event that closes the popover. Dispatch it with `close_popover/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
-      },
-      %Meta.Event{
-        name: "fl:popover:toggle",
-        source: :client,
-        doc:
-          "Client command event that toggles the popover. Dispatch it with `toggle_popover/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
-      },
       %Meta.Event{
         name: "fl:popover:change",
         source: :client,
@@ -608,21 +611,21 @@ defmodule FlintUI.Base.Popover do
 
       <FlintUI.button phx-click={FlintUI.open_popover("filters")}>Filters</FlintUI.button>
   """
-  def open_popover(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:popover:open", to: "##{id}")
+  def open_popover(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :popover, id, :open)
   end
 
   @doc """
   Closes the popover with the given DOM id from a `Phoenix.LiveView.JS` command.
   """
-  def close_popover(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:popover:close", to: "##{id}")
+  def close_popover(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :popover, id, :close)
   end
 
   @doc """
   Toggles the popover with the given DOM id from a `Phoenix.LiveView.JS` command.
   """
-  def toggle_popover(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:popover:toggle", to: "##{id}")
+  def toggle_popover(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :popover, id, :toggle)
   end
 end

@@ -1,4 +1,4 @@
-import { FlintHook } from "../lib/core";
+import { FlintHook, dispatchCommand } from "../lib/core";
 
 const ACCORDION = "accordion";
 const ITEM = "accordion_item";
@@ -7,7 +7,6 @@ const TRIGGER = "trigger";
 enum Events {
   Change = "fl:collapsible:change",
   BeforeClose = "fl:collapsible:before-close",
-  Close = "fl:collapsible:close",
 }
 
 /** Adds single-open mode, the keep-one-open guard, and header keys to the item Collapsibles. */
@@ -98,7 +97,7 @@ export class Accordion extends FlintHook {
 
     for (const other of this.openItems()) {
       if (other === item) continue;
-      other.dispatchEvent(new CustomEvent(Events.Close));
+      dispatchCommand(other, "collapsible", "close");
     }
   };
 
@@ -175,6 +174,7 @@ export class Accordion extends FlintHook {
   }
 
   destroyed(): void {
+    super.destroyed();
     this.el.removeEventListener(Events.Change, this.handleChange);
     this.el.removeEventListener(Events.BeforeClose, this.handleBeforeClose);
     this.el.removeEventListener("click", this.handleClickCapture, true);

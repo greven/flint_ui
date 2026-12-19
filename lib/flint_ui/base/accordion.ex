@@ -208,8 +208,8 @@ defmodule FlintUI.Base.Accordion do
 
       <button phx-click={FlintUI.open_accordion_item("faq-shipping")}>Open</button>
   """
-  def open_accordion_item(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:collapsible:open", to: "##{id}")
+  def open_accordion_item(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :collapsible, id, :open)
   end
 
   @doc """
@@ -218,8 +218,8 @@ defmodule FlintUI.Base.Accordion do
   Closing the last open item is prevented when the accordion sets
   `require_open`.
   """
-  def close_accordion_item(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:collapsible:close", to: "##{id}")
+  def close_accordion_item(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :collapsible, id, :close)
   end
 
   @doc """
@@ -228,7 +228,7 @@ defmodule FlintUI.Base.Accordion do
   Closing the last open item is prevented when the accordion sets
   `require_open`.
   """
-  def toggle_accordion_item(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:collapsible:toggle", to: "##{id}")
+  def toggle_accordion_item(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :collapsible, id, :toggle)
   end
 end

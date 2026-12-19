@@ -78,7 +78,7 @@ defmodule FlintUI do
     {:radio_group, []},
     {:relative_time, []},
     {:scroll_area, [:scroll_to]},
-    {:select, [:open_select, :close_select, :toggle_select]},
+    {:select, [:open_select, :close_select, :toggle_select, :set_select, :clear_select]},
     {:separator, []},
     {:shell, []},
     {:skeleton, []},
@@ -95,7 +95,7 @@ defmodule FlintUI do
     {:toast, []},
     {:toaster, [:show_toast, :close_toast]},
     {:toggle, []},
-    {:toggle_group, []},
+    {:toggle_group, [:set_toggle_group]},
     {:tooltip, []}
   ]
 
@@ -125,7 +125,10 @@ defmodule FlintUI do
           only: [
             sound_provider: 1,
             flash: 1,
-            flash_group: 1
+            flash_group: 1,
+            command: 4,
+            command: 5,
+            command: 6
           ]
 
         import FlintUI.Helpers
@@ -135,7 +138,7 @@ defmodule FlintUI do
       # Reuse the wrappers compiled into FlintUI.
       names =
         MapSet.new(
-          [:sound_provider, :flash, :flash_group] ++
+          [:sound_provider, :flash, :flash_group, :command] ++
             Enum.flat_map(components, fn {name, aux} -> [name | aux] end)
         )
 
@@ -156,6 +159,21 @@ defmodule FlintUI do
   Returns the names of the components registered by the library.
   """
   def components, do: Enum.map(@components, fn {name, _aux} -> name end)
+
+  @doc """
+  Dispatches a client command to a component instance.
+
+  Accepts a `Phoenix.LiveView.JS` struct (template chain) or a
+  `Phoenix.LiveView.Socket` (server handler). See `FlintUI.Command.dispatch/6`
+  for the options.
+
+      socket
+      |> FlintUI.command(:select, "status", :set, %{value: "active"})
+      |> FlintUI.command(:dropdown, "row-menu-42", :close)
+  """
+  def command(target, component, id, name, payload \\ %{}, opts \\ []) do
+    FlintUI.Command.dispatch(target, component, id, name, payload, opts)
+  end
 
   # Define this library's own components through the same code path consumers use.
   for {name, aux} <- @components do

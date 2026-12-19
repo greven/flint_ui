@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { dispatchCommand } from "../lib/core";
 import { Number as NumberHook } from "./number";
 
 class MockIntersectionObserver {
@@ -199,7 +200,7 @@ describe("Number", () => {
     expect(events).toHaveLength(1);
   });
 
-  it("replays a ticker on fl:number:replay", () => {
+  it("replays a ticker on the replay command", () => {
     const { el, observer, events } = setup({ animate: "ticker" });
 
     observer?.trigger(true);
@@ -207,7 +208,7 @@ describe("Number", () => {
     step(1000);
     expect(events).toHaveLength(1);
 
-    el.dispatchEvent(new Event("fl:number:replay"));
+    dispatchCommand(el, "number", "replay");
 
     expect(el.hasAttribute("data-animating")).toBe(true);
 

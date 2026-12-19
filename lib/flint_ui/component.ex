@@ -83,7 +83,18 @@ defmodule FlintUI.Component do
   """
   @callback states :: [FlintUI.Meta.State.t()]
 
-  @optional_callbacks events: 0, parts_attrs: 0, css_vars: 0, keyboard: 0, states: 0
+  @doc """
+  Returns a list of `FlintUI.Meta.Command` structs describing the client commands
+  the component accepts.
+  """
+  @callback commands :: [FlintUI.Meta.Command.t()]
+
+  @optional_callbacks events: 0,
+                      parts_attrs: 0,
+                      css_vars: 0,
+                      keyboard: 0,
+                      states: 0,
+                      commands: 0
 
   defmacro __using__(_opts) do
     quote do

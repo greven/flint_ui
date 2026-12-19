@@ -107,7 +107,9 @@ function menuAt(menus: HTMLElement[], index: number): HTMLElement {
 function countCloses(menu: HTMLElement) {
   const counter = { count: 0, events: [] as Event[] };
 
-  menu.addEventListener("fl:collapsible:close", (event) => {
+  menu.addEventListener("fl:command", (event) => {
+    const detail = (event as CustomEvent).detail;
+    if (detail?.component !== "collapsible" || detail?.command !== "close") return;
     counter.count += 1;
     counter.events.push(event);
   });
@@ -500,7 +502,11 @@ describe("Navbar", () => {
     const trigger = menu.querySelector<HTMLElement>('[data-part="trigger"]')!;
     const opened = vi.fn();
 
-    menu.addEventListener("fl:collapsible:open", opened);
+    menu.addEventListener("fl:command", (event) => {
+      const detail = (event as CustomEvent).detail;
+      if (detail?.component !== "collapsible" || detail?.command !== "open") return;
+      opened(detail);
+    });
     trigger.dispatchEvent(pointerEvent("pointerover"));
 
     expect(opened).toHaveBeenCalledTimes(1);
@@ -512,7 +518,7 @@ describe("Navbar", () => {
     const trigger = menu.querySelector<HTMLElement>('[data-part="trigger"]')!;
     const opened = vi.fn();
 
-    menu.addEventListener("fl:collapsible:open", opened);
+    menu.addEventListener("fl:command", opened);
     trigger.dispatchEvent(pointerEvent("pointerover"));
 
     expect(opened).not.toHaveBeenCalled();

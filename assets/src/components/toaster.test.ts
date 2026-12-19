@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { dispatchCommand } from "../lib/core";
 import { Toaster } from "./toaster";
 
 interface ToastOptions {
@@ -394,15 +395,10 @@ describe("Toaster hook", () => {
     expect(pushEvent).toHaveBeenCalledWith("lv:clear-flash", { key: "flint_toast:a" });
   });
 
-  it("dismisses through the fl:toast:dismiss client event", () => {
-    const { pushEvent } = setup();
+  it("dismisses through the dismiss command", () => {
+    const { el, pushEvent } = setup();
 
-    toast("toast-a").dispatchEvent(
-      new CustomEvent("fl:toast:dismiss", {
-        bubbles: true,
-        detail: { reason: "manual" },
-      }),
-    );
+    dispatchCommand(el, "toaster", "dismiss", { id: "toast-a", reason: "manual" });
 
     expect(toast("toast-a").getAttribute("data-state")).toBe("closing");
     expect(pushEvent).toHaveBeenCalledWith("lv:clear-flash", { key: "flint_toast:a" });
@@ -413,12 +409,7 @@ describe("Toaster hook", () => {
       toasts: [{ id: "flint-toast-b", flashKey: "flint_toast:b" }],
     });
 
-    el.dispatchEvent(
-      new CustomEvent("fl:toast:dismiss", {
-        bubbles: true,
-        detail: { id: "b", reason: "manual" },
-      }),
-    );
+    dispatchCommand(el, "toaster", "dismiss", { id: "b", reason: "manual" });
 
     expect(toast("flint-toast-b").getAttribute("data-state")).toBe("closing");
     expect(pushEvent).toHaveBeenCalledWith("lv:clear-flash", { key: "flint_toast:b" });
@@ -428,12 +419,7 @@ describe("Toaster hook", () => {
     const { el, pushEvent } = setup();
     const template = el.querySelector('[data-toast-template="copied"]') as HTMLTemplateElement;
 
-    template.dispatchEvent(
-      new CustomEvent("fl:toast:show", {
-        bubbles: true,
-        detail: { template: "copied" },
-      }),
-    );
+    dispatchCommand(template, "toaster", "show", { template: "copied" });
 
     const clone = el.querySelector(
       '[data-part="client-toasts"] [data-element="toast"]',

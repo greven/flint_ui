@@ -1,10 +1,54 @@
-import { FlintHook } from "../lib/core";
+import { FlintHook, commandError, type CommandContext, type CommandResult } from "../lib/core";
 
 const EVENT_CHANGE = "fl:toggle-group:change";
 
 type Orientation = "horizontal" | "vertical";
 
 export class ToggleGroup extends FlintHook {
+  static component = "toggle_group";
+
+  protected commands() {
+    return {
+      set: (payload: Record<string, unknown>, context: CommandContext) =>
+        this.setCommand(payload, context),
+    };
+  }
+
+  private setCommand(payload: Record<string, unknown>, context: CommandContext): CommandResult {
+    if (this.disabled) return commandError("disabled");
+
+    let requested: string[];
+
+    if (this.multiple) {
+      if (!Array.isArray(payload.values) || !payload.values.every((v) => typeof v === "string")) {
+        return commandError("invalid_payload");
+      }
+      requested = payload.values;
+    } else {
+      if (typeof payload.value !== "string") return commandError("invalid_payload");
+      requested = [payload.value];
+    }
+
+    for (const value of requested) {
+      const item = this.items.find((candidate) => this.itemValue(candidate) === value);
+      if (!item) return commandError("not_found");
+      if (this.isDisabled(item)) return commandError("disabled");
+    }
+
+    const next = this.normalize(requested);
+    if (this.same(next, this.current)) return { ok: true };
+
+    const previous = [...this.current];
+    this.current = next;
+    this.syncDom();
+    this.syncInputs();
+    this.emitChange(previous);
+    if (context.notify) this.pushChange();
+
+    const value = this.multiple ? [...this.current] : (this.current[0] ?? null);
+    return { ok: true, result: { value } };
+  }
+
   private current: string[] = [];
   private lastServer: string[] = [];
   private controller: AbortController | null = null;
@@ -284,6 +328,7 @@ export class ToggleGroup extends FlintHook {
   }
 
   destroyed(): void {
+    super.destroyed();
     this.controller?.abort();
     this.controller = null;
   }

@@ -1,11 +1,13 @@
-import { FlintHook } from "../lib/core";
+import {
+  FlintHook,
+  commandError,
+  type CommandContext,
+  type CommandTable,
+} from "../lib/core";
 import { createPositioner, type Align, type Positioner, type Side } from "../lib/position";
 import { awaitAnimationsPromise } from "../lib/util";
 
 enum Events {
-  Open = "fl:select:open",
-  Close = "fl:select:close",
-  Toggle = "fl:select:toggle",
   Change = "fl:select:change",
 }
 
@@ -90,6 +92,8 @@ function createCheckIcon(): SVGSVGElement {
 
 /** Client half of a custom select: top-layer listbox, filtering, active option, selection, chips. */
 export class Select extends FlintHook {
+  static component = "select";
+
   private state: SelectState = "closed";
   private multiple = false;
   private searchable = false;
@@ -289,6 +293,80 @@ export class Select extends FlintHook {
     }
   }
 
+  protected commands(): CommandTable {
+    return {
+      open: () => {
+        if (this.disabled) return commandError("disabled");
+        this.open({ focus: true });
+        return { ok: true, result: { open: this.state === "open" } };
+      },
+      close: () => {
+        this.close({ returnFocus: true });
+        return { ok: true, result: { open: this.state === "open" } };
+      },
+      toggle: () => {
+        if (this.disabled && this.state !== "open") return commandError("disabled");
+        if (this.state === "open") this.close({ returnFocus: true });
+        else this.open({ focus: true });
+        return { ok: true, result: { open: this.state === "open" } };
+      },
+      set: (payload, context) => this.setCommand(payload, context),
+      clear: (_payload, context) => this.clearCommand(context),
+    };
+  }
+
+  private setCommand(
+    payload: Record<string, unknown>,
+    context: CommandContext,
+  ) {
+    if (this.disabled) return commandError("disabled");
+
+    let next: string[];
+
+    if (this.multiple) {
+      if (!Array.isArray(payload.values) || !payload.values.every((value) => typeof value === "string")) {
+        return commandError("invalid_payload");
+      }
+      next = [...new Set(payload.values)];
+    } else {
+      if (typeof payload.value !== "string") return commandError("invalid_payload");
+      next = [payload.value];
+    }
+
+    if (sameValues(next, this.values)) {
+      return {
+        ok: true as const,
+        result: {
+          value: this.multiple ? null : (this.values[0] ?? null),
+          values: [...this.values],
+        },
+      };
+    }
+
+    this.values = next;
+    this.render();
+    this.emitChange(context.notify);
+    return {
+      ok: true as const,
+      result: {
+        value: this.multiple ? null : (this.values[0] ?? null),
+        values: [...this.values],
+      },
+    };
+  }
+
+  private clearCommand(context: CommandContext) {
+    if (this.disabled) return commandError("disabled");
+    this.clearSelection(context.notify, false);
+    return {
+      ok: true as const,
+      result: {
+        value: null,
+        values: [...this.values],
+      },
+    };
+  }
+
   mounted(): void {
     super.mounted();
 
@@ -308,10 +386,6 @@ export class Select extends FlintHook {
       signal: this.controller.signal,
       capture: true,
     });
-    this.el.addEventListener(Events.Open, this.handleOpenCommand, options);
-    this.el.addEventListener(Events.Close, this.handleCloseCommand, options);
-    this.el.addEventListener(Events.Toggle, this.handleToggleCommand, options);
-
     document.addEventListener("pointerdown", this.handleOutsidePointerDown, {
       signal: this.controller.signal,
       capture: true,
@@ -413,6 +487,7 @@ export class Select extends FlintHook {
   }
 
   destroyed(): void {
+    super.destroyed();
     this.generation++;
     this.clearTypeahead();
     this.clearSearchTimer();
@@ -1480,18 +1555,18 @@ export class Select extends FlintHook {
     this.focusInput();
   }
 
-  private clearSelection(): void {
+  private clearSelection(notify = true, focus = true): void {
     if (this.values.length === 0) return;
 
     this.values = [];
     this.query = "";
     this.render();
-    this.emitChange();
-    this.requestServerSearch("", true);
-    this.focusInput();
+    this.emitChange(notify);
+    if (notify) this.requestServerSearch("", true);
+    if (focus) this.focusInput();
   }
 
-  private emitChange(): void {
+  private emitChange(notify = true): void {
     this.updateHiddenInputs();
     this.el.toggleAttribute("data-filled", this.values.length > 0);
 
@@ -1503,13 +1578,13 @@ export class Select extends FlintHook {
 
     this.el.dispatchEvent(new CustomEvent(Events.Change, { bubbles: true, detail: payload }));
 
-    if (this.onChange) {
+    if (this.onChange && notify) {
       this.pushEvent(this.onChange, payload);
     }
 
     const signal = this.search;
 
-    if (signal) {
+    if (signal && notify) {
       this.suppressInput = true;
       signal.dispatchEvent(new Event("input", { bubbles: true }));
       signal.dispatchEvent(new Event("change", { bubbles: true }));
@@ -1830,19 +1905,6 @@ export class Select extends FlintHook {
 
     const remaining = listbox.scrollHeight - listbox.scrollTop - listbox.clientHeight;
     if (remaining <= 32) this.requestLoadMore();
-  };
-
-  private handleOpenCommand = (): void => {
-    this.open({ focus: true });
-  };
-
-  private handleCloseCommand = (): void => {
-    this.close({ returnFocus: true });
-  };
-
-  private handleToggleCommand = (): void => {
-    if (this.state === "open") this.close({ returnFocus: true });
-    else this.open({ focus: true });
   };
 
   private handleFormReset = (): void => {

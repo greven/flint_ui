@@ -222,26 +222,29 @@ defmodule FlintUI.Base.Collapsible do
   end
 
   @impl true
+  def commands do
+    [
+      %Meta.Command{
+        name: "open",
+        doc: "Opens the collapsible.",
+        result: "`open` boolean state."
+      },
+      %Meta.Command{
+        name: "close",
+        doc: "Closes the collapsible.",
+        result: "`open` boolean state."
+      },
+      %Meta.Command{
+        name: "toggle",
+        doc: "Toggles the collapsible.",
+        result: "`open` boolean state."
+      }
+    ]
+  end
+
+  @impl true
   def events do
     [
-      %Meta.Event{
-        name: "fl:collapsible:open",
-        source: :client,
-        doc:
-          "Client command event that opens the collapsible. Dispatch it with `open_collapsible/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
-      },
-      %Meta.Event{
-        name: "fl:collapsible:close",
-        source: :client,
-        doc:
-          "Client command event that closes the collapsible. Dispatch it with `close_collapsible/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
-      },
-      %Meta.Event{
-        name: "fl:collapsible:toggle",
-        source: :client,
-        doc:
-          "Client command event that toggles the collapsible. Dispatch it with `toggle_collapsible/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
-      },
       %Meta.Event{
         name: "fl:collapsible:change",
         source: :client,
@@ -388,21 +391,21 @@ defmodule FlintUI.Base.Collapsible do
 
       <FlintUI.button phx-click={FlintUI.open_collapsible("details")}>Open</FlintUI.button>
   """
-  def open_collapsible(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:collapsible:open", to: "##{id}")
+  def open_collapsible(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :collapsible, id, :open)
   end
 
   @doc """
   Closes the collapsible with the given DOM id from a `Phoenix.LiveView.JS` command.
   """
-  def close_collapsible(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:collapsible:close", to: "##{id}")
+  def close_collapsible(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :collapsible, id, :close)
   end
 
   @doc """
   Toggles the collapsible with the given DOM id from a `Phoenix.LiveView.JS` command.
   """
-  def toggle_collapsible(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:collapsible:toggle", to: "##{id}")
+  def toggle_collapsible(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :collapsible, id, :toggle)
   end
 end

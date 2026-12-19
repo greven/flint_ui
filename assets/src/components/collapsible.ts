@@ -1,19 +1,40 @@
-import { FlintHook } from "../lib/core";
+import { FlintHook, commandError, type CommandContext, type CommandResult } from "../lib/core";
 import { animatePresence } from "../lib/presence";
 
 const CSS_VAR_PREFIX = "collapsible";
 
 enum Events {
-  Open = "fl:collapsible:open",
-  Close = "fl:collapsible:close",
-  Toggle = "fl:collapsible:toggle",
   Change = "fl:collapsible:change",
   BeforeClose = "fl:collapsible:before-close",
 }
 
 type CollapsibleState = "open" | "closed";
 
+interface SetStateOptions {
+  guard?: boolean;
+  force?: boolean;
+  notify?: boolean;
+}
+
 export class Collapsible extends FlintHook {
+  static component = "collapsible";
+
+  protected commands() {
+    return {
+      open: (_payload: Record<string, unknown>, context: CommandContext) =>
+        this.runStateCommand("open", context),
+      close: (_payload: Record<string, unknown>, context: CommandContext) =>
+        this.runStateCommand("closed", context),
+      toggle: (_payload: Record<string, unknown>, context: CommandContext) =>
+        this.runStateCommand(this.currentState === "open" ? "closed" : "open", context),
+    };
+  }
+
+  private runStateCommand(state: CollapsibleState, context: CommandContext): CommandResult {
+    if (this.isDisabled()) return commandError("disabled");
+    return this.setState(state, { force: context.force, notify: context.notify });
+  }
+
   private currentState: CollapsibleState = "closed";
   private hiddenUntilFound = false;
   private animationGeneration = 0;
@@ -150,11 +171,17 @@ export class Collapsible extends FlintHook {
     if (onToggle) this.pushEvent(onToggle, payload);
   }
 
-  private setState(state: CollapsibleState, emit = true): void {
-    if (state === this.currentState) return;
+  private setState(
+    state: CollapsibleState,
+    options: SetStateOptions = {},
+  ): CommandResult {
+    const { guard = true, force = false, notify = true } = options;
+    if (state === this.currentState) return { ok: true };
 
     // User/JS closes can be cancelled; server updates bypass the guard so the server wins.
-    if (emit && state === "closed" && !this.beforeClose()) return;
+    if (guard && !force && state === "closed" && !this.beforeClose()) {
+      return commandError("cancelled");
+    }
 
     const isOpen = state === "open";
     const { trigger, content } = this.parts;
@@ -201,17 +228,9 @@ export class Collapsible extends FlintHook {
 
     this.emitChange(state);
 
-    if (emit) this.pushStateEvents(state);
+    if (notify) this.pushStateEvents(state);
+    return { ok: true, result: { open: state === "open" } };
   }
-
-  private handleOpen = () => this.setState("open");
-
-  private handleClose = () => this.setState("closed");
-
-  private handleToggle = () => {
-    if (this.isDisabled()) return;
-    this.setState(this.currentState === "open" ? "closed" : "open");
-  };
 
   private handleTriggerClick = () => {
     if (this.isDisabled()) return;
@@ -235,9 +254,6 @@ export class Collapsible extends FlintHook {
       if (content) content.style.animationName = "none";
     }
 
-    this.el.addEventListener(Events.Open, this.handleOpen);
-    this.el.addEventListener(Events.Close, this.handleClose);
-    this.el.addEventListener(Events.Toggle, this.handleToggle);
   }
 
   updated() {
@@ -247,7 +263,7 @@ export class Collapsible extends FlintHook {
 
     const state = this.readState();
     if (state !== this.currentState) {
-      this.setState(state, false);
+      this.setState(state, { guard: false, notify: false });
     } else if (state === "open") {
       // The server may have patched in taller/async content while open.
       this.updateCssVars();
@@ -255,9 +271,7 @@ export class Collapsible extends FlintHook {
   }
 
   destroyed() {
-    this.el.removeEventListener(Events.Open, this.handleOpen);
-    this.el.removeEventListener(Events.Close, this.handleClose);
-    this.el.removeEventListener(Events.Toggle, this.handleToggle);
+    super.destroyed();
     this.boundTrigger?.removeEventListener("click", this.handleTriggerClick);
     this.boundContent?.removeEventListener("beforematch", this.handleBeforeMatch);
     this.resizeObserver?.disconnect();

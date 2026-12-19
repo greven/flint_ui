@@ -676,6 +676,27 @@ defmodule FlintUI.Base.DatePicker do
   end
 
   @impl true
+  def commands do
+    [
+      %Meta.Command{
+        name: "open",
+        doc: "Opens the date picker.",
+        result: "`open` boolean state."
+      },
+      %Meta.Command{
+        name: "close",
+        doc: "Closes the date picker.",
+        result: "`open` boolean state."
+      },
+      %Meta.Command{
+        name: "toggle",
+        doc: "Toggles the date picker.",
+        result: "`open` boolean state."
+      }
+    ]
+  end
+
+  @impl true
   def events do
     [
       %Meta.Event{
@@ -683,24 +704,6 @@ defmodule FlintUI.Base.DatePicker do
         source: :server,
         doc:
           "The event configured by the `on_change` attribute, pushed with `%{id, selection, values}` after a complete selection change. Requires a connected LiveView."
-      },
-      %Meta.Event{
-        name: "fl:date_picker:open",
-        source: :client,
-        doc:
-          "Client command event that opens the picker. Dispatch it with `open_date_picker/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
-      },
-      %Meta.Event{
-        name: "fl:date_picker:close",
-        source: :client,
-        doc:
-          "Client command event that closes the picker. Dispatch it with `close_date_picker/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
-      },
-      %Meta.Event{
-        name: "fl:date_picker:toggle",
-        source: :client,
-        doc:
-          "Client command event that toggles the picker. Dispatch it with `toggle_date_picker/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
       },
       %Meta.Event{
         name: "fl:date_picker:change",
@@ -1731,17 +1734,17 @@ defmodule FlintUI.Base.DatePicker do
   Opens the date picker with the given DOM id from a `Phoenix.LiveView.JS`
   command.
   """
-  def open_date_picker(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:date_picker:open", to: "##{id}")
+  def open_date_picker(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :date_picker, id, :open)
   end
 
   @doc "Closes the date picker with the given DOM id from a `Phoenix.LiveView.JS` command."
-  def close_date_picker(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:date_picker:close", to: "##{id}")
+  def close_date_picker(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :date_picker, id, :close)
   end
 
   @doc "Toggles the date picker with the given DOM id from a `Phoenix.LiveView.JS` command."
-  def toggle_date_picker(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:date_picker:toggle", to: "##{id}")
+  def toggle_date_picker(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :date_picker, id, :toggle)
   end
 end

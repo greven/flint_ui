@@ -4,9 +4,6 @@ import { createPositioner, type Align, type Positioner, type Side } from "../lib
 import { awaitAnimationsPromise, readCssLength } from "../lib/util";
 
 enum Events {
-  Open = "fl:dropdown:open",
-  Close = "fl:dropdown:close",
-  Toggle = "fl:dropdown:toggle",
   Change = "fl:dropdown:change",
 }
 
@@ -57,6 +54,26 @@ function isDisabled(item: HTMLElement): boolean {
 
 /** Owns the client half of a dropdown: opening, hover intent, dismissal, focus, submenus. */
 export class Dropdown extends FlintHook {
+  static component = "dropdown";
+
+  protected commands() {
+    return {
+      open: () => {
+        this.show({ focus: "first", source: "command" });
+        return { ok: true as const };
+      },
+      close: () => {
+        this.hide({ returnFocus: true, source: "command" });
+        return { ok: true as const };
+      },
+      toggle: () => {
+        if (this.state === "open") this.hide({ returnFocus: true, source: "command" });
+        else this.show({ focus: "first", source: "command" });
+        return { ok: true as const };
+      },
+    };
+  }
+
   private state: DropdownState = "closed";
   private placement: Side = DEFAULT_PLACEMENT;
   private align: Align = DEFAULT_ALIGN;
@@ -1270,22 +1287,6 @@ export class Dropdown extends FlintHook {
     }
   };
 
-  private handleOpenCommand = (): void => {
-    this.show({ focus: "first", source: "command" });
-  };
-
-  private handleCloseCommand = (): void => {
-    this.hide({ returnFocus: true, source: "command" });
-  };
-
-  private handleToggleCommand = (): void => {
-    if (this.state === "open") {
-      this.hide({ returnFocus: true, source: "command" });
-    } else {
-      this.show({ focus: "first", source: "command" });
-    }
-  };
-
   private handlePageUpdate = (): void => {
     const content = this.content;
 
@@ -1312,9 +1313,6 @@ export class Dropdown extends FlintHook {
     this.state = "closed";
     this.setState("closed");
 
-    this.el.addEventListener(Events.Open, this.handleOpenCommand);
-    this.el.addEventListener(Events.Close, this.handleCloseCommand);
-    this.el.addEventListener(Events.Toggle, this.handleToggleCommand);
 
     this.el.addEventListener("click", this.handleClick);
     this.el.addEventListener("pointerover", this.handlePointerOver);
@@ -1335,6 +1333,7 @@ export class Dropdown extends FlintHook {
   }
 
   destroyed() {
+    super.destroyed();
     this.clearTimers();
     this.clearSubmenuHoverTimers();
     this.clearGraceAreas();
@@ -1344,9 +1343,6 @@ export class Dropdown extends FlintHook {
     this.positioner = null;
     this.closeAllSubmenus();
 
-    this.el.removeEventListener(Events.Open, this.handleOpenCommand);
-    this.el.removeEventListener(Events.Close, this.handleCloseCommand);
-    this.el.removeEventListener(Events.Toggle, this.handleToggleCommand);
 
     this.el.removeEventListener("click", this.handleClick);
     this.el.removeEventListener("pointerover", this.handlePointerOver);

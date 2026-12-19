@@ -4,9 +4,9 @@ defmodule FlintUI.Meta do
 
   `name` is the component's atom identifier (e.g. `:button`), matching the names
   returned by `FlintUI.components/0` and accepted by `FlintUI.API.component_module/1`.
-  The nested `Event`, `PartAttr`, `CSSVar`, `Keyboard`, and `State` structs use
-  strings, since they name HTML attributes, events, CSS properties, and state
-  hooks.
+  The nested `Event`, `PartAttr`, `CSSVar`, `Keyboard`, `State`, and `Command`
+  structs use strings, since they name HTML attributes, events, CSS properties,
+  state hooks, and commands.
   """
 
   defmodule Event do
@@ -83,6 +83,23 @@ defmodule FlintUI.Meta do
 
     @enforce_keys [:name, :description, :selector]
     defstruct [:name, :description, :selector]
+  end
+
+  defmodule Command do
+    @moduledoc """
+    Describes a client command a component accepts through `FlintUI.command/5`
+    or its typed helper.
+    """
+
+    @type t :: %__MODULE__{
+            name: String.t(),
+            doc: String.t(),
+            payload: String.t() | nil,
+            result: String.t() | nil
+          }
+
+    @enforce_keys [:name, :doc]
+    defstruct [:name, :doc, :payload, :result]
   end
 
   # Meta

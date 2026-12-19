@@ -8,14 +8,11 @@ import {
 } from "../lib/calendar";
 import { applyMask, deleteDigitAfter, deleteDigitBefore, formatMasked } from "../lib/date-mask";
 import { CalendarView, type CalendarViewName } from "../lib/calendar-view";
-import { FlintHook } from "../lib/core";
+import { FlintHook, commandError, type CommandContext, type CommandResult } from "../lib/core";
 import { createPositioner, type Align, type Positioner, type Side } from "../lib/position";
 import { awaitAnimationsPromise } from "../lib/util";
 
 enum Events {
-  Open = "fl:date_picker:open",
-  Close = "fl:date_picker:close",
-  Toggle = "fl:date_picker:toggle",
   Change = "fl:date_picker:change",
 }
 
@@ -75,6 +72,31 @@ function sameValues(left: string[], right: string[]): boolean {
 
 /** Client half of the date picker: popup, label, presets, and hidden form inputs. */
 export class DatePicker extends FlintHook {
+  static component = "date_picker";
+
+  protected commands() {
+    return {
+      open: (_payload: Record<string, unknown>, _context: CommandContext) =>
+        this.openCommand(),
+      close: (_payload: Record<string, unknown>, _context: CommandContext) =>
+        this.closeCommand(),
+      toggle: (_payload: Record<string, unknown>, _context: CommandContext) =>
+        this.openState ? this.closeCommand() : this.openCommand(),
+    };
+  }
+
+  private openCommand(): CommandResult {
+    if (this.disabled) return commandError("disabled");
+    if (this.readonly) return commandError("readonly");
+    this.open({ focus: true });
+    return { ok: true, result: { open: this.openState } };
+  }
+
+  private closeCommand(): CommandResult {
+    this.close({ returnFocus: true });
+    return { ok: true, result: { open: this.openState } };
+  }
+
   private selection: Selection = "single";
   private values: string[] = [];
   private serverValues: string[] = [];
@@ -161,9 +183,6 @@ export class DatePicker extends FlintHook {
     this.el.addEventListener("click", this.handleClick, options);
     this.el.addEventListener("input", this.handleInput, options);
     this.el.addEventListener("keydown", this.handleKeydown, options);
-    this.el.addEventListener(Events.Open, this.handleOpenCommand, options);
-    this.el.addEventListener(Events.Close, this.handleCloseCommand, options);
-    this.el.addEventListener(Events.Toggle, this.handleToggleCommand, options);
 
     document.addEventListener("pointerdown", this.handleOutsidePointerDown, {
       signal: this.controller.signal,
@@ -257,6 +276,7 @@ export class DatePicker extends FlintHook {
   }
 
   destroyed(): void {
+    super.destroyed();
     this.positioner?.stop();
     this.positioner = null;
     this.calendar?.destroy();
@@ -800,19 +820,6 @@ export class DatePicker extends FlintHook {
     if (this.el.contains(target)) return;
 
     this.close({ returnFocus: false });
-  };
-
-  private handleOpenCommand = (): void => {
-    this.open({ focus: true });
-  };
-
-  private handleCloseCommand = (): void => {
-    this.close({ returnFocus: true });
-  };
-
-  private handleToggleCommand = (): void => {
-    if (this.openState) this.close({ returnFocus: true });
-    else this.open({ focus: true });
   };
 
   private handleFormReset = (): void => {

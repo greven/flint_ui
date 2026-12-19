@@ -427,26 +427,29 @@ defmodule FlintUI.Base.Dropdown do
   end
 
   @impl true
+  def commands do
+    [
+      %Meta.Command{
+        name: "open",
+        doc: "Opens the dropdown.",
+        result: "`open` boolean state."
+      },
+      %Meta.Command{
+        name: "close",
+        doc: "Closes the dropdown.",
+        result: "`open` boolean state."
+      },
+      %Meta.Command{
+        name: "toggle",
+        doc: "Toggles the dropdown.",
+        result: "`open` boolean state."
+      }
+    ]
+  end
+
+  @impl true
   def events do
     [
-      %Meta.Event{
-        name: "fl:dropdown:open",
-        source: :client,
-        doc:
-          "Client command event that opens the dropdown. Dispatch it with `open_dropdown/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
-      },
-      %Meta.Event{
-        name: "fl:dropdown:close",
-        source: :client,
-        doc:
-          "Client command event that closes the dropdown. Dispatch it with `close_dropdown/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
-      },
-      %Meta.Event{
-        name: "fl:dropdown:toggle",
-        source: :client,
-        doc:
-          "Client command event that toggles the dropdown. Dispatch it with `toggle_dropdown/2` or `Phoenix.LiveView.JS.dispatch/3`. Carries no payload."
-      },
       %Meta.Event{
         name: "fl:dropdown:change",
         source: :client,
@@ -671,21 +674,21 @@ defmodule FlintUI.Base.Dropdown do
 
       <button phx-click={FlintUI.open_dropdown("account-menu")}>Open</button>
   """
-  def open_dropdown(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:dropdown:open", to: "##{id}")
+  def open_dropdown(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :dropdown, id, :open)
   end
 
   @doc """
   Closes the dropdown from a `Phoenix.LiveView.JS` command.
   """
-  def close_dropdown(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:dropdown:close", to: "##{id}")
+  def close_dropdown(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :dropdown, id, :close)
   end
 
   @doc """
   Toggles the dropdown from a `Phoenix.LiveView.JS` command.
   """
-  def toggle_dropdown(js \\ %JS{}, id) do
-    JS.dispatch(js, "fl:dropdown:toggle", to: "##{id}")
+  def toggle_dropdown(target \\ %JS{}, id) do
+    FlintUI.Command.dispatch(target, :dropdown, id, :toggle)
   end
 end

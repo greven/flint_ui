@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { createPositioner } from "../lib/position";
+import { dispatchCommand } from "../lib/core";
 import { Dropdown } from "./dropdown";
 
 vi.mock("../lib/position", () => ({ createPositioner: vi.fn() }));
@@ -960,13 +961,13 @@ describe("Dropdown hook", () => {
   it("opens from the open command and closes from the close command", async () => {
     const { el, trigger, content } = setup();
 
-    el.dispatchEvent(new CustomEvent("fl:dropdown:open", { bubbles: true }));
+    dispatchCommand(el, "dropdown", "open");
     await flush();
 
     expect(content.dataset.state).toBe("open");
     expect(document.activeElement).toBe(document.getElementById("settings"));
 
-    el.dispatchEvent(new CustomEvent("fl:dropdown:close", { bubbles: true }));
+    dispatchCommand(el, "dropdown", "close");
     await flush();
 
     expect(content.dataset.state).toBe("closed");

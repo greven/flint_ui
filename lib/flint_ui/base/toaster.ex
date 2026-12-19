@@ -75,19 +75,18 @@ defmodule FlintUI.Base.Toaster do
   end
 
   @impl true
-  def events do
+  def commands do
     [
-      %Meta.Event{
-        name: "fl:toast:show",
-        source: :client,
-        doc:
-          "Clones a named template toast into the stack. `show_toast/2` dispatches it to the template."
+      %Meta.Command{
+        name: "show",
+        doc: "Renders a toast from a named template.",
+        payload: "`template` string template id.",
+        result: "Rendered toast DOM id."
       },
-      %Meta.Event{
-        name: "fl:toast:dismiss",
-        source: :client,
-        doc:
-          "Dismisses one toast. `close_toast/2` dispatches it to the stack with the toast id; the detail may also carry a `reason`."
+      %Meta.Command{
+        name: "dismiss",
+        doc: "Dismisses a toast by logical or DOM id, or the newest toast when omitted.",
+        payload: "Optional `id` string and `reason` string."
       }
     ]
   end
@@ -384,12 +383,19 @@ defmodule FlintUI.Base.Toaster do
         </:template>
       </FlintUI.toaster>
   """
-  def show_toast(js \\ %JS{}, id) when is_binary(id) do
+  def show_toast(target \\ %JS{}, id)
+
+  def show_toast(%Phoenix.LiveView.Socket{} = socket, id) when is_binary(id) do
     id = validate_template_id!(id)
 
-    JS.dispatch(js, "fl:toast:show",
-      to: "[data-toast-template='#{id}']",
-      detail: %{template: id}
+    FlintUI.Command.dispatch(socket, :toaster, "flint-toaster", :show, %{template: id})
+  end
+
+  def show_toast(%JS{} = js, id) when is_binary(id) do
+    id = validate_template_id!(id)
+
+    FlintUI.Command.dispatch(js, :toaster, nil, :show, %{template: id},
+      to: "[data-toast-template='#{id}']"
     )
   end
 
@@ -405,10 +411,18 @@ defmodule FlintUI.Base.Toaster do
         Hide
       </FlintUI.button>
   """
-  def close_toast(js \\ %JS{}, id) when is_binary(id) do
-    JS.dispatch(js, "fl:toast:dismiss",
-      to: "[data-element='toaster']",
-      detail: %{id: id, reason: "closed"}
+  def close_toast(target \\ %JS{}, id)
+
+  def close_toast(%Phoenix.LiveView.Socket{} = socket, id) when is_binary(id) do
+    FlintUI.Command.dispatch(socket, :toaster, "flint-toaster", :dismiss, %{
+      id: id,
+      reason: "closed"
+    })
+  end
+
+  def close_toast(%JS{} = js, id) when is_binary(id) do
+    FlintUI.Command.dispatch(js, :toaster, nil, :dismiss, %{id: id, reason: "closed"},
+      to: "[data-element='toaster']"
     )
   end
 

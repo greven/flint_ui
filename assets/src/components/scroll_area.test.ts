@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { dispatchCommand } from "../lib/core";
 import { ScrollArea } from "./scroll_area";
 
 interface SetupOptions {
@@ -210,13 +211,13 @@ describe("ScrollArea hook", () => {
   it("responds to scroll-to commands", () => {
     const { el, viewport } = setup();
 
-    el.dispatchEvent(new CustomEvent("fl:scroll-area:scroll-to", { detail: { target: "bottom" } }));
+    dispatchCommand(el, "scroll_area", "scroll_to", { target: "bottom" });
     expect(viewport.scrollTop).toBe(400);
 
-    el.dispatchEvent(new CustomEvent("fl:scroll-area:scroll-to", { detail: { target: "top" } }));
+    dispatchCommand(el, "scroll_area", "scroll_to", { target: "top" });
     expect(viewport.scrollTop).toBe(0);
 
-    el.dispatchEvent(new CustomEvent("fl:scroll-area:scroll-to", { detail: { x: 12, y: 34 } }));
+    dispatchCommand(el, "scroll_area", "scroll_to", { x: 12, y: 34 });
     expect(viewport.scrollLeft).toBe(12);
     expect(viewport.scrollTop).toBe(34);
   });
