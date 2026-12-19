@@ -36,8 +36,13 @@ defmodule FlintUI.Base.Card do
   controls.
 
   The default slot is shorthand for the first body section. Additional sections
-  use the repeatable `:section` slot. All body sections share the card's
-  `padded` setting; set `padded={false}` on the card for full-bleed content.
+  use the repeatable `:section` slot. The card's `padded` setting is the default
+  for every body section; each `:section` can override it with `padded` to mix
+  padded and full-bleed content. The default slot inherits the card setting.
+
+  A `:section` can also override the styled card's `body="divided"` treatment
+  with `divided`: `true` draws a divider before the section, `false` suppresses
+  it, and omitting the attribute inherits the card treatment.
 
   The title renders before the description by default. Set
   `title_position="end"` to render it after the description, for example when
@@ -207,7 +212,13 @@ defmodule FlintUI.Base.Card do
           name: "[data-padded]",
           value: "boolean",
           description:
-            "Present when the section carries the card inset, from the root `padded` attribute."
+            "Present when the section carries the card inset, from the `:section` `padded` override or the root `padded` attribute."
+        },
+        %Meta.PartAttr{
+          name: "[data-divided]",
+          value: ~s("true" | "false"),
+          description:
+            "Present when a `:section` overrides the card's divider treatment. `true` draws a divider before the section; `false` suppresses it."
         }
       ],
       footer: [
@@ -297,7 +308,8 @@ defmodule FlintUI.Base.Card do
 
   attr :padded, :boolean,
     default: true,
-    doc: "Adds the card inset to every body section. Set false for full-bleed content."
+    doc:
+      "Adds the card inset to every body section by default. Set false for full-bleed content, or override individual `:section` entries."
 
   attr :rest, :global,
     include: ~w(href navigate patch replace method csrf_token target rel download
@@ -324,7 +336,15 @@ defmodule FlintUI.Base.Card do
     doc: "Shorthand for the first body section. Additional sections use `:section`."
 
   slot :section,
-    doc: "An additional body section rendered after the implicit first section."
+    doc: "An additional body section rendered after the implicit first section." do
+    attr :padded, :boolean,
+      doc:
+        "Overrides the card's `padded` setting for this section. Set false for full-bleed content; omit to inherit."
+
+    attr :divided, :boolean,
+      doc:
+        "Overrides the card's divider treatment for this section. Set true to draw a divider before it, false to suppress it, and omit to inherit."
+  end
 
   slot :footer, doc: "Content rendered at the start of the footer."
 
@@ -402,7 +422,8 @@ defmodule FlintUI.Base.Card do
       <div
         :for={section <- @section}
         data-part="section"
-        data-padded={@padded}
+        data-padded={section_padded(section, @padded)}
+        data-divided={section_divided(section)}
       >
         {render_slot(section)}
       </div>
@@ -413,6 +434,30 @@ defmodule FlintUI.Base.Card do
     </div>
     """
   end
+
+  defp section_padded(section, default) do
+    case section_option(section, :padded) do
+      nil -> default
+      value -> value
+    end
+  end
+
+  defp section_divided(section) do
+    case section_option(section, :divided) do
+      nil -> nil
+      value -> to_string(value)
+    end
+  end
+
+  defp section_option(section, key) when is_map(section) do
+    cond do
+      Map.has_key?(section, key) -> Map.get(section, key)
+      Map.has_key?(section, Atom.to_string(key)) -> Map.get(section, Atom.to_string(key))
+      true -> nil
+    end
+  end
+
+  defp section_option(_section, _key), do: nil
 
   defp link?(assigns) do
     rest = Map.get(assigns, :rest, %{})

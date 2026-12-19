@@ -42,8 +42,8 @@ defmodule FlintUI.Utilities do
 
   @roles FlintUI.Palette.role_names()
 
-  # `gray` is the neutral hue utility; `neutral` is its inverted counterpart.
-  @color_names @roles ++ ["gray"]
+  # Palette hues use the same role utilities; `neutral` is their inverted counterpart.
+  @color_names @roles ++ FlintUI.Palette.hue_names()
 
   @spacing_steps [
     {"0", "0"},
@@ -1093,11 +1093,14 @@ defmodule FlintUI.Utilities do
 
   defp color_description do
     desc("""
-    Semantic roles, the neutral `gray` hue, and chrome surfaces. `fl-{role}`
-    utilities apply a color directly; `fl-tone-{role}` remaps the five
-    `--fl-tone*` inputs so your own CSS can respond to a role, the same way
-    components respond to `data-color`. `gray` is the page neutral hue and is
-    not exposed as a shade scale; use `neutral` for its inverted counterpart.
+    Semantic roles, palette hues, palette shade scales, and chrome surfaces.
+    `fl-{name}` utilities apply a color directly; `fl-tone-{name}` remaps the
+    five `--fl-tone*` inputs so your own CSS can respond to a name, the same way
+    components respond to `data-color`. Palette hues accept the same utilities
+    as roles and add their `50..950` ramp as `fl-bg-{hue}-{shade}`,
+    `fl-text-{hue}-{shade}`, and `fl-border-{hue}-{shade}`, mirroring the
+    Tailwind bridge. `gray` is the page neutral hue; `neutral` is its inverted
+    counterpart.
     """)
   end
 
@@ -1134,6 +1137,19 @@ defmodule FlintUI.Utilities do
         ]
       end)
 
+    palette =
+      Enum.flat_map(FlintUI.Palette.hues(), fn hue ->
+        Enum.flat_map(FlintUI.Palette.shade_keys(), fn shade ->
+          token = "var(--fl-color-#{hue}-#{shade})"
+
+          [
+            util("fl-bg-#{hue}-#{shade}", "background-color: #{token}"),
+            util("fl-text-#{hue}-#{shade}", "color: #{token}"),
+            util("fl-border-#{hue}-#{shade}", "border-color: #{token}")
+          ]
+        end)
+      end)
+
     chrome = [
       util("fl-bg-default", "background-color: var(--fl-color-background)"),
       util("fl-bg-surface", "background-color: var(--fl-color-surface)"),
@@ -1162,7 +1178,7 @@ defmodule FlintUI.Utilities do
       util("fl-border-inherit", "border-color: inherit")
     ]
 
-    tones ++ role_backgrounds ++ role_text ++ role_borders ++ chrome
+    tones ++ role_backgrounds ++ role_text ++ role_borders ++ palette ++ chrome
   end
 
   # Borders ------------------------------------------------------------------

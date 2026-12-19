@@ -1,20 +1,36 @@
 defmodule FlintUI.UtilitiesTest do
   use ExUnit.Case, async: true
 
+  alias FlintUI.Palette
   alias FlintUI.Utilities
 
-  test "exposes gray alongside the semantic colors without its shade scale" do
+  test "exposes palette hues alongside the semantic colors" do
     classes = MapSet.new(Utilities.classes(), & &1.class)
 
-    for class <- ~w(
-          fl-tone-gray
-          fl-bg-gray fl-bg-gray-soft
-          fl-text-gray fl-text-gray-on
-          fl-border-gray fl-border-gray-soft
-        ) do
-      assert class in classes
+    for name <- Palette.role_names() ++ Palette.hue_names() do
+      for {prefix, suffix} <- [
+            {"tone", ""},
+            {"bg", ""},
+            {"bg", "-soft"},
+            {"text", ""},
+            {"text", "-on"},
+            {"border", ""},
+            {"border", "-soft"}
+          ] do
+        assert "fl-#{prefix}-#{name}#{suffix}" in classes
+      end
     end
+  end
 
-    refute Enum.any?(classes, &Regex.match?(~r/^fl-(bg|text|border|tone)-gray-\d+$/, &1))
+  test "exposes every palette shade for background, text, and border" do
+    declarations = Map.new(Utilities.classes(), &{&1.class, &1.declaration})
+
+    for hue <- Palette.hue_names(), shade <- Palette.shade_keys() do
+      token = "var(--fl-color-#{hue}-#{shade})"
+
+      assert declarations["fl-bg-#{hue}-#{shade}"] == "background-color: #{token}"
+      assert declarations["fl-text-#{hue}-#{shade}"] == "color: #{token}"
+      assert declarations["fl-border-#{hue}-#{shade}"] == "border-color: #{token}"
+    end
   end
 end

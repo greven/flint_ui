@@ -16,7 +16,20 @@
         background: var(--fl-card-surface, var(--fl-color-surface));
         color: var(--fl-card-text, var(--fl-color-text));
         font-family: var(--fl-font-sans);
+        box-shadow:
+            var(--fl-elevation-ring-layer), var(--fl-card-shadow, var(--fl-elevation-depth)),
+            var(--fl-elevation-inner-layer);
         overflow: hidden;
+    }
+
+    /* Paint the inset outline above content so full-bleed children cannot cover it. */
+    [data-element="card"][data-card]::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        box-shadow: var(--fl-elevation-highlight-layer), var(--fl-elevation-border-layer);
     }
 
     /* Soften the solid card's sides and bottom without touching the top edge or its highlight layer. */
@@ -247,20 +260,6 @@
         );
     }
 
-    /* Separated bands paint over the root, so lift the inset outline above them. */
-    [data-element="card"][data-card]:is([data-body="separated"], [data-body="separated-header"], [data-body="separated-footer"]) {
-        box-shadow: var(--fl-elevation-ring-layer), var(--fl-card-shadow, var(--fl-elevation-depth)), var(--fl-elevation-inner-layer);
-    }
-
-    [data-element="card"][data-card]:is([data-body="separated"], [data-body="separated-header"], [data-body="separated-footer"])::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        pointer-events: none;
-        box-shadow: var(--fl-elevation-highlight-layer), var(--fl-elevation-border-layer);
-    }
-
     /* Inverted surfaces flip lightness, so swap the band strengths with them. */
     [data-element="card"][data-card][data-inverted][data-body="separated"] > :is([data-part="header"], [data-part="footer"]),
     [data-element="card"][data-card][data-inverted][data-body="separated-header"] > [data-part="header"],
@@ -313,16 +312,33 @@
     }
 
     /* Divided draws a line between every region, never before the first. */
-    [data-element="card"][data-orientation="vertical"][data-body="divided"] > [data-part="body"] > [data-part="section"]:not(:first-child),
-    [data-element="card"][data-orientation="vertical"][data-body="divided"] > [data-part="body"]:not(:first-child) > [data-part="section"]:first-child,
+    [data-element="card"][data-orientation="vertical"][data-body="divided"] > [data-part="body"] > [data-part="section"]:not(:first-child):not([data-divided="false"]),
+    [data-element="card"][data-orientation="vertical"][data-body="divided"]
+        > [data-part="body"]:not(:first-child)
+        > [data-part="section"]:first-child:not([data-divided="false"]),
     [data-element="card"][data-orientation="vertical"][data-body="divided"] > [data-part="footer"]:not(:first-child) {
         border-block-start: 1px solid var(--fl-card-border, var(--fl-color-border));
     }
 
-    [data-element="card"][data-orientation="vertical"][data-body="divided"] > [data-part="body"] > [data-part="section"][data-padded]:not(:first-child),
+    [data-element="card"][data-orientation="vertical"][data-body="divided"] > [data-part="body"] > [data-part="section"][data-padded]:not(:first-child):not([data-divided="false"]),
     [data-element="card"][data-orientation="vertical"][data-body="divided"]
         > [data-part="body"]:not(:first-child)
-        > [data-part="section"][data-padded]:first-child {
+        > [data-part="section"][data-padded]:first-child:not([data-divided="false"]) {
+        padding-block-start: var(--fl-card-spacing, calc(var(--fl-spacing) * 5));
+    }
+
+    /* Section-level divided overrides can add a line outside the divided body treatment. */
+    [data-element="card"][data-orientation="vertical"] > [data-part="body"] > [data-part="section"][data-divided="true"]:not(:first-child),
+    [data-element="card"][data-orientation="vertical"]
+        > [data-part="body"]:not(:first-child)
+        > [data-part="section"][data-divided="true"]:first-child {
+        border-block-start: 1px solid var(--fl-card-border, var(--fl-color-border));
+    }
+
+    [data-element="card"][data-orientation="vertical"] > [data-part="body"] > [data-part="section"][data-divided="true"][data-padded]:not(:first-child),
+    [data-element="card"][data-orientation="vertical"]
+        > [data-part="body"]:not(:first-child)
+        > [data-part="section"][data-divided="true"][data-padded]:first-child {
         padding-block-start: var(--fl-card-spacing, calc(var(--fl-spacing) * 5));
     }
 
@@ -343,9 +359,18 @@
         margin-block-end: calc(var(--fl-card-spacing, calc(var(--fl-spacing) * 5)) * -1);
     }
 
-    [data-element="card"][data-orientation="horizontal"][data-body="divided"] > [data-part="body"] > [data-part="section"]:not(:first-child),
-    [data-element="card"][data-orientation="horizontal"][data-body="divided"] > [data-part="body"]:not(:first-child) > [data-part="section"]:first-child,
+    [data-element="card"][data-orientation="horizontal"][data-body="divided"] > [data-part="body"] > [data-part="section"]:not(:first-child):not([data-divided="false"]),
+    [data-element="card"][data-orientation="horizontal"][data-body="divided"]
+        > [data-part="body"]:not(:first-child)
+        > [data-part="section"]:first-child:not([data-divided="false"]),
     [data-element="card"][data-orientation="horizontal"][data-body="divided"] > [data-part="footer"]:not(:first-child) {
+        border-inline-start: 1px solid var(--fl-card-border, var(--fl-color-border));
+    }
+
+    [data-element="card"][data-orientation="horizontal"] > [data-part="body"] > [data-part="section"][data-divided="true"]:not(:first-child),
+    [data-element="card"][data-orientation="horizontal"]
+        > [data-part="body"]:not(:first-child)
+        > [data-part="section"][data-divided="true"]:first-child {
         border-inline-start: 1px solid var(--fl-card-border, var(--fl-color-border));
     }
 

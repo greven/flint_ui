@@ -51,6 +51,15 @@ defmodule FlintUI.Styled.CardTest do
         </.card>
         """
       end
+
+      def section_overrides(assigns) do
+        ~H"""
+        <.card>
+          <:section padded={false} divided={false}>Media</:section>
+          <:section>Detail</:section>
+        </.card>
+        """
+      end
       ''')
 
     %{wrapper: wrapper}
@@ -87,5 +96,19 @@ defmodule FlintUI.Styled.CardTest do
     assert document
            |> LazyHTML.query(~s([data-part="header"] > [data-part]))
            |> LazyHTML.attribute("data-part") == ["description", "title"]
+  end
+
+  test "forwards section padded and divided overrides", %{wrapper: wrapper} do
+    document = render(wrapper, :section_overrides)
+
+    assert document
+           |> LazyHTML.query(~s([data-part="section"]))
+           |> Enum.map(fn section ->
+             {LazyHTML.attribute(section, "data-padded"),
+              LazyHTML.attribute(section, "data-divided")}
+           end) == [
+             {[], ["false"]},
+             {[""], []}
+           ]
   end
 end

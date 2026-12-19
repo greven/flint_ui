@@ -75,7 +75,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
       <main>
         <div
           id="theme-preview"
-          class="fl-h-full fl-border fl-border-subtle fl-rounded-xl fl-overflow-hidden"
+          class="fl-border fl-border-subtle fl-rounded-xl fl-overflow-hidden"
+          style="height: calc(100dvh - var(--fl-header-height);"
         >
           <.group
             id="theme-preview-bar"
@@ -229,48 +230,6 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     padded={false}
                     spacing="sm"
                   >
-                    <%!-- <:section>
-                  <img
-                    src="https://images.unsplash.com/photo-1688523767382-4f6ca765393c?auto=format&fit=crop&w=800&q=80"
-                    alt="A forested island at sunset"
-                    class="fl-block fl-w-full fl-aspect-video fl-object-cover"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </:section>
-
-                <:section>
-                  <div class="fl-flex fl-flex-col fl-gap-sm fl-px-md">
-                    <.heading as="h3" size="sm">The Island</.heading>
-                    <.text size="sm" color="muted">
-                      Six stations, one button.
-                    </.text>
-                    <div class="fl-grid fl-grid-cols-3 fl-gap-sm">
-                      <div class="fl-flex fl-flex-col">
-                        <.number value={108} size="xl" />
-                        <span class="fl-text-xs fl-text-muted fl-uppercase">minutes</span>
-                      </div>
-                      <div class="fl-flex fl-flex-col">
-                        <.number value={48} size="xl" />
-                        <span class="fl-text-xs fl-text-muted fl-uppercase">survivors</span>
-                      </div>
-                      <div class="fl-flex fl-flex-col">
-                        <.number value={6} size="xl" />
-                        <span class="fl-text-xs fl-text-muted fl-uppercase">stations</span>
-                      </div>
-                    </div>
-                    <.cluster justify="between" gap="sm">
-                      <.avatar_group label="Some of the survivors" size="sm" overlap="sm" ring>
-                        <.avatar alt="Jack Shephard" color="primary" />
-                        <.avatar alt="Kate Austen" color="warning" />
-                        <.avatar alt="John Locke" color="success" />
-                        <.avatar text="+45" alt="45 more survivors" color="neutral" />
-                      </.avatar_group>
-                      <.badge variant="soft" color="warning" pill>Day 44</.badge>
-                    </.cluster>
-                  </div>
-                </:section> --%>
-
                     <:section>
                       <img
                         src="https://images.unsplash.com/photo-1688523767382-4f6ca765393c?auto=format&fit=crop&w=800&q=80"
@@ -280,6 +239,43 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         decoding="async"
                       />
                     </:section>
+
+                    <:section padded>
+                      Section
+                    </:section>
+
+                    <%!-- <:section>
+                      <div class="fl-flex fl-flex-col fl-gap-sm fl-px-md">
+                        <.heading as="h3" size="sm">The Island</.heading>
+                        <.text size="sm" color="muted">
+                          Six stations, one button.
+                        </.text>
+                        <div class="fl-grid fl-grid-cols-3 fl-gap-sm">
+                          <div class="fl-flex fl-flex-col">
+                            <.number value={108} size="xl" />
+                            <span class="fl-text-xs fl-text-muted fl-uppercase">minutes</span>
+                          </div>
+                          <div class="fl-flex fl-flex-col">
+                            <.number value={48} size="xl" />
+                            <span class="fl-text-xs fl-text-muted fl-uppercase">survivors</span>
+                          </div>
+                          <div class="fl-flex fl-flex-col">
+                            <.number value={6} size="xl" />
+                            <span class="fl-text-xs fl-text-muted fl-uppercase">stations</span>
+                          </div>
+                        </div>
+                        <.cluster justify="between" gap="sm">
+                          <.avatar_group label="Some of the survivors" size="sm" overlap="sm" ring>
+                            <.avatar alt="Jack Shephard" color="primary" />
+                            <.avatar alt="Kate Austen" color="warning" />
+                            <.avatar alt="John Locke" color="success" />
+                            <.avatar text="+45" alt="45 more survivors" color="neutral" />
+                          </.avatar_group>
+                          <.badge variant="soft" color="warning" pill>Day 44</.badge>
+                        </.cluster>
+                      </div>
+                    </:section>
+                    --%>
                   </.card>
 
                   <.card variant="solid">
@@ -290,7 +286,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
                       options={@status}
                       value="operational"
                       align_item_with_trigger
-                      loading
+                      label="Status"
+                      hint="Swan"
                     >
                       <:toggle_label :let={option}>
                         <span class="fl-inline-flex fl-items-center fl-gap-sm">
@@ -300,7 +297,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                             option.value == "operational" && "fl-bg-success",
                             option.value == "malfunction" && "fl-bg-warning",
                             option.value == "critical" && "fl-bg-danger",
-                            option.value == "destroyed" && "fl-bg-gray"
+                            option.value == "destroyed" && "fl-bg-gray-400"
                           ]} />
                           {option.label}
                         </span>

@@ -48,7 +48,7 @@ def <%= @name %>(assigns) do
     <:title>{render_slot(@title)}</:title>
     <:description>{render_slot(@description)}</:description>
     {render_slot(@inner_block)}
-    <:section :for={section <- @section}>
+    <:section :for={section <- @section} {Map.drop(section, [:inner_block, :__slot__])}>
       {render_slot(section)}
     </:section>
     <:footer>{render_slot(@footer)}</:footer>

@@ -23,6 +23,16 @@ defmodule FlintUI.Base.CardTest do
       </.card>
       """
     end
+
+    def section_overrides(assigns) do
+      ~H"""
+      <.card>
+        <:section padded={false} divided={false}>Media</:section>
+        <:section padded={true} divided={true}>Detail</:section>
+        <:section>Default</:section>
+      </.card>
+      """
+    end
   end
 
   defp render(fun) do
@@ -41,6 +51,14 @@ defmodule FlintUI.Base.CardTest do
     |> LazyHTML.attribute(name)
   end
 
+  defp section_attrs(document) do
+    document
+    |> LazyHTML.query(~s([data-part="section"]))
+    |> Enum.map(fn section ->
+      {LazyHTML.attribute(section, "data-padded"), LazyHTML.attribute(section, "data-divided")}
+    end)
+  end
+
   test "renders the title before the description by default" do
     document = render(&TestComponent.default/1)
 
@@ -53,5 +71,15 @@ defmodule FlintUI.Base.CardTest do
 
     assert header_part_order(document) == ["description", "title"]
     assert attr(document, "data-title-position") == ["end"]
+  end
+
+  test "forwards padded and divided overrides on each section" do
+    document = render(&TestComponent.section_overrides/1)
+
+    assert section_attrs(document) == [
+             {[], ["false"]},
+             {[""], ["true"]},
+             {[""], []}
+           ]
   end
 end
