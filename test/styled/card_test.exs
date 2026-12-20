@@ -60,6 +60,15 @@ defmodule FlintUI.Styled.CardTest do
         </.card>
         """
       end
+
+      def flat(assigns) do
+        ~H"""
+        <.card depth={false}>
+          <:title>Savings</:title>
+          <p>Body</p>
+        </.card>
+        """
+      end
       ''')
 
     %{wrapper: wrapper}
@@ -86,6 +95,11 @@ defmodule FlintUI.Styled.CardTest do
     document = render(wrapper, :between)
 
     assert attr(document, :card, "data-footer-layout") == ["between"]
+  end
+
+  test "draws depth by default and flattens it with depth={false}", %{wrapper: wrapper} do
+    assert render(wrapper, :defaults) |> attr(:card, "data-depth") == [""]
+    assert render(wrapper, :flat) |> attr(:card, "data-depth") == []
   end
 
   test "forwards title_position to the headless card", %{wrapper: wrapper} do

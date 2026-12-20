@@ -255,6 +255,8 @@ defmodule FlintUI.Palette.CSS do
         --fl-color-border-subtle: color-mix(in oklab, var(--fl-surface-ink) #{pct(chrome.border_subtle)}%, var(--fl-color-surface));
         --fl-color-border: color-mix(in oklab, var(--fl-surface-ink) #{pct(chrome.border)}%, var(--fl-color-surface));
         --fl-color-border-strong: color-mix(in oklab, var(--fl-surface-ink) #{pct(chrome.border_strong)}%, var(--fl-color-surface));
+        /* Neutral surface edge shared by fields and neutral controls. */
+        --fl-color-border-control: color-mix(in oklab, var(--fl-color-neutral) #{pct(chrome.neutral_soft_border)}%, var(--fl-color-surface));
         --fl-color-ring: light-dark(var(--fl-color-gray-400), var(--fl-color-gray-500));
 
         --fl-border-strength-soft: 30%;
@@ -283,7 +285,7 @@ defmodule FlintUI.Palette.CSS do
         color-mix(in oklab, var(--fl-color-neutral) #{pct(chrome.neutral_soft_light)}%, var(--fl-color-surface)),
         color-mix(in oklab, var(--fl-color-neutral) #{pct(chrome.neutral_soft_dark)}%, var(--fl-color-surface))
     );
-    --fl-color-neutral-soft-border: color-mix(in oklab, var(--fl-color-neutral) #{pct(chrome.neutral_soft_border)}%, var(--fl-color-surface));\
+    --fl-color-neutral-soft-border: var(--fl-color-border-control);\
     """
   end
 

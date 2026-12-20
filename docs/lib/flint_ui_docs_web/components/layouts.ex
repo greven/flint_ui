@@ -57,6 +57,10 @@ defmodule FlintUIDocsWeb.Layouts do
   attr :outline, :boolean, default: true
   attr :container, :boolean, default: true
 
+  slot :actions, doc: "Content for the end of the header, such as primary actions." do
+    attr :class, :any, doc: "Additional classes for the actions region wrapper."
+  end
+
   def site_header(assigns) do
     ~H"""
     <.header
@@ -70,7 +74,13 @@ defmodule FlintUIDocsWeb.Layouts do
           <span class="fl-font-semibold fl-tracking-tight">FlintUI</span>
         </.link>
       </:brand>
+      <:actions :if={@actions != []} class={site_header_slot_class(@actions)}>
+        {render_slot(@actions)}
+      </:actions>
     </.header>
     """
   end
+
+  defp site_header_slot_class([slot | _]), do: Map.get(slot, :class)
+  defp site_header_slot_class(_), do: nil
 end

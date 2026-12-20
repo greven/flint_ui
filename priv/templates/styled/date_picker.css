@@ -32,7 +32,7 @@
         align-self: stretch;
         min-block-size: var(--fl-control-height-md);
         padding-inline: var(--_fl-date-picker-addon-padding);
-        border: 1px solid var(--fl-field-border, var(--fl-color-border));
+        border: 1px solid var(--fl-field-border, var(--fl-color-border-control));
         background-color: var(--fl-field-fill, var(--fl-color-surface));
         box-shadow: var(--fl-field-shadow, var(--fl-shadow-base));
         color: var(--fl-color-text-muted);

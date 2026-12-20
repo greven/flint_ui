@@ -14,6 +14,7 @@
         --fl-elevation-fill: var(--fl-popover-surface, var(--fl-color-surface-raised));
         --fl-elevation-border: var(--fl-popover-border, var(--fl-color-border));
         --fl-field-surface: var(--fl-color-surface);
+        --fl-bleed: var(--fl-popover-padding, var(--fl-spacing-md));
 
         box-sizing: border-box;
         inset: auto;

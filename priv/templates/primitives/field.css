@@ -3,7 +3,7 @@
      * Inline padding is the control scale plus a small field inset. */
     [data-field] {
         --fl-field-fill: var(--fl-field-surface, var(--fl-color-surface));
-        --fl-field-border: var(--fl-color-border);
+        --fl-field-border: var(--fl-color-border-control);
         --fl-field-placeholder: var(--fl-color-text-dimmed);
         --fl-field-shadow: var(--fl-shadow-base);
 

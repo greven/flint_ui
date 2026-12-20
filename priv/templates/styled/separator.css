@@ -28,6 +28,11 @@
         border-block-start: var(--_separator-border);
     }
 
+    /* A padded container publishes its inline inset as `--fl-bleed`. */
+    [data-element="separator"][data-orientation="horizontal"][data-bleed][data-separator] {
+        margin-inline: calc(var(--fl-bleed, 0px) * -1);
+    }
+
     /* A vertical separator has no intrinsic length: `align-self: stretch` fills
      * a flex/grid row, and `block-size: 100%` would resolve to zero. */
     [data-element="separator"][data-orientation="vertical"][data-separator] {

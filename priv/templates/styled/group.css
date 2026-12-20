@@ -159,7 +159,7 @@
         --_group-shell-inset: calc(var(--fl-group-padding) + 1px);
         --_group-shell-radius: var(--fl-radius-md);
         padding: var(--fl-group-padding);
-        border: 1px solid var(--fl-color-border);
+        border: 1px solid var(--fl-color-border-control);
         border-radius: var(--_group-shell-radius);
         background: var(--fl-group-surface);
         color: var(--fl-color-text);

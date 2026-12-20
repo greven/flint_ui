@@ -50,6 +50,13 @@ defmodule FlintUI.Styled.Separator do
           allow_custom: true,
           doc:
             "The theme color of the line, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent. The label keeps the default text color."
+        ),
+        Prop.new(
+          name: :bleed,
+          values: [true, false],
+          default: false,
+          doc:
+            "Whether a horizontal separator extends through the parent's inline padding on both sides. The padded container publishes that inset as `--fl-bleed`; popover content and cards set it for you. Leave it off inside content that sits directly on the surface edge."
         )
       ],
       content_attrs: [

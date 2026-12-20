@@ -1,48 +1,15 @@
 defmodule FlintUIDocs.ThemePreview do
   @moduledoc false
 
-  alias FlintUI.Palette
   alias FlintUI.Palette.Tailwind
+  alias FlintUI.Preset
   alias FlintUI.Theme
 
-  @defaults %{
-    scheme: "system",
-    theme: "default",
-    icon_set: "lucide",
-    radius: "0.25rem",
-    size: "md",
-    button_variant: "surface",
-    card_variant: "solid",
-    input_variant: "surface",
-    primary: "blue",
-    neutral: "neutral",
-    success: "green",
-    info: "blue",
-    warning: "yellow",
-    danger: "red"
-  }
-
-  @fields [
-    :scheme,
-    :theme,
-    :icon_set,
-    :radius,
-    :size,
-    :button_variant,
-    :card_variant,
-    :input_variant,
-    :primary,
-    :neutral,
-    :success,
-    :info,
-    :warning,
-    :danger
-  ]
+  @fields Preset.fields() |> Enum.map(& &1.key)
 
   @color_fields [:primary, :neutral, :success, :info, :warning, :danger]
   @hue_fields [:primary, :success, :info, :warning, :danger]
 
-  @icon_set_values ~w(lucide heroicons phosphor)
   @size_values ~w(xs sm md lg xl)
   @button_variant_values ~w(solid soft subtle surface outline ghost link)
   @card_variant_values ~w(solid soft strong ghost)
@@ -64,7 +31,7 @@ defmodule FlintUIDocs.ThemePreview do
     %{value: "system", label: "System", icon: :system}
   ]
 
-  def defaults, do: @defaults
+  def defaults, do: Preset.defaults()
   def fields, do: @fields
   def color_fields, do: @color_fields
   def hue_fields, do: @hue_fields
@@ -84,15 +51,16 @@ defmodule FlintUIDocs.ThemePreview do
   def button_variant_options, do: variant_options(@button_variant_values)
   def card_variant_options, do: variant_options(@card_variant_values)
   def input_variant_options, do: variant_options(@input_variant_values)
+  def depth_options, do: [%{value: "true", label: "On"}, %{value: "false", label: "Off"}]
 
   def hue_options do
-    Palette.known_hue_names()
+    Preset.values(:primary)
     |> Enum.map(&%{value: &1, label: label(&1)})
   end
 
   def neutral_options do
-    Tailwind.neutral_ramps()
-    |> Enum.map(&%{value: Atom.to_string(&1), label: label(&1)})
+    Preset.values(:neutral)
+    |> Enum.map(&%{value: &1, label: label(&1)})
   end
 
   def color_groups do
@@ -114,11 +82,21 @@ defmodule FlintUIDocs.ThemePreview do
 
   def swatch(_field, hue), do: "var(--fl-color-#{hue}-500)"
 
-  def valid_value?(field, value) when field in @fields and is_binary(value) do
-    value in values(field)
+  def valid_value?(field, value), do: Preset.valid_value?(field, value)
+
+  def settings_from_params(params) when is_map(params) do
+    Enum.reduce(@fields, %{}, fn field, acc ->
+      value = Map.get(params, Atom.to_string(field))
+
+      if valid_value?(field, value), do: Map.put(acc, field, value), else: acc
+    end)
   end
 
-  def valid_value?(_field, _value), do: false
+  def from_params(params, base \\ defaults()),
+    do: Map.merge(base, settings_from_params(params))
+
+  def from_preset(code) when is_binary(code), do: Preset.decode(code) || %{}
+  def from_preset(_code), do: %{}
 
   def neutral_tokens do
     Map.new(Tailwind.neutral_ramps(), fn ramp ->
@@ -130,17 +108,6 @@ defmodule FlintUIDocs.ThemePreview do
       {Atom.to_string(ramp), tokens}
     end)
   end
-
-  defp values(:theme), do: Enum.map(Theme.presets(), &Atom.to_string/1)
-  defp values(:scheme), do: Enum.map(@scheme_options, & &1.value)
-  defp values(:icon_set), do: @icon_set_values
-  defp values(:radius), do: Enum.map(@radius_options, & &1.value)
-  defp values(:size), do: @size_values
-  defp values(:button_variant), do: @button_variant_values
-  defp values(:card_variant), do: @card_variant_values
-  defp values(:input_variant), do: @input_variant_values
-  defp values(field) when field in @hue_fields, do: Palette.known_hue_names()
-  defp values(:neutral), do: Enum.map(Tailwind.neutral_ramps(), &Atom.to_string/1)
 
   defp variant_options(values), do: Enum.map(values, &%{value: &1, label: label(&1)})
 

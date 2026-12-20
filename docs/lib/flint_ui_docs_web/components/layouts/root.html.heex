@@ -19,6 +19,35 @@
         const neutralShades = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
         const hueSuffixes = ["", "-on", "-text", "-soft", "-soft-border"];
         const iconSets = ["lucide", "heroicons", "phosphor"];
+        const presetSchema = <%= raw(JSON.encode!(FlintUI.Preset.schema())) %>;
+        const presetBase62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+        const sharedParams = window.location.pathname.endsWith("/themes")
+          ? new URLSearchParams(window.location.search)
+          : null;
+        const decodePreset = (code) => {
+          if (!code || code.length < 2 || code.length > 16 || code[0] !== presetSchema.version) {
+            return null;
+          }
+          let bits = 0;
+          for (const character of code.slice(1)) {
+            const digit = presetBase62.indexOf(character);
+            if (digit === -1) return null;
+            bits = bits * 62 + digit;
+          }
+          const settings = {};
+          let offset = 0;
+          for (const field of presetSchema.fields) {
+            const index = Math.floor(bits / 2 ** offset) % 2 ** field.bits;
+            settings[field.key] = field.values[index] ?? field.values[0];
+            offset += field.bits;
+          }
+          if (Math.floor(bits / 2 ** offset) !== 0) return null;
+          return settings;
+        };
+        const sharedPreset = sharedParams ? decodePreset(sharedParams.get("preset")) : null;
+        const shared = sharedPreset !== null;
+        const initialValue = (field, stored) =>
+          shared ? sharedPreset[field] ?? defaults[field] : stored;
 
         const setScheme = (scheme, persist = true) => {
           if (scheme === "system") {
@@ -95,22 +124,27 @@
           }
         };
         if (!root.hasAttribute("data-color-scheme")) {
-          setScheme(localStorage.getItem("phx:scheme") || defaults.scheme);
+          setScheme(initialValue("scheme", localStorage.getItem("phx:scheme") || defaults.scheme));
         }
         if (!root.hasAttribute("data-theme")) {
-          setPreset(localStorage.getItem("phx:preset") || defaults.theme);
+          setPreset(initialValue("theme", localStorage.getItem("phx:preset") || defaults.theme));
         }
         if (!root.hasAttribute("data-palette")) {
           setPalette(localStorage.getItem("phx:palette") || "default");
         }
         if (!root.hasAttribute("data-icon-set")) {
-          setIconSet(localStorage.getItem("phx:icon-set") || defaults.icon_set);
+          setIconSet(
+            initialValue("icon_set", localStorage.getItem("phx:icon-set") || defaults.icon_set),
+          );
         }
-        setRadius(localStorage.getItem("phx:radius") || defaults.radius);
+        setRadius(initialValue("radius", localStorage.getItem("phx:radius") || defaults.radius));
         hueRoles.forEach((role) =>
-          setHueRole(role, localStorage.getItem(`phx:${role}`) || defaults[role]),
+          setHueRole(
+            role,
+            initialValue(role, localStorage.getItem(`phx:${role}`) || defaults[role]),
+          ),
         );
-        setNeutral(localStorage.getItem("phx:neutral") || defaults.neutral);
+        setNeutral(initialValue("neutral", localStorage.getItem("phx:neutral") || defaults.neutral));
 
         window.addEventListener("storage", (e) => {
           if (e.key === "phx:scheme") setScheme(e.newValue || defaults.scheme);

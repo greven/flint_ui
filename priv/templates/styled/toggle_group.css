@@ -15,7 +15,7 @@
         --_toggle-group-shell-radius: var(--fl-radius-md);
         box-sizing: border-box;
         padding: var(--_toggle-group-surface-inset);
-        border: 1px solid var(--fl-color-border);
+        border: 1px solid var(--fl-color-border-control);
         border-radius: var(--_toggle-group-shell-radius);
         background-color: var(--fl-color-surface);
     }

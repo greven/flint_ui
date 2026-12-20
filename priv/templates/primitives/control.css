@@ -222,9 +222,17 @@
             var(--fl-control-shadow, 0 0 #0000);
     }
 
-    /* Absent `data-depth` flattens the rim and inner line only; shadows are independent. */
-    [data-control]:not([data-depth]) {
+    /* Absent or explicit false `data-depth` flattens the rim and inner line only; shadows are independent. */
+    [data-control]:not([data-depth]),
+    [data-control][data-depth="false"] {
         --fl-control-depth: 0;
+    }
+
+    [data-control]:is([data-variant="surface"]:not([data-state="on"]), [data-state="on"][data-active-variant="surface"]):is(
+            :not([data-depth]),
+            [data-depth="false"]
+        ) {
+        box-shadow: var(--fl-control-shadow, 0 0 #0000);
     }
 
     [data-control][data-disabled] {

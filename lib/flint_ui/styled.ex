@@ -162,8 +162,9 @@ defmodule FlintUI.Styled do
         ),
         Var.new(
           name: "--fl-field-border",
-          default: "var(--fl-color-border)",
-          doc: "The field box border color at rest."
+          default: "var(--fl-color-border-control)",
+          doc:
+            "The field box border color at rest. It matches the neutral surface edge used by buttons and toggles."
         ),
         Var.new(
           name: "--fl-field-placeholder",

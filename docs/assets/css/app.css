@@ -403,3 +403,9 @@
 :root {
     --fl-container-size: var(--fl-container-8xl);
 }
+
+/* Previewing theme tokens on <html> can replay the open menu's enter animation.
+ * Keep the menu that owns the preview still until it closes. */
+html[data-theme-previewing] #theme-preview-bar [data-part="content"][data-state="open"] {
+    animation: none;
+}

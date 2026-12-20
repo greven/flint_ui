@@ -4,6 +4,7 @@
     /* The root recomposes the elevation surface layers to insert `--fl-card-shadow`. */
     [data-element="card"][data-card] {
         --fl-elevation-border: var(--fl-card-border, var(--fl-color-border));
+        --fl-bleed: var(--fl-card-spacing, calc(var(--fl-spacing) * 5));
         --fl-elevation-surface:
             var(--fl-elevation-highlight-layer), var(--fl-elevation-border-layer), var(--fl-elevation-ring-layer),
             var(--fl-card-shadow, var(--fl-elevation-depth));
@@ -136,6 +137,11 @@
     [data-element="card"]:not([data-shadow])[data-card] {
         --fl-card-shadow: 0 0 #0000;
         --fl-elevation-ring-layer: 0 0 #0000;
+        --fl-elevation-inner-layer: 0;
+    }
+
+    [data-element="card"]:is(:not([data-depth]), [data-depth="false"])[data-card] {
+        --fl-elevation-highlight-layer: 0 0 #0000;
         --fl-elevation-inner-layer: 0;
     }
 

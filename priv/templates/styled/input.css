@@ -73,7 +73,7 @@
         align-self: stretch;
         min-block-size: var(--fl-control-height-md);
         padding-inline: var(--_input-addon-padding, var(--fl-field-padding-x-md));
-        border: 1px solid var(--fl-field-border, var(--fl-color-border));
+        border: 1px solid var(--fl-field-border, var(--fl-color-border-control));
         background-color: var(--fl-field-fill, var(--fl-color-surface));
         box-shadow: var(--fl-field-shadow, var(--fl-shadow-base));
         color: var(--fl-color-text-muted);
@@ -134,8 +134,8 @@
 
     /* The field owns the group's outline. */
     [data-element="input"][data-input] > [data-part="row"] > :is([data-part="outer_prefix"], [data-part="outer_suffix"]) > [data-control] {
-        --fl-control-soft-border: var(--fl-field-border, var(--fl-color-border));
-        --fl-control-active-soft-border: var(--fl-field-border, var(--fl-color-border));
+        --fl-control-soft-border: var(--fl-field-border, var(--fl-color-border-control));
+        --fl-control-active-soft-border: var(--fl-field-border, var(--fl-color-border-control));
     }
 
     /* The field primitive supplies the chrome; this rule keeps the grid placement and inline flow. */

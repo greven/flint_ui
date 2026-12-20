@@ -63,6 +63,13 @@ defmodule FlintUI.Styled.Card do
             "Draws the card's outer ring and drop shadows. Tune the drop shadows with `--fl-elevation-level` or replace them with `--fl-card-shadow`; the border and its top highlight stay independent and follow `outline`."
         ),
         Prop.new(
+          name: :depth,
+          values: [true, false],
+          default: true,
+          doc:
+            "Draws the top highlight and inner line that suggest depth. The border follows `outline` and the outer shadows follow `shadow`."
+        ),
+        Prop.new(
           name: :inverted,
           values: [true, false],
           default: false,

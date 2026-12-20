@@ -10,7 +10,9 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     radius: "0.25rem",
     size: "md",
     button_variant: "surface",
+    button_depth: "true",
     card_variant: "solid",
+    card_depth: "true",
     input_variant: "surface",
     primary: "blue",
     neutral: "neutral",
@@ -33,11 +35,24 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     updated
   end
 
+  defp share_uri(view) do
+    document = view |> render() |> LazyHTML.from_fragment()
+
+    document
+    |> LazyHTML.query("#themes-code-url")
+    |> LazyHTML.text()
+    |> String.trim()
+    |> URI.parse()
+  end
+
   test "renders the theme controls with the shipped presets", %{conn: conn} do
     {:ok, view, html} = live(conn, ~p"/themes")
 
     assert html =~ ~s(id="theme-preview")
     assert has_element?(view, "#theme-preview-bar")
+    assert has_element?(view, ~s([data-header] [data-part="actions"] #themes-get-code))
+    assert has_element?(view, "#themes-code-modal")
+    assert has_element?(view, "#themes-code-url")
 
     assert has_element?(
              view,
@@ -50,7 +65,9 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
           {"themes-radius", "0.25rem"},
           {"themes-size", "md"},
           {"themes-button-variant", "surface"},
+          {"themes-button-depth", "true"},
           {"themes-card-variant", "solid"},
+          {"themes-card-depth", "true"},
           {"themes-input-variant", "surface"},
           {"themes-primary", "blue"},
           {"themes-neutral", "neutral"},
@@ -103,7 +120,9 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
           {"themes-icon-set", "icon_set"},
           {"themes-size", "size"},
           {"themes-button-variant", "button_variant"},
+          {"themes-button-depth", "button_depth"},
           {"themes-card-variant", "card_variant"},
+          {"themes-card-depth", "card_depth"},
           {"themes-input-variant", "input_variant"},
           {"themes-primary", "primary"},
           {"themes-neutral", "neutral"},
@@ -120,13 +139,88 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     for {id, options} <- [
           {"themes-size", ~w(xs sm md lg xl)},
           {"themes-button-variant", ~w(solid soft subtle surface outline ghost link)},
+          {"themes-button-depth", ~w(true false)},
           {"themes-card-variant", ~w(solid soft strong ghost)},
+          {"themes-card-depth", ~w(true false)},
           {"themes-input-variant", ~w(surface filled outlined)}
         ] do
       for option <- options do
         assert has_element?(view, ~s(##{id} [data-part="option"][data-value="#{option}"]))
       end
     end
+
+    for id <-
+          ~w(themes-theme themes-radius themes-icon-set themes-size themes-button-variant
+             themes-button-depth themes-card-variant themes-card-depth themes-input-variant
+             themes-primary themes-neutral themes-success themes-info themes-warning
+             themes-danger) do
+      assert has_element?(view, ~s(##{id}[data-size="sm"]))
+    end
+
+    for id <-
+          ~w(themes-size themes-button-variant themes-button-depth themes-card-variant
+             themes-card-depth themes-input-variant) do
+      assert has_element?(view, ~s(##{id}-combobox))
+      assert has_element?(view, ~s(#themes-components label[for="#{id}-combobox"]))
+    end
+
+    for color <- ~w(primary neutral success info warning danger) do
+      assert has_element?(view, ~s(#themes-colors label[for="themes-#{color}-combobox"]))
+    end
+
+    assert has_element?(view, ~s(#themes-components [data-element="separator"][data-bleed]))
+    assert has_element?(view, ~s(#themes-scheme[data-size="sm"]))
+
+    assert has_element?(
+             view,
+             ~s(#theme-preview-bar [data-element="button"][aria-label="Undo"][data-size="sm"])
+           )
+  end
+
+  test "generates a share URL with a short preset code", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/themes")
+
+    default_preset = FlintUI.Preset.encode(@defaults)
+
+    assert view |> share_uri() |> Map.fetch!(:query) |> URI.decode_query() == %{
+             "preset" => default_preset
+           }
+
+    expected = set_setting(view, @defaults, "themes-theme", :theme, "mono")
+    expected = set_setting(view, expected, "themes-scheme", :scheme, "dark")
+    expected = set_setting(view, expected, "themes-size", :size, "lg")
+
+    uri = share_uri(view)
+    preset = uri.query |> URI.decode_query() |> Map.fetch!("preset")
+
+    assert uri.scheme in ["http", "https"]
+    assert uri.path == "/themes"
+    assert preset == FlintUI.Preset.encode(expected)
+    assert String.length(preset) <= 10
+  end
+
+  test "restores settings from a preset URL", %{conn: conn} do
+    settings = %{@defaults | theme: "mono", scheme: "dark", size: "lg", primary: "violet"}
+
+    {:ok, view, _html} =
+      live(conn, "/themes?preset=" <> FlintUI.Preset.encode(settings))
+
+    assert has_element?(view, ~s(#themes-theme input[type="hidden"][value="mono"]))
+    assert has_element?(view, ~s(#themes-scheme input[type="hidden"][value="dark"]))
+    assert has_element?(view, ~s(#themes-size input[type="hidden"][value="lg"]))
+    assert has_element?(view, ~s(#themes-primary input[type="hidden"][value="violet"]))
+
+    assert has_element?(
+             view,
+             ~s|#kitchen-sink [data-element="button"][data-size="lg"]|
+           )
+  end
+
+  test "ignores an invalid preset", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/themes?preset=not-a-preset")
+
+    assert has_element?(view, ~s(#themes-theme input[type="hidden"][value="default"]))
+    assert has_element?(view, ~s(#themes-size input[type="hidden"][value="md"]))
   end
 
   test "updates each setting from its picker", %{conn: conn} do
@@ -138,7 +232,9 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     expected = set_setting(view, expected, "themes-radius", :radius, "0.5rem")
     expected = set_setting(view, expected, "themes-size", :size, "lg")
     expected = set_setting(view, expected, "themes-button-variant", :button_variant, "solid")
+    expected = set_setting(view, expected, "themes-button-depth", :button_depth, "false")
     expected = set_setting(view, expected, "themes-card-variant", :card_variant, "soft")
+    expected = set_setting(view, expected, "themes-card-depth", :card_depth, "false")
     expected = set_setting(view, expected, "themes-input-variant", :input_variant, "outlined")
     expected = set_setting(view, expected, "themes-primary", :primary, "violet")
     expected = set_setting(view, expected, "themes-neutral", :neutral, "zinc")
@@ -159,19 +255,76 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     expected = @defaults
     expected = set_setting(view, expected, "themes-size", :size, "lg")
     expected = set_setting(view, expected, "themes-button-variant", :button_variant, "ghost")
+    expected = set_setting(view, expected, "themes-button-depth", :button_depth, "false")
     expected = set_setting(view, expected, "themes-card-variant", :card_variant, "soft")
+    expected = set_setting(view, expected, "themes-card-depth", :card_depth, "false")
     set_setting(view, expected, "themes-input-variant", :input_variant, "outlined")
 
     assert has_element?(
              view,
-             ~s(#kitchen-sink [data-element="button"][data-size="lg"][data-variant="ghost"])
+             ~s|#kitchen-sink [data-element="button"][data-size="lg"][data-variant="ghost"]:not([data-depth])|
            )
 
-    assert has_element?(view, ~s(#kitchen-sink [data-element="card"][data-variant="soft"]))
+    assert has_element?(
+             view,
+             ~s|#kitchen-sink [data-element="card"][data-variant="soft"]:not([data-depth])|
+           )
+
+    assert has_element?(
+             view,
+             ~s|#theme-preview-bar [data-element="button"][aria-label="Component Settings"]:not([data-depth])|
+           )
 
     assert has_element?(
              view,
              ~s(#kitchen-sink [data-element="input"][data-size="lg"][data-variant="outlined"])
+           )
+  end
+
+  test "previews component defaults without committing them", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/themes")
+
+    stringify = fn settings ->
+      Map.new(settings, fn {field, value} -> {Atom.to_string(field), value} end)
+    end
+
+    preview =
+      @defaults
+      |> Map.merge(%{
+        size: "lg",
+        button_variant: "ghost",
+        button_depth: "false",
+        card_variant: "soft",
+        card_depth: "false",
+        input_variant: "outlined"
+      })
+      |> stringify.()
+
+    view |> render_hook("themes_preview", preview)
+
+    assert has_element?(
+             view,
+             ~s|#kitchen-sink [data-element="button"][data-size="lg"][data-variant="ghost"]:not([data-depth])|
+           )
+
+    assert has_element?(
+             view,
+             ~s|#kitchen-sink [data-element="card"][data-variant="soft"]:not([data-depth])|
+           )
+
+    assert has_element?(view, ~s(#themes-size input[type="hidden"][value="md"]))
+    refute_push_event(view, "themes_apply", _)
+
+    view |> render_hook("themes_preview", stringify.(@defaults))
+
+    assert has_element?(
+             view,
+             ~s(#kitchen-sink [data-element="button"][data-size="md"][data-variant="surface"][data-depth])
+           )
+
+    assert has_element?(
+             view,
+             ~s(#kitchen-sink [data-element="card"][data-variant="solid"][data-depth])
            )
   end
 
@@ -185,7 +338,9 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
       "radius" => "0.5rem",
       "size" => "lg",
       "button_variant" => "solid",
+      "button_depth" => "false",
       "card_variant" => "soft",
+      "card_depth" => "false",
       "input_variant" => "filled",
       "primary" => "violet",
       "neutral" => "zinc",
@@ -203,7 +358,9 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
         radius: "0.5rem",
         size: "lg",
         button_variant: "solid",
+        button_depth: "false",
         card_variant: "soft",
+        card_depth: "false",
         input_variant: "filled",
         primary: "violet",
         neutral: "zinc",

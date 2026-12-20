@@ -19,6 +19,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
   @button_variant_options ThemePreview.button_variant_options()
   @card_variant_options ThemePreview.card_variant_options()
   @input_variant_options ThemePreview.input_variant_options()
+  @depth_options ThemePreview.depth_options()
 
   @manifest [
     %{id: "jack", name: "Jack Shephard", seat: "23A", status: "Alive", color: "success"},
@@ -48,12 +49,17 @@ defmodule FlintUIDocsWeb.ThemesLive do
   ]
 
   @impl true
-  def mount(_params, _session, socket) do
+  def mount(params, _session, socket) do
+    url_settings = ThemePreview.from_preset(params["preset"])
+
     socket =
       socket
       |> assign(
         page_title: "Themes",
-        settings: ThemePreview.defaults(),
+        settings: Map.merge(ThemePreview.defaults(), url_settings),
+        url_settings: url_settings,
+        share_base: share_base(socket.host_uri),
+        preview: nil,
         history: [],
         future: [],
         icon_sets: @icon_sets,
@@ -65,6 +71,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
         button_variant_options: @button_variant_options,
         card_variant_options: @card_variant_options,
         input_variant_options: @input_variant_options,
+        depth_options: @depth_options,
         manifest: @manifest,
         country_islands: @country_islands,
         status: @status
@@ -83,21 +90,21 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
   def handle_event("themes_setting", _params, socket), do: {:noreply, socket}
 
-  def handle_event("themes_restore", params, socket) do
-    settings =
-      Enum.reduce(ThemePreview.fields(), ThemePreview.defaults(), fn field, acc ->
-        value = Map.get(params, Atom.to_string(field))
+  def handle_event("themes_preview", params, socket) when is_map(params) do
+    preview = ThemePreview.from_params(params, socket.assigns.settings)
 
-        if ThemePreview.valid_value?(field, value) do
-          Map.put(acc, field, value)
-        else
-          acc
-        end
-      end)
+    {:noreply,
+     assign(socket, :preview, if(preview == socket.assigns.settings, do: nil, else: preview))}
+  end
+
+  def handle_event("themes_preview", _params, socket), do: {:noreply, socket}
+
+  def handle_event("themes_restore", params, socket) do
+    settings = ThemePreview.from_params(params)
 
     {:noreply,
      socket
-     |> assign(settings: settings, history: [], future: [])
+     |> assign(settings: settings, preview: nil, history: [], future: [])
      |> push_apply()}
   end
 
@@ -108,6 +115,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
          socket
          |> assign(
            settings: previous,
+           preview: nil,
            history: rest,
            future: [socket.assigns.settings | socket.assigns.future]
          )
@@ -125,6 +133,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
          socket
          |> assign(
            settings: next,
+           preview: nil,
            history: [socket.assigns.settings | socket.assigns.history],
            future: rest
          )
@@ -143,6 +152,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
        socket
        |> assign(
          settings: ThemePreview.defaults(),
+         preview: nil,
          history: [socket.assigns.settings | socket.assigns.history],
          future: []
        )
@@ -155,6 +165,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
      socket
      |> assign(
        settings: random_settings(socket.assigns.settings),
+       preview: nil,
        history: [socket.assigns.settings | socket.assigns.history],
        future: []
      )
@@ -167,7 +178,9 @@ defmodule FlintUIDocsWeb.ThemesLive do
   defp field_for_id("themes-radius"), do: :radius
   defp field_for_id("themes-size"), do: :size
   defp field_for_id("themes-button-variant"), do: :button_variant
+  defp field_for_id("themes-button-depth"), do: :button_depth
   defp field_for_id("themes-card-variant"), do: :card_variant
+  defp field_for_id("themes-card-depth"), do: :card_depth
   defp field_for_id("themes-input-variant"), do: :input_variant
   defp field_for_id("themes-primary"), do: :primary
   defp field_for_id("themes-neutral"), do: :neutral
@@ -179,6 +192,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
   defp put_setting(socket, field, value) do
     settings = socket.assigns.settings
+    socket = assign(socket, :preview, nil)
 
     if ThemePreview.valid_value?(field, value) and Map.get(settings, field) != value do
       socket
@@ -215,6 +229,16 @@ defmodule FlintUIDocsWeb.ThemesLive do
     Enum.random(if choices == [], do: Enum.map(options, & &1.value), else: choices)
   end
 
+  defp share_base(%URI{} = host_uri) do
+    URI.to_string(%{host_uri | path: "/themes", query: nil, fragment: nil})
+  end
+
+  defp share_base(_host_uri), do: url(~p"/themes")
+
+  defp share_url(settings, share_base) do
+    "#{share_base}?preset=#{FlintUI.Preset.encode(settings)}"
+  end
+
   defp icon_alias(key), do: FlintUI.Icons.icon_name(key)
 
   defp color_label(groups, field, value) do
@@ -224,8 +248,31 @@ defmodule FlintUIDocsWeb.ThemesLive do
     |> Enum.find_value(value, &(&1.value == value && &1.label))
   end
 
+  attr :field, :string, required: true
+  attr :label, :string, required: true
+  slot :inner_block, required: true
+
+  defp setting_row(assigns) do
+    ~H"""
+    <div
+      class="fl-grid fl-items-center fl-gap-sm"
+      style="grid-template-columns: 4.5rem minmax(0, 1fr);"
+    >
+      <.label for={"#{@field}-combobox"} size="sm" class="fl-text-toned">{@label}</.label>
+      {render_slot(@inner_block)}
+    </div>
+    """
+  end
+
   @impl true
   def render(assigns) do
+    assigns =
+      assigns
+      |> assign(:active_settings, assigns.preview || assigns.settings)
+      |> assign(:button_depth, (assigns.preview || assigns.settings).button_depth == "true")
+      |> assign(:card_depth, (assigns.preview || assigns.settings).card_depth == "true")
+      |> assign(:share_url, share_url(assigns.settings, assigns.share_base))
+
     ~H"""
     <script :type={Phoenix.LiveView.ColocatedHook} name=".ThemesPreview">
       export default {
@@ -237,7 +284,9 @@ defmodule FlintUIDocsWeb.ThemesLive do
             radius: "phx:radius",
             size: "phx:size",
             button_variant: "phx:button-variant",
+            button_depth: "phx:button-depth",
             card_variant: "phx:card-variant",
+            card_depth: "phx:card-depth",
             input_variant: "phx:input-variant",
             primary: "phx:primary",
             neutral: "phx:neutral",
@@ -251,9 +300,11 @@ defmodule FlintUIDocsWeb.ThemesLive do
             const value = localStorage.getItem(key)
             if (value) stored[field] = value
           }
+          const urlSettings = JSON.parse(this.el.dataset.themeUrlSettings)
 
           this.committed = JSON.parse(this.el.dataset.themeSettings)
           this.preview = null
+          this.serverPreview = false
           this.controller = new AbortController()
 
           this.el.addEventListener(
@@ -285,24 +336,57 @@ defmodule FlintUIDocsWeb.ThemesLive do
               const changed = field && event.detail.value !== this.committed[field]
 
               if (!changed) this.setPreview(null)
+              this.releaseIfIdle()
             },
             { signal: this.controller.signal },
           )
 
+          this.el.addEventListener("fl:popover:change", () => this.releaseIfIdle(), {
+            signal: this.controller.signal,
+          })
+
           this.handleEvent("themes_apply", (settings) => {
             this.committed = settings
             this.preview = null
+            this.serverPreview = false
+            this.releaseIfIdle()
             window.dispatchEvent(new CustomEvent("phx:set-theme-preview", { detail: settings }))
           })
 
-          this.pushEvent("themes_restore", stored)
+          this.pushEvent(
+            "themes_restore",
+            Object.keys(urlSettings).length > 0 ? urlSettings : stored,
+          )
+        },
+        releaseIfIdle() {
+          if (!this.el.querySelector('[data-part="content"][data-state="open"]')) {
+            document.documentElement.removeAttribute("data-theme-previewing")
+          }
         },
         setPreview(preview) {
           if (preview === this.preview) return
 
           this.preview = preview
+          const active = preview || this.committed
+          if (preview) document.documentElement.setAttribute("data-theme-previewing", "")
+
+          const serverFields = [
+            "size",
+            "button_variant",
+            "button_depth",
+            "card_variant",
+            "card_depth",
+            "input_variant",
+          ]
+          const needsServer = serverFields.some((field) => active[field] !== this.committed[field])
+
+          if (needsServer || this.serverPreview) {
+            this.pushEvent("themes_preview", needsServer ? active : this.committed)
+          }
+
+          this.serverPreview = needsServer
           window.dispatchEvent(
-            new CustomEvent("phx:preview-theme", { detail: preview || this.committed }),
+            new CustomEvent("phx:preview-theme", { detail: active }),
           )
         },
         destroyed() {
@@ -312,7 +396,19 @@ defmodule FlintUIDocsWeb.ThemesLive do
     </script>
 
     <.container>
-      <Layouts.site_header surface="transparent" outline={false} container={false} />
+      <Layouts.site_header surface="transparent" outline={false} container={false}>
+        <:actions>
+          <.button
+            id="themes-get-code"
+            size="sm"
+            variant="surface"
+            icon={icon_alias(:copy)}
+            phx-click={FlintUI.open_modal("themes-code-modal")}
+          >
+            Get Code
+          </.button>
+        </:actions>
+      </Layouts.site_header>
 
       <main>
         <div
@@ -325,6 +421,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
             label="Theme preview controls"
             phx-hook=".ThemesPreview"
             data-theme-settings={JSON.encode!(@settings)}
+            data-theme-url-settings={JSON.encode!(@url_settings)}
             class="fl-w-full fl-flex fl-flex-wrap fl-items-center fl-justify-between fl-gap-md fl-border-b fl-border-default fl-bg-surface fl-px-lg fl-py-sm"
             style="min-block-size: 3.125rem;"
           >
@@ -335,6 +432,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
                   icon={icon_alias(:undo)}
                   aria-label="Undo"
                   square
+                  size="sm"
+                  depth={@button_depth}
                   phx-click="themes_undo"
                   disabled={@history == []}
                 />
@@ -342,6 +441,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
                   icon={icon_alias(:redo)}
                   aria-label="Redo"
                   square
+                  size="sm"
+                  depth={@button_depth}
                   phx-click="themes_redo"
                   disabled={@future == []}
                 />
@@ -349,6 +450,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
                   icon={icon_alias(:reset)}
                   aria-label="Reset"
                   square
+                  size="sm"
+                  depth={@button_depth}
                   phx-click="themes_reset"
                   disabled={@settings == ThemePreview.defaults()}
                 />
@@ -356,6 +459,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
                   icon={icon_alias(:randomize)}
                   aria-label="Randomize"
                   square
+                  size="sm"
+                  depth={@button_depth}
                   phx-click="themes_randomize"
                 />
               </.group>
@@ -368,7 +473,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 name="theme"
                 aria-label="Theme"
                 data-theme-field="theme"
-                class="fl-w-44"
+                class="fl-w-40"
+                size="sm"
                 value={@settings.theme}
                 options={@theme_options}
                 on_change="themes_setting"
@@ -384,6 +490,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
                   class="fl-w-44 fl-gap-sm"
                   justify="between"
                   aria-label="Colors"
+                  size="sm"
+                  depth={@button_depth}
                   trigger
                 >
                   <span class="fl-inline-flex fl-min-w-0 fl-items-center fl-gap-sm">
@@ -412,16 +520,17 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     class="fl-flex fl-flex-col fl-gap-md"
                     style="inline-size: calc(min(16rem, calc(100vw - 1rem)) - var(--fl-spacing-md) * 2);"
                   >
-                    <div
+                    <.setting_row
                       :for={color <- @color_groups}
-                      class="fl-flex fl-flex-col fl-gap-xs"
+                      field={"themes-#{color.field}"}
+                      label={color.label}
                     >
-                      <span class="fl-text-xs fl-font-medium fl-text-toned">{color.label}</span>
                       <.select
                         id={"themes-#{color.field}"}
                         name={Atom.to_string(color.field)}
                         aria-label={"#{color.label} color"}
                         data-theme-field={Atom.to_string(color.field)}
+                        size="sm"
                         value={Map.get(@settings, color.field)}
                         options={color.options}
                         on_change="themes_setting"
@@ -446,7 +555,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                           </span>
                         </:option>
                       </.select>
-                    </div>
+                    </.setting_row>
                   </div>
                 </:content>
               </.popover>
@@ -456,7 +565,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 name="radius"
                 aria-label="Theme radius"
                 data-theme-field="radius"
-                class="fl-w-44"
+                class="fl-w-36"
+                size="sm"
                 value={@settings.radius}
                 options={@radius_options}
                 on_change="themes_setting"
@@ -475,7 +585,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 name="icon_set"
                 aria-label="Icon set"
                 data-theme-field="icon_set"
-                class="fl-w-44"
+                class="fl-w-40"
+                size="sm"
                 value={@settings.icon_set}
                 options={@icon_sets}
                 on_change="themes_setting"
@@ -504,14 +615,16 @@ defmodule FlintUIDocsWeb.ThemesLive do
               <%!-- Components --%>
               <.popover
                 id="themes-components"
-                aria_label="Component defaults"
+                aria_label="Component Settings"
                 style="--fl-popover-max-width: min(16rem, calc(100vw - 1rem));"
               >
                 <.button
                   variant="surface"
                   class="fl-w-44"
                   justify="between"
-                  aria-label="Component defaults"
+                  aria-label="Component Settings"
+                  size="sm"
+                  depth={@button_depth}
                   trigger
                 >
                   <:leading>
@@ -526,55 +639,97 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     style="inline-size: calc(min(16rem, calc(100vw - 1rem)) - var(--fl-spacing-md) * 2);"
                   >
                     <div class="fl-flex fl-flex-col fl-gap-xs">
-                      <span class="fl-text-xs fl-font-medium fl-text-toned">Global</span>
-                      <.select
-                        id="themes-size"
-                        name="size"
-                        aria-label="Global size"
-                        data-theme-field="size"
-                        value={@settings.size}
-                        options={@size_options}
-                        on_change="themes_setting"
-                      />
+                      <span class="fl-text-xs fl-font-medium fl-text-default">Global</span>
+                      <.setting_row field="themes-size" label="Size">
+                        <.select
+                          id="themes-size"
+                          name="size"
+                          aria-label="Global size"
+                          data-theme-field="size"
+                          size="sm"
+                          value={@settings.size}
+                          options={@size_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
                     </div>
 
-                    <div class="fl-flex fl-flex-col fl-gap-xs">
-                      <span class="fl-text-xs fl-font-medium fl-text-toned">Buttons</span>
-                      <.select
-                        id="themes-button-variant"
-                        name="button_variant"
-                        aria-label="Default button variant"
-                        data-theme-field="button_variant"
-                        value={@settings.button_variant}
-                        options={@button_variant_options}
-                        on_change="themes_setting"
-                      />
-                    </div>
+                    <.separator bleed />
 
                     <div class="fl-flex fl-flex-col fl-gap-xs">
-                      <span class="fl-text-xs fl-font-medium fl-text-toned">Cards</span>
-                      <.select
-                        id="themes-card-variant"
-                        name="card_variant"
-                        aria-label="Default card variant"
-                        data-theme-field="card_variant"
-                        value={@settings.card_variant}
-                        options={@card_variant_options}
-                        on_change="themes_setting"
-                      />
+                      <span class="fl-text-xs fl-font-medium fl-text-default">Buttons</span>
+                      <.setting_row field="themes-button-variant" label="Variant">
+                        <.select
+                          id="themes-button-variant"
+                          name="button_variant"
+                          aria-label="Default button variant"
+                          data-theme-field="button_variant"
+                          size="sm"
+                          value={@settings.button_variant}
+                          options={@button_variant_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
+                      <.setting_row field="themes-button-depth" label="Depth">
+                        <.select
+                          id="themes-button-depth"
+                          name="button_depth"
+                          aria-label="Default button depth"
+                          data-theme-field="button_depth"
+                          size="sm"
+                          value={@settings.button_depth}
+                          options={@depth_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
                     </div>
 
+                    <.separator bleed />
+
                     <div class="fl-flex fl-flex-col fl-gap-xs">
-                      <span class="fl-text-xs fl-font-medium fl-text-toned">Inputs</span>
-                      <.select
-                        id="themes-input-variant"
-                        name="input_variant"
-                        aria-label="Default input variant"
-                        data-theme-field="input_variant"
-                        value={@settings.input_variant}
-                        options={@input_variant_options}
-                        on_change="themes_setting"
-                      />
+                      <span class="fl-text-xs fl-font-medium fl-text-default">Cards</span>
+                      <.setting_row field="themes-card-variant" label="Variant">
+                        <.select
+                          id="themes-card-variant"
+                          name="card_variant"
+                          aria-label="Default card variant"
+                          data-theme-field="card_variant"
+                          size="sm"
+                          value={@settings.card_variant}
+                          options={@card_variant_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
+                      <.setting_row field="themes-card-depth" label="Depth">
+                        <.select
+                          id="themes-card-depth"
+                          name="card_depth"
+                          aria-label="Default card depth"
+                          data-theme-field="card_depth"
+                          size="sm"
+                          value={@settings.card_depth}
+                          options={@depth_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
+                    </div>
+
+                    <.separator bleed />
+
+                    <div class="fl-flex fl-flex-col fl-gap-xs">
+                      <span class="fl-text-xs fl-font-medium fl-text-default">Inputs</span>
+                      <.setting_row field="themes-input-variant" label="Variant">
+                        <.select
+                          id="themes-input-variant"
+                          name="input_variant"
+                          aria-label="Default input variant"
+                          data-theme-field="input_variant"
+                          size="sm"
+                          value={@settings.input_variant}
+                          options={@input_variant_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
                     </div>
                   </div>
                 </:content>
@@ -590,6 +745,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 active_variant="subtle"
                 surface="transparent"
                 square
+                size="sm"
               >
                 <:toggle
                   :for={option <- @scheme_options}
@@ -614,14 +770,18 @@ defmodule FlintUIDocsWeb.ThemesLive do
               <div id="kitchen-sink" class="fl-grid fl-p-lg">
                 <%!-- Column 1 --%>
                 <div class="fl-flex fl-flex-col fl-gap-lg">
-                  <.card variant={@settings.card_variant} footer_layout="stack">
+                  <.card
+                    variant={@active_settings.card_variant}
+                    depth={@card_depth}
+                    footer_layout="stack"
+                  >
                     <.field_group legend="Payment Method" description="Post-Quantum secured!">
                       <.input
                         name="name"
                         label="Name"
                         placeholder="Jack Shephard"
-                        variant={@settings.input_variant}
-                        size={@settings.size}
+                        variant={@active_settings.input_variant}
+                        size={@active_settings.size}
                       >
                         <:inner_prefix><.icon name={icon_alias(:user)} /></:inner_prefix>
                       </.input>
@@ -630,25 +790,34 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         label="Card Number"
                         placeholder="4 8 15 16 23 42"
                         help="Enter your lost card number"
-                        variant={@settings.input_variant}
-                        size={@settings.size}
+                        variant={@active_settings.input_variant}
+                        size={@active_settings.size}
                       >
                         <:inner_prefix><.icon name={icon_alias(:card)} /></:inner_prefix>
                       </.input>
                     </.field_group>
 
                     <:footer_actions>
-                      <.button variant={@settings.button_variant} size={@settings.size}>
+                      <.button
+                        variant="soft"
+                        size={@active_settings.size}
+                        depth={@button_depth}
+                      >
                         Cancel
                       </.button>
-                      <.button variant={@settings.button_variant} size={@settings.size}>
+                      <.button
+                        variant={@active_settings.button_variant}
+                        size={@active_settings.size}
+                        depth={@button_depth}
+                      >
                         Submit
                       </.button>
                     </:footer_actions>
                   </.card>
 
                   <.card
-                    variant={@settings.card_variant}
+                    variant={@active_settings.card_variant}
+                    depth={@card_depth}
                     class="fl-flex fl-flex-col fl-items-center fl-text-center"
                   >
                     <:header>
@@ -670,14 +839,14 @@ defmodule FlintUIDocsWeb.ThemesLive do
                       value="481"
                       length={6}
                       size="sm"
-                      variant={@settings.input_variant}
+                      variant={@active_settings.input_variant}
                     />
                     <p class="fl-mt-md fl-text-sm fl-text-muted">
                       Didn't receive a code? <span class="fl-text-primary">Resend</span>.
                     </p>
                   </.card>
 
-                  <.card variant={@settings.card_variant}>
+                  <.card variant={@active_settings.card_variant} depth={@card_depth}>
                     <:title>Loading the Hatch</:title>
                     <:description>Give it a minute or 108!</:description>
 
@@ -695,11 +864,11 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     </.stack>
                   </.card>
 
-                  <.card variant={@settings.card_variant}>
+                  <.card variant={@active_settings.card_variant} depth={@card_depth}>
                     <:title>Survivors</:title>
                     <:description>Everyone who made</:description>
                     <:header_actions>
-                      <.badge size={@settings.size}>11</.badge>
+                      <.badge size={@active_settings.size}>11</.badge>
                     </:header_actions>
 
                     <.cluster gap="sm">
@@ -721,7 +890,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 <div class="fl-flex fl-flex-col fl-gap-lg">
                   <.card
                     id="themes-island"
-                    variant={@settings.card_variant}
+                    variant={@active_settings.card_variant}
+                    depth={@card_depth}
                     body="seamless"
                     padded={false}
                     spacing="sm"
@@ -781,7 +951,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     </:section>
                   </.card>
 
-                  <.card variant={@settings.card_variant}>
+                  <.card variant={@active_settings.card_variant} depth={@card_depth}>
                     <:title>Countries by number of Islands</:title>
                     <:description>Or "Places where you can get LOST"</:description>
 
@@ -790,7 +960,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                       <span class="fl-font-medium fl-text-sm fl-text-muted"># Islands</span>
                     </div>
 
-                    <.data_list divided size={@settings.size}>
+                    <.data_list divided size={@active_settings.size}>
                       <.data_list_item :for={item <- @country_islands} class="fl-items-center">
                         <.data_list_item_label class="fl-cluster fl-gap-sm fl-flex-nowrap fl-text-default">
                           <.flag
@@ -809,7 +979,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     </.data_list>
                   </.card>
 
-                  <.card variant={@settings.card_variant}>
+                  <.card variant={@active_settings.card_variant} depth={@card_depth}>
                     <.empty
                       icon={icon_alias(:inbox)}
                       title="Inbox Zero"
@@ -818,8 +988,9 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     >
                       <:actions>
                         <.button
-                          variant={@settings.button_variant}
-                          size={@settings.size}
+                          variant={@active_settings.button_variant}
+                          depth={@button_depth}
+                          size={@active_settings.size}
                           icon={icon_alias(:reload)}
                         >
                           Refresh
@@ -828,7 +999,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     </.empty>
                   </.card>
 
-                  <.card variant={@settings.card_variant}>
+                  <.card variant={@active_settings.card_variant} depth={@card_depth}>
                     <:title>Frequently Asked Questions</:title>
                     <:description>The Island Edition</:description>
 
@@ -854,14 +1025,18 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
                 <%!-- Column 3 --%>
                 <div class="fl-flex fl-flex-col fl-gap-lg">
-                  <.card variant={@settings.card_variant} title_position="end">
+                  <.card
+                    variant={@active_settings.card_variant}
+                    depth={@card_depth}
+                    title_position="end"
+                  >
                     <:description>Getaway Expenses</:description>
                     <:title>
                       <.number value={481} format="currency" currency="EUR" size="4xl" />
                     </:title>
 
                     <:header>
-                      <.badge variant="dot" color="warning" pill size={@settings.size}>
+                      <.badge variant="dot" color="warning" pill size={@active_settings.size}>
                         Pending
                       </.badge>
                     </:header>
@@ -917,10 +1092,14 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     </.item_group>
                   </.card>
 
-                  <.card variant={@settings.card_variant} footer_layout="between">
+                  <.card
+                    variant={@active_settings.card_variant}
+                    depth={@card_depth}
+                    footer_layout="between"
+                  >
                     <:title>Notification Preferences</:title>
                     <:description>How you want to be notified</:description>
-                    <:header_actions><.close_button size={@settings.size} /></:header_actions>
+                    <:header_actions><.close_button size={@active_settings.size} /></:header_actions>
 
                     <.field_group>
                       <.switch
@@ -929,25 +1108,30 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         description="Non-marketing emails from us"
                         control_position="end"
                         checked
-                        size={@settings.size}
+                        size={@active_settings.size}
                       />
                       <.switch
                         name="messages"
                         label="Messages"
                         description="Direct messages from users"
                         control_position="end"
-                        size={@settings.size}
+                        size={@active_settings.size}
                       />
                       <.separator />
                     </.field_group>
 
                     <:footer_actions>
-                      <.button variant={@settings.button_variant} size={@settings.size}>
+                      <.button
+                        variant={@active_settings.button_variant}
+                        size={@active_settings.size}
+                        depth={@button_depth}
+                      >
                         Reset
                       </.button>
                       <.button
-                        variant={@settings.button_variant}
-                        size={@settings.size}
+                        variant={@active_settings.button_variant}
+                        depth={@button_depth}
+                        size={@active_settings.size}
                         color="primary"
                       >
                         Save
@@ -955,7 +1139,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     </:footer_actions>
                   </.card>
 
-                  <.card variant={@settings.card_variant}>
+                  <.card variant={@active_settings.card_variant} depth={@card_depth}>
                     <:title>Upcoming</:title>
                     <:description>Your Rent is Due!</:description>
                     <div class="fl-flex fl-items-center fl-justify-center">
@@ -963,11 +1147,11 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     </div>
                   </.card>
 
-                  <.card variant={@settings.card_variant}>
+                  <.card variant={@active_settings.card_variant} depth={@card_depth}>
                     <:title>Previously on Lost</:title>
                     <:description>Every event that mattered, in order.</:description>
 
-                    <.timeline size={@settings.size}>
+                    <.timeline size={@active_settings.size}>
                       <.timeline_item state="completed" icon="lucide-plane">
                         <:time>Day 1</:time>
                         <:title>Oceanic 815</:title>
@@ -997,7 +1181,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
                 <%!-- Column 4 --%>
                 <div class="fl-flex fl-flex-col fl-gap-lg">
-                  <.card variant={@settings.card_variant}>
+                  <.card variant={@active_settings.card_variant} depth={@card_depth}>
                     <:title>Island Rations</:title>
                     <:description>Until rescue arrives</:description>
 
@@ -1005,7 +1189,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                       label="Supplies"
                       max={100}
                       show_status
-                      size={@settings.size}
+                      size={@active_settings.size}
                     >
                       <:segment label="Water" value={68} color="blue" />
                       <:segment label="Food" value={41} color="amber" />
@@ -1013,7 +1197,11 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     </.progress_group>
                   </.card>
 
-                  <.card variant={@settings.card_variant} body="separated-footer">
+                  <.card
+                    variant={@active_settings.card_variant}
+                    depth={@card_depth}
+                    body="separated-footer"
+                  >
                     <:title>Transfer Money</:title>
                     <:description>Transfer funds between accounts</:description>
 
@@ -1031,8 +1219,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         currency="EUR"
                         locale="pt-PT"
                         color="primary"
-                        variant={@settings.input_variant}
-                        size={@settings.size}
+                        variant={@active_settings.input_variant}
+                        size={@active_settings.size}
                       />
                       <.select
                         id="transfer-funds-from"
@@ -1045,8 +1233,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         ]}
                         value="jack"
                         align_item_with_trigger
-                        variant={@settings.input_variant}
-                        size={@settings.size}
+                        variant={@active_settings.input_variant}
+                        size={@active_settings.size}
                       />
 
                       <.select
@@ -1059,13 +1247,14 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         ]}
                         value="kate"
                         align_item_with_trigger
-                        variant={@settings.input_variant}
-                        size={@settings.size}
+                        variant={@active_settings.input_variant}
+                        size={@active_settings.size}
                       />
 
                       <.button
-                        variant={@settings.button_variant}
-                        size={@settings.size}
+                        variant={@active_settings.button_variant}
+                        depth={@button_depth}
+                        size={@active_settings.size}
                         color="primary"
                       >
                         Confirm
@@ -1091,7 +1280,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     </:footer>
                   </.card>
 
-                  <.card variant={@settings.card_variant}>
+                  <.card variant={@active_settings.card_variant} depth={@card_depth}>
                     <:title>Station Status</:title>
 
                     <.select
@@ -1101,8 +1290,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
                       align_item_with_trigger
                       label="Status"
                       hint="Swan"
-                      variant={@settings.input_variant}
-                      size={@settings.size}
+                      variant={@active_settings.input_variant}
+                      size={@active_settings.size}
                     >
                       <:toggle_label :let={option}>
                         <span class="fl-inline-flex fl-items-center fl-gap-sm">
@@ -1122,7 +1311,11 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     </.select>
                   </.card>
 
-                  <.card id="themes-station-log" variant={@settings.card_variant}>
+                  <.card
+                    id="themes-station-log"
+                    variant={@active_settings.card_variant}
+                    depth={@card_depth}
+                  >
                     <:title>Station Log</:title>
                     <:description>Three stations, one island.</:description>
 
@@ -1131,7 +1324,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                       value="swan"
                       label="DHARMA stations"
                       variant="segmented"
-                      size={@settings.size}
+                      size={@active_settings.size}
                     >
                       <:tab value="swan">Swan</:tab>
                       <:tab value="pearl">Pearl</:tab>
@@ -1341,6 +1534,35 @@ defmodule FlintUIDocsWeb.ThemesLive do
           </.toaster> --%>
         </div>
       </main>
+
+      <.modal id="themes-code-modal" size="lg">
+        <:title>Get preset code</:title>
+        <:description>Share this URL to restore this preset in the theme builder.</:description>
+
+        <.textarea
+          id="themes-code-url"
+          name="theme_url"
+          label="Preset URL"
+          value={@share_url}
+          readonly
+          autogrow
+          resize="none"
+          size="sm"
+          class="fl-font-mono"
+        />
+
+        <:footer>
+          <.button phx-click={FlintUI.close_modal("themes-code-modal")}>Close</.button>
+          <.copy_button
+            id="themes-copy-code"
+            value={@share_url}
+            text="Copy URL"
+            variant="solid"
+            color="primary"
+            success_color="success"
+          />
+        </:footer>
+      </.modal>
     </.container>
     """
   end
