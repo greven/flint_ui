@@ -20,59 +20,59 @@
         const hueSuffixes = ["", "-on", "-text", "-soft", "-soft-border"];
         const iconSets = ["lucide", "heroicons", "phosphor"];
 
-        const setScheme = (scheme) => {
+        const setScheme = (scheme, persist = true) => {
           if (scheme === "system") {
-            localStorage.removeItem("phx:scheme");
+            if (persist) localStorage.removeItem("phx:scheme");
             root.removeAttribute("data-color-scheme");
           } else {
-            localStorage.setItem("phx:scheme", scheme);
+            if (persist) localStorage.setItem("phx:scheme", scheme);
             root.setAttribute("data-color-scheme", scheme);
           }
         };
-        const setPreset = (preset) => {
+        const setPreset = (preset, persist = true) => {
           if (!preset || preset === "default") {
-            localStorage.removeItem("phx:preset");
+            if (persist) localStorage.removeItem("phx:preset");
             root.removeAttribute("data-theme");
           } else {
-            localStorage.setItem("phx:preset", preset);
+            if (persist) localStorage.setItem("phx:preset", preset);
             root.setAttribute("data-theme", preset);
           }
         };
-        const setPalette = (palette) => {
+        const setPalette = (palette, persist = true) => {
           if (!palette || palette === "default") {
-            localStorage.removeItem("phx:palette");
+            if (persist) localStorage.removeItem("phx:palette");
             root.removeAttribute("data-palette");
           } else {
-            localStorage.setItem("phx:palette", palette);
+            if (persist) localStorage.setItem("phx:palette", palette);
             root.setAttribute("data-palette", palette);
           }
         };
-        const setIconSet = (iconSet) => {
+        const setIconSet = (iconSet, persist = true) => {
           if (!iconSet || iconSet === "lucide" || !iconSets.includes(iconSet)) {
-            localStorage.removeItem("phx:icon-set");
+            if (persist) localStorage.removeItem("phx:icon-set");
             root.removeAttribute("data-icon-set");
           } else {
-            localStorage.setItem("phx:icon-set", iconSet);
+            if (persist) localStorage.setItem("phx:icon-set", iconSet);
             root.setAttribute("data-icon-set", iconSet);
           }
         };
-        const setRadius = (radius) => {
+        const setRadius = (radius, persist = true) => {
           if (!radius || radius === defaults.radius) {
-            localStorage.removeItem("phx:radius");
+            if (persist) localStorage.removeItem("phx:radius");
             root.style.removeProperty("--fl-radius");
           } else {
-            localStorage.setItem("phx:radius", radius);
+            if (persist) localStorage.setItem("phx:radius", radius);
             root.style.setProperty("--fl-radius", radius);
           }
         };
-        const setHueRole = (role, hue) => {
+        const setHueRole = (role, hue, persist = true) => {
           if (!hue || hue === defaults[role] || !primaryHues.includes(hue)) {
-            localStorage.removeItem(`phx:${role}`);
+            if (persist) localStorage.removeItem(`phx:${role}`);
             hueSuffixes.forEach((suffix) =>
               root.style.removeProperty(`--fl-color-${role}${suffix}`),
             );
           } else {
-            localStorage.setItem(`phx:${role}`, hue);
+            if (persist) localStorage.setItem(`phx:${role}`, hue);
             hueSuffixes.forEach((suffix) =>
               root.style.setProperty(
                 `--fl-color-${role}${suffix}`,
@@ -81,14 +81,14 @@
             );
           }
         };
-        const setNeutral = (neutral) => {
+        const setNeutral = (neutral, persist = true) => {
           if (!neutral || neutral === defaults.neutral || !neutralRamps[neutral]) {
-            localStorage.removeItem("phx:neutral");
+            if (persist) localStorage.removeItem("phx:neutral");
             neutralShades.forEach((shade) =>
               root.style.removeProperty(`--fl-color-gray-${shade}`),
             );
           } else {
-            localStorage.setItem("phx:neutral", neutral);
+            if (persist) localStorage.setItem("phx:neutral", neutral);
             Object.entries(neutralRamps[neutral]).forEach(([property, value]) =>
               root.style.setProperty(property, value),
             );
@@ -126,13 +126,13 @@
           });
         });
 
-        const applyPreview = (settings) => {
-          setScheme(settings.scheme);
-          setPreset(settings.theme);
-          setIconSet(settings.icon_set);
-          setRadius(settings.radius);
-          hueRoles.forEach((role) => setHueRole(role, settings[role]));
-          setNeutral(settings.neutral);
+        const applyPreview = (settings, persist = true) => {
+          setScheme(settings.scheme, persist);
+          setPreset(settings.theme, persist);
+          setIconSet(settings.icon_set, persist);
+          setRadius(settings.radius, persist);
+          hueRoles.forEach((role) => setHueRole(role, settings[role], persist));
+          setNeutral(settings.neutral, persist);
         };
 
         window.addEventListener("phx:set-scheme", (e) => setScheme(e.detail));
@@ -140,6 +140,7 @@
         window.addEventListener("phx:set-palette", (e) => setPalette(e.detail));
         window.addEventListener("phx:set-icon-set", (e) => setIconSet(e.detail));
         window.addEventListener("phx:set-theme-preview", (e) => applyPreview(e.detail));
+        window.addEventListener("phx:preview-theme", (e) => applyPreview(e.detail, false));
       })();
     </script>
   </head>

@@ -136,6 +136,21 @@ defmodule FlintUI.Base.SelectTest do
       </.select>
       """
     end
+
+    def callbacks(assigns) do
+      ~H"""
+      <.select
+        id="country"
+        name="country"
+        label="Country"
+        options={[%{value: "pt", label: "Portugal"}, %{value: "us", label: "United States"}]}
+        value="pt"
+        on_change="country_changed"
+        on_highlight="country_highlighted"
+        on_close="country_closed"
+      />
+      """
+    end
   end
 
   defp render(fun, assigns \\ %{}) do
@@ -267,5 +282,14 @@ defmodule FlintUI.Base.SelectTest do
              ~s([data-part="option"][aria-selected="true"] > [data-part="option_indicator"]),
              "aria-hidden"
            ) == "true"
+  end
+
+  test "forwards selection, highlight, and close callbacks to the hook" do
+    document = render(&TestComponent.callbacks/1)
+    root = ~s([data-element="select"])
+
+    assert TestDOM.attr(document, root, "data-on-change") == "country_changed"
+    assert TestDOM.attr(document, root, "data-on-highlight") == "country_highlighted"
+    assert TestDOM.attr(document, root, "data-on-close") == "country_closed"
   end
 end

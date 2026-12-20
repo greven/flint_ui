@@ -35,6 +35,8 @@ interface SetupOptions {
   disabled?: boolean;
   selected?: string[];
   onChange?: string;
+  onHighlight?: string;
+  onClose?: string;
   alignItemWithTrigger?: boolean;
   emptyOptions?: boolean;
 }
@@ -90,6 +92,8 @@ function setup(options: SetupOptions = {}) {
     disabled = false,
     selected = ["pt"],
     onChange = "",
+    onHighlight = "",
+    onClose = "",
     alignItemWithTrigger = false,
     emptyOptions = false,
   } = options;
@@ -175,6 +179,8 @@ function setup(options: SetupOptions = {}) {
         ${clearable ? "data-clearable" : ""}
         ${disabled ? "data-disabled" : ""}
         ${onChange ? `data-on-change="${onChange}"` : ""}
+        ${onHighlight ? `data-on-highlight="${onHighlight}"` : ""}
+        ${onClose ? `data-on-close="${onClose}"` : ""}
         ${alignItemWithTrigger ? "data-align-item-with-trigger" : ""}
       >
         <label data-part="label" id="select-label" for="select-combobox">Tags</label>
@@ -1474,6 +1480,182 @@ describe("Select hook", () => {
       value: "us",
       values: ["us"],
     });
+  });
+
+  it("pushes on_highlight for pointer and keyboard movement without selecting", async () => {
+    const { el, search, hook } = setup({ onHighlight: "select_highlighted" });
+    const pushEvent = vi.spyOn(hook, "pushEvent").mockImplementation(async () => {});
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    expect(pushEvent).not.toHaveBeenCalled();
+
+    pointer(option(el, "us"), "pointerover");
+    pointer(option(el, "us"), "pointermove");
+
+    expect(pushEvent).toHaveBeenCalledTimes(1);
+    expect(pushEvent).toHaveBeenCalledWith("select_highlighted", {
+      id: "select",
+      value: "us",
+      values: ["pt"],
+    });
+
+    key(search, "ArrowDown");
+
+    expect(pushEvent).toHaveBeenLastCalledWith("select_highlighted", {
+      id: "select",
+      value: "pt",
+      values: ["pt"],
+    });
+    expect(hiddenValues(el)).toEqual(["pt"]);
+    expect(el.dataset.values).toBe('["pt"]');
+  });
+
+  it("dispatches client highlight events without a configured callback", async () => {
+    const { el, search } = setup();
+    const highlights: unknown[] = [];
+
+    el.addEventListener("fl:select:highlight", (event) => {
+      highlights.push((event as CustomEvent).detail);
+    });
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    expect(highlights).toEqual([]);
+
+    pointer(option(el, "us"), "pointerover");
+    expect(highlights).toEqual([{ id: "select", value: "us", values: ["pt"] }]);
+
+    key(search, "ArrowDown");
+    expect(highlights).toEqual([
+      { id: "select", value: "us", values: ["pt"] },
+      { id: "select", value: "pt", values: ["pt"] },
+    ]);
+  });
+
+  it("dispatches client close events without a configured callback", async () => {
+    const { el, search } = setup();
+    const closes: unknown[] = [];
+
+    el.addEventListener("fl:select:close", (event) => {
+      closes.push((event as CustomEvent).detail);
+    });
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+    key(search, "Escape");
+
+    expect(closes).toEqual([{ id: "select", value: "pt", values: ["pt"] }]);
+  });
+
+  it("dispatches client change before client close when an option is selected", async () => {
+    const { el } = setup();
+    const events: string[] = [];
+
+    el.addEventListener("fl:select:change", (event) => {
+      events.push(`change:${(event as CustomEvent).detail.value}`);
+    });
+    el.addEventListener("fl:select:close", (event) => {
+      events.push(`close:${(event as CustomEvent).detail.value}`);
+    });
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+    click(option(el, "us"));
+
+    expect(events).toEqual(["change:us", "close:us"]);
+  });
+
+  it("clears the highlight value when an action row becomes active", async () => {
+    const { el, hook } = setup({
+      onHighlight: "select_highlighted",
+      onLoadMore: "load_more",
+      hasMore: true,
+    });
+    const pushEvent = vi.spyOn(hook, "pushEvent").mockImplementation(async () => {});
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+
+    pointer(option(el, "us"), "pointerover");
+    pointer(loadMore(el), "pointerover");
+
+    expect(pushEvent).toHaveBeenLastCalledWith("select_highlighted", {
+      id: "select",
+      value: null,
+      values: ["pt"],
+    });
+  });
+
+  it("clears the highlight value when filtering removes the active option", async () => {
+    const { el, search, hook } = setup({
+      onHighlight: "select_highlighted",
+      searchable: true,
+      selected: [],
+    });
+    const pushEvent = vi.spyOn(hook, "pushEvent").mockImplementation(async () => {});
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+    type(search, "zzz");
+    await flush();
+
+    expect(pushEvent).toHaveBeenLastCalledWith("select_highlighted", {
+      id: "select",
+      value: null,
+      values: [],
+    });
+  });
+
+  it("pushes on_close for every close, after on_change when a selection closes it", async () => {
+    const { el, search, hook } = setup({
+      onChange: "select_changed",
+      onClose: "select_closed",
+    });
+    const pushEvent = vi.spyOn(hook, "pushEvent").mockImplementation(async () => {});
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+    key(search, "Escape");
+
+    expect(pushEvent.mock.calls).toEqual([
+      ["select_closed", { id: "select", value: "pt", values: ["pt"] }],
+    ]);
+
+    pushEvent.mockClear();
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+    click(option(el, "us"));
+
+    expect(pushEvent.mock.calls.map(([event]) => event)).toEqual([
+      "select_changed",
+      "select_closed",
+    ]);
+    expect(pushEvent).toHaveBeenLastCalledWith("select_closed", {
+      id: "select",
+      value: "us",
+      values: ["us"],
+    });
+  });
+
+  it("does not push on_close when a close command opts out of notifications", async () => {
+    const { el, hook } = setup({ onClose: "select_closed" });
+    const pushEvent = vi.spyOn(hook, "pushEvent").mockImplementation(async () => {});
+    const close = vi.fn();
+    el.addEventListener("fl:select:close", close);
+
+    click(el.querySelector('[data-part="trigger"]') as HTMLElement);
+    await flush();
+    pushEvent.mockClear();
+
+    dispatchCommand(el, "select", "close", {}, { notify: false });
+    await flush();
+
+    expect(el.dataset.state).toBe("closed");
+    expect(pushEvent).not.toHaveBeenCalled();
+    expect(close).toHaveBeenCalledTimes(1);
   });
 
   it("hides an option group when filtering removes all of its options", async () => {

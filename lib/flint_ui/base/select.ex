@@ -329,6 +329,12 @@ defmodule FlintUI.Base.Select do
   enclosing `<form>`, not on `<.select>`. For a standalone select, set
   `on_change` to push the value to the server.
 
+  Set `on_highlight` to observe pointer and keyboard movement through the
+  active option without changing the selection. Set `on_close` when you also
+  need to discard transient state after the list closes. Both also dispatch
+  bubbling `fl:select:highlight` and `fl:select:close` DOM events for
+  client-side interactions that need no server round-trip.
+
   ## Accessibility
 
   The combobox input keeps focus in inline mode; options are never focusable.
@@ -1437,10 +1443,40 @@ defmodule FlintUI.Base.Select do
           "The event configured by the `on_load_more` attribute, pushed with `%{id, query, values}` when the list approaches its end or the load-more row is chosen. Requires a connected LiveView."
       },
       %Meta.Event{
+        name: "on_change",
+        source: :server,
+        doc:
+          "The event configured by the `on_change` attribute, pushed with `%{id, value, values}` when the selection changes. Requires a connected LiveView."
+      },
+      %Meta.Event{
+        name: "on_highlight",
+        source: :server,
+        doc:
+          "The event configured by the `on_highlight` attribute, pushed with `%{id, value, values}` when the highlighted option changes while open. `value` is `nil` when no option is highlighted. Requires a connected LiveView."
+      },
+      %Meta.Event{
+        name: "on_close",
+        source: :server,
+        doc:
+          "The event configured by the `on_close` attribute, pushed with `%{id, value, values}` whenever an open list closes. Requires a connected LiveView."
+      },
+      %Meta.Event{
         name: "fl:select:change",
         source: :client,
         doc:
           "Dispatched on the root whenever the selection changes. Bubbles up the DOM. The event `detail` is a map with `id`, `value`, and `values`."
+      },
+      %Meta.Event{
+        name: "fl:select:highlight",
+        source: :client,
+        doc:
+          "Dispatched on the root whenever the highlighted option changes while the list is open, whether or not `on_highlight` is set. Bubbles up the DOM. The event `detail` is a map with `id`, `value`, and `values`; `value` is `nil` when no option is highlighted."
+      },
+      %Meta.Event{
+        name: "fl:select:close",
+        source: :client,
+        doc:
+          "Dispatched on the root whenever an open list closes, whether or not `on_close` is set. Bubbles up the DOM. The event `detail` is a map with `id`, `value`, and `values` for the current selection."
       }
     ]
   end
@@ -1532,7 +1568,9 @@ defmodule FlintUI.Base.Select do
         "data-search-placeholder" =>
           Map.get(assigns, :search_placeholder) || Map.get(assigns, :placeholder),
         "data-remove-label" => Map.get(assigns, :remove_label, "Remove"),
-        "data-on-change" => Map.get(assigns, :on_change)
+        "data-on-change" => Map.get(assigns, :on_change),
+        "data-on-highlight" => Map.get(assigns, :on_highlight),
+        "data-on-close" => Map.get(assigns, :on_close)
       },
       label_group: %{
         "data-part" => "label_group"
@@ -2023,6 +2061,16 @@ defmodule FlintUI.Base.Select do
     default: nil,
     doc:
       "The server event pushed when the selection changes. The payload is a map with `id`, `value`, and `values`."
+
+  attr :on_highlight, :string,
+    default: nil,
+    doc:
+      "The server event pushed when the highlighted option changes while the list is open. The payload is a map with `id`, `value`, and `values`. `value` is the highlighted option's value, or `nil` when no option is highlighted. Highlighting never changes the selection and the initial highlight when opening is not pushed. Requires a connected LiveView."
+
+  attr :on_close, :string,
+    default: nil,
+    doc:
+      "The server event pushed whenever an open list closes, including after a selection, `Escape`, an outside click, `Tab`, or a JS command. The payload is a map with `id`, `value`, and `values` for the committed selection. `on_change` is pushed before `on_close` when selecting an option closes the list. Requires a connected LiveView."
 
   attr :rest, :global,
     doc: "Additional HTML and LiveView attributes, rendered on the root element."

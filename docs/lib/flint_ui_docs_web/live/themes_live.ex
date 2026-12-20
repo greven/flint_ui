@@ -90,7 +90,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
     {:noreply,
      socket
      |> assign(settings: settings, history: [], future: [])
-     |> push_preview()}
+     |> push_apply()}
   end
 
   def handle_event("themes_undo", _params, socket) do
@@ -103,7 +103,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
            history: rest,
            future: [socket.assigns.settings | socket.assigns.future]
          )
-         |> push_preview()}
+         |> push_apply()}
 
       [] ->
         {:noreply, socket}
@@ -120,7 +120,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
            history: [socket.assigns.settings | socket.assigns.history],
            future: rest
          )
-         |> push_preview()}
+         |> push_apply()}
 
       [] ->
         {:noreply, socket}
@@ -138,7 +138,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
          history: [socket.assigns.settings | socket.assigns.history],
          future: []
        )
-       |> push_preview()}
+       |> push_apply()}
     end
   end
 
@@ -150,7 +150,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
        history: [socket.assigns.settings | socket.assigns.history],
        future: []
      )
-     |> push_preview()}
+     |> push_apply()}
   end
 
   defp field_for_id("themes-theme"), do: :theme
@@ -175,13 +175,13 @@ defmodule FlintUIDocsWeb.ThemesLive do
         history: [settings | socket.assigns.history],
         future: []
       )
-      |> push_preview()
+      |> push_apply()
     else
       socket
     end
   end
 
-  defp push_preview(socket), do: push_event(socket, "themes_apply", socket.assigns.settings)
+  defp push_apply(socket), do: push_event(socket, "themes_apply", socket.assigns.settings)
 
   defp random_settings(current) do
     Map.merge(current, %{
@@ -231,11 +231,62 @@ defmodule FlintUIDocsWeb.ThemesLive do
             const value = localStorage.getItem(key)
             if (value) stored[field] = value
           }
-          this.pushEvent("themes_restore", stored)
+
+          this.committed = JSON.parse(this.el.dataset.themeSettings)
+          this.preview = null
+          this.controller = new AbortController()
+
+          this.el.addEventListener(
+            "fl:select:highlight",
+            (event) => {
+              const field = event.target.dataset.themeField
+              if (!field || !this.committed) return
+
+              const value = event.detail.value
+              if (value == null) {
+                this.setPreview(null)
+                return
+              }
+
+              const candidate = { ...(this.preview || this.committed), [field]: value }
+              const unchanged = Object.keys(this.committed).every(
+                (key) => candidate[key] === this.committed[key],
+              )
+
+              this.setPreview(unchanged ? null : candidate)
+            },
+            { signal: this.controller.signal },
+          )
+
+          this.el.addEventListener(
+            "fl:select:close",
+            (event) => {
+              const field = event.target.dataset.themeField
+              const changed = field && event.detail.value !== this.committed[field]
+
+              if (!changed) this.setPreview(null)
+            },
+            { signal: this.controller.signal },
+          )
 
           this.handleEvent("themes_apply", (settings) => {
+            this.committed = settings
+            this.preview = null
             window.dispatchEvent(new CustomEvent("phx:set-theme-preview", { detail: settings }))
           })
+
+          this.pushEvent("themes_restore", stored)
+        },
+        setPreview(preview) {
+          if (preview === this.preview) return
+
+          this.preview = preview
+          window.dispatchEvent(
+            new CustomEvent("phx:preview-theme", { detail: preview || this.committed }),
+          )
+        },
+        destroyed() {
+          this.controller.abort()
         }
       }
     </script>
@@ -253,6 +304,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
             id="theme-preview-bar"
             label="Theme preview controls"
             phx-hook=".ThemesPreview"
+            data-theme-settings={JSON.encode!(@settings)}
             class="fl-w-full fl-flex fl-flex-wrap fl-items-center fl-justify-between fl-gap-md fl-border-b fl-border-default fl-bg-surface fl-px-lg fl-py-sm"
             style="min-block-size: 3.125rem;"
           >
@@ -295,6 +347,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 id="themes-theme"
                 name="theme"
                 aria-label="Theme"
+                data-theme-field="theme"
                 class="fl-w-44"
                 value={@settings.theme}
                 options={@theme_options}
@@ -348,6 +401,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         id={"themes-#{color.field}"}
                         name={Atom.to_string(color.field)}
                         aria-label={"#{color.label} color"}
+                        data-theme-field={Atom.to_string(color.field)}
                         value={Map.get(@settings, color.field)}
                         options={color.options}
                         on_change="themes_setting"
@@ -381,6 +435,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 id="themes-radius"
                 name="radius"
                 aria-label="Theme radius"
+                data-theme-field="radius"
                 class="fl-w-44"
                 value={@settings.radius}
                 options={@radius_options}
@@ -399,6 +454,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 id="themes-icon-set"
                 name="icon_set"
                 aria-label="Icon set"
+                data-theme-field="icon_set"
                 class="fl-w-44"
                 value={@settings.icon_set}
                 options={@icon_sets}
@@ -431,8 +487,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 label="Color scheme"
                 value={@settings.scheme}
                 on_change="themes_setting"
-                active_variant="surface"
-                surface="soft"
+                active_variant="subtle"
+                surface="transparent"
                 square
               >
                 <:toggle

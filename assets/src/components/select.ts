@@ -15,6 +15,8 @@ import { awaitAnimationsPromise } from "../lib/util";
 
 enum Events {
   Change = "fl:select:change",
+  Highlight = "fl:select:highlight",
+  Close = "fl:select:close",
 }
 
 type SelectState = "open" | "closed";
@@ -32,6 +34,7 @@ interface OpenOptions {
 
 interface CloseOptions {
   returnFocus?: boolean;
+  notify?: boolean;
 }
 
 const DEFAULT_OFFSET = 4;
@@ -146,10 +149,12 @@ export class Select extends FlintHook {
   private nextCreatedId = 0;
   private query = "";
   private activeId: string | null = null;
+  private highlightedValue: string | null = null;
   private typeahead = "";
   private typeaheadTimer: number | null = null;
   private searchTimer: number | null = null;
   private lastSearchQuery: string | null = null;
+  private suppressHighlight = false;
 
   private composing = false;
   private suppressInput = false;
@@ -170,6 +175,8 @@ export class Select extends FlintHook {
   private searchPlaceholder = "";
   private removeLabel = "Remove";
   private onChange = "";
+  private onHighlight = "";
+  private onClose = "";
 
   private get search(): HTMLInputElement | null {
     return this.parts.search instanceof HTMLInputElement
@@ -294,6 +301,8 @@ export class Select extends FlintHook {
       this.el.dataset.searchPlaceholder || this.placeholder;
     this.removeLabel = this.el.dataset.removeLabel || "Remove";
     this.onChange = this.el.dataset.onChange || "";
+    this.onHighlight = this.el.dataset.onHighlight || "";
+    this.onClose = this.el.dataset.onClose || "";
   }
 
   private readServerValues(): string[] {
@@ -339,15 +348,18 @@ export class Select extends FlintHook {
         this.open({ focus: true });
         return { ok: true, result: { open: this.state === "open" } };
       },
-      close: () => {
-        this.close({ returnFocus: true });
+      close: (_payload, context) => {
+        this.close({ returnFocus: true, notify: context.notify });
         return { ok: true, result: { open: this.state === "open" } };
       },
-      toggle: () => {
+      toggle: (_payload, context) => {
         if (this.disabled && this.state !== "open")
           return commandError("disabled");
-        if (this.state === "open") this.close({ returnFocus: true });
-        else this.open({ focus: true });
+        if (this.state === "open") {
+          this.close({ returnFocus: true, notify: context.notify });
+        } else {
+          this.open({ focus: true });
+        }
         return { ok: true, result: { open: this.state === "open" } };
       },
       set: (payload, context) => this.setCommand(payload, context),
@@ -498,7 +510,7 @@ export class Select extends FlintHook {
     }
 
     if (this.disabled && wasOpen) {
-      this.close({ returnFocus: false });
+      this.close({ returnFocus: false, notify: false });
       return;
     }
 
@@ -1325,7 +1337,9 @@ export class Select extends FlintHook {
     }
   }
 
-  private setActive(option: HTMLElement | null): void {
+  private setActive(option: HTMLElement | null, notify = true): void {
+    const previous = this.highlightedValue;
+
     for (const candidate of this.optionCandidates()) {
       candidate.removeAttribute("data-active");
     }
@@ -1336,10 +1350,18 @@ export class Select extends FlintHook {
 
     if (!option) {
       this.activeId = null;
+      this.highlightedValue = null;
+      if (notify && this.state === "open" && !this.suppressHighlight) {
+        this.emitHighlight(null, previous);
+      }
       return;
     }
 
     this.activeId = option.id || null;
+    this.highlightedValue =
+      option.getAttribute("data-part") === "option"
+        ? (option.dataset.value ?? null)
+        : null;
     option.setAttribute("data-active", "");
     this.activeSearch?.setAttribute("aria-activedescendant", option.id);
 
@@ -1347,6 +1369,10 @@ export class Select extends FlintHook {
       option.scrollIntoView?.({ block: "nearest" });
     } catch {
       // JSDOM and older browsers may not implement scrolling.
+    }
+
+    if (notify && this.state === "open" && !this.suppressHighlight) {
+      this.emitHighlight(this.highlightedValue, previous);
     }
   }
 
@@ -1369,23 +1395,23 @@ export class Select extends FlintHook {
     this.setActive(options[next] ?? null);
   }
 
-  private setInitialActive(target: ActiveTarget): void {
+  private setInitialActive(target: ActiveTarget, notify = true): void {
     const options = this.visibleOptions();
 
     if (target === "last") {
-      this.setActive(options[options.length - 1] ?? null);
+      this.setActive(options[options.length - 1] ?? null, notify);
       return;
     }
 
     if (target === "first") {
-      this.setActive(options[0] ?? null);
+      this.setActive(options[0] ?? null, notify);
       return;
     }
 
     const selected = options.find((option) =>
       this.values.includes(this.optionValue(option)),
     );
-    this.setActive(selected ?? options[0] ?? null);
+    this.setActive(selected ?? options[0] ?? null, notify);
   }
 
   private setState(state: SelectState): void {
@@ -1474,8 +1500,10 @@ export class Select extends FlintHook {
       : "";
 
     this.updateInputValue();
+    this.suppressHighlight = true;
     this.applyFilter();
-    this.setInitialActive(options.active ?? "selected");
+    this.setInitialActive(options.active ?? "selected", false);
+    this.suppressHighlight = false;
     const alignItem = this.shouldAlignItem(options);
     this.itemAligned = alignItem;
     this.setState("open");
@@ -1546,6 +1574,8 @@ export class Select extends FlintHook {
         }
       });
     }
+
+    this.emitClose(options.notify !== false);
   }
 
   private restoreOpenContent(): void {
@@ -1568,6 +1598,7 @@ export class Select extends FlintHook {
     this.updateAnchorWidth();
     this.setActive(
       this.optionById(this.activeId) ?? this.visibleOptions()[0] ?? null,
+      false,
     );
   }
 
@@ -1706,11 +1737,7 @@ export class Select extends FlintHook {
     this.updateHiddenInputs();
     this.el.toggleAttribute("data-filled", this.values.length > 0);
 
-    const payload = {
-      id: this.el.id,
-      value: this.multiple ? null : (this.values[0] ?? null),
-      values: [...this.values],
-    };
+    const payload = this.selectionPayload();
 
     this.el.dispatchEvent(
       new CustomEvent(Events.Change, { bubbles: true, detail: payload }),
@@ -1727,6 +1754,44 @@ export class Select extends FlintHook {
       signal.dispatchEvent(new Event("input", { bubbles: true }));
       signal.dispatchEvent(new Event("change", { bubbles: true }));
       this.suppressInput = false;
+    }
+  }
+
+  private selectionPayload() {
+    return {
+      id: this.el.id,
+      value: this.multiple ? null : (this.values[0] ?? null),
+      values: [...this.values],
+    };
+  }
+
+  private emitClose(notify = true): void {
+    const payload = this.selectionPayload();
+
+    this.el.dispatchEvent(
+      new CustomEvent(Events.Close, { bubbles: true, detail: payload }),
+    );
+
+    if (this.onClose && notify) {
+      this.pushEvent(this.onClose, payload);
+    }
+  }
+
+  private emitHighlight(value: string | null, previous: string | null): void {
+    if (value === previous) return;
+
+    const payload = {
+      id: this.el.id,
+      value,
+      values: [...this.values],
+    };
+
+    this.el.dispatchEvent(
+      new CustomEvent(Events.Highlight, { bubbles: true, detail: payload }),
+    );
+
+    if (this.onHighlight) {
+      this.pushEvent(this.onHighlight, payload);
     }
   }
 

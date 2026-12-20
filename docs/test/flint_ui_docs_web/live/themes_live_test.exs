@@ -74,7 +74,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
              ~s(#themes-scheme [data-part="item"][data-value="light"][aria-checked="false"])
            )
 
-    assert has_element?(view, ~s(#themes-scheme[data-surface="soft"]))
+    assert has_element?(view, ~s(#themes-scheme[data-surface="transparent"]))
 
     for {value, icon} <- [
           {"light", "fl-icon-light"},
@@ -85,6 +85,22 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
                view,
                ~s(#themes-scheme [data-part="item"][data-value="#{value}"] [data-element="icon"][class~="#{icon}"])
              )
+    end
+
+    assert has_element?(view, "#theme-preview-bar[data-theme-settings]")
+
+    for {id, field} <- [
+          {"themes-theme", "theme"},
+          {"themes-radius", "radius"},
+          {"themes-icon-set", "icon_set"},
+          {"themes-primary", "primary"},
+          {"themes-neutral", "neutral"},
+          {"themes-success", "success"},
+          {"themes-info", "info"},
+          {"themes-warning", "warning"},
+          {"themes-danger", "danger"}
+        ] do
+      assert has_element?(view, ~s(##{id}[data-theme-field="#{field}"]))
     end
 
     assert has_element?(view, ~s([data-element="icon"][class~="fl-icon-key"]))
