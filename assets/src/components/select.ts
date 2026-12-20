@@ -1860,6 +1860,15 @@ export class Select extends FlintHook {
   }
 
   private handleFocusIn = (event: FocusEvent): void => {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement) || target !== this.search) return;
+
+    if (target.readOnly) {
+      // Browsers select a read-only input's text on focus; the label is not editable.
+      target.setSelectionRange(0, 0);
+      return;
+    }
+
     if (
       !this.searchable ||
       this.searchMode === "popup" ||
@@ -1867,15 +1876,14 @@ export class Select extends FlintHook {
     )
       return;
 
-    const target = event.target;
-    if (target !== this.search || this.values.length === 0) return;
+    if (this.values.length === 0) return;
 
     // Select the closed select's label so typing replaces instead of appending.
     requestAnimationFrame(() => {
       if (document.activeElement !== target) return;
 
       try {
-        (target as HTMLInputElement).select();
+        target.select();
       } catch {
         // Selection is a convenience; the input still focuses.
       }

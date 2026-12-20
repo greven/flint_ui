@@ -46,13 +46,21 @@ defmodule FlintUI.Styled.Group do
           default: "none",
           resolved: ["none"],
           doc:
-            "Set a surface to wrap the group in a padded, bordered shell; `none` (the default) leaves it bare. `solid` is the base surface, `soft` and `strong` step up the neutral ladder, and `transparent` keeps the frame without a fill. The shell composes with `attached`."
+            "Set a surface to wrap the group in a padded, bordered shell; `none` (the default) leaves it bare. `solid` is the base surface, `soft` and `strong` step up the neutral ladder, and `transparent` keeps the frame without a fill. The shell composes with `attached`, stays on the control height scale for `size`, and derives the inset controls' corners from `radius`."
         ),
         Prop.new(
           name: :size,
           values: ["xs", "sm", "md", "lg", "xl"],
           default: "md",
-          doc: "The group spacing, cascaded onto the child controls."
+          doc:
+            "The group spacing and control height scale. With `surface`, the shell takes this overall height and insets direct controls to fit."
+        ),
+        Prop.new(
+          name: :radius,
+          values: ["none", "xs", "sm", "md", "lg", "xl"],
+          default: "md",
+          doc:
+            "The corner radius of the surface shell, following the shared radius scale. Direct controls are inset and get the matching concentric radius."
         )
       ]
     }

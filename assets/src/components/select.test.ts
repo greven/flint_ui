@@ -1450,6 +1450,16 @@ describe("Select hook", () => {
     expect(hiddenValues(el)).toEqual(["us"]);
   });
 
+  it("collapses the text selection when a read-only trigger is focused", () => {
+    const { search } = setup();
+
+    search.setSelectionRange(0, search.value.length);
+    search.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+
+    expect(search.selectionStart).toBe(0);
+    expect(search.selectionEnd).toBe(0);
+  });
+
   it("pushes the configured change event", async () => {
     const { el, hook } = setup({ onChange: "select_changed" });
     const pushEvent = vi.spyOn(hook, "pushEvent").mockImplementation(async () => {});

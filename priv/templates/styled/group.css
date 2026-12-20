@@ -85,6 +85,11 @@
         line-height: var(--fl-control-line-height-xl);
     }
 
+    [data-element="group"][data-group][data-surface] > [data-control] {
+        block-size: calc(var(--_group-control-height) - var(--_group-shell-inset) * 2);
+        border-radius: max(0px, calc(var(--_group-shell-radius) - var(--_group-shell-inset)));
+    }
+
     /* Attached: children overlap by 1px so one opaque border seam shows; the
      * hovered or focused child is raised to win it. */
     [data-element="group"][data-attached] {
@@ -150,11 +155,50 @@
 
     /* Surface: a padded shell; `soft`/`strong` step up the neutral ladder. */
     [data-element="group"][data-surface] {
+        --_group-control-height: var(--fl-control-height-md);
+        --_group-shell-inset: calc(var(--fl-group-padding) + 1px);
+        --_group-shell-radius: var(--fl-radius-md);
         padding: var(--fl-group-padding);
         border: 1px solid var(--fl-color-border);
-        border-radius: var(--fl-radius-lg);
+        border-radius: var(--_group-shell-radius);
         background: var(--fl-group-surface);
         color: var(--fl-color-text);
+    }
+
+    [data-element="group"][data-group][data-surface][data-size="xs"] {
+        --_group-control-height: var(--fl-control-height-xs);
+    }
+
+    [data-element="group"][data-group][data-surface][data-size="sm"] {
+        --_group-control-height: var(--fl-control-height-sm);
+    }
+
+    [data-element="group"][data-group][data-surface][data-size="lg"] {
+        --_group-control-height: var(--fl-control-height-lg);
+    }
+
+    [data-element="group"][data-group][data-surface][data-size="xl"] {
+        --_group-control-height: var(--fl-control-height-xl);
+    }
+
+    [data-element="group"][data-group][data-surface][data-radius="none"] {
+        --_group-shell-radius: 0px;
+    }
+
+    [data-element="group"][data-group][data-surface][data-radius="xs"] {
+        --_group-shell-radius: var(--fl-radius-xs);
+    }
+
+    [data-element="group"][data-group][data-surface][data-radius="sm"] {
+        --_group-shell-radius: var(--fl-radius-sm);
+    }
+
+    [data-element="group"][data-group][data-surface][data-radius="lg"] {
+        --_group-shell-radius: var(--fl-radius-lg);
+    }
+
+    [data-element="group"][data-group][data-surface][data-radius="xl"] {
+        --_group-shell-radius: var(--fl-radius-xl);
     }
 
     [data-element="group"][data-surface="solid"] {

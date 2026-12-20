@@ -1,0 +1,28 @@
+@layer components {
+    /* Disclosure indicator. The owning popup supplies trigger state and ARIA. */
+    [data-element="button"][data-button] > [data-part="indicator"] {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        inline-size: var(--fl-icon-size);
+        block-size: var(--fl-icon-size);
+        color: var(--fl-color-text-muted);
+        transition: transform var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="button"][data-button] > [data-part="indicator"] svg {
+        inline-size: 100%;
+        block-size: 100%;
+    }
+
+    [data-element="button"][data-button][aria-expanded="true"] > [data-part="indicator"] {
+        transform: rotate(180deg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-element="button"][data-button] > [data-part="indicator"] {
+            transition: none;
+        }
+    }
+}

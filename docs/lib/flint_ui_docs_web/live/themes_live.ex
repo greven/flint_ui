@@ -3,11 +3,18 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
   use FlintUIDocsWeb, :live_view
 
+  alias FlintUIDocs.ThemePreview
+
   @icon_sets [
     %{value: "lucide", label: "Lucide", icon: "lucide-feather"},
     %{value: "heroicons", label: "Heroicons", icon: "hero-shield-check"},
     %{value: "phosphor", label: "Phosphor", icon: "ph-shooting-star-duotone"}
   ]
+
+  @theme_options ThemePreview.theme_options()
+  @radius_options ThemePreview.radius_options()
+  @scheme_options ThemePreview.scheme_options()
+  @color_groups ThemePreview.color_groups()
 
   @manifest [
     %{id: "jack", name: "Jack Shephard", seat: "23A", status: "Alive", color: "success"},
@@ -42,8 +49,14 @@ defmodule FlintUIDocsWeb.ThemesLive do
       socket
       |> assign(
         page_title: "Themes",
+        settings: ThemePreview.defaults(),
+        history: [],
+        future: [],
         icon_sets: @icon_sets,
-        icon_set: "lucide",
+        theme_options: @theme_options,
+        radius_options: @radius_options,
+        scheme_options: @scheme_options,
+        color_groups: @color_groups,
         manifest: @manifest,
         country_islands: @country_islands,
         status: @status
@@ -53,29 +66,175 @@ defmodule FlintUIDocsWeb.ThemesLive do
   end
 
   @impl true
-  def handle_event("themes_icon_set", %{"value" => icon_set}, socket)
-      when icon_set in ["lucide", "heroicons", "phosphor"] do
-    {:noreply, assign(socket, :icon_set, icon_set)}
+  def handle_event("themes_setting", %{"id" => id, "value" => value}, socket) do
+    case field_for_id(id) do
+      nil -> {:noreply, socket}
+      field -> {:noreply, put_setting(socket, field, value)}
+    end
   end
 
-  def handle_event("themes_icon_set", _params, socket), do: {:noreply, socket}
+  def handle_event("themes_setting", _params, socket), do: {:noreply, socket}
+
+  def handle_event("themes_restore", params, socket) do
+    settings =
+      Enum.reduce(ThemePreview.fields(), ThemePreview.defaults(), fn field, acc ->
+        value = Map.get(params, Atom.to_string(field))
+
+        if ThemePreview.valid_value?(field, value) do
+          Map.put(acc, field, value)
+        else
+          acc
+        end
+      end)
+
+    {:noreply,
+     socket
+     |> assign(settings: settings, history: [], future: [])
+     |> push_preview()}
+  end
+
+  def handle_event("themes_undo", _params, socket) do
+    case socket.assigns.history do
+      [previous | rest] ->
+        {:noreply,
+         socket
+         |> assign(
+           settings: previous,
+           history: rest,
+           future: [socket.assigns.settings | socket.assigns.future]
+         )
+         |> push_preview()}
+
+      [] ->
+        {:noreply, socket}
+    end
+  end
+
+  def handle_event("themes_redo", _params, socket) do
+    case socket.assigns.future do
+      [next | rest] ->
+        {:noreply,
+         socket
+         |> assign(
+           settings: next,
+           history: [socket.assigns.settings | socket.assigns.history],
+           future: rest
+         )
+         |> push_preview()}
+
+      [] ->
+        {:noreply, socket}
+    end
+  end
+
+  def handle_event("themes_reset", _params, socket) do
+    if socket.assigns.settings == ThemePreview.defaults() do
+      {:noreply, socket}
+    else
+      {:noreply,
+       socket
+       |> assign(
+         settings: ThemePreview.defaults(),
+         history: [socket.assigns.settings | socket.assigns.history],
+         future: []
+       )
+       |> push_preview()}
+    end
+  end
+
+  def handle_event("themes_randomize", _params, socket) do
+    {:noreply,
+     socket
+     |> assign(
+       settings: random_settings(socket.assigns.settings),
+       history: [socket.assigns.settings | socket.assigns.history],
+       future: []
+     )
+     |> push_preview()}
+  end
+
+  defp field_for_id("themes-theme"), do: :theme
+  defp field_for_id("themes-scheme"), do: :scheme
+  defp field_for_id("themes-icon-set"), do: :icon_set
+  defp field_for_id("themes-radius"), do: :radius
+  defp field_for_id("themes-primary"), do: :primary
+  defp field_for_id("themes-neutral"), do: :neutral
+  defp field_for_id("themes-success"), do: :success
+  defp field_for_id("themes-info"), do: :info
+  defp field_for_id("themes-warning"), do: :warning
+  defp field_for_id("themes-danger"), do: :danger
+  defp field_for_id(_id), do: nil
+
+  defp put_setting(socket, field, value) do
+    settings = socket.assigns.settings
+
+    if ThemePreview.valid_value?(field, value) and Map.get(settings, field) != value do
+      socket
+      |> assign(
+        settings: Map.put(settings, field, value),
+        history: [settings | socket.assigns.history],
+        future: []
+      )
+      |> push_preview()
+    else
+      socket
+    end
+  end
+
+  defp push_preview(socket), do: push_event(socket, "themes_apply", socket.assigns.settings)
+
+  defp random_settings(current) do
+    Map.merge(current, %{
+      theme: current.theme,
+      icon_set: random_option(@icon_sets, current.icon_set),
+      radius: random_option(@radius_options, current.radius),
+      primary: random_option(ThemePreview.color_options(:primary), current.primary),
+      neutral: random_option(ThemePreview.color_options(:neutral), current.neutral)
+    })
+  end
+
+  defp random_option(options, current) do
+    choices = options |> Enum.map(& &1.value) |> Enum.reject(&(&1 == current))
+
+    Enum.random(if choices == [], do: Enum.map(options, & &1.value), else: choices)
+  end
 
   defp icon_alias(key), do: FlintUI.Icons.icon_name(key)
+
+  defp color_label(groups, field, value) do
+    groups
+    |> Enum.find(&(&1.field == field))
+    |> Map.fetch!(:options)
+    |> Enum.find_value(value, &(&1.value == value && &1.label))
+  end
 
   @impl true
   def render(assigns) do
     ~H"""
-    <script :type={Phoenix.LiveView.ColocatedHook} name=".ThemesIconSet">
+    <script :type={Phoenix.LiveView.ColocatedHook} name=".ThemesPreview">
       export default {
         mounted() {
-          const stored = localStorage.getItem("phx:icon-set")
-          if (stored) this.pushEvent("themes_icon_set", { value: stored })
+          const storageKeys = {
+            scheme: "phx:scheme",
+            theme: "phx:preset",
+            icon_set: "phx:icon-set",
+            radius: "phx:radius",
+            primary: "phx:primary",
+            neutral: "phx:neutral",
+            success: "phx:success",
+            info: "phx:info",
+            warning: "phx:warning",
+            danger: "phx:danger",
+          }
+          const stored = {}
+          for (const [field, key] of Object.entries(storageKeys)) {
+            const value = localStorage.getItem(key)
+            if (value) stored[field] = value
+          }
+          this.pushEvent("themes_restore", stored)
 
-          this.el.addEventListener("fl:select:change", (event) => {
-            const value = event.detail && event.detail.value
-            if (value) {
-              window.dispatchEvent(new CustomEvent("phx:set-icon-set", { detail: value }))
-            }
+          this.handleEvent("themes_apply", (settings) => {
+            window.dispatchEvent(new CustomEvent("phx:set-theme-preview", { detail: settings }))
           })
         }
       }
@@ -93,23 +252,140 @@ defmodule FlintUIDocsWeb.ThemesLive do
           <.group
             id="theme-preview-bar"
             label="Theme preview controls"
-            phx-hook=".ThemesIconSet"
+            phx-hook=".ThemesPreview"
             class="fl-w-full fl-flex fl-flex-wrap fl-items-center fl-justify-between fl-gap-md fl-border-b fl-border-default fl-bg-surface fl-px-lg fl-py-sm"
             style="min-block-size: 3.125rem;"
           >
             <%!-- Left --%>
             <div class="fl-flex fl-flex-wrap fl-items-center fl-gap-sm">
               <.group>
-                <.button icon={icon_alias(:undo)} aria-label="Undo" square />
-                <.button icon={icon_alias(:redo)} aria-label="Redo" square />
-                <.button icon={icon_alias(:reset)} aria-label="Reset" square />
-                <.button icon={icon_alias(:randomize)} aria-label="Randomize" square />
+                <.button
+                  icon={icon_alias(:undo)}
+                  aria-label="Undo"
+                  square
+                  phx-click="themes_undo"
+                  disabled={@history == []}
+                />
+                <.button
+                  icon={icon_alias(:redo)}
+                  aria-label="Redo"
+                  square
+                  phx-click="themes_redo"
+                  disabled={@future == []}
+                />
+                <.button
+                  icon={icon_alias(:reset)}
+                  aria-label="Reset"
+                  square
+                  phx-click="themes_reset"
+                  disabled={@settings == ThemePreview.defaults()}
+                />
+                <.button
+                  icon={icon_alias(:randomize)}
+                  aria-label="Randomize"
+                  square
+                  phx-click="themes_randomize"
+                />
               </.group>
             </div>
 
             <%!-- Right --%>
             <div class="fl-flex fl-flex-wrap fl-items-center fl-gap-sm">
-              <.select id="theme-radius" name="radius" aria-label="Theme Radius" options={[]}>
+              <.select
+                id="themes-theme"
+                name="theme"
+                aria-label="Theme"
+                class="fl-w-44"
+                value={@settings.theme}
+                options={@theme_options}
+                on_change="themes_setting"
+              />
+
+              <.popover
+                id="themes-colors"
+                aria_label="Colors"
+                style="--fl-popover-max-width: min(16rem, calc(100vw - 1rem));"
+              >
+                <.button
+                  variant="surface"
+                  class="fl-w-44 fl-gap-sm"
+                  justify="between"
+                  trigger
+                  aria-label="Colors"
+                >
+                  <span class="fl-inline-flex fl-min-w-0 fl-items-center fl-gap-sm">
+                    <span class="fl-inline-flex fl-shrink-0 fl-items-center fl-gap-xs">
+                      <span
+                        class="fl-size-2 fl-rounded-full"
+                        style={"background: #{ThemePreview.swatch(:primary, @settings.primary)}"}
+                      />
+                      <span
+                        class="fl-size-2 fl-rounded-full"
+                        style={"background: #{ThemePreview.swatch(:neutral, @settings.neutral)}"}
+                      />
+                    </span>
+                    <span class="fl-truncate">
+                      {color_label(@color_groups, :primary, @settings.primary)}, {color_label(
+                        @color_groups,
+                        :neutral,
+                        @settings.neutral
+                      )}
+                    </span>
+                  </span>
+                </.button>
+
+                <:content>
+                  <div
+                    class="fl-flex fl-flex-col fl-gap-md"
+                    style="inline-size: calc(min(16rem, calc(100vw - 1rem)) - var(--fl-spacing-md) * 2);"
+                  >
+                    <div
+                      :for={color <- @color_groups}
+                      class="fl-flex fl-flex-col fl-gap-xs"
+                    >
+                      <span class="fl-text-xs fl-font-medium fl-text-toned">{color.label}</span>
+                      <.select
+                        id={"themes-#{color.field}"}
+                        name={Atom.to_string(color.field)}
+                        aria-label={"#{color.label} color"}
+                        value={Map.get(@settings, color.field)}
+                        options={color.options}
+                        on_change="themes_setting"
+                      >
+                        <:toggle_label :let={option}>
+                          <span class="fl-inline-flex fl-items-center fl-gap-sm">
+                            <span
+                              class="fl-size-2 fl-rounded-full fl-shrink-0"
+                              style={"background: #{ThemePreview.swatch(color.field, option.value)}"}
+                            />
+                            {option.label}
+                          </span>
+                        </:toggle_label>
+
+                        <:option :let={option}>
+                          <span class="fl-inline-flex fl-items-center fl-gap-sm">
+                            <span
+                              class="fl-size-2 fl-rounded-full fl-shrink-0"
+                              style={"background: #{ThemePreview.swatch(color.field, option.value)}"}
+                            />
+                            {option.label}
+                          </span>
+                        </:option>
+                      </.select>
+                    </div>
+                  </div>
+                </:content>
+              </.popover>
+
+              <.select
+                id="themes-radius"
+                name="radius"
+                aria-label="Theme radius"
+                class="fl-w-44"
+                value={@settings.radius}
+                options={@radius_options}
+                on_change="themes_setting"
+              >
                 <:toggle_label :let={option}>
                   <span class="fl-inline-flex fl-items-center fl-gap-sm">
                     <.icon name={icon_alias(:radius)} class="fl-text-muted" />
@@ -123,9 +399,10 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 id="themes-icon-set"
                 name="icon_set"
                 aria-label="Icon set"
-                value={@icon_set}
+                class="fl-w-44"
+                value={@settings.icon_set}
                 options={@icon_sets}
-                on_change="themes_icon_set"
+                on_change="themes_setting"
               >
                 <:toggle_label :let={option}>
                   <span class="fl-inline-flex fl-items-center fl-gap-sm">
@@ -147,6 +424,24 @@ defmodule FlintUIDocsWeb.ThemesLive do
                   </span>
                 </:option>
               </.select>
+
+              <.toggle_group
+                id="themes-scheme"
+                name="scheme"
+                label="Color scheme"
+                value={@settings.scheme}
+                on_change="themes_setting"
+                active_variant="surface"
+                surface="soft"
+                square
+              >
+                <:toggle
+                  :for={option <- @scheme_options}
+                  value={option.value}
+                  icon={icon_alias(option.icon)}
+                  aria_label={option.label}
+                />
+              </.toggle_group>
             </div>
           </.group>
 
@@ -224,7 +519,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         <.loading_text text="Decrypting the manifest..." variant="shimmer" />
                       </.cluster>
                       <.skeleton class="fl-h-4 fl-w-full" />
-                      <.skeleton class="fl-h-4 fl-w-40" />
+                      <.skeleton class="fl-h-4 fl-w-44" />
                     </.stack>
                   </.card>
 

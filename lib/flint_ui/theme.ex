@@ -22,8 +22,8 @@ defmodule FlintUI.Theme do
   """
 
   @themes [
-    %{name: :pastel, css: "themes/pastel.css"},
-    %{name: :modern, css: "themes/modern.css"}
+    %{name: :modern, css: "themes/modern.css"},
+    %{name: :mono, css: "themes/mono.css"}
   ]
 
   @doc "Returns every shipped theme preset."

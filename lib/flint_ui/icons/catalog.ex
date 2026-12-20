@@ -60,7 +60,7 @@ defmodule FlintUI.Icons.Catalog do
       heroicons: "chevron-up",
       phosphor_icons: "caret-up-duotone"
     },
-    close: %{lucide_icons: "x", heroicons: "x-mark", phosphor_icons: "x-duotone"},
+    close: %{lucide_icons: "x", heroicons: "x-mark", phosphor_icons: "x"},
     copy: %{lucide_icons: "copy", heroicons: "clipboard", phosphor_icons: "copy-duotone"},
     copy_check: %{
       lucide_icons: "copy-check",

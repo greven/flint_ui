@@ -26,6 +26,14 @@ defmodule FlintUI.Styled.ToggleGroup do
             "Whether the option buttons are joined into one block with a single seam. The selection behavior is unchanged."
         ),
         Prop.new(
+          name: :surface,
+          values: ["none", "solid", "soft", "strong", "transparent"],
+          default: "none",
+          resolved: ["none"],
+          doc:
+            "Set a surface to wrap the options in a padded, bordered shell. `solid` is the base surface, `soft` and `strong` step up the neutral ladder, and `transparent` keeps the frame without a fill. The shell follows `size` and `radius`, and its inset stays concentric with the options."
+        ),
+        Prop.new(
           name: :variant,
           primitive: :control,
           values: @variants,
@@ -65,7 +73,8 @@ defmodule FlintUI.Styled.ToggleGroup do
           primitive: :control,
           values: ["xs", "sm", "md", "lg", "xl"],
           default: "md",
-          doc: "The option height, padding, and type scale."
+          doc:
+            "The option height, padding, and type scale. With `surface`, the shell takes this overall height and the options inset to fit."
         ),
         Prop.new(
           name: :radius,
@@ -73,7 +82,7 @@ defmodule FlintUI.Styled.ToggleGroup do
           values: ["none", "xs", "sm", "md", "lg", "xl"],
           default: "md",
           doc:
-            "The corner radius of the group, following the shared radius scale. Use `pill` for a fully rounded segmented control."
+            "The corner radius of the group and its surface, following the shared radius scale. Use `pill` for a fully rounded segmented control."
         ),
         Prop.new(
           name: :pill,

@@ -9,7 +9,7 @@ defmodule FlintUI.Styled.Button do
       base: FlintUI.Base.Button,
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add button",
-      css: nil,
+      css: "styled/button.css",
       tokens: [:color, :radius, :font, :spacing, :shadow, :control, :duration, :ease],
       primitives: [:control],
       related: [:group],

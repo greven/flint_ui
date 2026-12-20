@@ -34,6 +34,20 @@ defmodule FlintUI.Base.Button do
         Visit
       </.button>
 
+  Use `trigger` to add a decorative disclosure indicator. The controlling
+  overlay supplies the trigger state and ARIA; the indicator only reflects
+  that state and rotates when the trigger has `aria-expanded="true"`:
+
+      <.button trigger>Filters</.button>
+
+  Replace the default chevron with the `:indicator` slot. Leading and trailing
+  slots remain available for other content:
+
+      <.button trigger>
+        Filters
+        <:indicator><.icon name="lucide-funnel" /></:indicator>
+      </.button>
+
   ## Accessibility
 
   Always provide an accessible name. The content is the name in most cases, so
@@ -171,6 +185,25 @@ defmodule FlintUI.Base.Button do
           value: "boolean",
           description: "Disables the action button. Rendered only for an action button."
         }
+      ],
+      indicator: [
+        %Meta.PartAttr{
+          name: "[data-part]",
+          value: "indicator",
+          description: "The decorative disclosure indicator. Rendered when `trigger` is set."
+        },
+        %Meta.PartAttr{
+          name: "[data-default]",
+          value: "boolean",
+          description:
+            "Present on the default chevron, absent when the `:indicator` slot is used."
+        },
+        %Meta.PartAttr{
+          name: "aria-hidden",
+          value: "true",
+          description:
+            "The indicator is decorative; the button's accessible name comes from its content."
+        }
       ]
     ]
   end
@@ -243,7 +276,12 @@ defmodule FlintUI.Base.Button do
 
     root = if pending_submit?, do: Map.put(root, "data-pending-submit", true), else: root
 
-    %{root: root}
+    indicator = %{
+      "data-part" => "indicator",
+      "aria-hidden" => "true"
+    }
+
+    %{root: root, indicator: indicator}
   end
 
   @doc false
@@ -269,6 +307,12 @@ defmodule FlintUI.Base.Button do
       "Whether the control is pending. Sets `aria-busy`, `aria-disabled`, and `data-loading` while keeping it focusable unless `disabled` is also set. `flint.js` blocks activation, always guard the server event."
   )
 
+  attr(:trigger, :boolean,
+    default: false,
+    doc:
+      "Whether to render the default disclosure indicator. The controlling overlay owns the trigger state and ARIA; this only adds the decorative chevron, which rotates when the button has `aria-expanded=\"true\"`."
+  )
+
   attr(:rest, :global,
     include: ~w(href navigate patch replace method csrf_token target rel download
                 hreflang referrerpolicy name value form formaction formenctype
@@ -280,6 +324,11 @@ defmodule FlintUI.Base.Button do
 
   slot(:inner_block, required: true, doc: "The content of the button.")
 
+  slot(:indicator,
+    doc:
+      "A custom disclosure indicator rendered instead of the default chevron when `trigger` is set."
+  )
+
   @impl true
   def render(assigns) do
     cond do
@@ -289,12 +338,16 @@ defmodule FlintUI.Base.Button do
         ~H"""
         <a {@rest} {@flint_parts[:root]}>
           {render_slot(@inner_block)}
+          {indicator(assigns)}
         </a>
         """
 
       link?(assigns) ->
         ~H"""
-        <.link {@rest} {@flint_parts[:root]}>{render_slot(@inner_block)}</.link>
+        <.link {@rest} {@flint_parts[:root]}>
+          {render_slot(@inner_block)}
+          {indicator(assigns)}
+        </.link>
         """
 
       true ->
@@ -303,8 +356,31 @@ defmodule FlintUI.Base.Button do
         ~H"""
         <button {@rest} type={button_type(assigns)} disabled={@disabled} {@flint_parts[:root]}>
           {render_slot(@inner_block)}
+          {indicator(assigns)}
         </button>
         """
+    end
+  end
+
+  defp indicator(assigns) do
+    if assigns.trigger do
+      ~H"""
+      <span {@flint_parts[:indicator]} data-default={@indicator == []}>
+        <%= if @indicator == [] do %>
+          <svg viewBox="0 0 24 24" fill="none" width="16" height="16" focusable="false">
+            <path
+              d="m6 9 6 6 6-6"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+            />
+          </svg>
+        <% else %>
+          {render_slot(@indicator)}
+        <% end %>
+      </span>
+      """
     end
   end
 

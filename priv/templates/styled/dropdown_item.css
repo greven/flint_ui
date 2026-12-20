@@ -1,5 +1,6 @@
 @layer components {
     /* Dropdown item. Inputs: `--fl-dropdown-item-text`, `-highlight`, `-accent`. */
+    /* Inset by the list padding and shell border, so derive the row radius from the menu shell. */
     [data-element="dropdown_item"][data-dropdown_item],
     [data-element="dropdown_sub"][data-dropdown_sub] {
         box-sizing: border-box;
@@ -11,7 +12,7 @@
         margin: 0;
         padding: var(--fl-spacing-xs) var(--fl-spacing-sm);
         border: 0;
-        border-radius: var(--fl-radius-sm);
+        border-radius: max(0px, calc(var(--fl-radius-lg) - calc(var(--fl-spacing) * 1.5) - 1px));
         background-color: transparent;
         color: var(--fl-dropdown-item-text, var(--fl-color-text-toned));
         font-family: var(--fl-font-sans);

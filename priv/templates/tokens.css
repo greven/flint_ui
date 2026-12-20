@@ -157,15 +157,15 @@
 
     /* Unified radius scale. Change `--fl-radius` to retune every component. */
 
-    --fl-radius: 0.125rem;
+    --fl-radius: 0.25rem;
 
-    --fl-radius-xs: calc(var(--fl-radius) * 1);
-    --fl-radius-sm: calc(var(--fl-radius) * 2);
-    --fl-radius-md: calc(var(--fl-radius) * 3);
-    --fl-radius-lg: calc(var(--fl-radius) * 4);
-    --fl-radius-xl: calc(var(--fl-radius) * 5);
-    --fl-radius-2xl: calc(var(--fl-radius) * 6);
-    --fl-radius-3xl: calc(var(--fl-radius) * 12);
+    --fl-radius-xs: calc(var(--fl-radius) * 0.5);
+    --fl-radius-sm: var(--fl-radius);
+    --fl-radius-md: calc(var(--fl-radius) * 1.5);
+    --fl-radius-lg: calc(var(--fl-radius) * 2);
+    --fl-radius-xl: calc(var(--fl-radius) * 3);
+    --fl-radius-2xl: calc(var(--fl-radius) * 4);
+    --fl-radius-3xl: calc(var(--fl-radius) * 6);
     --fl-radius-full: 9999px;
 
     --fl-control-radius: var(--fl-radius-md);

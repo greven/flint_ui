@@ -11,66 +11,135 @@
     </script>
     <script>
       (() => {
+        const root = document.documentElement;
+        const defaults = <%= raw(JSON.encode!(FlintUIDocs.ThemePreview.defaults())) %>;
+        const neutralRamps = <%= raw(JSON.encode!(FlintUIDocs.ThemePreview.neutral_tokens())) %>;
+        const primaryHues = <%= raw(JSON.encode!(FlintUI.Palette.known_hue_names())) %>;
+        const hueRoles = <%= raw(JSON.encode!(FlintUIDocs.ThemePreview.hue_fields())) %>;
+        const neutralShades = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+        const hueSuffixes = ["", "-on", "-text", "-soft", "-soft-border"];
+        const iconSets = ["lucide", "heroicons", "phosphor"];
+
         const setScheme = (scheme) => {
           if (scheme === "system") {
             localStorage.removeItem("phx:scheme");
-            document.documentElement.removeAttribute("data-color-scheme");
+            root.removeAttribute("data-color-scheme");
           } else {
             localStorage.setItem("phx:scheme", scheme);
-            document.documentElement.setAttribute("data-color-scheme", scheme);
+            root.setAttribute("data-color-scheme", scheme);
           }
         };
         const setPreset = (preset) => {
           if (!preset || preset === "default") {
             localStorage.removeItem("phx:preset");
-            document.documentElement.removeAttribute("data-theme");
+            root.removeAttribute("data-theme");
           } else {
             localStorage.setItem("phx:preset", preset);
-            document.documentElement.setAttribute("data-theme", preset);
+            root.setAttribute("data-theme", preset);
           }
         };
         const setPalette = (palette) => {
           if (!palette || palette === "default") {
             localStorage.removeItem("phx:palette");
-            document.documentElement.removeAttribute("data-palette");
+            root.removeAttribute("data-palette");
           } else {
             localStorage.setItem("phx:palette", palette);
-            document.documentElement.setAttribute("data-palette", palette);
+            root.setAttribute("data-palette", palette);
           }
         };
-        const iconSets = ["lucide", "heroicons", "phosphor"];
         const setIconSet = (iconSet) => {
           if (!iconSet || iconSet === "lucide" || !iconSets.includes(iconSet)) {
             localStorage.removeItem("phx:icon-set");
-            document.documentElement.removeAttribute("data-icon-set");
+            root.removeAttribute("data-icon-set");
           } else {
             localStorage.setItem("phx:icon-set", iconSet);
-            document.documentElement.setAttribute("data-icon-set", iconSet);
+            root.setAttribute("data-icon-set", iconSet);
           }
         };
-        if (!document.documentElement.hasAttribute("data-color-scheme")) {
-          setScheme(localStorage.getItem("phx:scheme") || "system");
+        const setRadius = (radius) => {
+          if (!radius || radius === defaults.radius) {
+            localStorage.removeItem("phx:radius");
+            root.style.removeProperty("--fl-radius");
+          } else {
+            localStorage.setItem("phx:radius", radius);
+            root.style.setProperty("--fl-radius", radius);
+          }
+        };
+        const setHueRole = (role, hue) => {
+          if (!hue || hue === defaults[role] || !primaryHues.includes(hue)) {
+            localStorage.removeItem(`phx:${role}`);
+            hueSuffixes.forEach((suffix) =>
+              root.style.removeProperty(`--fl-color-${role}${suffix}`),
+            );
+          } else {
+            localStorage.setItem(`phx:${role}`, hue);
+            hueSuffixes.forEach((suffix) =>
+              root.style.setProperty(
+                `--fl-color-${role}${suffix}`,
+                `var(--fl-color-${hue}${suffix})`,
+              ),
+            );
+          }
+        };
+        const setNeutral = (neutral) => {
+          if (!neutral || neutral === defaults.neutral || !neutralRamps[neutral]) {
+            localStorage.removeItem("phx:neutral");
+            neutralShades.forEach((shade) =>
+              root.style.removeProperty(`--fl-color-gray-${shade}`),
+            );
+          } else {
+            localStorage.setItem("phx:neutral", neutral);
+            Object.entries(neutralRamps[neutral]).forEach(([property, value]) =>
+              root.style.setProperty(property, value),
+            );
+          }
+        };
+        if (!root.hasAttribute("data-color-scheme")) {
+          setScheme(localStorage.getItem("phx:scheme") || defaults.scheme);
         }
-        if (!document.documentElement.hasAttribute("data-theme")) {
-          setPreset(localStorage.getItem("phx:preset") || "default");
+        if (!root.hasAttribute("data-theme")) {
+          setPreset(localStorage.getItem("phx:preset") || defaults.theme);
         }
-        if (!document.documentElement.hasAttribute("data-palette")) {
+        if (!root.hasAttribute("data-palette")) {
           setPalette(localStorage.getItem("phx:palette") || "default");
         }
-        if (!document.documentElement.hasAttribute("data-icon-set")) {
-          setIconSet(localStorage.getItem("phx:icon-set") || "lucide");
+        if (!root.hasAttribute("data-icon-set")) {
+          setIconSet(localStorage.getItem("phx:icon-set") || defaults.icon_set);
         }
+        setRadius(localStorage.getItem("phx:radius") || defaults.radius);
+        hueRoles.forEach((role) =>
+          setHueRole(role, localStorage.getItem(`phx:${role}`) || defaults[role]),
+        );
+        setNeutral(localStorage.getItem("phx:neutral") || defaults.neutral);
+
         window.addEventListener("storage", (e) => {
-          if (e.key === "phx:scheme") setScheme(e.newValue || "system");
-          if (e.key === "phx:preset") setPreset(e.newValue || "default");
+          if (e.key === "phx:scheme") setScheme(e.newValue || defaults.scheme);
+          if (e.key === "phx:preset") setPreset(e.newValue || defaults.theme);
           if (e.key === "phx:palette") setPalette(e.newValue || "default");
-          if (e.key === "phx:icon-set") setIconSet(e.newValue || "lucide");
+          if (e.key === "phx:icon-set") setIconSet(e.newValue || defaults.icon_set);
+          if (e.key === "phx:radius") setRadius(e.newValue || defaults.radius);
+          if (e.key === "phx:neutral") setNeutral(e.newValue || defaults.neutral);
+          hueRoles.forEach((role) => {
+            if (e.key === `phx:${role}`) {
+              setHueRole(role, e.newValue || defaults[role]);
+            }
+          });
         });
 
-        window.addEventListener("phx:set-scheme", (e) => setScheme(e.target.dataset.phxScheme));
-        window.addEventListener("phx:set-preset", (e) => setPreset(e.target.dataset.phxPreset));
-        window.addEventListener("phx:set-palette", (e) => setPalette(e.target.dataset.phxPalette));
+        const applyPreview = (settings) => {
+          setScheme(settings.scheme);
+          setPreset(settings.theme);
+          setIconSet(settings.icon_set);
+          setRadius(settings.radius);
+          hueRoles.forEach((role) => setHueRole(role, settings[role]));
+          setNeutral(settings.neutral);
+        };
+
+        window.addEventListener("phx:set-scheme", (e) => setScheme(e.detail));
+        window.addEventListener("phx:set-preset", (e) => setPreset(e.detail));
+        window.addEventListener("phx:set-palette", (e) => setPalette(e.detail));
         window.addEventListener("phx:set-icon-set", (e) => setIconSet(e.detail));
+        window.addEventListener("phx:set-theme-preview", (e) => applyPreview(e.detail));
       })();
     </script>
   </head>

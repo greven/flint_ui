@@ -3,23 +3,175 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
 
   import Phoenix.LiveViewTest
 
-  test "renders the semantic icon set picker", %{conn: conn} do
+  @defaults %{
+    scheme: "system",
+    theme: "default",
+    icon_set: "lucide",
+    radius: "0.25rem",
+    primary: "blue",
+    neutral: "neutral",
+    success: "green",
+    info: "blue",
+    warning: "yellow",
+    danger: "red"
+  }
+
+  defp assert_applied(view, expected) do
+    assert_push_event(view, "themes_apply", payload)
+    assert payload == expected
+  end
+
+  defp set_setting(view, expected, id, field, value) do
+    view |> render_hook("themes_setting", %{"id" => id, "value" => value})
+    updated = Map.put(expected, field, value)
+    assert_applied(view, updated)
+    assert has_element?(view, ~s(##{id} input[type="hidden"][value="#{value}"]))
+    updated
+  end
+
+  test "renders the theme controls with the shipped presets", %{conn: conn} do
     {:ok, view, html} = live(conn, ~p"/themes")
 
     assert html =~ ~s(id="theme-preview")
     assert has_element?(view, "#theme-preview-bar")
-    assert has_element?(view, "#themes-icon-set")
-    assert has_element?(view, ~s(#themes-icon-set input[type="hidden"][value="lucide"]))
+
+    assert has_element?(
+             view,
+             ~s(#themes-colors > [data-element="button"] > [data-part="indicator"][aria-hidden="true"][data-default])
+           )
+
+    for {id, value} <- [
+          {"themes-scheme", "system"},
+          {"themes-theme", "default"},
+          {"themes-radius", "0.25rem"},
+          {"themes-primary", "blue"},
+          {"themes-neutral", "neutral"},
+          {"themes-success", "green"},
+          {"themes-info", "blue"},
+          {"themes-warning", "yellow"},
+          {"themes-danger", "red"},
+          {"themes-icon-set", "lucide"}
+        ] do
+      assert has_element?(view, ~s(##{id} input[type="hidden"][value="#{value}"]))
+    end
+
+    for id <-
+          ~w(themes-primary themes-neutral themes-success themes-info themes-warning themes-danger) do
+      assert has_element?(view, ~s(#themes-colors-content ##{id}))
+    end
+
+    assert has_element?(view, ~s(#themes-theme [data-part="option"][data-value="modern"]))
+    assert has_element?(view, ~s(#themes-theme [data-part="option"][data-value="mono"]))
+    refute has_element?(view, ~s(#themes-theme [data-part="option"][data-value="pastel"]))
+
+    assert has_element?(
+             view,
+             ~s(#themes-scheme [data-part="item"][data-value="system"][aria-checked="true"])
+           )
+
+    assert has_element?(
+             view,
+             ~s(#themes-scheme [data-part="item"][data-value="light"][aria-checked="false"])
+           )
+
+    assert has_element?(view, ~s(#themes-scheme[data-surface="soft"]))
+
+    for {value, icon} <- [
+          {"light", "fl-icon-light"},
+          {"dark", "fl-icon-dark"},
+          {"system", "fl-icon-system"}
+        ] do
+      assert has_element?(
+               view,
+               ~s(#themes-scheme [data-part="item"][data-value="#{value}"] [data-element="icon"][class~="#{icon}"])
+             )
+    end
+
     assert has_element?(view, ~s([data-element="icon"][class~="fl-icon-key"]))
+  end
 
-    view
-    |> render_hook("themes_icon_set", %{"value" => "heroicons"})
+  test "updates each setting from its picker", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/themes")
 
-    assert has_element?(view, ~s(#themes-icon-set input[type="hidden"][value="heroicons"]))
+    expected = @defaults
+    expected = set_setting(view, expected, "themes-theme", :theme, "mono")
+    expected = set_setting(view, expected, "themes-scheme", :scheme, "dark")
+    expected = set_setting(view, expected, "themes-radius", :radius, "0.5rem")
+    expected = set_setting(view, expected, "themes-primary", :primary, "violet")
+    expected = set_setting(view, expected, "themes-neutral", :neutral, "zinc")
+    expected = set_setting(view, expected, "themes-success", :success, "emerald")
+    expected = set_setting(view, expected, "themes-info", :info, "cyan")
+    expected = set_setting(view, expected, "themes-warning", :warning, "amber")
+    expected = set_setting(view, expected, "themes-danger", :danger, "rose")
+    set_setting(view, expected, "themes-icon-set", :icon_set, "heroicons")
 
-    view
-    |> render_hook("themes_icon_set", %{"value" => "phosphor"})
+    view |> render_hook("themes_setting", %{"id" => "themes-primary", "value" => "not-a-hue"})
+    refute_push_event(view, "themes_apply", _)
+    assert has_element?(view, ~s(#themes-primary input[type="hidden"][value="violet"]))
+  end
 
-    assert has_element?(view, ~s(#themes-icon-set input[type="hidden"][value="phosphor"]))
+  test "restores, undoes, redoes, resets, and randomizes settings", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/themes")
+
+    stored = %{
+      "scheme" => "dark",
+      "theme" => "mono",
+      "icon_set" => "phosphor",
+      "radius" => "0.5rem",
+      "primary" => "violet",
+      "neutral" => "zinc",
+      "success" => "emerald",
+      "info" => "cyan",
+      "warning" => "amber",
+      "danger" => "rose"
+    }
+
+    restored = %{
+      @defaults
+      | theme: "mono",
+        scheme: "dark",
+        icon_set: "phosphor",
+        radius: "0.5rem",
+        primary: "violet",
+        neutral: "zinc",
+        success: "emerald",
+        info: "cyan",
+        warning: "amber",
+        danger: "rose"
+    }
+
+    view |> render_hook("themes_restore", stored)
+    assert_applied(view, restored)
+    assert has_element?(view, ~s(#themes-theme input[type="hidden"][value="mono"]))
+    assert has_element?(view, ~s(#themes-scheme input[type="hidden"][value="dark"]))
+    assert has_element?(view, ~s(#themes-neutral input[type="hidden"][value="zinc"]))
+
+    view |> render_click("themes_reset")
+    assert_applied(view, @defaults)
+    assert has_element?(view, ~s(#themes-theme input[type="hidden"][value="default"]))
+
+    view |> render_click("themes_undo")
+    assert_applied(view, restored)
+
+    view |> render_click("themes_redo")
+    assert_applied(view, @defaults)
+
+    current = set_setting(view, @defaults, "themes-theme", :theme, "mono")
+
+    view |> render_click("themes_randomize")
+    assert_push_event(view, "themes_apply", randomized)
+    assert Map.keys(randomized) |> Enum.sort() == Map.keys(@defaults) |> Enum.sort()
+    assert randomized.theme == "mono"
+
+    for field <- [:icon_set, :radius, :primary, :neutral] do
+      assert randomized[field] != current[field]
+    end
+
+    for field <- [:scheme, :theme, :success, :info, :warning, :danger] do
+      assert randomized[field] == current[field]
+    end
+
+    view |> render_click("themes_undo")
+    assert_applied(view, current)
   end
 end
