@@ -98,10 +98,26 @@ defmodule FlintUIDocsWeb.ThemesLive do
             style="min-block-size: 3.125rem;"
           >
             <%!-- Left --%>
-            <div class="fl-flex fl-flex-wrap fl-items-center fl-gap-sm"></div>
+            <div class="fl-flex fl-flex-wrap fl-items-center fl-gap-sm">
+              <.group>
+                <.button icon={icon_alias(:undo)} aria-label="Undo" square />
+                <.button icon={icon_alias(:redo)} aria-label="Redo" square />
+                <.button icon={icon_alias(:reset)} aria-label="Reset" square />
+                <.button icon={icon_alias(:randomize)} aria-label="Randomize" square />
+              </.group>
+            </div>
 
             <%!-- Right --%>
             <div class="fl-flex fl-flex-wrap fl-items-center fl-gap-sm">
+              <.select id="theme-radius" name="radius" aria-label="Theme Radius" options={[]}>
+                <:toggle_label :let={option}>
+                  <span class="fl-inline-flex fl-items-center fl-gap-sm">
+                    <.icon name="lucide-square-round-corner" class="fl-text-muted" />
+                    {option.label}
+                  </span>
+                </:toggle_label>
+              </.select>
+
               <%!-- Icons --%>
               <.select
                 id="themes-icon-set"
@@ -133,7 +149,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
               </.select>
             </div>
           </.group>
-          x
+
           <div
             id="theme-preview-scroller"
             class="fl-overflow-x-auto fl-overflow-y-hidden"
@@ -300,7 +316,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
                   <.card variant="solid">
                     <:title>Countries by number of Islands</:title>
-                    <:description>Or places where you can get LOST</:description>
+                    <:description>Or "Places where you can get LOST"</:description>
 
                     <div class="fl-mb-sm fl-flex fl-items-center fl-justify-between fl-gap-md">
                       <span class="fl-font-medium fl-text-sm">Countries</span>
@@ -310,43 +326,20 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     <.data_list divided>
                       <.data_list_item :for={item <- @country_islands} class="fl-items-center">
                         <.data_list_item_label class="fl-cluster fl-gap-sm fl-flex-nowrap fl-text-default">
-                          <.flag code={item.code} class="fl-shrink-0" overlay="wave" border shadow />
-                          <span>{item.name}</span>
+                          <.flag
+                            code={item.code}
+                            class="fl-w-5 fl-shrink-0"
+                            overlay="wave"
+                            border
+                            shadow
+                          />
+                          <span class="fl-text-sm">{item.name}</span>
                         </.data_list_item_label>
                         <.data_list_item_value class="fl-text-toned fl-text-right">
-                          {item.islands}
+                          <.number value={item.islands} class="fl-text-sm" />
                         </.data_list_item_value>
                       </.data_list_item>
                     </.data_list>
-                  </.card>
-
-                  <.card variant="solid">
-                    <:title>Station Status</:title>
-
-                    <.select
-                      id="hatch-status"
-                      options={@status}
-                      value="operational"
-                      align_item_with_trigger
-                      label="Status"
-                      hint="Swan"
-                    >
-                      <:toggle_label :let={option}>
-                        <span class="fl-inline-flex fl-items-center fl-gap-sm">
-                          <span class={[
-                            "fl-size-2 fl-rounded-full",
-                            option.value == "undefined" && "fl-bg-info",
-                            option.value == "operational" && "fl-bg-success",
-                            option.value == "malfunction" && "fl-bg-warning",
-                            option.value == "critical" && "fl-bg-danger",
-                            option.value == "destroyed" && "fl-bg-gray-400"
-                          ]} />
-                          {option.label}
-                        </span>
-                      </:toggle_label>
-
-                      <:inner_suffix><.icon name="lucide-chevrons-up-down" /></:inner_suffix>
-                    </.select>
                   </.card>
 
                   <.card variant="solid">
@@ -362,34 +355,6 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         </.button>
                       </:actions>
                     </.empty>
-                  </.card>
-
-                  <.card variant="solid" footer_layout="between">
-                    <:title>Notification Preferences</:title>
-                    <:description>How you want to be notified</:description>
-                    <:header_actions><.close_button /></:header_actions>
-
-                    <.field_group>
-                      <.switch
-                        name="email"
-                        label="Email"
-                        description="Non-marketing emails from us"
-                        control_position="end"
-                        checked
-                      />
-                      <.switch
-                        name="messages"
-                        label="Messages"
-                        description="Direct messages from users"
-                        control_position="end"
-                      />
-                      <.separator />
-                    </.field_group>
-
-                    <:footer_actions>
-                      <.button>Reset</.button>
-                      <.button variant="solid" color="primary">Save</.button>
-                    </:footer_actions>
                   </.card>
 
                   <.card variant="solid">
@@ -409,7 +374,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                       </.accordion_item>
                       <.accordion_item id="themes-faq-rescue" label="Will they ever be rescued?">
                         <:panel class="fl-text-sm">
-                          Not before one more flashback and at least one more hatch.
+                          Just one more flashback...
                         </:panel>
                       </.accordion_item>
                     </.accordion>
@@ -477,6 +442,34 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         </div>
                       </.item>
                     </.item_group>
+                  </.card>
+
+                  <.card variant="solid" footer_layout="between">
+                    <:title>Notification Preferences</:title>
+                    <:description>How you want to be notified</:description>
+                    <:header_actions><.close_button /></:header_actions>
+
+                    <.field_group>
+                      <.switch
+                        name="email"
+                        label="Email"
+                        description="Non-marketing emails from us"
+                        control_position="end"
+                        checked
+                      />
+                      <.switch
+                        name="messages"
+                        label="Messages"
+                        description="Direct messages from users"
+                        control_position="end"
+                      />
+                      <.separator />
+                    </.field_group>
+
+                    <:footer_actions>
+                      <.button>Reset</.button>
+                      <.button variant="solid" color="primary">Save</.button>
+                    </:footer_actions>
                   </.card>
 
                   <.card variant="solid">
@@ -574,6 +567,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         value="kate"
                         align_item_with_trigger
                       />
+
+                      <.button variant="solid" color="primary">Confirm</.button>
                     </.field_group>
 
                     <:footer>
@@ -593,6 +588,35 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         </div>
                       </div>
                     </:footer>
+                  </.card>
+
+                  <.card variant="solid">
+                    <:title>Station Status</:title>
+
+                    <.select
+                      id="hatch-status"
+                      options={@status}
+                      value="operational"
+                      align_item_with_trigger
+                      label="Status"
+                      hint="Swan"
+                    >
+                      <:toggle_label :let={option}>
+                        <span class="fl-inline-flex fl-items-center fl-gap-sm">
+                          <span class={[
+                            "fl-size-2 fl-rounded-full",
+                            option.value == "undefined" && "fl-bg-info",
+                            option.value == "operational" && "fl-bg-success",
+                            option.value == "malfunction" && "fl-bg-warning",
+                            option.value == "critical" && "fl-bg-danger",
+                            option.value == "destroyed" && "fl-bg-gray-400"
+                          ]} />
+                          {option.label}
+                        </span>
+                      </:toggle_label>
+
+                      <:inner_suffix><.icon name="lucide-chevrons-up-down" /></:inner_suffix>
+                    </.select>
                   </.card>
 
                   <.card id="themes-station-log" variant="solid">

@@ -120,6 +120,22 @@ defmodule FlintUI.Base.SelectTest do
       </.select>
       """
     end
+
+    def option_slot(assigns) do
+      ~H"""
+      <.select
+        id="country"
+        name="country"
+        label="Country"
+        options={[%{value: "pt", label: "Portugal"}, %{value: "us", label: "United States"}]}
+        value="us"
+      >
+        <:option :let={option}>
+          <span data-test="option-content">{option.label}</span>
+        </:option>
+      </.select>
+      """
+    end
   end
 
   defp render(fun, assigns \\ %{}) do
@@ -229,5 +245,27 @@ defmodule FlintUI.Base.SelectTest do
     document = render(&TestComponent.toggle_label_popup/1)
     assert TestDOM.count(document, ~s([data-toggle-label])) == 1
     assert TestDOM.count(document, ~s([data-part="popup_search"])) == 1
+  end
+
+  test ":option replaces the option content and keeps the selected check indicator" do
+    document = render(&TestComponent.option_slot/1)
+
+    assert TestDOM.count(document, ~s([data-part="option"][data-custom])) == 2
+
+    assert TestDOM.count(
+             document,
+             ~s([data-part="option"] [data-test="option-content"])
+           ) == 2
+
+    assert TestDOM.count(
+             document,
+             ~s([data-part="option"] > [data-part="option_indicator"])
+           ) == 2
+
+    assert TestDOM.attr(
+             document,
+             ~s([data-part="option"][aria-selected="true"] > [data-part="option_indicator"]),
+             "aria-hidden"
+           ) == "true"
   end
 end

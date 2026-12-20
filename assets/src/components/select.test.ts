@@ -36,6 +36,7 @@ interface SetupOptions {
   selected?: string[];
   onChange?: string;
   alignItemWithTrigger?: boolean;
+  emptyOptions?: boolean;
 }
 
 const mounted: Select[] = [];
@@ -90,6 +91,7 @@ function setup(options: SetupOptions = {}) {
     selected = ["pt"],
     onChange = "",
     alignItemWithTrigger = false,
+    emptyOptions = false,
   } = options;
 
   const values = JSON.stringify(selected);
@@ -284,6 +286,10 @@ function setup(options: SetupOptions = {}) {
   const content = el.querySelector('[data-part="content"]') as HTMLElement;
   const clear = el.querySelector('[data-part="clear"]') as HTMLButtonElement | null;
   const form = document.getElementById("form") as HTMLFormElement;
+
+  if (emptyOptions) {
+    for (const item of el.querySelectorAll('[data-part="option"]')) item.remove();
+  }
 
   const view = {
     isDead: false,
@@ -1114,6 +1120,27 @@ describe("Select hook", () => {
 
     expect((el.querySelector('[data-part="empty"]') as HTMLElement).hidden).toBe(false);
     expect(el.querySelector('[data-part="content"]')?.hasAttribute("data-empty")).toBe(true);
+  });
+
+  it("keeps the empty state while closing an empty select", async () => {
+    const { el, content } = setup({ emptyOptions: true, selected: [] });
+    const empty = el.querySelector('[data-part="empty"]') as HTMLElement;
+    const trigger = el.querySelector('[data-part="trigger"]') as HTMLElement;
+
+    expect(content.hasAttribute("data-empty")).toBe(true);
+    expect(empty.hidden).toBe(false);
+
+    click(trigger);
+    await flush();
+    expect(el.dataset.state).toBe("open");
+
+    click(trigger);
+    await flush();
+
+    expect(el.dataset.state).toBe("closed");
+    expect(content.dataset.state).toBe("closed");
+    expect(content.hasAttribute("data-empty")).toBe(true);
+    expect(empty.hidden).toBe(false);
   });
 
   it("shows the create row only when the query has no exact option match", async () => {

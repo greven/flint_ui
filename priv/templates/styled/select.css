@@ -599,6 +599,15 @@
         align-items: center;
     }
 
+    [data-element="select"][data-select]
+        > [data-part="content"]
+        > [data-part="listbox"]
+        [data-part="option"][data-custom]
+        > [data-part="option_indicator"] {
+        flex: none;
+        margin-inline-start: auto;
+    }
+
     [data-element="select"][data-select] > [data-part="content"] > [data-part="listbox"] [data-part="option"][hidden] {
         display: none;
     }

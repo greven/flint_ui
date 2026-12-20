@@ -95,6 +95,27 @@ config :flint_ui,
       lucide_icons: "inbox",
       heroicons: "inbox",
       phosphor_icons: "tray-duotone"
+    },
+    undo: %{
+      lucide_icons: "undo-2",
+      heroicons: "arrow-uturn-left",
+      phosphor_icons: "arrow-u-up-left-duotone"
+    },
+    redo: %{
+      lucide_icons: "redo-2",
+      heroicons: "arrow-uturn-right",
+      phosphor_icons: "arrow-u-up-right-duotone"
+    },
+    reset: %{
+      lucide_icons: "rotate-ccw",
+      heroicons: "arrow-path",
+      phosphor_icons: "arrow-counter-clockwise-duotone"
+    },
+    # Heroicons has no dice glyph, so it falls back to the default set.
+    randomize: %{
+      lucide_icons: "dices",
+      heroicons: "arrows-right-left",
+      phosphor_icons: "dice-five-duotone"
     }
   }
 

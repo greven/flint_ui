@@ -1399,7 +1399,6 @@ export class Select extends FlintHook {
     this.setActive(null);
     this.setState("closed");
     content?.setAttribute("data-state", "closed");
-    content?.removeAttribute("data-empty");
     this.updateInputValue();
 
     if (options.returnFocus) this.focusInput();

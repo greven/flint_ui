@@ -104,8 +104,9 @@ defmodule FlintUI.Base.Select do
   raw value, so a server may paginate or replace the option list without losing
   the selection.
 
-  The `:option` slot replaces the inner content of each option. The base still
-  renders the option wrapper, its roles, selection state, and pointer behavior:
+  The `:option` slot replaces the label and description content of each option.
+  The base still renders the option wrapper, its roles, selection state, pointer
+  behavior, and the selected check indicator:
 
       <.select field={@form[:member]} label="Member" options={@members}>
         <:option :let={option}>
@@ -2028,7 +2029,7 @@ defmodule FlintUI.Base.Select do
 
   slot :option,
     doc:
-      "Replaces the inner content of every option. The block receives the normalized option map."
+      "Replaces the label and description content of every option while keeping the selection check indicator. The block receives the normalized option map, including `selected`."
 
   slot :tag,
     doc:
@@ -2488,20 +2489,20 @@ defmodule FlintUI.Base.Select do
         >
           {@option.description}
         </span>
-        <span {@flint_parts[:option_indicator]}>
-          <svg viewBox="0 0 24 24" fill="none" width="16" height="16">
-            <path
-              d="M5 12.6 10 17.2 19 6.8"
-              stroke="currentColor"
-              stroke-width="2.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </span>
       <% else %>
         {render_slot(@option_slot, @option)}
       <% end %>
+      <span {@flint_parts[:option_indicator]}>
+        <svg viewBox="0 0 24 24" fill="none" width="16" height="16">
+          <path
+            d="M5 12.6 10 17.2 19 6.8"
+            stroke="currentColor"
+            stroke-width="2.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </span>
     </div>
     """
   end
