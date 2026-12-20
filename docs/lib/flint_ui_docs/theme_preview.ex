@@ -1,6 +1,7 @@
 defmodule FlintUIDocs.ThemePreview do
   @moduledoc false
 
+  alias FlintUIDocs.Fonts
   alias FlintUI.Palette.Tailwind
   alias FlintUI.Preset
   alias FlintUI.Theme
@@ -51,6 +52,16 @@ defmodule FlintUIDocs.ThemePreview do
   def button_variant_options, do: variant_options(@button_variant_values)
   def card_variant_options, do: variant_options(@card_variant_values)
   def input_variant_options, do: variant_options(@input_variant_values)
+  def body_font_options, do: Fonts.options(:body)
+  def heading_font_options, do: Fonts.options(:heading)
+  def code_font_options, do: Fonts.options(:code)
+  def font_catalog, do: Fonts.client_catalog()
+
+  def body_font_label(value) do
+    body_font_options()
+    |> Enum.find_value(value, fn option -> option.value == value && option.label end)
+  end
+
   def depth_options, do: [%{value: "true", label: "On"}, %{value: "false", label: "Off"}]
 
   def hue_options do

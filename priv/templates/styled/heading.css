@@ -29,6 +29,7 @@
         margin: 0;
         min-inline-size: 0;
         color: inherit;
+        font-family: var(--fl-font-heading);
         font-size: inherit;
         font-weight: inherit;
         line-height: inherit;

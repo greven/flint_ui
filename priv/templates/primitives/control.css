@@ -404,6 +404,8 @@
         height: var(--fl-control-height-sm);
         padding-inline: var(--fl-control-padding-x-sm);
         gap: var(--fl-control-gap-sm);
+        font-size: var(--fl-control-font-size-sm);
+        line-height: var(--fl-control-line-height-sm);
         --_inset-inline: calc(-1 * (var(--fl-control-padding-x-sm) + 1px));
         --_inset-block: calc(-1 * ((var(--fl-control-height-sm) - var(--fl-control-line-height-sm)) / 2));
     }
@@ -413,6 +415,8 @@
         height: var(--fl-control-height-md);
         padding-inline: var(--fl-control-padding-x-md);
         gap: var(--fl-control-gap-md);
+        font-size: var(--fl-control-font-size-md);
+        line-height: var(--fl-control-line-height-md);
         --_inset-inline: calc(-1 * (var(--fl-control-padding-x-md) + 1px));
         --_inset-block: calc(-1 * ((var(--fl-control-height-md) - var(--fl-control-line-height-md)) / 2));
     }

@@ -20,6 +20,9 @@ defmodule FlintUIDocs.ThemePreviewTest do
           :card_variant -> ThemePreview.card_variant_options()
           :card_depth -> ThemePreview.depth_options()
           :input_variant -> ThemePreview.input_variant_options()
+          :body_font -> ThemePreview.body_font_options()
+          :heading_font -> ThemePreview.heading_font_options()
+          :code_font -> ThemePreview.code_font_options()
         end
       end
 
@@ -28,6 +31,11 @@ defmodule FlintUIDocs.ThemePreviewTest do
 
   test "matches the library preset defaults" do
     assert ThemePreview.defaults() == Preset.defaults()
+  end
+
+  test "resolves body font labels from the catalogue" do
+    assert ThemePreview.body_font_label("system") == "System"
+    assert ThemePreview.body_font_label("bricolage-grotesque") == "Bricolage Grotesque"
   end
 
   test "settings_from_params applies valid settings and ignores invalid values" do

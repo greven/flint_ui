@@ -20,6 +20,7 @@ defmodule FlintUI.Preset do
   @max_code_length 16
   @base62 ~c"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
   @hues Palette.hue_names()
+  @text_fonts ~w(system inter geist instrument-sans public-sans dm-sans figtree ibm-plex-sans space-grotesk bricolage-grotesque fraunces newsreader)
 
   @fields [
     %{key: :scheme, values: ~w(system light dark), bits: 2},
@@ -49,7 +50,14 @@ defmodule FlintUI.Preset do
     %{key: :success, values: Enum.uniq(["green" | @hues]), bits: 5},
     %{key: :info, values: Enum.uniq(["blue" | @hues]), bits: 5},
     %{key: :warning, values: Enum.uniq(["yellow" | @hues]), bits: 5},
-    %{key: :danger, values: Enum.uniq(["red" | @hues]), bits: 5}
+    %{key: :danger, values: Enum.uniq(["red" | @hues]), bits: 5},
+    %{key: :body_font, values: @text_fonts, bits: 4},
+    %{key: :heading_font, values: @text_fonts, bits: 4},
+    %{
+      key: :code_font,
+      values: ~w(system-mono jetbrains-mono geist-mono ibm-plex-mono fira-code),
+      bits: 3
+    }
   ]
 
   @values Map.new(@fields, &{&1.key, &1.values})

@@ -35,7 +35,10 @@ defmodule Mix.Tasks.Flint.Preset do
     success: :string,
     info: :string,
     warning: :string,
-    danger: :string
+    danger: :string,
+    body_font: :string,
+    heading_font: :string,
+    code_font: :string
   ]
 
   @impl Mix.Task

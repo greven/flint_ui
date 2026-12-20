@@ -19,6 +19,9 @@ defmodule FlintUIDocsWeb.ThemesLive do
   @button_variant_options ThemePreview.button_variant_options()
   @card_variant_options ThemePreview.card_variant_options()
   @input_variant_options ThemePreview.input_variant_options()
+  @body_font_options ThemePreview.body_font_options()
+  @heading_font_options ThemePreview.heading_font_options()
+  @code_font_options ThemePreview.code_font_options()
   @depth_options ThemePreview.depth_options()
 
   @manifest [
@@ -71,6 +74,9 @@ defmodule FlintUIDocsWeb.ThemesLive do
         button_variant_options: @button_variant_options,
         card_variant_options: @card_variant_options,
         input_variant_options: @input_variant_options,
+        body_font_options: @body_font_options,
+        heading_font_options: @heading_font_options,
+        code_font_options: @code_font_options,
         depth_options: @depth_options,
         manifest: @manifest,
         country_islands: @country_islands,
@@ -188,6 +194,9 @@ defmodule FlintUIDocsWeb.ThemesLive do
   defp field_for_id("themes-info"), do: :info
   defp field_for_id("themes-warning"), do: :warning
   defp field_for_id("themes-danger"), do: :danger
+  defp field_for_id("themes-body-font"), do: :body_font
+  defp field_for_id("themes-heading-font"), do: :heading_font
+  defp field_for_id("themes-code-font"), do: :code_font
   defp field_for_id(_id), do: nil
 
   defp put_setting(socket, field, value) do
@@ -271,6 +280,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
       |> assign(:active_settings, assigns.preview || assigns.settings)
       |> assign(:button_depth, (assigns.preview || assigns.settings).button_depth == "true")
       |> assign(:card_depth, (assigns.preview || assigns.settings).card_depth == "true")
+      |> assign(:body_font_label, ThemePreview.body_font_label(assigns.settings.body_font))
       |> assign(:share_url, share_url(assigns.settings, assigns.share_base))
 
     ~H"""
@@ -294,6 +304,9 @@ defmodule FlintUIDocsWeb.ThemesLive do
             info: "phx:info",
             warning: "phx:warning",
             danger: "phx:danger",
+            body_font: "phx:body-font",
+            heading_font: "phx:heading-font",
+            code_font: "phx:code-font",
           }
           const stored = {}
           for (const [field, key] of Object.entries(storageKeys)) {
@@ -620,17 +633,17 @@ defmodule FlintUIDocsWeb.ThemesLive do
               >
                 <.button
                   variant="surface"
-                  class="fl-w-44"
+                  class="fl-w-40"
                   justify="between"
                   aria-label="Component Settings"
                   size="sm"
                   depth={@button_depth}
                   trigger
                 >
-                  <:leading>
+                  <span class="fl-inline-flex fl-min-w-0 fl-items-center fl-gap-sm fl-text-left">
                     <.icon name={icon_alias(:settings)} />
-                  </:leading>
-                  Components
+                    <span class="fl-truncate">Components</span>
+                  </span>
                 </.button>
 
                 <:content>
@@ -735,6 +748,76 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 </:content>
               </.popover>
 
+              <%!-- Typography --%>
+              <.popover
+                id="themes-typography"
+                aria_label="Typography"
+                style="--fl-popover-max-width: min(19rem, calc(100vw - 1rem));"
+              >
+                <.button
+                  variant="surface"
+                  class="fl-w-44"
+                  justify="between"
+                  aria-label={"Typography, #{@body_font_label}"}
+                  size="sm"
+                  depth={@button_depth}
+                  trigger
+                >
+                  <span class="fl-inline-flex fl-min-w-0 fl-flex-1 fl-items-center fl-gap-sm fl-text-left">
+                    <.icon name={icon_alias(:typography)} />
+                    <span class="fl-min-w-0 fl-flex-1 fl-truncate">
+                      {@body_font_label}
+                    </span>
+                  </span>
+                </.button>
+
+                <:content>
+                  <div
+                    class="fl-flex fl-flex-col fl-gap-md"
+                    style="inline-size: calc(min(19rem, calc(100vw - 1rem)) - var(--fl-spacing-md) * 2);"
+                  >
+                    <.setting_row field="themes-body-font" label="Body">
+                      <.select
+                        id="themes-body-font"
+                        name="body_font"
+                        aria-label="Body font"
+                        data-theme-field="body_font"
+                        size="sm"
+                        value={@settings.body_font}
+                        options={@body_font_options}
+                        on_change="themes_setting"
+                      />
+                    </.setting_row>
+
+                    <.setting_row field="themes-heading-font" label="Headings">
+                      <.select
+                        id="themes-heading-font"
+                        name="heading_font"
+                        aria-label="Heading font"
+                        data-theme-field="heading_font"
+                        size="sm"
+                        value={@settings.heading_font}
+                        options={@heading_font_options}
+                        on_change="themes_setting"
+                      />
+                    </.setting_row>
+
+                    <.setting_row field="themes-code-font" label="Code">
+                      <.select
+                        id="themes-code-font"
+                        name="code_font"
+                        aria-label="Code font"
+                        data-theme-field="code_font"
+                        size="sm"
+                        value={@settings.code_font}
+                        options={@code_font_options}
+                        on_change="themes_setting"
+                      />
+                    </.setting_row>
+                  </div>
+                </:content>
+              </.popover>
+
               <%!-- Color Scheme --%>
               <.toggle_group
                 id="themes-scheme"
@@ -770,6 +853,23 @@ defmodule FlintUIDocsWeb.ThemesLive do
               <div id="kitchen-sink" class="fl-grid fl-p-lg">
                 <%!-- Column 1 --%>
                 <div class="fl-flex fl-flex-col fl-gap-lg">
+                  <.card variant={@active_settings.card_variant} depth={@card_depth}>
+                    <:title>Typography</:title>
+                    <:description>Body, heading, and code</:description>
+
+                    <.stack gap="sm">
+                      <.heading as="h3" size="xl">
+                        The hatch opens in 108 minutes.
+                      </.heading>
+                      <.text size="sm" color="toned">
+                        A doctor playing golf. Whoo, boy howdy! Now I've heard everything.
+                      </.text>
+                      <.text as="code" size="sm" color="highlighted">
+                        const countdown = 108;
+                      </.text>
+                    </.stack>
+                  </.card>
+
                   <.card
                     variant={@active_settings.card_variant}
                     depth={@card_depth}

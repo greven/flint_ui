@@ -2398,7 +2398,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=group wrapper_api=25 lib=0.1.0 nodes=9 hash=9044ee13caafcba5
+  # flint_ui: component=group wrapper_api=25 lib=0.1.0 nodes=9 hash=6928d9cc56222e07
   @doc """
   Renders a styled group.
 
@@ -2425,7 +2425,7 @@ defmodule FlintUIDocsWeb.Components do
     values: ~w(xs sm md lg xl),
     default: "md",
     doc:
-      "The group spacing and control height scale. With `surface`, the shell takes this overall height and insets direct controls to fit."
+      "The group spacing and surface padding scale. Direct controls keep their own size; with `surface`, the shell insets each control to fit."
   )
 
   attr(:radius, :string,

@@ -8,6 +8,7 @@
     color-scheme: light dark;
 
     --fl-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --fl-font-heading: var(--fl-font-sans);
     --fl-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
     /* Type scale. */

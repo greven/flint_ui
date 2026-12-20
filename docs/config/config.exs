@@ -125,6 +125,11 @@ config :flint_ui,
       lucide_icons: "settings",
       heroicons: "cog",
       phosphor_icons: "gear-duotone"
+    },
+    typography: %{
+      lucide_icons: "type",
+      heroicons: "language",
+      phosphor_icons: "text-aa"
     }
   }
 

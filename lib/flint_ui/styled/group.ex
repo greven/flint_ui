@@ -53,7 +53,7 @@ defmodule FlintUI.Styled.Group do
           values: ["xs", "sm", "md", "lg", "xl"],
           default: "md",
           doc:
-            "The group spacing and control height scale. With `surface`, the shell takes this overall height and insets direct controls to fit."
+            "The group spacing and surface padding scale. Direct controls keep their own size; with `surface`, the shell insets each control to fit."
         ),
         Prop.new(
           name: :radius,

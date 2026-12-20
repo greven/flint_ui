@@ -19,7 +19,10 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     success: "green",
     info: "blue",
     warning: "yellow",
-    danger: "red"
+    danger: "red",
+    body_font: "system",
+    heading_font: "system",
+    code_font: "system-mono"
   }
 
   defp assert_applied(view, expected) do
@@ -43,6 +46,15 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     |> LazyHTML.text()
     |> String.trim()
     |> URI.parse()
+  end
+
+  defp trigger_text(view, id) do
+    view
+    |> render()
+    |> LazyHTML.from_fragment()
+    |> LazyHTML.query(~s(##{id} > [data-element="button"] > span))
+    |> LazyHTML.text()
+    |> String.trim()
   end
 
   test "renders the theme controls with the shipped presets", %{conn: conn} do
@@ -75,7 +87,10 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
           {"themes-info", "blue"},
           {"themes-warning", "yellow"},
           {"themes-danger", "red"},
-          {"themes-icon-set", "lucide"}
+          {"themes-icon-set", "lucide"},
+          {"themes-body-font", "system"},
+          {"themes-heading-font", "system"},
+          {"themes-code-font", "system-mono"}
         ] do
       assert has_element?(view, ~s(##{id} input[type="hidden"][value="#{value}"]))
     end
@@ -129,7 +144,10 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
           {"themes-success", "success"},
           {"themes-info", "info"},
           {"themes-warning", "warning"},
-          {"themes-danger", "danger"}
+          {"themes-danger", "danger"},
+          {"themes-body-font", "body_font"},
+          {"themes-heading-font", "heading_font"},
+          {"themes-code-font", "code_font"}
         ] do
       assert has_element?(view, ~s(##{id}[data-theme-field="#{field}"]))
     end
@@ -153,7 +171,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
           ~w(themes-theme themes-radius themes-icon-set themes-size themes-button-variant
              themes-button-depth themes-card-variant themes-card-depth themes-input-variant
              themes-primary themes-neutral themes-success themes-info themes-warning
-             themes-danger) do
+             themes-danger themes-body-font themes-heading-font themes-code-font) do
       assert has_element?(view, ~s(##{id}[data-size="sm"]))
     end
 
@@ -173,7 +191,74 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
 
     assert has_element?(
              view,
+             ~s(#themes-components > [data-element="button"] > span [data-element="icon"][class~="fl-icon-settings"])
+           )
+
+    assert trigger_text(view, "themes-components") == "Components"
+
+    assert has_element?(
+             view,
              ~s(#theme-preview-bar [data-element="button"][aria-label="Undo"][data-size="sm"])
+           )
+  end
+
+  test "renders and updates typography fonts", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/themes")
+
+    assert has_element?(
+             view,
+             ~s(#themes-typography > [data-element="button"] [data-element="icon"][class~="fl-icon-typography"])
+           )
+
+    assert trigger_text(view, "themes-typography") == "System"
+
+    assert has_element?(
+             view,
+             ~s(#themes-typography > [data-element="button"][aria-label="Typography, System"])
+           )
+
+    for {id, _label, field, value} <- [
+          {"themes-body-font", "Body", "body_font", "system"},
+          {"themes-heading-font", "Headings", "heading_font", "system"},
+          {"themes-code-font", "Code", "code_font", "system-mono"}
+        ] do
+      assert has_element?(view, ~s(#themes-typography label[for="#{id}-combobox"]))
+      assert has_element?(view, ~s(##{id}[data-theme-field="#{field}"][data-size="sm"]))
+      assert has_element?(view, ~s(##{id} input[type="hidden"][value="#{value}"]))
+    end
+
+    assert has_element?(
+             view,
+             ~s(#themes-body-font [data-part="option"][data-value="bricolage-grotesque"])
+           )
+
+    assert has_element?(
+             view,
+             ~s(#themes-heading-font [data-part="option"][data-value="fraunces"])
+           )
+
+    assert has_element?(
+             view,
+             ~s(#themes-code-font [data-part="option"][data-value="jetbrains-mono"])
+           )
+
+    refute has_element?(view, ~s(#themes-body-font [data-part="option"][data-value="fira-code"]))
+
+    expected = set_setting(view, @defaults, "themes-body-font", :body_font, "inter")
+    expected = set_setting(view, expected, "themes-heading-font", :heading_font, "fraunces")
+    expected = set_setting(view, expected, "themes-code-font", :code_font, "jetbrains-mono")
+    assert trigger_text(view, "themes-typography") == "Inter"
+
+    view |> render_hook("themes_setting", %{"id" => "themes-body-font", "value" => "comic-sans"})
+    refute_push_event(view, "themes_apply", _)
+    assert has_element?(view, ~s(#themes-body-font input[type="hidden"][value="inter"]))
+
+    set_setting(view, expected, "themes-body-font", :body_font, "bricolage-grotesque")
+    assert trigger_text(view, "themes-typography") == "Bricolage Grotesque"
+
+    assert has_element?(
+             view,
+             ~s(#themes-typography > [data-element="button"][aria-label="Typography, Bricolage Grotesque"])
            )
   end
 
@@ -189,6 +274,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     expected = set_setting(view, @defaults, "themes-theme", :theme, "mono")
     expected = set_setting(view, expected, "themes-scheme", :scheme, "dark")
     expected = set_setting(view, expected, "themes-size", :size, "lg")
+    expected = set_setting(view, expected, "themes-heading-font", :heading_font, "fraunces")
 
     uri = share_uri(view)
     preset = uri.query |> URI.decode_query() |> Map.fetch!("preset")
@@ -196,11 +282,20 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     assert uri.scheme in ["http", "https"]
     assert uri.path == "/themes"
     assert preset == FlintUI.Preset.encode(expected)
-    assert String.length(preset) <= 10
+    assert String.length(preset) <= 11
   end
 
   test "restores settings from a preset URL", %{conn: conn} do
-    settings = %{@defaults | theme: "mono", scheme: "dark", size: "lg", primary: "violet"}
+    settings = %{
+      @defaults
+      | theme: "mono",
+        scheme: "dark",
+        size: "lg",
+        primary: "violet",
+        body_font: "inter",
+        heading_font: "fraunces",
+        code_font: "jetbrains-mono"
+    }
 
     {:ok, view, _html} =
       live(conn, "/themes?preset=" <> FlintUI.Preset.encode(settings))
@@ -209,6 +304,9 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     assert has_element?(view, ~s(#themes-scheme input[type="hidden"][value="dark"]))
     assert has_element?(view, ~s(#themes-size input[type="hidden"][value="lg"]))
     assert has_element?(view, ~s(#themes-primary input[type="hidden"][value="violet"]))
+    assert has_element?(view, ~s(#themes-body-font input[type="hidden"][value="inter"]))
+    assert has_element?(view, ~s(#themes-heading-font input[type="hidden"][value="fraunces"]))
+    assert has_element?(view, ~s(#themes-code-font input[type="hidden"][value="jetbrains-mono"]))
 
     assert has_element?(
              view,
@@ -242,6 +340,9 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     expected = set_setting(view, expected, "themes-info", :info, "cyan")
     expected = set_setting(view, expected, "themes-warning", :warning, "amber")
     expected = set_setting(view, expected, "themes-danger", :danger, "rose")
+    expected = set_setting(view, expected, "themes-body-font", :body_font, "inter")
+    expected = set_setting(view, expected, "themes-heading-font", :heading_font, "fraunces")
+    expected = set_setting(view, expected, "themes-code-font", :code_font, "jetbrains-mono")
     set_setting(view, expected, "themes-icon-set", :icon_set, "heroicons")
 
     view |> render_hook("themes_setting", %{"id" => "themes-primary", "value" => "not-a-hue"})
@@ -347,7 +448,10 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
       "success" => "emerald",
       "info" => "cyan",
       "warning" => "amber",
-      "danger" => "rose"
+      "danger" => "rose",
+      "body_font" => "inter",
+      "heading_font" => "fraunces",
+      "code_font" => "jetbrains-mono"
     }
 
     restored = %{
@@ -367,7 +471,10 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
         success: "emerald",
         info: "cyan",
         warning: "amber",
-        danger: "rose"
+        danger: "rose",
+        body_font: "inter",
+        heading_font: "fraunces",
+        code_font: "jetbrains-mono"
     }
 
     view |> render_hook("themes_restore", stored)
@@ -375,6 +482,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     assert has_element?(view, ~s(#themes-theme input[type="hidden"][value="mono"]))
     assert has_element?(view, ~s(#themes-scheme input[type="hidden"][value="dark"]))
     assert has_element?(view, ~s(#themes-neutral input[type="hidden"][value="zinc"]))
+    assert has_element?(view, ~s(#themes-heading-font input[type="hidden"][value="fraunces"]))
 
     view |> render_click("themes_reset")
     assert_applied(view, @defaults)

@@ -16,6 +16,17 @@
         const neutralRamps = <%= raw(JSON.encode!(FlintUIDocs.ThemePreview.neutral_tokens())) %>;
         const primaryHues = <%= raw(JSON.encode!(FlintUI.Palette.known_hue_names())) %>;
         const hueRoles = <%= raw(JSON.encode!(FlintUIDocs.ThemePreview.hue_fields())) %>;
+        const fonts = <%= raw(JSON.encode!(FlintUIDocs.ThemePreview.font_catalog())) %>;
+        const fontFields = {
+          body_font: "--fl-font-sans",
+          heading_font: "--fl-font-heading",
+          code_font: "--fl-font-mono",
+        };
+        const fontStorageKeys = {
+          body_font: "phx:body-font",
+          heading_font: "phx:heading-font",
+          code_font: "phx:code-font",
+        };
         const neutralShades = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
         const hueSuffixes = ["", "-on", "-text", "-soft", "-soft-border"];
         const iconSets = ["lucide", "heroicons", "phosphor"];
@@ -123,6 +134,38 @@
             );
           }
         };
+        const ensureFontStylesheet = (id, font) => {
+          if (!font.stylesheet) return;
+          if (
+            [...document.querySelectorAll("link[data-fl-font]")].some(
+              (link) => link.dataset.flFont === id,
+            )
+          ) {
+            return;
+          }
+
+          const link = document.createElement("link");
+          link.rel = "stylesheet";
+          link.dataset.flFont = id;
+          link.href = font.stylesheet;
+          document.head.appendChild(link);
+        };
+        const setFont = (field, id, persist = true) => {
+          const property = fontFields[field];
+          const key = fontStorageKeys[field];
+          if (!property || !key) return;
+
+          const font = fonts[id];
+          if (font) ensureFontStylesheet(id, font);
+
+          if (!id || id === defaults[field] || !font || !font.stack) {
+            if (persist) localStorage.removeItem(key);
+            root.style.removeProperty(property);
+          } else {
+            if (persist) localStorage.setItem(key, id);
+            root.style.setProperty(property, font.stack);
+          }
+        };
         if (!root.hasAttribute("data-color-scheme")) {
           setScheme(initialValue("scheme", localStorage.getItem("phx:scheme") || defaults.scheme));
         }
@@ -145,6 +188,10 @@
           ),
         );
         setNeutral(initialValue("neutral", localStorage.getItem("phx:neutral") || defaults.neutral));
+        Object.keys(fontFields).forEach((field) => {
+          const stored = localStorage.getItem(fontStorageKeys[field]) || defaults[field];
+          setFont(field, initialValue(field, stored));
+        });
 
         window.addEventListener("storage", (e) => {
           if (e.key === "phx:scheme") setScheme(e.newValue || defaults.scheme);
@@ -158,6 +205,11 @@
               setHueRole(role, e.newValue || defaults[role]);
             }
           });
+          Object.keys(fontFields).forEach((field) => {
+            if (e.key === fontStorageKeys[field]) {
+              setFont(field, e.newValue || defaults[field]);
+            }
+          });
         });
 
         const applyPreview = (settings, persist = true) => {
@@ -167,6 +219,9 @@
           setRadius(settings.radius, persist);
           hueRoles.forEach((role) => setHueRole(role, settings[role], persist));
           setNeutral(settings.neutral, persist);
+          Object.keys(fontFields).forEach((field) => {
+            if (settings[field] !== undefined) setFont(field, settings[field], persist);
+          });
         };
 
         window.addEventListener("phx:set-scheme", (e) => setScheme(e.detail));
