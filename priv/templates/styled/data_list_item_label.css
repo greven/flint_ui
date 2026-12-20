@@ -4,5 +4,7 @@
         min-inline-size: 0;
         color: var(--fl-color-text-muted);
         overflow-wrap: anywhere;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 }

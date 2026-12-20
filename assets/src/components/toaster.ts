@@ -1,4 +1,5 @@
 import { FlintHook, commandError, type CommandContext, type CommandResult } from "../lib/core";
+import { TransientNodeRegistry } from "../lib/patch";
 
 const TOAST = '[data-element="toast"]';
 const CLOSE = '[data-part="close"]';
@@ -94,6 +95,7 @@ export class Toaster extends FlintHook {
   private settling = new WeakSet<HTMLElement>();
   // Dismissed ids; keeps a late patch from re-showing them before clear-flash.
   private dismissed = new Set<string>();
+  private readonly clientToasts = new TransientNodeRegistry();
 
   mounted() {
     super.mounted();
@@ -105,12 +107,14 @@ export class Toaster extends FlintHook {
   }
 
   updated() {
+    super.updated();
     this.ensurePopover();
     this.resync();
   }
 
   destroyed() {
     super.destroyed();
+    this.clientToasts.releaseAll();
     this.observer?.disconnect();
     this.observer = null;
 
@@ -883,7 +887,9 @@ export class Toaster extends FlintHook {
       clone.removeAttribute("data-flash-key");
     }
 
-    container.appendChild(fragment);
+    for (const clone of clones) {
+      this.clientToasts.acquire(container, clone.id, clone, { append: true });
+    }
     this.sync();
   }
 
@@ -934,7 +940,7 @@ export class Toaster extends FlintHook {
 
     if (!flashKey && !(onDismiss && notify)) {
       if (reduced) {
-        toast.remove();
+        this.removeToast(toast);
       } else {
         this.removeLocally(toast);
       }
@@ -964,9 +970,18 @@ export class Toaster extends FlintHook {
     toast.style.zIndex = "1";
   }
 
+  private removeToast(toast: HTMLElement): void {
+    const container = this.el.querySelector<HTMLElement>('[data-part="client-toasts"]');
+    const key = this.idFor(toast);
+
+    if (container && key && this.clientToasts.release(container, key)) return;
+
+    toast.remove();
+  }
+
   private removeLocally(toast: HTMLElement) {
     const finish = () => {
-      toast.remove();
+      this.removeToast(toast);
     };
 
     toast.classList.add(EXIT_CLASS);

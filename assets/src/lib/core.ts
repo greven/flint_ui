@@ -1,4 +1,5 @@
 import { ViewHook } from "phoenix_live_view";
+import { FocusMemory, OwnedPresentation } from "./patch";
 
 export const COMMAND_EVENT = "fl:command";
 export const COMMAND_RESULT_EVENT = "fl:command:result";
@@ -105,14 +106,29 @@ export abstract class FlintHook extends ViewHook {
   private pendingOutsideDismiss: (() => void) | null = null;
   private outsideDismissTimer: ReturnType<typeof setTimeout> | null = null;
   private outsidePointerEnd: (() => void) | null = null;
+  private readonly ownedPresentation = new OwnedPresentation();
+  private readonly focusMemory = new FocusMemory();
+  private readonly partBindings = new Map<string, { el: HTMLElement; controller: AbortController }>();
 
   mounted() {
     this.refreshParts();
     this.installCommands();
   }
 
+  beforeUpdate() {
+    this.captureFocus();
+  }
+
+  updated() {
+    this.restoreOwnedPresentation();
+    this.restoreCapturedFocus();
+  }
+
   destroyed() {
     this.cancelPendingOutsideDismiss();
+    this.ownedPresentation.clear();
+    this.focusMemory.clear();
+    this.releaseParts();
 
     if (this.commandListener) {
       this.el.removeEventListener(COMMAND_EVENT, this.commandListener);
@@ -134,6 +150,68 @@ export abstract class FlintHook extends ViewHook {
   /** Declares the commands this hook accepts. Override in command-capable hooks. */
   protected commands(): CommandTable {
     return {};
+  }
+
+  /** Marks a presentation value as hook-owned and applies it now. */
+  protected setOwnedStyle(element: HTMLElement, property: string, value: string): void {
+    this.ownedPresentation.setStyle(element, property, value);
+  }
+
+  protected setOwnedAttribute(element: HTMLElement, name: string, value: string): void {
+    this.ownedPresentation.setAttribute(element, name, value);
+  }
+
+  protected clearOwnedPresentation(element?: HTMLElement): void {
+    this.ownedPresentation.clear(element);
+  }
+
+  protected restoreOwnedPresentation(): void {
+    this.ownedPresentation.restore();
+  }
+
+  /**
+   * Binds setup/listeners to the current element for a part. Calling again
+   * with the same element is a no-op; a replaced part aborts the old binding.
+   */
+  protected bindPart(
+    name: string,
+    setup: (element: HTMLElement, signal: AbortSignal) => void
+  ): HTMLElement | null {
+    const element = this.parts[name] ?? null;
+    if (!element) {
+      this.releasePart(name);
+      return null;
+    }
+
+    const existing = this.partBindings.get(name);
+    if (existing?.el === element) return element;
+
+    existing?.controller.abort();
+    const controller = new AbortController();
+    this.partBindings.set(name, { el: element, controller });
+    setup(element, controller.signal);
+    return element;
+  }
+
+  protected releasePart(name: string): void {
+    const existing = this.partBindings.get(name);
+    if (!existing) return;
+    existing.controller.abort();
+    this.partBindings.delete(name);
+  }
+
+  protected releaseParts(): void {
+    for (const name of this.partBindings.keys()) this.releasePart(name);
+  }
+
+  /** Captures focus inside this hook before a patch. */
+  protected captureFocus(): void {
+    this.focusMemory.capture(document.activeElement, this.el);
+  }
+
+  /** Restores captured focus only when the patch dropped it to the body. */
+  protected restoreCapturedFocus(): boolean {
+    return this.focusMemory.restore();
   }
 
   /**

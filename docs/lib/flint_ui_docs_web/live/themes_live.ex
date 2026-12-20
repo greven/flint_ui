@@ -33,9 +33,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
     %{code: "cl", name: "Chile", islands: 43_471},
     %{code: "us", name: "United States", islands: 28_449},
     %{code: "id", name: "Indonesia", islands: 17_508},
-    %{code: "jp", name: "Japan", islands: 14_125},
-    %{code: "au", name: "Australia", islands: 8_222},
-    %{code: "ph", name: "Philippines", islands: 7_641}
+    %{code: "jp", name: "Japan", islands: 14_125}
   ]
 
   @impl true
@@ -135,7 +133,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
               </.select>
             </div>
           </.group>
-
+          x
           <div
             id="theme-preview-scroller"
             class="fl-overflow-x-auto fl-overflow-y-hidden"
@@ -304,14 +302,22 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     <:title>Countries by number of Islands</:title>
                     <:description>Or places where you can get LOST</:description>
 
-                    <div class="fl-flex fl-items-center fl-justify-between fl-gap-md">
+                    <div class="fl-mb-sm fl-flex fl-items-center fl-justify-between fl-gap-md">
                       <span class="fl-font-medium fl-text-sm">Countries</span>
-                      <span class="fl-font-medium fl-text-sm fl-text-muted">Islands</span>
+                      <span class="fl-font-medium fl-text-sm fl-text-muted"># Islands</span>
                     </div>
 
-                    <.item_group>
-                      <.item :for={item <- @country_islands}>{item.name}</.item>
-                    </.item_group>
+                    <.data_list divided>
+                      <.data_list_item :for={item <- @country_islands} class="fl-items-center">
+                        <.data_list_item_label class="fl-cluster fl-gap-sm fl-flex-nowrap fl-text-default">
+                          <.flag code={item.code} class="fl-shrink-0" overlay="wave" border shadow />
+                          <span>{item.name}</span>
+                        </.data_list_item_label>
+                        <.data_list_item_value class="fl-text-toned fl-text-right">
+                          {item.islands}
+                        </.data_list_item_value>
+                      </.data_list_item>
+                    </.data_list>
                   </.card>
 
                   <.card variant="solid">

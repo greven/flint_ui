@@ -1,4 +1,5 @@
 import { FlintHook } from "../lib/core";
+import { LocalStateOverlay } from "../lib/patch";
 import { focusFirst } from "../lib/focus";
 import { createPositioner, type Align, type Positioner, type Side } from "../lib/position";
 import { awaitAnimationsPromise, readCssLength } from "../lib/util";
@@ -64,7 +65,7 @@ export class Popover extends FlintHook {
   // Root/content ids seen by the last sync, to skip unrelated page updates.
   private syncedRootId = "";
   private syncedContentId = "";
-  private syncedOpened = false;
+  private overlay!: LocalStateOverlay<boolean>;
 
   private openTimer: number | null = null;
   private closeTimer: number | null = null;
@@ -400,6 +401,8 @@ export class Popover extends FlintHook {
 
     if (!trigger || !content) return;
 
+    this.overlay.setLocal(true);
+
     this.content = content;
     this.parts.content = content;
     if (trigger) this.wireTrigger(trigger);
@@ -566,6 +569,8 @@ export class Popover extends FlintHook {
   private handleFocusIn = (event: FocusEvent): void => {
     if (this.state !== "open") return;
 
+    this.overlay.setLocal(false);
+
     const target = event.target;
     if (!(target instanceof Node)) return;
 
@@ -630,10 +635,10 @@ export class Popover extends FlintHook {
 
     this.readConfig();
     this.syncParts();
+    this.overlay = new LocalStateOverlay(() => this.serverOpened());
 
     this.state = "closed";
     this.setState("closed");
-    this.syncedOpened = this.serverOpened();
 
     // Escape and outside-pointer dismissal must work from portalled content.
     document.addEventListener("keydown", this.handleKeydown);
@@ -644,12 +649,12 @@ export class Popover extends FlintHook {
     // `phx:update` is the fallback.
     document.addEventListener("phx:update", this.handlePageUpdate);
 
-    if (this.syncedOpened) {
+    if (this.overlay.value) {
       this.show({ focus: false, source: "initial", emit: false });
 
       if (!this.content) {
         requestAnimationFrame(() => {
-          if (this.syncedOpened && this.state === "closed") {
+          if (this.overlay.value && this.state === "closed") {
             this.syncParts();
             this.show({ focus: false, source: "initial", emit: false });
           }
@@ -659,6 +664,7 @@ export class Popover extends FlintHook {
   }
 
   updated() {
+    super.updated();
     this.refresh();
   }
 
@@ -695,9 +701,7 @@ export class Popover extends FlintHook {
     this.readConfig();
     this.syncParts();
 
-    const nextOpened = this.serverOpened();
-    const openedChanged = nextOpened !== this.syncedOpened;
-    this.syncedOpened = nextOpened;
+    const { serverChanged: openedChanged, value: nextOpened } = this.overlay.sync();
 
     const triggerChanged = previousTrigger !== this.trigger;
     const contentChanged = previousContent !== this.content;

@@ -1,4 +1,5 @@
 import { FlintHook, commandError, type CommandContext, type CommandResult } from "../lib/core";
+import { LocalStateOverlay } from "../lib/patch";
 
 enum Events {
   BeforeChange = "fl:tabs:before-change",
@@ -41,7 +42,7 @@ export class Tabs extends FlintHook {
   }
 
   private currentValue: string | null = null;
-  private lastServerValue: string | null = null;
+  private overlay!: LocalStateOverlay<string | null>;
   private boundTablist: HTMLElement | null = null;
   private boundPanels: HTMLElement[] = [];
   private resizeObserver: ResizeObserver | null = null;
@@ -284,6 +285,7 @@ export class Tabs extends FlintHook {
     const previous = this.currentValue;
     if (value === previous) return;
 
+    this.overlay.setLocal(value);
     this.currentValue = value;
     this.syncDom(value);
     this.scrollTabIntoView(this.findTab(value));
@@ -443,8 +445,8 @@ export class Tabs extends FlintHook {
       this.resizeObserver = new ResizeObserver(() => this.syncFade());
     }
 
-    this.lastServerValue = this.readServerValue();
-    this.currentValue = this.lastServerValue;
+    this.overlay = new LocalStateOverlay<string | null>(() => this.readServerValue());
+    this.currentValue = this.overlay.value;
     this.syncParts();
 
     if (!this.currentValue || !this.findTab(this.currentValue)) {
@@ -457,15 +459,11 @@ export class Tabs extends FlintHook {
   }
 
   updated(): void {
+    super.updated();
     this.syncParts();
 
-    const next = this.readServerValue();
-    const serverChanged = next !== this.lastServerValue;
-
-    if (serverChanged) {
-      this.lastServerValue = next;
-      this.currentValue = next;
-    }
+    const { serverChanged } = this.overlay.sync();
+    this.currentValue = this.overlay.value;
 
     if (!this.currentValue || !this.findTab(this.currentValue)) {
       this.currentValue = this.defaultValue();

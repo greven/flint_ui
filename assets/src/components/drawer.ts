@@ -732,7 +732,9 @@ export class Drawer extends FlintHook {
     this.el.addEventListener("close", this.handleNativeClose);
     this.el.addEventListener("pointerdown", this.handlePointerDownRoot);
     this.el.addEventListener("click", this.handleClick);
-    this.panel?.addEventListener("pointerdown", this.handlePointerDown);
+    this.bindPart("panel", (panel, signal) => {
+      panel.addEventListener("pointerdown", this.handlePointerDown, { signal });
+    });
 
     document.addEventListener("keydown", this.handleKeydown);
     document.addEventListener("phx:page-loading-start", this.handlePageLoading);
@@ -748,11 +750,12 @@ export class Drawer extends FlintHook {
   }
 
   updated(): void {
-    this.refreshParts();
+    super.updated();
     this.readConfig();
 
-    this.panel?.removeEventListener("pointerdown", this.handlePointerDown);
-    this.panel?.addEventListener("pointerdown", this.handlePointerDown);
+    this.bindPart("panel", (panel, signal) => {
+      panel.addEventListener("pointerdown", this.handlePointerDown, { signal });
+    });
 
     const wasOverlay = this.overlay;
     this.setupMedia();
@@ -786,7 +789,7 @@ export class Drawer extends FlintHook {
     this.el.removeEventListener("close", this.handleNativeClose);
     this.el.removeEventListener("pointerdown", this.handlePointerDownRoot);
     this.el.removeEventListener("click", this.handleClick);
-    this.panel?.removeEventListener("pointerdown", this.handlePointerDown);
+
 
     document.removeEventListener("keydown", this.handleKeydown);
     document.removeEventListener("phx:page-loading-start", this.handlePageLoading);

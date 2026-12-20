@@ -9,6 +9,7 @@ import {
 import { applyMask, deleteDigitAfter, deleteDigitBefore, formatMasked } from "../lib/date-mask";
 import { CalendarView, type CalendarViewName } from "../lib/calendar-view";
 import { FlintHook, commandError, type CommandContext, type CommandResult } from "../lib/core";
+import { LocalStateOverlay } from "../lib/patch";
 import { createPositioner, type Align, type Positioner, type Side } from "../lib/position";
 import { awaitAnimationsPromise } from "../lib/util";
 
@@ -98,8 +99,15 @@ export class DatePicker extends FlintHook {
   }
 
   private selection: Selection = "single";
-  private values: string[] = [];
-  private serverValues: string[] = [];
+  private overlay!: LocalStateOverlay<string[]>;
+
+  private get values(): string[] {
+    return this.overlay.value;
+  }
+
+  private set values(values: string[]) {
+    this.overlay.setLocal(values);
+  }
   private serverMonth: string | undefined;
   private locale: string | undefined;
   private weekStart: number | undefined;
@@ -190,8 +198,7 @@ export class DatePicker extends FlintHook {
     });
 
     this.readConfig();
-    this.serverValues = readValues(this.el.dataset.values);
-    this.values = [...this.serverValues];
+    this.overlay = new LocalStateOverlay(() => readValues(this.el.dataset.values), { equals: sameValues });
     this.serverMonth = this.el.dataset.month || undefined;
     this.bindForm();
     this.mountCalendar();
@@ -200,7 +207,7 @@ export class DatePicker extends FlintHook {
   }
 
   updated(): void {
-    this.refreshParts();
+    super.updated();
 
     const previousMount = this.calendarMount;
     const previousSignature = this.calendarSignature;
@@ -230,12 +237,10 @@ export class DatePicker extends FlintHook {
       remounted = true;
     }
 
-    const next = readValues(this.el.dataset.values);
+    const { serverChanged } = this.overlay.sync();
 
-    if (!sameValues(next, this.serverValues)) {
-      this.serverValues = next;
-      this.values = [...next];
-      this.calendar?.setValues(next);
+    if (serverChanged) {
+      this.calendar?.setValues(this.values);
       this.renderChrome(true);
     }
 
@@ -826,7 +831,7 @@ export class DatePicker extends FlintHook {
     queueMicrotask(() => {
       if (this.openState) this.close({ returnFocus: false });
 
-      this.values = [...this.serverValues];
+      this.overlay.clearLocal();
       this.calendar?.setValues(this.values);
       this.renderChrome(true);
       this.syncInputs(false);

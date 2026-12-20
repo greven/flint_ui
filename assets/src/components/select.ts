@@ -4,6 +4,7 @@ import {
   type CommandContext,
   type CommandTable,
 } from "../lib/core";
+import { LocalStateOverlay } from "../lib/patch";
 import { createPositioner, type Align, type Positioner, type Side } from "../lib/position";
 import { awaitAnimationsPromise } from "../lib/util";
 
@@ -123,8 +124,15 @@ export class Select extends FlintHook {
   private itemAligned = false;
   private pointerType: "mouse" | "touch" | "pen" | "keyboard" = "mouse";
 
-  private values: string[] = [];
-  private serverValues: string[] = [];
+  private overlay!: LocalStateOverlay<string[]>;
+
+  private get values(): string[] {
+    return this.overlay.value;
+  }
+
+  private set values(values: string[]) {
+    this.overlay.setLocal(values);
+  }
   private createdValues: string[] = [];
   private createdIds = new Map<string, number>();
   private nextCreatedId = 0;
@@ -393,8 +401,7 @@ export class Select extends FlintHook {
 
     this.readConfig();
     this.lastSearchQuery = this.onSearch ? "" : null;
-    this.serverValues = this.readServerValues();
-    this.values = [...this.serverValues];
+    this.overlay = new LocalStateOverlay(() => this.readServerValues(), { equals: sameValues });
     this.bindForm();
     this.render();
     this.setState("closed");
@@ -422,7 +429,7 @@ export class Select extends FlintHook {
       document.activeElement instanceof HTMLElement &&
       this.el.contains(document.activeElement);
 
-    this.refreshParts();
+    super.updated();
     this.readConfig();
 
     if (this.onSearch !== previousOnSearch) {
@@ -430,11 +437,7 @@ export class Select extends FlintHook {
       if (!this.onSearch) this.clearSearchTimer();
     }
 
-    const nextValues = this.readServerValues();
-    if (!sameValues(nextValues, this.serverValues)) {
-      this.serverValues = nextValues;
-      this.values = [...nextValues];
-    }
+    this.overlay.sync();
 
     this.bindForm();
     this.render();
@@ -1911,7 +1914,7 @@ export class Select extends FlintHook {
     queueMicrotask(() => {
       if (this.state === "open") this.close({ returnFocus: false });
 
-      this.values = [...this.serverValues];
+      this.overlay.clearLocal();
       this.query = "";
       this.render();
       this.requestServerSearch("", true);

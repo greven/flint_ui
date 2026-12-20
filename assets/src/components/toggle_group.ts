@@ -1,4 +1,5 @@
 import { FlintHook, commandError, type CommandContext, type CommandResult } from "../lib/core";
+import { LocalStateOverlay } from "../lib/patch";
 
 const EVENT_CHANGE = "fl:toggle-group:change";
 
@@ -49,9 +50,16 @@ export class ToggleGroup extends FlintHook {
     return { ok: true, result: { value } };
   }
 
-  private current: string[] = [];
-  private lastServer: string[] = [];
+  private overlay!: LocalStateOverlay<string[]>;
   private controller: AbortController | null = null;
+
+  private get current(): string[] {
+    return this.overlay.value;
+  }
+
+  private set current(values: string[]) {
+    this.overlay.setLocal(values);
+  }
 
   private get multiple(): boolean {
     return this.el.hasAttribute("data-multiple");
@@ -307,22 +315,19 @@ export class ToggleGroup extends FlintHook {
     this.el.addEventListener("click", this.handleClick, options);
     this.el.addEventListener("keydown", this.handleKeydown, options);
 
-    this.current = this.normalize(this.readServer());
-    this.lastServer = [...this.current];
+    this.overlay = new LocalStateOverlay<string[]>(() => this.readServer(), {
+      normalize: (values) => this.normalize(values),
+      equals: (left, right) => this.same(left, right),
+    });
+
     this.syncDom();
     this.syncInputs();
   }
 
   updated(): void {
-    const next = this.normalize(this.readServer());
-    const serverChanged = !this.same(next, this.lastServer);
+    super.updated();
 
-    if (serverChanged) {
-      this.lastServer = next;
-      this.current = [...next];
-    }
-
-    this.current = this.normalize(this.current);
+    const { serverChanged } = this.overlay.sync();
     this.syncDom(serverChanged ? undefined : this.focusedItem());
     this.syncInputs();
   }

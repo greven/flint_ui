@@ -1,6 +1,6 @@
 import { FlintHook } from "../lib/core";
 import { focusFirst } from "../lib/focus";
-import { registerOverlay, unregisterOverlay } from "../lib/overlay";
+import { registerOverlay, rememberOpener, restoreOpener, unregisterOverlay } from "../lib/overlay";
 import { lockScroll, unlockScroll } from "../lib/scroll-lock";
 import { awaitAnimationsPromise } from "../lib/util";
 
@@ -92,28 +92,6 @@ export class Modal extends FlintHook {
     this.scrollLocked = false;
   }
 
-  private rememberOpener(): void {
-    const active = document.activeElement;
-
-    if (!(active instanceof HTMLElement)) return;
-    if (active === document.body || this.el.contains(active)) return;
-
-    this.opener = active;
-  }
-
-  private restoreFocus(): void {
-    const opener = this.opener;
-    this.opener = null;
-
-    if (!opener?.isConnected) return;
-
-    try {
-      opener.focus();
-    } catch {
-      // The element may have become unavailable between the check and the call.
-    }
-  }
-
   private focusInitial(): void {
     const content = this.parts.content;
     if (!content) return;
@@ -126,7 +104,7 @@ export class Modal extends FlintHook {
 
     if (this.state === "open") return;
 
-    this.rememberOpener();
+    this.opener = rememberOpener(this.el);
 
     try {
       // Reset an already-open or server-rendered dialog so showModal() cannot throw.
@@ -173,7 +151,9 @@ export class Modal extends FlintHook {
       }
 
       this.releaseScroll();
-      this.restoreFocus();
+      const opener = this.opener;
+      this.opener = null;
+      restoreOpener(opener);
     });
   }
 
@@ -194,7 +174,9 @@ export class Modal extends FlintHook {
       this.emitChange("closed");
       this.pushStateEvents("closed", true);
       this.releaseScroll();
-      this.restoreFocus();
+      const opener = this.opener;
+      this.opener = null;
+      restoreOpener(opener);
       return;
     }
 
@@ -252,7 +234,7 @@ export class Modal extends FlintHook {
   }
 
   updated() {
-    this.refreshParts();
+    super.updated();
     this.readConfig();
 
     const nextOpened = this.serverOpened();
