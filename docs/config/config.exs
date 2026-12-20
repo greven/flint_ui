@@ -116,11 +116,15 @@ config :flint_ui,
       heroicons: "arrows-right-left",
       phosphor_icons: "dice-five-duotone"
     },
-    # Heroicons has no dedicated corner-radius glyph; stop is its rounded square.
     radius: %{
       lucide_icons: "square-round-corner",
       heroicons: "stop",
       phosphor_icons: "square-duotone"
+    },
+    settings: %{
+      lucide_icons: "settings",
+      heroicons: "cog",
+      phosphor_icons: "gear-duotone"
     }
   }
 

@@ -8,6 +8,10 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     theme: "default",
     icon_set: "lucide",
     radius: "0.25rem",
+    size: "md",
+    button_variant: "surface",
+    card_variant: "solid",
+    input_variant: "surface",
     primary: "blue",
     neutral: "neutral",
     success: "green",
@@ -44,6 +48,10 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
           {"themes-scheme", "system"},
           {"themes-theme", "default"},
           {"themes-radius", "0.25rem"},
+          {"themes-size", "md"},
+          {"themes-button-variant", "surface"},
+          {"themes-card-variant", "solid"},
+          {"themes-input-variant", "surface"},
           {"themes-primary", "blue"},
           {"themes-neutral", "neutral"},
           {"themes-success", "green"},
@@ -93,6 +101,10 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
           {"themes-theme", "theme"},
           {"themes-radius", "radius"},
           {"themes-icon-set", "icon_set"},
+          {"themes-size", "size"},
+          {"themes-button-variant", "button_variant"},
+          {"themes-card-variant", "card_variant"},
+          {"themes-input-variant", "input_variant"},
           {"themes-primary", "primary"},
           {"themes-neutral", "neutral"},
           {"themes-success", "success"},
@@ -104,6 +116,17 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     end
 
     assert has_element?(view, ~s([data-element="icon"][class~="fl-icon-key"]))
+
+    for {id, options} <- [
+          {"themes-size", ~w(xs sm md lg xl)},
+          {"themes-button-variant", ~w(solid soft subtle surface outline ghost link)},
+          {"themes-card-variant", ~w(solid soft strong ghost)},
+          {"themes-input-variant", ~w(surface filled outlined)}
+        ] do
+      for option <- options do
+        assert has_element?(view, ~s(##{id} [data-part="option"][data-value="#{option}"]))
+      end
+    end
   end
 
   test "updates each setting from its picker", %{conn: conn} do
@@ -113,6 +136,10 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     expected = set_setting(view, expected, "themes-theme", :theme, "mono")
     expected = set_setting(view, expected, "themes-scheme", :scheme, "dark")
     expected = set_setting(view, expected, "themes-radius", :radius, "0.5rem")
+    expected = set_setting(view, expected, "themes-size", :size, "lg")
+    expected = set_setting(view, expected, "themes-button-variant", :button_variant, "solid")
+    expected = set_setting(view, expected, "themes-card-variant", :card_variant, "soft")
+    expected = set_setting(view, expected, "themes-input-variant", :input_variant, "outlined")
     expected = set_setting(view, expected, "themes-primary", :primary, "violet")
     expected = set_setting(view, expected, "themes-neutral", :neutral, "zinc")
     expected = set_setting(view, expected, "themes-success", :success, "emerald")
@@ -126,6 +153,28 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     assert has_element?(view, ~s(#themes-primary input[type="hidden"][value="violet"]))
   end
 
+  test "applies component defaults to the preview", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/themes")
+
+    expected = @defaults
+    expected = set_setting(view, expected, "themes-size", :size, "lg")
+    expected = set_setting(view, expected, "themes-button-variant", :button_variant, "ghost")
+    expected = set_setting(view, expected, "themes-card-variant", :card_variant, "soft")
+    set_setting(view, expected, "themes-input-variant", :input_variant, "outlined")
+
+    assert has_element?(
+             view,
+             ~s(#kitchen-sink [data-element="button"][data-size="lg"][data-variant="ghost"])
+           )
+
+    assert has_element?(view, ~s(#kitchen-sink [data-element="card"][data-variant="soft"]))
+
+    assert has_element?(
+             view,
+             ~s(#kitchen-sink [data-element="input"][data-size="lg"][data-variant="outlined"])
+           )
+  end
+
   test "restores, undoes, redoes, resets, and randomizes settings", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/themes")
 
@@ -134,6 +183,10 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
       "theme" => "mono",
       "icon_set" => "phosphor",
       "radius" => "0.5rem",
+      "size" => "lg",
+      "button_variant" => "solid",
+      "card_variant" => "soft",
+      "input_variant" => "filled",
       "primary" => "violet",
       "neutral" => "zinc",
       "success" => "emerald",
@@ -148,6 +201,10 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
         scheme: "dark",
         icon_set: "phosphor",
         radius: "0.5rem",
+        size: "lg",
+        button_variant: "solid",
+        card_variant: "soft",
+        input_variant: "filled",
         primary: "violet",
         neutral: "zinc",
         success: "emerald",
@@ -179,7 +236,16 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     assert Map.keys(randomized) |> Enum.sort() == Map.keys(@defaults) |> Enum.sort()
     assert randomized.theme == "mono"
 
-    for field <- [:icon_set, :radius, :primary, :neutral] do
+    for field <- [
+          :icon_set,
+          :radius,
+          :size,
+          :button_variant,
+          :card_variant,
+          :input_variant,
+          :primary,
+          :neutral
+        ] do
       assert randomized[field] != current[field]
     end
 

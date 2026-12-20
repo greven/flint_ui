@@ -10,6 +10,10 @@ defmodule FlintUIDocs.ThemePreview do
     theme: "default",
     icon_set: "lucide",
     radius: "0.25rem",
+    size: "md",
+    button_variant: "surface",
+    card_variant: "solid",
+    input_variant: "surface",
     primary: "blue",
     neutral: "neutral",
     success: "green",
@@ -23,6 +27,10 @@ defmodule FlintUIDocs.ThemePreview do
     :theme,
     :icon_set,
     :radius,
+    :size,
+    :button_variant,
+    :card_variant,
+    :input_variant,
     :primary,
     :neutral,
     :success,
@@ -35,6 +43,10 @@ defmodule FlintUIDocs.ThemePreview do
   @hue_fields [:primary, :success, :info, :warning, :danger]
 
   @icon_set_values ~w(lucide heroicons phosphor)
+  @size_values ~w(xs sm md lg xl)
+  @button_variant_values ~w(solid soft subtle surface outline ghost link)
+  @card_variant_values ~w(solid soft strong ghost)
+  @input_variant_values ~w(surface filled outlined)
 
   @radius_options [
     %{value: "0rem", label: "0rem"},
@@ -64,6 +76,14 @@ defmodule FlintUIDocs.ThemePreview do
 
   def radius_options, do: @radius_options
   def scheme_options, do: @scheme_options
+
+  def size_options do
+    Enum.map(@size_values, &%{value: &1, label: String.upcase(&1)})
+  end
+
+  def button_variant_options, do: variant_options(@button_variant_values)
+  def card_variant_options, do: variant_options(@card_variant_values)
+  def input_variant_options, do: variant_options(@input_variant_values)
 
   def hue_options do
     Palette.known_hue_names()
@@ -115,8 +135,14 @@ defmodule FlintUIDocs.ThemePreview do
   defp values(:scheme), do: Enum.map(@scheme_options, & &1.value)
   defp values(:icon_set), do: @icon_set_values
   defp values(:radius), do: Enum.map(@radius_options, & &1.value)
+  defp values(:size), do: @size_values
+  defp values(:button_variant), do: @button_variant_values
+  defp values(:card_variant), do: @card_variant_values
+  defp values(:input_variant), do: @input_variant_values
   defp values(field) when field in @hue_fields, do: Palette.known_hue_names()
   defp values(:neutral), do: Enum.map(Tailwind.neutral_ramps(), &Atom.to_string/1)
+
+  defp variant_options(values), do: Enum.map(values, &%{value: &1, label: label(&1)})
 
   defp label(name) do
     name
