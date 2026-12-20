@@ -111,11 +111,16 @@ config :flint_ui,
       heroicons: "arrow-path",
       phosphor_icons: "arrow-counter-clockwise-duotone"
     },
-    # Heroicons has no dice glyph, so it falls back to the default set.
     randomize: %{
       lucide_icons: "dices",
       heroicons: "arrows-right-left",
       phosphor_icons: "dice-five-duotone"
+    },
+    # Heroicons has no dedicated corner-radius glyph; stop is its rounded square.
+    radius: %{
+      lucide_icons: "square-round-corner",
+      heroicons: "stop",
+      phosphor_icons: "square-duotone"
     }
   }
 

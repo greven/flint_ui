@@ -5,7 +5,12 @@ import {
   type CommandTable,
 } from "../lib/core";
 import { LocalStateOverlay } from "../lib/patch";
-import { createPositioner, type Align, type Positioner, type Side } from "../lib/position";
+import {
+  createPositioner,
+  type Align,
+  type Positioner,
+  type Side,
+} from "../lib/position";
 import { awaitAnimationsPromise } from "../lib/util";
 
 enum Events {
@@ -51,7 +56,10 @@ function normalize(value: string): string {
 }
 
 function sameValues(left: string[], right: string[]): boolean {
-  return left.length === right.length && left.every((value, index) => value === right[index]);
+  return (
+    left.length === right.length &&
+    left.every((value, index) => value === right[index])
+  );
 }
 
 function createRemoveIcon(): SVGSVGElement {
@@ -164,7 +172,9 @@ export class Select extends FlintHook {
   private onChange = "";
 
   private get search(): HTMLInputElement | null {
-    return this.parts.search instanceof HTMLInputElement ? this.parts.search : null;
+    return this.parts.search instanceof HTMLInputElement
+      ? this.parts.search
+      : null;
   }
 
   private get trigger(): HTMLElement | null {
@@ -172,7 +182,9 @@ export class Select extends FlintHook {
   }
 
   private get popupSearch(): HTMLInputElement | null {
-    return this.parts.popup_search instanceof HTMLInputElement ? this.parts.popup_search : null;
+    return this.parts.popup_search instanceof HTMLInputElement
+      ? this.parts.popup_search
+      : null;
   }
 
   private get activeSearch(): HTMLInputElement | null {
@@ -210,7 +222,9 @@ export class Select extends FlintHook {
   }
 
   private get clearButton(): HTMLButtonElement | null {
-    return this.parts.clear instanceof HTMLButtonElement ? this.parts.clear : null;
+    return this.parts.clear instanceof HTMLButtonElement
+      ? this.parts.clear
+      : null;
   }
 
   private get loadMoreOption(): HTMLElement | null {
@@ -226,7 +240,8 @@ export class Select extends FlintHook {
     return (
       Array.from(chips.children).find(
         (child): child is HTMLElement =>
-          child instanceof HTMLElement && child.getAttribute("data-part") === "chip_overflow",
+          child instanceof HTMLElement &&
+          child.getAttribute("data-part") === "chip_overflow",
       ) ?? null
     );
   }
@@ -235,12 +250,20 @@ export class Select extends FlintHook {
     this.multiple = this.el.hasAttribute("data-multiple");
     this.searchable = this.el.hasAttribute("data-searchable");
     this.searchMode =
-      this.searchable && this.el.dataset.searchMode === "popup" ? "popup" : "inline";
-    this.display = this.multiple && this.el.dataset.display === "tags" ? "tags" : "text";
+      this.searchable && this.el.dataset.searchMode === "popup"
+        ? "popup"
+        : "inline";
+    this.display =
+      this.multiple && this.el.dataset.display === "tags" ? "tags" : "text";
     this.tagOverflow =
-      this.display === "tags" && this.el.dataset.tagOverflow === "collapse" ? "collapse" : "wrap";
+      this.display === "tags" && this.el.dataset.tagOverflow === "collapse"
+        ? "collapse"
+        : "wrap";
     this.max = Math.max(0, readNumber(this.el.dataset.max, 0));
-    this.searchThreshold = Math.max(0, readNumber(this.el.dataset.searchThreshold, 0));
+    this.searchThreshold = Math.max(
+      0,
+      readNumber(this.el.dataset.searchThreshold, 0),
+    );
     this.onSearch = this.el.dataset.onSearch || "";
     this.creatable = this.el.hasAttribute("data-creatable");
     this.onCreate = this.el.dataset.onCreate || "";
@@ -249,18 +272,26 @@ export class Select extends FlintHook {
     this.hasMore = this.el.hasAttribute("data-has-more");
     this.loadingMore = this.el.hasAttribute("data-loading-more");
     this.loadMoreMessage = this.el.dataset.loadMoreMessage || "Load more";
-    this.loadingMoreMessage = this.el.dataset.loadingMoreMessage || "Loading more";
-    this.searchDebounce = Math.max(0, readNumber(this.el.dataset.searchDebounce, 300));
+    this.loadingMoreMessage =
+      this.el.dataset.loadingMoreMessage || "Loading more";
+    this.searchDebounce = Math.max(
+      0,
+      readNumber(this.el.dataset.searchDebounce, 300),
+    );
     this.loading = this.el.hasAttribute("data-loading");
     this.emptyMessage = this.el.dataset.emptyMessage || "No options";
     this.disabled = this.el.hasAttribute("data-disabled");
-    this.placement = (this.el.dataset.placement as Side | undefined) ?? DEFAULT_PLACEMENT;
+    this.placement =
+      (this.el.dataset.placement as Side | undefined) ?? DEFAULT_PLACEMENT;
     this.align = (this.el.dataset.align as Align | undefined) ?? DEFAULT_ALIGN;
     this.offset = readNumber(this.el.dataset.offset, DEFAULT_OFFSET);
     this.alignItemWithTrigger =
-      this.el.hasAttribute("data-align-item-with-trigger") && !this.multiple && !this.searchable;
+      this.el.hasAttribute("data-align-item-with-trigger") &&
+      !this.multiple &&
+      !this.searchable;
     this.placeholder = this.el.dataset.placeholder ?? "";
-    this.searchPlaceholder = this.el.dataset.searchPlaceholder || this.placeholder;
+    this.searchPlaceholder =
+      this.el.dataset.searchPlaceholder || this.placeholder;
     this.removeLabel = this.el.dataset.removeLabel || "Remove";
     this.onChange = this.el.dataset.onChange || "";
   }
@@ -280,9 +311,9 @@ export class Select extends FlintHook {
       }
     }
 
-    return Array.from(this.el.querySelectorAll<HTMLInputElement>("input[data-select-value]")).map(
-      (input) => input.value,
-    );
+    return Array.from(
+      this.el.querySelectorAll<HTMLInputElement>("input[data-select-value]"),
+    ).map((input) => input.value);
   }
 
   private bindForm(): void {
@@ -313,7 +344,8 @@ export class Select extends FlintHook {
         return { ok: true, result: { open: this.state === "open" } };
       },
       toggle: () => {
-        if (this.disabled && this.state !== "open") return commandError("disabled");
+        if (this.disabled && this.state !== "open")
+          return commandError("disabled");
         if (this.state === "open") this.close({ returnFocus: true });
         else this.open({ focus: true });
         return { ok: true, result: { open: this.state === "open" } };
@@ -332,12 +364,16 @@ export class Select extends FlintHook {
     let next: string[];
 
     if (this.multiple) {
-      if (!Array.isArray(payload.values) || !payload.values.every((value) => typeof value === "string")) {
+      if (
+        !Array.isArray(payload.values) ||
+        !payload.values.every((value) => typeof value === "string")
+      ) {
         return commandError("invalid_payload");
       }
       next = [...new Set(payload.values)];
     } else {
-      if (typeof payload.value !== "string") return commandError("invalid_payload");
+      if (typeof payload.value !== "string")
+        return commandError("invalid_payload");
       next = [payload.value];
     }
 
@@ -388,8 +424,16 @@ export class Select extends FlintHook {
     this.el.addEventListener("focusin", this.handleFocusIn, options);
     this.el.addEventListener("input", this.handleInput, options);
     this.el.addEventListener("keydown", this.handleKeydown, options);
-    this.el.addEventListener("compositionstart", this.handleCompositionStart, options);
-    this.el.addEventListener("compositionend", this.handleCompositionEnd, options);
+    this.el.addEventListener(
+      "compositionstart",
+      this.handleCompositionStart,
+      options,
+    );
+    this.el.addEventListener(
+      "compositionend",
+      this.handleCompositionEnd,
+      options,
+    );
     this.el.addEventListener("scroll", this.handleScroll, {
       signal: this.controller.signal,
       capture: true,
@@ -401,7 +445,9 @@ export class Select extends FlintHook {
 
     this.readConfig();
     this.lastSearchQuery = this.onSearch ? "" : null;
-    this.overlay = new LocalStateOverlay(() => this.readServerValues(), { equals: sameValues });
+    this.overlay = new LocalStateOverlay(() => this.readServerValues(), {
+      equals: sameValues,
+    });
     this.bindForm();
     this.render();
     this.setState("closed");
@@ -480,7 +526,9 @@ export class Select extends FlintHook {
       this.onSearch &&
       this.state === "open" &&
       !this.loading &&
-      (previousLoading || this.activeId === null || this.optionSignature() !== previousOptions)
+      (previousLoading ||
+        this.activeId === null ||
+        this.optionSignature() !== previousOptions)
     ) {
       if (this.listbox) this.listbox.scrollTop = 0;
       this.setActive(this.visibleOptions()[0] ?? null);
@@ -538,14 +586,18 @@ export class Select extends FlintHook {
   private optionElements(): HTMLElement[] {
     const root = this.listbox ?? this.el;
 
-    return Array.from(root.querySelectorAll<HTMLElement>('[data-part="option"]'));
+    return Array.from(
+      root.querySelectorAll<HTMLElement>('[data-part="option"]'),
+    );
   }
 
   private serverOptionElements(): HTMLElement[] {
     const root = this.listbox ?? this.el;
 
     return Array.from(
-      root.querySelectorAll<HTMLElement>('[data-part="option"]:not([data-created-option])'),
+      root.querySelectorAll<HTMLElement>(
+        '[data-part="option"]:not([data-created-option])',
+      ),
     );
   }
 
@@ -553,19 +605,28 @@ export class Select extends FlintHook {
     const root = this.listbox ?? this.el;
 
     return Array.from(
-      root.querySelectorAll<HTMLElement>('[data-part="option"][data-created-option]'),
+      root.querySelectorAll<HTMLElement>(
+        '[data-part="option"][data-created-option]',
+      ),
     );
   }
 
   private createdOption(value: string): HTMLElement | null {
     return (
-      this.createdOptionElements().find((option) => this.optionValue(option) === value) ?? null
+      this.createdOptionElements().find(
+        (option) => this.optionValue(option) === value,
+      ) ?? null
     );
   }
 
   private rememberCreatedValue(value: string): void {
     if (this.createdValues.includes(value)) return;
-    if (this.serverOptionElements().some((option) => this.optionValue(option) === value)) return;
+    if (
+      this.serverOptionElements().some(
+        (option) => this.optionValue(option) === value,
+      )
+    )
+      return;
 
     this.createdValues.push(value);
   }
@@ -612,7 +673,8 @@ export class Select extends FlintHook {
     for (const option of this.createdOptionElements()) {
       const value = this.optionValue(option);
 
-      if (!this.createdValues.includes(value) || serverValues.has(value)) option.remove();
+      if (!this.createdValues.includes(value) || serverValues.has(value))
+        option.remove();
     }
 
     const create = this.createOption;
@@ -630,7 +692,11 @@ export class Select extends FlintHook {
     const create = this.createOption;
     const loadMore = this.loadMoreOption;
 
-    return [...this.optionElements(), ...(create ? [create] : []), ...(loadMore ? [loadMore] : [])];
+    return [
+      ...this.optionElements(),
+      ...(create ? [create] : []),
+      ...(loadMore ? [loadMore] : []),
+    ];
   }
 
   private visibleOptions(): HTMLElement[] {
@@ -652,7 +718,8 @@ export class Select extends FlintHook {
   private selectedOption(): HTMLElement | null {
     return (
       this.optionElements().find(
-        (option) => !option.hidden && this.values.includes(this.optionValue(option)),
+        (option) =>
+          !option.hidden && this.values.includes(this.optionValue(option)),
       ) ?? null
     );
   }
@@ -660,21 +727,31 @@ export class Select extends FlintHook {
   private selectedAlignmentTarget(): HTMLElement | null {
     const option = this.selectedOption();
 
-    return option?.querySelector<HTMLElement>('[data-part="option_label"]') ?? option;
+    return (
+      option?.querySelector<HTMLElement>('[data-part="option_label"]') ?? option
+    );
   }
 
   private optionLabel(option: HTMLElement): string {
     return (
-      option.dataset.label ?? option.getAttribute("aria-label") ?? option.textContent?.trim() ?? ""
+      option.dataset.label ??
+      option.getAttribute("aria-label") ??
+      option.textContent?.trim() ??
+      ""
     );
   }
 
   private isOptionDisabled(option: HTMLElement): boolean {
-    return option.hasAttribute("data-disabled") || option.getAttribute("aria-disabled") === "true";
+    return (
+      option.hasAttribute("data-disabled") ||
+      option.getAttribute("aria-disabled") === "true"
+    );
   }
 
   private selectedLabel(value: string): string {
-    const option = this.optionElements().find((candidate) => this.optionValue(candidate) === value);
+    const option = this.optionElements().find(
+      (candidate) => this.optionValue(candidate) === value,
+    );
 
     return option ? this.optionLabel(option) : value;
   }
@@ -699,9 +776,14 @@ export class Select extends FlintHook {
       option.setAttribute("aria-selected", selected ? "true" : "false");
     }
 
-    for (const item of this.el.querySelectorAll<HTMLElement>('[data-part="toggle_label_item"]')) {
+    for (const item of this.el.querySelectorAll<HTMLElement>(
+      '[data-part="toggle_label_item"]',
+    )) {
       const value = item.dataset.value;
-      const selected = value === undefined ? this.values.length === 0 : this.values.includes(value);
+      const selected =
+        value === undefined
+          ? this.values.length === 0
+          : this.values.includes(value);
       item.toggleAttribute("data-selected", selected);
     }
   }
@@ -738,10 +820,13 @@ export class Select extends FlintHook {
     const trimmed = query.trim();
     const show = this.shouldCreate(query);
     const message = this.createMessage.replace(/%\{query\}/g, () => trimmed);
-    const label = create.querySelector<HTMLElement>('[data-part="create_label"]');
+    const label = create.querySelector<HTMLElement>(
+      '[data-part="create_label"]',
+    );
 
     if (label && label.textContent !== message) label.textContent = message;
-    if (create.getAttribute("aria-label") !== message) create.setAttribute("aria-label", message);
+    if (create.getAttribute("aria-label") !== message)
+      create.setAttribute("aria-label", message);
 
     create.hidden = !show;
     create.setAttribute("aria-selected", "false");
@@ -756,7 +841,10 @@ export class Select extends FlintHook {
 
     const query = this.query.trim();
     const filtering =
-      !this.onSearch && this.searchable && query.length > 0 && query.length >= this.searchThreshold;
+      !this.onSearch &&
+      this.searchable &&
+      query.length > 0 &&
+      query.length >= this.searchThreshold;
     const visible =
       Boolean(this.onLoadMore) &&
       !this.disabled &&
@@ -776,8 +864,12 @@ export class Select extends FlintHook {
     if (this.loadingMore) row.setAttribute("aria-disabled", "true");
     else row.removeAttribute("aria-disabled");
 
-    const label = row.querySelector<HTMLElement>('[data-part="load_more_label"]');
-    const message = this.loadingMore ? this.loadingMoreMessage : this.loadMoreMessage;
+    const label = row.querySelector<HTMLElement>(
+      '[data-part="load_more_label"]',
+    );
+    const message = this.loadingMore
+      ? this.loadingMoreMessage
+      : this.loadMoreMessage;
 
     if (label && label.textContent !== message) label.textContent = message;
   }
@@ -866,7 +958,8 @@ export class Select extends FlintHook {
 
     return Array.from(chips.children).filter(
       (child): child is HTMLElement =>
-        child instanceof HTMLElement && child.getAttribute("data-part") === "chip",
+        child instanceof HTMLElement &&
+        child.getAttribute("data-part") === "chip",
     );
   }
 
@@ -890,7 +983,9 @@ export class Select extends FlintHook {
     }
 
     if (!this.tagOverflowObserver) {
-      this.tagOverflowObserver = new ResizeObserver(() => this.scheduleTagOverflow());
+      this.tagOverflowObserver = new ResizeObserver(() =>
+        this.scheduleTagOverflow(),
+      );
     }
 
     if (this.observedTagTrigger !== trigger) {
@@ -913,8 +1008,14 @@ export class Select extends FlintHook {
     });
   }
 
-  private updateOverflowChip(overflow: HTMLElement, hidden: number, labels: string[]): void {
-    const count = overflow.querySelector<HTMLElement>('[data-part="chip_overflow_count"]');
+  private updateOverflowChip(
+    overflow: HTMLElement,
+    hidden: number,
+    labels: string[],
+  ): void {
+    const count = overflow.querySelector<HTMLElement>(
+      '[data-part="chip_overflow_count"]',
+    );
     if (count) count.textContent = String(hidden);
 
     const label = `${hidden} more selected: ${labels.join(", ")}`;
@@ -947,7 +1048,9 @@ export class Select extends FlintHook {
     const gap = this.tagGap();
     const available = triggerWidth - searchWidth - gap;
     const widths = tags.map((tag) => tag.getBoundingClientRect().width);
-    const labels = tags.map((tag) => this.selectedLabel(tag.dataset.value ?? ""));
+    const labels = tags.map((tag) =>
+      this.selectedLabel(tag.dataset.value ?? ""),
+    );
 
     if (available <= 0) {
       for (const tag of tags) tag.hidden = true;
@@ -957,7 +1060,8 @@ export class Select extends FlintHook {
     }
 
     const fullWidth =
-      widths.reduce((total, width) => total + width, 0) + gap * Math.max(0, tags.length - 1);
+      widths.reduce((total, width) => total + width, 0) +
+      gap * Math.max(0, tags.length - 1);
 
     if (fullWidth <= available) return;
 
@@ -973,7 +1077,8 @@ export class Select extends FlintHook {
 
       if (visible > 0) {
         contentWidth +=
-          widths.slice(0, visible).reduce((total, width) => total + width, 0) + gap * visible;
+          widths.slice(0, visible).reduce((total, width) => total + width, 0) +
+          gap * visible;
       }
 
       if (contentWidth <= available) {
@@ -1036,7 +1141,10 @@ export class Select extends FlintHook {
     const input = this.search;
     if (!input) return;
 
-    input.setAttribute("aria-expanded", this.state === "open" ? "true" : "false");
+    input.setAttribute(
+      "aria-expanded",
+      this.state === "open" ? "true" : "false",
+    );
 
     let value = "";
     let placeholder = this.placeholder;
@@ -1049,7 +1157,10 @@ export class Select extends FlintHook {
         value = this.selectedText();
         placeholder = this.values.length > 0 ? "" : this.placeholder;
       } else {
-        value = this.values.length > 0 ? this.selectedLabel(this.values[0] ?? "") : "";
+        value =
+          this.values.length > 0
+            ? this.selectedLabel(this.values[0] ?? "")
+            : "";
       }
     } else if (this.multiple && this.display === "tags") {
       if (this.state === "open" && this.searchable) {
@@ -1072,10 +1183,14 @@ export class Select extends FlintHook {
         value = this.query;
         placeholder = this.searchPlaceholder;
       } else {
-        value = this.values.length > 0 ? this.selectedLabel(this.values[0] ?? "") : "";
+        value =
+          this.values.length > 0
+            ? this.selectedLabel(this.values[0] ?? "")
+            : "";
       }
     } else {
-      value = this.values.length > 0 ? this.selectedLabel(this.values[0] ?? "") : "";
+      value =
+        this.values.length > 0 ? this.selectedLabel(this.values[0] ?? "") : "";
     }
 
     if (input.value !== value) input.value = value;
@@ -1088,7 +1203,8 @@ export class Select extends FlintHook {
     const popupPlaceholder = this.searchPlaceholder || this.placeholder;
 
     if (popup.value !== popupValue) popup.value = popupValue;
-    if (popup.placeholder !== popupPlaceholder) popup.placeholder = popupPlaceholder;
+    if (popup.placeholder !== popupPlaceholder)
+      popup.placeholder = popupPlaceholder;
   }
 
   private matches(option: HTMLElement, query: string): boolean {
@@ -1125,7 +1241,8 @@ export class Select extends FlintHook {
 
     const listbox = this.listbox;
     if (listbox) {
-      if (this.loading || this.loadingMore) listbox.setAttribute("aria-busy", "true");
+      if (this.loading || this.loadingMore)
+        listbox.setAttribute("aria-busy", "true");
       else listbox.removeAttribute("aria-busy");
     }
 
@@ -1144,7 +1261,9 @@ export class Select extends FlintHook {
     const create = this.createOption;
     const loadMore = this.loadMoreOption;
     const visible =
-      options.length + (create && !create.hidden ? 1 : 0) + (loadMore && !loadMore.hidden ? 1 : 0);
+      options.length +
+      (create && !create.hidden ? 1 : 0) +
+      (loadMore && !loadMore.hidden ? 1 : 0);
     const content = this.content;
     if (content) content.toggleAttribute("data-empty", visible === 0);
 
@@ -1156,7 +1275,9 @@ export class Select extends FlintHook {
   private syncGroups(): void {
     const root = this.listbox ?? this.el;
 
-    for (const group of root.querySelectorAll<HTMLElement>('[data-part="group"]')) {
+    for (const group of root.querySelectorAll<HTMLElement>(
+      '[data-part="group"]',
+    )) {
       group.hidden = !group.querySelector('[data-part="option"]:not([hidden])');
     }
   }
@@ -1261,7 +1382,9 @@ export class Select extends FlintHook {
       return;
     }
 
-    const selected = options.find((option) => this.values.includes(this.optionValue(option)));
+    const selected = options.find((option) =>
+      this.values.includes(this.optionValue(option)),
+    );
     this.setActive(selected ?? options[0] ?? null);
   }
 
@@ -1269,7 +1392,10 @@ export class Select extends FlintHook {
     this.state = state;
     this.el.setAttribute("data-state", state);
     this.trigger?.setAttribute("data-state", state);
-    this.search?.setAttribute("aria-expanded", state === "open" ? "true" : "false");
+    this.search?.setAttribute(
+      "aria-expanded",
+      state === "open" ? "true" : "false",
+    );
   }
 
   private ensurePositioner(): Positioner | null {
@@ -1314,14 +1440,18 @@ export class Select extends FlintHook {
 
     if (!control || !content) return;
 
-    content.style.setProperty("--_fl-select-anchor-width", `${control.offsetWidth}px`);
+    content.style.setProperty(
+      "--_fl-select-anchor-width",
+      `${control.offsetWidth}px`,
+    );
   }
 
   private shouldAlignItem(options: OpenOptions): boolean {
     if (!this.alignItemWithTrigger || options.alignItem === false) return false;
     if (this.loading) return false;
     if (options.active === "first" || options.active === "last") return false;
-    if (this.pointerType === "touch" || this.pointerType === "pen") return false;
+    if (this.pointerType === "touch" || this.pointerType === "pen")
+      return false;
 
     const active = this.optionById(this.activeId);
     const selected = this.selectedOption();
@@ -1339,7 +1469,9 @@ export class Select extends FlintHook {
     this.clearTypeahead();
     this.state = "open";
     this.generation++;
-    this.query = this.searchable ? (options.query ?? (this.onSearch ? this.query : "")) : "";
+    this.query = this.searchable
+      ? (options.query ?? (this.onSearch ? this.query : ""))
+      : "";
 
     this.updateInputValue();
     this.applyFilter();
@@ -1434,7 +1566,9 @@ export class Select extends FlintHook {
     if (positioner) void positioner.start().catch(() => {});
 
     this.updateAnchorWidth();
-    this.setActive(this.optionById(this.activeId) ?? this.visibleOptions()[0] ?? null);
+    this.setActive(
+      this.optionById(this.activeId) ?? this.visibleOptions()[0] ?? null,
+    );
   }
 
   private focusInput(): void {
@@ -1578,7 +1712,9 @@ export class Select extends FlintHook {
       values: [...this.values],
     };
 
-    this.el.dispatchEvent(new CustomEvent(Events.Change, { bubbles: true, detail: payload }));
+    this.el.dispatchEvent(
+      new CustomEvent(Events.Change, { bubbles: true, detail: payload }),
+    );
 
     if (this.onChange && notify) {
       this.pushEvent(this.onChange, payload);
@@ -1665,7 +1801,11 @@ export class Select extends FlintHook {
 
   private handlePointerDown = (event: PointerEvent): void => {
     this.pointerType =
-      event.pointerType === "touch" ? "touch" : event.pointerType === "pen" ? "pen" : "mouse";
+      event.pointerType === "touch"
+        ? "touch"
+        : event.pointerType === "pen"
+          ? "pen"
+          : "mouse";
 
     const target = event.target;
     if (!(target instanceof Element)) return;
@@ -1720,7 +1860,12 @@ export class Select extends FlintHook {
   }
 
   private handleFocusIn = (event: FocusEvent): void => {
-    if (!this.searchable || this.searchMode === "popup" || this.state === "open") return;
+    if (
+      !this.searchable ||
+      this.searchMode === "popup" ||
+      this.state === "open"
+    )
+      return;
 
     const target = event.target;
     if (target !== this.search || this.values.length === 0) return;
@@ -1754,7 +1899,10 @@ export class Select extends FlintHook {
     }
 
     this.query = target.value;
-    if (this.onSearch && this.effectiveServerQuery(this.query) !== this.lastSearchQuery) {
+    if (
+      this.onSearch &&
+      this.effectiveServerQuery(this.query) !== this.lastSearchQuery
+    ) {
       this.setActive(null);
     }
     this.applyFilter();
@@ -1879,7 +2027,10 @@ export class Select extends FlintHook {
       this.requestServerSearch(this.query);
     } else {
       this.query = input.value;
-      if (this.onSearch && this.effectiveServerQuery(this.query) !== this.lastSearchQuery) {
+      if (
+        this.onSearch &&
+        this.effectiveServerQuery(this.query) !== this.lastSearchQuery
+      ) {
         this.setActive(null);
       }
       this.applyFilter();
@@ -1902,10 +2053,12 @@ export class Select extends FlintHook {
     const target = event.target;
 
     if (!listbox || target !== listbox) return;
-    if (!this.onLoadMore || !this.hasMore || this.loading || this.loadingMore) return;
+    if (!this.onLoadMore || !this.hasMore || this.loading || this.loadingMore)
+      return;
     if (this.loadMorePending) return;
 
-    const remaining = listbox.scrollHeight - listbox.scrollTop - listbox.clientHeight;
+    const remaining =
+      listbox.scrollHeight - listbox.scrollTop - listbox.clientHeight;
     if (remaining <= 32) this.requestLoadMore();
   };
 

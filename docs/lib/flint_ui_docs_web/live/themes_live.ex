@@ -112,7 +112,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
               <.select id="theme-radius" name="radius" aria-label="Theme Radius" options={[]}>
                 <:toggle_label :let={option}>
                   <span class="fl-inline-flex fl-items-center fl-gap-sm">
-                    <.icon name="lucide-square-round-corner" class="fl-text-muted" />
+                    <.icon name={icon_alias(:radius)} class="fl-text-muted" />
                     {option.label}
                   </span>
                 </:toggle_label>
@@ -549,8 +549,9 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         label="From"
                         options={[
                           %{value: "jack", label: "Jack Shephard • 4815"},
-                          %{value: "jin", label: "Jin-Soo Kwon • 1623"},
-                          %{value: "locke", label: "John Locke • 4248"}
+                          %{value: "sun", label: "Sun-Hwa Kwon • 2342"},
+                          %{value: "hugo", label: "Hugo Reyes • 5123"},
+                          %{value: "sayid", label: "Sayid Jarrah • 8151"}
                         ]}
                         value="jack"
                         align_item_with_trigger
@@ -561,8 +562,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         label="To"
                         options={[
                           %{value: "kate", label: "Kate Austen • 1516"},
-                          %{value: "sun", label: "Sun-Hwa Kwon • 2342"},
-                          %{value: "sayid", label: "Sayid Jarrah • 8151"}
+                          %{value: "locke", label: "John Locke • 4248"},
+                          %{value: "jin", label: "Jin-Soo Kwon • 1623"}
                         ]}
                         value="kate"
                         align_item_with_trigger
