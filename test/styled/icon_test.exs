@@ -21,6 +21,12 @@ defmodule FlintUI.Styled.IconTest do
         <.icon name="lucide-bell" variant="outline" shape="square" color="#1D72FE" />
         """
       end
+
+      def spinning(assigns) do
+        ~H"""
+        <.icon name="lucide-bell" variant="soft" class="fl-animate-spin" />
+        """
+      end
       ''')
 
     %{wrapper: wrapper}
@@ -53,5 +59,18 @@ defmodule FlintUI.Styled.IconTest do
     assert attr(document, :icon, "data-color") == []
 
     assert style_var(document, ~s([data-element="icon"]), "--fl-icon-color") == "#1D72FE"
+  end
+
+  test "applies the class to the glyph instead of the tile", %{wrapper: wrapper} do
+    document = render(wrapper, :spinning)
+
+    assert document
+           |> LazyHTML.query(~s([data-element="icon"][data-variant]))
+           |> LazyHTML.attribute("class") == []
+
+    assert document
+           |> LazyHTML.query(~s([data-element="icon"][data-variant] > [data-element="icon"]))
+           |> LazyHTML.attribute("class")
+           |> Enum.any?(&(&1 =~ "fl-animate-spin"))
   end
 end

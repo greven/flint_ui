@@ -59,16 +59,22 @@ defmodule FlintUI.JIT.Variants do
 
     cond do
       parsed.breakpoint == nil and parsed.states == [] ->
-        [Map.put(rule, :order, {parsed.rank, token})]
+        [put_order(rule, parsed.rank, token)]
 
       not contains_class?(rule.selector, parsed.base) ->
-        [Map.put(rule, :order, {{0, []}, rule.selector})]
+        [put_order(rule, {0, []}, rule.selector)]
 
       parsed.states == [] ->
         selector = rename_class(rule.selector, parsed.base, token)
         media = combine_media(rule[:media], breakpoint_media(parsed.breakpoint))
 
-        [Map.merge(rule, %{selector: selector, media: media, order: {parsed.rank, token}})]
+        [
+          Map.merge(rule, %{
+            selector: selector,
+            media: media,
+            order: order(rule, parsed.rank, token)
+          })
+        ]
 
       true ->
         selector =
@@ -88,9 +94,21 @@ defmodule FlintUI.JIT.Variants do
             |> Enum.reject(&is_nil/1)
             |> Enum.reduce(nil, &combine_media/2)
 
-          [Map.merge(rule, %{selector: selector, media: media, order: {parsed.rank, token}})]
+          [
+            Map.merge(rule, %{
+              selector: selector,
+              media: media,
+              order: order(rule, parsed.rank, token)
+            })
+          ]
         end
     end
+  end
+
+  defp put_order(rule, rank, tie), do: Map.put(rule, :order, order(rule, rank, tie))
+
+  defp order(rule, rank, tie) do
+    {rank, Map.get(rule, :source_order, {0, 0}), tie}
   end
 
   def simple_selector?(selector) do

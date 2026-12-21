@@ -52,10 +52,9 @@ def <%= @name %>(assigns) do
     data-shape={@shape}
     data-color={@data_color}
     data-size={@data_size}
-    class={@class}
     {@tile_rest}
   >
-    <FlintUI.icon name={@icon_name} label={@icon_label} />
+    <FlintUI.icon name={@icon_name} label={@icon_label} class={@class} />
   </span>
   <FlintUI.icon
     :if={!@tile?}

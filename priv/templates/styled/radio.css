@@ -1,11 +1,12 @@
 @layer components {
-    /* Radio. Inputs: `--fl-radio-fill`, `-border`, `-color`, `-color-content`. The indicator paints above the native input. */
+    /* Radio. Inputs: `--fl-radio-fill`, `-border`, `-color`, `-color-content`. The indicator paints above the native input; the selected dot is always white. */
     [data-element="radio"][data-variant] {
         --fl-radio-fill: var(--fl-color-surface);
         --fl-radio-border: var(--fl-color-border-strong);
         --fl-radio-color: var(--fl-tone, var(--fl-color-primary));
-        --fl-radio-color-content: var(--fl-tone-on, var(--fl-color-text-inverted));
+        --fl-radio-color-content: white;
         --fl-control-radius: var(--fl-radius-sm);
+
         display: grid;
         gap: var(--fl-spacing-sm);
         min-inline-size: 0;
@@ -135,7 +136,6 @@
         > [data-part="indicator"]:has(> [data-part="control"]:checked) {
         border-color: var(--fl-color-danger);
         background-color: var(--fl-color-danger);
-        color: var(--fl-color-danger-on);
     }
 
     [data-element="radio"][data-variant][data-invalid]

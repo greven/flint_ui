@@ -141,8 +141,8 @@ defmodule FlintUI.Icons.Catalog do
     plus: %{lucide_icons: "plus", heroicons: "plus", phosphor_icons: "plus-duotone"},
     reload: %{
       lucide_icons: "rotate-ccw",
-      heroicons: "arrow-uturn-left",
-      phosphor_icons: "arrow-counter-clockwise-duotone"
+      heroicons: "arrow-path",
+      phosphor_icons: "arrow-counter-clockwise"
     },
     search: %{
       lucide_icons: "search",

@@ -33,7 +33,8 @@ defmodule FlintUI.Base.Icon do
   `variant="ghost"` is the default plain icon. `soft`, `solid`, and `outline`
   wrap the glyph in a shaped tile; `shape` selects `square`, `rounded`, or
   `circle`, and `color` follows the shared color roles and palette hues. The
-  tile padding and colors are exposed as CSS variables.
+  tile padding and colors are exposed as CSS variables. `class` targets the
+  glyph, so motion classes animate the icon without rotating its tile.
 
   ## Accessibility
 

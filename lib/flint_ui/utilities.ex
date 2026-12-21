@@ -154,6 +154,17 @@ defmodule FlintUI.Utilities do
       family(:surface, "Surface", surface_description(), surface_utilities(), css: surface_css()),
       family(:motion, "Motion", motion_description(), motion_utilities(), css: motion_css())
     ]
+    |> Enum.with_index()
+    |> Enum.map(fn {family, family_index} ->
+      rules =
+        family.rules
+        |> Enum.with_index()
+        |> Enum.map(fn {rule, rule_index} ->
+          Map.put(rule, :source_order, {family_index, rule_index})
+        end)
+
+      %{family | rules: rules}
+    end)
   end
 
   @doc """
@@ -1400,9 +1411,11 @@ defmodule FlintUI.Utilities do
     Named animations built on the shared `fl-*` keyframes in `flint.css`.
     Entrance utilities run once and hold their final state; looping utilities
     use the same timing as Tailwind's `animate-*`; attention utilities run
-    once. Every motion utility is disabled under `prefers-reduced-motion:
-    reduce`, so the state change still lands without the movement. The
-    keyframes ship with the theme, so motion utilities need `flint.css`.
+    once. `fl-duration-*` and `fl-ease-*` tune the timing, and
+    `fl-animate-reverse` reverses the playback direction. Every motion utility
+    is disabled under `prefers-reduced-motion: reduce`, so the state change
+    still lands without the movement. The keyframes ship with the theme, so
+    motion utilities need `flint.css`.
     """)
   end
 
@@ -1444,6 +1457,10 @@ defmodule FlintUI.Utilities do
         )
       end)
 
+    directions = [
+      util("fl-animate-reverse", "animation-direction: reverse")
+    ]
+
     easings = [
       util(
         "fl-ease-out",
@@ -1464,7 +1481,7 @@ defmodule FlintUI.Utilities do
     ]
 
     [util("fl-animate-none", "animation: none")] ++
-      transitions ++ animations ++ durations ++ easings
+      transitions ++ animations ++ durations ++ directions ++ easings
   end
 
   defp motion_css do

@@ -46,7 +46,7 @@ defmodule FlintUI.Styled.Radio do
           default: "primary",
           allow_custom: true,
           doc:
-            "The selected fill and border, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent. The dot is a neutral ink that only flips on a light fill."
+            "The selected fill and border, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent. The selected dot stays white."
         )
       ],
       vars: [
@@ -67,14 +67,12 @@ defmodule FlintUI.Styled.Radio do
         ),
         Var.new(
           name: "--fl-radio-color-content",
-          default: "var(--fl-tone-on, var(--fl-color-text-inverted))",
-          doc: "The dot color on the selected circle."
+          default: "white",
+          doc:
+            "The dot color on the selected circle. It stays white in both color schemes by default."
         )
       ],
-      color_vars: [
-        fill: "--fl-radio-color",
-        on_fill: "--fl-radio-color-content"
-      ]
+      color_vars: [fill: "--fl-radio-color"]
     }
   end
 end

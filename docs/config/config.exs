@@ -126,6 +126,11 @@ config :flint_ui,
       heroicons: "cog",
       phosphor_icons: "gear-duotone"
     },
+    trophy: %{
+      lucide_icons: "settings",
+      heroicons: "trophy",
+      phosphor_icons: "trophy-duotone"
+    },
     typography: %{
       lucide_icons: "type",
       heroicons: "language",

@@ -33,4 +33,26 @@ defmodule FlintUI.UtilitiesTest do
       assert declarations["fl-border-#{hue}-#{shade}"] == "border-color: #{token}"
     end
   end
+
+  test "exposes the animation direction modifier" do
+    declarations = Map.new(Utilities.classes(), &{&1.class, &1.declaration})
+
+    assert declarations["fl-animate-reverse"] == "animation-direction: reverse"
+  end
+
+  test "keeps utility source order in the JIT so modifiers override shorthands" do
+    css =
+      FlintUI.JIT.compile_source(
+        "fl-animate-spin fl-animate-reverse",
+        plugins: [FlintUI.JIT.Plugins.Utilities],
+        icon_sets: %{}
+      )
+
+    {spin, _} = :binary.match(css, ".fl-animate-spin {")
+    {reverse, _} = :binary.match(css, ".fl-animate-reverse {")
+    {reduced_motion, _} = :binary.match(css, "@media (prefers-reduced-motion: reduce)")
+
+    assert spin < reverse
+    assert spin < reduced_motion
+  end
 end

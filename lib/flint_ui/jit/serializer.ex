@@ -51,6 +51,7 @@ defmodule FlintUI.JIT.Serializer do
       Map.get(@layer_rank, rule.layer, 2),
       Map.get(rule, :plugin, 0),
       Map.get(rule, :order, {0, [], ""}),
+      Map.get(rule, :source_order, {0, 0}),
       rule.selector
     }
   end

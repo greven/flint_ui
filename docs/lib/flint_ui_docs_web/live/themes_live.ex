@@ -1077,19 +1077,27 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
                   <.card variant={@active_settings.card_variant} depth={@card_depth}>
                     <.empty
-                      icon={icon_alias(:inbox)}
                       title="Inbox Zero"
                       description="You've done it Champion, you have won at life!"
                       size="sm"
                     >
+                      <:media>
+                        <.icon
+                          name={icon_alias(:reload)}
+                          class="fl-animate-spin fl-animate-reverse"
+                          color="primary"
+                          variant="soft"
+                        />
+                      </:media>
+
                       <:actions>
                         <.button
                           variant={@active_settings.button_variant}
                           depth={@button_depth}
                           size={@active_settings.size}
-                          icon={icon_alias(:reload)}
+                          icon={icon_alias(:trophy)}
                         >
-                          Refresh
+                          Get Prize
                         </.button>
                       </:actions>
                     </.empty>
@@ -1100,7 +1108,12 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     <:description>The Island Edition</:description>
 
                     <.accordion id="themes-island-faq" variant="separated">
-                      <.accordion_item id="themes-faq-island" label="Who built the stations?" expanded>
+                      <.accordion_item
+                        id="themes-faq-island"
+                        label="Who built the stations?"
+                        class="fl-text-sm"
+                        expanded
+                      >
                         <:panel class="fl-text-sm">
                           The DHARMA Initiative.
                         </:panel>
@@ -1195,7 +1208,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                   >
                     <:title>Notification Preferences</:title>
                     <:description>How you want to be notified</:description>
-                    <:header_actions><.close_button size={@active_settings.size} /></:header_actions>
+                    <:header_actions><.close_button /></:header_actions>
 
                     <.field_group>
                       <.switch
@@ -1376,6 +1389,23 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     </:footer>
                   </.card>
 
+                  <.card variant="solid">
+                    <:title>DHARMA Team Enrollment</:title>
+
+                    <.radio_group
+                      id="plan"
+                      name="plan"
+                      label="Plan"
+                      description="Choose the plan that fits your team."
+                      value="pro"
+                      variant="card"
+                    >
+                      <:radio value="free" label="Free" sublabel="$0" />
+                      <:radio value="pro" label="Pro" sublabel="$19 per month" />
+                      <:radio value="team" label="Team" sublabel="$49 per month" />
+                    </.radio_group>
+                  </.card>
+
                   <.card variant={@active_settings.card_variant} depth={@card_depth}>
                     <:title>Station Status</:title>
 
@@ -1443,191 +1473,10 @@ defmodule FlintUIDocsWeb.ThemesLive do
                       </:panel>
                     </.tabs>
                   </.card>
-
-                  <%!--<.card variant="solid">
-                <:title>The Numbers</:title>
-                <:description>4, 8, 15, 16, 23, 42. Do not use them in a lottery.</:description>
-
-                <div class="fl-flex fl-flex-col fl-items-center fl-gap-sm">
-                  <.progress_ring
-                    value={42}
-                    max={108}
-                    show_status
-                    size="lg"
-                    color="warning"
-                    label="Minutes remaining on the Swan countdown"
-                  />
-                  <.cluster gap="xs" justify="center">
-                    <.kbd>4</.kbd>
-                    <.kbd>8</.kbd>
-                    <.kbd>15</.kbd>
-                    <.kbd>16</.kbd>
-                    <.kbd>23</.kbd>
-                    <.kbd>42</.kbd>
-                  </.cluster>
-                  <.cluster gap="sm" justify="center">
-                    <.copy_button
-                      value="4815162342"
-                      text="Copy numbers"
-                      size="sm"
-                      variant="surface"
-                      tooltip
-                    />
-                    <span class="fl-text-xs fl-text-muted">or press</span>
-                    <.kbd size="sm">Enter</.kbd>
-                  </.cluster>
-                </div>
-              </.card> --%>
-
-                  <%!-- <.card variant="solid">
-                <:title>The Candidate</:title>
-                <:description>Someone has to go back.</:description>
-
-                <.stack gap="md">
-                  <.radio_group name="themes_candidate" label="Who goes back?" value="jack">
-                    <:radio
-                      value="jack"
-                      label="Jack Shephard"
-                      description="The doctor who fixes everything."
-                    />
-                    <:radio
-                      value="kate"
-                      label="Kate Austen"
-                      description="She has already been back once."
-                    />
-                    <:radio
-                      value="hugo"
-                      label="Hugo Reyes"
-                      description="He won the lottery with the numbers."
-                    />
-                  </.radio_group>
-
-                  <.checkbox
-                    name="themes_convinced"
-                    label="I believe we have to go back"
-                    description="No matter what it costs."
-                    checked
-                  />
-
-                  <.separator />
-
-                  <.toggle_group name="themes_transport" label="How do we travel?" value="boat">
-                    <:toggle value="plane" label="Plane" />
-                    <:toggle value="boat" label="Boat" />
-                    <:toggle value="freighter" label="Freighter" />
-                  </.toggle_group>
-                </.stack>
-              </.card> --%>
-
-                  <%!-- <.card variant="solid">
-                <:title>Island Alerts</:title>
-                <:description>What the survivors need to know.</:description>
-
-                <.stack gap="sm">
-                  <.alert intent="info" title="The Others are on the move" show_close>
-                    They were spotted near the Tempest.
-                  </.alert>
-                  <.alert
-                    intent="warning"
-                    variant="outline"
-                    title="The hatch needs a fresh code"
-                    show_close
-                  >
-                    Enter the numbers before the timer runs out.
-                    <:actions>
-                      <.button size="sm" variant="subtle" color="warning">Sound the alarm</.button>
-                    </:actions>
-                  </.alert>
-                  <.alert intent="danger" variant="solid" title="Smoke monster sighting">
-                    Stay out of the jungle after dark.
-                  </.alert>
-                </.stack>
-              </.card> --%>
-
-                  <%!-- <.card variant="solid">
-                <:title>Supply Drop</:title>
-                <:description>Send the map and a message to the mainland.</:description>
-
-                <.form
-                  for={%{}}
-                  as={:themes_drop}
-                  id="themes-drop-form"
-                  phx-change="themes_upload_validate"
-                  phx-submit="themes_upload_save"
-                >
-                  <.field_group legend="Drop details" description="One file, up to 5 MB.">
-                    <.file_upload
-                      id="themes-island-map"
-                      upload={@uploads.island_map}
-                      label="Island map"
-                    />
-                    <.textarea
-                      id="themes-message"
-                      name="message"
-                      label="Message"
-                      placeholder="We have to go back."
-                      rows="3"
-                    />
-                  </.field_group>
-
-                  <div class="fl-mt-md fl-flex fl-justify-end">
-                    <.button type="submit" variant="solid" color="primary">Send</.button>
-                  </div>
-                </.form>
-              </.card> --%>
                 </div>
               </div>
             </div>
           </div>
-
-          <%!-- <.modal id="themes-hatch-modal">
-            <:title>Push the button?</:title>
-            <:description>The Swan will flood if the timer reaches zero.</:description>
-
-            <p class="fl-text-sm fl-text-muted">
-              Pressing the button resets the countdown to 108 minutes. There is no undo.
-            </p>
-
-            <:footer>
-              <.button phx-click={FlintUI.close_modal("themes-hatch-modal")}>Not yet</.button>
-              <.button
-                variant="solid"
-                color="primary"
-                phx-click={FlintUI.close_modal("themes-hatch-modal")}
-              >
-                Push it
-              </.button>
-            </:footer>
-          </.modal> --%>
-
-          <%!-- <.drawer id="themes-station-drawer" side="end" size="sm" inset>
-            <:title>The Swan</:title>
-            <:description>Station 3 · The Hatch</:description>
-
-            <.stack gap="sm">
-              <.badge variant="soft" color="warning" pill>Quarantine</.badge>
-              <.text size="sm" color="muted">
-                The station's purpose is to study the island's electromagnetic properties.
-              </.text>
-            </.stack>
-
-            <:footer>
-              <.button phx-click={FlintUI.close_drawer("themes-station-drawer")}>Close</.button>
-            </:footer>
-          </.drawer> --%>
-
-          <%!-- <.toaster id="themes-toaster" position="bottom-end">
-            <:template id="themes-pushed-toast">
-              <.toast
-                id="themes-pushed-toast-item"
-                intent="success"
-                title="The button was pushed"
-                duration={3_000}
-              >
-                The countdown is back to 108 minutes.
-              </.toast>
-            </:template>
-          </.toaster> --%>
         </div>
       </main>
 
