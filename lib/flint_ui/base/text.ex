@@ -17,7 +17,7 @@ defmodule FlintUI.Base.Text do
   `as` chooses the element for the non-link form. Use `p` for paragraphs,
   `span` for inline text, and `div` only when the text is a block container of
   its own. The styled wrapper adds `size`, `color`, `weight`, `align`,
-  `truncate`, and `line_clamp`.
+  `truncate`, `line_clamp`, and `uppercase`.
 
   The `:trailing` slot renders inline content after the text, inside the same
   element. The styled wrapper uses it for the external-link indicator; the base

@@ -1,8 +1,9 @@
 /* FlintUI theme tokens: plain `--fl-*` custom properties. Light/dark is automatic; force a scheme
- * with `data-color-scheme` and pick a preset from `themes/*.css` with `data-theme`.
+ * with `data-color-scheme` and pick a preset with `data-theme`.
  * Resolution order: palette ramps -> roles -> theme tokens -> presets -> app overrides.
  * Type is static; set `data-type-scale="fluid"` on <html> (or any ancestor) to
- * opt into the fluid scale. */
+ * opt into the fluid scale. Focus and type-scale attribute blocks are generated
+ * from the same mappings the preset fields render (see `FlintUI.Theme.CSS`). */
 
 :root {
     color-scheme: light dark;
@@ -11,29 +12,34 @@
     --fl-font-heading: var(--fl-font-sans);
     --fl-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
-    /* Type scale. */
-    --fl-font-size-xs: 0.75rem;
-    --fl-font-size-sm: 0.875rem;
-    --fl-font-size-md: 1rem;
-    --fl-font-size-lg: 1.125rem;
-    --fl-font-size-xl: 1.25rem;
-    --fl-font-size-2xl: 1.5rem;
-    --fl-font-size-3xl: 1.875rem;
-    --fl-font-size-4xl: 2.25rem;
-    --fl-font-size-5xl: 3rem;
-    --fl-font-size-6xl: 3.75rem;
+    /* Type scale. `--fl-font-size-factor` retunes every size at once;
+     * the fluid scale multiplies its clamps by the same factor,
+     * so the two compose. */
+    --fl-font-size-factor: 1;
+    --fl-font-size-xs: calc(0.75rem * var(--fl-font-size-factor));
+    --fl-font-size-sm: calc(0.875rem * var(--fl-font-size-factor));
+    --fl-font-size-md: calc(1rem * var(--fl-font-size-factor));
+    --fl-font-size-lg: calc(1.125rem * var(--fl-font-size-factor));
+    --fl-font-size-xl: calc(1.25rem * var(--fl-font-size-factor));
+    --fl-font-size-2xl: calc(1.5rem * var(--fl-font-size-factor));
+    --fl-font-size-3xl: calc(1.875rem * var(--fl-font-size-factor));
+    --fl-font-size-4xl: calc(2.25rem * var(--fl-font-size-factor));
+    --fl-font-size-5xl: calc(3rem * var(--fl-font-size-factor));
+    --fl-font-size-6xl: calc(3.75rem * var(--fl-font-size-factor));
 
-    /* Leading is a ratio of the paired size, so it scales with it. */
-    --fl-line-height-xs: calc(var(--fl-font-size-xs) * 1.3333);
-    --fl-line-height-sm: calc(var(--fl-font-size-sm) * 1.4286);
-    --fl-line-height-md: calc(var(--fl-font-size-md) * 1.5);
-    --fl-line-height-lg: calc(var(--fl-font-size-lg) * 1.5556);
-    --fl-line-height-xl: calc(var(--fl-font-size-xl) * 1.6);
-    --fl-line-height-2xl: calc(var(--fl-font-size-2xl) * 1.3333);
-    --fl-line-height-3xl: calc(var(--fl-font-size-3xl) * 1.2);
-    --fl-line-height-4xl: calc(var(--fl-font-size-4xl) * 1.1111);
-    --fl-line-height-5xl: calc(var(--fl-font-size-5xl) * 1);
-    --fl-line-height-6xl: calc(var(--fl-font-size-6xl) * 1);
+    /* Leading is a ratio of the paired size, so it scales with it.
+     * `--fl-line-height-factor` retunes every ratio (the `leading` crank). */
+    --fl-line-height-factor: 1;
+    --fl-line-height-xs: calc(var(--fl-font-size-xs) * 1.3333 * var(--fl-line-height-factor));
+    --fl-line-height-sm: calc(var(--fl-font-size-sm) * 1.4286 * var(--fl-line-height-factor));
+    --fl-line-height-md: calc(var(--fl-font-size-md) * 1.5 * var(--fl-line-height-factor));
+    --fl-line-height-lg: calc(var(--fl-font-size-lg) * 1.5556 * var(--fl-line-height-factor));
+    --fl-line-height-xl: calc(var(--fl-font-size-xl) * 1.6 * var(--fl-line-height-factor));
+    --fl-line-height-2xl: calc(var(--fl-font-size-2xl) * 1.3333 * var(--fl-line-height-factor));
+    --fl-line-height-3xl: calc(var(--fl-font-size-3xl) * 1.2 * var(--fl-line-height-factor));
+    --fl-line-height-4xl: calc(var(--fl-font-size-4xl) * 1.1111 * var(--fl-line-height-factor));
+    --fl-line-height-5xl: calc(var(--fl-font-size-5xl) * 1 * var(--fl-line-height-factor));
+    --fl-line-height-6xl: calc(var(--fl-font-size-6xl) * 1 * var(--fl-line-height-factor));
 
     --fl-font-weight-thin: 100;
     --fl-font-weight-extralight: 200;
@@ -45,12 +51,14 @@
     --fl-font-weight-extrabold: 800;
     --fl-font-weight-black: 900;
 
-    --fl-font-tracking-tighter: -0.05em;
-    --fl-font-tracking-tight: -0.025em;
-    --fl-font-tracking-normal: 0em;
-    --fl-font-tracking-wide: 0.025em;
-    --fl-font-tracking-wider: 0.05em;
-    --fl-font-tracking-widest: 0.1em;
+    /* `--fl-font-tracking-offset` shifts every tracking step (the `tracking` crank). */
+    --fl-font-tracking-offset: 0em;
+    --fl-font-tracking-tighter: calc(-0.05em + var(--fl-font-tracking-offset));
+    --fl-font-tracking-tight: calc(-0.025em + var(--fl-font-tracking-offset));
+    --fl-font-tracking-normal: var(--fl-font-tracking-offset);
+    --fl-font-tracking-wide: calc(0.025em + var(--fl-font-tracking-offset));
+    --fl-font-tracking-wider: calc(0.05em + var(--fl-font-tracking-offset));
+    --fl-font-tracking-widest: calc(0.1em + var(--fl-font-tracking-offset));
 
     /* Spacing scale. `--fl-spacing` is the base unit */
     --fl-spacing: 0.25rem;
@@ -186,43 +194,6 @@
 
     /* Page gutter. Components that align with the page read this. */
     --fl-gutter: var(--fl-spacing-lg);
-}
-
-/* Fluid type scale. Each size clamps between a 20rem and 90rem viewport.
- * Leading follows because it is derived from the size. */
-[data-type-scale="fluid"] {
-    --fl-font-size-xs: clamp(0.75rem, calc(0.7321rem + 0.0893vw), 0.8125rem);
-    --fl-font-size-sm: clamp(0.875rem, calc(0.8571rem + 0.0893vw), 0.9375rem);
-    --fl-font-size-md: clamp(1rem, calc(0.9821rem + 0.0893vw), 1.0625rem);
-    --fl-font-size-lg: clamp(1.125rem, calc(1.1071rem + 0.0893vw), 1.1875rem);
-    --fl-font-size-xl: clamp(1.25rem, calc(1.2143rem + 0.1786vw), 1.375rem);
-    --fl-font-size-2xl: clamp(1.5rem, calc(1.4643rem + 0.1786vw), 1.625rem);
-    --fl-font-size-3xl: clamp(1.875rem, calc(1.8036rem + 0.3571vw), 2.125rem);
-    --fl-font-size-4xl: clamp(2.25rem, calc(2.1429rem + 0.5357vw), 2.625rem);
-    --fl-font-size-5xl: clamp(3rem, calc(2.8571rem + 0.7143vw), 3.5rem);
-    --fl-font-size-6xl: clamp(3.75rem, calc(3.5357rem + 1.0714vw), 4.5rem);
-}
-
-/* Focus presets. `ring`, `outline`, and `inset`. */
-[data-focus="ring"] {
-    --fl-focus-ring-width: 3px;
-    --fl-focus-ring-offset: 0px;
-    --fl-focus-ring-alpha: 25%;
-    --fl-focus-border-color: var(--fl-focus-ring-color);
-}
-
-[data-focus="outline"] {
-    --fl-focus-ring-width: 2px;
-    --fl-focus-ring-offset: 2px;
-    --fl-focus-ring-alpha: 100%;
-    --fl-focus-border-color: initial;
-}
-
-[data-focus="inset"] {
-    --fl-focus-ring-width: 2px;
-    --fl-focus-ring-offset: -2px;
-    --fl-focus-ring-alpha: 100%;
-    --fl-focus-border-color: initial;
 }
 
 /* Force a scheme for the whole document. */

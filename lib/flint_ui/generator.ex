@@ -43,7 +43,7 @@ defmodule FlintUI.Generator do
   alias FlintUI.Styled
   alias FlintUI.Theme
 
-  @wrapper_api 27
+  @wrapper_api 30
   @library_version Mix.Project.config()[:version] || "0.0.0"
 
   @start_marker ~r/^\s*# flint_ui: component=(?<name>[a-z0-9_]+) wrapper_api=(?<wrapper_api>\d+) lib=(?<lib>\S+) nodes=(?<nodes>\d+) hash=(?<hash>[0-9a-f]+)$/
@@ -346,7 +346,6 @@ defmodule FlintUI.Generator do
   defp theme_parts(opts) do
     reset? = Keyword.get(opts, :reset, true)
     primitive_parts = Enum.map(Styled.primitives(), & &1.css)
-    preset_parts = Enum.map(Theme.themes(), & &1.css)
 
     component_parts =
       Styled.entries()
@@ -361,6 +360,9 @@ defmodule FlintUI.Generator do
          Palette.CSS.render_palette(palette.module, default: Map.get(palette, :default, false))}
       end)
 
+    presets =
+      Enum.map(Theme.themes(), &{:generated, "theme:#{&1.name}", Theme.CSS.render_theme(&1)})
+
     static = fn parts -> Enum.map(parts, &{:file, part_path(&1)}) end
 
     [{:file, part_path(@layers_part)}] ++
@@ -369,12 +371,13 @@ defmodule FlintUI.Generator do
       [
         {:generated, "color-tokens", Palette.CSS.render_color_tokens()},
         {:file, part_path(@tokens_part)},
+        {:generated, "crank-attributes", Theme.CSS.attribute_blocks()},
         {:generated, "color-hooks", Palette.CSS.render_hooks()},
         {:file, part_path(@base_part)},
         {:file, part_path(@animations_part)}
       ] ++
       static.(primitive_parts) ++
-      static.(preset_parts) ++
+      presets ++
       static.(component_parts) ++
       [{:file, part_path(@focus_part)}]
   end
@@ -581,14 +584,47 @@ defmodule FlintUI.Generator do
     attrs = FlintUI.Docs.attrs(entry.name)
     content_lines = Enum.map(entry.content_attrs, &content_attr/1)
     sentinels = color_sentinels(entry)
-    prop_lines = Enum.map(entry.props, &prop_attr(&1, sentinels))
+    prop_lines = Enum.map(entry.props, &prop_attr(entry.name, &1, sentinels))
 
     common = [
       ~s{attr(:class, :any, default: nil, doc: "Additional classes appended to the generated component.")},
       rest_attr(attrs)
     ]
 
-    Enum.join(content_lines ++ prop_lines ++ common, "\n")
+    Enum.join(default_lines(entry) ++ content_lines ++ prop_lines ++ common, "\n")
+  end
+
+  # Props a preset can impose through `config :flint_ui, defaults: [...]` (see
+  # `FlintUI.Styled.Defaults`). Field controls share the input variant scale;
+  # the global size applies to controls on the canonical xs..xl scale that
+  # default to md, so every preset size value stays valid for them.
+  @field_controls ~w(input select number_input date_picker known_date textarea pin_input)a
+  @global_size ~w(avatar avatar_group badge button checkbox checkbox_group date_picker file_upload flag group icon input kbd known_date label navbar number_input pin_input progress progress_group progress_ring radio radio_group scroll_area select slider switch switch_group tabs textarea timeline toggle toggle_group)a
+
+  defp config_key(entry_name, prop) do
+    case {entry_name, prop.name} do
+      {:button, :variant} -> :button_variant
+      {:button, :depth} -> :button_depth
+      {:button, :uppercase} -> :button_uppercase
+      {:card, :variant} -> :card_variant
+      {:card, :depth} -> :card_depth
+      {entry, :variant} when entry in @field_controls -> :input_variant
+      {entry, :size} when entry in @global_size -> :size
+      _ -> nil
+    end
+  end
+
+  # Module attributes holding the config-based defaults; attr defaults
+  # reference them so `Application.compile_env/3` stays in the module body.
+  defp default_lines(entry) do
+    entry.props
+    |> Enum.map(&{&1, config_key(entry.name, &1)})
+    |> Enum.reject(fn {_prop, key} -> is_nil(key) end)
+    |> Enum.uniq_by(fn {_prop, key} -> key end)
+    |> Enum.map(fn {prop, key} ->
+      "@fl_default_#{key} Application.compile_env(:flint_ui, :defaults, []) " <>
+        "|> Keyword.get(#{inspect(key)}, #{inspect(prop.default)})"
+    end)
   end
 
   # Whitelist the base's declared attributes, plus any attributes the base
@@ -625,15 +661,17 @@ defmodule FlintUI.Generator do
     "attr(:#{attr.name}, #{inspect(attr.type)}, #{Enum.map_join(opts, ", ", &opt/1)})"
   end
 
-  defp prop_attr(prop, sentinels) do
+  defp prop_attr(entry_name, prop, sentinels) do
+    default = prop_default(entry_name, prop)
+
     cond do
       FlintUI.Styled.Prop.boolean?(prop) ->
         "attr(:#{prop.name}, :boolean, " <>
-          "default: #{inspect(prop.default)}, #{opt({:doc, prop.doc})})"
+          "default: #{default}, #{opt({:doc, prop.doc})})"
 
       FlintUI.Styled.Prop.multi?(prop) ->
         "attr(:#{prop.name}, :any, " <>
-          "default: #{inspect(prop.default)}, #{opt({:doc, prop.doc})})"
+          "default: #{default}, #{opt({:doc, prop.doc})})"
 
       prop.allow_custom ->
         roles = custom_roles(prop, sentinels)
@@ -644,13 +682,20 @@ defmodule FlintUI.Generator do
         type = prop.type || :string
 
         "attr(:#{prop.name}, #{inspect(type)}, " <>
-          "default: #{inspect(prop.default)}, #{opt({:doc, doc})})"
+          "default: #{default}, #{opt({:doc, doc})})"
 
       true ->
         values = "~w(#{Enum.join(prop.values, " ")})"
 
         "attr(:#{prop.name}, :string, values: #{values}, " <>
-          "default: #{inspect(prop.default)}, #{opt({:doc, prop.doc})})"
+          "default: #{default}, #{opt({:doc, prop.doc})})"
+    end
+  end
+
+  defp prop_default(entry_name, prop) do
+    case config_key(entry_name, prop) do
+      nil -> inspect(prop.default)
+      key -> "@fl_default_#{key}"
     end
   end
 

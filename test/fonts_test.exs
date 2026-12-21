@@ -1,7 +1,7 @@
-defmodule FlintUIDocs.FontsTest do
+defmodule FlintUI.FontsTest do
   use ExUnit.Case, async: true
 
-  alias FlintUIDocs.Fonts
+  alias FlintUI.Fonts
   alias FlintUI.Preset
 
   test "catalogue ids match the preset values for each role" do

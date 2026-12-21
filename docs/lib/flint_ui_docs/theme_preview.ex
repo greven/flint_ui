@@ -1,7 +1,7 @@
 defmodule FlintUIDocs.ThemePreview do
   @moduledoc false
 
-  alias FlintUIDocs.Fonts
+  alias FlintUI.Fonts
   alias FlintUI.Palette.Tailwind
   alias FlintUI.Preset
   alias FlintUI.Theme
@@ -42,6 +42,16 @@ defmodule FlintUIDocs.ThemePreview do
     |> Enum.map(&%{value: Atom.to_string(&1), label: label(&1)})
   end
 
+  @doc "The complete settings applying a preset: its changes over the defaults."
+  def theme_settings(name), do: Map.merge(Preset.defaults(), Theme.settings_for(name))
+
+  @doc "Every selectable preset's complete settings, keyed by name, for the client hook."
+  def theme_presets do
+    Map.new(Theme.presets(), fn name ->
+      {Atom.to_string(name), theme_settings(name)}
+    end)
+  end
+
   def radius_options, do: @radius_options
   def scheme_options, do: @scheme_options
 
@@ -63,6 +73,11 @@ defmodule FlintUIDocs.ThemePreview do
   end
 
   def depth_options, do: [%{value: "true", label: "On"}, %{value: "false", label: "Off"}]
+
+  @doc "Options for any preset field, labeled from its values."
+  def field_options(field) do
+    Enum.map(Preset.values(field), &%{value: &1, label: label(&1)})
+  end
 
   def hue_options do
     Preset.values(:primary)
@@ -91,6 +106,7 @@ defmodule FlintUIDocs.ThemePreview do
     end
   end
 
+  def swatch(_field, "neutral"), do: "var(--fl-color-neutral)"
   def swatch(_field, hue), do: "var(--fl-color-#{hue}-500)"
 
   def valid_value?(field, value), do: Preset.valid_value?(field, value)

@@ -13,6 +13,11 @@ defmodule FlintUIDocs.ThemeWatcher do
 
   @templates Path.expand("../../../priv/templates", __DIR__)
   @utilities_source Path.expand("../../../lib/flint_ui/utilities.ex", __DIR__)
+  @library Path.expand("../../../lib/flint_ui", __DIR__)
+
+  # Theme parts are generated from these sources, so edits there must refresh
+  # the docs' theme copy just like template edits do.
+  @generated_sources ~w(theme.ex theme/css.ex fonts.ex preset.ex)
 
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
@@ -21,7 +26,7 @@ defmodule FlintUIDocs.ThemeWatcher do
   @impl true
   def init(_opts) do
     {:ok, watcher} =
-      FileSystem.start_link(dirs: [@templates, Path.dirname(@utilities_source)])
+      FileSystem.start_link(dirs: [@templates, @library])
 
     FileSystem.subscribe(watcher)
     {:ok, %{watcher: watcher}}
@@ -31,7 +36,8 @@ defmodule FlintUIDocs.ThemeWatcher do
   def handle_info({:file_event, watcher, {path, _events}}, %{watcher: watcher} = state) do
     path = to_string(path)
 
-    if String.starts_with?(path, @templates) or path == @utilities_source do
+    if String.starts_with?(path, @templates) or path == @utilities_source or
+         Path.relative_to(path, @library) in @generated_sources do
       FlintUIDocs.Theme.write_all!()
     end
 

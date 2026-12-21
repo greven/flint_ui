@@ -2,28 +2,53 @@ defmodule FlintUI.Theme do
   @moduledoc """
   The registry of shipped theme presets.
 
-  A preset is a CSS part under `priv/templates/themes/` that selects under
-  `[data-theme="<name>"]` and overrides only the tokens it changes. It carries
-  no `color-scheme`, so a preset composes with the light/dark `data-color-scheme`
-  control and with any palette selected through `data-palette`. The default
-  theme is `:root` (see `tokens.css`) and is implicit.
+  A preset is a **settings map**: the same shape `FlintUI.Preset` encodes into
+  a preset code, holding only the fields the preset changes (the rest fall back
+  to `FlintUI.Preset.defaults/0`). A preset's code is therefore just
+  `FlintUI.Preset.encode/1` of its map, and selecting a preset in a builder
+  means applying that map — presets and codes are one mechanism, not two.
 
-  `:default` is a selectable preset with no stylesheet: it is the `:root`
-  baseline, so selecting it means clearing `data-theme` on `<html>`. It is listed
-  by `presets/0` (the UI-selectable list) but not by `themes/0` (the CSS-part
-  registry the generator consumes).
+  Settings split into three layers, and each layer has its own applier:
 
-  `FlintUI.Generator.part_paths/0` concatenates these parts after `base.css`,
-  before the component stylesheets.
+    * **Tokens** (fonts, colors, radius, and the style cranks — focus, focus
+      color, motion, surface, type scale, elevation, palette) render to CSS —
+      see `FlintUI.Theme.CSS`. The generated part selects under
+      `[data-theme="<name>"]` and overrides only the tokens the settings
+      change, so it composes with the light/dark `data-color-scheme` control
+      and with any palette selected through `data-palette`. It carries no
+      `color-scheme` and never defines a palette ramp.
+    * **Document attributes** (scheme, icon set) are set on `<html>`; the
+      builder also drives the crank attribute blocks (`data-focus`,
+      `data-type-scale`, `data-palette`) generated from the same mappings.
+    * **Component props** (size, variants, depth) have no CSS representation;
+      they apply as config-based component defaults (see
+      `FlintUI.Styled.Defaults`) or as builder state.
 
-  Presets resolve after the base tokens, so they override them; a preset must
-  never define a palette ramp or `color-scheme`, or it would break palette and
-  scheme composition. The docs' Resolution Order guide is the full contract.
+  `:default` is a selectable preset with no settings and no stylesheet: it is
+  the `:root` baseline (see `tokens.css`), so selecting it means clearing
+  `data-theme` on `<html>`. It is listed by `presets/0` (the UI-selectable
+  list) but not by `themes/0` (the registry the generator consumes).
+
+  `FlintUI.Generator.part_paths/0` concatenates the generated preset parts
+  after `base.css`, before the component stylesheets.
   """
 
   @themes [
-    %{name: :modern, css: "themes/modern.css"},
-    %{name: :mono, css: "themes/mono.css"}
+    %{
+      name: :modern,
+      settings: %{body_font: "inter"}
+    },
+    %{
+      name: :mono,
+      settings: %{
+        body_font: "geist",
+        code_font: "geist-mono",
+        primary: "neutral",
+        focus_color: "primary",
+        radius: "0.75rem",
+        button_variant: "solid"
+      }
+    }
   ]
 
   @doc "Returns every shipped theme preset."
@@ -31,6 +56,22 @@ defmodule FlintUI.Theme do
 
   @doc "Returns the names of the shipped theme presets."
   def names, do: Enum.map(@themes, & &1.name)
+
+  @doc """
+  Returns the settings a preset changes, as a map of preset fields, including
+  its own `theme` field so the map is self-contained: `FlintUI.Preset.encode/1`
+  of the result is the preset's code. Fields the preset does not mention fall
+  back to `FlintUI.Preset.defaults/0`. `:default` and unknown names return an
+  empty map.
+  """
+  def settings_for(name) do
+    name = to_string(name)
+
+    case Enum.find(@themes, &(Atom.to_string(&1.name) == name)) do
+      nil -> %{}
+      theme -> Map.put(Map.get(theme, :settings, %{}), :theme, name)
+    end
+  end
 
   @doc """
   Returns the selectable presets, default first.

@@ -93,6 +93,10 @@
         --fl-text-line-clamp: 6;
     }
 
+    [data-element="text"][data-uppercase] {
+        text-transform: uppercase;
+    }
+
     @media (prefers-reduced-motion: reduce) {
         [data-element="text"]:is(a),
         [data-element="text"] :is(a):not([data-element]) {

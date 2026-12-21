@@ -129,6 +129,8 @@ defmodule FlintUI.Palette.CSS do
     * `:default` — render under `:root` as well as the palette selector.
     * `:contrast` — the target ratio for labels and text shades: `:aa`
       (default), `:aaa`, or an explicit number.
+    * `:selector` — render under this selector instead of the data-palette
+      hooks (used by preset and import rendering).
   """
   def render_palette(source, opts \\ []) do
     target = Tone.target(Keyword.get(opts, :contrast))
@@ -152,12 +154,19 @@ defmodule FlintUI.Palette.CSS do
 
   # The default palette is the baseline: it must apply even when `data-palette`
   # carries a value with no stylesheet. Named palettes beat it by specificity,
-  # so selecting one does not depend on part order.
+  # so selecting one does not depend on part order. `:selector` overrides the
+  # whole selector (a preset or import rendering the ramps under its own
+  # selector instead of the data-palette hooks).
   defp selector(source, opts) do
-    if Keyword.get(opts, :default, false) do
-      ~s|:root,\n[data-palette="#{source.name()}"]|
-    else
-      ~s|:root[data-palette="#{source.name()}"],\n[data-palette="#{source.name()}"]|
+    cond do
+      custom = Keyword.get(opts, :selector) ->
+        custom
+
+      Keyword.get(opts, :default, false) ->
+        ~s|:root,\n[data-palette="#{source.name()}"]|
+
+      true ->
+        ~s|:root[data-palette="#{source.name()}"],\n[data-palette="#{source.name()}"]|
     end
   end
 

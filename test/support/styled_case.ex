@@ -15,8 +15,13 @@ defmodule FlintUI.StyledCase do
   # Compiles the generated wrapper for `name` together with the example
   # functions a test file provides. The examples are source so the test keeps
   # exercising the wrapper the generator actually produces.
-  def compile_wrapper!(name, examples) do
-    module = Module.concat([FlintUITest, Styled, Macro.camelize(to_string(name))])
+  def compile_wrapper!(name, examples, tag \\ nil) do
+    module =
+      Module.concat([
+        FlintUITest,
+        Styled,
+        Macro.camelize(to_string(name)) <> if(tag, do: Macro.camelize(to_string(tag)), else: "")
+      ])
 
     Code.compile_string(~s'''
     defmodule #{inspect(module)} do

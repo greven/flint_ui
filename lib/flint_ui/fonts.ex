@@ -1,5 +1,18 @@
-defmodule FlintUIDocs.Fonts do
-  @moduledoc false
+defmodule FlintUI.Fonts do
+  @moduledoc """
+  The registry of selectable typefaces.
+
+  Each entry carries an `id` (the value preset codes encode), a `label`, the
+  `roles` it can fill (`:body`, `:heading`, `:code`), the CSS `stack` the
+  theme emits for it, and an optional Google Fonts `stylesheet` an app loads
+  when the font is used. System fonts have no stylesheet; their stacks are
+  plain system stacks.
+
+  The catalog order is significant: `options/1` preserves it, and the preset
+  value lists in `FlintUI.Preset` mirror it (enforced by `FlintUI.FontsTest`),
+  so dropdown order matches encoding order. Append new fonts at the end of
+  both.
+  """
 
   @google_fonts "https://fonts.googleapis.com/css2?family="
 
@@ -8,13 +21,6 @@ defmodule FlintUIDocs.Fonts do
       id: "system",
       label: "System",
       roles: [:body, :heading],
-      stack: nil,
-      stylesheet: nil
-    },
-    %{
-      id: "system-mono",
-      label: "System Mono",
-      roles: [:code],
       stack: nil,
       stylesheet: nil
     },
@@ -96,6 +102,14 @@ defmodule FlintUIDocs.Fonts do
       stylesheet: @google_fonts <> "Newsreader:wght@400..700&display=swap"
     },
     %{
+      id: "system-mono",
+      label: "System Mono",
+      roles: [:body, :heading, :code],
+      stack:
+        ~s(ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace),
+      stylesheet: nil
+    },
+    %{
       id: "jetbrains-mono",
       label: "JetBrains Mono",
       roles: [:code],
@@ -127,6 +141,7 @@ defmodule FlintUIDocs.Fonts do
 
   def catalog, do: @catalog
 
+  @doc "The selectable fonts for a role, in catalog order."
   def options(role) do
     @catalog
     |> Enum.filter(&(role in &1.roles))
@@ -136,9 +151,26 @@ defmodule FlintUIDocs.Fonts do
     end)
   end
 
+  @doc "The font `id`, its stack, and its stylesheet, for client-side appliers."
   def client_catalog do
     Map.new(@catalog, fn font ->
       {font.id, %{stack: font.stack, stylesheet: font.stylesheet}}
     end)
+  end
+
+  @doc "The CSS stack for a font `id`, or `nil` for the system default."
+  def stack(id) do
+    case Enum.find(@catalog, &(&1.id == id)) do
+      nil -> nil
+      font -> font.stack
+    end
+  end
+
+  @doc "The stylesheet URL for a font `id`, if it is a downloadable font."
+  def stylesheet(id) do
+    case Enum.find(@catalog, &(&1.id == id)) do
+      nil -> nil
+      font -> font.stylesheet
+    end
   end
 end

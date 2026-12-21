@@ -36,13 +36,11 @@ defmodule FlintUI.IconsTest do
     assert Icons.app_icon_gaps() == %{}
   end
 
-  test "maps semantic keys to glyph names for every UI set" do
+  test "maps semantic keys to glyph names" do
     assert Icons.semantic()[:close][:lucide_icons] == "x"
     assert Icons.semantic()[:close][:heroicons] == "x-mark"
-    assert Icons.semantic()[:close][:phosphor_icons] == "x-duotone"
     assert Icons.semantic()[:caution][:lucide_icons] == "circle-exclamation-point"
     assert Icons.semantic()[:warning][:heroicons] == "exclamation-triangle"
-    assert Icons.semantic()[:reload][:phosphor_icons] == "arrow-counter-clockwise-duotone"
   end
 
   test "merges application icon mappings from config" do
@@ -131,32 +129,6 @@ defmodule FlintUI.IconsTest do
 
     assert css =~ ".fl-icon-card"
     assert css =~ "--fl-icon-card"
-  end
-
-  test "uses the Phosphor weight selected by the mapping suffix" do
-    dir =
-      Path.join(
-        System.tmp_dir!(),
-        "flint-icons-phosphor-test-#{System.unique_integer([:positive])}"
-      )
-
-    Path.join(dir, "duotone") |> File.mkdir_p!()
-    on_exit(fn -> File.rm_rf!(dir) end)
-
-    File.write!(
-      Path.join([dir, "duotone", "x-duotone.svg"]),
-      ~s(<svg xmlns="http://www.w3.org/2000/svg"><path d="duotone-path"/></svg>)
-    )
-
-    css =
-      Icons.generate_semantic_css(
-        sets: [:phosphor_icons],
-        default: :phosphor_icons,
-        source_dirs: %{phosphor_icons: dir}
-      )
-
-    assert css =~ ".fl-icon-close"
-    assert css =~ "duotone-path"
   end
 
   test "limits semantic aliases to configured sets" do

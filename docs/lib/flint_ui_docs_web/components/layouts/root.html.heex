@@ -14,7 +14,10 @@
         const root = document.documentElement;
         const defaults = <%= raw(JSON.encode!(FlintUIDocs.ThemePreview.defaults())) %>;
         const neutralRamps = <%= raw(JSON.encode!(FlintUIDocs.ThemePreview.neutral_tokens())) %>;
-        const primaryHues = <%= raw(JSON.encode!(FlintUI.Palette.known_hue_names())) %>;
+        const primaryHues = [
+          ...<%= raw(JSON.encode!(FlintUI.Palette.known_hue_names())) %>,
+          "neutral",
+        ];
         const hueRoles = <%= raw(JSON.encode!(FlintUIDocs.ThemePreview.hue_fields())) %>;
         const fonts = <%= raw(JSON.encode!(FlintUIDocs.ThemePreview.font_catalog())) %>;
         const fontFields = {
@@ -31,12 +34,15 @@
         const hueSuffixes = ["", "-on", "-text", "-soft", "-soft-border"];
         const iconSets = ["lucide", "heroicons", "phosphor"];
         const presetSchema = <%= raw(JSON.encode!(FlintUI.Preset.schema())) %>;
+        const crankDeclarations = <%= raw(JSON.encode!(FlintUI.Theme.CSS.client_declarations())) %>;
+        const crankFields = ["focus", "focus_color", "motion", "surface", "type_scale", "font_size", "tracking", "leading", "elevation", "background_light", "background_dark"];
+        const crankApplied = {};
         const presetBase62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
         const sharedParams = window.location.pathname.endsWith("/themes")
           ? new URLSearchParams(window.location.search)
           : null;
         const decodePreset = (code) => {
-          if (!code || code.length < 2 || code.length > 16 || code[0] !== presetSchema.version) {
+          if (!code || code.length < 2 || code.length > <%= FlintUI.Preset.max_code_length() %> || code[0] !== presetSchema.version) {
             return null;
           }
           let bits = 0;
@@ -79,7 +85,7 @@
           }
         };
         const setPalette = (palette, persist = true) => {
-          if (!palette || palette === "default") {
+          if (!palette || palette === defaults.palette) {
             if (persist) localStorage.removeItem("phx:palette");
             root.removeAttribute("data-palette");
           } else {
@@ -166,6 +172,20 @@
             root.style.setProperty(property, font.stack);
           }
         };
+        // Token-layer cranks apply as inline custom properties, like radius and
+        // colors; the declarations come from the same mappings the presets render.
+        const setCrank = (field, value, persist = true) => {
+          const key = "phx:" + field.replaceAll("_", "-");
+          const declarations = crankDeclarations[field] || {};
+          (crankApplied[field] || []).forEach(([prop]) => root.style.removeProperty(prop));
+          const pairs = declarations[value] || [];
+          pairs.forEach(([prop, val]) => root.style.setProperty(prop, val));
+          crankApplied[field] = pairs;
+          if (persist) {
+            if (!value || value === defaults[field]) localStorage.removeItem(key);
+            else localStorage.setItem(key, value);
+          }
+        };
         if (!root.hasAttribute("data-color-scheme")) {
           setScheme(initialValue("scheme", localStorage.getItem("phx:scheme") || defaults.scheme));
         }
@@ -173,7 +193,7 @@
           setPreset(initialValue("theme", localStorage.getItem("phx:preset") || defaults.theme));
         }
         if (!root.hasAttribute("data-palette")) {
-          setPalette(localStorage.getItem("phx:palette") || "default");
+          setPalette(initialValue("palette", localStorage.getItem("phx:palette") || defaults.palette));
         }
         if (!root.hasAttribute("data-icon-set")) {
           setIconSet(
@@ -192,11 +212,15 @@
           const stored = localStorage.getItem(fontStorageKeys[field]) || defaults[field];
           setFont(field, initialValue(field, stored));
         });
+        crankFields.forEach((field) => {
+          const key = "phx:" + field.replaceAll("_", "-");
+          setCrank(field, initialValue(field, localStorage.getItem(key) || defaults[field]));
+        });
 
         window.addEventListener("storage", (e) => {
           if (e.key === "phx:scheme") setScheme(e.newValue || defaults.scheme);
           if (e.key === "phx:preset") setPreset(e.newValue || defaults.theme);
-          if (e.key === "phx:palette") setPalette(e.newValue || "default");
+          if (e.key === "phx:palette") setPalette(e.newValue || defaults.palette);
           if (e.key === "phx:icon-set") setIconSet(e.newValue || defaults.icon_set);
           if (e.key === "phx:radius") setRadius(e.newValue || defaults.radius);
           if (e.key === "phx:neutral") setNeutral(e.newValue || defaults.neutral);
@@ -210,17 +234,25 @@
               setFont(field, e.newValue || defaults[field]);
             }
           });
+          crankFields.forEach((field) => {
+            const key = "phx:" + field.replaceAll("_", "-");
+            if (e.key === key) setCrank(field, e.newValue || defaults[field]);
+          });
         });
 
         const applyPreview = (settings, persist = true) => {
           setScheme(settings.scheme, persist);
           setPreset(settings.theme, persist);
+          setPalette(settings.palette, persist);
           setIconSet(settings.icon_set, persist);
           setRadius(settings.radius, persist);
           hueRoles.forEach((role) => setHueRole(role, settings[role], persist));
           setNeutral(settings.neutral, persist);
           Object.keys(fontFields).forEach((field) => {
             if (settings[field] !== undefined) setFont(field, settings[field], persist);
+          });
+          crankFields.forEach((field) => {
+            if (settings[field] !== undefined) setCrank(field, settings[field], persist);
           });
         };
 

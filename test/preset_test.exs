@@ -40,6 +40,14 @@ defmodule FlintUI.PresetTest do
     assert Preset.encode(settings) == Preset.encode(settings)
   end
 
+  test "every field at its last value still fits the code format" do
+    settings = Map.new(Preset.fields(), fn field -> {field.key, List.last(field.values)} end)
+    code = Preset.encode(settings)
+
+    assert String.length(code) <= Preset.max_code_length()
+    assert Preset.decode(code) == settings
+  end
+
   test "the flint.preset task prints a preset code" do
     output =
       capture_io(fn ->

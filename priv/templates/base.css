@@ -3,6 +3,9 @@
      * fill in the page around them. */
     body {
         line-height: 1.5;
+        /* Inherited by all text, so the tracking crank reaches every label
+         * that does not set its own letter-spacing. */
+        letter-spacing: var(--fl-font-tracking-normal);
     }
 
     img,

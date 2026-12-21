@@ -105,6 +105,12 @@ defmodule FlintUI.Styled.Button do
           multi: true,
           doc:
             "Negates the control's padding on the selected sides so its content aligns with surrounding content. Pass `inset` for every side, or a space-separated combination of `top`, `bottom`, `left`, `right`, and `all` (for example, `inset=\"top bottom\"`). Left and right follow the writing direction. The hit area is unchanged. Most useful on ghost and link variants."
+        ),
+        Prop.new(
+          name: :uppercase,
+          values: [true, false],
+          default: false,
+          doc: "Whether the button's label is rendered in uppercase."
         )
       ],
       content_attrs: [

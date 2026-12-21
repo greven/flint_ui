@@ -19,6 +19,18 @@ defmodule FlintUI.Styled.ButtonTest do
         """
       end
 
+      def uppercase(assigns) do
+        ~H"""
+        <.button uppercase>Hi</.button>
+        """
+      end
+
+      def plain(assigns) do
+        ~H"""
+        <.button>Hi</.button>
+        """
+      end
+
       ''')
 
     %{wrapper: wrapper}
@@ -37,5 +49,10 @@ defmodule FlintUI.Styled.ButtonTest do
     assert count_part(document, "indicator") == 1
     assert FlintUI.TestDOM.count(document, ~s([data-test="custom-indicator"])) == 1
     assert part_attr(document, "indicator", "data-default") == []
+  end
+
+  test "renders the uppercase hook only when set", %{wrapper: wrapper} do
+    assert attr(render(wrapper, :uppercase), "button", "data-uppercase") == [""]
+    assert attr(render(wrapper, :plain), "button", "data-uppercase") == []
   end
 end

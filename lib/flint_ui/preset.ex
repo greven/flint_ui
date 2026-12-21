@@ -17,10 +17,13 @@ defmodule FlintUI.Preset do
   alias FlintUI.Theme
 
   @version "a"
-  @max_code_length 16
+  @max_code_length 20
   @base62 ~c"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
   @hues Palette.hue_names()
-  @text_fonts ~w(system inter geist instrument-sans public-sans dm-sans figtree ibm-plex-sans space-grotesk bricolage-grotesque fraunces newsreader)
+  # The neutral ink is a valid choice for every hue role; appended last so
+  # existing preset codes keep their meaning.
+  @neutral_ink "neutral"
+  @text_fonts ~w(system inter geist instrument-sans public-sans dm-sans figtree ibm-plex-sans space-grotesk bricolage-grotesque fraunces newsreader system-mono)
 
   @fields [
     %{key: :scheme, values: ~w(system light dark), bits: 2},
@@ -41,33 +44,74 @@ defmodule FlintUI.Preset do
     %{key: :card_variant, values: ~w(solid soft strong ghost), bits: 2},
     %{key: :card_depth, values: ~w(true false), bits: 1},
     %{key: :input_variant, values: ~w(surface filled outlined), bits: 2},
-    %{key: :primary, values: Enum.uniq(["blue" | @hues]), bits: 5},
+    %{key: :primary, values: Enum.uniq(["blue" | @hues] ++ [@neutral_ink]), bits: 5},
     %{
       key: :neutral,
       values: Enum.map(Tailwind.neutral_ramps(), &Atom.to_string/1),
       bits: 4
     },
-    %{key: :success, values: Enum.uniq(["green" | @hues]), bits: 5},
-    %{key: :info, values: Enum.uniq(["blue" | @hues]), bits: 5},
-    %{key: :warning, values: Enum.uniq(["yellow" | @hues]), bits: 5},
-    %{key: :danger, values: Enum.uniq(["red" | @hues]), bits: 5},
+    %{key: :success, values: Enum.uniq(["green" | @hues] ++ [@neutral_ink]), bits: 5},
+    %{key: :info, values: Enum.uniq(["blue" | @hues] ++ [@neutral_ink]), bits: 5},
+    %{key: :warning, values: Enum.uniq(["yellow" | @hues] ++ [@neutral_ink]), bits: 5},
+    %{key: :danger, values: Enum.uniq(["red" | @hues] ++ [@neutral_ink]), bits: 5},
     %{key: :body_font, values: @text_fonts, bits: 4},
     %{key: :heading_font, values: @text_fonts, bits: 4},
     %{
       key: :code_font,
       values: ~w(system-mono jetbrains-mono geist-mono ibm-plex-mono fira-code),
       bits: 3
-    }
+    },
+    %{key: :focus, values: ~w(ring outline inset), bits: 2},
+    %{
+      key: :focus_color,
+      values: Enum.uniq(["blue" | @hues] ++ [@neutral_ink, "primary"]),
+      bits: 5
+    },
+    %{key: :motion, values: ~w(full reduced none), bits: 2},
+    %{key: :surface, values: Enum.uniq([@neutral_ink | @hues -- ["gray"]]), bits: 5},
+    %{key: :type_scale, values: ~w(static fluid), bits: 1},
+    %{key: :elevation, values: ~w(standard flat deep), bits: 2},
+    %{
+      key: :palette,
+      values: Enum.map(Palette.palettes(), &(&1.name |> Atom.to_string())),
+      bits: 1
+    },
+    %{key: :background_light, values: ~w(standard tinted deep), bits: 2},
+    %{key: :background_dark, values: ~w(standard lifted bright), bits: 2},
+    %{key: :font_size, values: ~w(standard compact large), bits: 2},
+    %{key: :tracking, values: ~w(standard tight wide), bits: 2},
+    %{key: :leading, values: ~w(standard tight relaxed), bits: 2},
+    %{key: :button_uppercase, values: ~w(false true), bits: 1}
   ]
 
   @values Map.new(@fields, &{&1.key, &1.values})
   @defaults Map.new(@fields, &{&1.key, hd(&1.values)})
+
+  # Fields with no CSS representation: they apply as config-based component
+  # defaults (see `FlintUI.Styled.Defaults`) or as builder state.
+  @prop_fields [
+    :size,
+    :button_variant,
+    :button_depth,
+    :button_uppercase,
+    :card_variant,
+    :card_depth,
+    :input_variant
+  ]
 
   @type t :: %{optional(atom()) => String.t()}
 
   @doc "The default settings, where every field is the first value in its list."
   @spec defaults() :: t()
   def defaults, do: @defaults
+
+  @doc "The longest code `decode/1` accepts, version prefix included."
+  @spec max_code_length() :: pos_integer()
+  def max_code_length, do: @max_code_length
+
+  @doc "The preset fields imposed as config-based component defaults."
+  @spec prop_fields() :: [atom()]
+  def prop_fields, do: @prop_fields
 
   @doc "The accepted values for a field."
   @spec values(atom()) :: [String.t()] | nil

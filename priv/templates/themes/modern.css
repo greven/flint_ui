@@ -1,6 +1,0 @@
-/* Modern preset (`data-theme="modern"`): retunes type. */
-[data-theme="modern"] {
-    --fl-font-sans:
-        "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-        sans-serif;
-}

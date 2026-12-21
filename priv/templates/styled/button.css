@@ -20,6 +20,10 @@
         transform: rotate(180deg);
     }
 
+    [data-element="button"][data-button][data-uppercase] {
+        text-transform: uppercase;
+    }
+
     @media (prefers-reduced-motion: reduce) {
         [data-element="button"][data-button] > [data-part="indicator"] {
             transition: none;

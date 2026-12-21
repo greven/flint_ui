@@ -27,6 +27,7 @@ defmodule Mix.Tasks.Flint.Preset do
     size: :string,
     button_variant: :string,
     button_depth: :string,
+    button_uppercase: :string,
     card_variant: :string,
     card_depth: :string,
     input_variant: :string,

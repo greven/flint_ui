@@ -11,6 +11,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     size: "md",
     button_variant: "surface",
     button_depth: "true",
+    button_uppercase: "false",
     card_variant: "solid",
     card_depth: "true",
     input_variant: "surface",
@@ -22,7 +23,19 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     danger: "red",
     body_font: "system",
     heading_font: "system",
-    code_font: "system-mono"
+    code_font: "system-mono",
+    focus: "ring",
+    focus_color: "blue",
+    motion: "full",
+    surface: "neutral",
+    type_scale: "static",
+    font_size: "standard",
+    tracking: "standard",
+    leading: "standard",
+    elevation: "standard",
+    palette: "tailwind",
+    background_light: "standard",
+    background_dark: "standard"
   }
 
   defp assert_applied(view, expected) do
@@ -32,11 +45,17 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
 
   defp set_setting(view, expected, id, field, value) do
     view |> render_hook("themes_setting", %{"id" => id, "value" => value})
-    updated = Map.put(expected, field, value)
+    updated = apply_setting(expected, field, value)
     assert_applied(view, updated)
     assert has_element?(view, ~s(##{id} input[type="hidden"][value="#{value}"]))
     updated
   end
+
+  # Selecting a preset applies its complete settings, resetting other fields.
+  defp apply_setting(_expected, :theme, value),
+    do: FlintUIDocs.ThemePreview.theme_settings(value)
+
+  defp apply_setting(expected, field, value), do: Map.put(expected, field, value)
 
   defp share_uri(view) do
     document = view |> render() |> LazyHTML.from_fragment()
@@ -78,6 +97,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
           {"themes-size", "md"},
           {"themes-button-variant", "surface"},
           {"themes-button-depth", "true"},
+          {"themes-button-uppercase", "false"},
           {"themes-card-variant", "solid"},
           {"themes-card-depth", "true"},
           {"themes-input-variant", "surface"},
@@ -90,7 +110,18 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
           {"themes-icon-set", "lucide"},
           {"themes-body-font", "system"},
           {"themes-heading-font", "system"},
-          {"themes-code-font", "system-mono"}
+          {"themes-code-font", "system-mono"},
+          {"themes-focus", "ring"},
+          {"themes-focus-color", "blue"},
+          {"themes-motion", "full"},
+          {"themes-surface", "neutral"},
+          {"themes-font-size", "standard"},
+          {"themes-tracking", "standard"},
+          {"themes-leading", "standard"},
+          {"themes-elevation", "standard"},
+          {"themes-palette", "tailwind"},
+          {"themes-background-light", "standard"},
+          {"themes-background-dark", "standard"}
         ] do
       assert has_element?(view, ~s(##{id} input[type="hidden"][value="#{value}"]))
     end
@@ -128,6 +159,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     end
 
     assert has_element?(view, "#theme-preview-bar[data-theme-settings]")
+    assert has_element?(view, "#theme-preview-bar[data-theme-presets]")
 
     for {id, field} <- [
           {"themes-theme", "theme"},
@@ -136,6 +168,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
           {"themes-size", "size"},
           {"themes-button-variant", "button_variant"},
           {"themes-button-depth", "button_depth"},
+          {"themes-button-uppercase", "button_uppercase"},
           {"themes-card-variant", "card_variant"},
           {"themes-card-depth", "card_depth"},
           {"themes-input-variant", "input_variant"},
@@ -147,9 +180,24 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
           {"themes-danger", "danger"},
           {"themes-body-font", "body_font"},
           {"themes-heading-font", "heading_font"},
-          {"themes-code-font", "code_font"}
+          {"themes-code-font", "code_font"},
+          {"themes-focus", "focus"},
+          {"themes-focus-color", "focus_color"},
+          {"themes-motion", "motion"},
+          {"themes-surface", "surface"},
+          {"themes-font-size", "font_size"},
+          {"themes-tracking", "tracking"},
+          {"themes-leading", "leading"},
+          {"themes-elevation", "elevation"},
+          {"themes-palette", "palette"},
+          {"themes-background-light", "background_light"},
+          {"themes-background-dark", "background_dark"}
         ] do
       assert has_element?(view, ~s(##{id}[data-theme-field="#{field}"]))
+    end
+
+    for id <- ~w(themes-background-light themes-background-dark) do
+      assert has_element?(view, ~s(#themes-settings-content ##{id}))
     end
 
     assert has_element?(view, ~s([data-element="icon"][class~="fl-icon-key"]))
@@ -158,6 +206,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
           {"themes-size", ~w(xs sm md lg xl)},
           {"themes-button-variant", ~w(solid soft subtle surface outline ghost link)},
           {"themes-button-depth", ~w(true false)},
+          {"themes-button-uppercase", ~w(true false)},
           {"themes-card-variant", ~w(solid soft strong ghost)},
           {"themes-card-depth", ~w(true false)},
           {"themes-input-variant", ~w(surface filled outlined)}
@@ -171,30 +220,43 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
           ~w(themes-theme themes-radius themes-icon-set themes-size themes-button-variant
              themes-button-depth themes-card-variant themes-card-depth themes-input-variant
              themes-primary themes-neutral themes-success themes-info themes-warning
-             themes-danger themes-body-font themes-heading-font themes-code-font) do
+             themes-danger themes-body-font themes-heading-font themes-code-font themes-focus
+             themes-focus-color themes-motion themes-surface themes-font-size themes-tracking
+             themes-leading themes-elevation themes-button-uppercase
+             themes-palette themes-background-light themes-background-dark) do
       assert has_element?(view, ~s(##{id}[data-size="sm"]))
     end
 
     for id <-
-          ~w(themes-size themes-button-variant themes-button-depth themes-card-variant
-             themes-card-depth themes-input-variant) do
+          ~w(themes-size themes-button-variant themes-button-depth themes-button-uppercase
+             themes-card-variant themes-card-depth themes-input-variant) do
       assert has_element?(view, ~s(##{id}-combobox))
-      assert has_element?(view, ~s(#themes-components label[for="#{id}-combobox"]))
+      assert has_element?(view, ~s(#themes-settings label[for="#{id}-combobox"]))
     end
 
     for color <- ~w(primary neutral success info warning danger) do
       assert has_element?(view, ~s(#themes-colors label[for="themes-#{color}-combobox"]))
     end
 
-    assert has_element?(view, ~s(#themes-components [data-element="separator"][data-bleed]))
+    # The Settings popover divides its five sections (Global, Background,
+    # Buttons, Cards, Inputs) with four bleed separators.
+    separators =
+      view
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query(~s(#themes-settings-content [data-element="separator"][data-bleed]))
+      |> Enum.count()
+
+    assert separators == 4
+    assert has_element?(view, ~s(#themes-settings-content span), "Background")
     assert has_element?(view, ~s(#themes-scheme[data-size="sm"]))
 
     assert has_element?(
              view,
-             ~s(#themes-components > [data-element="button"] > span [data-element="icon"][class~="fl-icon-settings"])
+             ~s(#themes-settings > [data-element="button"] > span [data-element="icon"][class~="fl-icon-settings"])
            )
 
-    assert trigger_text(view, "themes-components") == "Components"
+    assert trigger_text(view, "themes-settings") == "Settings"
 
     assert has_element?(
              view,
@@ -262,6 +324,82 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
            )
   end
 
+  test "renders the treatment section and toggles the fluid switch", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/themes")
+
+    # Two sections — Fonts and Treatment — divided by one bleed separator.
+    assert has_element?(view, ~s(#themes-typography-content span), "Fonts")
+    assert has_element?(view, ~s(#themes-typography-content span), "Treatment")
+
+    separators =
+      view
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query(~s(#themes-typography-content [data-element="separator"][data-bleed]))
+      |> Enum.count()
+
+    assert separators == 1
+
+    for {id, field, options} <- [
+          {"themes-font-size", "font_size", ~w(standard compact large)},
+          {"themes-tracking", "tracking", ~w(standard tight wide)},
+          {"themes-leading", "leading", ~w(standard tight relaxed)}
+        ] do
+      assert has_element?(view, ~s(#themes-typography label[for="#{id}-combobox"]))
+      assert has_element?(view, ~s(##{id}[data-theme-field="#{field}"][data-size="sm"]))
+      assert has_element?(view, ~s(##{id} input[type="hidden"][value="standard"]))
+
+      for option <- options do
+        assert has_element?(view, ~s(##{id} [data-part="option"][data-value="#{option}"]))
+      end
+    end
+
+    # The Fluid switch replaces the old Scale select: off (static) by default.
+    assert has_element?(view, ~s(#themes-typography label[for="themes-type-scale"]))
+
+    assert has_element?(
+             view,
+             ~s(#themes-typography-content [data-element="switch"][data-size="sm"] #themes-type-scale[role="switch"])
+           )
+
+    refute has_element?(view, ~s(#themes-type-scale[checked]))
+
+    view |> render_hook("themes_setting", %{"id" => "themes-type-scale", "value" => "fluid"})
+    assert_applied(view, %{@defaults | type_scale: "fluid"})
+    assert has_element?(view, ~s(#themes-type-scale[checked]))
+
+    view |> render_hook("themes_setting", %{"id" => "themes-type-scale", "value" => "static"})
+    assert_applied(view, @defaults)
+    refute has_element?(view, ~s(#themes-type-scale[checked]))
+  end
+
+  test "selecting a theme applies its complete settings", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/themes")
+
+    # Tweak fields first so the reset is observable.
+    expected = set_setting(view, @defaults, "themes-radius", :radius, "0.5rem")
+    expected = set_setting(view, expected, "themes-primary", :primary, "violet")
+
+    expected = set_setting(view, expected, "themes-theme", :theme, "mono")
+    assert expected == FlintUIDocs.ThemePreview.theme_settings("mono")
+    assert expected.radius == "0.75rem"
+    assert expected.primary == "neutral"
+    assert expected.body_font == "geist"
+    assert expected.button_variant == "solid"
+    assert has_element?(view, ~s(#themes-radius input[type="hidden"][value="0.75rem"]))
+    assert has_element?(view, ~s(#themes-primary input[type="hidden"][value="neutral"]))
+    assert trigger_text(view, "themes-typography") == "Geist"
+
+    expected = set_setting(view, expected, "themes-theme", :theme, "modern")
+    assert expected == FlintUIDocs.ThemePreview.theme_settings("modern")
+    assert expected.primary == "blue"
+    assert expected.radius == "0.25rem"
+    assert expected.body_font == "inter"
+
+    expected = set_setting(view, expected, "themes-theme", :theme, "default")
+    assert expected == @defaults
+  end
+
   test "generates a share URL with a short preset code", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/themes")
 
@@ -282,7 +420,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     assert uri.scheme in ["http", "https"]
     assert uri.path == "/themes"
     assert preset == FlintUI.Preset.encode(expected)
-    assert String.length(preset) <= 11
+    assert String.length(preset) <= 15
   end
 
   test "restores settings from a preset URL", %{conn: conn} do
@@ -329,7 +467,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     expected = set_setting(view, expected, "themes-scheme", :scheme, "dark")
     expected = set_setting(view, expected, "themes-radius", :radius, "0.5rem")
     expected = set_setting(view, expected, "themes-size", :size, "lg")
-    expected = set_setting(view, expected, "themes-button-variant", :button_variant, "solid")
+    expected = set_setting(view, expected, "themes-button-variant", :button_variant, "ghost")
     expected = set_setting(view, expected, "themes-button-depth", :button_depth, "false")
     expected = set_setting(view, expected, "themes-card-variant", :card_variant, "soft")
     expected = set_setting(view, expected, "themes-card-depth", :card_depth, "false")
@@ -357,6 +495,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     expected = set_setting(view, expected, "themes-size", :size, "lg")
     expected = set_setting(view, expected, "themes-button-variant", :button_variant, "ghost")
     expected = set_setting(view, expected, "themes-button-depth", :button_depth, "false")
+    expected = set_setting(view, expected, "themes-button-uppercase", :button_uppercase, "true")
     expected = set_setting(view, expected, "themes-card-variant", :card_variant, "soft")
     expected = set_setting(view, expected, "themes-card-depth", :card_depth, "false")
     set_setting(view, expected, "themes-input-variant", :input_variant, "outlined")
@@ -366,6 +505,8 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
              ~s|#kitchen-sink [data-element="button"][data-size="lg"][data-variant="ghost"]:not([data-depth])|
            )
 
+    assert has_element?(view, ~s|#kitchen-sink [data-element="button"][data-uppercase]|)
+
     assert has_element?(
              view,
              ~s|#kitchen-sink [data-element="card"][data-variant="soft"]:not([data-depth])|
@@ -373,7 +514,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
 
     assert has_element?(
              view,
-             ~s|#theme-preview-bar [data-element="button"][aria-label="Component Settings"]:not([data-depth])|
+             ~s|#theme-preview-bar [data-element="button"][aria-label="Settings"]:not([data-depth])|
            )
 
     assert has_element?(
@@ -506,15 +647,29 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
           :radius,
           :size,
           :button_variant,
+          :button_uppercase,
           :card_variant,
           :input_variant,
           :primary,
-          :neutral
+          :neutral,
+          :body_font,
+          :heading_font,
+          :code_font,
+          :motion,
+          :surface,
+          :type_scale,
+          :font_size,
+          :tracking,
+          :leading,
+          :elevation,
+          :palette,
+          :background_light,
+          :background_dark
         ] do
       assert randomized[field] != current[field]
     end
 
-    for field <- [:scheme, :theme, :success, :info, :warning, :danger] do
+    for field <- [:scheme, :theme, :success, :info, :warning, :danger, :focus, :focus_color] do
       assert randomized[field] == current[field]
     end
 

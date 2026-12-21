@@ -23,6 +23,18 @@ defmodule FlintUIDocsWeb.ThemesLive do
   @heading_font_options ThemePreview.heading_font_options()
   @code_font_options ThemePreview.code_font_options()
   @depth_options ThemePreview.depth_options()
+  @focus_options ThemePreview.field_options(:focus)
+  @focus_color_options ThemePreview.field_options(:focus_color)
+  @motion_options ThemePreview.field_options(:motion)
+  @surface_options ThemePreview.field_options(:surface)
+  @type_scale_options ThemePreview.field_options(:type_scale)
+  @font_size_options ThemePreview.field_options(:font_size)
+  @tracking_options ThemePreview.field_options(:tracking)
+  @leading_options ThemePreview.field_options(:leading)
+  @elevation_options ThemePreview.field_options(:elevation)
+  @palette_options ThemePreview.field_options(:palette)
+  @background_light_options ThemePreview.field_options(:background_light)
+  @background_dark_options ThemePreview.field_options(:background_dark)
 
   @manifest [
     %{id: "jack", name: "Jack Shephard", seat: "23A", status: "Alive", color: "success"},
@@ -78,6 +90,18 @@ defmodule FlintUIDocsWeb.ThemesLive do
         heading_font_options: @heading_font_options,
         code_font_options: @code_font_options,
         depth_options: @depth_options,
+        focus_options: @focus_options,
+        focus_color_options: @focus_color_options,
+        motion_options: @motion_options,
+        surface_options: @surface_options,
+        type_scale_options: @type_scale_options,
+        font_size_options: @font_size_options,
+        tracking_options: @tracking_options,
+        leading_options: @leading_options,
+        elevation_options: @elevation_options,
+        palette_options: @palette_options,
+        background_light_options: @background_light_options,
+        background_dark_options: @background_dark_options,
         manifest: @manifest,
         country_islands: @country_islands,
         status: @status
@@ -185,6 +209,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
   defp field_for_id("themes-size"), do: :size
   defp field_for_id("themes-button-variant"), do: :button_variant
   defp field_for_id("themes-button-depth"), do: :button_depth
+  defp field_for_id("themes-button-uppercase"), do: :button_uppercase
   defp field_for_id("themes-card-variant"), do: :card_variant
   defp field_for_id("themes-card-depth"), do: :card_depth
   defp field_for_id("themes-input-variant"), do: :input_variant
@@ -197,6 +222,18 @@ defmodule FlintUIDocsWeb.ThemesLive do
   defp field_for_id("themes-body-font"), do: :body_font
   defp field_for_id("themes-heading-font"), do: :heading_font
   defp field_for_id("themes-code-font"), do: :code_font
+  defp field_for_id("themes-focus"), do: :focus
+  defp field_for_id("themes-focus-color"), do: :focus_color
+  defp field_for_id("themes-motion"), do: :motion
+  defp field_for_id("themes-surface"), do: :surface
+  defp field_for_id("themes-type-scale"), do: :type_scale
+  defp field_for_id("themes-font-size"), do: :font_size
+  defp field_for_id("themes-tracking"), do: :tracking
+  defp field_for_id("themes-leading"), do: :leading
+  defp field_for_id("themes-elevation"), do: :elevation
+  defp field_for_id("themes-palette"), do: :palette
+  defp field_for_id("themes-background-light"), do: :background_light
+  defp field_for_id("themes-background-dark"), do: :background_dark
   defp field_for_id(_id), do: nil
 
   defp put_setting(socket, field, value) do
@@ -204,10 +241,19 @@ defmodule FlintUIDocsWeb.ThemesLive do
     socket = assign(socket, :preview, nil)
 
     if ThemePreview.valid_value?(field, value) and Map.get(settings, field) != value do
+      # A preset is a code, not a delta: selecting one applies its complete
+      # settings, resetting every other field to the preset's values.
+      settings =
+        if field == :theme do
+          ThemePreview.theme_settings(value)
+        else
+          Map.put(settings, field, value)
+        end
+
       socket
       |> assign(
-        settings: Map.put(settings, field, value),
-        history: [settings | socket.assigns.history],
+        settings: settings,
+        history: [socket.assigns.settings | socket.assigns.history],
         future: []
       )
       |> push_apply()
@@ -225,10 +271,24 @@ defmodule FlintUIDocsWeb.ThemesLive do
       radius: random_option(@radius_options, current.radius),
       size: random_option(@size_options, current.size),
       button_variant: random_option(@button_variant_options, current.button_variant),
+      button_uppercase: random_option(@depth_options, current.button_uppercase),
       card_variant: random_option(@card_variant_options, current.card_variant),
       input_variant: random_option(@input_variant_options, current.input_variant),
       primary: random_option(ThemePreview.color_options(:primary), current.primary),
-      neutral: random_option(ThemePreview.color_options(:neutral), current.neutral)
+      neutral: random_option(ThemePreview.color_options(:neutral), current.neutral),
+      body_font: random_option(@body_font_options, current.body_font),
+      heading_font: random_option(@heading_font_options, current.heading_font),
+      code_font: random_option(@code_font_options, current.code_font),
+      motion: random_option(@motion_options, current.motion),
+      surface: random_option(@surface_options, current.surface),
+      type_scale: random_option(@type_scale_options, current.type_scale),
+      font_size: random_option(@font_size_options, current.font_size),
+      tracking: random_option(@tracking_options, current.tracking),
+      leading: random_option(@leading_options, current.leading),
+      elevation: random_option(@elevation_options, current.elevation),
+      palette: random_option(@palette_options, current.palette),
+      background_light: random_option(@background_light_options, current.background_light),
+      background_dark: random_option(@background_dark_options, current.background_dark)
     })
   end
 
@@ -259,6 +319,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
   attr :field, :string, required: true
   attr :label, :string, required: true
+  attr :label_for, :string, default: nil
   slot :inner_block, required: true
 
   defp setting_row(assigns) do
@@ -267,7 +328,9 @@ defmodule FlintUIDocsWeb.ThemesLive do
       class="fl-grid fl-items-center fl-gap-sm"
       style="grid-template-columns: 4.5rem minmax(0, 1fr);"
     >
-      <.label for={"#{@field}-combobox"} size="sm" class="fl-text-toned">{@label}</.label>
+      <.label for={@label_for || "#{@field}-combobox"} size="sm" class="fl-text-toned">
+        {@label}
+      </.label>
       {render_slot(@inner_block)}
     </div>
     """
@@ -279,6 +342,10 @@ defmodule FlintUIDocsWeb.ThemesLive do
       assigns
       |> assign(:active_settings, assigns.preview || assigns.settings)
       |> assign(:button_depth, (assigns.preview || assigns.settings).button_depth == "true")
+      |> assign(
+        :button_uppercase,
+        (assigns.preview || assigns.settings).button_uppercase == "true"
+      )
       |> assign(:card_depth, (assigns.preview || assigns.settings).card_depth == "true")
       |> assign(:body_font_label, ThemePreview.body_font_label(assigns.settings.body_font))
       |> assign(:share_url, share_url(assigns.settings, assigns.share_base))
@@ -295,6 +362,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
             size: "phx:size",
             button_variant: "phx:button-variant",
             button_depth: "phx:button-depth",
+            button_uppercase: "phx:button-uppercase",
             card_variant: "phx:card-variant",
             card_depth: "phx:card-depth",
             input_variant: "phx:input-variant",
@@ -307,6 +375,18 @@ defmodule FlintUIDocsWeb.ThemesLive do
             body_font: "phx:body-font",
             heading_font: "phx:heading-font",
             code_font: "phx:code-font",
+            focus: "phx:focus",
+            focus_color: "phx:focus-color",
+            motion: "phx:motion",
+            surface: "phx:surface",
+            type_scale: "phx:type-scale",
+            font_size: "phx:font-size",
+            tracking: "phx:tracking",
+            leading: "phx:leading",
+            elevation: "phx:elevation",
+            palette: "phx:palette",
+            background_light: "phx:background-light",
+            background_dark: "phx:background-dark",
           }
           const stored = {}
           for (const [field, key] of Object.entries(storageKeys)) {
@@ -314,6 +394,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
             if (value) stored[field] = value
           }
           const urlSettings = JSON.parse(this.el.dataset.themeUrlSettings)
+          this.presets = JSON.parse(this.el.dataset.themePresets)
 
           this.committed = JSON.parse(this.el.dataset.themeSettings)
           this.preview = null
@@ -332,7 +413,11 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 return
               }
 
-              const candidate = { ...(this.preview || this.committed), [field]: value }
+              const base = { ...(this.preview || this.committed) }
+              const candidate =
+                field === "theme"
+                  ? { ...(this.presets[value] || base) }
+                  : { ...base, [field]: value }
               const unchanged = Object.keys(this.committed).every(
                 (key) => candidate[key] === this.committed[key],
               )
@@ -357,6 +442,26 @@ defmodule FlintUIDocsWeb.ThemesLive do
           this.el.addEventListener("fl:popover:change", () => this.releaseIfIdle(), {
             signal: this.controller.signal,
           })
+
+          // Switches commit directly, unlike the selects' highlight preview.
+          // preventDefault keeps the native checkbox and the label's
+          // synthesized click from double-firing or drifting from the server.
+          this.el.addEventListener(
+            "click",
+            (event) => {
+              const toggle = event.target.closest("[data-theme-toggle]")
+              if (!toggle || !this.committed) return
+              event.preventDefault()
+              const field = toggle.dataset.themeToggle
+              const on = toggle.dataset.toggleOn
+              const value = this.committed[field] === on ? toggle.dataset.toggleOff : on
+              this.pushEvent("themes_setting", {
+                id: "themes-" + field.replaceAll("_", "-"),
+                value,
+              })
+            },
+            { signal: this.controller.signal },
+          )
 
           this.handleEvent("themes_apply", (settings) => {
             this.committed = settings
@@ -387,6 +492,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
             "size",
             "button_variant",
             "button_depth",
+            "button_uppercase",
             "card_variant",
             "card_depth",
             "input_variant",
@@ -434,6 +540,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
             phx-hook=".ThemesPreview"
             data-theme-settings={JSON.encode!(@settings)}
             data-theme-url-settings={JSON.encode!(@url_settings)}
+            data-theme-presets={JSON.encode!(ThemePreview.theme_presets())}
             class="fl-w-full fl-flex fl-flex-wrap fl-items-center fl-justify-between fl-gap-md fl-border-b fl-border-default fl-bg-surface fl-px-lg fl-py-sm fl-shrink-0"
             style="min-block-size: 3.125rem;"
           >
@@ -459,7 +566,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                   disabled={@future == []}
                 />
                 <.button
-                  icon={icon_alias(:reset)}
+                  icon={icon_alias(:reload)}
                   aria-label="Reset"
                   square
                   size="sm"
@@ -568,6 +675,32 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         </:option>
                       </.select>
                     </.setting_row>
+
+                    <.setting_row field="themes-surface" label="Surface">
+                      <.select
+                        id="themes-surface"
+                        name="surface"
+                        aria-label="Surface tint"
+                        data-theme-field="surface"
+                        size="sm"
+                        value={@settings.surface}
+                        options={@surface_options}
+                        on_change="themes_setting"
+                      />
+                    </.setting_row>
+
+                    <.setting_row field="themes-palette" label="Palette">
+                      <.select
+                        id="themes-palette"
+                        name="palette"
+                        aria-label="Palette"
+                        data-theme-field="palette"
+                        size="sm"
+                        value={@settings.palette}
+                        options={@palette_options}
+                        on_change="themes_setting"
+                      />
+                    </.setting_row>
                   </div>
                 </:content>
               </.popover>
@@ -652,66 +785,132 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     class="fl-flex fl-flex-col fl-gap-md"
                     style="inline-size: calc(min(19rem, calc(100vw - 1rem)) - var(--fl-spacing-md) * 2);"
                   >
-                    <.setting_row field="themes-body-font" label="Body">
-                      <.select
-                        id="themes-body-font"
-                        name="body_font"
-                        aria-label="Body font"
-                        data-theme-field="body_font"
-                        size="sm"
-                        value={@settings.body_font}
-                        options={@body_font_options}
-                        on_change="themes_setting"
-                      />
-                    </.setting_row>
+                    <div class="fl-flex fl-flex-col fl-gap-sm">
+                      <span class="fl-text-xs fl-font-medium fl-text-default">Fonts</span>
+                      <.setting_row field="themes-body-font" label="Body">
+                        <.select
+                          id="themes-body-font"
+                          name="body_font"
+                          aria-label="Body font"
+                          data-theme-field="body_font"
+                          size="sm"
+                          value={@settings.body_font}
+                          options={@body_font_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
 
-                    <.setting_row field="themes-heading-font" label="Headings">
-                      <.select
-                        id="themes-heading-font"
-                        name="heading_font"
-                        aria-label="Heading font"
-                        data-theme-field="heading_font"
-                        size="sm"
-                        value={@settings.heading_font}
-                        options={@heading_font_options}
-                        on_change="themes_setting"
-                      />
-                    </.setting_row>
+                      <.setting_row field="themes-heading-font" label="Headings">
+                        <.select
+                          id="themes-heading-font"
+                          name="heading_font"
+                          aria-label="Heading font"
+                          data-theme-field="heading_font"
+                          size="sm"
+                          value={@settings.heading_font}
+                          options={@heading_font_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
 
-                    <.setting_row field="themes-code-font" label="Code">
-                      <.select
-                        id="themes-code-font"
-                        name="code_font"
-                        aria-label="Code font"
-                        data-theme-field="code_font"
-                        size="sm"
-                        value={@settings.code_font}
-                        options={@code_font_options}
-                        on_change="themes_setting"
-                      />
-                    </.setting_row>
+                      <.setting_row field="themes-code-font" label="Code">
+                        <.select
+                          id="themes-code-font"
+                          name="code_font"
+                          aria-label="Code font"
+                          data-theme-field="code_font"
+                          size="sm"
+                          value={@settings.code_font}
+                          options={@code_font_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
+                    </div>
+
+                    <.separator bleed />
+
+                    <div class="fl-flex fl-flex-col fl-gap-sm">
+                      <span class="fl-text-xs fl-font-medium fl-text-default">Treatment</span>
+                      <.setting_row field="themes-font-size" label="Size">
+                        <.select
+                          id="themes-font-size"
+                          name="font_size"
+                          aria-label="Type size"
+                          data-theme-field="font_size"
+                          size="sm"
+                          value={@settings.font_size}
+                          options={@font_size_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
+
+                      <.setting_row field="themes-tracking" label="Spacing">
+                        <.select
+                          id="themes-tracking"
+                          name="tracking"
+                          aria-label="Letter spacing"
+                          data-theme-field="tracking"
+                          size="sm"
+                          value={@settings.tracking}
+                          options={@tracking_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
+
+                      <.setting_row field="themes-leading" label="Leading">
+                        <.select
+                          id="themes-leading"
+                          name="leading"
+                          aria-label="Line height"
+                          data-theme-field="leading"
+                          size="sm"
+                          value={@settings.leading}
+                          options={@leading_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
+
+                      <.setting_row
+                        field="themes-type-scale"
+                        label="Fluid"
+                        label_for="themes-type-scale"
+                      >
+                        <div
+                          style="justify-self: end;"
+                          data-theme-toggle="type_scale"
+                          data-toggle-on="fluid"
+                          data-toggle-off="static"
+                        >
+                          <.switch
+                            id="themes-type-scale"
+                            size="sm"
+                            checked={@settings.type_scale == "fluid"}
+                          />
+                        </div>
+                      </.setting_row>
+                    </div>
                   </div>
                 </:content>
               </.popover>
 
-              <%!-- Components --%>
+              <%!-- Settings --%>
               <.popover
-                id="themes-components"
-                aria_label="Component Settings"
+                id="themes-settings"
+                aria_label="Settings"
                 style="--fl-popover-max-width: min(16rem, calc(100vw - 1rem));"
               >
                 <.button
                   variant="surface"
                   class="fl-w-40"
                   justify="between"
-                  aria-label="Component Settings"
+                  aria-label="Settings"
                   size="sm"
                   depth={@button_depth}
                   trigger
                 >
                   <span class="fl-inline-flex fl-min-w-0 fl-items-center fl-gap-sm fl-text-left">
                     <.icon name={icon_alias(:settings)} />
-                    <span class="fl-truncate">Components</span>
+                    <span class="fl-truncate">Settings</span>
                   </span>
                 </.button>
 
@@ -720,7 +919,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     class="fl-flex fl-flex-col fl-gap-md"
                     style="inline-size: calc(min(16rem, calc(100vw - 1rem)) - var(--fl-spacing-md) * 2);"
                   >
-                    <div class="fl-flex fl-flex-col fl-gap-xs">
+                    <div class="fl-flex fl-flex-col fl-gap-sm">
                       <span class="fl-text-xs fl-font-medium fl-text-default">Global</span>
                       <.setting_row field="themes-size" label="Size">
                         <.select
@@ -734,11 +933,94 @@ defmodule FlintUIDocsWeb.ThemesLive do
                           on_change="themes_setting"
                         />
                       </.setting_row>
+
+                      <.setting_row field="themes-motion" label="Motion">
+                        <.select
+                          id="themes-motion"
+                          name="motion"
+                          aria-label="Motion"
+                          data-theme-field="motion"
+                          size="sm"
+                          value={@settings.motion}
+                          options={@motion_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
+
+                      <.setting_row field="themes-elevation" label="Elevation">
+                        <.select
+                          id="themes-elevation"
+                          name="elevation"
+                          aria-label="Elevation"
+                          data-theme-field="elevation"
+                          size="sm"
+                          value={@settings.elevation}
+                          options={@elevation_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
+
+                      <.setting_row field="themes-focus" label="Focus style">
+                        <.select
+                          id="themes-focus"
+                          name="focus"
+                          aria-label="Focus style"
+                          data-theme-field="focus"
+                          size="sm"
+                          value={@settings.focus}
+                          options={@focus_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
+
+                      <.setting_row field="themes-focus-color" label="Focus color">
+                        <.select
+                          id="themes-focus-color"
+                          name="focus_color"
+                          aria-label="Focus color"
+                          data-theme-field="focus_color"
+                          size="sm"
+                          value={@settings.focus_color}
+                          options={@focus_color_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
                     </div>
 
                     <.separator bleed />
 
-                    <div class="fl-flex fl-flex-col fl-gap-xs">
+                    <div class="fl-flex fl-flex-col fl-gap-sm">
+                      <span class="fl-text-xs fl-font-medium fl-text-default">Background</span>
+                      <.setting_row field="themes-background-light" label="Light">
+                        <.select
+                          id="themes-background-light"
+                          name="background_light"
+                          aria-label="Light mode background"
+                          data-theme-field="background_light"
+                          size="sm"
+                          value={@settings.background_light}
+                          options={@background_light_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
+
+                      <.setting_row field="themes-background-dark" label="Dark">
+                        <.select
+                          id="themes-background-dark"
+                          name="background_dark"
+                          aria-label="Dark mode background"
+                          data-theme-field="background_dark"
+                          size="sm"
+                          value={@settings.background_dark}
+                          options={@background_dark_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
+                    </div>
+
+                    <.separator bleed />
+
+                    <div class="fl-flex fl-flex-col fl-gap-sm">
                       <span class="fl-text-xs fl-font-medium fl-text-default">Buttons</span>
                       <.setting_row field="themes-button-variant" label="Variant">
                         <.select
@@ -764,11 +1046,23 @@ defmodule FlintUIDocsWeb.ThemesLive do
                           on_change="themes_setting"
                         />
                       </.setting_row>
+                      <.setting_row field="themes-button-uppercase" label="Uppercase">
+                        <.select
+                          id="themes-button-uppercase"
+                          name="button_uppercase"
+                          aria-label="Default button uppercase"
+                          data-theme-field="button_uppercase"
+                          size="sm"
+                          value={@settings.button_uppercase}
+                          options={@depth_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
                     </div>
 
                     <.separator bleed />
 
-                    <div class="fl-flex fl-flex-col fl-gap-xs">
+                    <div class="fl-flex fl-flex-col fl-gap-sm">
                       <span class="fl-text-xs fl-font-medium fl-text-default">Cards</span>
                       <.setting_row field="themes-card-variant" label="Variant">
                         <.select
@@ -798,7 +1092,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
                     <.separator bleed />
 
-                    <div class="fl-flex fl-flex-col fl-gap-xs">
+                    <div class="fl-flex fl-flex-col fl-gap-sm">
                       <span class="fl-text-xs fl-font-medium fl-text-default">Inputs</span>
                       <.setting_row field="themes-input-variant" label="Variant">
                         <.select
@@ -846,11 +1140,46 @@ defmodule FlintUIDocsWeb.ThemesLive do
             <div
               id="theme-preview-viewport"
               class="fl-overflow-x-hidden fl-overflow-y-auto"
-              style="block-size: 100%; scrollbar-width: none;"
+              style="block-size: 100%; scrollbar-width: auto;"
             >
               <div id="kitchen-sink" class="fl-grid fl-p-lg">
                 <%!-- Column 1 --%>
                 <div class="fl-flex fl-flex-col fl-gap-lg">
+                  <.card variant={@active_settings.card_variant} depth={@card_depth}>
+                    <:title>Savings Targets</:title>
+                    <:description>Active milestones for rescue.</:description>
+
+                    <.stack gap="lg">
+                      <.stack gap="sm">
+                        <.cluster justify="between" align="center" gap="sm">
+                          <.text size="xs" color="toned" uppercase>Hatch Fund</.text>
+                          <.text size="sm" color="muted">65% achieved</.text>
+                        </.cluster>
+                        <.number value={4815} format="currency" currency="USD" size="2xl" />
+                        <.progress
+                          value={65}
+                          color="success"
+                          size="sm"
+                          aria-label="Hatch Fund progress"
+                        />
+                      </.stack>
+
+                      <.stack gap="sm">
+                        <.cluster justify="between" align="center" gap="sm">
+                          <.text size="xs" color="toned" uppercase>Rescue Fund</.text>
+                          <.text size="sm" color="muted">32% achieved</.text>
+                        </.cluster>
+                        <.number value={23420} format="currency" currency="USD" size="2xl" />
+                        <.progress
+                          value={32}
+                          color="success"
+                          size="sm"
+                          aria-label="Rescue Fund progress"
+                        />
+                      </.stack>
+                    </.stack>
+                  </.card>
+
                   <.card
                     variant={@active_settings.card_variant}
                     depth={@card_depth}
@@ -883,6 +1212,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         variant="soft"
                         size={@active_settings.size}
                         depth={@button_depth}
+                        uppercase={@button_uppercase}
                       >
                         Cancel
                       </.button>
@@ -890,6 +1220,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         variant={@active_settings.button_variant}
                         size={@active_settings.size}
                         depth={@button_depth}
+                        uppercase={@button_uppercase}
                       >
                         Submit
                       </.button>
@@ -1094,6 +1425,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         <.button
                           variant={@active_settings.button_variant}
                           depth={@button_depth}
+                          uppercase={@button_uppercase}
                           size={@active_settings.size}
                           icon={icon_alias(:trophy)}
                         >
@@ -1234,12 +1566,14 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         variant={@active_settings.button_variant}
                         size={@active_settings.size}
                         depth={@button_depth}
+                        uppercase={@button_uppercase}
                       >
                         Reset
                       </.button>
                       <.button
                         variant={@active_settings.button_variant}
                         depth={@button_depth}
+                        uppercase={@button_uppercase}
                         size={@active_settings.size}
                         color="primary"
                       >
@@ -1306,7 +1640,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     </.progress_group>
                   </.card>
 
-                  <.card variant="solid">
+                  <.card variant={@active_settings.card_variant}>
                     <:title>DHARMA Team Enrollment</:title>
                     <:description>Defense Pack Selection</:description>
 
@@ -1381,6 +1715,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                       <.button
                         variant={@active_settings.button_variant}
                         depth={@button_depth}
+                        uppercase={@button_uppercase}
                         size={@active_settings.size}
                         color="primary"
                       >

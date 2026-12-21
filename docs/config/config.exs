@@ -106,11 +106,6 @@ config :flint_ui,
       heroicons: "arrow-uturn-right",
       phosphor_icons: "arrow-u-up-right-duotone"
     },
-    reset: %{
-      lucide_icons: "rotate-ccw",
-      heroicons: "arrow-path",
-      phosphor_icons: "arrow-counter-clockwise-duotone"
-    },
     randomize: %{
       lucide_icons: "dices",
       heroicons: "arrows-right-left",

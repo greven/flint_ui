@@ -23,6 +23,7 @@ defmodule FlintUIDocs.ThemePreviewTest do
           :body_font -> ThemePreview.body_font_options()
           :heading_font -> ThemePreview.heading_font_options()
           :code_font -> ThemePreview.code_font_options()
+          _ -> ThemePreview.field_options(field)
         end
       end
 
@@ -96,5 +97,35 @@ defmodule FlintUIDocs.ThemePreviewTest do
       settings = Map.put(ThemePreview.defaults(), field, value)
       assert settings |> Preset.encode() |> ThemePreview.from_preset() == settings
     end
+  end
+
+  test "theme presets are complete settings over the defaults" do
+    mono = %{
+      Preset.defaults()
+      | theme: "mono",
+        body_font: "geist",
+        code_font: "geist-mono",
+        primary: "neutral",
+        focus_color: "primary",
+        radius: "0.75rem",
+        button_variant: "solid"
+    }
+
+    assert ThemePreview.theme_settings("mono") == mono
+
+    assert ThemePreview.theme_settings("modern") == %{
+             Preset.defaults()
+             | theme: "modern",
+               body_font: "inter"
+           }
+
+    assert ThemePreview.theme_settings("default") == Preset.defaults()
+
+    presets = ThemePreview.theme_presets()
+    assert Map.keys(presets) |> Enum.sort() == ~w(default modern mono)
+    assert presets["mono"] == mono
+    assert presets["default"] == Preset.defaults()
+
+    assert ThemePreview.swatch(:primary, "neutral") == "var(--fl-color-neutral)"
   end
 end

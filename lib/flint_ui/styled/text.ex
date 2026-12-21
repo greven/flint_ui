@@ -68,6 +68,12 @@ defmodule FlintUI.Styled.Text do
           type: :integer,
           doc:
             "The number of lines before the text is clamped with an ellipsis. Values `1` to `6` are documented, and any positive integer works. Takes precedence over `truncate`."
+        ),
+        Prop.new(
+          name: :uppercase,
+          values: [true, false],
+          default: false,
+          doc: "Whether the text is rendered in uppercase."
         )
       ],
       content_attrs: [

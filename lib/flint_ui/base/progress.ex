@@ -44,6 +44,11 @@ defmodule FlintUI.Base.Progress do
   "40%" even when `max` is not 100. The visible status is decorative and hidden
   from assistive technology, since the progressbar already announces its value.
 
+  Pass a `:status` slot to replace the percentage with custom content; the slot
+  renders even when `show_status` is false and stays readable to assistive
+  technology. The default percentage is decorative, because the root already
+  announces the value.
+
   ## Orientation
 
   `orientation="vertical"` puts the track on its side, filling from the bottom.
@@ -181,12 +186,13 @@ defmodule FlintUI.Base.Progress do
           name: "[data-part]",
           value: "status",
           description:
-            "The rounded percentage at the inline end of the header when `show_status` is set and the value is known."
+            "The rounded percentage at the inline end of the header when `show_status` is set and the value is known, or custom content from the `:status` slot."
         },
         %Meta.PartAttr{
           name: "aria-hidden",
           value: "true",
-          description: "The status repeats the percentage the progressbar already announces."
+          description:
+            "Present when the status is the default percentage, which repeats the value the root announces. A custom status is readable."
         }
       ],
       track: [
@@ -268,6 +274,7 @@ defmodule FlintUI.Base.Progress do
     derived = resolve(assigns)
     label = present_label(assigns)
     label_id = label && label_id(assigns)
+    custom_status = custom_status?(assigns)
 
     value_attrs =
       if derived.indeterminate do
@@ -295,6 +302,12 @@ defmodule FlintUI.Base.Progress do
         value_attrs
       )
 
+    status =
+      %{"data-part" => "status"}
+      |> then(fn attrs ->
+        if custom_status, do: attrs, else: Map.put(attrs, "aria-hidden", "true")
+      end)
+
     %{
       root: root,
       header: %{
@@ -304,10 +317,7 @@ defmodule FlintUI.Base.Progress do
         "data-part" => "label",
         "id" => label_id
       },
-      status: %{
-        "data-part" => "status",
-        "aria-hidden" => "true"
-      },
+      status: status,
       track: %{
         "data-part" => "track",
         "aria-hidden" => "true"
@@ -360,30 +370,44 @@ defmodule FlintUI.Base.Progress do
   attr :show_status, :boolean,
     default: false,
     doc:
-      "Whether to show the rounded percentage in the header above the bar, aligned to the right. Hidden while the bar is indeterminate."
+      "Whether to show the rounded percentage in the header above the bar, aligned to the right. Hidden while the bar is indeterminate. A `:status` slot replaces the percentage."
 
   attr :class, :any, default: nil, doc: "Additional classes for the progress root."
 
   attr :rest, :global, doc: "Additional HTML attributes, rendered on the progress root."
 
+  slot :status,
+    doc:
+      "Custom content for the status above the bar. Replaces the rounded percentage and renders even when `show_status` is false."
+
   @impl true
   def render(assigns) do
     derived = resolve(assigns)
     label = present_label(assigns)
+    custom_status = custom_status?(assigns)
     status = if assigns.show_status and not derived.indeterminate, do: derived.percent_label
+    show_header? = label || custom_status || status
 
     assigns =
       assigns
       |> assign(:label, label)
+      |> assign(:custom_status, custom_status)
       |> assign(:status, status)
+      |> assign(:show_header?, show_header?)
       |> assign(:steps, derived.steps)
       |> assign(:active_step, derived.active_step)
 
     ~H"""
     <div {@rest} {@flint_parts[:root]} {@root_attrs} class={@class}>
-      <div :if={@label || @status} {@flint_parts[:header]}>
+      <div :if={@show_header?} {@flint_parts[:header]}>
         <div :if={@label} {@flint_parts[:label]}>{@label}</div>
-        <div :if={@status} {@flint_parts[:status]}>{@status}</div>
+        <div :if={@custom_status || @status} {@flint_parts[:status]}>
+          <%= if @custom_status do %>
+            {render_slot(@status)}
+          <% else %>
+            {@status}
+          <% end %>
+        </div>
       </div>
       <div {@flint_parts[:track]}>
         <div {@flint_parts[:segment]}></div>
@@ -399,6 +423,10 @@ defmodule FlintUI.Base.Progress do
       </div>
     </div>
     """
+  end
+
+  defp custom_status?(assigns) do
+    Map.get(assigns, :status, []) not in [nil, []]
   end
 
   # Everything the markup needs, resolved once from assigns.
