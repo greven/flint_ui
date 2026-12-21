@@ -15,7 +15,7 @@
         vertical-align: middle;
         width: var(--fl-flag-size);
         aspect-ratio: 4 / 3;
-        border-radius: var(--fl-radius-xs);
+        border-radius: 0.125rem;
         background-color: var(--fl-color-surface-subtle);
         background-repeat: no-repeat;
         background-position: center;
@@ -52,19 +52,19 @@
     }
 
     [data-element="flag"][data-radius="sm"] {
-        border-radius: var(--fl-radius-sm);
+        border-radius: 0.25rem;
     }
 
     [data-element="flag"][data-radius="md"] {
-        border-radius: var(--fl-radius-md);
+        border-radius: 0.375rem;
     }
 
     [data-element="flag"][data-radius="lg"] {
-        border-radius: var(--fl-radius-lg);
+        border-radius: 0.5rem;
     }
 
     [data-element="flag"][data-radius="xl"] {
-        border-radius: var(--fl-radius-xl);
+        border-radius: 0.75rem;
     }
 
     [data-element="flag"][data-shape="round"] {

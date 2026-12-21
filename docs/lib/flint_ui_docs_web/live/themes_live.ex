@@ -408,7 +408,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
       }
     </script>
 
-    <.container>
+    <.container class="fl-flex fl-flex-col" style="block-size: calc(100dvh - var(--fl-spacing-md));">
       <Layouts.site_header surface="transparent" outline={false} container={false}>
         <:actions>
           <.button
@@ -423,11 +423,10 @@ defmodule FlintUIDocsWeb.ThemesLive do
         </:actions>
       </Layouts.site_header>
 
-      <main>
+      <main class="fl-flex fl-flex-1 fl-flex-col fl-min-h-0">
         <div
           id="theme-preview"
-          class="fl-border fl-border-subtle fl-rounded-xl fl-overflow-hidden"
-          style="height: calc(100dvh - var(--fl-header-height);"
+          class="fl-border fl-border-subtle fl-rounded-xl fl-overflow-hidden fl-flex fl-flex-1 fl-flex-col fl-min-h-0"
         >
           <.group
             id="theme-preview-bar"
@@ -435,7 +434,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
             phx-hook=".ThemesPreview"
             data-theme-settings={JSON.encode!(@settings)}
             data-theme-url-settings={JSON.encode!(@url_settings)}
-            class="fl-w-full fl-flex fl-flex-wrap fl-items-center fl-justify-between fl-gap-md fl-border-b fl-border-default fl-bg-surface fl-px-lg fl-py-sm"
+            class="fl-w-full fl-flex fl-flex-wrap fl-items-center fl-justify-between fl-gap-md fl-border-b fl-border-default fl-bg-surface fl-px-lg fl-py-sm fl-shrink-0"
             style="min-block-size: 3.125rem;"
           >
             <%!-- Left --%>
@@ -625,6 +624,76 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 </:option>
               </.select>
 
+              <%!-- Typography --%>
+              <.popover
+                id="themes-typography"
+                aria_label="Typography"
+                style="--fl-popover-max-width: min(19rem, calc(100vw - 1rem));"
+              >
+                <.button
+                  variant="surface"
+                  class="fl-w-44"
+                  justify="between"
+                  aria-label={"Typography, #{@body_font_label}"}
+                  size="sm"
+                  depth={@button_depth}
+                  trigger
+                >
+                  <span class="fl-inline-flex fl-min-w-0 fl-flex-1 fl-items-center fl-gap-sm fl-text-left">
+                    <.icon name={icon_alias(:typography)} />
+                    <span class="fl-min-w-0 fl-flex-1 fl-truncate">
+                      {@body_font_label}
+                    </span>
+                  </span>
+                </.button>
+
+                <:content>
+                  <div
+                    class="fl-flex fl-flex-col fl-gap-md"
+                    style="inline-size: calc(min(19rem, calc(100vw - 1rem)) - var(--fl-spacing-md) * 2);"
+                  >
+                    <.setting_row field="themes-body-font" label="Body">
+                      <.select
+                        id="themes-body-font"
+                        name="body_font"
+                        aria-label="Body font"
+                        data-theme-field="body_font"
+                        size="sm"
+                        value={@settings.body_font}
+                        options={@body_font_options}
+                        on_change="themes_setting"
+                      />
+                    </.setting_row>
+
+                    <.setting_row field="themes-heading-font" label="Headings">
+                      <.select
+                        id="themes-heading-font"
+                        name="heading_font"
+                        aria-label="Heading font"
+                        data-theme-field="heading_font"
+                        size="sm"
+                        value={@settings.heading_font}
+                        options={@heading_font_options}
+                        on_change="themes_setting"
+                      />
+                    </.setting_row>
+
+                    <.setting_row field="themes-code-font" label="Code">
+                      <.select
+                        id="themes-code-font"
+                        name="code_font"
+                        aria-label="Code font"
+                        data-theme-field="code_font"
+                        size="sm"
+                        value={@settings.code_font}
+                        options={@code_font_options}
+                        on_change="themes_setting"
+                      />
+                    </.setting_row>
+                  </div>
+                </:content>
+              </.popover>
+
               <%!-- Components --%>
               <.popover
                 id="themes-components"
@@ -748,76 +817,6 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 </:content>
               </.popover>
 
-              <%!-- Typography --%>
-              <.popover
-                id="themes-typography"
-                aria_label="Typography"
-                style="--fl-popover-max-width: min(19rem, calc(100vw - 1rem));"
-              >
-                <.button
-                  variant="surface"
-                  class="fl-w-44"
-                  justify="between"
-                  aria-label={"Typography, #{@body_font_label}"}
-                  size="sm"
-                  depth={@button_depth}
-                  trigger
-                >
-                  <span class="fl-inline-flex fl-min-w-0 fl-flex-1 fl-items-center fl-gap-sm fl-text-left">
-                    <.icon name={icon_alias(:typography)} />
-                    <span class="fl-min-w-0 fl-flex-1 fl-truncate">
-                      {@body_font_label}
-                    </span>
-                  </span>
-                </.button>
-
-                <:content>
-                  <div
-                    class="fl-flex fl-flex-col fl-gap-md"
-                    style="inline-size: calc(min(19rem, calc(100vw - 1rem)) - var(--fl-spacing-md) * 2);"
-                  >
-                    <.setting_row field="themes-body-font" label="Body">
-                      <.select
-                        id="themes-body-font"
-                        name="body_font"
-                        aria-label="Body font"
-                        data-theme-field="body_font"
-                        size="sm"
-                        value={@settings.body_font}
-                        options={@body_font_options}
-                        on_change="themes_setting"
-                      />
-                    </.setting_row>
-
-                    <.setting_row field="themes-heading-font" label="Headings">
-                      <.select
-                        id="themes-heading-font"
-                        name="heading_font"
-                        aria-label="Heading font"
-                        data-theme-field="heading_font"
-                        size="sm"
-                        value={@settings.heading_font}
-                        options={@heading_font_options}
-                        on_change="themes_setting"
-                      />
-                    </.setting_row>
-
-                    <.setting_row field="themes-code-font" label="Code">
-                      <.select
-                        id="themes-code-font"
-                        name="code_font"
-                        aria-label="Code font"
-                        data-theme-field="code_font"
-                        size="sm"
-                        value={@settings.code_font}
-                        options={@code_font_options}
-                        on_change="themes_setting"
-                      />
-                    </.setting_row>
-                  </div>
-                </:content>
-              </.popover>
-
               <%!-- Color Scheme --%>
               <.toggle_group
                 id="themes-scheme"
@@ -842,8 +841,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
           <div
             id="theme-preview-scroller"
-            class="fl-overflow-x-auto fl-overflow-y-hidden"
-            style="block-size: 80dvh;"
+            class="fl-flex-1 fl-min-h-0 fl-overflow-x-auto fl-overflow-y-hidden"
           >
             <div
               id="theme-preview-viewport"
@@ -853,23 +851,6 @@ defmodule FlintUIDocsWeb.ThemesLive do
               <div id="kitchen-sink" class="fl-grid fl-p-lg">
                 <%!-- Column 1 --%>
                 <div class="fl-flex fl-flex-col fl-gap-lg">
-                  <.card variant={@active_settings.card_variant} depth={@card_depth}>
-                    <:title>Typography</:title>
-                    <:description>Body, heading, and code</:description>
-
-                    <.stack gap="sm">
-                      <.heading as="h3" size="xl">
-                        The hatch opens in 108 minutes.
-                      </.heading>
-                      <.text size="sm" color="toned">
-                        A doctor playing golf. Whoo, boy howdy! Now I've heard everything.
-                      </.text>
-                      <.text as="code" size="sm" color="highlighted">
-                        const countdown = 108;
-                      </.text>
-                    </.stack>
-                  </.card>
-
                   <.card
                     variant={@active_settings.card_variant}
                     depth={@card_depth}
@@ -961,6 +942,21 @@ defmodule FlintUIDocsWeb.ThemesLive do
                       </.cluster>
                       <.skeleton class="fl-h-4 fl-w-full" />
                       <.skeleton class="fl-h-4 fl-w-44" />
+                    </.stack>
+                  </.card>
+
+                  <.card variant={@active_settings.card_variant} depth={@card_depth}>
+                    <.stack gap="sm">
+                      <div class="fl-cluster">
+                        <.icon name="lucide-pi" size="18" class="fl-text-primary" />
+                        <.heading as="h3" size="xl">The Constant</.heading>
+                      </div>
+                      <.text size="sm" color="toned">
+                        See ya in another life brotha.
+                      </.text>
+                      <.text as="code" size="sm" color="highlighted">
+                        const countdown = 108;
+                      </.text>
                     </.stack>
                   </.card>
 
