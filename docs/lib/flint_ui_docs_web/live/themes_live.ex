@@ -1306,6 +1306,24 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     </.progress_group>
                   </.card>
 
+                  <.card variant="solid">
+                    <:title>DHARMA Team Enrollment</:title>
+                    <:description>Defense Pack Selection</:description>
+
+                    <.radio_group
+                      id="plan"
+                      name="plan"
+                      label="Plan"
+                      description="Choose the plan that fits your team."
+                      value="pro"
+                      variant="card"
+                    >
+                      <:radio value="free" label="Free" sublabel="$0" />
+                      <:radio value="pro" label="Pro" sublabel="$16 per month" />
+                      <:radio value="team" label="Team" sublabel="$42 per month" />
+                    </.radio_group>
+                  </.card>
+
                   <.card
                     variant={@active_settings.card_variant}
                     depth={@card_depth}
@@ -1389,30 +1407,13 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     </:footer>
                   </.card>
 
-                  <.card variant="solid">
-                    <:title>DHARMA Team Enrollment</:title>
-
-                    <.radio_group
-                      id="plan"
-                      name="plan"
-                      label="Plan"
-                      description="Choose the plan that fits your team."
-                      value="pro"
-                      variant="card"
-                    >
-                      <:radio value="free" label="Free" sublabel="$0" />
-                      <:radio value="pro" label="Pro" sublabel="$19 per month" />
-                      <:radio value="team" label="Team" sublabel="$49 per month" />
-                    </.radio_group>
-                  </.card>
-
                   <.card variant={@active_settings.card_variant} depth={@card_depth}>
                     <:title>Station Status</:title>
 
                     <.select
                       id="hatch-status"
                       options={@status}
-                      value="operational"
+                      value="critical"
                       align_item_with_trigger
                       label="Status"
                       hint="Swan"
