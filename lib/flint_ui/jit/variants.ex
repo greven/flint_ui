@@ -16,7 +16,9 @@ defmodule FlintUI.JIT.Variants do
     "disabled" => 4,
     "aria-expanded" => 5,
     "rtl" => 6,
-    "ltr" => 7
+    "ltr" => 7,
+    "dark" => 8,
+    "light" => 9
   }
 
   def parse(token) do
@@ -64,6 +66,9 @@ defmodule FlintUI.JIT.Variants do
       not contains_class?(rule.selector, parsed.base) ->
         [put_order(rule, {0, []}, rule.selector)]
 
+      Enum.any?(parsed.states, &(&1 in ["dark", "light"])) ->
+        apply_scheme(rule, parsed)
+
       parsed.states == [] ->
         selector = rename_class(rule.selector, parsed.base, token)
         media = combine_media(rule[:media], breakpoint_media(parsed.breakpoint))
@@ -103,6 +108,38 @@ defmodule FlintUI.JIT.Variants do
           ]
         end
     end
+  end
+
+  # Scheme variants (dark:/light:) are standalone — they do not compose with
+  # breakpoints or other states. Each emits two rules: one targeting the
+  # explicit data-color-scheme attribute, and one for the system preference
+  # guarded against an explicit opposite scheme on :root.
+  defp apply_scheme(rule, parsed) do
+    token = parsed.canonical
+    scheme = if "dark" in parsed.states, do: "dark", else: "light"
+    other = if scheme == "dark", do: "light", else: "dark"
+
+    renamed = rename_class(rule.selector, parsed.base, token)
+
+    explicit =
+      [renamed]
+      |> dual(~s([data-color-scheme="#{scheme}"]))
+      |> Enum.join(", ")
+
+    system = ":root:not([data-color-scheme=\"#{other}\"]) #{renamed}"
+
+    [
+      Map.merge(rule, %{
+        selector: explicit,
+        media: nil,
+        order: order(rule, parsed.rank, token)
+      }),
+      Map.merge(rule, %{
+        selector: system,
+        media: "(prefers-color-scheme: #{scheme})",
+        order: order(rule, parsed.rank, token)
+      })
+    ]
   end
 
   defp put_order(rule, rank, tie), do: Map.put(rule, :order, order(rule, rank, tie))

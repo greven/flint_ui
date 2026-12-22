@@ -15,7 +15,8 @@ def <%= @name %>(assigns) do
     FlintUI.Styled.Color.apply_style(
       assigns,
       ~w(neutral info success warning danger primary),
-      fill: "--fl-radio-color"
+      fill: "--fl-radio-color",
+      on_fill: "--fl-radio-color-content"
     )
 
   root_attrs =

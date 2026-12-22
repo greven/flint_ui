@@ -24,6 +24,7 @@ defmodule FlintUI do
     {:close_button, []},
     {:cluster, []},
     {:collapsible, [:open_collapsible, :close_collapsible, :toggle_collapsible]},
+    {:color_swatch, []},
     {:container, []},
     {:copy_button, []},
     {:data_list, []},

@@ -6,7 +6,7 @@
         --fl-switch-border: var(--fl-color-border-strong);
         --fl-switch-thumb: var(--fl-color-surface);
         --fl-switch-color: var(--fl-tone, var(--fl-color-primary));
-        --fl-switch-color-content: var(--fl-tone-on, var(--fl-color-text-inverted));
+        --fl-switch-color-content: var(--fl-tone-on, var(--fl-color-primary-on));
         display: grid;
         gap: var(--fl-spacing-sm);
         min-inline-size: 0;

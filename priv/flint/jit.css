@@ -1,0 +1,352 @@
+/* FlintUI JIT stylesheet. Generated from your sources; edit
+ * `FlintUI.Utilities` or your plugin instead of this output.
+ *
+ * Classes are prefixed `fl-` and read the `--fl-*` tokens. The `focus`
+ * layer stays last so focus treatments win.
+ */
+@layer base, components, utilities, focus;
+
+
+
+@layer utilities {
+  .fl-stack { display: flex; flex-direction: column; gap: var(--fl-stack-gap, var(--fl-spacing-md)) }
+  .fl-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--fl-cluster-gap, var(--fl-spacing-md)) }
+  .fl-split,
+  .fl-split-column { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--fl-split-gap, var(--fl-spacing-md)) }
+  .fl-split-column { flex-direction: column; align-items: stretch }
+  .fl-flank,
+  .fl-flank-end { display: flex; flex-wrap: wrap; align-items: var(--fl-flank-align, center); gap: var(--fl-flank-gap, var(--fl-spacing-md)) }
+  .fl-flank > :first-child { flex: 0 1 var(--fl-flank-size, auto) }
+  .fl-flank > :last-child { flex: 1 1 var(--fl-flank-content, 50%); min-inline-size: var(--fl-flank-content, 0) }
+  .fl-flank-end > :first-child { flex: 1 1 var(--fl-flank-content, 50%); min-inline-size: var(--fl-flank-content, 0) }
+  .fl-flank-end > :last-child { flex: 0 1 var(--fl-flank-size, auto) }
+  .fl-frame,
+  .fl-frame-square,
+  .fl-frame-landscape,
+  .fl-frame-portrait { aspect-ratio: var(--fl-frame-ratio, 1 / 1); overflow: hidden }
+  .fl-frame-landscape { --fl-frame-ratio: 16 / 9 }
+  .fl-frame-portrait { --fl-frame-ratio: 9 / 16 }
+  .fl-frame > :is(img, video, iframe, svg, canvas),
+  .fl-frame-square > :is(img, video, iframe, svg, canvas),
+  .fl-frame-landscape > :is(img, video, iframe, svg, canvas),
+  .fl-frame-portrait > :is(img, video, iframe, svg, canvas) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover }
+  .fl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--fl-grid-min, 20ch)), 1fr)); gap: var(--fl-grid-gap, var(--fl-spacing-md)) }
+  .fl-grid-span-full { grid-column: 1 / -1 }
+  .fl-fill { display: flex; flex-direction: column; min-block-size: var(--fl-fill-size, 100dvh) }
+  .fl-reel { display: flex; gap: var(--fl-reel-gap, var(--fl-spacing-md)); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--fl-reel-inset, 0) }
+  .fl-reel > * { flex: 0 0 auto; scroll-snap-align: start; scroll-margin-inline: var(--fl-reel-inset, 0) }
+  .fl-container,
+  .fl-container-fluid,
+  .fl-container-3xs,
+  .fl-container-2xs,
+  .fl-container-xs,
+  .fl-container-sm,
+  .fl-container-md,
+  .fl-container-lg,
+  .fl-container-xl,
+  .fl-container-2xl,
+  .fl-container-3xl,
+  .fl-container-4xl,
+  .fl-container-5xl,
+  .fl-container-6xl,
+  .fl-container-7xl,
+  .fl-container-8xl,
+  .fl-container-9xl { inline-size: 100%; margin-inline: auto; padding-inline: var(--fl-gutter, var(--fl-spacing-lg)) }
+  .fl-container { max-inline-size: 100% }
+  .fl-container-fluid { max-inline-size: none }
+  .fl-center { max-inline-size: var(--fl-center-size, var(--fl-container-size, var(--fl-container-6xl))); margin-inline: auto }
+  .fl-container-3xs { max-inline-size: var(--fl-container-3xs) }
+  .fl-container-2xs { max-inline-size: var(--fl-container-2xs) }
+  .fl-container-xs { max-inline-size: var(--fl-container-xs) }
+  .fl-container-sm { max-inline-size: var(--fl-container-sm) }
+  .fl-container-md { max-inline-size: var(--fl-container-md) }
+  .fl-container-lg { max-inline-size: var(--fl-container-lg) }
+  .fl-container-xl { max-inline-size: var(--fl-container-xl) }
+  .fl-container-2xl { max-inline-size: var(--fl-container-2xl) }
+  .fl-container-3xl { max-inline-size: var(--fl-container-3xl) }
+  .fl-container-4xl { max-inline-size: var(--fl-container-4xl) }
+  .fl-container-5xl { max-inline-size: var(--fl-container-5xl) }
+  .fl-container-6xl { max-inline-size: var(--fl-container-6xl) }
+  .fl-container-7xl { max-inline-size: var(--fl-container-7xl) }
+  .fl-container-8xl { max-inline-size: var(--fl-container-8xl) }
+  .fl-container-9xl { max-inline-size: var(--fl-container-9xl) }
+  @media (min-width: 40rem) {
+    .fl-container { max-inline-size: var(--fl-container-size, var(--fl-container-xl)) }
+  }
+  @media (min-width: 48rem) {
+    .fl-container { max-inline-size: var(--fl-container-size, var(--fl-container-2xl)) }
+  }
+  @media (min-width: 64rem) {
+    .fl-container { max-inline-size: var(--fl-container-size, var(--fl-container-4xl)) }
+  }
+  @media (min-width: 80rem) {
+    .fl-container { max-inline-size: var(--fl-container-size, var(--fl-container-6xl)) }
+  }
+  @media (min-width: 96rem) {
+    .fl-container { max-inline-size: var(--fl-container-size, var(--fl-container-7xl)) }
+  }
+  .fl-block { display: block }
+  .fl-inline-block { display: inline-block }
+  .fl-inline { display: inline }
+  .fl-flex { display: flex }
+  .fl-inline-flex { display: inline-flex }
+  .fl-inline-grid { display: inline-grid }
+  .fl-hidden { display: none }
+  .fl-contents { display: contents }
+  .fl-flow-root { display: flow-root }
+  .fl-table { display: table }
+  .fl-visible { visibility: visible }
+  .fl-invisible { visibility: hidden }
+  .fl-collapse { visibility: collapse }
+  .fl-sr-only { position: absolute; inline-size: 1px; block-size: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0 }
+  .fl-not-sr-only { position: static; inline-size: auto; block-size: auto; padding: 0; margin: 0; overflow: visible; clip: auto; white-space: normal }
+  .fl-static { position: static }
+  .fl-relative { position: relative }
+  .fl-absolute { position: absolute }
+  .fl-fixed { position: fixed }
+  .fl-sticky { position: sticky }
+  .fl-inset-0 { inset: 0 }
+  .fl-inset-auto { inset: auto }
+  .fl-inset-x-0 { inset-inline: 0 }
+  .fl-inset-x-auto { inset-inline: auto }
+  .fl-inset-y-0 { inset-block: 0 }
+  .fl-inset-y-auto { inset-block: auto }
+  .fl-top-0 { inset-block-start: 0 }
+  .fl-top-auto { inset-block-start: auto }
+  .fl-right-0 { inset-inline-end: 0 }
+  .fl-right-auto { inset-inline-end: auto }
+  .fl-bottom-0 { inset-block-end: 0 }
+  .fl-bottom-auto { inset-block-end: auto }
+  .fl-left-0 { inset-inline-start: 0 }
+  .fl-left-auto { inset-inline-start: auto }
+  .fl-z-0 { z-index: 0 }
+  .fl-z-10 { z-index: 10 }
+  .fl-z-20 { z-index: 20 }
+  .fl-z-30 { z-index: 30 }
+  .fl-z-40 { z-index: 40 }
+  .fl-z-50 { z-index: 50 }
+  .fl-z-auto { z-index: auto }
+  .fl-flex-row { flex-direction: row }
+  .fl-flex-row-reverse { flex-direction: row-reverse }
+  .fl-flex-col { flex-direction: column }
+  .fl-flex-col-reverse { flex-direction: column-reverse }
+  .fl-flex-wrap { flex-wrap: wrap }
+  .fl-flex-wrap-reverse { flex-wrap: wrap-reverse }
+  .fl-flex-nowrap { flex-wrap: nowrap }
+  .fl-grow { flex-grow: 1 }
+  .fl-grow-0 { flex-grow: 0 }
+  .fl-shrink { flex-shrink: 1 }
+  .fl-shrink-0 { flex-shrink: 0 }
+  .fl-flex-1 { flex: 1 1 0% }
+  .fl-flex-auto { flex: 1 1 auto }
+  .fl-flex-initial { flex: 0 1 auto }
+  .fl-flex-none { flex: none }
+  .fl-items-center { align-items: center }
+  .fl-order-first { order: -9999 }
+  .fl-order-last { order: 9999 }
+  .fl-order-none { order: 0 }
+  .fl-grid-cols-none { display: grid; grid-template-columns: none }
+  .fl-grid-rows-none { display: grid; grid-template-rows: none }
+  .fl-col-span-full { grid-column: 1 / -1 }
+  .fl-row-span-full { grid-row: 1 / -1 }
+  .fl-grid-flow-row { grid-auto-flow: row }
+  .fl-grid-flow-col { grid-auto-flow: column }
+  .fl-grid-flow-row-dense { grid-auto-flow: row dense }
+  .fl-grid-flow-col-dense { grid-auto-flow: column dense }
+  .fl-auto-cols-auto { grid-auto-columns: auto }
+  .fl-auto-cols-min { grid-auto-columns: min-content }
+  .fl-auto-cols-max { grid-auto-columns: max-content }
+  .fl-auto-cols-fr { grid-auto-columns: minmax(0, 1fr) }
+  .fl-auto-rows-auto { grid-auto-rows: auto }
+  .fl-auto-rows-min { grid-auto-rows: min-content }
+  .fl-auto-rows-max { grid-auto-rows: max-content }
+  .fl-auto-rows-fr { grid-auto-rows: minmax(0, 1fr) }
+  .-fl-m-md { margin: calc(var(--fl-spacing-md) * -1) }
+  .fl-p-md { padding: var(--fl-spacing-md) }
+  .fl-gap-xs { gap: var(--fl-spacing-xs) }
+  .fl-gap-sm { gap: var(--fl-spacing-sm) }
+  .fl-w-4 { inline-size: calc(var(--fl-spacing) * 4) }
+  .fl-w-full { inline-size: 100% }
+  .fl-max-w-screen { max-inline-size: 100vw }
+  .fl-max-w-sm { max-inline-size: var(--fl-container-sm) }
+  .fl-min-h-0 { min-block-size: 0 }
+  .fl-size-sm { inline-size: var(--fl-spacing-sm); block-size: var(--fl-spacing-sm) }
+  .fl-size-xl { inline-size: var(--fl-spacing-xl); block-size: var(--fl-spacing-xl) }
+  .fl-size-full { inline-size: 100%; block-size: 100% }
+  .fl-w-1\/2 { inline-size: 50% }
+  .fl-w-3\/4 { inline-size: 75% }
+  .fl-w-4\/5 { inline-size: 80% }
+  .fl-w-4\/6 { inline-size: 66.666667% }
+  .fl-w-4\/12 { inline-size: 33.333333% }
+  .fl-aspect-auto { aspect-ratio: auto }
+  .fl-aspect-square { aspect-ratio: 1 / 1 }
+  .fl-aspect-video { aspect-ratio: 16 / 9 }
+  .fl-aspect-portrait { aspect-ratio: 9 / 16 }
+  .fl-leading-none { line-height: 1 }
+  .fl-font-sans { font-family: var(--fl-font-sans) }
+  .fl-font-mono { font-family: var(--fl-font-mono) }
+  .fl-text-end { text-align: end }
+  .fl-italic { font-style: italic }
+  .fl-not-italic { font-style: normal }
+  .fl-underline { text-decoration-line: underline }
+  .fl-line-through { text-decoration-line: line-through }
+  .fl-no-underline { text-decoration-line: none }
+  .fl-whitespace-normal { white-space: normal }
+  .fl-whitespace-nowrap { white-space: nowrap }
+  .fl-whitespace-pre { white-space: pre }
+  .fl-whitespace-pre-line { white-space: pre-line }
+  .fl-whitespace-pre-wrap { white-space: pre-wrap }
+  .fl-whitespace-break-spaces { white-space: break-spaces }
+  .fl-text-balance { text-wrap: balance }
+  .fl-text-pretty { text-wrap: pretty }
+  .fl-break-normal { overflow-wrap: normal; word-break: normal }
+  .fl-break-words { overflow-wrap: break-word }
+  .fl-break-all { word-break: break-all }
+  .fl-break-keep { word-break: keep-all }
+  .fl-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .fl-bg-default { background-color: var(--fl-color-background) }
+  .fl-bg-surface { background-color: var(--fl-color-surface) }
+  .fl-bg-raised { background-color: var(--fl-color-surface-raised) }
+  .fl-bg-subtle { background-color: var(--fl-color-surface-subtle) }
+  .fl-bg-strong { background-color: var(--fl-color-surface-strong) }
+  .fl-bg-inverted { background-color: var(--fl-color-inverted) }
+  .fl-bg-transparent { background-color: transparent }
+  .fl-bg-current { background-color: currentColor }
+  .fl-bg-inherit { background-color: inherit }
+  .fl-text-default { color: var(--fl-color-text) }
+  .fl-text-highlighted { color: var(--fl-color-text-highlighted) }
+  .fl-text-toned { color: var(--fl-color-text-toned) }
+  .fl-text-muted { color: var(--fl-color-text-muted) }
+  .fl-text-dimmed { color: var(--fl-color-text-dimmed) }
+  .fl-text-inverted { color: var(--fl-color-text-inverted) }
+  .fl-text-transparent { color: transparent }
+  .fl-text-current { color: currentColor }
+  .fl-text-inherit { color: inherit }
+  .fl-border-default { border-color: var(--fl-color-border) }
+  .fl-border-subtle { border-color: var(--fl-color-border-subtle) }
+  .fl-border-strong { border-color: var(--fl-color-border-strong) }
+  .fl-border-inverted { border-color: var(--fl-color-inverted) }
+  .fl-border-transparent { border-color: transparent }
+  .fl-border-current { border-color: currentColor }
+  .fl-border-inherit { border-color: inherit }
+  .fl-border { border-width: 1px; border-style: solid }
+  .fl-border-0 { border-width: 0 }
+  .fl-border-2 { border-width: 2px; border-style: solid }
+  .fl-border-4 { border-width: 4px; border-style: solid }
+  .fl-border-8 { border-width: 8px; border-style: solid }
+  .fl-border-x { border-inline-width: 1px; border-inline-style: solid }
+  .fl-border-x-0 { border-inline-width: 0 }
+  .fl-border-y { border-block-width: 1px; border-block-style: solid }
+  .fl-border-y-0 { border-block-width: 0 }
+  .fl-border-t { border-block-start-width: 1px; border-block-start-style: solid }
+  .fl-border-t-0 { border-block-start-width: 0 }
+  .fl-border-b { border-block-end-width: 1px; border-block-end-style: solid }
+  .fl-border-b-0 { border-block-end-width: 0 }
+  .fl-border-s { border-inline-start-width: 1px; border-inline-start-style: solid }
+  .fl-border-s-0 { border-inline-start-width: 0 }
+  .fl-border-e { border-inline-end-width: 1px; border-inline-end-style: solid }
+  .fl-border-e-0 { border-inline-end-width: 0 }
+  .fl-border-solid { border-style: solid }
+  .fl-border-dashed { border-style: dashed }
+  .fl-border-dotted { border-style: dotted }
+  .fl-border-double { border-style: double }
+  .fl-border-none { border-style: none }
+  .fl-rounded { border-radius: var(--fl-radius) }
+  .fl-rounded-none { border-radius: 0 }
+  .fl-rounded-xs { border-radius: var(--fl-radius-xs) }
+  .fl-rounded-sm { border-radius: var(--fl-radius-sm) }
+  .fl-rounded-md { border-radius: var(--fl-radius-md) }
+  .fl-rounded-lg { border-radius: var(--fl-radius-lg) }
+  .fl-rounded-xl { border-radius: var(--fl-radius-xl) }
+  .fl-rounded-2xl { border-radius: var(--fl-radius-2xl) }
+  .fl-rounded-full { border-radius: var(--fl-radius-full) }
+  .fl-shadow-none { box-shadow: none }
+  .fl-shadow-2xs { box-shadow: var(--fl-shadow-2xs) }
+  .fl-shadow-xs { box-shadow: var(--fl-shadow-xs) }
+  .fl-shadow-sm { box-shadow: var(--fl-shadow-sm) }
+  .fl-shadow-md { box-shadow: var(--fl-shadow-md) }
+  .fl-shadow-lg { box-shadow: var(--fl-shadow-lg) }
+  .fl-shadow-xl { box-shadow: var(--fl-shadow-xl) }
+  .fl-shadow-base { box-shadow: var(--fl-shadow-base) }
+  .fl-opacity-0 { opacity: 0 }
+  .fl-opacity-100 { opacity: 1 }
+  .fl-translate-y-0 { translate: 0 0 }
+  .fl-translate-y-lg { translate: 0 var(--fl-spacing-lg) }
+  .fl-pointer-events-none { pointer-events: none }
+  .fl-pointer-events-auto { pointer-events: auto }
+  .fl-select-none { user-select: none }
+  .fl-select-text { user-select: text }
+  .fl-select-all { user-select: all }
+  .fl-select-auto { user-select: auto }
+  .fl-float-left { float: left }
+  .fl-float-right { float: right }
+  .fl-float-none { float: none }
+  .fl-clear-left { clear: left }
+  .fl-clear-right { clear: right }
+  .fl-clear-both { clear: both }
+  .fl-clear-none { clear: none }
+  .fl-surface { background-color: var(--fl-elevation-fill, var(--fl-color-surface)); box-shadow: var(--fl-elevation-surface) }
+  .fl-animate-none { animation: none }
+  .fl-transition-none { transition-property: none }
+  .fl-transition-all { transition-property: all; transition-timing-function: var(--fl-ease-out); transition-duration: var(--fl-duration-base) }
+  .fl-transition { transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, translate, scale, filter; transition-timing-function: var(--fl-ease-out); transition-duration: var(--fl-duration-base) }
+  .fl-transition-colors { transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke; transition-timing-function: var(--fl-ease-out); transition-duration: var(--fl-duration-base) }
+  .fl-transition-opacity { transition-property: opacity; transition-timing-function: var(--fl-ease-out); transition-duration: var(--fl-duration-base) }
+  .fl-transition-transform { transition-property: transform, translate, scale, rotate; transition-timing-function: var(--fl-ease-out); transition-duration: var(--fl-duration-base) }
+  .fl-animate-fade-in { animation: fl-fade-in var(--fl-duration-base) var(--fl-ease-out) both }
+  .fl-animate-pop-in { animation: fl-pop-in var(--fl-duration-base) var(--fl-ease-out) both }
+  .fl-animate-slide-in { animation: fl-slide-in var(--fl-duration-base) var(--fl-ease-out) both }
+  .fl-animate-rotate-in { animation: fl-rotate-in var(--fl-duration-base) var(--fl-ease-out) both }
+  .fl-animate-shake { animation: fl-shake 500ms var(--fl-ease-in-out) }
+  .fl-animate-flash { animation: fl-flash 500ms var(--fl-ease-in-out) }
+  .fl-animate-spin { animation: fl-spin 1s linear infinite }
+  .fl-animate-ping { animation: fl-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite }
+  .fl-animate-pulse { animation: fl-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite }
+  .fl-animate-bounce { animation: fl-bounce 1s infinite }
+  .fl-animate-heartbeat { animation: fl-heartbeat 1.3s var(--fl-ease-in-out) infinite }
+  .fl-duration-base { animation-duration: var(--fl-duration-base); transition-duration: var(--fl-duration-base) }
+  .fl-duration-slow { animation-duration: var(--fl-duration-slow); transition-duration: var(--fl-duration-slow) }
+  .fl-animate-reverse { animation-direction: reverse }
+  .fl-ease-out { animation-timing-function: var(--fl-ease-out); transition-timing-function: var(--fl-ease-out) }
+  .fl-ease-in { animation-timing-function: var(--fl-ease-in); transition-timing-function: var(--fl-ease-in) }
+  .fl-ease-in-out { animation-timing-function: var(--fl-ease-in-out); transition-timing-function: var(--fl-ease-in-out) }
+  .fl-ease-linear { animation-timing-function: linear; transition-timing-function: linear }
+  @media (prefers-reduced-motion: reduce) {
+    .fl-animate-fade-in,
+    .fl-animate-pop-in,
+    .fl-animate-slide-in,
+    .fl-animate-rotate-in,
+    .fl-animate-shake,
+    .fl-animate-flash,
+    .fl-animate-spin,
+    .fl-animate-ping,
+    .fl-animate-pulse,
+    .fl-animate-bounce,
+    .fl-animate-heartbeat { animation: none }
+  }
+  .hover\:fl-bg-primary:hover { background-color: var(--fl-color-primary) }
+  .dark\:fl-hidden[data-color-scheme="dark"], [data-color-scheme="dark"] .dark\:fl-hidden { display: none }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-color-scheme="light"]) .dark\:fl-hidden { display: none }
+  }
+  .data-collapsed\:fl-hidden[data-collapsed], [data-collapsed] .data-collapsed\:fl-hidden { display: none }
+  .light\:fl-block[data-color-scheme="light"], [data-color-scheme="light"] .light\:fl-block { display: block }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-color-scheme="dark"]) .light\:fl-block { display: block }
+  }
+  @media (min-width: 40rem) {
+    .sm\:fl-translate-y-0 { translate: 0 0 }
+  }
+  @media (min-width: 40rem) {
+    .sm\:fl-scale-95 { scale: 0.95 }
+  }
+  @media (min-width: 40rem) {
+    .sm\:fl-scale-100 { scale: 1 }
+  }
+  @media (min-width: 48rem) {
+    .md\:fl-flex { display: flex }
+  }
+  @media (min-width: 48rem) {
+    .md\:-fl-mx-sm { margin-inline: calc(var(--fl-spacing-sm) * -1) }
+  }
+}

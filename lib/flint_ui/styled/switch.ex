@@ -32,7 +32,7 @@ defmodule FlintUI.Styled.Switch do
           default: "primary",
           allow_custom: true,
           doc:
-            "The on track fill and border, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent. The thumb is a neutral ink that only flips on a light fill."
+            "The on track fill and border, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent."
         )
       ],
       vars: [
@@ -58,7 +58,7 @@ defmodule FlintUI.Styled.Switch do
         ),
         Var.new(
           name: "--fl-switch-color-content",
-          default: "var(--fl-tone-on, var(--fl-color-text-inverted))",
+          default: "var(--fl-tone-on, var(--fl-color-primary-on))",
           doc: "The thumb color on the on track."
         )
       ],

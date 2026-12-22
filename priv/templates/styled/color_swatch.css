@@ -1,0 +1,91 @@
+@layer components {
+    /* Color swatch. Inputs: `--fl-color-swatch-color`, written inline from `color`,
+     * and `--fl-color-swatch-size`, set by `size` (a numeric size writes it inline).
+     * The background is inline too, so the swatch paints without this sheet. */
+    [data-element="color_swatch"][data-color_swatch] {
+        --fl-color-swatch-size: 1.25rem;
+        --_swatch-radius: var(--fl-radius-md);
+        box-sizing: border-box;
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        inline-size: var(--fl-color-swatch-size);
+        block-size: var(--fl-color-swatch-size);
+        padding: 0;
+        border: 0 solid transparent;
+        border-radius: var(--_swatch-radius);
+        font-family: var(--fl-font-sans);
+        line-height: 1;
+        vertical-align: middle;
+        overflow: hidden;
+        user-select: none;
+    }
+
+    /* A copyable swatch is a button: reset the native chrome, keep the inline fill. */
+    [data-element="color_swatch"][data-copy] {
+        appearance: none;
+        cursor: pointer;
+        color: inherit;
+        font: inherit;
+    }
+
+    [data-element="color_swatch"][data-size="xs"] {
+        --fl-color-swatch-size: 0.75rem;
+    }
+
+    [data-element="color_swatch"][data-size="sm"] {
+        --fl-color-swatch-size: 1rem;
+    }
+
+    [data-element="color_swatch"][data-size="md"] {
+        --fl-color-swatch-size: 1.25rem;
+    }
+
+    [data-element="color_swatch"][data-size="lg"] {
+        --fl-color-swatch-size: 1.5rem;
+    }
+
+    [data-element="color_swatch"][data-size="xl"] {
+        --fl-color-swatch-size: 2rem;
+    }
+
+    /* Radius selectors stay separate so the theme contract can discover them. */
+    [data-element="color_swatch"][data-radius="none"] {
+        --_swatch-radius: 0;
+    }
+
+    [data-element="color_swatch"][data-radius="xs"] {
+        --_swatch-radius: var(--fl-radius-xs);
+    }
+
+    [data-element="color_swatch"][data-radius="sm"] {
+        --_swatch-radius: var(--fl-radius-sm);
+    }
+
+    [data-element="color_swatch"][data-radius="md"] {
+        --_swatch-radius: var(--fl-radius-md);
+    }
+
+    [data-element="color_swatch"][data-radius="lg"] {
+        --_swatch-radius: var(--fl-radius-lg);
+    }
+
+    [data-element="color_swatch"][data-radius="xl"] {
+        --_swatch-radius: var(--fl-radius-xl);
+    }
+
+    [data-element="color_swatch"][data-radius="full"] {
+        --_swatch-radius: var(--fl-radius-full);
+    }
+
+    /* A hairline in a darker shade of the fill, so light colors keep an edge. */
+    [data-element="color_swatch"][data-bordered] {
+        border-width: 1px;
+        border-color: color-mix(
+            in oklab,
+            var(--fl-color-swatch-color, var(--fl-color-border)) 85%,
+            black
+        );
+    }
+}

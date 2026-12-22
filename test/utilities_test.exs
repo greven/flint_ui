@@ -55,4 +55,45 @@ defmodule FlintUI.UtilitiesTest do
     assert spin < reverse
     assert spin < reduced_motion
   end
+
+  test "dark: variant emits explicit attribute and system preference rules" do
+    css =
+      FlintUI.JIT.compile_source(
+        "dark:fl-hidden",
+        plugins: [FlintUI.JIT.Plugins.Utilities],
+        icon_sets: %{}
+      )
+
+    assert css =~ ~s{[data-color-scheme="dark"] .dark\\:fl-hidden}
+    assert css =~ ~s{.dark\\:fl-hidden[data-color-scheme="dark"]}
+    assert css =~ "@media (prefers-color-scheme: dark)"
+    assert css =~ ~s{:root:not([data-color-scheme="light"]) .dark\\:fl-hidden}
+  end
+
+  test "light: variant emits explicit attribute and system preference rules" do
+    css =
+      FlintUI.JIT.compile_source(
+        "light:fl-block",
+        plugins: [FlintUI.JIT.Plugins.Utilities],
+        icon_sets: %{}
+      )
+
+    assert css =~ ~s{[data-color-scheme="light"] .light\\:fl-block}
+    assert css =~ ~s{.light\\:fl-block[data-color-scheme="light"]}
+    assert css =~ "@media (prefers-color-scheme: light)"
+    assert css =~ ~s{:root:not([data-color-scheme="dark"]) .light\\:fl-block}
+  end
+
+  test "dark: variant works with color utilities" do
+    css =
+      FlintUI.JIT.compile_source(
+        "dark:fl-bg-primary",
+        plugins: [FlintUI.JIT.Plugins.Utilities],
+        icon_sets: %{}
+      )
+
+    assert css =~ ~s{[data-color-scheme="dark"] .dark\\:fl-bg-primary}
+    assert css =~ "@media (prefers-color-scheme: dark)"
+    assert css =~ "background-color"
+  end
 end

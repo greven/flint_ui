@@ -8,10 +8,20 @@ defmodule FlintUIDocsWeb.ThemesLive do
   @icon_sets [
     %{value: "lucide", label: "Lucide", icon: "lucide-feather"},
     %{value: "heroicons", label: "Heroicons", icon: "hero-shield-check"},
-    %{value: "phosphor", label: "Phosphor", icon: "ph-shooting-star-duotone"}
+    %{value: "phosphor", label: "Phosphor", icon: "ph-phosphor-logo-duotone"}
   ]
 
-  @theme_options ThemePreview.theme_options()
+  # Fixed Lucide glyphs per preset, kept in the LiveView so Tailwind scans them.
+  @theme_icons %{
+    "default" => "ph-fire-duotone",
+    "mono" => "ph-circle-half-duotone",
+    "modern" => "ph-rocket-duotone"
+  }
+
+  @theme_options Enum.map(
+                   ThemePreview.theme_options(),
+                   &Map.put(&1, :icon, @theme_icons[&1.value])
+                 )
   @radius_options ThemePreview.radius_options()
   @scheme_options ThemePreview.scheme_options()
   @color_groups ThemePreview.color_groups()
@@ -317,6 +327,17 @@ defmodule FlintUIDocsWeb.ThemesLive do
     |> Enum.find_value(value, &(&1.value == value && &1.label))
   end
 
+  defp status_swatch_color(value) do
+    case value do
+      "undefined" -> "var(--fl-color-info)"
+      "operational" -> "var(--fl-color-success)"
+      "malfunction" -> "var(--fl-color-warning)"
+      "critical" -> "var(--fl-color-danger)"
+      "destroyed" -> "var(--fl-color-gray-400)"
+      _ -> nil
+    end
+  end
+
   attr :field, :string, required: true
   attr :label, :string, required: true
   attr :label_for, :string, default: nil
@@ -597,7 +618,27 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 value={@settings.theme}
                 options={@theme_options}
                 on_change="themes_setting"
-              />
+              >
+                <:toggle_label :let={option}>
+                  <span class="fl-inline-flex fl-items-center fl-gap-sm">
+                    <.icon
+                      name={Enum.find_value(@theme_options, &(&1.value == option.value && &1.icon))}
+                      class="fl-text-muted"
+                    />
+                    {option.label}
+                  </span>
+                </:toggle_label>
+
+                <:option :let={option}>
+                  <span class="fl-inline-flex fl-items-center fl-gap-sm">
+                    <.icon
+                      name={Enum.find_value(@theme_options, &(&1.value == option.value && &1.icon))}
+                      class="fl-text-muted"
+                    />
+                    {option.label}
+                  </span>
+                </:option>
+              </.select>
 
               <.popover
                 id="themes-colors"
@@ -615,13 +656,17 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 >
                   <span class="fl-inline-flex fl-min-w-0 fl-items-center fl-gap-sm">
                     <span class="fl-inline-flex fl-shrink-0 fl-items-center fl-gap-xs">
-                      <span
-                        class="fl-size-2 fl-rounded-full"
-                        style={"background: #{ThemePreview.swatch(:primary, @settings.primary)}"}
+                      <.color_swatch
+                        color={ThemePreview.swatch(:primary, @settings.primary)}
+                        size={8}
+                        radius="full"
+                        bordered
                       />
-                      <span
-                        class="fl-size-2 fl-rounded-full"
-                        style={"background: #{ThemePreview.swatch(:neutral, @settings.neutral)}"}
+                      <.color_swatch
+                        color={ThemePreview.swatch(:neutral, @settings.neutral)}
+                        size={8}
+                        radius="full"
+                        bordered
                       />
                     </span>
                     <span class="fl-truncate">
@@ -656,9 +701,11 @@ defmodule FlintUIDocsWeb.ThemesLive do
                       >
                         <:toggle_label :let={option}>
                           <span class="fl-inline-flex fl-items-center fl-gap-sm">
-                            <span
-                              class="fl-size-2 fl-rounded-full fl-shrink-0"
-                              style={"background: #{ThemePreview.swatch(color.field, option.value)}"}
+                            <.color_swatch
+                              color={ThemePreview.swatch(color.field, option.value)}
+                              size={8}
+                              radius="full"
+                              bordered
                             />
                             {option.label}
                           </span>
@@ -666,9 +713,11 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
                         <:option :let={option}>
                           <span class="fl-inline-flex fl-items-center fl-gap-sm">
-                            <span
-                              class="fl-size-2 fl-rounded-full fl-shrink-0"
-                              style={"background: #{ThemePreview.swatch(color.field, option.value)}"}
+                            <.color_swatch
+                              color={ThemePreview.swatch(color.field, option.value)}
+                              size={8}
+                              radius="full"
+                              bordered
                             />
                             {option.label}
                           </span>
@@ -1327,7 +1376,14 @@ defmodule FlintUIDocsWeb.ThemesLive do
                       <img
                         src="https://images.unsplash.com/photo-1688523767382-4f6ca765393c?auto=format&fit=crop&w=800&q=80"
                         alt="A forested island at sunset"
-                        class="fl-block fl-w-full fl-aspect-video fl-object-cover"
+                        class="fl-block fl-w-full fl-aspect-video fl-object-cover dark:fl-hidden"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <img
+                        src="https://images.unsplash.com/photo-1563714272638-882a6309ba7d?auto=format&fit=crop&w=800&q=80"
+                        alt="A dark ocean at night"
+                        class="fl-hidden fl-w-full fl-aspect-video fl-object-cover dark:fl-block"
                         loading="lazy"
                         decoding="async"
                       />
@@ -1757,14 +1813,12 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     >
                       <:toggle_label :let={option}>
                         <span class="fl-inline-flex fl-items-center fl-gap-sm">
-                          <span class={[
-                            "fl-size-2 fl-rounded-full",
-                            option.value == "undefined" && "fl-bg-info",
-                            option.value == "operational" && "fl-bg-success",
-                            option.value == "malfunction" && "fl-bg-warning",
-                            option.value == "critical" && "fl-bg-danger",
-                            option.value == "destroyed" && "fl-bg-gray-400"
-                          ]} />
+                          <.color_swatch
+                            color={status_swatch_color(option.value)}
+                            size={8}
+                            radius="full"
+                            bordered
+                          />
                           {option.label}
                         </span>
                       </:toggle_label>

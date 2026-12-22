@@ -67,7 +67,7 @@ defmodule FlintUI.Styled.Checkbox do
         ),
         Var.new(
           name: "--fl-checkbox-color-content",
-          default: "var(--fl-tone-on, var(--fl-color-text-inverted))",
+          default: "var(--fl-tone-on, var(--fl-color-primary-on))",
           doc: "The check mark color on the checked box."
         )
       ],

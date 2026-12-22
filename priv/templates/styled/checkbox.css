@@ -5,7 +5,7 @@
         --fl-checkbox-fill: var(--fl-color-surface);
         --fl-checkbox-border: var(--fl-color-border-strong);
         --fl-checkbox-color: var(--fl-tone, var(--fl-color-primary));
-        --fl-checkbox-color-content: var(--fl-tone-on, var(--fl-color-text-inverted));
+        --fl-checkbox-color-content: var(--fl-tone-on, var(--fl-color-primary-on));
         --fl-control-radius: var(--fl-radius-sm);
         display: grid;
         gap: var(--fl-spacing-sm);

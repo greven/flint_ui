@@ -20,6 +20,11 @@ defmodule FlintUI.Utilities do
   with a custom property or add a class in your own `@layer utilities` when the
   catalogue is not enough.
 
+  The `dark:` and `light:` scheme variants (e.g. `dark:fl-hidden`,
+  `light:fl-block`) target the active color scheme via `data-color-scheme` and
+  `prefers-color-scheme`. They are standalone and do not compose with
+  breakpoints or other state variants.
+
   Margins also accept a negative step with a leading hyphen (`-fl-m-md`); zero
   and `auto` have no negative form. Padding and gap stay non-negative.
 

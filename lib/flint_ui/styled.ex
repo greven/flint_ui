@@ -259,6 +259,7 @@ defmodule FlintUI.Styled do
     FlintUI.Styled.CloseButton,
     FlintUI.Styled.Cluster,
     FlintUI.Styled.Collapsible,
+    FlintUI.Styled.ColorSwatch,
     FlintUI.Styled.Container,
     FlintUI.Styled.CopyButton,
     FlintUI.Styled.DataList,
