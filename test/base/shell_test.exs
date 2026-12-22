@@ -1,0 +1,126 @@
+defmodule FlintUI.Base.ShellTest do
+  use ExUnit.Case, async: true
+
+  import Phoenix.LiveViewTest, only: [render_component: 2]
+
+  alias FlintUI.TestDOM
+
+  defmodule TestComponent do
+    use FlintUI
+
+    def full(assigns) do
+      ~H"""
+      <.shell id="app-shell" aside_label="On this page">
+        <:banner class="banner-class">Banner</:banner>
+        <:header class="header-class">Header</:header>
+        <:sidebar_header class="sb-header-class">Sidebar header</:sidebar_header>
+        <:sidebar class="sidebar-class">Sidebar</:sidebar>
+        <:sidebar_footer class="sb-footer-class">Sidebar footer</:sidebar_footer>
+        <:aside class="aside-class">Aside</:aside>
+        <p>Main</p>
+        <:footer class="footer-class">Footer</:footer>
+      </.shell>
+      """
+    end
+
+    def sidebar_end(assigns) do
+      ~H"""
+      <.shell id="app-shell" sidebar_position="end">
+        <:sidebar>Sidebar</:sidebar>
+        <:aside>Aside</:aside>
+        Main
+      </.shell>
+      """
+    end
+
+    def no_sidebar(assigns) do
+      ~H"""
+      <.shell id="app-shell">
+        <:aside>Aside</:aside>
+        Main
+      </.shell>
+      """
+    end
+
+    def minimal(assigns) do
+      ~H"""
+      <.shell id="app-shell" skip={false}>
+        Main
+      </.shell>
+      """
+    end
+  end
+
+  defp render(fun) do
+    render_component(fun, %{}) |> TestDOM.parse()
+  end
+
+  defp body_parts(document) do
+    document
+    |> TestDOM.query(~s([data-part="body"] > [data-part]))
+    |> LazyHTML.attribute("data-part")
+  end
+
+  test "renders the scaffold with the shell hooks" do
+    document = render(&TestComponent.full/1)
+    root = ~s([data-element="shell"])
+
+    assert TestDOM.attr(document, root, "data-part") == "root"
+    assert TestDOM.attr(document, root, "id") == "app-shell"
+    assert TestDOM.attr(document, root, "data-sidebar") == ""
+    assert TestDOM.attr(document, root, "data-sidebar-header") == ""
+    assert TestDOM.attr(document, root, "data-sidebar-footer") == ""
+    assert TestDOM.attr(document, root, "data-aside") == ""
+    assert TestDOM.attr(document, root, "data-sidebar-position") == "start"
+    assert TestDOM.attr(document, root, "data-collapse") == "lg"
+  end
+
+  test "renders the skip link targeting main and all regions" do
+    document = render(&TestComponent.full/1)
+
+    assert TestDOM.attr(document, ~s([data-part="skip"]), "href") == "#app-shell-main"
+    assert TestDOM.attr(document, ~s([data-part="main"]), "id") == "app-shell-main"
+    assert TestDOM.attr(document, ~s([data-part="main"]), "tabindex") == "-1"
+
+    assert TestDOM.text(document, ~s([data-element="shell"] > [data-part="banner"])) == "Banner"
+    assert TestDOM.text(document, ~s([data-element="shell"] > [data-part="header"])) == "Header"
+    assert TestDOM.text(document, ~s([data-element="shell"] > [data-part="footer"])) == "Footer"
+
+    aside = ~s([data-part="aside"])
+    assert LazyHTML.tag(TestDOM.part(document, "aside")) == ["aside"]
+    assert TestDOM.attr(document, aside, "aria-label") == "On this page"
+  end
+
+  test "renders the sidebar as a drawer with header and footer" do
+    document = render(&TestComponent.full/1)
+    sidebar = ~s([data-part="sidebar"])
+
+    assert TestDOM.attr(document, sidebar, "id") == "app-shell-sidebar"
+    assert TestDOM.attr(document, sidebar, "data-element") == "drawer"
+
+    assert TestDOM.count(document, ~s([data-part="sidebar"] [data-part="header"])) == 1
+    assert TestDOM.count(document, ~s([data-part="sidebar"] [data-part="footer"])) == 1
+  end
+
+  test "keeps DOM order in step with the sidebar position" do
+    assert render(&TestComponent.full/1) |> body_parts() == ["sidebar", "main", "aside"]
+    assert render(&TestComponent.sidebar_end/1) |> body_parts() == ["aside", "main", "sidebar"]
+  end
+
+  test "omits the drawer when there is no sidebar" do
+    document = render(&TestComponent.no_sidebar/1)
+    root = ~s([data-element="shell"])
+
+    assert TestDOM.attr(document, root, "data-sidebar") == nil
+    assert TestDOM.attr(document, root, "data-aside") == ""
+    assert TestDOM.empty?(document, ~s([data-element="drawer"]))
+    assert body_parts(document) == ["main", "aside"]
+  end
+
+  test "omits the skip link when skip is false" do
+    document = render(&TestComponent.minimal/1)
+
+    assert TestDOM.empty?(document, ~s([data-part="skip"]))
+    assert TestDOM.count(document, ~s([data-part="main"])) == 1
+  end
+end

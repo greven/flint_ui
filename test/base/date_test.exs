@@ -3,8 +3,40 @@ defmodule FlintUI.Base.DateTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
+  alias FlintUI.TestDOM
+
   defmodule TestComponent do
     use FlintUI
+
+    def default(assigns) do
+      ~H"""
+      <.date value={~D[2024-06-15]} />
+      """
+    end
+
+    def short(assigns) do
+      ~H"""
+      <.date value={~D[2024-06-15]} format="short" />
+      """
+    end
+
+    def long(assigns) do
+      ~H"""
+      <.date value={~D[2024-06-15]} format="long" />
+      """
+    end
+
+    def with_locale(assigns) do
+      ~H"""
+      <.date value={~D[2024-06-15]} locale="fr" class="text-sm" />
+      """
+    end
+
+    def datetime(assigns) do
+      ~H"""
+      <.date value={~U[2024-06-15 09:00:00Z]} />
+      """
+    end
 
     def paragraph(assigns) do
       ~H"""
@@ -13,13 +45,46 @@ defmodule FlintUI.Base.DateTest do
     end
   end
 
+  defp render(fun) do
+    render_component(fun, %{}) |> TestDOM.parse()
+  end
+
+  test "renders a native time element with the canonical timestamp" do
+    document = render(&TestComponent.default/1)
+    root = ~s([data-element="date"])
+
+    assert TestDOM.attr(document, root, "data-part") == "root"
+    assert TestDOM.attr(document, root, "datetime") == "2024-06-15"
+    assert TestDOM.text(document, root) == "Jun 15, 2024"
+  end
+
+  test "renders different format styles" do
+    assert TestDOM.text(render(&TestComponent.short/1), ~s([data-element="date"])) == "6/15/24"
+    assert TestDOM.text(render(&TestComponent.default/1), ~s([data-element="date"])) == "Jun 15, 2024"
+    assert TestDOM.text(render(&TestComponent.long/1), ~s([data-element="date"])) == "June 15, 2024"
+  end
+
+  test "accepts DateTime values and keeps the full timestamp" do
+    document = render(&TestComponent.datetime/1)
+    root = ~s([data-element="date"])
+
+    assert TestDOM.attr(document, root, "datetime") == "2024-06-15T09:00:00Z"
+    assert TestDOM.text(document, root) == "Jun 15, 2024"
+  end
+
+  test "renders the locale as lang and forwards class" do
+    document = render(&TestComponent.with_locale/1)
+    root = ~s([data-element="date"])
+
+    assert TestDOM.attr(document, root, "lang") == "fr"
+    assert TestDOM.attr(document, root, "class") == "text-sm"
+  end
+
   test "does not add whitespace around the text when followed by punctuation" do
     html = render_component(&TestComponent.paragraph/1, %{})
-    document = LazyHTML.from_fragment(html)
+    document = TestDOM.parse(html)
 
-    time = LazyHTML.query(document, ~s([data-element="date"]))
-    assert LazyHTML.text(time) == "Sep 22, 2004"
-
-    assert LazyHTML.text(document) |> String.trim() == "Sep 22, 2004."
+    assert TestDOM.text(document, ~s([data-element="date"])) == "Sep 22, 2004"
+    assert html |> LazyHTML.from_fragment() |> LazyHTML.text() |> String.trim() == "Sep 22, 2004."
   end
 end
