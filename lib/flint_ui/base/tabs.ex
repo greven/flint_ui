@@ -136,6 +136,11 @@ defmodule FlintUI.Base.Tabs do
   others `tabindex="-1"`, so the tab list is one tab stop and the arrow keys
   move between tabs.
 
+  A panel receives `tabindex="0"` only when its `focusable` slot attribute is
+  set. Set it on panels without focusable content so keyboard users can still
+  reach the panel; panels that already contain focusable elements keep the
+  default, and Tab moves from the tab list straight into the panel content.
+
   Give the tab list an accessible name with `label` whenever the page has more
   than one tab list. A disabled tab is skipped by the arrow keys. Do not make a
   disabled tab the active one; if it is, the hook keeps the first enabled tab
@@ -575,7 +580,7 @@ defmodule FlintUI.Base.Tabs do
       "data-value" => value,
       "data-state" => if(selected, do: "active", else: "inactive"),
       "aria-labelledby" => "#{assigns.id}-tab-#{value}",
-      "tabindex" => if(Map.get(panel, :focusable, true), do: "0"),
+      "tabindex" => if(Map.get(panel, :focusable, false), do: "0"),
       "hidden" => hidden_value(assigns, selected)
     }
     |> put_panel_class(panel)
@@ -707,7 +712,8 @@ defmodule FlintUI.Base.Tabs do
     attr :value, :string, required: true, doc: "The value of the tab this panel belongs to."
 
     attr :focusable, :boolean,
-      doc: "Whether the panel receives `tabindex=\"0\"`. Defaults to `true`."
+      doc:
+        "Whether the panel receives `tabindex=\"0\"`. Defaults to `false`; set it on a panel without focusable content so keyboard users can still reach the panel. A panel that already contains focusable elements should keep the default, so Tab moves from the tab list straight into the panel content."
 
     attr :class, :any, doc: "Additional classes for the panel."
   end

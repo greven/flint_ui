@@ -33,6 +33,13 @@
     [data-element="calendar"] [data-part="day"]:focus-visible,
     [data-element="calendar"] [data-part="month"]:focus-visible,
     [data-element="calendar"] [data-part="year"]:focus-visible,
+    [data-element="calendar"] [data-part="header"]
+        > :is([data-part="prev"], [data-part="next"]):focus-visible,
+    [data-element="calendar"] [data-part="level"]:focus-visible,
+    [data-element="accordion_item"] [data-part="trigger"]:focus-visible,
+    [data-element="tabs"][data-tabs]
+        > [data-part="tablist"]
+        > [data-part="tab"][data-tabs-tab]:focus-visible,
     /* A trigger that keeps its ring while a menu owns focus gets the same border. */
     [data-control][data-focus-ring]:not([data-disabled]),
     [data-element="dropdown"][data-dropdown]

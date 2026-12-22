@@ -73,7 +73,7 @@
         gap: var(--fl-control-gap-md);
         height: var(--fl-control-height-md);
         padding-inline: var(--fl-control-padding-x-md);
-        border: 0;
+        border: 1px solid transparent;
         border-radius: 0;
         background: transparent;
         color: var(--fl-color-text-muted);
@@ -116,12 +116,14 @@
         height: var(--fl-icon-size);
     }
 
-    /* The active bar grows in over the base duration and leaves over the fast one. */
+    /* The active bar grows in over the base duration and leaves over the fast one.
+     * Absolute offsets resolve against the padding box, so they reach 1px past
+     * it to cover the transparent border and keep the pre-border geometry. */
     [data-element="tabs"][data-variant="outlined"][data-orientation="horizontal"] > [data-part="tablist"] > [data-part="tab"][data-tabs-tab]::after {
         content: "";
         position: absolute;
-        inset-inline: 0;
-        bottom: -1px;
+        inset-inline: -1px;
+        bottom: -2px;
         height: 2px;
         border-radius: var(--fl-radius-full);
         background: transparent;
@@ -144,8 +146,8 @@
     [data-element="tabs"][data-variant="outlined"][data-orientation="vertical"] > [data-part="tablist"] > [data-part="tab"][data-tabs-tab]::after {
         content: "";
         position: absolute;
-        inset-block: 0;
-        inset-inline-end: -1px;
+        inset-block: -1px;
+        inset-inline-end: -2px;
         width: 2px;
         border-radius: var(--fl-radius-full);
         background: transparent;
@@ -277,7 +279,7 @@
     [data-element="tabs"][data-variant="outlined"][data-orientation="horizontal"][data-fadable]
         > [data-part="tablist"]
         > [data-part="tab"][data-tabs-tab]::after {
-        bottom: 0;
+        bottom: -1px;
     }
 
     [data-element="tabs"][data-tabs][data-fadable][data-orientation="horizontal"] > [data-part="tablist"][data-fade-start] {

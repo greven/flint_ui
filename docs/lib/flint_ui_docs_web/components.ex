@@ -6666,7 +6666,7 @@ defmodule FlintUIDocsWeb.Components do
     """
   end
 
-  # flint_ui: component=tabs wrapper_api=31 lib=0.1.0 nodes=12 hash=53f07343a240b0fa
+  # flint_ui: component=tabs wrapper_api=32 lib=0.1.0 nodes=12 hash=c5f6796766bd4fe2
   @doc """
   Renders a styled tabs component.
 
@@ -6747,7 +6747,8 @@ defmodule FlintUIDocsWeb.Components do
     attr(:value, :string, required: true, doc: "The value of the tab this panel belongs to.")
 
     attr(:focusable, :boolean,
-      doc: "Whether the panel receives `tabindex=\"0\"`. Defaults to `true`."
+      doc:
+        "Whether the panel receives `tabindex=\"0\"`. Defaults to `false`; set it on a panel without focusable content so keyboard users can still reach the panel. A panel that already contains focusable elements should keep the default, so Tab moves from the tab list straight into the panel content."
     )
 
     attr(:class, :any, doc: "Additional classes for the panel.")
@@ -6787,7 +6788,7 @@ defmodule FlintUIDocsWeb.Components do
       <:panel
         :for={panel <- @panel}
         value={panel.value}
-        focusable={Map.get(panel, :focusable, true)}
+        focusable={Map.get(panel, :focusable, false)}
         class={Map.get(panel, :class)}
       >
         {render_slot(panel)}

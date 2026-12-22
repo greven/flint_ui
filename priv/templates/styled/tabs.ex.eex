@@ -36,7 +36,7 @@ def <%= @name %>(assigns) do
     <:panel
       :for={panel <- @panel}
       value={panel.value}
-      focusable={Map.get(panel, :focusable, true)}
+      focusable={Map.get(panel, :focusable, false)}
       class={Map.get(panel, :class)}
     >
       {render_slot(panel)}

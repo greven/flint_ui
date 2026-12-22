@@ -16,8 +16,9 @@
         align-items: center;
         gap: var(--fl-spacing-md);
         width: 100%;
-        padding: var(--fl-spacing-lg) var(--fl-spacing-md);
-        border: 0;
+        /* The transparent border takes 1px from the block padding so the resting height is unchanged; focus.css paints it on :focus-visible. */
+        padding: calc(var(--fl-spacing-lg) - 1px) var(--fl-spacing-md);
+        border: 1px solid transparent;
         border-radius: 0;
         background: transparent;
         color: var(--fl-color-text);

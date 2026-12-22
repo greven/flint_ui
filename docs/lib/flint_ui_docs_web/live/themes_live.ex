@@ -999,7 +999,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 close_label="Close theme settings"
               >
                 <:title>Customize theme</:title>
-                <:description>Adjust settings and preview the changes live.</:description>
+                <:description>Adjust additional theme settings</:description>
 
                 <.tabs
                   id="themes-settings-tabs"
@@ -1935,17 +1935,17 @@ defmodule FlintUIDocsWeb.ThemesLive do
                       <:tab value="pearl">Pearl</:tab>
                       <:tab value="orchid">Orchid</:tab>
 
-                      <:panel value="swan">
+                      <:panel value="swan" focusable>
                         <p class="fl-text-sm fl-text-muted">
                           The Hatch. Push the button every 108 minutes, or the sky turns purple.
                         </p>
                       </:panel>
-                      <:panel value="pearl">
+                      <:panel value="pearl" focusable>
                         <p class="fl-text-sm fl-text-muted">
                           The observation station. Someone has been watching the watchers.
                         </p>
                       </:panel>
-                      <:panel value="orchid">
+                      <:panel value="orchid" focusable>
                         <p class="fl-text-sm fl-text-muted">
                           The greenhouse. It does not grow plants, it moves time and rabbits.
                         </p>

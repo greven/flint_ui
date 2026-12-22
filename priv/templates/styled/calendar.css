@@ -117,7 +117,7 @@
         block-size: var(--_fl-calendar-nav-size);
         margin: 0;
         padding: 0;
-        border: 0;
+        border: 1px solid transparent;
         border-radius: var(--fl-radius-sm);
         background: transparent;
         color: var(--fl-color-text-muted);
@@ -149,7 +149,7 @@
         margin: 0;
         min-block-size: var(--_fl-calendar-nav-size);
         padding: var(--fl-spacing-xs) var(--fl-spacing-sm);
-        border: 0;
+        border: 1px solid transparent;
         border-radius: var(--fl-radius-sm);
         background: transparent;
         color: var(--fl-color-text);
