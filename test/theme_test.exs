@@ -135,7 +135,10 @@ defmodule FlintUI.ThemeTest do
     assert css =~ "--fl-focus-ring-color: var(--fl-color-neutral);"
     assert css =~ "--fl-duration-base: 0ms;"
     assert css =~ "--fl-motion-loop: paused;"
-    assert css =~ "--fl-surface-base: var(--fl-color-violet-950);"
+
+    assert css =~
+             "--fl-surface-base: color-mix(in oklab, var(--fl-color-violet-950) var(--fl-surface-hue-strength, 100%), var(--fl-color-gray-950));"
+
     assert css =~ "--fl-font-size-md: calc(clamp("
     assert css =~ "--fl-font-size-factor: 1.125;"
     assert css =~ "--fl-font-tracking-offset: 0.025em;"
@@ -146,6 +149,14 @@ defmodule FlintUI.ThemeTest do
     assert css =~ "--fl-control-shadow: var(--fl-shadow-md);"
     assert css =~ "--fl-surface-page-tint: 4%;"
     assert css =~ "--fl-surface-page-lift: 4%;"
+
+    # Surface strength tempers the hue via the shared percentage token.
+    soft = CSS.render(%{surface: "violet", surface_strength: "soft"}, ":root")
+    assert soft =~ "--fl-surface-hue-strength: 50%;"
+    assert soft =~ "--fl-surface-base: color-mix(in oklab, var(--fl-color-violet-950)"
+
+    subtle = CSS.render(%{surface: "violet", surface_strength: "subtle"}, ":root")
+    assert subtle =~ "--fl-surface-hue-strength: 25%;"
 
     flat = CSS.render(%{elevation: "flat"}, ":root")
     assert flat =~ "--fl-card-shadow: 0 0 #0000;"
@@ -158,6 +169,7 @@ defmodule FlintUI.ThemeTest do
                focus: "ring",
                motion: "full",
                surface: "neutral",
+               surface_strength: "standard",
                type_scale: "static",
                font_size: "standard",
                tracking: "standard",
@@ -212,10 +224,23 @@ defmodule FlintUI.ThemeTest do
     assert declarations["focus"]["ring"] == []
 
     assert declarations["surface"]["violet"] == [
-             ["--fl-surface-base", "var(--fl-color-violet-950)"]
+             [
+               "--fl-surface-base",
+               "color-mix(in oklab, var(--fl-color-violet-950) var(--fl-surface-hue-strength, 100%), var(--fl-color-gray-950))"
+             ]
            ]
 
-    assert declarations["motion"]["full"] == []
+    assert declarations["surface_strength"]["standard"] == []
+
+    assert declarations["surface_strength"]["soft"] == [
+             ["--fl-surface-hue-strength", "50%"]
+           ]
+
+    assert declarations["surface_strength"]["subtle"] == [
+             ["--fl-surface-hue-strength", "25%"]
+           ]
+
+    assert declarations["motion"]["reduced"] == []
 
     assert declarations["motion"]["reduced"] == [
              ["--fl-duration-fast", "75ms"],

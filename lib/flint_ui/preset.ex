@@ -81,7 +81,8 @@ defmodule FlintUI.Preset do
     %{key: :font_size, values: ~w(standard compact large), bits: 2},
     %{key: :tracking, values: ~w(standard tight wide), bits: 2},
     %{key: :leading, values: ~w(standard tight relaxed), bits: 2},
-    %{key: :button_uppercase, values: ~w(false true), bits: 1}
+    %{key: :button_uppercase, values: ~w(false true), bits: 1},
+    %{key: :surface_strength, values: ~w(standard soft subtle), bits: 2}
   ]
 
   @values Map.new(@fields, &{&1.key, &1.values})

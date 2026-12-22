@@ -34,6 +34,7 @@ defmodule FlintUI.Theme.CSS do
     :focus_color,
     :motion,
     :surface,
+    :surface_strength,
     :type_scale,
     :font_size,
     :tracking,
@@ -176,6 +177,14 @@ defmodule FlintUI.Theme.CSS do
       "standard" => [],
       "lifted" => [["--fl-surface-page-lift", "2%"]],
       "bright" => [["--fl-surface-page-lift", "4%"]]
+    },
+    # Surface strength tempers a non-neutral surface hue by mixing it with
+    # the neutral gray base at a lower percentage, so the chrome ladder
+    # picks up a hint of the hue instead of the full 950 shade.
+    surface_strength: %{
+      "standard" => [],
+      "soft" => [["--fl-surface-hue-strength", "50%"]],
+      "subtle" => [["--fl-surface-hue-strength", "25%"]]
     }
   }
 
@@ -302,6 +311,9 @@ defmodule FlintUI.Theme.CSS do
     "surface" => [
       ["--fl-surface-base", "var(--fl-color-gray-950)"]
     ],
+    "surface_strength" => [
+      ["--fl-surface-hue-strength", "100%"]
+    ],
     "font_size" => [
       ["--fl-font-size-factor", "1"]
     ],
@@ -363,7 +375,12 @@ defmodule FlintUI.Theme.CSS do
     do: [["--fl-focus-ring-color", "var(--fl-color-#{hue}-500)"]]
 
   defp surface_declarations(hue),
-    do: [["--fl-surface-base", "var(--fl-color-#{hue}-950)"]]
+    do: [
+      [
+        "--fl-surface-base",
+        "color-mix(in oklab, var(--fl-color-#{hue}-950) var(--fl-surface-hue-strength, 100%), var(--fl-color-gray-950))"
+      ]
+    ]
 
   defp crank_declaration_list(settings) do
     Enum.flat_map(@crank_fields, fn field ->

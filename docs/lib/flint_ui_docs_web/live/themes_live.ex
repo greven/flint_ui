@@ -13,7 +13,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
   # Fixed Lucide glyphs per preset, kept in the LiveView so Tailwind scans them.
   @theme_icons %{
-    "random" => "ph-palette-duotone",
+    "custom" => "ph-palette-duotone",
     "default" => "ph-fire-duotone",
     "mono" => "ph-circle-half-duotone",
     "modern" => "ph-rocket-duotone"
@@ -38,6 +38,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
   @focus_color_options ThemePreview.field_options(:focus_color)
   @motion_options ThemePreview.field_options(:motion)
   @surface_options ThemePreview.field_options(:surface)
+  @surface_strength_options ThemePreview.field_options(:surface_strength)
   @type_scale_options ThemePreview.field_options(:type_scale)
   @font_size_options ThemePreview.field_options(:font_size)
   @tracking_options ThemePreview.field_options(:tracking)
@@ -90,6 +91,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
         future: [],
         icon_sets: @icon_sets,
         theme_options: @theme_options,
+        theme_icons: @theme_icons,
         radius_options: @radius_options,
         scheme_options: @scheme_options,
         color_groups: @color_groups,
@@ -105,6 +107,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
         focus_color_options: @focus_color_options,
         motion_options: @motion_options,
         surface_options: @surface_options,
+        surface_strength_options: @surface_strength_options,
         type_scale_options: @type_scale_options,
         font_size_options: @font_size_options,
         tracking_options: @tracking_options,
@@ -237,6 +240,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
   defp field_for_id("themes-focus-color"), do: :focus_color
   defp field_for_id("themes-motion"), do: :motion
   defp field_for_id("themes-surface"), do: :surface
+  defp field_for_id("themes-surface-strength"), do: :surface_strength
   defp field_for_id("themes-type-scale"), do: :type_scale
   defp field_for_id("themes-font-size"), do: :font_size
   defp field_for_id("themes-tracking"), do: :tracking
@@ -251,7 +255,15 @@ defmodule FlintUIDocsWeb.ThemesLive do
     settings = socket.assigns.settings
     socket = assign(socket, :preview, nil)
 
-    if ThemePreview.valid_value?(field, value) and Map.get(settings, field) != value do
+    # For theme presets, compare the full settings against the target preset.
+    changed? =
+      if field == :theme do
+        not matches_preset?(settings, value)
+      else
+        Map.get(settings, field) != value
+      end
+
+    if ThemePreview.valid_value?(field, value) and changed? do
       # A preset is a code, not a delta: selecting one applies its complete
       # settings, resetting every other field to the preset's values.
       # Scheme and icon set are user preferences that persist across presets.
@@ -296,6 +308,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
       code_font: random_option(@code_font_options, current.code_font),
       motion: random_option(@motion_options, current.motion),
       surface: random_option(@surface_options, current.surface),
+      surface_strength: random_option(@surface_strength_options, current.surface_strength),
       type_scale: random_option(@type_scale_options, current.type_scale),
       font_size: random_option(@font_size_options, current.font_size),
       tracking: random_option(@tracking_options, current.tracking),
@@ -324,6 +337,18 @@ defmodule FlintUIDocsWeb.ThemesLive do
   end
 
   defp icon_alias(key), do: FlintUI.Icons.icon_name(key)
+
+  # Whether the settings match a preset.
+  defp matches_preset?(settings, preset_name) do
+    preset = ThemePreview.theme_settings(preset_name)
+    ignored = [:scheme, :icon_set, :theme]
+
+    Enum.all?(preset, fn {key, _} ->
+      key in ignored or Map.get(settings, key) == Map.get(preset, key)
+    end)
+  end
+
+  defp custom_theme?(settings), do: not matches_preset?(settings, settings.theme)
 
   defp color_label(groups, field, value) do
     groups
@@ -405,6 +430,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
             focus_color: "phx:focus-color",
             motion: "phx:motion",
             surface: "phx:surface",
+            surface_strength: "phx:surface-strength",
             type_scale: "phx:type-scale",
             font_size: "phx:font-size",
             tracking: "phx:tracking",
@@ -473,8 +499,11 @@ defmodule FlintUIDocsWeb.ThemesLive do
             signal: this.controller.signal,
           })
 
-          // Switches commit directly, unlike the selects' highlight preview.
-          // preventDefault keeps the native checkbox and the label's
+          this.el.addEventListener("fl:drawer:change", () => this.releaseIfIdle(), {
+            signal: this.controller.signal,
+          })
+
+          // Switches commit directly.
           // synthesized click from double-firing or drifting from the server.
           this.el.addEventListener(
             "click",
@@ -500,9 +529,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
             this.preview = null
             this.serverPreview = false
             this.releaseIfIdle()
-            // Skip the dispatch on restore: the root script's initialization
-            // already applied localStorage values. Re-applying would persist
-            // server-filled defaults as inline overrides against the theme.
+            // Skip the dispatch on restore.
             if (!wasRestoring) {
               window.dispatchEvent(new CustomEvent("phx:set-theme-preview", { detail: settings }))
             }
@@ -625,6 +652,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
             <%!-- Right --%>
             <div class="fl-flex fl-flex-wrap fl-items-center fl-gap-sm">
+              <%!-- Theme --%>
               <.select
                 id="themes-theme"
                 name="theme"
@@ -632,17 +660,22 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 data-theme-field="theme"
                 class="fl-w-40"
                 size="sm"
-                value={@settings.theme}
+                value={if custom_theme?(@settings), do: "custom", else: @settings.theme}
                 options={@theme_options}
                 on_change="themes_setting"
               >
                 <:toggle_label :let={option}>
                   <span class="fl-inline-flex fl-items-center fl-gap-sm">
                     <.icon
-                      name={Enum.find_value(@theme_options, &(&1.value == option.value && &1.icon))}
+                      name={
+                        if custom_theme?(@settings),
+                          do: @theme_icons["custom"],
+                          else:
+                            Enum.find_value(@theme_options, &(&1.value == option.value && &1.icon))
+                      }
                       class="fl-text-muted"
                     />
-                    {option.label}
+                    {if custom_theme?(@settings), do: "Custom", else: option.label}
                   </span>
                 </:toggle_label>
 
@@ -657,13 +690,13 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 </:option>
               </.select>
 
+              <%!-- Colors --%>
               <.popover
                 id="themes-colors"
                 aria_label="Colors"
                 style="--fl-popover-max-width: min(16rem, calc(100vw - 1rem));"
               >
                 <.button
-                  variant="surface"
                   class="fl-w-44 fl-gap-sm"
                   justify="between"
                   aria-label="Colors"
@@ -742,19 +775,6 @@ defmodule FlintUIDocsWeb.ThemesLive do
                       </.select>
                     </.setting_row>
 
-                    <.setting_row field="themes-surface" label="Surface">
-                      <.select
-                        id="themes-surface"
-                        name="surface"
-                        aria-label="Surface tint"
-                        data-theme-field="surface"
-                        size="sm"
-                        value={@settings.surface}
-                        options={@surface_options}
-                        on_change="themes_setting"
-                      />
-                    </.setting_row>
-
                     <.setting_row field="themes-palette" label="Palette">
                       <.select
                         id="themes-palette"
@@ -771,6 +791,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 </:content>
               </.popover>
 
+              <%!-- Radius --%>
               <.select
                 id="themes-radius"
                 name="radius"
@@ -830,7 +851,6 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 style="--fl-popover-max-width: min(19rem, calc(100vw - 1rem));"
               >
                 <.button
-                  variant="surface"
                   class="fl-w-44"
                   justify="between"
                   aria-label={"Typography, #{@body_font_label}"}
@@ -960,31 +980,40 @@ defmodule FlintUIDocsWeb.ThemesLive do
               </.popover>
 
               <%!-- Settings --%>
-              <.popover
-                id="themes-settings"
-                aria_label="Settings"
-                style="--fl-popover-max-width: min(16rem, calc(100vw - 1rem));"
-              >
-                <.button
-                  variant="surface"
-                  class="fl-w-40"
-                  justify="between"
-                  aria-label="Settings"
-                  size="sm"
-                  depth={@button_depth}
-                  trigger
-                >
-                  <span class="fl-inline-flex fl-min-w-0 fl-items-center fl-gap-sm fl-text-left">
-                    <.icon name={icon_alias(:settings)} />
-                    <span class="fl-truncate">Settings</span>
-                  </span>
-                </.button>
+              <.button
+                id="themes-settings-trigger"
+                size="sm"
+                aria-label="Customize theme"
+                data-drawer-toggle="themes-settings"
+                icon={icon_alias(:settings)}
+                square
+              />
 
-                <:content>
-                  <div
-                    class="fl-flex fl-flex-col fl-gap-md"
-                    style="inline-size: calc(min(16rem, calc(100vw - 1rem)) - var(--fl-spacing-md) * 2);"
-                  >
+              <.drawer
+                id="themes-settings"
+                side="end"
+                size="lg"
+                modal={false}
+                drag="none"
+                lock_scroll={false}
+                close_label="Close theme settings"
+              >
+                <:title>Customize theme</:title>
+                <:description>Adjust settings and preview the changes live.</:description>
+
+                <.tabs
+                  id="themes-settings-tabs"
+                  value="global"
+                  label="Theme settings sections"
+                  variant="segmented"
+                  size="sm"
+                  scrollable
+                >
+                  <:tab value="global">Global</:tab>
+                  <:tab value="surfaces">Surfaces</:tab>
+                  <:tab value="components">Components</:tab>
+
+                  <:panel value="global" class="fl-flex fl-flex-col fl-gap-sm">
                     <div class="fl-flex fl-flex-col fl-gap-sm">
                       <span class="fl-text-xs fl-font-medium fl-text-default">Global</span>
                       <.setting_row field="themes-size" label="Size">
@@ -1052,9 +1081,9 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         />
                       </.setting_row>
                     </div>
+                  </:panel>
 
-                    <.separator bleed />
-
+                  <:panel value="surfaces" class="fl-flex fl-flex-col fl-gap-md">
                     <div class="fl-flex fl-flex-col fl-gap-sm">
                       <span class="fl-text-xs fl-font-medium fl-text-default">Background</span>
                       <.setting_row field="themes-background-light" label="Light">
@@ -1086,6 +1115,37 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
                     <.separator bleed />
 
+                    <div class="fl-flex fl-flex-col fl-gap-sm">
+                      <span class="fl-text-xs fl-font-medium fl-text-default">Surface</span>
+                      <.setting_row field="themes-surface" label="Color">
+                        <.select
+                          id="themes-surface"
+                          name="surface"
+                          aria-label="Surface tint"
+                          data-theme-field="surface"
+                          size="sm"
+                          value={@settings.surface}
+                          options={@surface_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
+
+                      <.setting_row field="themes-surface-strength" label="Strength">
+                        <.select
+                          id="themes-surface-strength"
+                          name="surface_strength"
+                          aria-label="Surface tint strength"
+                          data-theme-field="surface_strength"
+                          size="sm"
+                          value={@settings.surface_strength}
+                          options={@surface_strength_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
+                    </div>
+                  </:panel>
+
+                  <:panel value="components" class="fl-flex fl-flex-col fl-gap-md">
                     <div class="fl-flex fl-flex-col fl-gap-sm">
                       <span class="fl-text-xs fl-font-medium fl-text-default">Buttons</span>
                       <.setting_row field="themes-button-variant" label="Variant">
@@ -1173,9 +1233,21 @@ defmodule FlintUIDocsWeb.ThemesLive do
                         />
                       </.setting_row>
                     </div>
-                  </div>
-                </:content>
-              </.popover>
+                  </:panel>
+                </.tabs>
+
+                <:footer>
+                  <.button
+                    variant="solid"
+                    color="primary"
+                    size="sm"
+                    depth={@button_depth}
+                    phx-click={FlintUI.close_drawer("themes-settings")}
+                  >
+                    Done
+                  </.button>
+                </:footer>
+              </.drawer>
 
               <%!-- Color Scheme --%>
               <.toggle_group

@@ -1404,11 +1404,16 @@ defmodule FlintUI.Utilities do
     {"fl-animate-rotate-in", "fl-rotate-in var(--fl-duration-base) var(--fl-ease-out) both"},
     {"fl-animate-shake", "fl-shake 500ms var(--fl-ease-in-out)"},
     {"fl-animate-flash", "fl-flash 500ms var(--fl-ease-in-out)"},
-    {"fl-animate-spin", "fl-spin var(--fl-motion-loop-duration, 1s) linear infinite; animation-play-state: var(--fl-motion-loop, running)"},
-    {"fl-animate-ping", "fl-ping var(--fl-motion-loop-duration, 1s) cubic-bezier(0, 0, 0.2, 1) infinite; animation-play-state: var(--fl-motion-loop, running)"},
-    {"fl-animate-pulse", "fl-pulse var(--fl-motion-loop-duration, 2s) cubic-bezier(0.4, 0, 0.6, 1) infinite; animation-play-state: var(--fl-motion-loop, running)"},
-    {"fl-animate-bounce", "fl-bounce var(--fl-motion-loop-duration, 1s) infinite; animation-play-state: var(--fl-motion-loop, running)"},
-    {"fl-animate-heartbeat", "fl-heartbeat var(--fl-motion-loop-duration, 1.3s) var(--fl-ease-in-out) infinite; animation-play-state: var(--fl-motion-loop, running)"}
+    {"fl-animate-spin",
+     "fl-spin var(--fl-motion-loop-duration, 1s) linear infinite; animation-play-state: var(--fl-motion-loop, running)"},
+    {"fl-animate-ping",
+     "fl-ping var(--fl-motion-loop-duration, 1s) cubic-bezier(0, 0, 0.2, 1) infinite; animation-play-state: var(--fl-motion-loop, running)"},
+    {"fl-animate-pulse",
+     "fl-pulse var(--fl-motion-loop-duration, 2s) cubic-bezier(0.4, 0, 0.6, 1) infinite; animation-play-state: var(--fl-motion-loop, running)"},
+    {"fl-animate-bounce",
+     "fl-bounce var(--fl-motion-loop-duration, 1s) infinite; animation-play-state: var(--fl-motion-loop, running)"},
+    {"fl-animate-heartbeat",
+     "fl-heartbeat var(--fl-motion-loop-duration, 1.3s) var(--fl-ease-in-out) infinite; animation-play-state: var(--fl-motion-loop, running)"}
   ]
 
   defp motion_description do

@@ -28,6 +28,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     focus_color: "blue",
     motion: "full",
     surface: "neutral",
+    surface_strength: "standard",
     type_scale: "static",
     font_size: "standard",
     tracking: "standard",
@@ -120,6 +121,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
           {"themes-focus-color", "blue"},
           {"themes-motion", "full"},
           {"themes-surface", "neutral"},
+          {"themes-surface-strength", "standard"},
           {"themes-font-size", "standard"},
           {"themes-tracking", "standard"},
           {"themes-leading", "standard"},
@@ -190,6 +192,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
           {"themes-focus-color", "focus_color"},
           {"themes-motion", "motion"},
           {"themes-surface", "surface"},
+          {"themes-surface-strength", "surface_strength"},
           {"themes-font-size", "font_size"},
           {"themes-tracking", "tracking"},
           {"themes-leading", "leading"},
@@ -201,8 +204,12 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
       assert has_element?(view, ~s(##{id}[data-theme-field="#{field}"]))
     end
 
-    for id <- ~w(themes-background-light themes-background-dark) do
-      assert has_element?(view, ~s(#themes-settings-content ##{id}))
+    for id <-
+          ~w(themes-size themes-motion themes-elevation themes-focus themes-focus-color
+             themes-background-light themes-background-dark themes-surface themes-surface-strength
+             themes-button-variant themes-button-depth themes-button-uppercase
+             themes-card-variant themes-card-depth themes-input-variant) do
+      assert has_element?(view, ~s(#themes-settings ##{id}))
     end
 
     assert has_element?(view, ~s([data-element="icon"][class~="fl-icon-key"]))
@@ -226,7 +233,8 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
              themes-button-depth themes-card-variant themes-card-depth themes-input-variant
              themes-primary themes-neutral themes-success themes-info themes-warning
              themes-danger themes-body-font themes-heading-font themes-code-font themes-focus
-             themes-focus-color themes-motion themes-surface themes-font-size themes-tracking
+             themes-focus-color themes-motion themes-surface themes-surface-strength
+             themes-font-size themes-tracking
              themes-leading themes-elevation themes-button-uppercase
              themes-palette themes-background-light themes-background-dark) do
       assert has_element?(view, ~s(##{id}[data-size="sm"]))
@@ -234,7 +242,8 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
 
     for id <-
           ~w(themes-size themes-button-variant themes-button-depth themes-button-uppercase
-             themes-card-variant themes-card-depth themes-input-variant) do
+             themes-card-variant themes-card-depth themes-input-variant
+             themes-surface themes-surface-strength) do
       assert has_element?(view, ~s(##{id}-combobox))
       assert has_element?(view, ~s(#themes-settings label[for="#{id}-combobox"]))
     end
@@ -243,25 +252,68 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
       assert has_element?(view, ~s(#themes-colors label[for="themes-#{color}-combobox"]))
     end
 
-    # The Settings popover divides its five sections (Global, Background,
-    # Buttons, Cards, Inputs) with four bleed separators.
-    separators =
-      view
-      |> render()
-      |> LazyHTML.from_fragment()
-      |> LazyHTML.query(~s(#themes-settings-content [data-element="separator"][data-bleed]))
-      |> Enum.count()
+    # The drawer divides settings into three tabs. Surfaces has one bleed
+    # separator and Components has two; Global needs none.
+    for {panel, expected} <- [{"global", 0}, {"surfaces", 1}, {"components", 2}] do
+      separators =
+        view
+        |> render()
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query(
+          ~s(#themes-settings-tabs [data-part="panel"][data-value="#{panel}"] [data-element="separator"][data-bleed])
+        )
+        |> Enum.count()
 
-    assert separators == 4
-    assert has_element?(view, ~s(#themes-settings-content span), "Background")
+      assert separators == expected
+    end
+
+    assert has_element?(
+             view,
+             ~s(#themes-settings[data-element="drawer"][data-side="end"][data-size="lg"])
+           )
+
+    refute has_element?(view, ~s(#themes-settings[data-modal]))
+
+    assert has_element?(
+             view,
+             ~s(#themes-settings-trigger[data-drawer-toggle="themes-settings"])
+           )
+
+    assert has_element?(view, ~s(#themes-settings-tabs[data-element="tabs"][data-scrollable]))
+
+    for {value, label} <- [
+          {"global", "Global"},
+          {"surfaces", "Surfaces"},
+          {"components", "Components"}
+        ] do
+      assert has_element?(
+               view,
+               ~s(#themes-settings-tabs [data-part="tab"][data-value="#{value}"]),
+               label
+             )
+
+      assert has_element?(
+               view,
+               ~s(#themes-settings-tabs [data-part="panel"][data-value="#{value}"])
+             )
+    end
+
+    assert has_element?(view, ~s(#themes-settings span), "Background")
+    assert has_element?(view, ~s(#themes-settings span), "Surface")
     assert has_element?(view, ~s(#themes-scheme[data-size="sm"]))
 
     assert has_element?(
              view,
-             ~s(#themes-settings > [data-element="button"] > span [data-element="icon"][class~="fl-icon-settings"])
+             ~s(#themes-settings-trigger[data-element="button"] > span [data-element="icon"][class~="fl-icon-settings"])
            )
 
-    assert trigger_text(view, "themes-settings") == "Settings"
+    assert has_element?(view, "#themes-settings-trigger", "Customize")
+
+    assert has_element?(
+             view,
+             ~s(#themes-settings [data-part="footer"] [data-element="button"]),
+             "Done"
+           )
 
     assert has_element?(
              view,
@@ -416,6 +468,23 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     assert expected.primary == @defaults.primary
   end
 
+  test "clicking the active preset resets customized settings", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/themes")
+
+    expected = set_setting(view, @defaults, "themes-theme", :theme, "mono")
+    mono_radius = expected.radius
+
+    # Customize a field — settings deviate from the mono preset.
+    expected = set_setting(view, expected, "themes-radius", :radius, "0.125rem")
+    assert has_element?(view, ~s(#themes-theme input[type="hidden"][value="custom"]))
+
+    # Clicking "mono" again resets every field to the preset's values,
+    # even though settings.theme was already "mono".
+    expected = set_setting(view, expected, "themes-theme", :theme, "mono")
+    assert expected.radius == mono_radius
+    assert has_element?(view, ~s(#themes-theme input[type="hidden"][value="mono"]))
+  end
+
   test "generates a share URL with a short preset code", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/themes")
 
@@ -454,7 +523,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     {:ok, view, _html} =
       live(conn, "/themes?preset=" <> FlintUI.Preset.encode(settings))
 
-    assert has_element?(view, ~s(#themes-theme input[type="hidden"][value="mono"]))
+    assert has_element?(view, ~s(#themes-theme input[type="hidden"][value="custom"]))
     assert has_element?(view, ~s(#themes-scheme input[type="hidden"][value="dark"]))
     assert has_element?(view, ~s(#themes-size input[type="hidden"][value="lg"]))
     assert has_element?(view, ~s(#themes-primary input[type="hidden"][value="violet"]))
@@ -530,7 +599,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
 
     assert has_element?(
              view,
-             ~s|#theme-preview-bar [data-element="button"][aria-label="Settings"]:not([data-depth])|
+             ~s|#theme-preview-bar #themes-settings-trigger[aria-label="Customize theme"]:not([data-depth])|
            )
 
     assert has_element?(
@@ -636,7 +705,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
 
     view |> render_hook("themes_restore", stored)
     assert_applied(view, restored)
-    assert has_element?(view, ~s(#themes-theme input[type="hidden"][value="mono"]))
+    assert has_element?(view, ~s(#themes-theme input[type="hidden"][value="custom"]))
     assert has_element?(view, ~s(#themes-scheme input[type="hidden"][value="dark"]))
     assert has_element?(view, ~s(#themes-neutral input[type="hidden"][value="zinc"]))
     assert has_element?(view, ~s(#themes-heading-font input[type="hidden"][value="fraunces"]))
@@ -673,6 +742,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
           :code_font,
           :motion,
           :surface,
+          :surface_strength,
           :type_scale,
           :font_size,
           :tracking,

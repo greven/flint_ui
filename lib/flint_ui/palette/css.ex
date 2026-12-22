@@ -235,6 +235,7 @@ defmodule FlintUI.Palette.CSS do
 
         --fl-surface-page-tint: 0%;
         --fl-surface-page-lift: 0%;
+        --fl-surface-hue-strength: 100%;
 
         --fl-surface-page-light: color-mix(in oklab, var(--fl-surface-base) calc(#{pct(chrome.page_tint)}% + var(--fl-surface-page-tint)), oklch(1 0 0));
         --fl-surface-page-dark: color-mix(in oklab, oklch(1 0 0) var(--fl-surface-page-lift), var(--fl-surface-base));
