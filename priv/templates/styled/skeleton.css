@@ -12,7 +12,8 @@
         block-size: 1rem;
         border-radius: var(--fl-radius-md);
         background-color: var(--fl-skeleton-fill);
-        animation: fl-skeleton-pulse 2s var(--fl-ease-in-out) infinite;
+        animation: fl-skeleton-pulse var(--fl-motion-loop-duration, 2s) var(--fl-ease-in-out) infinite;
+        animation-play-state: var(--fl-motion-loop, running);
         pointer-events: none;
         user-select: none;
     }
@@ -50,7 +51,8 @@
         );
         background-repeat: no-repeat;
         background-size: 200% 100%;
-        animation: fl-skeleton-shimmer 2s linear infinite;
+        animation: fl-skeleton-shimmer var(--fl-motion-loop-duration, 2s) linear infinite;
+        animation-play-state: var(--fl-motion-loop, running);
     }
 
     @media (prefers-reduced-motion: reduce) {

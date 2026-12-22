@@ -145,7 +145,7 @@
   .fl-overflow-y-hidden { overflow-y: hidden }
   .fl-object-cover { object-fit: cover }
   .fl-transition-all { transition-property: all; transition-timing-function: var(--fl-ease-out); transition-duration: var(--fl-duration-base) }
-  .fl-animate-spin { animation: fl-spin 1s linear infinite }
+  .fl-animate-spin { animation: fl-spin var(--fl-motion-loop-duration, 1s) linear infinite; animation-play-state: var(--fl-motion-loop, running) }
   .fl-duration-base { animation-duration: var(--fl-duration-base); transition-duration: var(--fl-duration-base) }
   .fl-duration-slow { animation-duration: var(--fl-duration-slow); transition-duration: var(--fl-duration-slow) }
   .fl-animate-reverse { animation-direction: reverse }

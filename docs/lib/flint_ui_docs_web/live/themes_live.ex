@@ -13,6 +13,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
   # Fixed Lucide glyphs per preset, kept in the LiveView so Tailwind scans them.
   @theme_icons %{
+    "random" => "ph-palette-duotone",
     "default" => "ph-fire-duotone",
     "mono" => "ph-circle-half-duotone",
     "modern" => "ph-rocket-duotone"
@@ -253,9 +254,13 @@ defmodule FlintUIDocsWeb.ThemesLive do
     if ThemePreview.valid_value?(field, value) and Map.get(settings, field) != value do
       # A preset is a code, not a delta: selecting one applies its complete
       # settings, resetting every other field to the preset's values.
+      # Scheme and icon set are user preferences that persist across presets.
       settings =
         if field == :theme do
-          ThemePreview.theme_settings(value)
+          value
+          |> ThemePreview.theme_settings()
+          |> Map.put(:scheme, settings.scheme)
+          |> Map.put(:icon_set, settings.icon_set)
         else
           Map.put(settings, field, value)
         end
@@ -437,7 +442,11 @@ defmodule FlintUIDocsWeb.ThemesLive do
               const base = { ...(this.preview || this.committed) }
               const candidate =
                 field === "theme"
-                  ? { ...(this.presets[value] || base) }
+                  ? {
+                      ...(this.presets[value] || base),
+                      scheme: base.scheme,
+                      icon_set: base.icon_set,
+                    }
                   : { ...base, [field]: value }
               const unchanged = Object.keys(this.committed).every(
                 (key) => candidate[key] === this.committed[key],
@@ -485,13 +494,21 @@ defmodule FlintUIDocsWeb.ThemesLive do
           )
 
           this.handleEvent("themes_apply", (settings) => {
+            const wasRestoring = this.restoring
+            this.restoring = false
             this.committed = settings
             this.preview = null
             this.serverPreview = false
             this.releaseIfIdle()
-            window.dispatchEvent(new CustomEvent("phx:set-theme-preview", { detail: settings }))
+            // Skip the dispatch on restore: the root script's initialization
+            // already applied localStorage values. Re-applying would persist
+            // server-filled defaults as inline overrides against the theme.
+            if (!wasRestoring) {
+              window.dispatchEvent(new CustomEvent("phx:set-theme-preview", { detail: settings }))
+            }
           })
 
+          this.restoring = true
           this.pushEvent(
             "themes_restore",
             Object.keys(urlSettings).length > 0 ? urlSettings : stored,

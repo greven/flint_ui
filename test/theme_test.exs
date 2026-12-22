@@ -6,13 +6,31 @@ defmodule FlintUI.ThemeTest do
   alias FlintUI.Theme.CSS
 
   test "lists the shipped presets, default first" do
-    assert Enum.map(Theme.themes(), & &1.name) == [:modern, :mono]
-    assert Theme.names() == [:modern, :mono]
-    assert Theme.presets() == [:default, :modern, :mono]
+    assert Enum.map(Theme.themes(), & &1.name) == [:mono, :modern]
+    assert Theme.names() == [:mono, :modern]
+    assert Theme.presets() == [:default, :mono, :modern]
   end
 
   test "declares the settings each preset changes" do
-    assert Theme.settings_for(:modern) == %{theme: "modern", body_font: "inter"}
+    assert Theme.settings_for(:modern) == %{
+             theme: "modern",
+             body_font: "space-grotesk",
+             heading_font: "space-grotesk",
+             code_font: "ibm-plex-mono",
+             radius: "0rem",
+             primary: "amber",
+             neutral: "stone",
+             focus: "outline",
+             motion: "none",
+             elevation: "flat",
+             button_variant: "solid",
+             button_uppercase: "true",
+             button_depth: "false",
+             card_variant: "solid",
+             card_depth: "false",
+             input_variant: "outlined",
+             tracking: "wide"
+           }
 
     assert Theme.settings_for(:mono) == %{
              theme: "mono",
@@ -116,6 +134,7 @@ defmodule FlintUI.ThemeTest do
     assert css =~ "--fl-focus-ring-offset: 2px;"
     assert css =~ "--fl-focus-ring-color: var(--fl-color-neutral);"
     assert css =~ "--fl-duration-base: 0ms;"
+    assert css =~ "--fl-motion-loop: paused;"
     assert css =~ "--fl-surface-base: var(--fl-color-violet-950);"
     assert css =~ "--fl-font-size-md: calc(clamp("
     assert css =~ "--fl-font-size-factor: 1.125;"
@@ -197,6 +216,20 @@ defmodule FlintUI.ThemeTest do
            ]
 
     assert declarations["motion"]["full"] == []
+
+    assert declarations["motion"]["reduced"] == [
+             ["--fl-duration-fast", "75ms"],
+             ["--fl-duration-base", "100ms"],
+             ["--fl-duration-slow", "150ms"],
+             ["--fl-motion-loop-duration", "2s"]
+           ]
+
+    assert declarations["motion"]["none"] == [
+             ["--fl-duration-fast", "0ms"],
+             ["--fl-duration-base", "0ms"],
+             ["--fl-duration-slow", "0ms"],
+             ["--fl-motion-loop", "paused"]
+           ]
 
     assert declarations["background_light"]["deep"] == [["--fl-surface-page-tint", "4%"]]
     assert declarations["background_light"]["standard"] == []

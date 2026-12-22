@@ -202,7 +202,8 @@
     [data-element="progress"][data-animated][data-progress]
         > [data-part="track"]
         > [data-part="segment"]::before {
-        animation: fl-progress-stripes 1s linear infinite;
+        animation: fl-progress-stripes var(--fl-motion-loop-duration, 1s) linear infinite;
+        animation-play-state: var(--fl-motion-loop, running);
     }
 
     [data-element="progress"][data-size="xs"][data-progress] {
@@ -269,7 +270,8 @@
         > [data-part="track"]
         > [data-part="segment"] {
         inline-size: 40%;
-        animation: fl-progress-carousel 2s linear infinite;
+        animation: fl-progress-carousel var(--fl-motion-loop-duration, 2s) linear infinite;
+        animation-play-state: var(--fl-motion-loop, running);
     }
 
     [data-element="progress"][data-progress][data-state="indeterminate"][data-orientation="vertical"]
@@ -277,7 +279,8 @@
         > [data-part="segment"] {
         inline-size: 100%;
         block-size: 40%;
-        animation: fl-progress-carousel-vertical 2s linear infinite;
+        animation: fl-progress-carousel-vertical var(--fl-motion-loop-duration, 2s) linear infinite;
+        animation-play-state: var(--fl-motion-loop, running);
     }
 
     [data-element="progress"][data-progress][data-state="indeterminate"]

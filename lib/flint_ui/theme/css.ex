@@ -64,12 +64,14 @@ defmodule FlintUI.Theme.CSS do
       "reduced" => [
         ["--fl-duration-fast", "75ms"],
         ["--fl-duration-base", "100ms"],
-        ["--fl-duration-slow", "150ms"]
+        ["--fl-duration-slow", "150ms"],
+        ["--fl-motion-loop-duration", "2s"]
       ],
       "none" => [
         ["--fl-duration-fast", "0ms"],
         ["--fl-duration-base", "0ms"],
-        ["--fl-duration-slow", "0ms"]
+        ["--fl-duration-slow", "0ms"],
+        ["--fl-motion-loop", "paused"]
       ]
     },
     # The fluid clamps multiply by `--fl-font-size-factor` so the type_scale
@@ -276,6 +278,62 @@ defmodule FlintUI.Theme.CSS do
          {value, field_declarations(field, value)}
        end)}
     end)
+  end
+
+  # Baseline declarations for each crank field's default value. When a theme
+  # preset overrides a crank field and the user explicitly picks the default
+  # value, the default maps to no declarations, so the theme's CSS would win.
+  @baseline_crank_declarations %{
+    "focus" => [
+      ["--fl-focus-ring-width", "3px"],
+      ["--fl-focus-ring-offset", "0px"],
+      ["--fl-focus-ring-alpha", "20%"],
+      ["--fl-focus-border-color", "var(--fl-focus-ring-color)"]
+    ],
+    "focus_color" => [
+      ["--fl-focus-ring-color", "var(--fl-color-blue-500)"]
+    ],
+    "motion" => [
+      ["--fl-duration-fast", "150ms"],
+      ["--fl-duration-base", "200ms"],
+      ["--fl-duration-slow", "300ms"],
+      ["--fl-motion-loop", "running"]
+    ],
+    "surface" => [
+      ["--fl-surface-base", "var(--fl-color-gray-950)"]
+    ],
+    "font_size" => [
+      ["--fl-font-size-factor", "1"]
+    ],
+    "tracking" => [
+      ["--fl-font-tracking-offset", "0em"]
+    ],
+    "leading" => [
+      ["--fl-line-height-factor", "1"]
+    ],
+    "elevation" => [
+      ["--fl-card-shadow", "var(--fl-elevation-depth)"],
+      ["--fl-control-shadow", "var(--fl-shadow-base)"],
+      ["--fl-shadow-base", "0 1px 2px 0 light-dark(#0000000d, #0000004d)"],
+      ["--fl-shadow-xs", "0 1px 2px 0 rgb(0 0 0 / 5%)"],
+      ["--fl-shadow-sm", "0 1px 3px 0 rgb(0 0 0 / 10%), 0 1px 2px -1px rgb(0 0 0 / 10%)"],
+      ["--fl-elevation-level", "2"],
+      ["--fl-elevation-step", "0.4"],
+      ["--fl-control-depth", "1"]
+    ],
+    "background_light" => [
+      ["--fl-surface-page-tint", "0%"]
+    ],
+    "background_dark" => [
+      ["--fl-surface-page-lift", "0%"]
+    ]
+  }
+
+  @doc """
+  Field baseline declaration pairs for the builder's inline applier.
+  """
+  def client_baseline_declarations do
+    @baseline_crank_declarations
   end
 
   @doc """

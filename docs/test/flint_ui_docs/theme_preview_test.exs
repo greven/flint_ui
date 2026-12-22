@@ -116,7 +116,22 @@ defmodule FlintUIDocs.ThemePreviewTest do
     assert ThemePreview.theme_settings("modern") == %{
              Preset.defaults()
              | theme: "modern",
-               body_font: "inter"
+               body_font: "space-grotesk",
+               heading_font: "space-grotesk",
+               code_font: "ibm-plex-mono",
+               radius: "0rem",
+               primary: "amber",
+               neutral: "stone",
+               focus: "outline",
+               motion: "none",
+               elevation: "flat",
+               button_variant: "solid",
+               button_uppercase: "true",
+               button_depth: "false",
+               card_variant: "solid",
+               card_depth: "false",
+               input_variant: "outlined",
+               tracking: "wide"
            }
 
     assert ThemePreview.theme_settings("default") == Preset.defaults()

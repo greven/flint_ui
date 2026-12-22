@@ -254,7 +254,8 @@
         inset-block: 0;
         inline-size: 40%;
         background: var(--fl-color-primary);
-        animation: fl-table-loading 1.2s var(--fl-ease-in-out) infinite;
+        animation: fl-table-loading var(--fl-motion-loop-duration, 1.2s) var(--fl-ease-in-out) infinite;
+        animation-play-state: var(--fl-motion-loop, running);
     }
 
     /* Markup mode has no generated header row, so the line sits at the table top. */

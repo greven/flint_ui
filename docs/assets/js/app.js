@@ -17,6 +17,9 @@
 // If you have dependencies that try to import CSS, esbuild will generate a separate `app.css` file.
 // To load it, simply add a second `<link>` to your `root.html.heex` file.
 
+// Apply stored theme custom properties and wire up preview event listeners.
+// Must run before LiveSocket connects so listeners catch the first events.
+import "./theme-init.js";
 // Include phoenix_html to handle method=PUT/DELETE in forms and buttons.
 import "phoenix_html";
 // Establish Phoenix Socket and LiveView configuration.

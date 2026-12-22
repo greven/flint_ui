@@ -9,260 +9,46 @@
     <link rel="stylesheet" href="/flint/jit.css" />
     <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
     </script>
+    <%!-- Critical path: set data-* attributes before first paint to prevent FOUC. --%>
     <script>
       (() => {
         const root = document.documentElement;
-        const defaults = <%= raw(JSON.encode!(FlintUIDocs.ThemePreview.defaults())) %>;
-        const neutralRamps = <%= raw(JSON.encode!(FlintUIDocs.ThemePreview.neutral_tokens())) %>;
-        const primaryHues = [
-          ...<%= raw(JSON.encode!(FlintUI.Palette.known_hue_names())) %>,
-          "neutral",
+        const defaults = <%= raw(JSON.encode!(Map.take(FlintUI.Preset.defaults(), [:scheme, :theme, :palette, :icon_set]))) %>;
+        const attrs = [
+          ["phx:scheme", "data-color-scheme", defaults.scheme],
+          ["phx:preset", "data-theme", defaults.theme],
+          ["phx:palette", "data-palette", defaults.palette],
+          ["phx:icon-set", "data-icon-set", defaults.icon_set],
         ];
-        const hueRoles = <%= raw(JSON.encode!(FlintUIDocs.ThemePreview.hue_fields())) %>;
-        const fonts = <%= raw(JSON.encode!(FlintUIDocs.ThemePreview.font_catalog())) %>;
-        const fontFields = {
-          body_font: "--fl-font-sans",
-          heading_font: "--fl-font-heading",
-          code_font: "--fl-font-mono",
-        };
-        const fontStorageKeys = {
-          body_font: "phx:body-font",
-          heading_font: "phx:heading-font",
-          code_font: "phx:code-font",
-        };
-        const neutralShades = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
-        const hueSuffixes = ["", "-on", "-text", "-soft", "-soft-border"];
-        const iconSets = ["lucide", "heroicons", "phosphor"];
-        const presetSchema = <%= raw(JSON.encode!(FlintUI.Preset.schema())) %>;
-        const crankDeclarations = <%= raw(JSON.encode!(FlintUI.Theme.CSS.client_declarations())) %>;
-        const crankFields = ["focus", "focus_color", "motion", "surface", "type_scale", "font_size", "tracking", "leading", "elevation", "background_light", "background_dark"];
-        const crankApplied = {};
-        const presetBase62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-        const sharedParams = window.location.pathname.endsWith("/themes")
-          ? new URLSearchParams(window.location.search)
-          : null;
-        const decodePreset = (code) => {
-          if (!code || code.length < 2 || code.length > <%= FlintUI.Preset.max_code_length() %> || code[0] !== presetSchema.version) {
-            return null;
+        for (const [key, attr, fallback] of attrs) {
+          if (root.hasAttribute(attr)) continue;
+          const stored = localStorage.getItem(key);
+          if (stored && stored !== fallback) {
+            root.setAttribute(attr, stored);
           }
-          let bits = 0;
-          for (const character of code.slice(1)) {
-            const digit = presetBase62.indexOf(character);
-            if (digit === -1) return null;
-            bits = bits * 62 + digit;
-          }
-          const settings = {};
-          let offset = 0;
-          for (const field of presetSchema.fields) {
-            const index = Math.floor(bits / 2 ** offset) % 2 ** field.bits;
-            settings[field.key] = field.values[index] ?? field.values[0];
-            offset += field.bits;
-          }
-          if (Math.floor(bits / 2 ** offset) !== 0) return null;
-          return settings;
-        };
-        const sharedPreset = sharedParams ? decodePreset(sharedParams.get("preset")) : null;
-        const shared = sharedPreset !== null;
-        const initialValue = (field, stored) =>
-          shared ? sharedPreset[field] ?? defaults[field] : stored;
-
-        const setScheme = (scheme, persist = true) => {
-          if (scheme === "system") {
-            if (persist) localStorage.removeItem("phx:scheme");
-            root.removeAttribute("data-color-scheme");
-          } else {
-            if (persist) localStorage.setItem("phx:scheme", scheme);
-            root.setAttribute("data-color-scheme", scheme);
-          }
-        };
-        const setPreset = (preset, persist = true) => {
-          if (!preset || preset === "default") {
-            if (persist) localStorage.removeItem("phx:preset");
-            root.removeAttribute("data-theme");
-          } else {
-            if (persist) localStorage.setItem("phx:preset", preset);
-            root.setAttribute("data-theme", preset);
-          }
-        };
-        const setPalette = (palette, persist = true) => {
-          if (!palette || palette === defaults.palette) {
-            if (persist) localStorage.removeItem("phx:palette");
-            root.removeAttribute("data-palette");
-          } else {
-            if (persist) localStorage.setItem("phx:palette", palette);
-            root.setAttribute("data-palette", palette);
-          }
-        };
-        const setIconSet = (iconSet, persist = true) => {
-          if (!iconSet || iconSet === "lucide" || !iconSets.includes(iconSet)) {
-            if (persist) localStorage.removeItem("phx:icon-set");
-            root.removeAttribute("data-icon-set");
-          } else {
-            if (persist) localStorage.setItem("phx:icon-set", iconSet);
-            root.setAttribute("data-icon-set", iconSet);
-          }
-        };
-        const setRadius = (radius, persist = true) => {
-          if (!radius || radius === defaults.radius) {
-            if (persist) localStorage.removeItem("phx:radius");
-            root.style.removeProperty("--fl-radius");
-          } else {
-            if (persist) localStorage.setItem("phx:radius", radius);
-            root.style.setProperty("--fl-radius", radius);
-          }
-        };
-        const setHueRole = (role, hue, persist = true) => {
-          if (!hue || hue === defaults[role] || !primaryHues.includes(hue)) {
-            if (persist) localStorage.removeItem(`phx:${role}`);
-            hueSuffixes.forEach((suffix) =>
-              root.style.removeProperty(`--fl-color-${role}${suffix}`),
-            );
-          } else {
-            if (persist) localStorage.setItem(`phx:${role}`, hue);
-            hueSuffixes.forEach((suffix) =>
-              root.style.setProperty(
-                `--fl-color-${role}${suffix}`,
-                `var(--fl-color-${hue}${suffix})`,
-              ),
-            );
-          }
-        };
-        const setNeutral = (neutral, persist = true) => {
-          if (!neutral || neutral === defaults.neutral || !neutralRamps[neutral]) {
-            if (persist) localStorage.removeItem("phx:neutral");
-            neutralShades.forEach((shade) =>
-              root.style.removeProperty(`--fl-color-gray-${shade}`),
-            );
-          } else {
-            if (persist) localStorage.setItem("phx:neutral", neutral);
-            Object.entries(neutralRamps[neutral]).forEach(([property, value]) =>
-              root.style.setProperty(property, value),
-            );
-          }
-        };
-        const ensureFontStylesheet = (id, font) => {
-          if (!font.stylesheet) return;
-          if (
-            [...document.querySelectorAll("link[data-fl-font]")].some(
-              (link) => link.dataset.flFont === id,
-            )
-          ) {
-            return;
-          }
-
-          const link = document.createElement("link");
-          link.rel = "stylesheet";
-          link.dataset.flFont = id;
-          link.href = font.stylesheet;
-          document.head.appendChild(link);
-        };
-        const setFont = (field, id, persist = true) => {
-          const property = fontFields[field];
-          const key = fontStorageKeys[field];
-          if (!property || !key) return;
-
-          const font = fonts[id];
-          if (font) ensureFontStylesheet(id, font);
-
-          if (!id || id === defaults[field] || !font || !font.stack) {
-            if (persist) localStorage.removeItem(key);
-            root.style.removeProperty(property);
-          } else {
-            if (persist) localStorage.setItem(key, id);
-            root.style.setProperty(property, font.stack);
-          }
-        };
-        // Token-layer cranks apply as inline custom properties, like radius and
-        // colors; the declarations come from the same mappings the presets render.
-        const setCrank = (field, value, persist = true) => {
-          const key = "phx:" + field.replaceAll("_", "-");
-          const declarations = crankDeclarations[field] || {};
-          (crankApplied[field] || []).forEach(([prop]) => root.style.removeProperty(prop));
-          const pairs = declarations[value] || [];
-          pairs.forEach(([prop, val]) => root.style.setProperty(prop, val));
-          crankApplied[field] = pairs;
-          if (persist) {
-            if (!value || value === defaults[field]) localStorage.removeItem(key);
-            else localStorage.setItem(key, value);
-          }
-        };
-        if (!root.hasAttribute("data-color-scheme")) {
-          setScheme(initialValue("scheme", localStorage.getItem("phx:scheme") || defaults.scheme));
         }
-        if (!root.hasAttribute("data-theme")) {
-          setPreset(initialValue("theme", localStorage.getItem("phx:preset") || defaults.theme));
-        }
-        if (!root.hasAttribute("data-palette")) {
-          setPalette(initialValue("palette", localStorage.getItem("phx:palette") || defaults.palette));
-        }
-        if (!root.hasAttribute("data-icon-set")) {
-          setIconSet(
-            initialValue("icon_set", localStorage.getItem("phx:icon-set") || defaults.icon_set),
-          );
-        }
-        setRadius(initialValue("radius", localStorage.getItem("phx:radius") || defaults.radius));
-        hueRoles.forEach((role) =>
-          setHueRole(
-            role,
-            initialValue(role, localStorage.getItem(`phx:${role}`) || defaults[role]),
-          ),
-        );
-        setNeutral(initialValue("neutral", localStorage.getItem("phx:neutral") || defaults.neutral));
-        Object.keys(fontFields).forEach((field) => {
-          const stored = localStorage.getItem(fontStorageKeys[field]) || defaults[field];
-          setFont(field, initialValue(field, stored));
-        });
-        crankFields.forEach((field) => {
-          const key = "phx:" + field.replaceAll("_", "-");
-          setCrank(field, initialValue(field, localStorage.getItem(key) || defaults[field]));
-        });
-
-        window.addEventListener("storage", (e) => {
-          if (e.key === "phx:scheme") setScheme(e.newValue || defaults.scheme);
-          if (e.key === "phx:preset") setPreset(e.newValue || defaults.theme);
-          if (e.key === "phx:palette") setPalette(e.newValue || defaults.palette);
-          if (e.key === "phx:icon-set") setIconSet(e.newValue || defaults.icon_set);
-          if (e.key === "phx:radius") setRadius(e.newValue || defaults.radius);
-          if (e.key === "phx:neutral") setNeutral(e.newValue || defaults.neutral);
-          hueRoles.forEach((role) => {
-            if (e.key === `phx:${role}`) {
-              setHueRole(role, e.newValue || defaults[role]);
-            }
-          });
-          Object.keys(fontFields).forEach((field) => {
-            if (e.key === fontStorageKeys[field]) {
-              setFont(field, e.newValue || defaults[field]);
-            }
-          });
-          crankFields.forEach((field) => {
-            const key = "phx:" + field.replaceAll("_", "-");
-            if (e.key === key) setCrank(field, e.newValue || defaults[field]);
-          });
-        });
-
-        const applyPreview = (settings, persist = true) => {
-          setScheme(settings.scheme, persist);
-          setPreset(settings.theme, persist);
-          setPalette(settings.palette, persist);
-          setIconSet(settings.icon_set, persist);
-          setRadius(settings.radius, persist);
-          hueRoles.forEach((role) => setHueRole(role, settings[role], persist));
-          setNeutral(settings.neutral, persist);
-          Object.keys(fontFields).forEach((field) => {
-            if (settings[field] !== undefined) setFont(field, settings[field], persist);
-          });
-          crankFields.forEach((field) => {
-            if (settings[field] !== undefined) setCrank(field, settings[field], persist);
-          });
-        };
-
-        window.addEventListener("phx:set-scheme", (e) => setScheme(e.detail));
-        window.addEventListener("phx:set-preset", (e) => setPreset(e.detail));
-        window.addEventListener("phx:set-palette", (e) => setPalette(e.detail));
-        window.addEventListener("phx:set-icon-set", (e) => setIconSet(e.detail));
-        window.addEventListener("phx:set-theme-preview", (e) => applyPreview(e.detail));
-        window.addEventListener("phx:preview-theme", (e) => applyPreview(e.detail, false));
       })();
+    </script>
+    <%!-- Data island for the deferred theme-init.js bundle. --%>
+    <script type="application/json" id="flint-theme-data">
+      <%= raw(JSON.encode!(%{
+        defaults: FlintUIDocs.ThemePreview.defaults(),
+        neutralRamps: FlintUIDocs.ThemePreview.neutral_tokens(),
+        primaryHues: FlintUI.Palette.known_hue_names() ++ ["neutral"],
+        hueRoles: FlintUIDocs.ThemePreview.hue_fields(),
+        fonts: FlintUIDocs.ThemePreview.font_catalog(),
+        fontFields: %{body_font: "--fl-font-sans", heading_font: "--fl-font-heading", code_font: "--fl-font-mono"},
+        fontStorageKeys: %{body_font: "phx:body-font", heading_font: "phx:heading-font", code_font: "phx:code-font"},
+        neutralShades: [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950],
+        hueSuffixes: ["", "-on", "-text", "-soft", "-soft-border"],
+        iconSets: ["lucide", "heroicons", "phosphor"],
+        presetSchema: FlintUI.Preset.schema(),
+        themePresets: FlintUIDocs.ThemePreview.theme_presets(),
+        crankDeclarations: FlintUI.Theme.CSS.client_declarations(),
+        crankBaselineDeclarations: FlintUI.Theme.CSS.client_baseline_declarations(),
+        crankFields: ["focus", "focus_color", "motion", "surface", "type_scale", "font_size", "tracking", "leading", "elevation", "background_light", "background_dark"],
+        maxCodeLength: FlintUI.Preset.max_code_length()
+      })) %>
     </script>
   </head>
   <body class="bg-default text-default antialiased">

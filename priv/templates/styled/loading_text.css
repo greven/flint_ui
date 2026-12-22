@@ -16,11 +16,13 @@
 
     [data-element="loading_text"][data-variant="dots"] [data-part="dot"] {
         opacity: 0;
-        animation: fl-loading-text-dot 1400ms linear infinite;
+        animation: fl-loading-text-dot var(--fl-motion-loop-duration, 1400ms) linear infinite;
+        animation-play-state: var(--fl-motion-loop, running);
     }
 
     [data-element="loading_text"][data-variant="blink"] [data-part="text"] {
-        animation: fl-loading-text-blink 2000ms ease-in-out infinite;
+        animation: fl-loading-text-blink var(--fl-motion-loop-duration, 2000ms) ease-in-out infinite;
+        animation-play-state: var(--fl-motion-loop, running);
     }
 
     /* The gradient carries the base color, so copy stays visible when the animation is disabled. */
@@ -39,7 +41,8 @@
         -webkit-background-clip: text;
         background-clip: text;
         -webkit-text-fill-color: transparent;
-        animation: fl-loading-text-shimmer 2000ms linear infinite;
+        animation: fl-loading-text-shimmer var(--fl-motion-loop-duration, 2000ms) linear infinite;
+        animation-play-state: var(--fl-motion-loop, running);
     }
 
     /* A flex row ignores template whitespace; real spaces are their own `white-space: pre` spans. */
@@ -54,7 +57,8 @@
         color: color-mix(in oklab, currentColor 55%, transparent);
         white-space: pre;
         transform-style: preserve-3d;
-        animation: fl-loading-text-wave 1000ms ease-in-out infinite;
+        animation: fl-loading-text-wave var(--fl-motion-loop-duration, 1000ms) ease-in-out infinite;
+        animation-play-state: var(--fl-motion-loop, running);
     }
 
     @media (prefers-reduced-motion: reduce) {

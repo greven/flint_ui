@@ -151,7 +151,8 @@
     /* `spin` keeps a fixed arc; `sweep` morphs the dash as it turns. */
     [data-element="progress_ring"][data-progress_ring][data-state="indeterminate"]
         > [data-part="svg"] {
-        animation: fl-progress-ring-spin 2s linear infinite;
+        animation: fl-progress-ring-spin var(--fl-motion-loop-duration, 2s) linear infinite;
+        animation-play-state: var(--fl-motion-loop, running);
     }
 
     [data-element="progress_ring"][data-progress_ring][data-state="indeterminate"]
@@ -164,7 +165,8 @@
     [data-element="progress_ring"][data-indeterminate="sweep"][data-progress_ring][data-state="indeterminate"]
         > [data-part="svg"]
         > [data-part="segment"] {
-        animation: fl-progress-ring-sweep 1.5s ease-in-out infinite;
+        animation: fl-progress-ring-sweep var(--fl-motion-loop-duration, 1.5s) ease-in-out infinite;
+        animation-play-state: var(--fl-motion-loop, running);
     }
 
     @keyframes fl-progress-ring-spin {

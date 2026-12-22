@@ -790,7 +790,8 @@
         > [data-part="load_more_icon"]
         > [data-load-more-spinner] {
         display: block;
-        animation: fl-spin 600ms linear infinite;
+        animation: fl-spin var(--fl-motion-loop-duration, 600ms) linear infinite;
+        animation-play-state: var(--fl-motion-loop, running);
     }
 
     [data-element="select"][data-select] > [data-part="content"] > [data-part="listbox"] > [data-part="load_more"] > [data-part="load_more_label"] {
@@ -832,7 +833,8 @@
         flex: none;
         inline-size: var(--_select-icon-size);
         block-size: var(--_select-icon-size);
-        animation: fl-spin 600ms linear infinite;
+        animation: fl-spin var(--fl-motion-loop-duration, 600ms) linear infinite;
+        animation-play-state: var(--fl-motion-loop, running);
     }
 
     [data-element="select"][data-select] > [data-part="content"] > [data-part="empty"] {

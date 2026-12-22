@@ -98,7 +98,8 @@
     }
 
     [data-element="indicator"][data-attention="pulse"] [data-element="badge"] {
-        animation: fl-indicator-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        animation: fl-indicator-pulse var(--fl-motion-loop-duration, 2s) cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        animation-play-state: var(--fl-motion-loop, running);
     }
 
     [data-element="indicator"][data-attention="ping"] [data-element="badge"] {
@@ -114,15 +115,18 @@
         background: var(--fl-ping-color, var(--fl-badge-color));
         opacity: 0.75;
         pointer-events: none;
-        animation: fl-indicator-ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+        animation: fl-indicator-ping var(--fl-motion-loop-duration, 1s) cubic-bezier(0, 0, 0.2, 1) infinite;
+        animation-play-state: var(--fl-motion-loop, running);
     }
 
     [data-element="indicator"][data-attention="bounce"] [data-element="badge"] {
-        animation: fl-indicator-bounce 2s ease-in-out infinite;
+        animation: fl-indicator-bounce var(--fl-motion-loop-duration, 2s) ease-in-out infinite;
+        animation-play-state: var(--fl-motion-loop, running);
     }
 
     [data-element="indicator"][data-attention="heartbeat"] [data-element="badge"] {
-        animation: fl-indicator-heartbeat 1.3s ease-in-out infinite;
+        animation: fl-indicator-heartbeat var(--fl-motion-loop-duration, 1.3s) ease-in-out infinite;
+        animation-play-state: var(--fl-motion-loop, running);
     }
 
     @keyframes fl-indicator-pulse {

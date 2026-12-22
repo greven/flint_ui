@@ -35,10 +35,6 @@ defmodule FlintUI.Theme do
 
   @themes [
     %{
-      name: :modern,
-      settings: %{body_font: "inter"}
-    },
-    %{
       name: :mono,
       settings: %{
         body_font: "geist",
@@ -47,6 +43,28 @@ defmodule FlintUI.Theme do
         focus_color: "primary",
         radius: "0.75rem",
         button_variant: "solid"
+      }
+    },
+    %{
+      name: :modern,
+      settings: %{
+        body_font: "space-grotesk",
+        heading_font: "space-grotesk",
+        code_font: "ibm-plex-mono",
+        radius: "0rem",
+        primary: "amber",
+        neutral: "stone",
+        focus: "outline",
+        focus_color: "primary",
+        motion: "reduced",
+        elevation: "flat",
+        button_variant: "solid",
+        button_uppercase: "true",
+        button_depth: "false",
+        card_variant: "solid",
+        card_depth: "false",
+        input_variant: "outlined",
+        tracking: "wide"
       }
     }
   ]

@@ -113,6 +113,10 @@
     --fl-duration-fast: 150ms;
     --fl-duration-base: 200ms;
     --fl-duration-slow: 300ms;
+    /* Looping animations (spinners, shimmer, pulse) read these. The motion
+     * crank sets `--fl-motion-loop: paused` for `none` and overrides
+     * `--fl-motion-loop-duration` for `reduced`. */
+    --fl-motion-loop: running;
     --fl-ease-out: cubic-bezier(0, 0, 0.2, 1);
     --fl-ease-in: cubic-bezier(0.4, 0, 1, 1);
     --fl-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);

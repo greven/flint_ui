@@ -52,8 +52,13 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
   end
 
   # Selecting a preset applies its complete settings, resetting other fields.
-  defp apply_setting(_expected, :theme, value),
-    do: FlintUIDocs.ThemePreview.theme_settings(value)
+  # Scheme and icon set are user preferences that persist across presets.
+  defp apply_setting(expected, :theme, value) do
+    value
+    |> FlintUIDocs.ThemePreview.theme_settings()
+    |> Map.put(:scheme, expected.scheme)
+    |> Map.put(:icon_set, expected.icon_set)
+  end
 
   defp apply_setting(expected, field, value), do: Map.put(expected, field, value)
 
@@ -373,31 +378,42 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     refute has_element?(view, ~s(#themes-type-scale[checked]))
   end
 
-  test "selecting a theme applies its complete settings", %{conn: conn} do
+  test "selecting a theme applies its settings but preserves scheme and icon set", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/themes")
 
+    # Set a non-default scheme and icon set first — these must survive theme switches.
+    expected = set_setting(view, @defaults, "themes-scheme", :scheme, "dark")
+    expected = set_setting(view, expected, "themes-icon-set", :icon_set, "heroicons")
+
     # Tweak fields first so the reset is observable.
-    expected = set_setting(view, @defaults, "themes-radius", :radius, "0.5rem")
+    expected = set_setting(view, expected, "themes-radius", :radius, "0.5rem")
     expected = set_setting(view, expected, "themes-primary", :primary, "violet")
 
     expected = set_setting(view, expected, "themes-theme", :theme, "mono")
-    assert expected == FlintUIDocs.ThemePreview.theme_settings("mono")
     assert expected.radius == "0.75rem"
     assert expected.primary == "neutral"
     assert expected.body_font == "geist"
     assert expected.button_variant == "solid"
+    # Scheme and icon set are preserved, not reset by the preset.
+    assert expected.scheme == "dark"
+    assert expected.icon_set == "heroicons"
     assert has_element?(view, ~s(#themes-radius input[type="hidden"][value="0.75rem"]))
     assert has_element?(view, ~s(#themes-primary input[type="hidden"][value="neutral"]))
+    assert has_element?(view, ~s(#themes-scheme input[type="hidden"][value="dark"]))
     assert trigger_text(view, "themes-typography") == "Geist"
 
     expected = set_setting(view, expected, "themes-theme", :theme, "modern")
-    assert expected == FlintUIDocs.ThemePreview.theme_settings("modern")
-    assert expected.primary == "blue"
-    assert expected.radius == "0.25rem"
-    assert expected.body_font == "inter"
+    assert expected.primary == "amber"
+    assert expected.radius == "0rem"
+    assert expected.body_font == "space-grotesk"
+    assert expected.scheme == "dark"
+    assert expected.icon_set == "heroicons"
 
     expected = set_setting(view, expected, "themes-theme", :theme, "default")
-    assert expected == @defaults
+    assert expected.scheme == "dark"
+    assert expected.icon_set == "heroicons"
+    assert expected.radius == @defaults.radius
+    assert expected.primary == @defaults.primary
   end
 
   test "generates a share URL with a short preset code", %{conn: conn} do
