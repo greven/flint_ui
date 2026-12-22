@@ -11,7 +11,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
     %{value: "phosphor", label: "Phosphor", icon: "ph-phosphor-logo-duotone"}
   ]
 
-  # Fixed Lucide glyphs per preset, kept in the LiveView so Tailwind scans them.
+  # Fixed Lucide glyphs per preset, kept in the LiveView so the JIT scans them.
   @theme_icons %{
     "custom" => "ph-palette-duotone",
     "default" => "ph-fire-duotone",

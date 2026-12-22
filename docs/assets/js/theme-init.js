@@ -273,6 +273,19 @@
   });
 
   // --- LiveView preview events ---
+  // Server-rendered fields (rendered as data-* attributes by the LiveView, not
+  // CSS) cannot be applied here; the ThemesLive hook restores them from these
+  // keys on mount, so commits must persist them for a refresh to round-trip.
+  const serverFields = [
+    "size",
+    "button_variant",
+    "button_depth",
+    "button_uppercase",
+    "card_variant",
+    "card_depth",
+    "input_variant",
+  ];
+
   const applyPreview = (settings, persist = true) => {
     setScheme(settings.scheme, persist);
     setPreset(settings.theme, persist);
@@ -286,6 +299,12 @@
     });
     crankFields.forEach((field) => {
       if (settings[field] !== undefined) setCrank(field, settings[field], persist, true);
+    });
+    serverFields.forEach((field) => {
+      if (!persist || settings[field] === undefined) return;
+      const key = "phx:" + field.replaceAll("_", "-");
+      if (settings[field] === defaults[field]) localStorage.removeItem(key);
+      else localStorage.setItem(key, settings[field]);
     });
   };
 

@@ -15,9 +15,8 @@ config :flint_ui_docs, FlintUIDocsWeb.Endpoint,
   debug_errors: true,
   secret_key_base: "1FCwcix0xJYEIO2ZD8BetxhK0YzV3/NxSRV6U8MyEqCaAA8JQmVBo8ZOhuNcd+K6",
   watchers: [
-    esbuild: {Esbuild, :install_and_run, [:flint_ui_docs, ~w(--sourcemap=inline --watch)]},
-    tailwind: {Tailwind, :install_and_run, [:flint_ui_docs, ~w(--watch)]},
-    # Build the library's JS bundle (../priv/static/flint.js) on change.
+    esbuild: {Esbuild, :install_and_run, [:docs, ~w(--sourcemap=inline --watch)]},
+    esbuild_css: {Esbuild, :install_and_run, [:css, ~w(--sourcemap=inline --watch)]},
     node: ["build.mjs", "--watch", cd: "../assets"]
   ]
 

@@ -39,22 +39,16 @@ config :flint_ui_docs, FlintUIDocsWeb.Mailer, adapter: Swoosh.Adapters.Local
 # Configure esbuild (the version is required)
 config :esbuild,
   version: "0.25.4",
-  flint_ui_docs: [
+  docs: [
     args:
       ~w(js/app.js --bundle --target=es2022 --outdir=../priv/static/assets/js --external:/fonts/* --external:/images/* --alias:@=.),
     cd: Path.expand("../assets", __DIR__),
     env: %{"NODE_PATH" => [Path.expand("../deps", __DIR__), Mix.Project.build_path()]}
-  ]
-
-# Configure tailwind (the version is required)
-config :tailwind,
-  version: "4.3.5",
-  flint_ui_docs: [
-    args: ~w(
-      --input=assets/css/app.css
-      --output=priv/static/assets/css/app.css
-    ),
-    cd: Path.expand("..", __DIR__),
+  ],
+  css: [
+    args:
+      ~w(css/app.css --bundle --outdir=../priv/static/assets/css --external:/fonts/* --external:/images/*),
+    cd: Path.expand("../assets", __DIR__),
     env: %{"NODE_PATH" => [Path.expand("../deps", __DIR__), Mix.Project.build_path()]}
   ]
 
@@ -71,7 +65,8 @@ config :phoenix, :json_library, JSON
 config :flint_ui, :jit,
   mode: :jit,
   runtime: true,
-  sources: ["lib"]
+  sources: ["lib"],
+  icon_sets: [:heroicons, :lucide_icons, :phosphor_icons]
 
 # The docs preview switches between all three semantic icon sets. Most apps
 # should list only the set or sets they ship.

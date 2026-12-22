@@ -16,7 +16,7 @@ def <%= @name %>(assigns) do
   assigns = assign(assigns, :color, assigns.color || intent || "neutral")
 
 <%= @color %>
-  # `intent_icon/1` picks these at runtime, so Tailwind cannot discover them by
+  # `intent_icon/1` picks these at runtime, so the JIT cannot discover them by
   # scanning the wrapper. Keep the class names literal for the scanner:
   # fl-icon-info fl-icon-success fl-icon-caution fl-icon-error
   intent_icon =

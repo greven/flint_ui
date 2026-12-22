@@ -18,7 +18,10 @@ defmodule FlintUI.JIT.Variants do
     "rtl" => 6,
     "ltr" => 7,
     "dark" => 8,
-    "light" => 9
+    "light" => 9,
+    "phx-click-loading" => 10,
+    "phx-submit-loading" => 11,
+    "phx-change-loading" => 12
   }
 
   def parse(token) do
@@ -206,8 +209,17 @@ defmodule FlintUI.JIT.Variants do
         state == "rtl" -> dual(selectors, ~s([dir="rtl"]))
         state == "ltr" -> dual(selectors, ~s([dir="ltr"]))
         String.starts_with?(state, "data-") -> dual(selectors, attribute_selector(state))
+        String.starts_with?(state, "phx-") -> phx_loading(selectors, state)
         true -> selectors
       end
+    end)
+  end
+
+  # LiveView loading classes are applied both on the element itself and on
+  # ancestors, so each variant emits both `.phx-*-loading&` and `.phx-*-loading &`.
+  defp phx_loading(selectors, state) do
+    Enum.flat_map(selectors, fn selector ->
+      ["." <> state <> selector, "." <> state <> " " <> selector]
     end)
   end
 

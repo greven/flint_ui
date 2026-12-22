@@ -4,14 +4,13 @@ defmodule FlintUIDocs.Theme do
 
   The docs app imports the theme as `./flint.css`. Keeping a copy inside
   `docs/assets/css` (rather than importing the library's `priv/static/flint.css`
-  across projects) means the Tailwind watcher rebuilds whenever the theme
+  across projects) means the file watcher rebuilds whenever the theme
   changes. The copy is derived at compile time and from `FlintUIDocs.ThemeWatcher`
   in dev.
 
-  The color theme is **not** generated at build time. The docs map FlintUI's
-  semantic role scales onto the site's Tailwind `--color-*` variables in
-  `app.css`, after the theme import. This mirrors the consumer contract:
-  generated base theme, then site-owned color tokens and overrides in the app
+  The color theme is **not** generated at build time. FlintUI's semantic role
+  scales are used directly via `--fl-*` custom properties. This mirrors the
+  consumer contract: generated base theme, then site-owned overrides in the app
   stylesheet.
 
   Utilities are not written here. The docs app dogfoods the JIT endpoint at

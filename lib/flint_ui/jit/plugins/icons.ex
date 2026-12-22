@@ -31,9 +31,13 @@ defmodule FlintUI.JIT.Plugins.Icons do
       @impl true
       def resolve(base) do
         if source_dir() do
-          unquote(set)
-          |> FlintUI.Icons.generate_css(source_dir: source_dir(), classes: [base])
-          |> FlintUI.JIT.CSS.parse()
+          case unquote(set)
+               |> FlintUI.Icons.generate_css(source_dir: source_dir(), classes: [base])
+               |> FlintUI.JIT.CSS.parse() do
+            # An empty match must fall through to the next plugin
+            [] -> nil
+            rules -> rules
+          end
         end
       end
 
@@ -69,7 +73,7 @@ defmodule FlintUI.JIT.Plugins.Icons do
         dir =
           Map.get(overrides, unquote(set)) ||
             try do
-              FlintUI.Icons.deps_path(unquote(set))
+              FlintUI.Icons.semantic_dir(unquote(set))
             rescue
               _ -> nil
             end

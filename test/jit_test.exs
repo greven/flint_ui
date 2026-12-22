@@ -49,6 +49,19 @@ defmodule FlintUI.JITTest do
     assert css =~ "@layer base, components, utilities, focus;"
   end
 
+  test "LiveView loading variants match the element and its ancestors" do
+    css = compile("phx-click-loading:fl-opacity-50")
+
+    assert css =~
+             ".phx-click-loading.phx-click-loading\\:fl-opacity-50, .phx-click-loading .phx-click-loading\\:fl-opacity-50 { opacity: 0.5 }"
+
+    css = compile("phx-submit-loading:fl-hidden")
+    assert css =~ ".phx-submit-loading .phx-submit-loading\\:fl-hidden"
+
+    css = compile("phx-change-loading:fl-hidden")
+    assert css =~ ".phx-change-loading .phx-change-loading\\:fl-hidden"
+  end
+
   test "static mode emits every base utility without variants" do
     css = JIT.build(config(mode: :static))
 

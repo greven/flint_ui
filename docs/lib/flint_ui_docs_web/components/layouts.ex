@@ -38,7 +38,7 @@ defmodule FlintUIDocsWeb.Layouts do
   def app(assigns) do
     ~H"""
     <.shell id="docs-shell" layout="app" surface="transparent" container>
-      <:header class="sticky top-0 z-20">
+      <:header class="fl-sticky fl-top-0 fl-z-20">
         <.site_header />
       </:header>
 

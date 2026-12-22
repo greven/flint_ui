@@ -25,6 +25,10 @@ defmodule FlintUI.Utilities do
   `prefers-color-scheme`. They are standalone and do not compose with
   breakpoints or other state variants.
 
+  LiveView loading variants (`phx-click-loading:`, `phx-submit-loading:`,
+  `phx-change-loading:`) match when the element or an ancestor carries the
+  corresponding `.phx-*-loading` class, e.g. `phx-click-loading:fl-opacity-50`.
+
   Margins also accept a negative step with a leading hyphen (`-fl-m-md`); zero
   and `auto` have no negative form. Padding and gap stay non-negative.
 

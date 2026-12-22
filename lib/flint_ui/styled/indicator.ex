@@ -68,7 +68,7 @@ defmodule FlintUI.Styled.Indicator do
           values: ~w(none pulse ping bounce heartbeat),
           default: "none",
           doc:
-            "An optional animation that draws attention to the badge. `pulse` fades the badge like Tailwind's `animate-pulse`, `ping` scales a filled halo behind the badge, `bounce` gives the badge a short vertical hop, and `heartbeat` gives it a double scale beat. All stop under `prefers-reduced-motion`."
+            "An optional animation that draws attention to the badge. `pulse` fades the badge, `ping` scales a filled halo behind the badge, `bounce` gives the badge a short vertical hop, and `heartbeat` gives it a double scale beat. All stop under `prefers-reduced-motion`."
         )
       ],
       content_attrs: [

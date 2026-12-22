@@ -5,7 +5,7 @@ defmodule FlintUIDocs.ThemeWatcher do
 
   The library lives in a sibling project, so its `priv/templates` and utility
   source are outside the docs' asset pipeline. Watching them here and rewriting
-  the docs' copies lets the Tailwind watcher rebuild the stylesheet without a
+  the docs' copies lets the file watcher pick up changes without a
   server restart.
   """
 

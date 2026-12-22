@@ -41,26 +41,25 @@ defmodule FlintUIDocs.MixProject do
   defp deps do
     [
       {:flint_ui, path: ".."},
-      {:phoenix, "~> 1.8.18"},
+      {:phoenix, "~> 1.8.19"},
       {:phoenix_html, "~> 4.4"},
-      {:phoenix_live_view, "~> 1.2.16"},
+      {:phoenix_live_view, "~> 1.2.18"},
       {:phoenix_live_reload, "~> 1.2", only: :dev},
       {:swoosh, "~> 1.16"},
       {:req, "~> 0.7"},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
-      {:dns_cluster, "~> 0.2.0"},
+      {:dns_cluster, "~> 0.3"},
       {:bandit, "~> 1.5"},
       {:gettext, "~> 1.0"},
       {:mdex, "~> 0.15"},
       {:file_system, "~> 1.1"},
       {:lazy_html, ">= 0.1.0", only: :test},
       {:esbuild, "~> 0.10", runtime: Mix.env() == :dev},
-      {:tailwind, "~> 0.5", runtime: Mix.env() == :dev},
       {:igniter, "~> 0.9", only: [:dev, :test]},
       {:lucide_icons,
        github: "lucide-icons/lucide",
-       tag: "1.91.0",
+       tag: "1.95.0",
        sparse: "icons",
        app: false,
        compile: false,
@@ -98,13 +97,9 @@ defmodule FlintUIDocs.MixProject do
   defp aliases do
     [
       setup: ["deps.get", "assets.setup", "assets.build"],
-      "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
-      "assets.build": ["flint.jit", "compile", "tailwind flint_ui_docs", "esbuild flint_ui_docs"],
-      "assets.deploy": [
-        "tailwind flint_ui_docs --minify",
-        "esbuild flint_ui_docs --minify",
-        "phx.digest"
-      ],
+      "assets.setup": ["esbuild.install --if-missing"],
+      "assets.build": ["flint.jit", "compile", "esbuild docs", "esbuild css"],
+      "assets.deploy": ["esbuild docs --minify", "esbuild css --minify", "phx.digest"],
       precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]
     ]
   end

@@ -646,6 +646,11 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
   test "restores, undoes, redoes, resets, and randomizes settings", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/themes")
 
+    # Mirrors the localStorage state a real browser produces: theme-init.js
+    # persists every field on commit, including the server-rendered ones
+    # (size, button_variant, ...), which the ThemesPreview hook reads back on
+    # mount and pushes as themes_restore. Keep these keys in sync with the
+    # serverFields list in assets/js/theme-init.js.
     stored = %{
       "scheme" => "dark",
       "theme" => "mono",
