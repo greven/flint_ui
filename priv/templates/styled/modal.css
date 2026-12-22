@@ -63,13 +63,17 @@
         overscroll-behavior: contain;
     }
 
-    /* The body scrolls, so the divider lives on the header. */
-    [data-element="modal"] [data-element="card"][data-card][data-body="divided"] > [data-part="body"]:not(:first-child) > [data-part="section"]:first-child {
+    [data-element="modal"]
+        [data-element="card"][data-card][data-orientation="vertical"][data-body="divided"]
+        > [data-part="body"]:not(:first-child)
+        > [data-part="section"]:first-child:not([data-divided="false"]) {
         border-block-start: 0;
+        padding-block-start: 0;
     }
 
     [data-element="modal"] [data-element="card"][data-card][data-body="divided"] > [data-part="header"] {
         border-block-end: 1px solid var(--fl-card-border, var(--fl-color-border));
+        padding-block-end: calc(var(--fl-card-spacing, calc(var(--fl-spacing) * 5)) - var(--fl-spacing));
     }
 
     [data-element="modal"] [data-element="card"] > [data-part="header"] > [data-part="title"] {

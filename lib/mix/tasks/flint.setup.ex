@@ -93,25 +93,42 @@ if Code.ensure_loaded?(Igniter) do
       options = igniter.args.options
 
       if options[:interactive] do
+        Prompt.header("FlintUI setup")
+        tailwind_asked? = not Keyword.has_key?(options, :tailwind)
+        total = if tailwind_asked?, do: 2, else: 1
+
         tailwind? =
-          if Keyword.has_key?(options, :tailwind) do
-            options[:tailwind] == true
-          else
+          if tailwind_asked? do
+            Prompt.step(1, total)
             Prompt.confirm("Does your app use Tailwind CSS?", tailwind_detected?(igniter))
+          else
+            options[:tailwind] == true
           end
 
-        sets =
-          Prompt.multiselect(
-            "Which icon sets do you want?",
-            icon_menu(),
-            ["lucide"]
-          )
+        Prompt.step(if(tailwind_asked?, do: 2, else: 1), total)
+        sets = Prompt.multiselect("Which icon sets do you want?", icon_menu(), ["lucide"])
 
+        Prompt.summary("Your setup", summary_rows(tailwind?, sets, options))
         {Keyword.put(options, :tailwind, tailwind?), sets}
       else
         {options, []}
       end
     end
+
+    defp summary_rows(tailwind?, sets, options) do
+      labels = Map.new(icon_menu(), fn {label, cli} -> {cli, label} end)
+
+      [
+        {"Tailwind", if(tailwind?, do: "yes", else: "no")},
+        {"Icon sets",
+         if(sets == [], do: "none", else: Enum.map_join(sets, ", ", &Map.fetch!(labels, &1)))},
+        {"Icons mode", icons_mode_label(tailwind?, utility_mode(options))}
+      ]
+    end
+
+    defp icons_mode_label(true, _mode), do: "Tailwind plugins"
+    defp icons_mode_label(false, :jit), do: "JIT plugins"
+    defp icons_mode_label(false, _mode), do: "Plain CSS"
 
     defp icon_menu do
       Enum.map(Icons.sets(), fn set -> {Icons.get!(set).label, Icons.cli_name(set)} end)

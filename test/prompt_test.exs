@@ -12,6 +12,34 @@ defmodule FlintUI.PromptTest do
 
   defp answer(input), do: send(self(), {:mix_shell_input, :prompt, input})
 
+  test "header prints the title" do
+    Prompt.header("FlintUI setup")
+    assert_received {:mix_shell, :info, ["FlintUI setup"]}
+  end
+
+  test "step prints an indicator" do
+    Prompt.step(1, 2)
+    assert_received {:mix_shell, :info, ["Step 1 of 2"]}
+  end
+
+  test "hint prints plain text in tests" do
+    Prompt.hint("Enter numbers")
+    assert_received {:mix_shell, :info, ["Enter numbers"]}
+  end
+
+  test "summary falls back to a plain list in tests" do
+    Prompt.summary("Your setup", [{"Tailwind", "yes"}, {"Icon sets", "Lucide"}])
+    assert_received {:mix_shell, :info, ["Your setup:"]}
+    assert_received {:mix_shell, :info, ["  Tailwind: yes"]}
+    assert_received {:mix_shell, :info, ["  Icon sets: Lucide"]}
+  end
+
+  test "multiselect marks default options in the menu" do
+    answer("1")
+    Prompt.multiselect("Pick", [{"A", :a}, {"B", :b}], [:b])
+    assert_received {:mix_shell, :info, ["  2. B (default)"]}
+  end
+
   test "confirm takes the default on empty input" do
     answer("")
     assert Prompt.confirm("Continue?") == true

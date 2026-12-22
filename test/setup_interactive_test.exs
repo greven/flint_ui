@@ -60,6 +60,12 @@ defmodule FlintUI.SetupInteractiveTest do
       |> compose(["--interactive"], ["n", "1, 3"])
       |> apply_igniter!()
 
+    assert_received {:mix_shell, :info, ["FlintUI setup"]}
+    assert_received {:mix_shell, :info, ["Your setup:"]}
+    assert_received {:mix_shell, :info, ["  Tailwind: no"]}
+    assert_received {:mix_shell, :info, ["  Icon sets: Heroicons, Phosphor"]}
+    assert_received {:mix_shell, :info, ["  Icons mode: JIT plugins"]}
+
     config = content(igniter, "config/config.exs")
     assert config =~ "mode: :jit"
     assert config =~ "icon_sets"
