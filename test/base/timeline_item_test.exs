@@ -57,8 +57,18 @@ defmodule FlintUI.Base.TimelineItemTest do
     assert TestDOM.attr(document, ~s([data-part="marker"]), "aria-hidden") == "true"
     assert TestDOM.attr(document, ~s([data-part="marker"]), "data-filled") == nil
     assert TestDOM.count(document, ~s([data-part="connector"])) == 2
-    assert TestDOM.attr(document, ~s([data-part="connector"][data-connector="start"]), "aria-hidden") == "true"
-    assert TestDOM.attr(document, ~s([data-part="connector"][data-connector="end"]), "aria-hidden") == "true"
+
+    assert TestDOM.attr(
+             document,
+             ~s([data-part="connector"][data-connector="start"]),
+             "aria-hidden"
+           ) == "true"
+
+    assert TestDOM.attr(
+             document,
+             ~s([data-part="connector"][data-connector="end"]),
+             "aria-hidden"
+           ) == "true"
 
     assert TestDOM.text(document, ~s([data-part="title"])) == "Project kickoff"
     assert TestDOM.empty?(document, ~s([data-part="opposite"]))

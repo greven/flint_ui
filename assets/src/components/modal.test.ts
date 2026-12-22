@@ -32,6 +32,7 @@ function setup(options: SetupOptions = {}) {
 
   document.body.innerHTML = `
     <button id="opener">Open</button>
+    <button id="toggle" data-modal-toggle="modal">Menu</button>
     <dialog
       id="modal"
       data-element="modal"
@@ -62,6 +63,7 @@ function setup(options: SetupOptions = {}) {
 
   const el = document.getElementById("modal") as unknown as HTMLDialogElement;
   const opener = document.getElementById("opener") as HTMLButtonElement;
+  const toggle = document.getElementById("toggle") as HTMLElement;
   const view = {
     isDead: false,
     liveSocket: { transitions: { addAsyncTransition: vi.fn() } },
@@ -82,10 +84,14 @@ function setup(options: SetupOptions = {}) {
   hook.mounted();
   mounted.push(hook);
 
-  return { el, opener, hook, js, pushEvent, view };
+  return { el, opener, toggle, hook, js, pushEvent, view };
 }
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+function click(element: HTMLElement) {
+  element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+}
 
 
 function escape(element: HTMLElement) {
@@ -115,6 +121,93 @@ describe("Modal hook", () => {
     expect(el.dataset.state).toBe("closed");
     expect(el.hasAttribute("open")).toBe(false);
     expect(document.documentElement.style.overflow).toBe("");
+  });
+
+  it("wires a matching toggle and starts closed", () => {
+    const { el, toggle } = setup();
+
+    expect(el.dataset.state).toBe("closed");
+    expect(toggle.getAttribute("aria-controls")).toBe("modal");
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("opens from a toggle, moves focus, and locks scroll", () => {
+    const { el, toggle } = setup();
+
+    toggle.focus();
+    click(toggle);
+
+    expect(el.dataset.state).toBe("open");
+    expect(el.hasAttribute("open")).toBe(true);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(document.activeElement?.id).toBe("inside");
+    expect(document.documentElement.style.overflow).toBe("hidden");
+  });
+
+  it("closes from the toggle and restores focus", async () => {
+    const { el, toggle } = setup();
+
+    toggle.focus();
+    click(toggle);
+    click(toggle);
+    await flush();
+
+    expect(el.dataset.state).toBe("closed");
+    expect(el.hasAttribute("open")).toBe(false);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(toggle);
+    expect(document.documentElement.style.overflow).toBe("");
+  });
+
+  it("ignores a toggle that targets a different id", () => {
+    const { el, hook } = setup();
+
+    const other = document.createElement("button");
+    other.setAttribute("data-modal-toggle", "other");
+    document.body.appendChild(other);
+    hook.updated();
+
+    click(other);
+
+    expect(el.dataset.state).toBe("closed");
+    expect(other.getAttribute("aria-expanded")).toBeNull();
+  });
+
+  it("syncs the toggle when the server opened input changes", async () => {
+    const { el, hook, toggle } = setup();
+
+    el.dataset.opened = "true";
+    hook.updated();
+
+    expect(el.dataset.state).toBe("open");
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+
+    el.dataset.opened = "false";
+    hook.updated();
+    await flush();
+
+    expect(el.dataset.state).toBe("closed");
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("pushes the configured server events when toggled from a control", async () => {
+    const { toggle, pushEvent } = setup({
+      onOpen: "opened",
+      onClose: "closed",
+      onToggle: "toggled",
+    });
+
+    click(toggle);
+
+    expect(pushEvent).toHaveBeenCalledWith("opened", { id: "modal", open: true });
+    expect(pushEvent).toHaveBeenCalledWith("toggled", { id: "modal", open: true });
+
+    pushEvent.mockClear();
+    click(toggle);
+    await flush();
+
+    expect(pushEvent).toHaveBeenCalledWith("closed", { id: "modal", open: false });
+    expect(pushEvent).toHaveBeenCalledWith("toggled", { id: "modal", open: false });
   });
 
   it("opens on the command, focuses into the dialog, and locks scroll", () => {

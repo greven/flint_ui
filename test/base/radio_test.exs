@@ -100,6 +100,7 @@ defmodule FlintUI.Base.RadioTest do
 
     assert TestDOM.attr(document, @root, "data-invalid") == ""
     assert TestDOM.attr(document, @control, "aria-invalid") == "true"
+
     assert TestDOM.attr(document, @control, "aria-describedby") ==
              "plan-pro-description plan-pro-error-1"
 

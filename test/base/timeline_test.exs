@@ -23,7 +23,13 @@ defmodule FlintUI.Base.TimelineTest do
 
     def labelled(assigns) do
       ~H"""
-      <.timeline label="Order history" orientation="horizontal" marker_placement="alternate" marker_alignment="center" content_alignment="end">
+      <.timeline
+        label="Order history"
+        orientation="horizontal"
+        marker_placement="alternate"
+        marker_alignment="center"
+        content_alignment="end"
+      >
         <.timeline_item>
           <:title>Order placed</:title>
         </.timeline_item>
@@ -55,7 +61,8 @@ defmodule FlintUI.Base.TimelineTest do
   test "renders the items inside the list" do
     document = render(&TestComponent.default/1)
 
-    assert TestDOM.count(document, ~s([data-element="timeline"] > [data-element="timeline_item"])) == 2
+    assert TestDOM.count(document, ~s([data-element="timeline"] > [data-element="timeline_item"])) ==
+             2
   end
 
   test "maps layout props to data hooks and sets the accessible name" do

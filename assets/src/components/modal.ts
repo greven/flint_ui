@@ -30,6 +30,7 @@ export class Modal extends FlintHook {
   private scrollLocked = false;
   private opener: HTMLElement | null = null;
   private pointerDownOnBackdrop = false;
+  private toggleEls: HTMLElement[] = [];
 
   private syncedOpened = false;
   private generation = 0;
@@ -50,6 +51,37 @@ export class Modal extends FlintHook {
 
   private setState(state: ModalState): void {
     this.js().setAttribute(this.el, "data-state", state);
+    this.syncToggles();
+  }
+
+  private findToggles(): HTMLElement[] {
+    return Array.from(document.querySelectorAll<HTMLElement>("[data-modal-toggle]")).filter(
+      (toggle) => {
+        const value = toggle.getAttribute("data-modal-toggle");
+        return value === this.el.id || (value === "" && this.el.contains(toggle));
+      },
+    );
+  }
+
+  private bindToggles(): void {
+    for (const toggle of this.toggleEls) {
+      toggle.removeEventListener("click", this.handleToggle);
+    }
+
+    this.toggleEls = this.findToggles();
+
+    for (const toggle of this.toggleEls) {
+      toggle.addEventListener("click", this.handleToggle);
+    }
+
+    this.syncToggles();
+  }
+
+  private syncToggles(): void {
+    for (const toggle of this.toggleEls) {
+      if (this.el.id) this.js().setAttribute(toggle, "aria-controls", this.el.id);
+      this.js().setAttribute(toggle, "aria-expanded", this.state === "open" ? "true" : "false");
+    }
   }
 
   private dispatch(event: Events, detail?: Record<string, unknown>): void {
@@ -197,6 +229,16 @@ export class Modal extends FlintHook {
     this.hide({ emit: true });
   };
 
+  private handleToggle = (event: Event): void => {
+    event.preventDefault();
+
+    if (this.state === "open") {
+      this.hide({ emit: true });
+    } else {
+      this.show({ emit: true });
+    }
+  };
+
   protected commands() {
     return {
       open: (_payload: Record<string, unknown>, context: { notify: boolean }) => {
@@ -222,6 +264,7 @@ export class Modal extends FlintHook {
     super.mounted();
 
     this.readConfig();
+    this.bindToggles();
     this.syncedOpened = this.serverOpened();
     this.setState("closed");
 
@@ -258,6 +301,8 @@ export class Modal extends FlintHook {
     }
 
     if (this.state === "open") this.syncScrollLock();
+
+    this.bindToggles();
   }
 
   destroyed() {
@@ -267,6 +312,10 @@ export class Modal extends FlintHook {
     this.el.removeEventListener("close", this.handleNativeClose);
     this.el.removeEventListener("pointerdown", this.handlePointerDown);
     this.el.removeEventListener("click", this.handleClick);
+
+    for (const toggle of this.toggleEls) {
+      toggle.removeEventListener("click", this.handleToggle);
+    }
 
     super.destroyed();
 

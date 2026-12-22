@@ -90,7 +90,8 @@ defmodule FlintUI.Styled.TimelineTest do
     items = LazyHTML.query(document, ~s([data-element="timeline_item"]))
     second = Enum.at(items, 1)
 
-    assert LazyHTML.query(second, "[data-part='marker'] [data-element='icon'].lucide-palette") != []
+    assert LazyHTML.query(second, "[data-part='marker'] [data-element='icon'].lucide-palette") !=
+             []
 
     assert LazyHTML.attribute(LazyHTML.query(second, "[data-part='marker']"), "data-filled") == [
              ""

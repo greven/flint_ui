@@ -48,7 +48,12 @@ defmodule FlintUI.Styled.DropdownSubTest do
   end
 
   test "opens on hover by default and forwards the opt-out", %{wrapper: wrapper} do
-    assert render(wrapper, :example) |> part("submenu-trigger") |> LazyHTML.attribute("data-open-on-hover") == [""]
-    assert render(wrapper, :no_hover) |> part("submenu-trigger") |> LazyHTML.attribute("data-open-on-hover") == []
+    assert render(wrapper, :example)
+           |> part("submenu-trigger")
+           |> LazyHTML.attribute("data-open-on-hover") == [""]
+
+    assert render(wrapper, :no_hover)
+           |> part("submenu-trigger")
+           |> LazyHTML.attribute("data-open-on-hover") == []
   end
 end

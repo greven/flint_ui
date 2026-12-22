@@ -31,7 +31,16 @@ defmodule FlintUI.Base.SliderTest do
 
     def markers_and_tooltip(assigns) do
       ~H"""
-      <.slider id="quality" name="quality" label="Quality" min="0" max="4" value="2" show_markers show_tooltip />
+      <.slider
+        id="quality"
+        name="quality"
+        label="Quality"
+        min="0"
+        max="4"
+        value="2"
+        show_markers
+        show_tooltip
+      />
       """
     end
 

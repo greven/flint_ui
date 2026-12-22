@@ -90,8 +90,11 @@ defmodule FlintUI.Base.ToastTest do
   end
 
   test "danger defaults to alert role, other intents to status" do
-    assert render(&TestComponent.danger/1) |> then(&TestDOM.attr(&1, ~s([data-element="toast"]), "role")) == "alert"
-    assert render(&TestComponent.default/1) |> then(&TestDOM.attr(&1, ~s([data-element="toast"]), "role")) == "status"
+    assert render(&TestComponent.danger/1)
+           |> then(&TestDOM.attr(&1, ~s([data-element="toast"]), "role")) == "alert"
+
+    assert render(&TestComponent.default/1)
+           |> then(&TestDOM.attr(&1, ~s([data-element="toast"]), "role")) == "status"
   end
 
   test "loading intent sets aria-busy and renders a progress element" do
@@ -143,6 +146,9 @@ defmodule FlintUI.Base.ToastTest do
     root = ~s([data-element="toast"])
 
     assert TestDOM.attr(document, root, "data-on-dismiss") == "dismiss_upload"
-    assert JSON.decode!(TestDOM.attr(document, root, "data-dismiss-params")) == %{"source" => "upload"}
+
+    assert JSON.decode!(TestDOM.attr(document, root, "data-dismiss-params")) == %{
+             "source" => "upload"
+           }
   end
 end

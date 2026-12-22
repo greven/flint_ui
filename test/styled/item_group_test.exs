@@ -54,7 +54,8 @@ defmodule FlintUI.Styled.ItemGroupTest do
     assert attr(document, :item_group, "class") == ["extra"]
     assert attr(document, :item_group, "data-role") == ["test"]
 
-    assert root(document, :item_group) |> LazyHTML.query(~s([data-test="row"])) |> Enum.count() == 2
+    assert root(document, :item_group) |> LazyHTML.query(~s([data-test="row"])) |> Enum.count() ==
+             2
   end
 
   test "maps the attached treatment", %{wrapper: wrapper} do

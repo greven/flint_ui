@@ -114,9 +114,7 @@ defmodule FlintUI.Base.FileUploadTest do
 
   test "marks the field invalid and shows entry errors" do
     document =
-      render(
-        upload: upload(entries: [entry()], errors: [{"0", :too_large}])
-      )
+      render(upload: upload(entries: [entry()], errors: [{"0", :too_large}]))
 
     assert TestDOM.attr(document, ~s([data-part="entry"]), "data-state") == "error"
     assert TestDOM.text(document, ~s([data-part="entry_error"])) =~ "Exceeds the 5 MB limit."

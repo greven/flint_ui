@@ -133,7 +133,12 @@ defmodule FlintUI.Base.ToggleGroupTest do
     document = render(&TestComponent.multiple_with_name/1)
 
     assert TestDOM.count(document, ~s([data-toggle-group-input])) == 2
-    assert TestDOM.attrs(document, ~s([data-toggle-group-input]), "name") == ["format[]", "format[]"]
+
+    assert TestDOM.attrs(document, ~s([data-toggle-group-input]), "name") == [
+             "format[]",
+             "format[]"
+           ]
+
     assert TestDOM.attrs(document, ~s([data-toggle-group-input]), "value") == ["bold", "italic"]
   end
 

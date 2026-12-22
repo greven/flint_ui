@@ -45,6 +45,7 @@ defmodule FlintUI.Base.BreadcrumbsTest do
   test "the label prop names the navigation landmark" do
     document = render(&TestComponent.labelled/1)
 
-    assert TestDOM.attr(document, ~s([data-element="breadcrumbs"]), "aria-label") == "You are here"
+    assert TestDOM.attr(document, ~s([data-element="breadcrumbs"]), "aria-label") ==
+             "You are here"
   end
 end

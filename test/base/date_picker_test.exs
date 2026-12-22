@@ -103,10 +103,18 @@ defmodule FlintUI.Base.DatePickerTest do
   end
 
   test "forwards the weekday format to the popup calendar" do
-    assert TestDOM.attr(render(&TestComponent.default/1), ~s([data-element="date_picker"]), "data-weekday-format") ==
+    assert TestDOM.attr(
+             render(&TestComponent.default/1),
+             ~s([data-element="date_picker"]),
+             "data-weekday-format"
+           ) ==
              "two_letter"
 
-    assert TestDOM.attr(render(&TestComponent.formatted/1), ~s([data-element="date_picker"]), "data-weekday-format") ==
+    assert TestDOM.attr(
+             render(&TestComponent.formatted/1),
+             ~s([data-element="date_picker"]),
+             "data-weekday-format"
+           ) ==
              "narrow"
   end
 end

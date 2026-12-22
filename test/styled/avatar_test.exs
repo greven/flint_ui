@@ -62,7 +62,9 @@ defmodule FlintUI.Styled.AvatarTest do
     document = render(wrapper, :numeric_size)
 
     assert attr(document, :avatar, "data-size") == []
-    assert TestDOM.style_var(document, ~s([data-element="avatar"]), "--fl-avatar-size") == "2.5rem"
+
+    assert TestDOM.style_var(document, ~s([data-element="avatar"]), "--fl-avatar-size") ==
+             "2.5rem"
   end
 
   test "maps shape, radius, and color", %{wrapper: wrapper} do

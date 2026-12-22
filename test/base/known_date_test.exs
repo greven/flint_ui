@@ -131,7 +131,8 @@ defmodule FlintUI.Base.KnownDateTest do
     assert TestDOM.attr(document, root, "data-disabled") == ""
 
     for field <- ~w(day month year) do
-      assert TestDOM.attr(document, ~s([data-part="control"][data-field="#{field}"]), "disabled") == ""
+      assert TestDOM.attr(document, ~s([data-part="control"][data-field="#{field}"]), "disabled") ==
+               ""
     end
 
     assert TestDOM.attr(document, ~s([data-part="value"]), "disabled") == ""

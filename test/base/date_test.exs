@@ -60,8 +60,12 @@ defmodule FlintUI.Base.DateTest do
 
   test "renders different format styles" do
     assert TestDOM.text(render(&TestComponent.short/1), ~s([data-element="date"])) == "6/15/24"
-    assert TestDOM.text(render(&TestComponent.default/1), ~s([data-element="date"])) == "Jun 15, 2024"
-    assert TestDOM.text(render(&TestComponent.long/1), ~s([data-element="date"])) == "June 15, 2024"
+
+    assert TestDOM.text(render(&TestComponent.default/1), ~s([data-element="date"])) ==
+             "Jun 15, 2024"
+
+    assert TestDOM.text(render(&TestComponent.long/1), ~s([data-element="date"])) ==
+             "June 15, 2024"
   end
 
   test "accepts DateTime values and keeps the full timestamp" do

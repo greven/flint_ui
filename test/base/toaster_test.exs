@@ -9,7 +9,8 @@ defmodule FlintUI.Base.ToasterTest do
     use FlintUI
 
     def flash(assigns) do
-      assigns = assign(assigns, :flash, %{"info" => "Saved", "error" => "Failed", "email" => "a@b.c"})
+      assigns =
+        assign(assigns, :flash, %{"info" => "Saved", "error" => "Failed", "email" => "a@b.c"})
 
       ~H"""
       <.toaster id="notices" flash={@flash} />
@@ -77,8 +78,17 @@ defmodule FlintUI.Base.ToasterTest do
     toasts = TestDOM.query(document, ~s([data-element="toast"]))
 
     assert Enum.count(toasts) == 2
-    assert TestDOM.attrs(document, ~s([data-element="toast"]), "data-flash-key") == ["info", "error"]
-    assert TestDOM.attrs(document, ~s([data-element="toast"]), "data-intent") == ["info", "danger"]
+
+    assert TestDOM.attrs(document, ~s([data-element="toast"]), "data-flash-key") == [
+             "info",
+             "error"
+           ]
+
+    assert TestDOM.attrs(document, ~s([data-element="toast"]), "data-intent") == [
+             "info",
+             "danger"
+           ]
+
     assert TestDOM.text(document, ~s([data-element="toaster"])) =~ "Saved"
     assert TestDOM.text(document, ~s([data-element="toaster"])) =~ "Failed"
     refute TestDOM.text(document, ~s([data-element="toaster"])) =~ "a@b.c"
@@ -96,7 +106,9 @@ defmodule FlintUI.Base.ToasterTest do
 
     assert TestDOM.count(document, ~s([data-element="toast"])) == 1
     assert TestDOM.attr(document, ~s([data-element="toast"]), "id") == "custom"
-    assert TestDOM.attr(document, ~s([data-element="toast"]), "data-on-dismiss") == "dismiss_custom"
+
+    assert TestDOM.attr(document, ~s([data-element="toast"]), "data-on-dismiss") ==
+             "dismiss_custom"
   end
 
   test "maps position, max, pause_on_hover, and stack to data hooks" do

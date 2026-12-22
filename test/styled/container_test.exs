@@ -88,7 +88,9 @@ defmodule FlintUI.Styled.ContainerTest do
     document = render(wrapper, :responsive)
 
     assert attr(document, :container, "data-size") == ["sm"]
-    assert style_var(document, ~s([data-element="container"]), "--fl-container-size-md") == "var(--fl-container-xl)"
+
+    assert style_var(document, ~s([data-element="container"]), "--fl-container-size-md") ==
+             "var(--fl-container-xl)"
   end
 
   test "forwards as, class, and rest attributes", %{wrapper: wrapper} do

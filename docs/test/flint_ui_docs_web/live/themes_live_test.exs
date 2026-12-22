@@ -304,13 +304,6 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
 
     assert has_element?(
              view,
-             ~s(#themes-settings-trigger[data-element="button"] > span [data-element="icon"][class~="fl-icon-settings"])
-           )
-
-    assert has_element?(view, "#themes-settings-trigger", "Customize")
-
-    assert has_element?(
-             view,
              ~s(#themes-settings [data-part="footer"] [data-element="button"]),
              "Done"
            )
@@ -595,11 +588,6 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     assert has_element?(
              view,
              ~s|#kitchen-sink [data-element="card"][data-variant="soft"]:not([data-depth])|
-           )
-
-    assert has_element?(
-             view,
-             ~s|#theme-preview-bar #themes-settings-trigger[aria-label="Customize theme"]:not([data-depth])|
            )
 
     assert has_element?(

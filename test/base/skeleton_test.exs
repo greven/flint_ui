@@ -50,6 +50,8 @@ defmodule FlintUI.Base.SkeletonTest do
 
     root = TestDOM.query(document, ~s([data-element="skeleton"]))
     assert LazyHTML.tag(root) == ["span"]
-    assert TestDOM.attr(document, ~s([data-element="skeleton"]), "class") == "fl-inline-block fl-w-40"
+
+    assert TestDOM.attr(document, ~s([data-element="skeleton"]), "class") ==
+             "fl-inline-block fl-w-40"
   end
 end

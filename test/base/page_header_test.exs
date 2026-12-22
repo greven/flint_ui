@@ -43,7 +43,9 @@ defmodule FlintUI.Base.PageHeaderTest do
     assert LazyHTML.tag(root) == ["header"]
     assert TestDOM.attr(document, ~s([data-element="page_header"]), "data-part") == "root"
     assert TestDOM.attr(document, ~s([data-element="page_header"]), "id") == "page-header"
-    assert TestDOM.attr(document, ~s([data-element="page_header"]), "aria-label") == "Dashboard page"
+
+    assert TestDOM.attr(document, ~s([data-element="page_header"]), "aria-label") ==
+             "Dashboard page"
   end
 
   test "renders the title, description, and all slots" do
@@ -51,7 +53,10 @@ defmodule FlintUI.Base.PageHeaderTest do
 
     assert LazyHTML.tag(TestDOM.part(document, "title")) == ["h1"]
     assert TestDOM.text(document, ~s([data-part="title"])) == "Dashboard"
-    assert TestDOM.text(document, ~s([data-part="description"])) == "Everything happening in your workspace."
+
+    assert TestDOM.text(document, ~s([data-part="description"])) ==
+             "Everything happening in your workspace."
+
     assert TestDOM.text(document, ~s([data-part="breadcrumbs"])) == "Home / Dashboard"
     assert TestDOM.text(document, ~s([data-part="meta"])) == "Live"
     assert TestDOM.text(document, ~s([data-part="leading"])) == "Menu"

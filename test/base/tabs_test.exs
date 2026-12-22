@@ -21,7 +21,14 @@ defmodule FlintUI.Base.TabsTest do
 
     def vertical(assigns) do
       ~H"""
-      <.tabs id="account" value="profile" label="Sections" orientation="vertical" activation_mode="manual" loop={false}>
+      <.tabs
+        id="account"
+        value="profile"
+        label="Sections"
+        orientation="vertical"
+        activation_mode="manual"
+        loop={false}
+      >
         <:tab value="profile">Profile</:tab>
         <:tab value="billing">Billing</:tab>
         <:panel value="profile">Profile content</:panel>
@@ -122,7 +129,10 @@ defmodule FlintUI.Base.TabsTest do
 
     assert TestDOM.attr(document, panel_sel("profile"), "role") == "tabpanel"
     assert TestDOM.attr(document, panel_sel("profile"), "id") == "account-panel-profile"
-    assert TestDOM.attr(document, panel_sel("profile"), "aria-labelledby") == "account-tab-profile"
+
+    assert TestDOM.attr(document, panel_sel("profile"), "aria-labelledby") ==
+             "account-tab-profile"
+
     assert TestDOM.attr(document, panel_sel("profile"), "data-state") == "active"
     assert TestDOM.attr(document, panel_sel("profile"), "hidden") == nil
 

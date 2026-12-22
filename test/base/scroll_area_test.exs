@@ -71,7 +71,10 @@ defmodule FlintUI.Base.ScrollAreaTest do
     assert TestDOM.text(document, ~s([data-part="content"])) =~ "Content"
 
     assert TestDOM.count(document, ~s([data-part="scrollbar"][data-orientation="vertical"])) == 1
-    assert TestDOM.count(document, ~s([data-part="scrollbar"][data-orientation="horizontal"])) == 1
+
+    assert TestDOM.count(document, ~s([data-part="scrollbar"][data-orientation="horizontal"])) ==
+             1
+
     assert TestDOM.attr(document, ~s([data-part="scrollbar"]), "aria-hidden") == "true"
     assert TestDOM.count(document, ~s([data-part="thumb"])) == 2
     assert TestDOM.attr(document, ~s([data-part="corner"]), "aria-hidden") == "true"

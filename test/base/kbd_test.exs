@@ -16,7 +16,9 @@ defmodule FlintUI.Base.KbdTest do
 
     def chord(assigns) do
       ~H"""
-      <span><.kbd>⌘</.kbd> + <.kbd>K</.kbd></span>
+      <span><.kbd>⌘</.kbd>
+      +
+      <.kbd>K</.kbd></span>
       """
     end
   end

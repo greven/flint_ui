@@ -10,8 +10,10 @@ defmodule FlintUI.Base.Modal do
   The component renders a native `<dialog>` element and opens it with
   `showModal/1`. The browser owns modality: the dialog joins the top layer, the
   rest of the page becomes inert, focus is contained, and `Escape` is reported
-  through the dialog's `cancel` event. That is why a modal must be opened from
-  JavaScript. `mix flint.setup` installs the hook with the rest of the theme.
+  through the dialog's `cancel` event. That is why a modal is opened from
+  JavaScript, either by a command or by a `data-modal-toggle` control, both
+  handled by the hook. `mix flint.setup` installs the hook with the rest of the
+  theme.
 
   The dialog is only the positional shell. Its surface is a nested
   `FlintUI.card`: the card supplies the header, body, footer, dividers, and
@@ -36,6 +38,10 @@ defmodule FlintUI.Base.Modal do
           <FlintUI.button phx-click={FlintUI.close_modal("invite")}>Cancel</FlintUI.button>
         </:footer>
       </FlintUI.modal>
+
+  A control with `data-modal-toggle="invite"` toggles the same modal without a
+  server round trip. The hook keeps the control's `aria-expanded` in sync and
+  returns focus to it when the modal closes.
 
   The `:title` slot is the dialog's heading and its accessible name. The
   `:description` slot carries supporting text and is wired as the dialog's
@@ -120,8 +126,8 @@ defmodule FlintUI.Base.Modal do
     unless `close_on_esc` is `false`.
   - `Tab` / `Shift+Tab` - moves focus through the dialog. Focus wraps inside it
     while the dialog is modal.
-  - `Enter` / `Space` - activates the focused control, including the built-in
-    close button.
+  - `Enter` / `Space` - activates the focused control, including a
+    `data-modal-toggle` control or the built-in close button.
   """
 
   use FlintUI.Component

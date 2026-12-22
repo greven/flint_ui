@@ -54,7 +54,8 @@ defmodule FlintUI.Base.CloseButtonTest do
   test "forwards the custom label" do
     document = render(&TestComponent.labelled/1)
 
-    assert TestDOM.attr(document, ~s([data-element="close_button"]), "aria-label") == "Close settings"
+    assert TestDOM.attr(document, ~s([data-element="close_button"]), "aria-label") ==
+             "Close settings"
   end
 
   test "renders slot content instead of the fallback glyph" do

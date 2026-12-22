@@ -21,7 +21,8 @@ defmodule FlintUI.ThemeTest do
              primary: "amber",
              neutral: "stone",
              focus: "outline",
-             motion: "none",
+             focus_color: "primary",
+             motion: "reduced",
              elevation: "flat",
              button_variant: "solid",
              button_uppercase: "true",
@@ -240,7 +241,7 @@ defmodule FlintUI.ThemeTest do
              ["--fl-surface-hue-strength", "25%"]
            ]
 
-    assert declarations["motion"]["reduced"] == []
+    assert declarations["motion"]["full"] == []
 
     assert declarations["motion"]["reduced"] == [
              ["--fl-duration-fast", "75ms"],

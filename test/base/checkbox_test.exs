@@ -130,7 +130,10 @@ defmodule FlintUI.Base.CheckboxTest do
 
     assert TestDOM.attr(document, root, "data-invalid") == ""
     assert TestDOM.attr(document, control, "aria-invalid") == "true"
-    assert TestDOM.attr(document, control, "aria-describedby") == "terms-description terms-error-1"
+
+    assert TestDOM.attr(document, control, "aria-describedby") ==
+             "terms-description terms-error-1"
+
     assert TestDOM.count(document, ~s([data-part="error"])) == 1
     assert TestDOM.text(document, ~s([data-part="error"])) =~ "must be accepted"
   end

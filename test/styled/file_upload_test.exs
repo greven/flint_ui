@@ -78,7 +78,8 @@ defmodule FlintUI.Styled.FileUploadTest do
   end
 
   test "renders size and radius values on the root", %{wrapper: wrapper, upload: upload} do
-    document = render(wrapper, :basic, defaults(size: "lg", radius: "xl") |> Map.put(:upload, upload))
+    document =
+      render(wrapper, :basic, defaults(size: "lg", radius: "xl") |> Map.put(:upload, upload))
 
     assert attr(document, :file_upload, "data-size") == ["lg"]
     assert attr(document, :file_upload, "data-radius") == ["xl"]

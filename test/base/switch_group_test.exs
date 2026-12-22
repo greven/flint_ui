@@ -50,6 +50,7 @@ defmodule FlintUI.Base.SwitchGroupTest do
     assert TestDOM.attr(document, @root, "data-part") == "root"
 
     assert TestDOM.text(document, ~s(#{@root} > [data-part="label"])) == "Notifications"
+
     assert TestDOM.text(document, ~s(#{@root} > [data-part="description"])) ==
              "Choose how we reach you."
 

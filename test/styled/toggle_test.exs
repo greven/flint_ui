@@ -95,7 +95,9 @@ defmodule FlintUI.Styled.ToggleTest do
              "Sound on"
   end
 
-  test "a loading toggle sets aria-busy and aria-disabled but stays focusable", %{wrapper: wrapper} do
+  test "a loading toggle sets aria-busy and aria-disabled but stays focusable", %{
+    wrapper: wrapper
+  } do
     document = render(wrapper, :loading)
 
     assert attr(document, :toggle, "data-loading") == [""]

@@ -658,7 +658,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 name="theme"
                 aria-label="Theme"
                 data-theme-field="theme"
-                class="fl-w-40"
+                class="fl-w-36"
                 size="sm"
                 value={if custom_theme?(@settings), do: "custom", else: @settings.theme}
                 options={@theme_options}
@@ -983,11 +983,12 @@ defmodule FlintUIDocsWeb.ThemesLive do
               <.button
                 id="themes-settings-trigger"
                 size="sm"
-                aria-label="Customize theme"
-                data-drawer-toggle="themes-settings"
                 icon={icon_alias(:settings)}
-                square
-              />
+                depth={@button_depth}
+                data-drawer-toggle="themes-settings"
+              >
+                Settings
+              </.button>
 
               <.drawer
                 id="themes-settings"

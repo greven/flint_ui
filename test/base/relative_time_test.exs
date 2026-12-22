@@ -68,21 +68,29 @@ defmodule FlintUI.Base.RelativeTimeTest do
 
     assert LazyHTML.tag(root) == ["time"]
     assert TestDOM.attr(document, ~s([data-element="relative_time"]), "data-part") == "root"
-    assert TestDOM.attr(document, ~s([data-element="relative_time"]), "datetime") == "2024-06-15T09:00:00Z"
+
+    assert TestDOM.attr(document, ~s([data-element="relative_time"]), "datetime") ==
+             "2024-06-15T09:00:00Z"
+
     assert TestDOM.text(document, ~s([data-element="relative_time"])) == "3 hours ago"
   end
 
   test "renders past and future phrases" do
-    assert render(&TestComponent.default/1) |> TestDOM.text(~s([data-element="relative_time"])) == "3 hours ago"
-    assert render(&TestComponent.future/1) |> TestDOM.text(~s([data-element="relative_time"])) == "in 3 days"
+    assert render(&TestComponent.default/1) |> TestDOM.text(~s([data-element="relative_time"])) ==
+             "3 hours ago"
+
+    assert render(&TestComponent.future/1) |> TestDOM.text(~s([data-element="relative_time"])) ==
+             "in 3 days"
   end
 
   test "supports short and narrow format styles" do
-    assert render(&TestComponent.with_format/1) |> TestDOM.text(~s([data-element="relative_time"])) == "3 hr. ago"
+    assert render(&TestComponent.with_format/1)
+           |> TestDOM.text(~s([data-element="relative_time"])) == "3 hr. ago"
   end
 
   test "numeric always renders a number instead of named forms" do
-    assert render(&TestComponent.with_numeric/1) |> TestDOM.text(~s([data-element="relative_time"])) == "1 day ago"
+    assert render(&TestComponent.with_numeric/1)
+           |> TestDOM.text(~s([data-element="relative_time"])) == "1 day ago"
   end
 
   test "renders locale as lang and forwards global attributes" do

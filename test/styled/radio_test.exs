@@ -54,7 +54,9 @@ defmodule FlintUI.Styled.RadioTest do
     assert attr(document, :radio, "data-color") == ["primary"]
   end
 
-  test "maps variant, size, radius, control_position, and color onto the root", %{wrapper: wrapper} do
+  test "maps variant, size, radius, control_position, and color onto the root", %{
+    wrapper: wrapper
+  } do
     document = render(wrapper, :customized)
 
     assert attr(document, :radio, "data-variant") == ["card"]

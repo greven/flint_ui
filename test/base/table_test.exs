@@ -12,10 +12,14 @@ defmodule FlintUI.Base.TableTest do
       ~H"""
       <.table id="invoice" caption="Invoice lines">
         <thead>
-          <tr><th scope="col">Item</th></tr>
+          <tr>
+            <th scope="col">Item</th>
+          </tr>
         </thead>
         <tbody>
-          <tr><td>Widget</td></tr>
+          <tr>
+            <td>Widget</td>
+          </tr>
         </tbody>
       </.table>
       """
@@ -107,7 +111,10 @@ defmodule FlintUI.Base.TableTest do
 
     # Cells carry the column alignment hook.
     assert TestDOM.count(document, ~s([data-part="cell"])) == 4
-    assert TestDOM.attr(document, ~s([data-part="cell"][data-align="end"]), "data-label") == "Amount"
+
+    assert TestDOM.attr(document, ~s([data-part="cell"][data-align="end"]), "data-label") ==
+             "Amount"
+
     assert TestDOM.text(document, ~s([data-part="body"])) =~ "Ada"
     assert TestDOM.text(document, ~s([data-part="body"])) =~ "Grace"
   end

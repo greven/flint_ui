@@ -107,6 +107,7 @@ defmodule FlintUI.Base.SwitchTest do
 
     assert TestDOM.attr(document, @root, "data-invalid") == ""
     assert TestDOM.attr(document, @control, "aria-invalid") == "true"
+
     assert TestDOM.attr(document, @control, "aria-describedby") ==
              "notifications-description notifications-error-1"
 
