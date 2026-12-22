@@ -81,6 +81,21 @@ config :flint_ui,
       heroicons: "credit-card",
       phosphor_icons: "credit-card-duotone"
     },
+    components: %{
+      lucide_icons: "component",
+      heroicons: "squares-2x2",
+      phosphor_icons: "grid-four-duotone"
+    },
+    global: %{
+      lucide_icons: "globe",
+      heroicons: "globe-alt",
+      phosphor_icons: "globe-duotone"
+    },
+    surfaces: %{
+      lucide_icons: "layers",
+      heroicons: "square-3-stack-3d",
+      phosphor_icons: "stack-duotone"
+    },
     key: %{
       lucide_icons: "key-square",
       heroicons: "key",

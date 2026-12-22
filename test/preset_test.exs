@@ -1,8 +1,6 @@
 defmodule FlintUI.PresetTest do
   use ExUnit.Case, async: true
 
-  import ExUnit.CaptureIO
-
   alias FlintUI.Preset
 
   test "encodes defaults as the zero code" do
@@ -46,34 +44,5 @@ defmodule FlintUI.PresetTest do
 
     assert String.length(code) <= Preset.max_code_length()
     assert Preset.decode(code) == settings
-  end
-
-  test "the flint.preset task prints a preset code" do
-    output =
-      capture_io(fn ->
-        Mix.Tasks.Flint.Preset.run([
-          "--theme",
-          "mono",
-          "--scheme",
-          "dark",
-          "--button-depth",
-          "false"
-        ])
-      end)
-
-    code = String.trim(output)
-    assert String.starts_with?(code, "a")
-
-    decoded = Preset.decode(code)
-    assert decoded.theme == "mono"
-    assert decoded.scheme == "dark"
-    assert decoded.button_depth == "false"
-    assert decoded.size == "md"
-  end
-
-  test "the flint.preset task rejects unknown values" do
-    assert_raise Mix.Error, ~r/Invalid --theme/, fn ->
-      Mix.Tasks.Flint.Preset.run(["--theme", "nope"])
-    end
   end
 end

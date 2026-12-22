@@ -146,11 +146,7 @@ if Code.ensure_loaded?(Igniter) do
     defp maybe_theme(igniter, false, _reset?), do: igniter
 
     defp maybe_utilities(igniter) do
-      if Installer.static_utilities?() do
-        Installer.install_utilities_css(igniter, on_exists: :overwrite)
-      else
-        igniter
-      end
+      Installer.configure_utilities(igniter, mode: :keep)
     end
 
     # The content updater is pure so it can be exercised without writing files.

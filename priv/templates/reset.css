@@ -35,4 +35,10 @@
     select {
         text-transform: none;
     }
+
+    /* Keep the `hidden` attribute authoritative over display utilities and
+     * component rules; `until-found` keeps its find-in-page reveal. */
+    [hidden]:where(:not([hidden="until-found"])) {
+        display: none !important;
+    }
 }

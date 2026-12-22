@@ -7,14 +7,27 @@ if Code.ensure_loaded?(Igniter) do
     refreshes the utility layer.
 
         mix flint.theme
+        mix flint.theme --no-jit
+        mix flint.theme --jit --no-runtime
 
-    By default the utility layer uses the JIT pipeline: the task configures the
-    `/flint/jit.css` route, links it from the root layout, and wires
-    `mix flint.jit` into `assets.build`. Pass `--no-runtime` to keep JIT but
-    import a build-time `assets/css/flint-jit.css` instead. Pass `--no-jit` to write and import the
-    static `assets/css/flint-utilities.css` sheet instead. Pass
-    `--no-utilities` to leave utilities alone, or `--no-reset` to omit the
-    minimal base reset from the theme.
+    Without utility flags the task refreshes per the current configuration: a
+    static (or unconfigured) project gets `assets/css/flint-utilities.css`
+    rewritten, while a project on the JIT pipeline or with utilities turned
+    off is left alone. The flags switch the pipeline:
+
+      * `--jit` — enable the JIT pipeline: it configures the `/flint/jit.css`
+        route, links it from the root layout, and wires `mix flint.jit` into
+        `assets.build`.
+      * `--no-runtime` — keep JIT but import a build-time
+        `assets/css/flint-jit.css` instead of serving the runtime endpoint.
+        Requires the JIT pipeline (pass `--jit` to switch to it).
+      * `--no-jit` — write and import the static
+        `assets/css/flint-utilities.css` sheet instead. Static mode has no
+        variants. Add `--no-import` to write the sheet without importing it.
+      * `--no-utilities` — turn the utility layer off.
+
+    Pass `--no-reset` to omit the minimal base reset from the theme, or
+    `--tailwind` to also map the FlintUI tokens onto Tailwind utilities.
 
     The theme stylesheet is generated: re-running this task overwrites it. Put
     your own token overrides in your app stylesheet after the imports.
@@ -32,55 +45,70 @@ if Code.ensure_loaded?(Igniter) do
           utilities: :boolean,
           jit: :boolean,
           runtime: :boolean,
-          reset: :boolean
+          reset: :boolean,
+          import: :boolean
         ]
       }
     end
 
     @impl Igniter.Mix.Task
     def igniter(igniter) do
-      tailwind? = igniter.args.options[:tailwind]
-      utilities? = Keyword.get(igniter.args.options, :utilities) != false
-      jit? = Keyword.get(igniter.args.options, :jit) != false
-      runtime? = Keyword.get(igniter.args.options, :runtime) != false
-      reset? = Keyword.get(igniter.args.options, :reset, Installer.theme_reset?())
+      options = igniter.args.options
+      reset? = Keyword.get(options, :reset, Installer.theme_reset?())
 
       igniter
       |> Installer.install_theme_css(on_exists: :overwrite, reset: reset?)
-      |> maybe_configure_reset(Keyword.has_key?(igniter.args.options, :reset), reset?)
-      |> maybe_utilities(utilities?, jit?, runtime?)
-      |> maybe_tailwind(tailwind?)
+      |> Installer.maybe_configure_theme_reset(options)
+      |> configure_utilities(options)
+      |> Installer.maybe_tailwind_bridge(options)
     end
 
-    defp maybe_utilities(igniter, true, true, true) do
-      igniter
-      |> Installer.configure_jit(mode: :jit, runtime: true)
-      |> Installer.add_jit_route()
-      |> Installer.add_jit_layout_link()
-      |> Installer.add_assets_build_jit()
+    # No utility flags refreshes per the current configuration; the flags
+    # switch the pipeline.
+    defp configure_utilities(igniter, options) do
+      cond do
+        Keyword.get(options, :utilities) == false ->
+          Installer.configure_utilities(igniter, mode: :off)
+
+        Keyword.get(options, :jit) == false ->
+          Installer.configure_utilities(igniter,
+            mode: :static,
+            import: Keyword.get(options, :import) != false
+          )
+
+        Keyword.get(options, :jit) == true or
+            (Keyword.has_key?(options, :runtime) and current_utility_mode() == :jit) ->
+          Installer.configure_utilities(igniter,
+            mode: :jit,
+            runtime: Keyword.get(options, :runtime, true)
+          )
+
+        Keyword.has_key?(options, :runtime) ->
+          Igniter.add_warning(
+            igniter,
+            "`--runtime` only applies to the JIT pipeline; pass `--jit` to switch to it."
+          )
+
+        Keyword.get(options, :utilities) == true and current_utility_mode() == :off ->
+          Igniter.add_warning(
+            igniter,
+            "Utilities are turned off; pass `--jit` or `--no-jit` to enable a pipeline."
+          )
+
+        true ->
+          Installer.configure_utilities(igniter,
+            mode: :keep,
+            import: Keyword.get(options, :import) != false
+          )
+      end
     end
 
-    defp maybe_utilities(igniter, true, true, false) do
-      igniter
-      |> Installer.configure_jit(mode: :jit, runtime: false)
-      |> Installer.import_jit_css()
-      |> Installer.add_assets_build_jit()
+    defp current_utility_mode do
+      case Application.get_env(:flint_ui, :jit) do
+        nil -> :static
+        config when is_list(config) -> Keyword.get(config, :mode, :static)
+        _ -> :off
+      end
     end
-
-    defp maybe_utilities(igniter, true, false, _runtime?) do
-      igniter
-      |> Installer.configure_jit(mode: :static, runtime: false)
-      |> Installer.install_utilities_css(on_exists: :overwrite)
-    end
-
-    defp maybe_utilities(igniter, false, _jit?, _runtime?), do: igniter
-
-    defp maybe_configure_reset(igniter, true, reset?),
-      do: Installer.configure_theme_reset(igniter, reset?)
-
-    defp maybe_configure_reset(igniter, false, _reset?), do: igniter
-
-    defp maybe_tailwind(igniter, true), do: Installer.tailwind_bridge(igniter)
-    defp maybe_tailwind(igniter, _), do: igniter
   end
 end

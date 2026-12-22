@@ -105,6 +105,68 @@ if Code.ensure_loaded?(Igniter) do
     end
 
     @doc """
+    Configures or refreshes the utility layer.
+
+    The `:mode` option selects the pipeline:
+
+      * `:jit` — the JIT pipeline; `runtime: true` (the default) serves the
+        stylesheet from the `/flint/jit.css` route, `runtime: false` imports a
+        build-time `assets/css/flint-jit.css` instead. Both wire
+        `mix flint.jit` into `assets.build`.
+      * `:static` — writes the static `assets/css/flint-utilities.css` sheet.
+      * `:off` — turns the utility layer off.
+      * `:keep` (the default) — refreshes per the current configuration:
+        static (or unconfigured) projects get the sheet rewritten, JIT and
+        off projects are left alone.
+
+    Options: `:runtime` (JIT only), `:import` (static sheet import, default
+    true), and `:on_exists` (static sheet, default `:overwrite`).
+    """
+    def configure_utilities(igniter, opts \\ []) do
+      case Keyword.get(opts, :mode, :keep) do
+        :keep ->
+          if static_utilities?() do
+            install_utilities_css(igniter, utilities_opts(opts))
+          else
+            igniter
+          end
+
+        :jit ->
+          enable_jit(igniter, Keyword.get(opts, :runtime, true))
+
+        :static ->
+          igniter
+          |> configure_jit(mode: :static, runtime: false)
+          |> install_utilities_css(utilities_opts(opts))
+
+        :off ->
+          configure_jit(igniter, mode: :off, runtime: false)
+      end
+    end
+
+    defp enable_jit(igniter, true) do
+      igniter
+      |> configure_jit(mode: :jit, runtime: true)
+      |> add_jit_route()
+      |> add_jit_layout_link()
+      |> add_assets_build_jit()
+    end
+
+    defp enable_jit(igniter, false) do
+      igniter
+      |> configure_jit(mode: :jit, runtime: false)
+      |> import_jit_css()
+      |> add_assets_build_jit()
+    end
+
+    defp utilities_opts(opts) do
+      [
+        on_exists: Keyword.get(opts, :on_exists, :overwrite),
+        import: Keyword.get(opts, :import, true)
+      ]
+    end
+
+    @doc """
     Records which CSS classes `FlintUI.Helpers.show/2` and `hide/2` should use.
 
     `:tailwind` keeps the generated `CoreComponents` transition classes,
@@ -142,6 +204,15 @@ if Code.ensure_loaded?(Igniter) do
       :flint_ui
       |> Application.get_env(:theme, [])
       |> Keyword.get(:reset, true)
+    end
+
+    @doc "Records the reset preference when `--reset`/`--no-reset` was passed."
+    def maybe_configure_theme_reset(igniter, options) do
+      if Keyword.has_key?(options, :reset) do
+        configure_theme_reset(igniter, Keyword.get(options, :reset, true))
+      else
+        igniter
+      end
     end
 
     @doc "Registers an icon set as a JIT plugin."
@@ -372,6 +443,11 @@ if Code.ensure_loaded?(Igniter) do
       else
         Igniter.add_notice(igniter, "Add the FlintUI `@theme` bridge to your stylesheet.")
       end
+    end
+
+    @doc "Applies the Tailwind bridge when `--tailwind` was passed."
+    def maybe_tailwind_bridge(igniter, options) do
+      if options[:tailwind], do: tailwind_bridge(igniter), else: igniter
     end
 
     @doc "Imports the generated components module into the app's HTML helpers."

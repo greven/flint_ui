@@ -37,6 +37,25 @@ defmodule Mix.Tasks.Flint.Icons.Generate do
 
   Output defaults to `assets/css/flint-<set>.css`. Run the task again after
   updating an asset dependency.
+
+  ## Flag assets
+
+  Pass `--assets` to copy the Flag Icons SVGs into `priv/static/images/flags`
+  instead of writing CSS:
+
+      mix flint.icons.generate flags --assets
+      mix flint.icons.generate flags --assets --only pt,us,br
+
+  The 4:3 files become `<code>.svg` and the 1:1 files become
+  `<code>-square.svg`, matching the URL the Flag component builds from `code`
+  and `shape`, so dynamic flags need no class and no safelist.
+  `priv/static/images` is already in the default Phoenix `Plug.Static`
+  allowlist. Pass `--dest` to copy elsewhere and set
+  `config :flint_ui, flag_path: "/..."` to match; `--source` overrides the
+  installed Flag Icons directory. `--assets` accepts only `--only`, `--source`,
+  and `--dest`, and only for the `flags` set. `mix flint.icons flags --assets`
+  queues this mode automatically; re-run it after updating the `flag_icons`
+  dependency.
   """
 
   use Mix.Task
@@ -53,6 +72,8 @@ defmodule Mix.Tasks.Flint.Icons.Generate do
           output: :string,
           scan: :boolean,
           semantic: :boolean,
+          assets: :boolean,
+          dest: :string,
           source: :keep,
           safelist: :keep,
           only: :keep
@@ -64,6 +85,14 @@ defmodule Mix.Tasks.Flint.Icons.Generate do
       Mix.raise("Invalid option(s): #{Enum.map_join(invalid, ", ", &elem(&1, 0))}")
     end
 
+    if options[:assets] do
+      copy_assets(positional, options)
+    else
+      write_css(positional, options)
+    end
+  end
+
+  defp write_css(positional, options) do
     output_dir = options[:output] || "assets/css"
 
     if options[:semantic] do
@@ -82,6 +111,54 @@ defmodule Mix.Tasks.Flint.Icons.Generate do
       write(sets, output_dir, classes: classes)
       write_semantic(output_dir)
     end
+  end
+
+  defp copy_assets(positional, options) do
+    validate_assets!(positional, options)
+
+    source =
+      case values(options, :source) do
+        [] -> nil
+        [single] -> single
+        _ -> Mix.raise("Pass `--source` at most once with `--assets`.")
+      end
+
+    try do
+      paths =
+        Icons.copy_flag_assets!(
+          only: values(options, :only),
+          source: source,
+          dest: options[:dest]
+        )
+
+      dest = options[:dest] || Icons.flag_public_dir()
+      Mix.shell().info("Copied #{length(paths)} flag SVGs to #{dest}")
+    rescue
+      error in ArgumentError -> Mix.raise(Exception.message(error))
+    end
+  end
+
+  defp validate_assets!(positional, options) do
+    if options[:all] do
+      Mix.raise("`--assets` cannot be combined with `--all`; it copies the flags set only.")
+    end
+
+    if positional != [] and
+         not Enum.all?(names_to_sets(positional), &(&1 == :flag_icons)) do
+      Mix.raise("`--assets` is only available for the `flags` set.")
+    end
+
+    for {key, flag} <- [
+          scan: "--scan",
+          safelist: "--safelist",
+          semantic: "--semantic",
+          output: "--output"
+        ],
+        Keyword.has_key?(options, key) do
+      Mix.raise("`#{flag}` cannot be combined with `--assets`.")
+    end
+
+    :ok
   end
 
   defp write_semantic(output_dir) do

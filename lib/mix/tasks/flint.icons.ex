@@ -22,7 +22,10 @@ if Code.ensure_loaded?(Igniter) do
         downloaded SVGs and imports it from `assets/css/app.css`. No Tailwind
         required. When FlintUI's JIT is enabled (`mode: :jit`), the set is
         registered as a JIT plugin instead: no per-set CSS file is written and
-        the JIT scans for the set's classes.
+        the JIT scans for the set's classes. Pass `--jit` (or `--no-jit`) to
+        override the app's current config — composing tasks such as
+        `mix flint.setup --interactive` use this, since the config they write
+        has not been applied yet.
       * `--assets` — copies the Flag Icons SVGs into
         `priv/static/images/flags` as `<code>.svg` and `<code>-square.svg`. The
         `<.flag>` component builds the URL from `code` and `shape`, so dynamic
@@ -89,6 +92,7 @@ if Code.ensure_loaded?(Igniter) do
           tailwind: :boolean,
           css: :boolean,
           assets: :boolean,
+          jit: :boolean,
           scan: :boolean,
           safelist: :keep,
           source: :keep,
@@ -188,7 +192,7 @@ if Code.ensure_loaded?(Igniter) do
     end
 
     defp install(igniter, sets, mode, options) do
-      jit? = jit_mode?()
+      jit? = jit_mode?(options)
 
       igniter = Enum.reduce(sets, igniter, &Installer.add_icon_dep(&2, &1))
 
@@ -244,7 +248,17 @@ if Code.ensure_loaded?(Igniter) do
       |> Igniter.add_notice(notice(sets, mode, options, jit?))
     end
 
-    defp jit_mode? do
+    # An explicit `--jit`/`--no-jit` wins over the app's current config, which
+    # is what composing tasks (interactive setup) need: the config they are
+    # writing has not been applied yet.
+    defp jit_mode?(options) do
+      case Keyword.fetch(options, :jit) do
+        {:ok, jit?} -> jit?
+        :error -> env_jit_mode?()
+      end
+    end
+
+    defp env_jit_mode? do
       :flint_ui
       |> Application.get_env(:jit, [])
       |> Keyword.get(:mode)
@@ -266,7 +280,7 @@ if Code.ensure_loaded?(Igniter) do
           only -> ["--only", Enum.join(only, ",")]
         end
 
-      Igniter.add_task(igniter, "flint.icons.copy_flags", args)
+      Igniter.add_task(igniter, "flint.icons.generate", ["flags", "--assets" | args])
     end
 
     defp maybe_generate(igniter, _sets, :css, _options, true), do: igniter
@@ -359,7 +373,7 @@ if Code.ensure_loaded?(Igniter) do
           Installed #{names} and copied the SVGs to `priv/static/images/flags`. \
           The `<.flag>` component builds the image URL from `code` and `shape`, so \
           the code can be dynamic and no safelist is needed. Re-run \
-          `mix flint.icons.copy_flags` after updating the dependency; pass \
+          `mix flint.icons.generate flags --assets` after updating the dependency; pass \
           `--only pt,us` to copy a subset.
           """
       end

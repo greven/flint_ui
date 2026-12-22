@@ -1010,9 +1010,13 @@ defmodule FlintUIDocsWeb.ThemesLive do
                   size="sm"
                   scrollable
                 >
-                  <:tab value="global">Global</:tab>
-                  <:tab value="surfaces">Surfaces</:tab>
-                  <:tab value="components">Components</:tab>
+                  <:tab value="global"><.icon name={icon_alias(:global)} size="sm" />Global</:tab>
+                  <:tab value="surfaces">
+                    <.icon name={icon_alias(:surfaces)} size="sm" />Surfaces
+                  </:tab>
+                  <:tab value="components">
+                    <.icon name={icon_alias(:components)} size="sm" />Components
+                  </:tab>
 
                   <:panel value="global" class="fl-flex fl-flex-col fl-gap-sm">
                     <div class="fl-flex fl-flex-col fl-gap-sm">

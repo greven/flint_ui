@@ -33,11 +33,19 @@ if Code.ensure_loaded?(Igniter) do
       * `--no-reset` - omit the minimal base reset from the generated theme.
         The reset sets `box-sizing`, zero initial border widths, and the `body`
         margin; components and border utilities assume it.
+      * `--interactive` - ask a few questions instead of reading flags: whether
+        your app uses Tailwind, and which icon sets to install (multi-select).
+        The icon integration mode follows the Tailwind answer (`--tailwind`
+        mode when yes, `--css` when no); with `--css`, sets are registered as
+        JIT plugins when setup enables the JIT pipeline (the default), and
+        written as plain CSS with `--no-jit`. An explicit `--tailwind` skips
+        the question. Empty answers take the defaults, so piped stdin degrades
+        to the defaults instead of hanging.
     """
 
     use Igniter.Mix.Task
 
-    alias FlintUI.Installer
+    alias FlintUI.{Icons, Installer, Prompt}
 
     @impl Igniter.Mix.Task
     def info(_argv, _composing) do
@@ -49,7 +57,8 @@ if Code.ensure_loaded?(Igniter) do
           utilities: :boolean,
           jit: :boolean,
           runtime: :boolean,
-          reset: :boolean
+          reset: :boolean,
+          interactive: :boolean
         ]
       }
     end
@@ -58,23 +67,104 @@ if Code.ensure_loaded?(Igniter) do
     def igniter(igniter) do
       web = Igniter.Libs.Phoenix.web_module(igniter)
       components = Igniter.Libs.Phoenix.web_module_name(igniter, "Components")
-      tailwind? = igniter.args.options[:tailwind] == true
-      sound? = igniter.args.options[:sound] == true
-      js? = Keyword.get(igniter.args.options, :js) != false
-      utilities? = Keyword.get(igniter.args.options, :utilities) != false
-      jit? = Keyword.get(igniter.args.options, :jit) != false
-      runtime? = Keyword.get(igniter.args.options, :runtime) != false
-      reset? = Keyword.get(igniter.args.options, :reset, Installer.theme_reset?())
+      {options, icon_sets} = interactive_answers(igniter)
+      tailwind? = options[:tailwind] == true
+      sound? = options[:sound] == true
+      js? = Keyword.get(options, :js) != false
+      utilities? = Keyword.get(options, :utilities) != false
+      reset? = Keyword.get(options, :reset, Installer.theme_reset?())
 
       igniter
       |> Installer.ensure_components_module(components)
       |> Installer.install_theme_css(reset: reset?)
-      |> maybe_configure_reset(Keyword.has_key?(igniter.args.options, :reset), reset?)
+      |> Installer.maybe_configure_theme_reset(options)
       |> Installer.import_components(web, components)
       |> maybe_install_js(js?, sound?)
-      |> maybe_utilities(utilities?, jit?, runtime?)
-      |> maybe_tailwind(tailwind?)
+      |> Installer.configure_utilities(utility_opts(options))
+      |> Installer.maybe_tailwind_bridge(options)
       |> Installer.configure_helpers(helpers_css(tailwind?, utilities?))
+      |> maybe_install_icons(icon_sets, options)
+    end
+
+    # `--interactive` asks what flags cannot say: Tailwind or not, and which
+    # icon sets to install. Answers merge into the same options the flags
+    # produce; an explicit `--tailwind`/`--no-tailwind` wins over the question.
+    defp interactive_answers(igniter) do
+      options = igniter.args.options
+
+      if options[:interactive] do
+        tailwind? =
+          if Keyword.has_key?(options, :tailwind) do
+            options[:tailwind] == true
+          else
+            Prompt.confirm("Does your app use Tailwind CSS?", tailwind_detected?(igniter))
+          end
+
+        sets =
+          Prompt.multiselect(
+            "Which icon sets do you want?",
+            icon_menu(),
+            ["lucide"]
+          )
+
+        {Keyword.put(options, :tailwind, tailwind?), sets}
+      else
+        {options, []}
+      end
+    end
+
+    defp icon_menu do
+      Enum.map(Icons.sets(), fn set -> {Icons.get!(set).label, Icons.cli_name(set)} end)
+    end
+
+    # The same heuristic `mix flint.icons` uses to pick a default mode.
+    defp tailwind_detected?(igniter) do
+      case igniter.rewrite.sources["assets/css/app.css"] do
+        nil ->
+          case File.read("assets/css/app.css") do
+            {:ok, content} -> String.contains?(content, "tailwindcss")
+            _ -> false
+          end
+
+        source ->
+          content = Rewrite.Source.get(source, :content)
+          String.contains?(content, "tailwindcss") or String.contains?(content, "@plugin")
+      end
+    end
+
+    defp maybe_install_icons(igniter, [], _options), do: igniter
+
+    defp maybe_install_icons(igniter, sets, options) do
+      args =
+        if options[:tailwind] == true do
+          sets ++ ["--tailwind"]
+        else
+          # The JIT config setup writes has not been applied yet, so pass the
+          # decision through explicitly instead of letting the icons task read
+          # the app's current (stale) config.
+          jit = if utility_mode(options) == :jit, do: ["--jit"], else: []
+          sets ++ ["--css"] ++ jit
+        end
+
+      Igniter.compose_task(igniter, Mix.Tasks.Flint.Icons, args)
+    end
+
+    # Setup decides the pipeline up front: JIT by default, the static sheet
+    # with `--no-jit`, and off with `--no-utilities`.
+    defp utility_mode(options) do
+      cond do
+        Keyword.get(options, :utilities) == false -> :off
+        Keyword.get(options, :jit) == false -> :static
+        true -> :jit
+      end
+    end
+
+    defp utility_opts(options) do
+      [
+        mode: utility_mode(options),
+        runtime: Keyword.get(options, :runtime) != false,
+        on_exists: :skip
+      ]
     end
 
     # `--tailwind` keeps the CoreComponents transition classes for the helpers;
@@ -87,38 +177,5 @@ if Code.ensure_loaded?(Igniter) do
       do: Installer.install_js_hooks(igniter, sound: sound?)
 
     defp maybe_install_js(igniter, false, _sound?), do: igniter
-
-    defp maybe_configure_reset(igniter, true, reset?),
-      do: Installer.configure_theme_reset(igniter, reset?)
-
-    defp maybe_configure_reset(igniter, false, _reset?), do: igniter
-
-    defp maybe_utilities(igniter, true, true, true) do
-      igniter
-      |> Installer.configure_jit(mode: :jit, runtime: true)
-      |> Installer.add_jit_route()
-      |> Installer.add_jit_layout_link()
-      |> Installer.add_assets_build_jit()
-    end
-
-    defp maybe_utilities(igniter, true, true, false) do
-      igniter
-      |> Installer.configure_jit(mode: :jit, runtime: false)
-      |> Installer.import_jit_css()
-      |> Installer.add_assets_build_jit()
-    end
-
-    defp maybe_utilities(igniter, true, false, _runtime?) do
-      igniter
-      |> Installer.configure_jit(mode: :static, runtime: false)
-      |> Installer.install_utilities_css()
-    end
-
-    defp maybe_utilities(igniter, false, _jit?, _runtime?) do
-      Installer.configure_jit(igniter, mode: :off, runtime: false)
-    end
-
-    defp maybe_tailwind(igniter, true), do: Installer.tailwind_bridge(igniter)
-    defp maybe_tailwind(igniter, _), do: igniter
   end
 end
