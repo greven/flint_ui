@@ -4,8 +4,8 @@ defmodule FlintUI.PresetTest do
   alias FlintUI.Preset
 
   test "encodes defaults as the zero code" do
-    assert Preset.encode(Preset.defaults()) == "c0"
-    assert Preset.decode("c0") == Preset.defaults()
+    assert Preset.encode(Preset.defaults()) == "d0"
+    assert Preset.decode("d0") == Preset.defaults()
   end
 
   test "round-trips every value for every field" do

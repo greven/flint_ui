@@ -38,7 +38,9 @@ defmodule FlintUIDocs.ThemePreview do
   def hue_fields, do: @hue_fields
 
   def theme_options do
-    Theme.presets()
+    {default, rest} = Enum.split_with(Theme.presets(), &(&1 == :default))
+
+    (default ++ Enum.sort_by(rest, &label/1))
     |> Enum.map(&%{value: Atom.to_string(&1), label: label(&1)})
   end
 

@@ -16,8 +16,9 @@ defmodule FlintUI.Preset do
   alias FlintUI.Palette.Tailwind
   alias FlintUI.Theme
 
-  # "c": the palette field grew to 3 bits, shifting every later field offset.
-  @version "c"
+  # "d": surface split into per-scheme light/dark color and strength fields,
+  # shifting every later field offset.
+  @version "d"
   @max_code_length 20
   @base62 ~c"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
   @hues Palette.hue_names()
@@ -69,7 +70,10 @@ defmodule FlintUI.Preset do
       bits: 5
     },
     %{key: :motion, values: ~w(full reduced none), bits: 2},
-    %{key: :surface, values: Enum.uniq([@neutral_ink | @hues -- ["gray"]]), bits: 5},
+    %{key: :surface_light, values: Enum.uniq([@neutral_ink | @hues -- ["gray"]]), bits: 5},
+    %{key: :surface_light_strength, values: ~w(standard soft subtle), bits: 2},
+    %{key: :surface_dark, values: Enum.uniq([@neutral_ink | @hues -- ["gray"]]), bits: 5},
+    %{key: :surface_dark_strength, values: ~w(standard soft subtle), bits: 2},
     %{key: :type_scale, values: ~w(static fluid), bits: 1},
     %{key: :elevation, values: ~w(standard flat deep), bits: 2},
     %{
@@ -82,8 +86,7 @@ defmodule FlintUI.Preset do
     %{key: :font_size, values: ~w(standard compact large), bits: 2},
     %{key: :tracking, values: ~w(standard tight wide), bits: 2},
     %{key: :leading, values: ~w(standard tight relaxed), bits: 2},
-    %{key: :button_uppercase, values: ~w(false true), bits: 1},
-    %{key: :surface_strength, values: ~w(standard soft subtle), bits: 2}
+    %{key: :button_uppercase, values: ~w(false true), bits: 1}
   ]
 
   @values Map.new(@fields, &{&1.key, &1.values})

@@ -95,6 +95,49 @@ defmodule FlintUI.Theme do
         focus_color: "primary",
         card_variant: "soft"
       }
+    },
+    %{
+      name: :term,
+      settings: %{
+        primary: "green",
+        body_font: "system-mono",
+        heading_font: "system-mono",
+        radius: "0.125rem",
+        button_variant: "outline",
+        focus: "inset",
+        focus_color: "primary"
+      }
+    },
+    %{
+      name: :tide,
+      settings: %{
+        primary: "teal",
+        surface_light: "teal",
+        surface_light_strength: "soft",
+        surface_dark: "teal",
+        surface_dark_strength: "soft",
+        type_scale: "fluid",
+        body_font: "public-sans",
+        heading_font: "public-sans",
+        code_font: "fira-code",
+        radius: "0.5rem",
+        focus_color: "primary"
+      }
+    },
+    %{
+      name: :dusk,
+      settings: %{
+        primary: "violet",
+        neutral: "mauve",
+        elevation: "deep",
+        background_light: "tinted",
+        background_dark: "lifted",
+        body_font: "bricolage-grotesque",
+        heading_font: "bricolage-grotesque",
+        radius: "0.5rem",
+        tracking: "tight",
+        focus_color: "primary"
+      }
     }
   ]
 

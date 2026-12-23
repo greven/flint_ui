@@ -18,7 +18,10 @@ defmodule FlintUIDocsWeb.ThemesLive do
     "default" => "ph-fire-duotone",
     "mono" => "ph-circle-half-duotone",
     "modern" => "ph-rocket-duotone",
-    "paper" => "ph-article-duotone"
+    "paper" => "ph-article-duotone",
+    "term" => "ph-terminal-duotone",
+    "tide" => "ph-drop-duotone",
+    "dusk" => "ph-moon-duotone"
   }
 
   @manifest [
@@ -80,8 +83,10 @@ defmodule FlintUIDocsWeb.ThemesLive do
         focus_options: opts.focus,
         focus_color_options: opts.focus_color,
         motion_options: opts.motion,
-        surface_options: opts.surface,
-        surface_strength_options: opts.surface_strength,
+        surface_light_options: opts.surface_light,
+        surface_light_strength_options: opts.surface_light_strength,
+        surface_dark_options: opts.surface_dark,
+        surface_dark_strength_options: opts.surface_dark_strength,
         type_scale_options: opts.type_scale,
         font_size_options: opts.font_size,
         tracking_options: opts.tracking,
@@ -219,8 +224,10 @@ defmodule FlintUIDocsWeb.ThemesLive do
       focus: ThemePreview.field_options(:focus),
       focus_color: ThemePreview.field_options(:focus_color),
       motion: ThemePreview.field_options(:motion),
-      surface: ThemePreview.field_options(:surface),
-      surface_strength: ThemePreview.field_options(:surface_strength),
+      surface_light: ThemePreview.field_options(:surface_light),
+      surface_light_strength: ThemePreview.field_options(:surface_light_strength),
+      surface_dark: ThemePreview.field_options(:surface_dark),
+      surface_dark_strength: ThemePreview.field_options(:surface_dark_strength),
       type_scale: ThemePreview.field_options(:type_scale),
       font_size: ThemePreview.field_options(:font_size),
       tracking: ThemePreview.field_options(:tracking),
@@ -255,8 +262,10 @@ defmodule FlintUIDocsWeb.ThemesLive do
   defp field_for_id("themes-focus"), do: :focus
   defp field_for_id("themes-focus-color"), do: :focus_color
   defp field_for_id("themes-motion"), do: :motion
-  defp field_for_id("themes-surface"), do: :surface
-  defp field_for_id("themes-surface-strength"), do: :surface_strength
+  defp field_for_id("themes-surface-light"), do: :surface_light
+  defp field_for_id("themes-surface-light-strength"), do: :surface_light_strength
+  defp field_for_id("themes-surface-dark"), do: :surface_dark
+  defp field_for_id("themes-surface-dark-strength"), do: :surface_dark_strength
   defp field_for_id("themes-type-scale"), do: :type_scale
   defp field_for_id("themes-font-size"), do: :font_size
   defp field_for_id("themes-tracking"), do: :tracking
@@ -334,8 +343,12 @@ defmodule FlintUIDocsWeb.ThemesLive do
       heading_font: random_option(opts.heading_font, current.heading_font),
       code_font: random_option(opts.code_font, current.code_font),
       motion: random_option(opts.motion, current.motion),
-      surface: random_option(opts.surface, current.surface),
-      surface_strength: random_option(opts.surface_strength, current.surface_strength),
+      surface_light: random_option(opts.surface_light, current.surface_light),
+      surface_light_strength:
+        random_option(opts.surface_light_strength, current.surface_light_strength),
+      surface_dark: random_option(opts.surface_dark, current.surface_dark),
+      surface_dark_strength:
+        random_option(opts.surface_dark_strength, current.surface_dark_strength),
       type_scale: random_option(opts.type_scale, current.type_scale),
       font_size: random_option(opts.font_size, current.font_size),
       tracking: random_option(opts.tracking, current.tracking),
@@ -456,8 +469,10 @@ defmodule FlintUIDocsWeb.ThemesLive do
             focus: "phx:focus",
             focus_color: "phx:focus-color",
             motion: "phx:motion",
-            surface: "phx:surface",
-            surface_strength: "phx:surface-strength",
+            surface_light: "phx:surface-light",
+            surface_light_strength: "phx:surface-light-strength",
+            surface_dark: "phx:surface-dark",
+            surface_dark_strength: "phx:surface-dark-strength",
             type_scale: "phx:type-scale",
             font_size: "phx:font-size",
             tracking: "phx:tracking",
@@ -639,7 +654,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
             <%!-- Left --%>
             <div class="fl-flex fl-flex-wrap fl-items-center fl-gap-sm">
               <.group>
-                <.tooltip text="Undo" delay="1000">
+                <.tooltip text="Undo" delay="500">
                   <.button
                     icon={icon_alias(:undo)}
                     aria-label="Undo"
@@ -650,7 +665,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     disabled={@history == []}
                   />
                 </.tooltip>
-                <.tooltip text="Redo" delay="1000">
+                <.tooltip text="Redo" delay="500">
                   <.button
                     icon={icon_alias(:redo)}
                     aria-label="Redo"
@@ -661,7 +676,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     disabled={@future == []}
                   />
                 </.tooltip>
-                <.tooltip text="Reset" delay="1000">
+                <.tooltip text="Reset" delay="500">
                   <.button
                     icon={icon_alias(:reload)}
                     aria-label="Reset"
@@ -672,7 +687,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     disabled={@settings == ThemePreview.defaults()}
                   />
                 </.tooltip>
-                <.tooltip text="Randomize" delay="1000">
+                <.tooltip text="Randomize" delay="500">
                   <.button
                     icon={icon_alias(:randomize)}
                     aria-label="Randomize"
@@ -1156,29 +1171,60 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     <.separator bleed />
 
                     <div class="fl-flex fl-flex-col fl-gap-sm">
-                      <span class="fl-text-xs fl-font-medium fl-text-default">Surface</span>
-                      <.setting_row field="themes-surface" label="Color">
+                      <span class="fl-text-xs fl-font-medium fl-text-default">Light Surface</span>
+                      <.setting_row field="themes-surface-light" label="Color">
                         <.select
-                          id="themes-surface"
-                          name="surface"
-                          aria-label="Surface tint"
-                          data-theme-field="surface"
+                          id="themes-surface-light"
+                          name="surface_light"
+                          aria-label="Light mode surface tint"
+                          data-theme-field="surface_light"
                           size="sm"
-                          value={@settings.surface}
-                          options={@surface_options}
+                          value={@settings.surface_light}
+                          options={@surface_light_options}
                           on_change="themes_setting"
                         />
                       </.setting_row>
 
-                      <.setting_row field="themes-surface-strength" label="Strength">
+                      <.setting_row field="themes-surface-light-strength" label="Strength">
                         <.select
-                          id="themes-surface-strength"
-                          name="surface_strength"
-                          aria-label="Surface tint strength"
-                          data-theme-field="surface_strength"
+                          id="themes-surface-light-strength"
+                          name="surface_light_strength"
+                          aria-label="Light mode surface tint strength"
+                          data-theme-field="surface_light_strength"
                           size="sm"
-                          value={@settings.surface_strength}
-                          options={@surface_strength_options}
+                          value={@settings.surface_light_strength}
+                          options={@surface_light_strength_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
+                    </div>
+
+                    <.separator bleed />
+
+                    <div class="fl-flex fl-flex-col fl-gap-sm">
+                      <span class="fl-text-xs fl-font-medium fl-text-default">Dark Surface</span>
+                      <.setting_row field="themes-surface-dark" label="Color">
+                        <.select
+                          id="themes-surface-dark"
+                          name="surface_dark"
+                          aria-label="Dark mode surface tint"
+                          data-theme-field="surface_dark"
+                          size="sm"
+                          value={@settings.surface_dark}
+                          options={@surface_dark_options}
+                          on_change="themes_setting"
+                        />
+                      </.setting_row>
+
+                      <.setting_row field="themes-surface-dark-strength" label="Strength">
+                        <.select
+                          id="themes-surface-dark-strength"
+                          name="surface_dark_strength"
+                          aria-label="Dark mode surface tint strength"
+                          data-theme-field="surface_dark_strength"
+                          size="sm"
+                          value={@settings.surface_dark_strength}
+                          options={@surface_dark_strength_options}
                           on_change="themes_setting"
                         />
                       </.setting_row>

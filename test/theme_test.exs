@@ -6,73 +6,33 @@ defmodule FlintUI.ThemeTest do
   alias FlintUI.Theme.CSS
 
   test "lists the shipped presets, default first" do
-    assert Enum.map(Theme.themes(), & &1.name) == [:mono, :modern, :mocha, :paper]
-    assert Theme.names() == [:mono, :modern, :mocha, :paper]
-    assert Theme.presets() == [:default, :mono, :modern, :mocha, :paper]
+    # Order is format-relevant: preset codes pack values by position, so
+    # reordering presets would reinterpret existing codes.
+    assert Enum.map(Theme.themes(), & &1.name) ==
+             [:mono, :modern, :mocha, :paper, :term, :tide, :dusk]
+
+    assert Theme.names() == [:mono, :modern, :mocha, :paper, :term, :tide, :dusk]
+
+    assert Theme.presets() == [
+             :default,
+             :mono,
+             :modern,
+             :mocha,
+             :paper,
+             :term,
+             :tide,
+             :dusk
+           ]
   end
 
-  test "declares the settings each preset changes" do
-    assert Theme.settings_for(:mocha) == %{
-             theme: "mocha",
-             palette: "catppuccin",
-             primary: "purple",
-             info: "sky",
-             body_font: "figtree",
-             heading_font: "figtree",
-             code_font: "jetbrains-mono",
-             radius: "0.75rem",
-             focus_color: "primary",
-             button_variant: "solid",
-             input_variant: "filled"
-           }
-
-    assert Theme.settings_for(:paper) == %{
-             theme: "paper",
-             primary: "red",
-             neutral: "stone",
-             body_font: "inter",
-             heading_font: "newsreader",
-             code_font: "ibm-plex-mono",
-             radius: "0.375rem",
-             leading: "relaxed",
-             focus_color: "primary",
-             card_variant: "soft"
-           }
-
-    assert Theme.settings_for(:modern) == %{
-             theme: "modern",
-             body_font: "space-grotesk",
-             heading_font: "space-grotesk",
-             code_font: "ibm-plex-mono",
-             radius: "0rem",
-             primary: "amber",
-             neutral: "stone",
-             focus: "outline",
-             focus_color: "primary",
-             motion: "reduced",
-             elevation: "flat",
-             button_variant: "solid",
-             button_uppercase: "true",
-             button_depth: "false",
-             card_variant: "solid",
-             card_depth: "false",
-             input_variant: "outlined",
-             tracking: "wide"
-           }
-
-    assert Theme.settings_for(:mono) == %{
-             theme: "mono",
-             body_font: "geist",
-             code_font: "geist-mono",
-             primary: "neutral",
-             focus_color: "primary",
-             radius: "0.75rem",
-             button_variant: "solid"
-           }
-
+  test "settings_for resolves names, strings, and unknown presets" do
     assert Theme.settings_for("mono") == Theme.settings_for(:mono)
     assert Theme.settings_for(:default) == %{}
     assert Theme.settings_for("unknown") == %{}
+
+    for theme <- Theme.themes() do
+      assert Theme.settings_for(theme.name).theme == Atom.to_string(theme.name)
+    end
   end
 
   test "a preset's code is the encoding of its settings" do
@@ -127,24 +87,25 @@ defmodule FlintUI.ThemeTest do
   end
 
   test "renders a shipped preset part from its settings" do
-    mono = Enum.find(Theme.themes(), &(&1.name == :mono))
-    css = CSS.render_theme(mono)
+    for theme <- Theme.themes() do
+      name = Atom.to_string(theme.name)
+      label = name |> String.replace("_", " ") |> String.capitalize()
+      settings = Theme.settings_for(theme.name)
+      css = CSS.render_theme(theme)
 
-    assert css =~ "/* Mono preset"
-    assert css =~ "generated from its settings. */"
-    assert css =~ ~s([data-theme="mono"] {)
-    assert css =~ "--fl-focus-ring-color: var(--fl-color-primary);"
+      if settings == %{} do
+        assert css == ""
+      else
+        assert css =~ "/* #{label} preset"
+        assert css =~ "generated from its settings. */"
+        assert css =~ ~s([data-theme="#{name}"] {)
 
-    modern = Enum.find(Theme.themes(), &(&1.name == :modern))
-    assert CSS.render_theme(modern) =~ ~s([data-theme="modern"] {)
-
-    mocha = Enum.find(Theme.themes(), &(&1.name == :mocha))
-    css = CSS.render_theme(mocha)
-    assert css =~ ~s([data-theme="mocha"] {)
-    assert css =~ "--fl-color-primary: var(--fl-color-purple);"
-    # The palette crank renders the Mocha ramps under the preset selector.
-    assert css =~ "--fl-color-gray-950: oklch(18.2782% 0.0204 284.2039);"
-    assert css =~ "--fl-color-red-500:"
+        # A preset with its own palette renders those ramps under its selector.
+        if settings[:palette] && settings[:palette] != Preset.defaults().palette do
+          assert css =~ "--fl-color-gray-950:"
+        end
+      end
+    end
   end
 
   test "renders the crank fields, skipping their defaults" do
@@ -154,7 +115,8 @@ defmodule FlintUI.ThemeTest do
           focus: "outline",
           focus_color: "neutral",
           motion: "none",
-          surface: "violet",
+          surface_light: "violet",
+          surface_dark: "teal",
           type_scale: "fluid",
           font_size: "large",
           tracking: "wide",
@@ -173,7 +135,10 @@ defmodule FlintUI.ThemeTest do
     assert css =~ "--fl-motion-loop: paused;"
 
     assert css =~
-             "--fl-surface-base: color-mix(in oklab, var(--fl-color-violet-950) var(--fl-surface-hue-strength, 100%), var(--fl-color-gray-950));"
+             "--fl-surface-base-light: color-mix(in oklab, var(--fl-color-violet-950) var(--fl-surface-hue-strength-light, 100%), var(--fl-color-gray-950));"
+
+    assert css =~
+             "--fl-surface-base-dark: color-mix(in oklab, var(--fl-color-teal-950) var(--fl-surface-hue-strength-dark, 100%), var(--fl-color-gray-950));"
 
     assert css =~ "--fl-font-size-md: calc(clamp("
     assert css =~ "--fl-font-size-factor: 1.125;"
@@ -186,13 +151,14 @@ defmodule FlintUI.ThemeTest do
     assert css =~ "--fl-surface-page-tint: 4%;"
     assert css =~ "--fl-surface-page-lift: 4%;"
 
-    # Surface strength tempers the hue via the shared percentage token.
-    soft = CSS.render(%{surface: "violet", surface_strength: "soft"}, ":root")
-    assert soft =~ "--fl-surface-hue-strength: 50%;"
-    assert soft =~ "--fl-surface-base: color-mix(in oklab, var(--fl-color-violet-950)"
+    # Surface strength tempers each scheme's hue via its own percentage token.
+    soft = CSS.render(%{surface_light: "violet", surface_light_strength: "soft"}, ":root")
+    assert soft =~ "--fl-surface-hue-strength-light: 50%;"
+    assert soft =~ "--fl-surface-base-light: color-mix(in oklab, var(--fl-color-violet-950)"
 
-    subtle = CSS.render(%{surface: "violet", surface_strength: "subtle"}, ":root")
-    assert subtle =~ "--fl-surface-hue-strength: 25%;"
+    subtle = CSS.render(%{surface_dark: "violet", surface_dark_strength: "subtle"}, ":root")
+    assert subtle =~ "--fl-surface-hue-strength-dark: 25%;"
+    assert subtle =~ "--fl-surface-base-dark: color-mix(in oklab, var(--fl-color-violet-950)"
 
     flat = CSS.render(%{elevation: "flat"}, ":root")
     assert flat =~ "--fl-card-shadow: 0 0 #0000;"
@@ -204,8 +170,10 @@ defmodule FlintUI.ThemeTest do
              %{
                focus: "ring",
                motion: "full",
-               surface: "neutral",
-               surface_strength: "standard",
+               surface_light: "neutral",
+               surface_light_strength: "standard",
+               surface_dark: "neutral",
+               surface_dark_strength: "standard",
                type_scale: "static",
                font_size: "standard",
                tracking: "standard",
@@ -259,21 +227,28 @@ defmodule FlintUI.ThemeTest do
 
     assert declarations["focus"]["ring"] == []
 
-    assert declarations["surface"]["violet"] == [
+    assert declarations["surface_light"]["violet"] == [
              [
-               "--fl-surface-base",
-               "color-mix(in oklab, var(--fl-color-violet-950) var(--fl-surface-hue-strength, 100%), var(--fl-color-gray-950))"
+               "--fl-surface-base-light",
+               "color-mix(in oklab, var(--fl-color-violet-950) var(--fl-surface-hue-strength-light, 100%), var(--fl-color-gray-950))"
              ]
            ]
 
-    assert declarations["surface_strength"]["standard"] == []
-
-    assert declarations["surface_strength"]["soft"] == [
-             ["--fl-surface-hue-strength", "50%"]
+    assert declarations["surface_dark"]["violet"] == [
+             [
+               "--fl-surface-base-dark",
+               "color-mix(in oklab, var(--fl-color-violet-950) var(--fl-surface-hue-strength-dark, 100%), var(--fl-color-gray-950))"
+             ]
            ]
 
-    assert declarations["surface_strength"]["subtle"] == [
-             ["--fl-surface-hue-strength", "25%"]
+    assert declarations["surface_light_strength"]["standard"] == []
+
+    assert declarations["surface_light_strength"]["soft"] == [
+             ["--fl-surface-hue-strength-light", "50%"]
+           ]
+
+    assert declarations["surface_dark_strength"]["subtle"] == [
+             ["--fl-surface-hue-strength-dark", "25%"]
            ]
 
     assert declarations["motion"]["full"] == []

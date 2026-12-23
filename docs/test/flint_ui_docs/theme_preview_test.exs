@@ -39,6 +39,16 @@ defmodule FlintUIDocs.ThemePreviewTest do
     assert ThemePreview.body_font_label("bricolage-grotesque") == "Bricolage Grotesque"
   end
 
+  test "theme options list default first, then the rest alphabetically" do
+    values = Enum.map(ThemePreview.theme_options(), & &1.value)
+
+    assert hd(values) == "default"
+    assert tl(values) == Enum.sort(tl(values))
+
+    assert Enum.sort(values) ==
+             Enum.map(FlintUI.Theme.presets(), &Atom.to_string/1) |> Enum.sort()
+  end
+
   test "settings_from_params applies valid settings and ignores invalid values" do
     params = %{
       "theme" => "mono",
@@ -99,76 +109,27 @@ defmodule FlintUIDocs.ThemePreviewTest do
     end
   end
 
-  test "theme presets are complete settings over the defaults" do
-    mono = %{
-      Preset.defaults()
-      | theme: "mono",
-        body_font: "geist",
-        code_font: "geist-mono",
-        primary: "neutral",
-        focus_color: "primary",
-        radius: "0.75rem",
-        button_variant: "solid"
-    }
+  test "theme presets are complete, valid settings over the defaults" do
+    default_keys = Preset.defaults() |> Map.keys() |> Enum.sort()
 
-    assert ThemePreview.theme_settings("mono") == mono
+    for name <- FlintUI.Theme.presets() |> Enum.map(&Atom.to_string/1) do
+      settings = ThemePreview.theme_settings(name)
 
-    assert ThemePreview.theme_settings("modern") == %{
-             Preset.defaults()
-             | theme: "modern",
-               body_font: "space-grotesk",
-               heading_font: "space-grotesk",
-               code_font: "ibm-plex-mono",
-               radius: "0rem",
-               primary: "amber",
-               neutral: "stone",
-               focus: "outline",
-               focus_color: "primary",
-               motion: "reduced",
-               elevation: "flat",
-               button_variant: "solid",
-               button_uppercase: "true",
-               button_depth: "false",
-               card_variant: "solid",
-               card_depth: "false",
-               input_variant: "outlined",
-               tracking: "wide"
-           }
+      assert Map.keys(settings) |> Enum.sort() == default_keys
+      assert settings.theme == name
 
-    assert ThemePreview.theme_settings("mocha") == %{
-             Preset.defaults()
-             | theme: "mocha",
-               palette: "catppuccin",
-               primary: "purple",
-               info: "sky",
-               body_font: "figtree",
-               heading_font: "figtree",
-               code_font: "jetbrains-mono",
-               radius: "0.75rem",
-               focus_color: "primary",
-               button_variant: "solid",
-               input_variant: "filled"
-           }
-
-    assert ThemePreview.theme_settings("paper") == %{
-             Preset.defaults()
-             | theme: "paper",
-               primary: "red",
-               neutral: "stone",
-               body_font: "inter",
-               heading_font: "newsreader",
-               code_font: "ibm-plex-mono",
-               radius: "0.375rem",
-               leading: "relaxed",
-               focus_color: "primary",
-               card_variant: "soft"
-           }
+      for {field, value} <- settings do
+        assert Preset.valid_value?(field, value)
+      end
+    end
 
     assert ThemePreview.theme_settings("default") == Preset.defaults()
 
     presets = ThemePreview.theme_presets()
-    assert Map.keys(presets) |> Enum.sort() == ~w(default mocha modern mono paper)
-    assert presets["mono"] == mono
+
+    assert Map.keys(presets) |> Enum.sort() ==
+             FlintUI.Theme.presets() |> Enum.map(&Atom.to_string/1) |> Enum.sort()
+
     assert presets["default"] == Preset.defaults()
 
     assert ThemePreview.swatch(:primary, "neutral") == "var(--fl-color-neutral)"

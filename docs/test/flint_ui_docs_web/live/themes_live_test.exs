@@ -27,8 +27,10 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     focus: "ring",
     focus_color: "blue",
     motion: "full",
-    surface: "neutral",
-    surface_strength: "standard",
+    surface_light: "neutral",
+    surface_light_strength: "standard",
+    surface_dark: "neutral",
+    surface_dark_strength: "standard",
     type_scale: "static",
     font_size: "standard",
     tracking: "standard",
@@ -120,8 +122,10 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
           {"themes-focus", "ring"},
           {"themes-focus-color", "blue"},
           {"themes-motion", "full"},
-          {"themes-surface", "neutral"},
-          {"themes-surface-strength", "standard"},
+          {"themes-surface-light", "neutral"},
+          {"themes-surface-light-strength", "standard"},
+          {"themes-surface-dark", "neutral"},
+          {"themes-surface-dark-strength", "standard"},
           {"themes-font-size", "standard"},
           {"themes-tracking", "standard"},
           {"themes-leading", "standard"},
@@ -191,8 +195,10 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
           {"themes-focus", "focus"},
           {"themes-focus-color", "focus_color"},
           {"themes-motion", "motion"},
-          {"themes-surface", "surface"},
-          {"themes-surface-strength", "surface_strength"},
+          {"themes-surface-light", "surface_light"},
+          {"themes-surface-light-strength", "surface_light_strength"},
+          {"themes-surface-dark", "surface_dark"},
+          {"themes-surface-dark-strength", "surface_dark_strength"},
           {"themes-font-size", "font_size"},
           {"themes-tracking", "tracking"},
           {"themes-leading", "leading"},
@@ -206,7 +212,8 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
 
     for id <-
           ~w(themes-size themes-motion themes-elevation themes-focus themes-focus-color
-             themes-background-light themes-background-dark themes-surface themes-surface-strength
+             themes-background-light themes-background-dark themes-surface-light
+             themes-surface-light-strength themes-surface-dark themes-surface-dark-strength
              themes-button-variant themes-button-depth themes-button-uppercase
              themes-card-variant themes-card-depth themes-input-variant) do
       assert has_element?(view, ~s(#themes-settings ##{id}))
@@ -233,7 +240,8 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
              themes-button-depth themes-card-variant themes-card-depth themes-input-variant
              themes-primary themes-neutral themes-success themes-info themes-warning
              themes-danger themes-body-font themes-heading-font themes-code-font themes-focus
-             themes-focus-color themes-motion themes-surface themes-surface-strength
+             themes-focus-color themes-motion themes-surface-light themes-surface-light-strength
+             themes-surface-dark themes-surface-dark-strength
              themes-font-size themes-tracking
              themes-leading themes-elevation themes-button-uppercase
              themes-palette themes-background-light themes-background-dark) do
@@ -243,7 +251,8 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     for id <-
           ~w(themes-size themes-button-variant themes-button-depth themes-button-uppercase
              themes-card-variant themes-card-depth themes-input-variant
-             themes-surface themes-surface-strength) do
+             themes-surface-light themes-surface-light-strength themes-surface-dark
+             themes-surface-dark-strength) do
       assert has_element?(view, ~s(##{id}-combobox))
       assert has_element?(view, ~s(#themes-settings label[for="#{id}-combobox"]))
     end
@@ -252,9 +261,10 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
       assert has_element?(view, ~s(#themes-colors label[for="themes-#{color}-combobox"]))
     end
 
-    # The drawer divides settings into three tabs. Surfaces has one bleed
-    # separator and Components has two; Global needs none.
-    for {panel, expected} <- [{"global", 0}, {"surfaces", 1}, {"components", 2}] do
+    # The drawer divides settings into three tabs. Surfaces has two bleed
+    # separators (Background | Light Surface | Dark Surface) and Components
+    # has two; Global needs none.
+    for {panel, expected} <- [{"global", 0}, {"surfaces", 2}, {"components", 2}] do
       separators =
         view
         |> render()
@@ -803,8 +813,10 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
           :heading_font,
           :code_font,
           :motion,
-          :surface,
-          :surface_strength,
+          :surface_light,
+          :surface_light_strength,
+          :surface_dark,
+          :surface_dark_strength,
           :type_scale,
           :font_size,
           :tracking,

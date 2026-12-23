@@ -4,7 +4,7 @@ defmodule FlintUI.Theme.CSS do
 
   Only the token layer of the settings renders here: fonts, role colors, the
   neutral ramp, radius, and the style cranks (focus, focus color, motion,
-  surface, type scale, type size, tracking, leading, elevation, background). Document attributes (scheme,
+  surface light/dark, type scale, type size, tracking, leading, elevation, background). Document attributes (scheme,
   icon set) and component props (size, variants, depth) have no CSS
   representation — they apply through their own layers (see `FlintUI.Theme`).
   The palette crank renders the selected palette's ramps under the same
@@ -33,8 +33,10 @@ defmodule FlintUI.Theme.CSS do
     :focus,
     :focus_color,
     :motion,
-    :surface,
-    :surface_strength,
+    :surface_light,
+    :surface_light_strength,
+    :surface_dark,
+    :surface_dark_strength,
     :type_scale,
     :font_size,
     :tracking,
@@ -179,12 +181,17 @@ defmodule FlintUI.Theme.CSS do
       "bright" => [["--fl-surface-page-lift", "4%"]]
     },
     # Surface strength tempers a non-neutral surface hue by mixing it with
-    # the neutral gray base at a lower percentage, so the chrome ladder
-    # picks up a hint of the hue instead of the full 950 shade.
-    surface_strength: %{
+    # the neutral gray base at a lower percentage, so each scheme's chrome
+    # ladder picks up a hint of the hue instead of the full 950 shade.
+    surface_light_strength: %{
       "standard" => [],
-      "soft" => [["--fl-surface-hue-strength", "50%"]],
-      "subtle" => [["--fl-surface-hue-strength", "25%"]]
+      "soft" => [["--fl-surface-hue-strength-light", "50%"]],
+      "subtle" => [["--fl-surface-hue-strength-light", "25%"]]
+    },
+    surface_dark_strength: %{
+      "standard" => [],
+      "soft" => [["--fl-surface-hue-strength-dark", "50%"]],
+      "subtle" => [["--fl-surface-hue-strength-dark", "25%"]]
     }
   }
 
@@ -253,7 +260,8 @@ defmodule FlintUI.Theme.CSS do
     else
       case field do
         :focus_color -> focus_color_declarations(value)
-        :surface -> surface_declarations(value)
+        :surface_light -> surface_declarations(value, "light")
+        :surface_dark -> surface_declarations(value, "dark")
         _ -> Map.get(@crank_styles[field] || %{}, value, [])
       end
     end
@@ -308,11 +316,17 @@ defmodule FlintUI.Theme.CSS do
       ["--fl-duration-slow", "300ms"],
       ["--fl-motion-loop", "running"]
     ],
-    "surface" => [
-      ["--fl-surface-base", "var(--fl-color-gray-950)"]
+    "surface_light" => [
+      ["--fl-surface-base-light", "var(--fl-color-gray-950)"]
     ],
-    "surface_strength" => [
-      ["--fl-surface-hue-strength", "100%"]
+    "surface_light_strength" => [
+      ["--fl-surface-hue-strength-light", "100%"]
+    ],
+    "surface_dark" => [
+      ["--fl-surface-base-dark", "var(--fl-color-gray-950)"]
+    ],
+    "surface_dark_strength" => [
+      ["--fl-surface-hue-strength-dark", "100%"]
     ],
     "font_size" => [
       ["--fl-font-size-factor", "1"]
@@ -374,11 +388,11 @@ defmodule FlintUI.Theme.CSS do
   defp focus_color_declarations(hue),
     do: [["--fl-focus-ring-color", "var(--fl-color-#{hue}-500)"]]
 
-  defp surface_declarations(hue),
+  defp surface_declarations(hue, scheme),
     do: [
       [
-        "--fl-surface-base",
-        "color-mix(in oklab, var(--fl-color-#{hue}-950) var(--fl-surface-hue-strength, 100%), var(--fl-color-gray-950))"
+        "--fl-surface-base-#{scheme}",
+        "color-mix(in oklab, var(--fl-color-#{hue}-950) var(--fl-surface-hue-strength-#{scheme}, 100%), var(--fl-color-gray-950))"
       ]
     ]
 

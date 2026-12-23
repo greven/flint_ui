@@ -229,27 +229,31 @@ defmodule FlintUI.Palette.CSS do
         /* Each role aliases a palette hue: fill, label, text, tint, edge. */
     #{indent(role_tokens())}
 
-        /* Chrome ladder. Change the page tint/lift to retune every surface. */
-        --fl-surface-base: var(--fl-color-gray-950);
-        --fl-surface-ink: light-dark(var(--fl-surface-base), color-mix(in oklab, oklch(1 0 0) #{pct(chrome.ink_dark)}%, var(--fl-surface-base)));
+        /* Chrome ladder. Each scheme derives from its own surface base, so
+           light and dark chrome can carry different hues and strengths.
+           Change the page tint/lift to retune every surface. */
+        --fl-surface-base-light: var(--fl-color-gray-950);
+        --fl-surface-base-dark: var(--fl-color-gray-950);
+        --fl-surface-ink: light-dark(var(--fl-surface-base-light), color-mix(in oklab, oklch(1 0 0) #{pct(chrome.ink_dark)}%, var(--fl-surface-base-dark)));
 
         --fl-surface-page-tint: 0%;
         --fl-surface-page-lift: 0%;
-        --fl-surface-hue-strength: 100%;
+        --fl-surface-hue-strength-light: 100%;
+        --fl-surface-hue-strength-dark: 100%;
 
-        --fl-surface-page-light: color-mix(in oklab, var(--fl-surface-base) calc(#{pct(chrome.page_tint)}% + var(--fl-surface-page-tint)), oklch(1 0 0));
-        --fl-surface-page-dark: color-mix(in oklab, oklch(1 0 0) var(--fl-surface-page-lift), var(--fl-surface-base));
+        --fl-surface-page-light: color-mix(in oklab, var(--fl-surface-base-light) calc(#{pct(chrome.page_tint)}% + var(--fl-surface-page-tint)), oklch(1 0 0));
+        --fl-surface-page-dark: color-mix(in oklab, oklch(1 0 0) var(--fl-surface-page-lift), var(--fl-surface-base-dark));
 
         --fl-color-background: light-dark(var(--fl-surface-page-light), var(--fl-surface-page-dark));
         --fl-color-surface: light-dark(
-            color-mix(in oklab, oklch(1 0 0) calc(#{pct(chrome.surface_light)}% - var(--fl-surface-page-tint)), var(--fl-surface-base)),
-            color-mix(in oklab, oklch(1 0 0) calc(#{pct(chrome.surface_dark)}% + var(--fl-surface-page-lift)), var(--fl-surface-base))
+            color-mix(in oklab, oklch(1 0 0) calc(#{pct(chrome.surface_light)}% - var(--fl-surface-page-tint)), var(--fl-surface-base-light)),
+            color-mix(in oklab, oklch(1 0 0) calc(#{pct(chrome.surface_dark)}% + var(--fl-surface-page-lift)), var(--fl-surface-base-dark))
         );
         --fl-color-surface-subtle: color-mix(in oklab, var(--fl-surface-ink) #{pct(chrome.subtle)}%, var(--fl-color-surface));
         --fl-color-surface-strong: color-mix(in oklab, var(--fl-surface-ink) #{pct(chrome.strong)}%, var(--fl-color-surface));
         --fl-color-surface-raised: light-dark(
-            color-mix(in oklab, oklch(1 0 0) calc(100% - var(--fl-surface-page-tint)), var(--fl-surface-base)),
-            color-mix(in oklab, oklch(1 0 0) calc(#{pct(chrome.raised_dark)}% + var(--fl-surface-page-lift)), var(--fl-surface-base))
+            color-mix(in oklab, oklch(1 0 0) calc(100% - var(--fl-surface-page-tint)), var(--fl-surface-base-light)),
+            color-mix(in oklab, oklch(1 0 0) calc(#{pct(chrome.raised_dark)}% + var(--fl-surface-page-lift)), var(--fl-surface-base-dark))
         );
 
         --fl-color-inverted: light-dark(var(--fl-color-gray-900), oklch(1 0 0));
