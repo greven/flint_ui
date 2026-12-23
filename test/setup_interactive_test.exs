@@ -46,7 +46,7 @@ defmodule FlintUI.SetupInteractiveTest do
   test "Tailwind yes installs icon sets as vendor plugins and maps the tokens" do
     igniter =
       project()
-      |> compose(["--interactive"], ["y", "2"])
+      |> compose(["--interactive"], ["y", "1"])
       |> apply_igniter!()
 
     app_css = content(igniter, "assets/css/app.css")
@@ -57,7 +57,7 @@ defmodule FlintUI.SetupInteractiveTest do
   test "Tailwind no registers icon sets as JIT plugins when setup enables JIT" do
     igniter =
       project()
-      |> compose(["--interactive"], ["n", "1, 3"])
+      |> compose(["--interactive"], ["n", "2, 3"])
       |> apply_igniter!()
 
     assert_received {:mix_shell, :info, ["FlintUI setup"]}
@@ -80,7 +80,7 @@ defmodule FlintUI.SetupInteractiveTest do
   test "--no-jit keeps icons on plain CSS imports" do
     igniter =
       project()
-      |> compose(["--interactive", "--no-jit"], ["n", "2"])
+      |> compose(["--interactive", "--no-jit"], ["n", "1"])
       |> apply_igniter!()
 
     config = content(igniter, "config/config.exs")

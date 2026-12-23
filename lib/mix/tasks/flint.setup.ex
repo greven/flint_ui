@@ -47,6 +47,10 @@ if Code.ensure_loaded?(Igniter) do
 
     alias FlintUI.{Icons, Installer, Prompt}
 
+    # Lucide is also the default when `mix flint.icons` gets no sets, so the
+    # setup prompt defaults to it and leads the menu.
+    @default_icon_set :lucide_icons
+
     @impl Igniter.Mix.Task
     def info(_argv, _composing) do
       %Igniter.Mix.Task.Info{
@@ -106,7 +110,11 @@ if Code.ensure_loaded?(Igniter) do
           end
 
         Prompt.step(if(tailwind_asked?, do: 2, else: 1), total)
-        sets = Prompt.multiselect("Which icon sets do you want?", icon_menu(), ["lucide"])
+
+        sets =
+          Prompt.multiselect("Which icon sets do you want?", icon_menu(), [
+            Icons.cli_name(@default_icon_set)
+          ])
 
         Prompt.summary("Your setup", summary_rows(tailwind?, sets, options))
         {Keyword.put(options, :tailwind, tailwind?), sets}
@@ -131,7 +139,8 @@ if Code.ensure_loaded?(Igniter) do
     defp icons_mode_label(false, _mode), do: "Plain CSS"
 
     defp icon_menu do
-      Enum.map(Icons.sets(), fn set -> {Icons.get!(set).label, Icons.cli_name(set)} end)
+      ordered = [@default_icon_set | Icons.sets() -- [@default_icon_set]]
+      Enum.map(ordered, fn set -> {Icons.get!(set).label, Icons.cli_name(set)} end)
     end
 
     # The same heuristic `mix flint.icons` uses to pick a default mode.
