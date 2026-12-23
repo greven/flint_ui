@@ -3,9 +3,9 @@ Renders one styled data list item.
 
 Part of `FlintUI.Styled` — import with `use FlintUI`. Theming lives in the packaged theme stylesheet; this
 wrapper adds the `data-data_list_item` marker the theme targets and forwards
-`orientation` and the rest of the attributes to the headless component.
-Headless structure comes from
-`FlintUI.Base.data_list_item` inside a `FlintUI.Base.data_list`.
+`orientation`, `label_position`, and the rest of the attributes to the headless
+component, along with the `:label` and `:value` slots. Headless structure comes
+from `FlintUI.Base.data_list_item` inside a `FlintUI.Base.data_list`.
 """
 <%= @attrs %>
 <%= @slots %>
@@ -13,7 +13,11 @@ Headless structure comes from
 def <%= @name %>(assigns) do
   ~H"""
   <FlintUI.Base.data_list_item data-data_list_item class={@class} {@rest}>
-    {render_slot(@inner_block)}
+    <:label class={data_list_item_slot_class(@label)}>{render_slot(@label)}</:label>
+    <:value class={data_list_item_slot_class(@value)}>{render_slot(@value)}</:value>
   </FlintUI.Base.data_list_item>
   """
 end
+
+defp data_list_item_slot_class([slot | _]), do: Map.get(slot, :class)
+defp data_list_item_slot_class(_), do: nil

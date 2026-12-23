@@ -13,8 +13,6 @@ defmodule FlintUI.Registry.DataList do
       tokens: [:color, :font, :spacing],
       related: [
         {:data_list_item, nav: true},
-        {:data_list_item_label, nav: true},
-        {:data_list_item_value, nav: true},
         :item,
         :list
       ],

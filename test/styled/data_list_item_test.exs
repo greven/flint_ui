@@ -7,8 +7,8 @@ defmodule FlintUI.Styled.DataListItemTest do
       def defaults(assigns) do
         ~H"""
         <.data_list_item class="custom" data-testid="row">
-          <FlintUI.Base.data_list_item_label>Name</FlintUI.Base.data_list_item_label>
-          <FlintUI.Base.data_list_item_value>John Doe</FlintUI.Base.data_list_item_value>
+          <:label class="label-class">Name</:label>
+          <:value>John Doe</:value>
         </.data_list_item>
         """
       end
@@ -16,8 +16,8 @@ defmodule FlintUI.Styled.DataListItemTest do
       def vertical(assigns) do
         ~H"""
         <.data_list_item orientation="vertical">
-          <FlintUI.Base.data_list_item_label>Name</FlintUI.Base.data_list_item_label>
-          <FlintUI.Base.data_list_item_value>John Doe</FlintUI.Base.data_list_item_value>
+          <:label>Name</:label>
+          <:value>John Doe</:value>
         </.data_list_item>
         """
       end
@@ -25,8 +25,8 @@ defmodule FlintUI.Styled.DataListItemTest do
       def label_end(assigns) do
         ~H"""
         <.data_list_item label_position="end">
-          <FlintUI.Base.data_list_item_label>Name</FlintUI.Base.data_list_item_label>
-          <FlintUI.Base.data_list_item_value>John Doe</FlintUI.Base.data_list_item_value>
+          <:label>Name</:label>
+          <:value>John Doe</:value>
         </.data_list_item>
         """
       end
@@ -43,6 +43,19 @@ defmodule FlintUI.Styled.DataListItemTest do
     assert attr(document, :data_list_item, "data-orientation") == ["horizontal"]
     assert attr(document, :data_list_item, "class") == ["custom"]
     assert attr(document, :data_list_item, "data-testid") == ["row"]
+  end
+
+  test "renders the label and value slots as term and definition", %{wrapper: wrapper} do
+    document = render(wrapper, :defaults)
+
+    label = LazyHTML.query(document, ~s([data-element="data_list_item"] > dt))
+    value = LazyHTML.query(document, ~s([data-element="data_list_item"] > dd))
+
+    assert LazyHTML.attribute(label, "data-part") == ["label"]
+    assert LazyHTML.attribute(label, "class") == ["label-class"]
+    assert label |> LazyHTML.text() |> String.trim() == "Name"
+    assert LazyHTML.attribute(value, "data-part") == ["value"]
+    assert value |> LazyHTML.text() |> String.trim() == "John Doe"
   end
 
   test "forwards orientation to the item", %{wrapper: wrapper} do

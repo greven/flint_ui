@@ -265,8 +265,6 @@ defmodule FlintUI.Registry do
     FlintUI.Registry.CopyButton,
     FlintUI.Registry.DataList,
     FlintUI.Registry.DataListItem,
-    FlintUI.Registry.DataListItemLabel,
-    FlintUI.Registry.DataListItemValue,
     FlintUI.Registry.Date,
     FlintUI.Registry.DatePicker,
     FlintUI.Registry.Drawer,

@@ -13,12 +13,12 @@ defmodule FlintUI.Base.DataListTest do
       ~H"""
       <.data_list>
         <.data_list_item>
-          <.data_list_item_label>Name</.data_list_item_label>
-          <.data_list_item_value>John Doe</.data_list_item_value>
+          <:label>Name</:label>
+          <:value>John Doe</:value>
         </.data_list_item>
         <.data_list_item>
-          <.data_list_item_label>Email</.data_list_item_label>
-          <.data_list_item_value>john@example.com</.data_list_item_value>
+          <:label>Email</:label>
+          <:value>john@example.com</:value>
         </.data_list_item>
       </.data_list>
       """
@@ -34,12 +34,12 @@ defmodule FlintUI.Base.DataListTest do
         data-testid="facts"
       >
         <.data_list_item>
-          <.data_list_item_label>Role</.data_list_item_label>
-          <.data_list_item_value>Engineer</.data_list_item_value>
+          <:label>Role</:label>
+          <:value>Engineer</:value>
         </.data_list_item>
         <.data_list_item>
-          <.data_list_item_label>Location</.data_list_item_label>
-          <.data_list_item_value>London</.data_list_item_value>
+          <:label>Location</:label>
+          <:value>London</:value>
         </.data_list_item>
       </.data_list>
       """
@@ -49,8 +49,8 @@ defmodule FlintUI.Base.DataListTest do
       ~H"""
       <.data_list divided>
         <.data_list_item>
-          <.data_list_item_label>Role</.data_list_item_label>
-          <.data_list_item_value>Engineer</.data_list_item_value>
+          <:label>Role</:label>
+          <:value>Engineer</:value>
         </.data_list_item>
       </.data_list>
       """

@@ -8,8 +8,8 @@ defmodule FlintUI.Styled.DataListTest do
         ~H"""
         <.data_list>
           <FlintUI.Base.data_list_item>
-            <FlintUI.Base.data_list_item_label>Name</FlintUI.Base.data_list_item_label>
-            <FlintUI.Base.data_list_item_value>John Doe</FlintUI.Base.data_list_item_value>
+            <:label>Name</:label>
+            <:value>John Doe</:value>
           </FlintUI.Base.data_list_item>
         </.data_list>
         """
@@ -28,8 +28,8 @@ defmodule FlintUI.Styled.DataListTest do
           data-testid="facts"
         >
           <FlintUI.Base.data_list_item>
-            <FlintUI.Base.data_list_item_label>Role</FlintUI.Base.data_list_item_label>
-            <FlintUI.Base.data_list_item_value>Engineer</FlintUI.Base.data_list_item_value>
+            <:label>Role</:label>
+            <:value>Engineer</:value>
           </FlintUI.Base.data_list_item>
         </.data_list>
         """
@@ -39,8 +39,8 @@ defmodule FlintUI.Styled.DataListTest do
         ~H"""
         <.data_list divided>
           <FlintUI.Base.data_list_item>
-            <FlintUI.Base.data_list_item_label>Role</FlintUI.Base.data_list_item_label>
-            <FlintUI.Base.data_list_item_value>Engineer</FlintUI.Base.data_list_item_value>
+            <:label>Role</:label>
+            <:value>Engineer</:value>
           </FlintUI.Base.data_list_item>
         </.data_list>
         """

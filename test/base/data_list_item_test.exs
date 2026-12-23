@@ -13,8 +13,8 @@ defmodule FlintUI.Base.DataListItemTest do
       ~H"""
       <.data_list>
         <.data_list_item class="custom" id="name-row" data-testid="row">
-          <.data_list_item_label>Name</.data_list_item_label>
-          <.data_list_item_value>John Doe</.data_list_item_value>
+          <:label class="label-class">Name</:label>
+          <:value>John Doe</:value>
         </.data_list_item>
       </.data_list>
       """
@@ -24,8 +24,8 @@ defmodule FlintUI.Base.DataListItemTest do
       ~H"""
       <.data_list>
         <.data_list_item orientation="vertical">
-          <.data_list_item_label>Name</.data_list_item_label>
-          <.data_list_item_value>John Doe</.data_list_item_value>
+          <:label>Name</:label>
+          <:value>John Doe</:value>
         </.data_list_item>
       </.data_list>
       """
@@ -35,8 +35,8 @@ defmodule FlintUI.Base.DataListItemTest do
       ~H"""
       <.data_list>
         <.data_list_item label_position="end">
-          <.data_list_item_label>Name</.data_list_item_label>
-          <.data_list_item_value>John Doe</.data_list_item_value>
+          <:label>Name</:label>
+          <:value>John Doe</:value>
         </.data_list_item>
       </.data_list>
       """
@@ -57,15 +57,13 @@ defmodule FlintUI.Base.DataListItemTest do
     assert LazyHTML.attribute(root(document), "data-orientation") == ["horizontal"]
     assert LazyHTML.attribute(root(document), "data-label-position") == ["start"]
 
-    assert document
-           |> LazyHTML.query(~s([data-element="data_list_item"] > dt))
-           |> LazyHTML.text()
-           |> String.trim() == "Name"
+    label = LazyHTML.query(document, ~s([data-element="data_list_item"] > dt))
+    value = LazyHTML.query(document, ~s([data-element="data_list_item"] > dd))
 
-    assert document
-           |> LazyHTML.query(~s([data-element="data_list_item"] > dd))
-           |> LazyHTML.text()
-           |> String.trim() == "John Doe"
+    assert LazyHTML.attribute(label, "data-part") == ["label"]
+    assert LazyHTML.attribute(value, "data-part") == ["value"]
+    assert label |> LazyHTML.text() |> String.trim() == "Name"
+    assert value |> LazyHTML.text() |> String.trim() == "John Doe"
   end
 
   test "maps orientation onto the item root" do
@@ -84,12 +82,16 @@ defmodule FlintUI.Base.DataListItemTest do
            |> LazyHTML.attribute("data-part") == ["label", "value"]
   end
 
-  test "forwards class and rest attributes" do
+  test "forwards class and rest attributes to the root and class to the slots" do
     document = render(&TestComponent.default/1)
 
     assert LazyHTML.attribute(root(document), "class") == ["custom"]
     assert LazyHTML.attribute(root(document), "id") == ["name-row"]
     assert LazyHTML.attribute(root(document), "data-testid") == ["row"]
+
+    assert document
+           |> LazyHTML.query(~s([data-element="data_list_item"] > dt))
+           |> LazyHTML.attribute("class") == ["label-class"]
   end
 
   test "declares the item contract" do
@@ -98,6 +100,8 @@ defmodule FlintUI.Base.DataListItemTest do
 
     parts = FlintUI.Base.DataListItem.parts_attrs()
     assert Enum.find(parts[:root], &(&1.name == "[data-element]")).value == "data_list_item"
+    assert Enum.find(parts[:label], &(&1.name == "[data-part]")).value == "label"
+    assert Enum.find(parts[:value], &(&1.name == "[data-part]")).value == "value"
   end
 
   test "every rendered part attribute is declared in the schema" do

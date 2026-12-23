@@ -9,12 +9,12 @@ defmodule FlintUI.Base.DataList do
 
       <FlintUI.Base.data_list>
         <FlintUI.Base.data_list_item>
-          <FlintUI.Base.data_list_item_label>Name</FlintUI.Base.data_list_item_label>
-          <FlintUI.Base.data_list_item_value>John Doe</FlintUI.Base.data_list_item_value>
+          <:label>Name</:label>
+          <:value>John Doe</:value>
         </FlintUI.Base.data_list_item>
         <FlintUI.Base.data_list_item>
-          <FlintUI.Base.data_list_item_label>Email</FlintUI.Base.data_list_item_label>
-          <FlintUI.Base.data_list_item_value>john@example.com</FlintUI.Base.data_list_item_value>
+          <:label>Email</:label>
+          <:value>john@example.com</:value>
         </FlintUI.Base.data_list_item>
       </FlintUI.Base.data_list>
 

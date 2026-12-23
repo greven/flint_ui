@@ -182,6 +182,7 @@
   .fl-aspect-square { aspect-ratio: 1 / 1 }
   .fl-aspect-video { aspect-ratio: 16 / 9 }
   .fl-aspect-portrait { aspect-ratio: 9 / 16 }
+  .fl-text-xs { font-size: var(--fl-font-size-xs); line-height: var(--fl-line-height-xs) }
   .fl-leading-none { line-height: 1 }
   .fl-font-sans { font-family: var(--fl-font-sans) }
   .fl-font-mono { font-family: var(--fl-font-mono) }

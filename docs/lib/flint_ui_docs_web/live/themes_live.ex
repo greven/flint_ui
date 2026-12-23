@@ -1694,12 +1694,8 @@ defmodule FlintUIDocsWeb.ThemesLive do
                           }
                           orientation="vertical"
                         >
-                          <.data_list_item_label class="fl-text-xs">
-                            {elem(item, 0)}
-                          </.data_list_item_label>
-                          <.data_list_item_value>
-                            {elem(item, 1)}
-                          </.data_list_item_value>
+                          <:label class="fl-text-xs">{elem(item, 0)}</:label>
+                          <:value>{elem(item, 1)}</:value>
                         </.data_list_item>
                       </.data_list>
                     </:section>
@@ -1716,7 +1712,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
 
                     <.data_list divided size={@active_settings.size}>
                       <.data_list_item :for={item <- @country_islands} class="fl-items-center">
-                        <.data_list_item_label class="fl-cluster fl-gap-sm fl-flex-nowrap fl-text-default">
+                        <:label class="fl-cluster fl-gap-sm fl-flex-nowrap fl-text-default">
                           <.flag
                             code={item.code}
                             class="fl-w-5 fl-shrink-0"
@@ -1725,10 +1721,10 @@ defmodule FlintUIDocsWeb.ThemesLive do
                             shadow
                           />
                           <span class="fl-text-sm">{item.name}</span>
-                        </.data_list_item_label>
-                        <.data_list_item_value class="fl-text-toned fl-text-right">
+                        </:label>
+                        <:value class="fl-text-toned fl-text-right">
                           <.number value={item.islands} class="fl-text-sm" />
-                        </.data_list_item_value>
+                        </:value>
                       </.data_list_item>
                     </.data_list>
                   </.card>

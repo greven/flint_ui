@@ -59,8 +59,6 @@ defmodule FlintUI.Base do
     {:copy_button, []},
     {:data_list, []},
     {:data_list_item, []},
-    {:data_list_item_label, []},
-    {:data_list_item_value, []},
     {:date, []},
     {:date_picker, [:open_date_picker, :close_date_picker, :toggle_date_picker]},
     {:drawer, [:open_drawer, :close_drawer, :toggle_drawer]},

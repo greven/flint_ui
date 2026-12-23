@@ -2,13 +2,14 @@ defmodule FlintUI.Base.DataListItem do
   @moduledoc """
   One label-value pair in a data list.
 
-  The item renders a `<div>` that groups its `data_list_item_label` and
-  `data_list_item_value`. That grouping is part of the description-list
-  content model, and it gives the pair one grid item for the list layout.
+  The item renders a `<div>` that groups its term (`<dt>`) and definition
+  (`<dd>`). That grouping is part of the description-list content model, and
+  it gives the pair one grid item for the list layout. The term and the
+  definition come from the `:label` and `:value` slots:
 
       <FlintUI.Base.data_list_item>
-        <FlintUI.Base.data_list_item_label>Email</FlintUI.Base.data_list_item_label>
-        <FlintUI.Base.data_list_item_value>john@example.com</FlintUI.Base.data_list_item_value>
+        <:label>Name</:label>
+        <:value>John Doe</:value>
       </FlintUI.Base.data_list_item>
 
   Render the item inside `FlintUI.Base.data_list` and put the label before the
@@ -19,6 +20,13 @@ defmodule FlintUI.Base.DataListItem do
   `label_position="end"` places the label after the value visually. The DOM
   keeps the label before the value, so the description-list semantics stay
   valid.
+
+  Both slots accept a `class` attribute for per-part styling:
+
+      <FlintUI.Base.data_list_item>
+        <:label class="fl-text-xs">Email</:label>
+        <:value class="fl-text-toned">john@example.com</:value>
+      </FlintUI.Base.data_list_item>
   """
 
   use FlintUI.Component
@@ -43,6 +51,20 @@ defmodule FlintUI.Base.DataListItem do
           doc:
             "Whether the label is laid out before or after its value. `end` is visual only; the DOM keeps the label first."
         }
+      ],
+      label: [
+        %{
+          name: "[data-part]",
+          value: "label",
+          doc: "Identifies the term element of the item."
+        }
+      ],
+      value: [
+        %{
+          name: "[data-part]",
+          value: "value",
+          doc: "Identifies the definition element of the item."
+        }
       ]
     ]
   ]
@@ -65,7 +87,9 @@ defmodule FlintUI.Base.DataListItem do
         "data-part" => "root",
         "data-orientation" => assigns.orientation,
         "data-label-position" => assigns.label_position
-      }
+      },
+      label: %{"data-part" => "label"},
+      value: %{"data-part" => "value"}
     }
   end
 
@@ -91,16 +115,49 @@ defmodule FlintUI.Base.DataListItem do
       %{name: :rest, type: :global, doc: "Additional HTML attributes."}
     ],
     slots: [
-      %{name: :inner_block, required: true, doc: "The item label and value."}
+      %{
+        name: :label,
+        required: true,
+        doc: "The term of the pair, rendered as a `<dt>` before the value.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the term element."}
+        ]
+      },
+      %{
+        name: :value,
+        required: true,
+        doc: "The definition of the pair, rendered as a `<dd>` after the label.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the definition element."}
+        ]
+      }
     ]
   )
 
   @impl true
   def render(assigns) do
+    assigns =
+      assign(assigns,
+        label_attrs: part_attrs(assigns.flint_parts[:label], assigns.label),
+        value_attrs: part_attrs(assigns.flint_parts[:value], assigns.value)
+      )
+
     ~H"""
     <div {@rest} {@flint_parts[:root]}>
-      {render_slot(@inner_block)}
+      <dt {@label_attrs}>{render_slot(@label)}</dt>
+      <dd {@value_attrs}>{render_slot(@value)}</dd>
     </div>
     """
   end
+
+  # The slot `class` is caller-driven: merge it into the part attributes only
+  # when present, so no empty class attribute is rendered.
+  defp part_attrs(attrs, [entry | _]) do
+    case Map.get(entry, :class) do
+      class when class in [nil, ""] -> attrs
+      class -> Map.put(attrs, "class", class)
+    end
+  end
+
+  defp part_attrs(attrs, _), do: attrs
 end
