@@ -43,20 +43,22 @@
     ) {
       return null;
     }
-    let bits = 0;
+    // BigInt: preset codes pack up to 92 bits, beyond double precision.
+    let bits = 0n;
     for (const character of code.slice(1)) {
       const digit = presetBase62.indexOf(character);
       if (digit === -1) return null;
-      bits = bits * 62 + digit;
+      bits = bits * 62n + BigInt(digit);
     }
     const settings = {};
     let offset = 0;
     for (const field of presetSchema.fields) {
-      const index = Math.floor(bits / 2 ** offset) % 2 ** field.bits;
+      const mask = (1n << BigInt(field.bits)) - 1n;
+      const index = Number((bits >> BigInt(offset)) & mask);
       settings[field.key] = field.values[index] ?? field.values[0];
       offset += field.bits;
     }
-    if (Math.floor(bits / 2 ** offset) !== 0) return null;
+    if ((bits >> BigInt(offset)) !== 0n) return null;
     return settings;
   };
 

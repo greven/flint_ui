@@ -1845,8 +1845,11 @@ export class Select extends FlintHook {
       return;
     }
 
-    const trigger = target.closest('[data-part="trigger"]');
-    if (trigger) {
+    // The trigger row, chevron indicator, and affix slots all live inside the
+    // control, so the whole control chrome toggles the popup. Clear, chip
+    // remove, and the search input returned above.
+    const control = target.closest('[data-part="control"]');
+    if (control) {
       event.preventDefault();
 
       if (this.state === "open") {
@@ -1854,13 +1857,6 @@ export class Select extends FlintHook {
       } else {
         this.open({ focus: true });
       }
-
-      return;
-    }
-
-    const control = target.closest('[data-part="control"]');
-    if (control && this.state === "closed") {
-      this.open({ focus: true });
     }
   };
 
@@ -1888,9 +1884,9 @@ export class Select extends FlintHook {
     const search = target.closest('[data-part="search"]');
     const chipRemove = target.closest('[data-part="chip_remove"]');
     const clear = target.closest('[data-part="clear"]');
-    const trigger = target.closest('[data-part="trigger"]');
+    const control = target.closest('[data-part="control"]');
 
-    if (trigger && !search && !chipRemove && !clear) {
+    if (control && !search && !chipRemove && !clear) {
       event.preventDefault();
       this.focusInput();
     }

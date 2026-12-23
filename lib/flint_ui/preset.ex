@@ -16,7 +16,8 @@ defmodule FlintUI.Preset do
   alias FlintUI.Palette.Tailwind
   alias FlintUI.Theme
 
-  @version "a"
+  # "b": the palette field grew to 2 bits, shifting every later field offset.
+  @version "b"
   @max_code_length 20
   @base62 ~c"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
   @hues Palette.hue_names()
@@ -74,7 +75,7 @@ defmodule FlintUI.Preset do
     %{
       key: :palette,
       values: Enum.map(Palette.palettes(), &(&1.name |> Atom.to_string())),
-      bits: 1
+      bits: 2
     },
     %{key: :background_light, values: ~w(standard tinted deep), bits: 2},
     %{key: :background_dark, values: ~w(standard lifted bright), bits: 2},

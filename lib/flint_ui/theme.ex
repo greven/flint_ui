@@ -66,6 +66,21 @@ defmodule FlintUI.Theme do
         input_variant: "outlined",
         tracking: "wide"
       }
+    },
+    %{
+      name: :catppuccin,
+      settings: %{
+        palette: "catppuccin",
+        primary: "purple",
+        info: "sky",
+        body_font: "figtree",
+        heading_font: "figtree",
+        code_font: "jetbrains-mono",
+        radius: "0.75rem",
+        focus_color: "primary",
+        button_variant: "solid",
+        input_variant: "filled"
+      }
     }
   ]
 

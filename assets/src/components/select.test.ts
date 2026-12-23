@@ -441,6 +441,21 @@ describe("Select hook", () => {
     expect(el.dataset.state).toBe("closed");
   });
 
+  it("toggles when the chevron indicator is clicked", async () => {
+    const { el, search } = setup();
+    const indicator = el.querySelector('[data-part="indicator"]') as HTMLElement;
+
+    click(indicator);
+    await flush();
+    expect(el.dataset.state).toBe("open");
+    expect(document.activeElement).toBe(search);
+
+    click(indicator);
+    await flush();
+    expect(el.dataset.state).toBe("closed");
+    expect(document.activeElement).toBe(search);
+  });
+
   it("keeps searchable inline selects open when the input is clicked", async () => {
     const { el, search } = setup({ searchable: true });
 

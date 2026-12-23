@@ -6,8 +6,10 @@ defmodule FlintUI.Palette.Color do
   intentionally unsupported: a translucent fill's effective color depends on the
   surface it sits on, so its labels cannot be derived up front.
 
-  `from_color/1` turns one seed into an eleven-shade ramp, and `transform/3`
-  retunes another palette's OKLCH ramps for the `bright` palette.
+  `from_color/1` turns one seed into an eleven-shade ramp, `from_stops/1`
+  pins one or more stops and interpolates between them, and `transform/3`
+  retunes another palette's OKLCH ramps for transform-based palettes like
+  `contrast`.
   """
 
   @type t :: %{l: float(), c: float(), h: float(), css: String.t()}
@@ -17,21 +19,17 @@ defmodule FlintUI.Palette.Color do
 
   @rgb ~r/^\s*(\d{1,3})\s*(?:,\s*|\s+)(\d{1,3})\s*(?:,\s*|\s+)(\d{1,3})\s*$/
 
-  @lower [
-    {50, 1.0, 0.15},
-    {100, 0.85, 0.25},
-    {200, 0.65, 0.45},
-    {300, 0.45, 0.65},
-    {400, 0.25, 0.85},
-    {500, 0.10, 0.95}
-  ]
+  # Ramp position of each shade key, for interpolating between stops and
+  # measuring an extended shade's distance from its anchor stop.
+  @positions Map.new(Enum.with_index(FlintUI.Palette.shade_keys()))
 
-  @upper [
-    {700, 0.15, 0.95},
-    {800, 0.35, 0.85},
-    {900, 0.55, 0.70},
-    {950, 0.75, 0.55}
-  ]
+  # Tint and shade curves by index distance from the anchor stop. Distances
+  # 1..6 below and 1..4 above reproduce the curves from_color/1 used with a
+  # 600 anchor; larger distances extend them linearly toward the endpoints.
+  @lower_lightness [0.10, 0.25, 0.45, 0.65, 0.85, 1.0]
+  @lower_chroma [0.95, 0.85, 0.65, 0.45, 0.25, 0.15]
+  @upper_lightness [0.15, 0.35, 0.55, 0.75]
+  @upper_chroma [0.95, 0.85, 0.70, 0.55]
 
   @doc "The OKLCH string for black, used as a contrast endpoint."
   def black, do: @black
@@ -209,34 +207,129 @@ defmodule FlintUI.Palette.Color do
   The seed becomes the `600` shade exactly. Lighter and darker shades keep the
   seed's hue, interpolate toward near-white and near-black in OKLCH, and scale
   chroma down at the extremes. Raises `ArgumentError` when the color cannot be
-  parsed.
+  parsed. Equivalent to `from_stops([{600, value}])`.
   """
   def from_color(value) do
     case parse(value) do
-      {:ok, color} ->
-        core_l = clamp(color.l, 0.30, 0.92)
-
-        lower =
-          Map.new(@lower, fn {shade, lightness, chroma} ->
-            l = core_l + (0.985 - core_l) * lightness
-            {shade, format(l, clamp(color.c * chroma, 0.0, 0.4), color.h)}
-          end)
-
-        upper =
-          Map.new(@upper, fn {shade, lightness, chroma} ->
-            l = core_l - (core_l - 0.27) * lightness
-            {shade, format(l, clamp(color.c * chroma, 0.0, 0.4), color.h)}
-          end)
-
-        lower
-        |> Map.merge(upper)
-        |> Map.put(600, color.css)
+      {:ok, _color} ->
+        from_stops([{600, value}])
 
       :error ->
         raise ArgumentError,
               "invalid seed color #{inspect(value)}. Use #rgb, #rrggbb, rgb(...), or oklch(...)."
     end
   end
+
+  @doc """
+  Builds the eleven shades from `{shade, color}` stops.
+
+  Each stop pins its shade to the exact color. Shades between two stops
+  interpolate linearly in OKLCH along the shortest hue arc; shades beyond the
+  outermost stops extend the tint and shade curves toward near-white and the
+  dark asymptote, anchored at the nearest stop. A single stop at `600` is
+  exactly `from_color/1`.
+
+  Raises `ArgumentError` for an empty list, a malformed stop, an unknown or
+  duplicate shade, or a color that cannot be parsed.
+  """
+  def from_stops(stops) when is_list(stops) do
+    if stops == [],
+      do: raise(ArgumentError, "from_stops/1 needs at least one {shade, color} stop")
+
+    parsed = stops |> Enum.map(&parse_stop/1) |> Enum.sort_by(&elem(&1, 0))
+    positions = Enum.map(parsed, &elem(&1, 0))
+
+    if length(Enum.uniq(positions)) != length(positions) do
+      raise ArgumentError, "from_stops/1 got duplicate stop shades"
+    end
+
+    pinned = Map.new(parsed, fn {position, color} -> {position, color.css} end)
+
+    Map.new(@positions, fn {shade, position} ->
+      {shade, shade_at(parsed, position, pinned)}
+    end)
+  end
+
+  defp parse_stop({shade, value}) do
+    position =
+      case Map.fetch(@positions, shade) do
+        {:ok, position} ->
+          position
+
+        :error ->
+          raise ArgumentError,
+                "unknown stop shade #{inspect(shade)}. Expected one of: #{Enum.join(FlintUI.Palette.shade_keys(), ", ")}"
+      end
+
+    case parse(value) do
+      {:ok, color} ->
+        {position, color}
+
+      :error ->
+        raise ArgumentError,
+              "invalid stop color #{inspect(value)}. Use #rgb, #rrggbb, rgb(...), or oklch(...)."
+    end
+  end
+
+  defp parse_stop(stop),
+    do: raise(ArgumentError, "expected a {shade, color} stop, got: #{inspect(stop)}")
+
+  defp shade_at(parsed, position, pinned) do
+    case Map.fetch(pinned, position) do
+      {:ok, css} -> css
+      :error -> ramp_value(parsed, position)
+    end
+  end
+
+  defp ramp_value(parsed, position) do
+    prev = parsed |> Enum.take_while(fn {pos, _} -> pos < position end) |> List.last()
+    next = Enum.find(parsed, fn {pos, _} -> pos > position end)
+
+    case {prev, next} do
+      {nil, {anchor_pos, anchor}} ->
+        extend(anchor_pos, anchor, position, :lower)
+
+      {{anchor_pos, anchor}, nil} ->
+        extend(anchor_pos, anchor, position, :upper)
+
+      {{prev_pos, prev}, {next_pos, next}} ->
+        interpolate(prev_pos, prev, next_pos, next, position)
+    end
+  end
+
+  defp interpolate(prev_pos, prev, next_pos, next, position) do
+    t = (position - prev_pos) / (next_pos - prev_pos)
+    l = prev.l + (next.l - prev.l) * t
+    c = prev.c + (next.c - prev.c) * t
+    # Shortest arc around the hue circle.
+    delta = :math.fmod(next.h - prev.h + 540, 360) - 180
+    h = :math.fmod(prev.h + delta * t + 360, 360)
+    format(l, c, h)
+  end
+
+  defp extend(anchor_pos, anchor, position, direction) do
+    distance = abs(position - anchor_pos)
+    l = clamp(anchor.l, 0.30, 0.92)
+
+    {l, chroma} =
+      case direction do
+        :lower ->
+          factor = Enum.at(@lower_lightness, distance - 1, 1.0)
+          {l + (0.985 - l) * factor, Enum.at(@lower_chroma, distance - 1, 0.15)}
+
+        :upper ->
+          factor = upper_lightness(distance)
+          {l - (l - 0.27) * factor, upper_chroma(distance)}
+      end
+
+    format(l, clamp(anchor.c * chroma, 0.0, 0.4), anchor.h)
+  end
+
+  defp upper_lightness(distance) when distance <= 4, do: Enum.at(@upper_lightness, distance - 1)
+  defp upper_lightness(distance), do: min(0.2 * distance - 0.05, 1.0)
+
+  defp upper_chroma(distance) when distance <= 4, do: Enum.at(@upper_chroma, distance - 1)
+  defp upper_chroma(distance), do: max(0.55 - 0.15 * (distance - 4), 0.10)
 
   @doc """
   Returns a shade map for `hue`, transformed from `source`.
@@ -249,14 +342,34 @@ defmodule FlintUI.Palette.Color do
     * `:gray_hue` — hue angle for the `gray` hue.
     * `:gray_lightness` — an optional map of shade → OKLCH lightness for `gray`.
     * `:hue_shift` — degrees added to every chromatic hue.
+    * `:spread` — expands each chromatic hue's lightness around its core
+      shade (> 1 widens the ramp, < 1 compresses it), applied before any
+      `:lightness` override.
   """
   def transform(source, hue, opts) do
-    source.shades(hue)
-    |> Enum.map(fn {shade, value} -> {shade, transform_shade(value, hue, shade, opts)} end)
+    shades = source.shades(hue)
+    spread = spread_core(shades, hue, opts)
+
+    shades
+    |> Enum.map(fn {shade, value} ->
+      {shade, transform_shade(value, hue, shade, opts, spread)}
+    end)
     |> Map.new()
   end
 
-  defp transform_shade(value, hue, shade, opts) do
+  # The {core lightness, factor} a :spread expands around, or nil when unused.
+  defp spread_core(shades, hue, opts) do
+    with true <- hue != :gray,
+         factor when is_number(factor) <- Keyword.get(opts, :spread) do
+      core = FlintUI.Palette.core_shade(hue)
+      {:ok, %{l: l}} = parse(Map.fetch!(shades, core))
+      {l, factor}
+    else
+      _ -> nil
+    end
+  end
+
+  defp transform_shade(value, hue, shade, opts, spread) do
     {:ok, %{l: l, c: c, h: h}} = parse(value)
 
     {l, c, h} =
@@ -267,6 +380,8 @@ defmodule FlintUI.Palette.Color do
           Keyword.get(opts, :gray_hue, h)
         }
       else
+        l = spread_lightness(l, spread)
+
         {
           lightness(opts, :lightness, shade, l),
           min(c * Keyword.get(opts, :chroma, 1.0), 0.4),
@@ -275,6 +390,12 @@ defmodule FlintUI.Palette.Color do
       end
 
     format(l, c, h)
+  end
+
+  defp spread_lightness(l, nil), do: l
+
+  defp spread_lightness(l, {core_l, factor}) do
+    clamp(core_l + (l - core_l) * factor, 0.04, 0.985)
   end
 
   defp lightness(opts, key, shade, default) do

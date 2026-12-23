@@ -2,7 +2,7 @@ defmodule FlintUI.PaletteTest do
   use ExUnit.Case, async: true
 
   alias FlintUI.Palette
-  alias FlintUI.Palette.{Bright, Tailwind}
+  alias FlintUI.Palette.{Catppuccin, Color, Contrast, Tailwind, Tone}
 
   test "tailwind is the default palette" do
     assert Palette.default().name == :tailwind
@@ -45,12 +45,143 @@ defmodule FlintUI.PaletteTest do
     end
   end
 
-  test "bright retunes the tailwind ramps" do
-    refute Bright.shades(:blue)[600] == Tailwind.shades(:blue)[600]
+  test "contrast widens the lightness spread around each core" do
+    # Cores keep their lightness; shades move away from them.
+    {:ok, core} = Color.parse(Contrast.shades(:red)[600])
+    {:ok, tailwind_core} = Color.parse(Tailwind.shades(:red)[600])
+    assert_in_delta core.l, tailwind_core.l, 0.0001
 
-    {:ok, bright_gray} = FlintUI.Palette.Color.parse(Bright.shades(:gray)[950])
-    {:ok, tailwind_gray} = FlintUI.Palette.Color.parse(Tailwind.shades(:gray)[950])
-    assert_in_delta bright_gray.l, tailwind_gray.l, 0.0001
+    {:ok, dark} = Color.parse(Contrast.shades(:red)[950])
+    {:ok, tailwind_dark} = Color.parse(Tailwind.shades(:red)[950])
+    assert dark.l < tailwind_dark.l
+
+    {:ok, light} = Color.parse(Contrast.shades(:red)[400])
+    {:ok, tailwind_light} = Color.parse(Tailwind.shades(:red)[400])
+    assert light.l > tailwind_light.l
+
+    refute Contrast.shades(:blue)[950] == Tailwind.shades(:blue)[950]
+  end
+
+  test "contrast gray is achromatic with a near-black chrome base" do
+    shades = Contrast.shades(:gray)
+
+    {:ok, base} = Color.parse(shades[950])
+    assert base.c == 0.0
+    assert base.l < 0.1
+
+    {:ok, light_text} = Color.parse(shades[700])
+    {:ok, dark_text} = Color.parse(shades[200])
+    assert light_text.l < 0.35
+    assert dark_text.l > 0.9
+
+    # The ramp stays monotonic from light to dark.
+    lights =
+      Enum.map(Palette.shade_keys(), fn shade ->
+        {:ok, color} = Color.parse(shades[shade])
+        color.l
+      end)
+
+    assert lights == Enum.sort(lights, :desc)
+  end
+
+  test "catppuccin gray is the Mocha neutral scale so chrome paints in Mocha" do
+    assert Catppuccin.shades(:gray)[50] == "oklch(87.866% 0.0426 272.2767)"
+    assert Catppuccin.shades(:gray)[200] == "oklch(75.0961% 0.0396 273.932)"
+    assert Catppuccin.shades(:gray)[900] == "oklch(24.2867% 0.0304 283.911)"
+    assert Catppuccin.shades(:gray)[950] == "oklch(18.2782% 0.0204 284.2039)"
+  end
+
+  test "catppuccin named accents pin their exact color at 400 and 600" do
+    for {hue, hex} <- [red: "#f38ba8", purple: "#cba6f7", pink: "#f5c2e7", blue: "#89b4fa"] do
+      css = elem(Color.parse(hex), 1).css
+      assert Catppuccin.shades(hue)[400] == css
+      assert Catppuccin.shades(hue)[600] == css
+    end
+  end
+
+  test "catppuccin derives missing hues by rotating a neighbouring accent" do
+    {:ok, peach} = Color.parse("#fab387")
+    {:ok, orange} = Color.parse(Catppuccin.shades(:orange)[600])
+    assert_in_delta orange.h, peach.h - 12, 0.01
+    assert orange.css != peach.css
+    assert Catppuccin.shades(:orange)[400] == Catppuccin.shades(:orange)[600]
+
+    {:ok, mauve} = Color.parse("#cba6f7")
+    {:ok, fuchsia} = Color.parse(Catppuccin.shades(:fuchsia)[600])
+    assert_in_delta fuchsia.h, mauve.h + 18, 0.01
+  end
+
+  test "from_stops with a single 600 stop matches from_color" do
+    for value <- ["#8b5cf6", "#f38ba8", "oklch(70% 0.15 250)"] do
+      assert Color.from_stops([{600, value}]) == Color.from_color(value)
+    end
+  end
+
+  test "from_color keeps its original ramp values" do
+    assert Color.from_color("oklch(70% 0.15 250)") == %{
+             50 => "oklch(98.5% 0.0225 250)",
+             100 => "oklch(94.225% 0.0375 250)",
+             200 => "oklch(88.525% 0.0675 250)",
+             300 => "oklch(82.825% 0.0975 250)",
+             400 => "oklch(77.125% 0.1275 250)",
+             500 => "oklch(72.85% 0.1425 250)",
+             600 => "oklch(70% 0.15 250)",
+             700 => "oklch(63.55% 0.1425 250)",
+             800 => "oklch(54.95% 0.1275 250)",
+             900 => "oklch(46.35% 0.105 250)",
+             950 => "oklch(37.75% 0.0825 250)"
+           }
+  end
+
+  test "from_stops pins stops exactly and interpolates between them" do
+    shades = Color.from_stops([{400, "oklch(80% 0.1 30)"}, {700, "oklch(50% 0.2 30)"}])
+
+    assert shades[400] == "oklch(80% 0.1 30)"
+    assert shades[700] == "oklch(50% 0.2 30)"
+
+    {:ok, third} = Color.parse(shades[500])
+    assert_in_delta third.l, 0.7, 0.001
+    assert_in_delta third.c, 0.1333, 0.001
+
+    {:ok, two_thirds} = Color.parse(shades[600])
+    assert_in_delta two_thirds.l, 0.6, 0.001
+    assert_in_delta two_thirds.c, 0.1667, 0.001
+  end
+
+  test "from_stops interpolates hues along the shortest arc" do
+    shades = Color.from_stops([{400, "oklch(70% 0.1 350)"}, {600, "oklch(70% 0.1 10)"}])
+
+    {:ok, mid} = Color.parse(shades[500])
+    assert_in_delta mid.h, 0.0, 0.01
+  end
+
+  test "from_stops extends beyond the outermost stops" do
+    shades = Color.from_stops([{400, "#f38ba8"}])
+
+    assert shades[400] == elem(Color.parse("#f38ba8"), 1).css
+    {:ok, lightest} = Color.parse(shades[50])
+    {:ok, darkest} = Color.parse(shades[950])
+    assert lightest.l > 0.9
+    assert darkest.l < 0.45
+  end
+
+  test "from_stops rejects invalid stops" do
+    for stops <- [
+          [],
+          [{999, "#ffffff"}],
+          [{400, "#ffffff"}, {400, "#000000"}],
+          [{400, "not-a-color"}],
+          [:nope]
+        ] do
+      assert_raise ArgumentError, fn -> apply(Color, :from_stops, [stops]) end
+    end
+  end
+
+  test "catppuccin shades stay parseable for tone scoring" do
+    for hue <- Palette.hues(), {_shade, value} <- Catppuccin.shades(hue) do
+      assert {:ok, _} = Color.parse(value)
+      assert is_float(Tone.luminance(value))
+    end
   end
 
   test "semantic roles resolve to shared hues" do
@@ -64,7 +195,7 @@ defmodule FlintUI.PaletteTest do
   end
 
   test "presets put the implicit default first and omit its source name" do
-    assert Palette.presets() == [:default, :bright]
+    assert Palette.presets() == [:default, :contrast, :catppuccin]
     refute :tailwind in Palette.presets()
   end
 

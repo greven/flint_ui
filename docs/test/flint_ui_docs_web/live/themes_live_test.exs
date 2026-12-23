@@ -537,6 +537,43 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     assert has_element?(view, ~s(#themes-size input[type="hidden"][value="md"]))
   end
 
+  test "refresh restores the selected preset from sparse stored settings", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/themes")
+
+    # The client persists only fields that deviate from the active preset;
+    # the rest round-trip through the preset itself on restore.
+    render_hook(view, "themes_restore", %{
+      "theme" => "catppuccin",
+      "palette" => "catppuccin",
+      "button_variant" => "solid",
+      "input_variant" => "filled"
+    })
+
+    assert has_element?(view, ~s(#themes-theme input[type="hidden"][value="catppuccin"]))
+    assert has_element?(view, ~s(#themes-palette input[type="hidden"][value="catppuccin"]))
+    assert has_element?(view, ~s(#themes-primary input[type="hidden"][value="purple"]))
+    assert has_element?(view, ~s(#themes-radius input[type="hidden"][value="0.75rem"]))
+
+    render_hook(view, "themes_restore", %{"theme" => "mono", "button_variant" => "solid"})
+
+    assert has_element?(view, ~s(#themes-theme input[type="hidden"][value="mono"]))
+    assert has_element?(view, ~s(#themes-radius input[type="hidden"][value="0.75rem"]))
+    assert has_element?(view, ~s(#themes-primary input[type="hidden"][value="neutral"]))
+  end
+
+  test "refresh keeps locally customized fields as custom", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/themes")
+
+    render_hook(view, "themes_restore", %{
+      "theme" => "mono",
+      "button_variant" => "solid",
+      "radius" => "0.125rem"
+    })
+
+    assert has_element?(view, ~s(#themes-theme input[type="hidden"][value="custom"]))
+    assert has_element?(view, ~s(#themes-radius input[type="hidden"][value="0.125rem"]))
+  end
+
   test "updates each setting from its picker", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/themes")
 
@@ -693,7 +730,9 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
         danger: "rose",
         body_font: "inter",
         heading_font: "fraunces",
-        code_font: "jetbrains-mono"
+        code_font: "jetbrains-mono",
+        # Fields the client did not store fall back to the mono preset.
+        focus_color: "primary"
     }
 
     view |> render_hook("themes_restore", stored)

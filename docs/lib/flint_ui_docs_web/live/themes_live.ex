@@ -14,6 +14,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
   # Fixed Lucide glyphs per preset, kept in the LiveView so the JIT scans them.
   @theme_icons %{
     "custom" => "ph-palette-duotone",
+    "catppuccin" => "ph-coffee-duotone",
     "default" => "ph-fire-duotone",
     "mono" => "ph-circle-half-duotone",
     "modern" => "ph-rocket-duotone"
@@ -144,7 +145,10 @@ defmodule FlintUIDocsWeb.ThemesLive do
   def handle_event("themes_preview", _params, socket), do: {:noreply, socket}
 
   def handle_event("themes_restore", params, socket) do
-    settings = ThemePreview.from_params(params)
+    # Stored settings are sparse: the client does not persist fields that
+    # match the active theme preset. Restore them over that preset, not the
+    # global defaults, so a refresh round-trips the selected theme.
+    settings = ThemePreview.from_params(params, restore_base(params))
 
     {:noreply,
      socket
@@ -250,6 +254,15 @@ defmodule FlintUIDocsWeb.ThemesLive do
   defp field_for_id("themes-background-light"), do: :background_light
   defp field_for_id("themes-background-dark"), do: :background_dark
   defp field_for_id(_id), do: nil
+
+  # The preset a sparse restored settings map builds on: its own theme's
+  # complete settings, or the global defaults when no theme is stored.
+  defp restore_base(params) do
+    case Map.get(params, "theme") do
+      theme when is_binary(theme) -> ThemePreview.theme_settings(theme)
+      _ -> ThemePreview.defaults()
+    end
+  end
 
   defp put_setting(socket, field, value) do
     settings = socket.assigns.settings

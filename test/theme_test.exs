@@ -6,12 +6,26 @@ defmodule FlintUI.ThemeTest do
   alias FlintUI.Theme.CSS
 
   test "lists the shipped presets, default first" do
-    assert Enum.map(Theme.themes(), & &1.name) == [:mono, :modern]
-    assert Theme.names() == [:mono, :modern]
-    assert Theme.presets() == [:default, :mono, :modern]
+    assert Enum.map(Theme.themes(), & &1.name) == [:mono, :modern, :catppuccin]
+    assert Theme.names() == [:mono, :modern, :catppuccin]
+    assert Theme.presets() == [:default, :mono, :modern, :catppuccin]
   end
 
   test "declares the settings each preset changes" do
+    assert Theme.settings_for(:catppuccin) == %{
+             theme: "catppuccin",
+             palette: "catppuccin",
+             primary: "purple",
+             info: "sky",
+             body_font: "figtree",
+             heading_font: "figtree",
+             code_font: "jetbrains-mono",
+             radius: "0.75rem",
+             focus_color: "primary",
+             button_variant: "solid",
+             input_variant: "filled"
+           }
+
     assert Theme.settings_for(:modern) == %{
              theme: "modern",
              body_font: "space-grotesk",
@@ -110,6 +124,14 @@ defmodule FlintUI.ThemeTest do
 
     modern = Enum.find(Theme.themes(), &(&1.name == :modern))
     assert CSS.render_theme(modern) =~ ~s([data-theme="modern"] {)
+
+    catppuccin = Enum.find(Theme.themes(), &(&1.name == :catppuccin))
+    css = CSS.render_theme(catppuccin)
+    assert css =~ ~s([data-theme="catppuccin"] {)
+    assert css =~ "--fl-color-primary: var(--fl-color-purple);"
+    # The palette crank renders the Mocha ramps under the preset selector.
+    assert css =~ "--fl-color-gray-950: oklch(18.2782% 0.0204 284.2039);"
+    assert css =~ "--fl-color-red-500:"
   end
 
   test "renders the crank fields, skipping their defaults" do
@@ -194,7 +216,7 @@ defmodule FlintUI.ThemeTest do
   end
 
   test "renders the palette ramps under the preset selector" do
-    css = CSS.render(%{palette: "bright"}, ~s([data-theme="x"]))
+    css = CSS.render(%{palette: "contrast"}, ~s([data-theme="x"]))
 
     assert css =~ ~s([data-theme="x"] {)
     assert css =~ "--fl-color-red-500:"

@@ -97,7 +97,7 @@ defmodule FlintUI.PresetImportTest do
   end
 
   test "renders a non-default palette's ramps into the preset stylesheet" do
-    code = Preset.encode(%{Preset.defaults() | palette: "bright"})
+    code = Preset.encode(%{Preset.defaults() | palette: "contrast"})
 
     igniter =
       project_with_app_css()

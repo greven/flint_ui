@@ -135,10 +135,25 @@ defmodule FlintUIDocs.ThemePreviewTest do
                tracking: "wide"
            }
 
+    assert ThemePreview.theme_settings("catppuccin") == %{
+             Preset.defaults()
+             | theme: "catppuccin",
+               palette: "catppuccin",
+               primary: "purple",
+               info: "sky",
+               body_font: "figtree",
+               heading_font: "figtree",
+               code_font: "jetbrains-mono",
+               radius: "0.75rem",
+               focus_color: "primary",
+               button_variant: "solid",
+               input_variant: "filled"
+           }
+
     assert ThemePreview.theme_settings("default") == Preset.defaults()
 
     presets = ThemePreview.theme_presets()
-    assert Map.keys(presets) |> Enum.sort() == ~w(default modern mono)
+    assert Map.keys(presets) |> Enum.sort() == ~w(catppuccin default modern mono)
     assert presets["mono"] == mono
     assert presets["default"] == Preset.defaults()
 
