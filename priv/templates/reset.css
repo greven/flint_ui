@@ -1,5 +1,7 @@
 @layer base {
-    /* Browser-default normalization only; document defaults live in base.css. */
+    /* Cross-browser normalization only; opinionated document defaults live in
+     * base.css. Each rule here fixes a way browsers genuinely differ. */
+
     *,
     ::before,
     ::after {
@@ -12,10 +14,68 @@
     html {
         -webkit-text-size-adjust: 100%;
         text-size-adjust: 100%;
+        -moz-tab-size: 4;
+        tab-size: 4;
+        -webkit-tap-highlight-color: transparent;
     }
 
     body {
         margin: 0;
+    }
+
+    /* Firefox renders hr with a default border and color. */
+    hr {
+        height: 0;
+        color: inherit;
+        border-top-width: 1px;
+    }
+
+    /* Chrome, Edge, and Safari underlined abbr[title] differently. */
+    abbr:where([title]) {
+        text-decoration: underline dotted;
+    }
+
+    /* Edge and Safari did not bold b/strong by default. */
+    b,
+    strong {
+        font-weight: bolder;
+    }
+
+    /* Correct the odd `em` font sizing browsers apply to code elements. */
+    code,
+    kbd,
+    samp,
+    pre {
+        font-size: 1em;
+    }
+
+    small {
+        font-size: 80%;
+    }
+
+    /* Prevent sub/sup from affecting line height across browsers. */
+    sub,
+    sup {
+        font-size: 75%;
+        line-height: 0;
+        position: relative;
+        vertical-align: baseline;
+    }
+
+    sub {
+        bottom: -0.25em;
+    }
+
+    sup {
+        top: -0.5em;
+    }
+
+    /* Chrome and Safari: remove text indentation from table contents and
+     * correct border color inheritance; collapse border gaps everywhere. */
+    table {
+        text-indent: 0;
+        border-color: inherit;
+        border-collapse: collapse;
     }
 
     a {
@@ -23,17 +83,117 @@
         text-decoration: inherit;
     }
 
-    input,
+    /* Firefox and Safari apply default margin/padding and do not inherit
+     * font properties on form controls. */
     button,
-    textarea,
-    select {
+    input,
+    optgroup,
+    select,
+    textarea {
         font: inherit;
+        font-size: 100%;
+        font-weight: inherit;
+        line-height: inherit;
         letter-spacing: inherit;
+        color: inherit;
+        margin: 0;
+        padding: 0;
     }
 
     button,
     select {
         text-transform: none;
+    }
+
+    /* iOS and Safari: correct inability to style clickable types and remove
+     * default button background. */
+    button,
+    input:where([type="button"]),
+    input:where([type="reset"]),
+    input:where([type="submit"]) {
+        -webkit-appearance: button;
+        background-color: transparent;
+        background-image: none;
+    }
+
+    /* Firefox: use the modern focus style and remove additional :invalid
+     * box-shadow. */
+    :-moz-focusring {
+        outline: auto;
+    }
+
+    :-moz-ui-invalid {
+        box-shadow: none;
+    }
+
+    /* Chrome and Firefox: correct progress vertical alignment. */
+    progress {
+        vertical-align: baseline;
+    }
+
+    /* Safari: correct cursor style of increment/decrement buttons. */
+    ::-webkit-inner-spin-button,
+    ::-webkit-outer-spin-button {
+        height: auto;
+    }
+
+    /* Chrome and Safari: correct search input appearance and outline. */
+    [type="search"] {
+        -webkit-appearance: textfield;
+        outline-offset: -2px;
+    }
+
+    /* Chrome and Safari on macOS: remove inner padding on search. */
+    ::-webkit-search-decoration {
+        -webkit-appearance: none;
+    }
+
+    /* iOS and Safari: correct file upload button appearance and font. */
+    ::-webkit-file-upload-button {
+        -webkit-appearance: button;
+        font: inherit;
+    }
+
+    /* Chrome and Safari: add the correct display for summary. */
+    summary {
+        display: list-item;
+    }
+
+    /* Browsers disagree on default dialog padding. */
+    dialog {
+        padding: 0;
+    }
+
+    /* Prevent horizontal textarea resize; browsers default differently. */
+    textarea {
+        resize: vertical;
+    }
+
+    /* Firefox: reset default placeholder opacity. */
+    input::placeholder,
+    textarea::placeholder {
+        opacity: 1;
+    }
+
+    /* Replaced elements are inline by default, causing baseline alignment
+     * issues; normalize to block with sensible vertical alignment. */
+    img,
+    svg,
+    video,
+    canvas,
+    audio,
+    iframe,
+    embed,
+    object {
+        display: block;
+        vertical-align: middle;
+    }
+
+    /* Constrain replaced elements to parent width and preserve aspect ratio. */
+    img,
+    video {
+        max-inline-size: 100%;
+        block-size: auto;
     }
 
     /* Keep the `hidden` attribute authoritative over display utilities and
