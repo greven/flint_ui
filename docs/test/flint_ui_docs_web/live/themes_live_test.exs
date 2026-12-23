@@ -478,6 +478,36 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     assert has_element?(view, ~s(#themes-theme input[type="hidden"][value="mono"]))
   end
 
+  test "theme dropdown lists every shipped preset", %{conn: conn} do
+    {:ok, _view, html} = live(conn, ~p"/themes")
+
+    theme_text =
+      html
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("#themes-theme")
+      |> LazyHTML.text()
+
+    for preset <- FlintUI.Theme.presets() do
+      label = preset |> Atom.to_string() |> String.capitalize()
+      assert theme_text =~ label, "expected #{label} in the theme dropdown"
+    end
+  end
+
+  test "palette dropdown lists every shipped palette", %{conn: conn} do
+    {:ok, _view, html} = live(conn, ~p"/themes")
+
+    palette_text =
+      html
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("#themes-palette")
+      |> LazyHTML.text()
+
+    for value <- FlintUI.Preset.values(:palette) do
+      label = String.capitalize(value)
+      assert palette_text =~ label, "expected #{label} in the palette dropdown"
+    end
+  end
+
   test "generates a share URL with a short preset code", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/themes")
 
@@ -543,13 +573,13 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     # The client persists only fields that deviate from the active preset;
     # the rest round-trip through the preset itself on restore.
     render_hook(view, "themes_restore", %{
-      "theme" => "catppuccin",
+      "theme" => "mocha",
       "palette" => "catppuccin",
       "button_variant" => "solid",
       "input_variant" => "filled"
     })
 
-    assert has_element?(view, ~s(#themes-theme input[type="hidden"][value="catppuccin"]))
+    assert has_element?(view, ~s(#themes-theme input[type="hidden"][value="mocha"]))
     assert has_element?(view, ~s(#themes-palette input[type="hidden"][value="catppuccin"]))
     assert has_element?(view, ~s(#themes-primary input[type="hidden"][value="purple"]))
     assert has_element?(view, ~s(#themes-radius input[type="hidden"][value="0.75rem"]))

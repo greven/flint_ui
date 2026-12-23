@@ -6,14 +6,14 @@ defmodule FlintUI.ThemeTest do
   alias FlintUI.Theme.CSS
 
   test "lists the shipped presets, default first" do
-    assert Enum.map(Theme.themes(), & &1.name) == [:mono, :modern, :catppuccin]
-    assert Theme.names() == [:mono, :modern, :catppuccin]
-    assert Theme.presets() == [:default, :mono, :modern, :catppuccin]
+    assert Enum.map(Theme.themes(), & &1.name) == [:mono, :modern, :mocha, :paper]
+    assert Theme.names() == [:mono, :modern, :mocha, :paper]
+    assert Theme.presets() == [:default, :mono, :modern, :mocha, :paper]
   end
 
   test "declares the settings each preset changes" do
-    assert Theme.settings_for(:catppuccin) == %{
-             theme: "catppuccin",
+    assert Theme.settings_for(:mocha) == %{
+             theme: "mocha",
              palette: "catppuccin",
              primary: "purple",
              info: "sky",
@@ -24,6 +24,19 @@ defmodule FlintUI.ThemeTest do
              focus_color: "primary",
              button_variant: "solid",
              input_variant: "filled"
+           }
+
+    assert Theme.settings_for(:paper) == %{
+             theme: "paper",
+             primary: "red",
+             neutral: "stone",
+             body_font: "inter",
+             heading_font: "newsreader",
+             code_font: "ibm-plex-mono",
+             radius: "0.375rem",
+             leading: "relaxed",
+             focus_color: "primary",
+             card_variant: "soft"
            }
 
     assert Theme.settings_for(:modern) == %{
@@ -125,9 +138,9 @@ defmodule FlintUI.ThemeTest do
     modern = Enum.find(Theme.themes(), &(&1.name == :modern))
     assert CSS.render_theme(modern) =~ ~s([data-theme="modern"] {)
 
-    catppuccin = Enum.find(Theme.themes(), &(&1.name == :catppuccin))
-    css = CSS.render_theme(catppuccin)
-    assert css =~ ~s([data-theme="catppuccin"] {)
+    mocha = Enum.find(Theme.themes(), &(&1.name == :mocha))
+    css = CSS.render_theme(mocha)
+    assert css =~ ~s([data-theme="mocha"] {)
     assert css =~ "--fl-color-primary: var(--fl-color-purple);"
     # The palette crank renders the Mocha ramps under the preset selector.
     assert css =~ "--fl-color-gray-950: oklch(18.2782% 0.0204 284.2039);"

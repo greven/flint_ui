@@ -14,40 +14,12 @@ defmodule FlintUIDocsWeb.ThemesLive do
   # Fixed Lucide glyphs per preset, kept in the LiveView so the JIT scans them.
   @theme_icons %{
     "custom" => "ph-palette-duotone",
-    "catppuccin" => "ph-coffee-duotone",
+    "mocha" => "ph-coffee-duotone",
     "default" => "ph-fire-duotone",
     "mono" => "ph-circle-half-duotone",
-    "modern" => "ph-rocket-duotone"
+    "modern" => "ph-rocket-duotone",
+    "paper" => "ph-article-duotone"
   }
-
-  @theme_options Enum.map(
-                   ThemePreview.theme_options(),
-                   &Map.put(&1, :icon, @theme_icons[&1.value])
-                 )
-  @radius_options ThemePreview.radius_options()
-  @scheme_options ThemePreview.scheme_options()
-  @color_groups ThemePreview.color_groups()
-  @size_options ThemePreview.size_options()
-  @button_variant_options ThemePreview.button_variant_options()
-  @card_variant_options ThemePreview.card_variant_options()
-  @input_variant_options ThemePreview.input_variant_options()
-  @body_font_options ThemePreview.body_font_options()
-  @heading_font_options ThemePreview.heading_font_options()
-  @code_font_options ThemePreview.code_font_options()
-  @depth_options ThemePreview.depth_options()
-  @focus_options ThemePreview.field_options(:focus)
-  @focus_color_options ThemePreview.field_options(:focus_color)
-  @motion_options ThemePreview.field_options(:motion)
-  @surface_options ThemePreview.field_options(:surface)
-  @surface_strength_options ThemePreview.field_options(:surface_strength)
-  @type_scale_options ThemePreview.field_options(:type_scale)
-  @font_size_options ThemePreview.field_options(:font_size)
-  @tracking_options ThemePreview.field_options(:tracking)
-  @leading_options ThemePreview.field_options(:leading)
-  @elevation_options ThemePreview.field_options(:elevation)
-  @palette_options ThemePreview.field_options(:palette)
-  @background_light_options ThemePreview.field_options(:background_light)
-  @background_dark_options ThemePreview.field_options(:background_dark)
 
   @manifest [
     %{id: "jack", name: "Jack Shephard", seat: "23A", status: "Alive", color: "success"},
@@ -79,6 +51,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
   @impl true
   def mount(params, _session, socket) do
     url_settings = ThemePreview.from_preset(params["preset"])
+    opts = options()
 
     socket =
       socket
@@ -91,32 +64,32 @@ defmodule FlintUIDocsWeb.ThemesLive do
         history: [],
         future: [],
         icon_sets: @icon_sets,
-        theme_options: @theme_options,
+        theme_options: theme_options(),
         theme_icons: @theme_icons,
-        radius_options: @radius_options,
-        scheme_options: @scheme_options,
-        color_groups: @color_groups,
-        size_options: @size_options,
-        button_variant_options: @button_variant_options,
-        card_variant_options: @card_variant_options,
-        input_variant_options: @input_variant_options,
-        body_font_options: @body_font_options,
-        heading_font_options: @heading_font_options,
-        code_font_options: @code_font_options,
-        depth_options: @depth_options,
-        focus_options: @focus_options,
-        focus_color_options: @focus_color_options,
-        motion_options: @motion_options,
-        surface_options: @surface_options,
-        surface_strength_options: @surface_strength_options,
-        type_scale_options: @type_scale_options,
-        font_size_options: @font_size_options,
-        tracking_options: @tracking_options,
-        leading_options: @leading_options,
-        elevation_options: @elevation_options,
-        palette_options: @palette_options,
-        background_light_options: @background_light_options,
-        background_dark_options: @background_dark_options,
+        radius_options: opts.radius,
+        scheme_options: opts.scheme,
+        color_groups: opts.color_groups,
+        size_options: opts.size,
+        button_variant_options: opts.button_variant,
+        card_variant_options: opts.card_variant,
+        input_variant_options: opts.input_variant,
+        body_font_options: opts.body_font,
+        heading_font_options: opts.heading_font,
+        code_font_options: opts.code_font,
+        depth_options: opts.depth,
+        focus_options: opts.focus,
+        focus_color_options: opts.focus_color,
+        motion_options: opts.motion,
+        surface_options: opts.surface,
+        surface_strength_options: opts.surface_strength,
+        type_scale_options: opts.type_scale,
+        font_size_options: opts.font_size,
+        tracking_options: opts.tracking,
+        leading_options: opts.leading,
+        elevation_options: opts.elevation,
+        palette_options: opts.palette,
+        background_light_options: opts.background_light,
+        background_dark_options: opts.background_dark,
         manifest: @manifest,
         country_islands: @country_islands,
         status: @status
@@ -220,6 +193,45 @@ defmodule FlintUIDocsWeb.ThemesLive do
      |> push_apply()}
   end
 
+  # Computed at runtime, not baked into a module attribute: the preset list
+  # lives in FlintUI.Theme, which the compiler cannot track through
+  # ThemePreview's runtime calls, so a baked list can go stale on reloads.
+  defp theme_options do
+    Enum.map(ThemePreview.theme_options(), &Map.put(&1, :icon, @theme_icons[&1.value]))
+  end
+
+  # All builder option lists, computed at runtime for the same reason:
+  # they derive from the FlintUI registries through ThemePreview's runtime
+  # calls, which the compiler cannot track across modules.
+  defp options do
+    %{
+      radius: ThemePreview.radius_options(),
+      scheme: ThemePreview.scheme_options(),
+      color_groups: ThemePreview.color_groups(),
+      size: ThemePreview.size_options(),
+      button_variant: ThemePreview.button_variant_options(),
+      card_variant: ThemePreview.card_variant_options(),
+      input_variant: ThemePreview.input_variant_options(),
+      body_font: ThemePreview.body_font_options(),
+      heading_font: ThemePreview.heading_font_options(),
+      code_font: ThemePreview.code_font_options(),
+      depth: ThemePreview.depth_options(),
+      focus: ThemePreview.field_options(:focus),
+      focus_color: ThemePreview.field_options(:focus_color),
+      motion: ThemePreview.field_options(:motion),
+      surface: ThemePreview.field_options(:surface),
+      surface_strength: ThemePreview.field_options(:surface_strength),
+      type_scale: ThemePreview.field_options(:type_scale),
+      font_size: ThemePreview.field_options(:font_size),
+      tracking: ThemePreview.field_options(:tracking),
+      leading: ThemePreview.field_options(:leading),
+      elevation: ThemePreview.field_options(:elevation),
+      palette: ThemePreview.field_options(:palette),
+      background_light: ThemePreview.field_options(:background_light),
+      background_dark: ThemePreview.field_options(:background_dark)
+    }
+  end
+
   defp field_for_id("themes-theme"), do: :theme
   defp field_for_id("themes-scheme"), do: :scheme
   defp field_for_id("themes-icon-set"), do: :icon_set
@@ -305,31 +317,33 @@ defmodule FlintUIDocsWeb.ThemesLive do
   defp push_apply(socket), do: push_event(socket, "themes_apply", socket.assigns.settings)
 
   defp random_settings(current) do
+    opts = options()
+
     Map.merge(current, %{
       theme: current.theme,
       icon_set: random_option(@icon_sets, current.icon_set),
-      radius: random_option(@radius_options, current.radius),
-      size: random_option(@size_options, current.size),
-      button_variant: random_option(@button_variant_options, current.button_variant),
-      button_uppercase: random_option(@depth_options, current.button_uppercase),
-      card_variant: random_option(@card_variant_options, current.card_variant),
-      input_variant: random_option(@input_variant_options, current.input_variant),
+      radius: random_option(opts.radius, current.radius),
+      size: random_option(opts.size, current.size),
+      button_variant: random_option(opts.button_variant, current.button_variant),
+      button_uppercase: random_option(opts.depth, current.button_uppercase),
+      card_variant: random_option(opts.card_variant, current.card_variant),
+      input_variant: random_option(opts.input_variant, current.input_variant),
       primary: random_option(ThemePreview.color_options(:primary), current.primary),
       neutral: random_option(ThemePreview.color_options(:neutral), current.neutral),
-      body_font: random_option(@body_font_options, current.body_font),
-      heading_font: random_option(@heading_font_options, current.heading_font),
-      code_font: random_option(@code_font_options, current.code_font),
-      motion: random_option(@motion_options, current.motion),
-      surface: random_option(@surface_options, current.surface),
-      surface_strength: random_option(@surface_strength_options, current.surface_strength),
-      type_scale: random_option(@type_scale_options, current.type_scale),
-      font_size: random_option(@font_size_options, current.font_size),
-      tracking: random_option(@tracking_options, current.tracking),
-      leading: random_option(@leading_options, current.leading),
-      elevation: random_option(@elevation_options, current.elevation),
-      palette: random_option(@palette_options, current.palette),
-      background_light: random_option(@background_light_options, current.background_light),
-      background_dark: random_option(@background_dark_options, current.background_dark)
+      body_font: random_option(opts.body_font, current.body_font),
+      heading_font: random_option(opts.heading_font, current.heading_font),
+      code_font: random_option(opts.code_font, current.code_font),
+      motion: random_option(opts.motion, current.motion),
+      surface: random_option(opts.surface, current.surface),
+      surface_strength: random_option(opts.surface_strength, current.surface_strength),
+      type_scale: random_option(opts.type_scale, current.type_scale),
+      font_size: random_option(opts.font_size, current.font_size),
+      tracking: random_option(opts.tracking, current.tracking),
+      leading: random_option(opts.leading, current.leading),
+      elevation: random_option(opts.elevation, current.elevation),
+      palette: random_option(opts.palette, current.palette),
+      background_light: random_option(opts.background_light, current.background_light),
+      background_dark: random_option(opts.background_dark, current.background_dark)
     })
   end
 
@@ -625,41 +639,49 @@ defmodule FlintUIDocsWeb.ThemesLive do
             <%!-- Left --%>
             <div class="fl-flex fl-flex-wrap fl-items-center fl-gap-sm">
               <.group>
-                <.button
-                  icon={icon_alias(:undo)}
-                  aria-label="Undo"
-                  square
-                  size="sm"
-                  depth={@button_depth}
-                  phx-click="themes_undo"
-                  disabled={@history == []}
-                />
-                <.button
-                  icon={icon_alias(:redo)}
-                  aria-label="Redo"
-                  square
-                  size="sm"
-                  depth={@button_depth}
-                  phx-click="themes_redo"
-                  disabled={@future == []}
-                />
-                <.button
-                  icon={icon_alias(:reload)}
-                  aria-label="Reset"
-                  square
-                  size="sm"
-                  depth={@button_depth}
-                  phx-click="themes_reset"
-                  disabled={@settings == ThemePreview.defaults()}
-                />
-                <.button
-                  icon={icon_alias(:randomize)}
-                  aria-label="Randomize"
-                  square
-                  size="sm"
-                  depth={@button_depth}
-                  phx-click="themes_randomize"
-                />
+                <.tooltip text="Undo" delay="1000">
+                  <.button
+                    icon={icon_alias(:undo)}
+                    aria-label="Undo"
+                    square
+                    size="sm"
+                    depth={@button_depth}
+                    phx-click="themes_undo"
+                    disabled={@history == []}
+                  />
+                </.tooltip>
+                <.tooltip text="Redo" delay="1000">
+                  <.button
+                    icon={icon_alias(:redo)}
+                    aria-label="Redo"
+                    square
+                    size="sm"
+                    depth={@button_depth}
+                    phx-click="themes_redo"
+                    disabled={@future == []}
+                  />
+                </.tooltip>
+                <.tooltip text="Reset" delay="1000">
+                  <.button
+                    icon={icon_alias(:reload)}
+                    aria-label="Reset"
+                    square
+                    size="sm"
+                    depth={@button_depth}
+                    phx-click="themes_reset"
+                    disabled={@settings == ThemePreview.defaults()}
+                  />
+                </.tooltip>
+                <.tooltip text="Randomize" delay="1000">
+                  <.button
+                    icon={icon_alias(:randomize)}
+                    aria-label="Randomize"
+                    square
+                    size="sm"
+                    depth={@button_depth}
+                    phx-click="themes_randomize"
+                  />
+                </.tooltip>
               </.group>
             </div>
 

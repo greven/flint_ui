@@ -135,9 +135,9 @@ defmodule FlintUIDocs.ThemePreviewTest do
                tracking: "wide"
            }
 
-    assert ThemePreview.theme_settings("catppuccin") == %{
+    assert ThemePreview.theme_settings("mocha") == %{
              Preset.defaults()
-             | theme: "catppuccin",
+             | theme: "mocha",
                palette: "catppuccin",
                primary: "purple",
                info: "sky",
@@ -150,10 +150,24 @@ defmodule FlintUIDocs.ThemePreviewTest do
                input_variant: "filled"
            }
 
+    assert ThemePreview.theme_settings("paper") == %{
+             Preset.defaults()
+             | theme: "paper",
+               primary: "red",
+               neutral: "stone",
+               body_font: "inter",
+               heading_font: "newsreader",
+               code_font: "ibm-plex-mono",
+               radius: "0.375rem",
+               leading: "relaxed",
+               focus_color: "primary",
+               card_variant: "soft"
+           }
+
     assert ThemePreview.theme_settings("default") == Preset.defaults()
 
     presets = ThemePreview.theme_presets()
-    assert Map.keys(presets) |> Enum.sort() == ~w(catppuccin default modern mono)
+    assert Map.keys(presets) |> Enum.sort() == ~w(default mocha modern mono paper)
     assert presets["mono"] == mono
     assert presets["default"] == Preset.defaults()
 

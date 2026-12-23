@@ -68,7 +68,7 @@ defmodule FlintUI.Theme do
       }
     },
     %{
-      name: :catppuccin,
+      name: :mocha,
       settings: %{
         palette: "catppuccin",
         primary: "purple",
@@ -80,6 +80,20 @@ defmodule FlintUI.Theme do
         focus_color: "primary",
         button_variant: "solid",
         input_variant: "filled"
+      }
+    },
+    %{
+      name: :paper,
+      settings: %{
+        primary: "red",
+        neutral: "stone",
+        body_font: "inter",
+        heading_font: "newsreader",
+        code_font: "ibm-plex-mono",
+        radius: "0.375rem",
+        leading: "relaxed",
+        focus_color: "primary",
+        card_variant: "soft"
       }
     }
   ]
