@@ -91,6 +91,7 @@ defmodule FlintUI.Theme do
         heading_font: "newsreader",
         code_font: "ibm-plex-mono",
         radius: "0.375rem",
+        button_variant: "solid",
         leading: "relaxed",
         focus_color: "primary",
         card_variant: "soft"
@@ -100,10 +101,11 @@ defmodule FlintUI.Theme do
       name: :term,
       settings: %{
         primary: "green",
+        neutral: "zinc",
         body_font: "system-mono",
         heading_font: "system-mono",
         radius: "0.125rem",
-        button_variant: "outline",
+        button_variant: "subtle",
         focus: "inset",
         focus_color: "primary"
       }
