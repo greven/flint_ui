@@ -2,7 +2,7 @@ defmodule FlintUI.PaletteTest do
   use ExUnit.Case, async: true
 
   alias FlintUI.Palette
-  alias FlintUI.Palette.{Catppuccin, Color, Contrast, Tailwind, Tone}
+  alias FlintUI.Palette.{Catppuccin, Color, Contrast, Lumen, Tailwind, Tokyo, Tone}
 
   test "tailwind is the default palette" do
     assert Palette.default().name == :tailwind
@@ -84,6 +84,26 @@ defmodule FlintUI.PaletteTest do
     assert lights == Enum.sort(lights, :desc)
   end
 
+  test "lumen keeps Radix solid steps at each core shade family" do
+    for {hue, hex} <- [
+          red: "#e5484d",
+          amber: "#ffc53d",
+          green: "#30a46c",
+          teal: "#12a594",
+          blue: "#0090ff"
+        ] do
+      css = elem(Color.parse(hex), 1).css
+      assert Lumen.shades(hue)[Palette.core_shade(hue)] == css
+    end
+  end
+
+  test "lumen gray uses Radix slate with readable text and dark endpoints" do
+    assert Lumen.shades(:gray)[200] == elem(Color.parse("#f0f0f3"), 1).css
+    assert Lumen.shades(:gray)[700] == elem(Color.parse("#60646c"), 1).css
+    assert Lumen.shades(:gray)[900] == elem(Color.parse("#18191b"), 1).css
+    assert Lumen.shades(:gray)[950] == elem(Color.parse("#111113"), 1).css
+  end
+
   test "catppuccin gray is the Mocha neutral scale so chrome paints in Mocha" do
     assert Catppuccin.shades(:gray)[50] == "oklch(87.866% 0.0426 272.2767)"
     assert Catppuccin.shades(:gray)[200] == "oklch(75.0961% 0.0396 273.932)"
@@ -109,6 +129,32 @@ defmodule FlintUI.PaletteTest do
     {:ok, mauve} = Color.parse("#cba6f7")
     {:ok, fuchsia} = Color.parse(Catppuccin.shades(:fuchsia)[600])
     assert_in_delta fuchsia.h, mauve.h + 18, 0.01
+  end
+
+  test "tokyo named accents pin their exact color at 400 and 600" do
+    for {hue, hex} <- [
+          red: "#db4b4b",
+          rose: "#f7768e",
+          teal: "#1abc9c",
+          blue: "#7aa2f7",
+          purple: "#9d7cd8"
+        ] do
+      css = elem(Color.parse(hex), 1).css
+      assert Tokyo.shades(hue)[400] == css
+      assert Tokyo.shades(hue)[600] == css
+    end
+  end
+
+  test "tokyo derives missing hues by rotating a neighbouring accent" do
+    {:ok, blue} = Color.parse("#7aa2f7")
+    {:ok, indigo} = Color.parse(Tokyo.shades(:indigo)[600])
+    assert_in_delta indigo.h, blue.h + 8, 0.01
+  end
+
+  test "tokyo gray uses Night foregrounds and backgrounds" do
+    assert Tokyo.shades(:gray)[200] == elem(Color.parse("#a9b1d6"), 1).css
+    assert Tokyo.shades(:gray)[800] == elem(Color.parse("#1a1b26"), 1).css
+    assert Tokyo.shades(:gray)[950] == elem(Color.parse("#0c0e14"), 1).css
   end
 
   test "from_stops with a single 600 stop matches from_color" do
@@ -197,7 +243,7 @@ defmodule FlintUI.PaletteTest do
   end
 
   test "presets put the implicit default first and omit its source name" do
-    assert Palette.presets() == [:default, :contrast, :catppuccin]
+    assert Palette.presets() == [:default, :contrast, :catppuccin, :lumen, :tokyo]
     refute :tailwind in Palette.presets()
   end
 
