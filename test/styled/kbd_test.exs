@@ -23,6 +23,12 @@ defmodule FlintUI.Styled.KbdTest do
         <.kbd variant="outline" size="sm">Tab</.kbd>
         """
       end
+
+      def inherit(assigns) do
+        ~H"""
+        <.kbd variant="inherit" size="xs">⌘</.kbd>
+        """
+      end
       ''')
 
     %{wrapper: wrapper}
@@ -55,5 +61,13 @@ defmodule FlintUI.Styled.KbdTest do
     assert attr(document, :kbd, "data-variant") == ["outline"]
     assert attr(document, :kbd, "data-size") == ["sm"]
     assert root(document, :kbd) |> LazyHTML.text() |> String.trim() == "Tab"
+  end
+
+  test "maps the inherit variant", %{wrapper: wrapper} do
+    document = render(wrapper, :inherit)
+
+    assert attr(document, :kbd, "data-variant") == ["inherit"]
+    assert attr(document, :kbd, "data-size") == ["xs"]
+    assert root(document, :kbd) |> LazyHTML.text() |> String.trim() == "⌘"
   end
 end

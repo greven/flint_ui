@@ -2,7 +2,7 @@ defmodule FlintUI.PaletteTest do
   use ExUnit.Case, async: true
 
   alias FlintUI.Palette
-  alias FlintUI.Palette.{Catppuccin, Color, Contrast, Nord, Tailwind, Tone}
+  alias FlintUI.Palette.{Catppuccin, Color, Contrast, Tailwind, Tone}
 
   test "tailwind is the default palette" do
     assert Palette.default().name == :tailwind
@@ -177,39 +177,6 @@ defmodule FlintUI.PaletteTest do
     end
   end
 
-  test "nord gray pins the polar night and snow storm, interpolating the middle" do
-    shades = Nord.shades(:gray)
-
-    assert shades[950] == elem(Color.parse("#2e3440"), 1).css
-    assert shades[200] == elem(Color.parse("#d8dee9"), 1).css
-    assert shades[700] == elem(Color.parse("#4c566a"), 1).css
-
-    # The undefined middle steps interpolate between the pinned ends.
-    {:ok, mid} = Color.parse(shades[500])
-    {:ok, light} = Color.parse(shades[200])
-    {:ok, dark} = Color.parse(shades[700])
-    assert light.l > mid.l and mid.l > dark.l
-
-    lights =
-      Enum.map(Palette.shade_keys(), fn shade ->
-        {:ok, color} = Color.parse(shades[shade])
-        color.l
-      end)
-
-    assert lights == Enum.sort(lights, :desc)
-  end
-
-  test "nord accents pin at 400 and 600, rotating hues Nord does not define" do
-    # Lime keeps the aurora green exactly; red rotates it towards the red hue.
-    assert Nord.shades(:lime)[400] == elem(Color.parse("#a3be8c"), 1).css
-    assert Nord.shades(:lime)[600] == Nord.shades(:lime)[400]
-
-    {:ok, aurora_red} = Color.parse("#bf616a")
-    {:ok, red} = Color.parse(Nord.shades(:red)[400])
-    assert_in_delta red.h, aurora_red.h + 12, 0.01
-    assert Nord.shades(:red)[600] == Nord.shades(:red)[400]
-  end
-
   test "every palette's shades stay parseable for tone scoring" do
     for palette <- Palette.palettes(),
         hue <- Palette.hues(),
@@ -230,7 +197,7 @@ defmodule FlintUI.PaletteTest do
   end
 
   test "presets put the implicit default first and omit its source name" do
-    assert Palette.presets() == [:default, :contrast, :catppuccin, :nord]
+    assert Palette.presets() == [:default, :contrast, :catppuccin]
     refute :tailwind in Palette.presets()
   end
 

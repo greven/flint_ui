@@ -13,7 +13,7 @@
         margin: 0;
         width: max-content;
         max-width: var(--fl-tooltip-max-width, 20rem);
-        padding: var(--fl-spacing-sm) var(--fl-spacing-md);
+        padding: var(--fl-spacing-xs) var(--fl-spacing-sm);
         border: 0;
         border-radius: var(--fl-radius-md);
         background-color: var(--fl-color-inverted);

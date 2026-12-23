@@ -324,6 +324,18 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
            )
   end
 
+  test "toolbar tooltips hint the builder keyboard shortcuts", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/themes")
+
+    # Undo and redo carry the platform modifier key, redo also the shift
+    # key, and randomize and reset their single keys. The hook swaps the
+    # Apple symbols for Ctrl/Shift on other platforms.
+    assert has_element?(view, ~s(#theme-preview-bar [data-kbd-modifier]))
+    assert has_element?(view, ~s(#theme-preview-bar [data-kbd-shift]))
+    assert has_element?(view, ~s(#theme-preview-bar [data-kbd]), "R")
+    assert has_element?(view, ~s(#theme-preview-bar [data-kbd]), "0")
+  end
+
   test "renders and updates typography fonts", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/themes")
 

@@ -47,6 +47,15 @@
         color: var(--fl-color-text-toned);
     }
 
+    /* Derives every color from the inherited text color, so the key melds
+       into whatever surface it sits on (tooltips, colored fills, chrome). */
+    [data-element="kbd"][data-variant="inherit"] {
+        padding-block: calc(0.12em + 1px);
+        border-color: color-mix(in oklab, currentColor 30%, transparent);
+        background: color-mix(in oklab, currentColor 10%, transparent);
+        color: inherit;
+    }
+
     [data-element="kbd"][data-size="xs"] {
         font-size: 0.625rem;
     }

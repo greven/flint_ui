@@ -12,9 +12,9 @@ defmodule FlintUI.Palette do
   the Tailwind CSS v4 colors, with `gray` sourced from Tailwind's neutral ramp
   so the chrome starts achromatic; override the `--fl-color-gray-*`
   variables to use a warmer or cooler neutral. `contrast` widens their
-  lightness spread for high-contrast interfaces, and `catppuccin` and `nord`
-  seed them from their namesake themes.
-  FlintUI ships `tailwind` (the default), `contrast`, `catppuccin`, and `nord`.
+  lightness spread for high-contrast interfaces, and `catppuccin` seeds them
+  from its namesake theme.
+  FlintUI ships `tailwind` (the default), `contrast`, and `catppuccin`.
 
   Applications can add a hue name with `config :flint_ui, extra_hues: [:brand]`.
   The app supplies that hue's palette block and tone hooks; `FlintUI.Styled.Color`
@@ -91,8 +91,7 @@ defmodule FlintUI.Palette do
   @palettes [
     %{name: :tailwind, module: __MODULE__.Tailwind, default: true},
     %{name: :contrast, module: __MODULE__.Contrast},
-    %{name: :catppuccin, module: __MODULE__.Catppuccin},
-    %{name: :nord, module: __MODULE__.Nord}
+    %{name: :catppuccin, module: __MODULE__.Catppuccin}
   ]
 
   @tone_tokens ~w(on text soft soft-border)

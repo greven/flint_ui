@@ -15,10 +15,10 @@ defmodule FlintUI.Styled.Kbd do
       props: [
         Prop.new(
           name: :variant,
-          values: ["raised", "subtle", "outline"],
+          values: ["raised", "subtle", "outline", "inherit"],
           default: "raised",
           doc:
-            "The key treatment. `raised` is a keycap with a heavier bottom edge, `subtle` is a soft tinted key with a faint edge, and `outline` is a flat key with a full border."
+            "The key treatment. `raised` is a keycap with a heavier bottom edge, `subtle` is a soft tinted key with a faint edge, `outline` is a flat key with a full border, and `inherit` tints the key from the surrounding text color so it melds into any surface."
         ),
         Prop.new(
           name: :size,

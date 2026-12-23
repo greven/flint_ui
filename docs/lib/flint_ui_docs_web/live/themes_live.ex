@@ -564,6 +564,63 @@ defmodule FlintUIDocsWeb.ThemesLive do
             { signal: this.controller.signal },
           )
 
+          // Platform-appropriate shortcut labels: the server renders the
+          // Apple symbols, and other platforms get Ctrl/Shift instead.
+          const apple = /Mac|iPhone|iPad|iPod/.test(navigator.userAgent)
+          this.el.querySelectorAll("[data-kbd-modifier]").forEach((kbd) => {
+            kbd.textContent = apple ? "⌘" : "Ctrl"
+          })
+          this.el.querySelectorAll("[data-kbd-shift]").forEach((kbd) => {
+            kbd.textContent = apple ? "⇧" : "Shift"
+          })
+
+          // Builder shortcuts: D toggles light/dark, R randomizes, 0 resets,
+          // and Cmd/Ctrl+Z undoes (Shift redoes). Editable targets keep their
+          // native keys, and modified single-key presses stay with the browser.
+          window.addEventListener(
+            "keydown",
+            (event) => {
+              const target = event.target
+              if (
+                target instanceof HTMLElement &&
+                (target.isContentEditable ||
+                  ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+              ) {
+                return
+              }
+
+              const mod = event.metaKey || event.ctrlKey
+              const key = event.key.toLowerCase()
+
+              if (mod && key === "z") {
+                event.preventDefault()
+                this.pushEvent(event.shiftKey ? "themes_redo" : "themes_undo", {})
+                return
+              }
+
+              if (mod || event.altKey || event.shiftKey || event.repeat) return
+
+              if (key === "d") {
+                event.preventDefault()
+                const current = document.documentElement.getAttribute("data-color-scheme")
+                const resolved =
+                  current ||
+                  (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+                this.pushEvent("themes_setting", {
+                  id: "themes-scheme",
+                  value: resolved === "dark" ? "light" : "dark",
+                })
+              } else if (key === "r") {
+                event.preventDefault()
+                this.pushEvent("themes_randomize", {})
+              } else if (key === "0") {
+                event.preventDefault()
+                this.pushEvent("themes_reset", {})
+              }
+            },
+            { signal: this.controller.signal },
+          )
+
           this.handleEvent("themes_apply", (settings) => {
             const wasRestoring = this.restoring
             this.restoring = false
@@ -654,7 +711,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
             <%!-- Left --%>
             <div class="fl-flex fl-flex-wrap fl-items-center fl-gap-sm">
               <.group>
-                <.tooltip text="Undo" delay="500">
+                <.tooltip delay="500">
                   <.button
                     icon={icon_alias(:undo)}
                     aria-label="Undo"
@@ -664,8 +721,17 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     phx-click="themes_undo"
                     disabled={@history == []}
                   />
+                  <:content>
+                    <span class="fl-inline-flex fl-items-center fl-gap-xs">
+                      Undo ·
+                      <span class="fl-inline-flex fl-gap-xs">
+                        <.kbd size="xs" variant="inherit" data-kbd-modifier>⌘</.kbd>
+                        <.kbd size="xs" variant="inherit">Z</.kbd>
+                      </span>
+                    </span>
+                  </:content>
                 </.tooltip>
-                <.tooltip text="Redo" delay="500">
+                <.tooltip delay="500">
                   <.button
                     icon={icon_alias(:redo)}
                     aria-label="Redo"
@@ -675,8 +741,18 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     phx-click="themes_redo"
                     disabled={@future == []}
                   />
+                  <:content>
+                    <span class="fl-inline-flex fl-items-center fl-gap-xs">
+                      Redo ·
+                      <span class="fl-inline-flex fl-gap-xs">
+                        <.kbd size="xs" variant="inherit" data-kbd-shift>⇧</.kbd>
+                        <.kbd size="xs" variant="inherit" data-kbd-modifier>⌘</.kbd>
+                        <.kbd size="xs" variant="inherit">Z</.kbd>
+                      </span>
+                    </span>
+                  </:content>
                 </.tooltip>
-                <.tooltip text="Reset" delay="500">
+                <.tooltip delay="500">
                   <.button
                     icon={icon_alias(:reload)}
                     aria-label="Reset"
@@ -686,8 +762,14 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     phx-click="themes_reset"
                     disabled={@settings == ThemePreview.defaults()}
                   />
+                  <:content>
+                    <span class="fl-inline-flex fl-items-center fl-gap-xs">
+                      Reset ·
+                      <.kbd size="xs" variant="inherit">0</.kbd>
+                    </span>
+                  </:content>
                 </.tooltip>
-                <.tooltip text="Randomize" delay="500">
+                <.tooltip delay="500">
                   <.button
                     icon={icon_alias(:randomize)}
                     aria-label="Randomize"
@@ -696,6 +778,12 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     depth={@button_depth}
                     phx-click="themes_randomize"
                   />
+                  <:content>
+                    <span class="fl-inline-flex fl-items-center fl-gap-xs">
+                      Randomize ·
+                      <.kbd size="xs" variant="inherit">R</.kbd>
+                    </span>
+                  </:content>
                 </.tooltip>
               </.group>
             </div>
@@ -1049,7 +1137,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                 lock_scroll={false}
                 close_label="Close theme settings"
               >
-                <:title>Customize theme</:title>
+                <:title>Customize Theme</:title>
                 <:description>Adjust additional theme settings</:description>
 
                 <.tabs
@@ -1336,24 +1424,32 @@ defmodule FlintUIDocsWeb.ThemesLive do
               </.drawer>
 
               <%!-- Color Scheme --%>
-              <.toggle_group
-                id="themes-scheme"
-                name="scheme"
-                label="Color scheme"
-                value={@settings.scheme}
-                on_change="themes_setting"
-                active_variant="subtle"
-                surface="transparent"
-                square
-                size="sm"
-              >
-                <:toggle
-                  :for={option <- @scheme_options}
-                  value={option.value}
-                  icon={icon_alias(option.icon)}
-                  aria_label={option.label}
-                />
-              </.toggle_group>
+              <.tooltip delay="500">
+                <.toggle_group
+                  id="themes-scheme"
+                  name="scheme"
+                  label="Color scheme"
+                  value={@settings.scheme}
+                  on_change="themes_setting"
+                  active_variant="subtle"
+                  surface="transparent"
+                  square
+                  size="sm"
+                >
+                  <:toggle
+                    :for={option <- @scheme_options}
+                    value={option.value}
+                    icon={icon_alias(option.icon)}
+                    aria_label={option.label}
+                  />
+                </.toggle_group>
+                <:content>
+                  <span class="fl-inline-flex fl-items-center fl-gap-xs">
+                    Color Mode ·
+                    <.kbd size="xs" variant="inherit">D</.kbd>
+                  </span>
+                </:content>
+              </.tooltip>
             </div>
           </.group>
 

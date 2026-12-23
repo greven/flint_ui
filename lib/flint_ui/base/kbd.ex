@@ -15,8 +15,8 @@ defmodule FlintUI.Base.Kbd do
 
       <span><.kbd>⌘</.kbd> + <.kbd>K</.kbd></span>
 
-  The styled wrapper adds the key's `variant` (`raised`, `subtle`, or
-  `outline`) and `size`. The base renders the semantic element only and ships
+  The styled wrapper adds the key's `variant` (`raised`, `subtle`, `outline`,
+  or `inherit`) and `size`. The base renders the semantic element only and ships
   no styling.
 
   ## Accessibility
