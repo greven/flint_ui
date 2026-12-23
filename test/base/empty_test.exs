@@ -3,10 +3,11 @@ defmodule FlintUI.Base.EmptyTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def defaults(assigns) do
       ~H"""
@@ -48,6 +49,18 @@ defmodule FlintUI.Base.EmptyTest do
         description="Nothing here yet."
         description_id="empty-description"
       />
+      """
+    end
+
+    def bare(assigns) do
+      ~H"""
+      <.empty />
+      """
+    end
+
+    def aria_label(assigns) do
+      ~H"""
+      <.empty title="No data" title_id="empty-title" aria-label="Nothing here" />
       """
     end
   end
@@ -113,5 +126,22 @@ defmodule FlintUI.Base.EmptyTest do
     assert LazyHTML.tag(title) == ["h3"]
     assert TestDOM.attr(document, ~s([data-part="title"]), "id") == "empty-title"
     assert TestDOM.attr(document, ~s([data-part="description"]), "id") == "empty-description"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.defaults/1, []},
+      {&TestComponent.with_icon/1, []},
+      {&TestComponent.custom_media/1, []},
+      {&TestComponent.with_slots/1, []},
+      {&TestComponent.labelled/1, []},
+      {&TestComponent.bare/1, []},
+      {&TestComponent.aria_label/1, ["aria-label"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Empty, document, ignore: ignore)
+    end
   end
 end

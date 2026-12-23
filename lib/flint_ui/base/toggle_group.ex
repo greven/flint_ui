@@ -64,6 +64,140 @@ defmodule FlintUI.Base.ToggleGroup do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "id",
+          value: "string",
+          doc: "Unique component DOM id. Generated when `id` is omitted."
+        },
+        %{
+          name: "phx-hook",
+          value: "FlintUI.ToggleGroup",
+          doc: "The JS hook that powers roving focus and form inputs."
+        },
+        %{name: "[data-element]", value: "toggle_group", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the root element."},
+        %{
+          name: "[data-multiple]",
+          value: "boolean",
+          doc: "Present when several options can be selected."
+        },
+        %{
+          name: "[data-value]",
+          value: "string",
+          doc: "The selected value in single mode, omitted while nothing is selected."
+        },
+        %{
+          name: "[data-values]",
+          value: "JSON array",
+          doc: "The selected values in multiple mode."
+        },
+        %{
+          name: "[data-orientation]",
+          value: "\"horizontal\" | \"vertical\"",
+          doc: "The arrow-key axis and layout direction."
+        },
+        %{
+          name: "[data-loop]",
+          value: "\"true\" | \"false\"",
+          doc: "Whether arrow-key navigation wraps at the ends."
+        },
+        %{
+          name: "[data-disabled]",
+          value: "boolean",
+          doc: "Present when the whole group is disabled."
+        },
+        %{
+          name: "[data-on-change]",
+          value: "string",
+          doc: "The server event pushed on a user change."
+        },
+        %{
+          name: "[data-name]",
+          value: "string",
+          doc: "The form parameter name, with a `[]` suffix in multiple mode."
+        },
+        %{
+          name: "[data-form]",
+          value: "string",
+          doc: "The form id forwarded to the hidden inputs."
+        },
+        %{
+          name: "role",
+          value: "\"radiogroup\" | \"group\"",
+          doc: "`radiogroup` in single mode; `group` in multiple mode when `label` is set."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name, present when `label` is set."
+        }
+      ],
+      item: [
+        %{name: "type", value: "button", doc: "The option is always a button."},
+        %{name: "[data-part]", value: "item", doc: "Identifies the option button."},
+        %{
+          name: "[data-toggle-group-item]",
+          value: "boolean",
+          doc: "The marker the hook uses to find the options."
+        },
+        %{name: "[data-value]", value: "string", doc: "The option value."},
+        %{
+          name: "[data-state]",
+          value: "\"on\" | \"off\"",
+          doc: "The pressed state, for styling."
+        },
+        %{
+          name: "[data-disabled]",
+          value: "boolean",
+          doc: "Present when the whole group or this option is disabled."
+        },
+        %{name: "role", value: "radio", doc: "The option role in single mode."},
+        %{
+          name: "aria-checked",
+          value: "\"true\" | \"false\"",
+          doc: "The selected state in single mode."
+        },
+        %{
+          name: "aria-pressed",
+          value: "\"true\" | \"false\"",
+          doc: "The pressed state in multiple mode."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The option's accessible name, present when `aria_label` is set."
+        },
+        %{
+          name: "tabindex",
+          value: "\"0\" | \"-1\"",
+          doc: "Roving tab stop: `0` for the focusable option, `-1` for the rest."
+        },
+        %{name: "disabled", value: "boolean", doc: "Disables the option."}
+      ],
+      input: [
+        %{name: "[data-part]", value: "input", doc: "Identifies a hidden form mirror."},
+        %{
+          name: "[data-toggle-group-input]",
+          value: "boolean",
+          doc: "Marks the hidden inputs the hook keeps in sync."
+        },
+        %{name: "type", value: "hidden", doc: "The hidden form mirror."},
+        %{name: "name", value: "string", doc: "The group name; multiple mode appends `[]`."},
+        %{name: "value", value: "string", doc: "One selected value."}
+      ]
+    ],
+    states: [
+      {"on", attr: "[data-state]", value: "on", part: :item, doc: "The option is selected."},
+      {"off",
+       attr: "[data-state]", value: "off", part: :item, doc: "The option is not selected."},
+      {"disabled", attr: "[data-disabled]", doc: "The whole group is disabled."},
+      {"item-disabled", attr: "[data-disabled]", part: :item, doc: "One option is disabled."}
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -72,174 +206,6 @@ defmodule FlintUI.Base.ToggleGroup do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Unique component DOM id. Generated when `id` is omitted."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: "FlintUI.ToggleGroup",
-          description: "The JS hook that powers roving focus and form inputs."
-        },
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "toggle_group",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the root element."
-        },
-        %Meta.PartAttr{
-          name: "[data-multiple]",
-          value: "boolean",
-          description: "Present when several options can be selected."
-        },
-        %Meta.PartAttr{
-          name: "[data-value]",
-          value: "string",
-          description: "The selected value in single mode, omitted while nothing is selected."
-        },
-        %Meta.PartAttr{
-          name: "[data-values]",
-          value: "JSON array",
-          description: "The selected values in multiple mode."
-        },
-        %Meta.PartAttr{
-          name: "[data-orientation]",
-          value: ~s("horizontal" | "vertical"),
-          description: "The arrow-key axis and layout direction."
-        },
-        %Meta.PartAttr{
-          name: "[data-loop]",
-          value: ~s("true" | "false"),
-          description: "Whether arrow-key navigation wraps at the ends."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the whole group is disabled."
-        },
-        %Meta.PartAttr{
-          name: "[data-on-change]",
-          value: "string",
-          description: "The server event pushed on a user change."
-        },
-        %Meta.PartAttr{
-          name: "[data-name]",
-          value: "string",
-          description: "The form parameter name, with a `[]` suffix in multiple mode."
-        },
-        %Meta.PartAttr{
-          name: "[data-form]",
-          value: "string",
-          description: "The form id forwarded to the hidden inputs."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("radiogroup" | "group"),
-          description:
-            "`radiogroup` in single mode; `group` in multiple mode when `label` is set."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name, present when `label` is set."
-        }
-      ],
-      item: [
-        %Meta.PartAttr{
-          name: "type",
-          value: "button",
-          description: "The option is always a button."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "item",
-          description: "Identifies the option button."
-        },
-        %Meta.PartAttr{
-          name: "[data-toggle-group-item]",
-          value: "boolean",
-          description: "The marker the hook uses to find the options."
-        },
-        %Meta.PartAttr{
-          name: "[data-value]",
-          value: "string",
-          description: "The option value."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("on" | "off"),
-          description: "The pressed state, for styling."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the whole group or this option is disabled."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "radio",
-          description: "The option role in single mode."
-        },
-        %Meta.PartAttr{
-          name: "aria-checked",
-          value: ~s("true" | "false"),
-          description: "The selected state in single mode."
-        },
-        %Meta.PartAttr{
-          name: "aria-pressed",
-          value: ~s("true" | "false"),
-          description: "The pressed state in multiple mode."
-        },
-        %Meta.PartAttr{
-          name: "tabindex",
-          value: ~s("0" | "-1"),
-          description: "Roving tab stop: `0` for the focusable option, `-1` for the rest."
-        },
-        %Meta.PartAttr{
-          name: "disabled",
-          value: "boolean",
-          description: "Disables the option."
-        }
-      ],
-      input: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "input",
-          description: "Identifies a hidden form mirror."
-        },
-        %Meta.PartAttr{
-          name: "[data-toggle-group-input]",
-          value: "boolean",
-          description: "Marks the hidden inputs the hook keeps in sync."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: "hidden",
-          description: "The hidden form mirror."
-        },
-        %Meta.PartAttr{
-          name: "name",
-          value: "string",
-          description: "The group name; multiple mode appends `[]`."
-        },
-        %Meta.PartAttr{
-          name: "value",
-          value: "string",
-          description: "One selected value."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -285,32 +251,6 @@ defmodule FlintUI.Base.ToggleGroup do
         source: :client,
         doc:
           "Dispatched on the root after a user change. The detail is a map with `id`, `value`, and `previous`; `value` is a string in single mode and a list in multiple mode."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "on",
-        description: "The option is selected.",
-        selector: ~s([data-element="toggle_group"] [data-part="item"][data-state="on"])
-      },
-      %Meta.State{
-        name: "off",
-        description: "The option is not selected.",
-        selector: ~s([data-element="toggle_group"] [data-part="item"][data-state="off"])
-      },
-      %Meta.State{
-        name: "disabled",
-        description: "The whole group is disabled.",
-        selector: ~s([data-element="toggle_group"][data-disabled])
-      },
-      %Meta.State{
-        name: "item-disabled",
-        description: "One option is disabled.",
-        selector: ~s([data-element="toggle_group"] [data-part="item"][data-disabled])
       }
     ]
   end
@@ -436,82 +376,109 @@ defmodule FlintUI.Base.ToggleGroup do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  # The styled wrapper puts its presentational hooks on the root and the
-  # nested option buttons. These connectors are internal.
-  attr :root_attrs, :map, default: %{}, doc: false
-
-  attr :item_attrs, :map, default: %{}, doc: false
-
-  attr :item_style, :string, default: nil, doc: false
-
-  attr :id, :any,
-    default: nil,
-    doc: "Unique component DOM id. Generated when omitted."
-
-  attr :label, :string,
-    default: nil,
-    doc: "An accessible name for the group, applied as `aria-label`."
-
-  attr :value, :any,
-    default: nil,
-    doc: "The selected value in single mode, or the selected values list in multiple mode."
-
-  attr :name, :any,
-    default: nil,
-    doc:
-      "The form parameter name. Single mode submits one value; multiple mode appends `[]` and submits a list."
-
-  attr :multiple, :boolean,
-    default: false,
-    doc: "Whether several options can be selected independently."
-
-  attr :orientation, :string,
-    default: "horizontal",
-    values: ~w(horizontal vertical),
-    doc: "The layout direction and the arrow-key axis."
-
-  attr :loop, :boolean,
-    default: true,
-    doc: "Whether arrow-key navigation wraps at the ends."
-
-  attr :disabled, :boolean,
-    default: false,
-    doc: "Whether the whole group is disabled."
-
-  attr :on_change, :string,
-    default: nil,
-    doc:
-      "The server event pushed when the user changes the selection. It receives a map with the component's `id` and the new `value`."
-
-  attr :class, :any, default: nil, doc: "Additional classes for the group root."
-
-  attr :rest, :global,
-    include: ~w(form),
-    doc:
-      "Additional HTML and LiveView attributes, rendered on the group root. A `form` attribute is forwarded to the hidden inputs."
-
-  slot :toggle,
-    required: true,
-    doc: "One option. The inner block, when present, replaces the default label content." do
-    attr :value, :any,
-      required: true,
-      doc: "The value submitted while this option is selected."
-
-    attr :label, :string, doc: "The option label."
-
-    attr :icon, :string,
-      doc:
-        "An icon name rendered before the label. The icon is decorative; use `aria_label` when the option has no text."
-
-    attr :aria_label, :string,
-      doc: "An accessible name for the option, useful for icon-only options."
-
-    attr :disabled, :boolean, doc: "Whether this option alone is disabled."
-
-    attr :class, :any, doc: "Additional classes for this option's button."
-  end
+  schema_attrs(:render,
+    attrs: [
+      # The styled wrapper puts its presentational hooks on the root and the
+      # nested option buttons. These connectors are internal.
+      %{name: :root_attrs, type: :map, default: %{}, doc: false},
+      %{name: :item_attrs, type: :map, default: %{}, doc: false},
+      %{name: :item_style, type: :string, default: nil, doc: false},
+      %{
+        name: :id,
+        type: :any,
+        default: nil,
+        doc: "Unique component DOM id. Generated when omitted."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc: "An accessible name for the group, applied as `aria-label`."
+      },
+      %{
+        name: :value,
+        type: :any,
+        default: nil,
+        doc: "The selected value in single mode, or the selected values list in multiple mode."
+      },
+      %{
+        name: :name,
+        type: :any,
+        default: nil,
+        doc:
+          "The form parameter name. Single mode submits one value; multiple mode appends `[]` and submits a list."
+      },
+      %{
+        name: :multiple,
+        type: :boolean,
+        default: false,
+        doc: "Whether several options can be selected independently."
+      },
+      %{
+        name: :orientation,
+        type: :string,
+        default: "horizontal",
+        values: ~w(horizontal vertical),
+        doc: "The layout direction and the arrow-key axis."
+      },
+      %{
+        name: :loop,
+        type: :boolean,
+        default: true,
+        doc: "Whether arrow-key navigation wraps at the ends."
+      },
+      %{
+        name: :disabled,
+        type: :boolean,
+        default: false,
+        doc: "Whether the whole group is disabled."
+      },
+      %{
+        name: :on_change,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed when the user changes the selection. It receives a map with the component's `id` and the new `value`."
+      },
+      %{name: :class, type: :any, default: nil, doc: "Additional classes for the group root."},
+      %{
+        name: :rest,
+        type: :global,
+        include: ~w(form),
+        doc:
+          "Additional HTML and LiveView attributes, rendered on the group root. A `form` attribute is forwarded to the hidden inputs."
+      }
+    ],
+    slots: [
+      %{
+        name: :toggle,
+        required: true,
+        doc: "One option. The inner block, when present, replaces the default label content.",
+        attrs: [
+          %{
+            name: :value,
+            type: :any,
+            required: true,
+            doc: "The value submitted while this option is selected."
+          },
+          %{name: :label, type: :string, doc: "The option label."},
+          %{
+            name: :icon,
+            type: :string,
+            doc:
+              "An icon name rendered before the label. The icon is decorative; use `aria_label` when the option has no text."
+          },
+          %{
+            name: :aria_label,
+            type: :string,
+            doc: "An accessible name for the option, useful for icon-only options."
+          },
+          %{name: :disabled, type: :boolean, doc: "Whether this option alone is disabled."},
+          %{name: :class, type: :any, doc: "Additional classes for this option's button."}
+        ]
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do
@@ -531,7 +498,7 @@ defmodule FlintUI.Base.ToggleGroup do
         {@item_style_attrs}
         type="button"
       >
-        <FlintUI.icon :if={Map.get(item, :icon)} name={Map.get(item, :icon)} />
+        <FlintUI.Base.icon :if={Map.get(item, :icon)} name={Map.get(item, :icon)} />
         {if Map.get(item, :inner_block), do: render_slot(item), else: Map.get(item, :label)}
       </button>
 

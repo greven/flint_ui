@@ -93,7 +93,7 @@ defmodule FlintUI.Preset do
   @defaults Map.new(@fields, &{&1.key, hd(&1.values)})
 
   # Fields with no CSS representation: they apply as config-based component
-  # defaults (see `FlintUI.Styled.Defaults`) or as builder state.
+  # defaults (see `FlintUI.Registry.Defaults`) or as builder state.
   @prop_fields [
     :size,
     :button_variant,

@@ -7,10 +7,8 @@ defmodule FlintUI.Styled.NavlistTest do
     Code.compile_string(~s'''
     defmodule #{inspect(module)} do
       use Phoenix.Component
+      use FlintUI
 
-      #{FlintUI.Generator.component_source(:navlist)}
-      #{FlintUI.Generator.component_source(:navlist_item)}
-      #{FlintUI.Generator.component_source(:navlist_group)}
 
       def plain(assigns) do
         ~H"""

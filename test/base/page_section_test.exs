@@ -3,10 +3,11 @@ defmodule FlintUI.Base.PageSectionTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def full(assigns) do
       ~H"""
@@ -26,6 +27,16 @@ defmodule FlintUI.Base.PageSectionTest do
     def minimal(assigns) do
       ~H"""
       <.page_section title="Activity" title_as="h3">
+        <p>Rows</p>
+      </.page_section>
+      """
+    end
+
+    def classed(assigns) do
+      ~H"""
+      <.page_section title="Recent orders">
+        <:leading class="lead"><span>W</span></:leading>
+        <:actions class="actions"><button type="button">Export</button></:actions>
         <p>Rows</p>
       </.page_section>
       """
@@ -66,5 +77,19 @@ defmodule FlintUI.Base.PageSectionTest do
     assert TestDOM.text(document, ~s([data-part="title"])) == "Activity"
     assert TestDOM.empty?(document, ~s([data-part="headline"]))
     assert TestDOM.empty?(document, ~s([data-part="description"]))
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # Slot regions render class="" when the slot carries no class.
+    scenarios = [
+      {&TestComponent.full/1, ["class"]},
+      {&TestComponent.minimal/1, []},
+      {&TestComponent.classed/1, ["class"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.PageSection, document, ignore: ignore)
+    end
   end
 end

@@ -43,6 +43,105 @@ defmodule FlintUI.Base.Loading do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "loading", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the root element."},
+        %{
+          name: "[data-variant]",
+          value: "ring | ring-bg | ring-dash | dots-fade | dots-bounce | bars-scale | infinity",
+          doc: "The selected `variant`."
+        },
+        %{
+          name: "[data-loading-indicator]",
+          doc:
+            "Marks the element as a loading indicator so a parent can bind its visibility to its own loading state."
+        },
+        %{
+          name: "role",
+          value: "\"img\"",
+          doc: "Exposes the spinner as a labeled image when `label` is set."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name, from `label`."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "Hides the decorative spinner when no `label` is set."
+        }
+      ],
+      track: [
+        %{
+          name: "[data-part]",
+          value: "track",
+          doc: "The static background track, rendered by `ring-bg` and `ring-dash`."
+        }
+      ],
+      arc: [
+        %{
+          name: "[data-part]",
+          value: "arc",
+          doc: "The animated arc, rendered by `ring`, `ring-bg`, and `ring-dash`."
+        },
+        %{
+          name: "style",
+          value: "string",
+          doc: "The inline animation timing published for the theme's keyframes."
+        }
+      ],
+      dot: [
+        %{
+          name: "[data-part]",
+          value: "dot",
+          doc: "One of the three dots, rendered by `dots-fade` and `dots-bounce`."
+        },
+        %{
+          name: "[data-index]",
+          value: "0 | 1 | 2",
+          doc: "The dot's position in the sequence; drives its animation delay."
+        },
+        %{
+          name: "style",
+          value: "string",
+          doc: "The inline animation timing published for the theme's keyframes."
+        }
+      ],
+      bar: [
+        %{
+          name: "[data-part]",
+          value: "bar",
+          doc: "One of the five bars, rendered by `bars-scale`."
+        },
+        %{
+          name: "[data-index]",
+          value: "0..4",
+          doc: "The bar's position in the sequence; drives its animation delay."
+        },
+        %{
+          name: "style",
+          value: "string",
+          doc: "The inline animation timing published for the theme's keyframes."
+        }
+      ],
+      loop: [
+        %{
+          name: "[data-part]",
+          value: "loop",
+          doc: "The dashed infinity path, rendered by `infinity`."
+        },
+        %{
+          name: "style",
+          value: "string",
+          doc: "The inline animation timing published for the theme's keyframes."
+        }
+      ]
+    ]
+  ]
+
   @variants ~w(ring ring-bg ring-dash dots-fade dots-bounce bars-scale infinity)
 
   @impl true
@@ -53,79 +152,6 @@ defmodule FlintUI.Base.Loading do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "loading",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the root element."
-        },
-        %Meta.PartAttr{
-          name: "[data-variant]",
-          value: "ring | ring-bg | ring-dash | dots-fade | dots-bounce | bars-scale | infinity",
-          description: "The selected `variant`."
-        },
-        %Meta.PartAttr{
-          name: "[data-loading-indicator]",
-          description:
-            "Marks the element as a loading indicator so a parent can bind its visibility to its own loading state."
-        }
-      ],
-      track: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "track",
-          description: "The static background track, rendered by `ring-bg` and `ring-dash`."
-        }
-      ],
-      arc: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "arc",
-          description: "The animated arc, rendered by `ring`, `ring-bg`, and `ring-dash`."
-        }
-      ],
-      dot: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "dot",
-          description: "One of the three dots, rendered by `dots-fade` and `dots-bounce`."
-        },
-        %Meta.PartAttr{
-          name: "[data-index]",
-          value: "0 | 1 | 2",
-          description: "The dot's position in the sequence; drives its animation delay."
-        }
-      ],
-      bar: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "bar",
-          description: "One of the five bars, rendered by `bars-scale`."
-        },
-        %Meta.PartAttr{
-          name: "[data-index]",
-          value: "0..4",
-          description: "The bar's position in the sequence; drives its animation delay."
-        }
-      ],
-      loop: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "loop",
-          description: "The dashed infinity path, rendered by `infinity`."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -147,32 +173,45 @@ defmodule FlintUI.Base.Loading do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :variant, :string,
-    values: @variants,
-    default: "ring",
-    doc: "The indicator shape. One of `#{Enum.join(@variants, "`, `")}`."
-
-  attr :duration, :integer,
-    default: nil,
-    doc:
-      "Duration of one full animation cycle, in milliseconds. Defaults to 600, 2000 for `infinity`, or 1000 for `ring-dash`, which uses it for the dash morph and rotates over 4/3 of it."
-
-  attr :weight, :any,
-    default: nil,
-    doc:
-      "Stroke width for rings and the infinity loop, radius for dots, and bar width for bars, in SVG user units. Defaults to 2, or 2.8 for `bars-scale`."
-
-  attr :class, :any,
-    default: nil,
-    doc: "Additional classes for sizing and color. The base component ships no size of its own."
-
-  attr :label, :string,
-    default: nil,
-    doc: "An accessible name. When set, the spinner is exposed as a labeled image."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :variant,
+        type: :string,
+        values: @variants,
+        default: "ring",
+        doc: "The indicator shape. One of `#{Enum.join(@variants, "`, `")}`."
+      },
+      %{
+        name: :duration,
+        type: :integer,
+        default: nil,
+        doc:
+          "Duration of one full animation cycle, in milliseconds. Defaults to 600, 2000 for `infinity`, or 1000 for `ring-dash`, which uses it for the dash morph and rotates over 4/3 of it."
+      },
+      %{
+        name: :weight,
+        type: :any,
+        default: nil,
+        doc:
+          "Stroke width for rings and the infinity loop, radius for dots, and bar width for bars, in SVG user units. Defaults to 2, or 2.8 for `bars-scale`."
+      },
+      %{
+        name: :class,
+        type: :any,
+        default: nil,
+        doc:
+          "Additional classes for sizing and color. The base component ships no size of its own."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc: "An accessible name. When set, the spinner is exposed as a labeled image."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

@@ -7,11 +7,11 @@ defmodule FlintUI.Base.ProgressGroup do
   of `max`; the bar draws them end to end, and the legend names each segment
   with its color or icon and its percentage.
 
-      <FlintUI.progress_group label="Storage" max={128} show_status>
+      <FlintUI.Base.progress_group label="Storage" max={128} show_status>
         <:segment label="Compute" value={42} />
         <:segment label="Storage" value={18} color="info" />
         <:segment label="Bandwidth" value={9} color="warning" />
-      </FlintUI.progress_group>
+      </FlintUI.Base.progress_group>
 
   The segments can leave free track, so a total below `max` still shows the
   remaining capacity. Values are clamped at zero. When the segments add up to
@@ -60,6 +60,159 @@ defmodule FlintUI.Base.ProgressGroup do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "progress_group", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc: "Identifies the group root, which carries the progressbar role."
+        },
+        %{
+          name: "role",
+          value: "\"progressbar\"",
+          doc: "Exposes the summed value as a progress bar."
+        },
+        %{name: "aria-valuemin", value: "0", doc: "The bottom of the scale."},
+        %{
+          name: "aria-valuemax",
+          value: "number",
+          doc: "The value that represents completion, from `max`."
+        },
+        %{
+          name: "aria-valuenow",
+          value: "number",
+          doc: "The summed segment value, capped at `max`."
+        },
+        %{
+          name: "aria-valuetext",
+          value: "string",
+          doc: "The summed value as a rounded percentage, such as `54%`."
+        },
+        %{name: "aria-label", value: "string", doc: "The accessible name, set from `label`."},
+        %{
+          name: "aria-orientation",
+          value: "vertical",
+          doc: "Present only on a vertical group; horizontal is the progressbar default."
+        },
+        %{
+          name: "[data-orientation]",
+          value: "\"horizontal\" | \"vertical\"",
+          doc: "The layout direction the theme uses."
+        }
+      ],
+      status: [
+        %{
+          name: "[data-part]",
+          value: "status",
+          doc:
+            "The summed rounded percentage above the bar, or custom content from the `:status` slot."
+        },
+        %{
+          name: "style",
+          value: "string",
+          doc:
+            "The horizontal status width, which ends at the last segment. Omitted on a vertical group."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc:
+            "Present when the status is the default percentage, which repeats the value the root announces. A custom status is readable."
+        }
+      ],
+      track: [
+        %{name: "[data-part]", value: "track", doc: "The visual rail that bounds the segments."},
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The rail is decorative; the root carries the value."
+        }
+      ],
+      segment: [
+        %{
+          name: "[data-part]",
+          value: "segment",
+          doc: "One segment of the bar, sized from its `value` share of `max`."
+        },
+        %{
+          name: "[data-color]",
+          value: "string",
+          doc:
+            "The semantic color set on the segment. Absent when the segment inherits the group color."
+        },
+        %{
+          name: "style",
+          value: "string",
+          doc:
+            "The server-rendered size, as `inline-size` for a horizontal bar or `block-size` for a vertical bar, plus a raw color's CSS input."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The segment is decorative; the root carries the value."
+        }
+      ],
+      legend: [
+        %{
+          name: "[data-part]",
+          value: "legend",
+          doc:
+            "The list of segment labels, colors or icons, and percentages. Rendered when at least one segment has a label, icon, or inner block."
+        }
+      ],
+      item: [
+        %{name: "[data-part]", value: "item", doc: "One legend row."},
+        %{
+          name: "[data-color]",
+          value: "string",
+          doc: "The semantic color of this segment. Absent when the row inherits the group color."
+        },
+        %{
+          name: "style",
+          value: "string",
+          doc: "A raw color's CSS input for this row's dot or icon."
+        }
+      ],
+      dot: [
+        %{
+          name: "[data-part]",
+          value: "dot",
+          doc: "The segment's color swatch. Replaced by `icon` when the segment sets one."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The dot is decorative; the label names the part."
+        }
+      ],
+      icon: [
+        %{name: "[data-part]", value: "icon", doc: "The segment's icon, which replaces the dot."},
+        %{name: "class", value: "string", doc: "The icon CSS class, from the segment's `icon`."},
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The icon is decorative; the label names the part."
+        }
+      ],
+      label: [
+        %{
+          name: "[data-part]",
+          value: "label",
+          doc: "The segment's name in the legend, or its custom inner block."
+        }
+      ],
+      value: [
+        %{
+          name: "[data-part]",
+          value: "value",
+          doc: "The segment's rounded percentage, aligned to the inline end."
+        }
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -68,189 +221,6 @@ defmodule FlintUI.Base.ProgressGroup do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "progress_group",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the group root, which carries the progressbar role."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("progressbar"),
-          description: "Exposes the summed value as a progress bar."
-        },
-        %Meta.PartAttr{
-          name: "aria-valuemin",
-          value: "0",
-          description: "The bottom of the scale."
-        },
-        %Meta.PartAttr{
-          name: "aria-valuemax",
-          value: "number",
-          description: "The value that represents completion, from `max`."
-        },
-        %Meta.PartAttr{
-          name: "aria-valuenow",
-          value: "number",
-          description: "The summed segment value, capped at `max`."
-        },
-        %Meta.PartAttr{
-          name: "aria-valuetext",
-          value: "string",
-          description: "The summed value as a rounded percentage, such as `54%`."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name, set from `label`."
-        },
-        %Meta.PartAttr{
-          name: "aria-orientation",
-          value: "vertical",
-          description: "Present only on a vertical group; horizontal is the progressbar default."
-        },
-        %Meta.PartAttr{
-          name: "[data-orientation]",
-          value: ~s("horizontal" | "vertical"),
-          description: "The layout direction the theme uses."
-        }
-      ],
-      status: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "status",
-          description:
-            "The summed rounded percentage above the bar, or custom content from the `:status` slot."
-        },
-        %Meta.PartAttr{
-          name: "style",
-          value: "string",
-          description:
-            "The horizontal status width, which ends at the last segment. Omitted on a vertical group."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description:
-            "Present when the status is the default percentage, which repeats the value the root announces. A custom status is readable."
-        }
-      ],
-      track: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "track",
-          description: "The visual rail that bounds the segments."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The rail is decorative; the root carries the value."
-        }
-      ],
-      segment: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "segment",
-          description: "One segment of the bar, sized from its `value` share of `max`."
-        },
-        %Meta.PartAttr{
-          name: "[data-color]",
-          value: "string",
-          description:
-            "The semantic color set on the segment. Absent when the segment inherits the group color."
-        },
-        %Meta.PartAttr{
-          name: "style",
-          value: "string",
-          description:
-            "The server-rendered size, as `inline-size` for a horizontal bar or `block-size` for a vertical bar, plus a raw color's CSS input."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The segment is decorative; the root carries the value."
-        }
-      ],
-      legend: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "legend",
-          description:
-            "The list of segment labels, colors or icons, and percentages. Rendered when at least one segment has a label, icon, or inner block."
-        }
-      ],
-      item: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "item",
-          description: "One legend row."
-        },
-        %Meta.PartAttr{
-          name: "[data-color]",
-          value: "string",
-          description:
-            "The semantic color of this segment. Absent when the row inherits the group color."
-        },
-        %Meta.PartAttr{
-          name: "style",
-          value: "string",
-          description: "A raw color's CSS input for this row's dot or icon."
-        }
-      ],
-      dot: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "dot",
-          description: "The segment's color swatch. Replaced by `icon` when the segment sets one."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The dot is decorative; the label names the part."
-        }
-      ],
-      icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "icon",
-          description: "The segment's icon, which replaces the dot."
-        },
-        %Meta.PartAttr{
-          name: "class",
-          value: "string",
-          description: "The icon CSS class, from the segment's `icon`."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The icon is decorative; the label names the part."
-        }
-      ],
-      label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label",
-          description: "The segment's name in the legend, or its custom inner block."
-        }
-      ],
-      value: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "value",
-          description: "The segment's rounded percentage, aligned to the inline end."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -316,65 +286,89 @@ defmodule FlintUI.Base.ProgressGroup do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  # The styled wrapper puts its presentational hooks and the raw color's inline
-  # input on the group root. This connector is internal.
-  attr :root_attrs, :map, default: %{}, doc: false
-
-  attr :max, :any,
-    default: 100,
-    doc:
-      "The value the segments add up to. Accepts a number or a numeric string. Values above it are capped for the aria value, and a non-positive maximum falls back to 100."
-
-  attr :label, :string,
-    default: nil,
-    doc:
-      "An accessible name for the group. Use it when no visible heading names the breakdown; when a heading already does, pass `aria-labelledby` through the rest attributes instead."
-
-  attr :orientation, :string,
-    default: "horizontal",
-    values: ~w(horizontal vertical),
-    doc:
-      "The layout direction. A vertical group fills from the bottom, places the legend to the right of the bar, and defaults to ten rems tall."
-
-  attr :show_status, :boolean,
-    default: false,
-    doc:
-      "Whether to show the summed rounded percentage above the bar, aligned with the end of the last segment. A `:status` slot replaces the percentage."
-
-  attr :class, :any, default: nil, doc: "Additional classes for the group root."
-
-  attr :rest, :global, doc: "Additional HTML attributes, rendered on the group root."
-
-  slot :status,
-    doc:
-      "Custom content for the status above the bar. Replaces the summed percentage and renders even when `show_status` is false."
-
-  slot :segment,
-    required: true,
-    doc:
-      "One share of the bar. May be repeated. The inner block, when present, replaces the label text in the legend." do
-    attr :value, :any,
-      required: true,
-      doc: "The part of `max` this segment takes up. Values below zero count as zero."
-
-    attr :label, :string, doc: "The segment's name in the legend."
-
-    attr :icon, :string,
-      doc:
-        "An icon CSS class that replaces the legend dot, such as `lucide-database`. The host supplies the class."
-
-    attr :color, :string,
-      doc:
-        "The segment's color. Overrides the group color. The generated component also accepts a raw color here."
-
-    attr :class, :any, doc: "Additional classes for this segment's bar slice."
-
-    attr :style, :any,
-      doc:
-        "Inline style for this segment. The generated component uses it to publish a raw color."
-  end
+  schema_attrs(:render,
+    attrs: [
+      # The styled wrapper puts its presentational hooks and the raw color's inline
+      # input on the group root. This connector is internal.
+      %{name: :root_attrs, type: :map, default: %{}, doc: false},
+      %{
+        name: :max,
+        type: :any,
+        default: 100,
+        doc:
+          "The value the segments add up to. Accepts a number or a numeric string. Values above it are capped for the aria value, and a non-positive maximum falls back to 100."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc:
+          "An accessible name for the group. Use it when no visible heading names the breakdown; when a heading already does, pass `aria-labelledby` through the rest attributes instead."
+      },
+      %{
+        name: :orientation,
+        type: :string,
+        default: "horizontal",
+        values: ~w(horizontal vertical),
+        doc:
+          "The layout direction. A vertical group fills from the bottom, places the legend to the right of the bar, and defaults to ten rems tall."
+      },
+      %{
+        name: :show_status,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether to show the summed rounded percentage above the bar, aligned with the end of the last segment. A `:status` slot replaces the percentage."
+      },
+      %{name: :class, type: :any, default: nil, doc: "Additional classes for the group root."},
+      %{
+        name: :rest,
+        type: :global,
+        doc: "Additional HTML attributes, rendered on the group root."
+      }
+    ],
+    slots: [
+      %{
+        name: :status,
+        doc:
+          "Custom content for the status above the bar. Replaces the summed percentage and renders even when `show_status` is false."
+      },
+      %{
+        name: :segment,
+        required: true,
+        doc:
+          "One share of the bar. May be repeated. The inner block, when present, replaces the label text in the legend.",
+        attrs: [
+          %{
+            name: :value,
+            type: :any,
+            required: true,
+            doc: "The part of `max` this segment takes up. Values below zero count as zero."
+          },
+          %{name: :label, type: :string, doc: "The segment's name in the legend."},
+          %{
+            name: :icon,
+            type: :string,
+            doc:
+              "An icon CSS class that replaces the legend dot, such as `lucide-database`. The host supplies the class."
+          },
+          %{
+            name: :color,
+            type: :string,
+            doc:
+              "The segment's color. Overrides the group color. The generated component also accepts a raw color here."
+          },
+          %{name: :class, type: :any, doc: "Additional classes for this segment's bar slice."},
+          %{
+            name: :style,
+            type: :any,
+            doc:
+              "Inline style for this segment. The generated component uses it to publish a raw color."
+          }
+        ]
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do

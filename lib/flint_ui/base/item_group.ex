@@ -5,25 +5,25 @@ defmodule FlintUI.Base.ItemGroup do
   An item group is structural: it arranges its children and never changes their
   behavior.
 
-      <FlintUI.item_group>
-        <FlintUI.item>
+      <FlintUI.Base.item_group>
+        <FlintUI.Base.item>
           <:title>Profile</:title>
           <:description>Name, email, and avatar.</:description>
-        </FlintUI.item>
-        <FlintUI.item>
+        </FlintUI.Base.item>
+        <FlintUI.Base.item>
           <:title>Security</:title>
           <:description>Passwords and sessions.</:description>
-        </FlintUI.item>
-      </FlintUI.item_group>
+        </FlintUI.Base.item>
+      </FlintUI.Base.item_group>
 
   Set `as="ul"` and render each item with `as="li"` when the group is a semantic
   list of items:
 
-      <FlintUI.item_group as="ul">
-        <FlintUI.item :for={member <- @members} as="li">
+      <FlintUI.Base.item_group as="ul">
+        <FlintUI.Base.item :for={member <- @members} as="li">
           <:title>{member.name}</:title>
-        </FlintUI.item>
-      </FlintUI.item_group>
+        </FlintUI.Base.item>
+      </FlintUI.Base.item_group>
 
   The group is a plain container with no implicit role. Pass `label` to expose it
   as a named `group` when the grouping is meaningful, or use native list
@@ -31,6 +31,25 @@ defmodule FlintUI.Base.ItemGroup do
   """
 
   use FlintUI.Component
+
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "item_group", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the item group root element."},
+        %{
+          name: "role",
+          value: "\"group\"",
+          doc: "Set to `\"group\"` when `label` is given, unless a `role` is passed explicitly."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name, present when `label` is set."
+        }
+      ]
+    ]
+  ]
 
   @impl true
   def meta do
@@ -40,35 +59,6 @@ defmodule FlintUI.Base.ItemGroup do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "item_group",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the item group root element."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("group"),
-          description:
-            "Set to `\"group\"` when `label` is given, unless a `role` is passed explicitly."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name, present when `label` is set."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -85,20 +75,28 @@ defmodule FlintUI.Base.ItemGroup do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :as, :string,
-    default: "div",
-    doc:
-      "The HTML element to render the group as. Use `\"ul\"` with items rendered as `\"li\"` for a semantic list."
-
-  attr :label, :string,
-    default: nil,
-    doc: "An accessible name for the group. When set, the group is exposed with the `group` role."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block, required: true, doc: "The items, and any content between them."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :as,
+        type: :string,
+        default: "div",
+        doc:
+          "The HTML element to render the group as. Use `\"ul\"` with items rendered as `\"li\"` for a semantic list."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc:
+          "An accessible name for the group. When set, the group is exposed with the `group` role."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The items, and any content between them."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

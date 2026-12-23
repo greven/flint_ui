@@ -22,7 +22,7 @@ defmodule FlintUI.Theme do
       `data-type-scale`, `data-palette`) generated from the same mappings.
     * **Component props** (size, variants, depth) have no CSS representation;
       they apply as config-based component defaults (see
-      `FlintUI.Styled.Defaults`) or as builder state.
+      `FlintUI.Registry.Defaults`) or as builder state.
 
   `:default` is a selectable preset with no settings and no stylesheet: it is
   the `:root` baseline (see `tokens.css`), so selecting it means clearing

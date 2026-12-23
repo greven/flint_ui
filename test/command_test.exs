@@ -90,10 +90,10 @@ defmodule FlintUI.CommandTest do
            } = op(ToggleGroup.set_toggle_group("view", ["grid"]))
 
     assert %{detail: %{"component" => "collapsible", "command" => "open"}} =
-             op(FlintUI.open_accordion_item("item-1"))
+             op(FlintUI.Base.open_accordion_item("item-1"))
 
     assert %{detail: %{"component" => "number", "command" => "replay"}} =
-             op(FlintUI.replay_number("revenue"))
+             op(FlintUI.Base.replay_number("revenue"))
 
     assert %{
              detail: %{

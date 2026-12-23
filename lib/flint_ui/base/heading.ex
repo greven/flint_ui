@@ -49,6 +49,50 @@ defmodule FlintUI.Base.Heading do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "heading", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc: "The wrapper that stacks the kicker, heading, and subtitle."
+        }
+      ],
+      kicker: [
+        %{
+          name: "[data-part]",
+          value: "kicker",
+          doc: "The small label rendered above the heading."
+        }
+      ],
+      heading: [
+        %{
+          name: "[data-part]",
+          value: "heading",
+          doc: "The semantic `h1`–`h6` element selected by `as`."
+        },
+        %{
+          name: "[data-level]",
+          value: "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\"",
+          doc: "The heading level, kept in sync with `as`."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "Caller attributes such as `id`, `aria-*`, and events land on the heading."
+        }
+      ],
+      subtitle: [
+        %{
+          name: "[data-part]",
+          value: "subtitle",
+          doc: "The supporting copy rendered below the heading."
+        }
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -57,55 +101,6 @@ defmodule FlintUI.Base.Heading do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "heading",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "The wrapper that stacks the kicker, heading, and subtitle."
-        }
-      ],
-      kicker: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "kicker",
-          description: "The small label rendered above the heading."
-        }
-      ],
-      heading: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "heading",
-          description: "The semantic `h1`–`h6` element selected by `as`."
-        },
-        %Meta.PartAttr{
-          name: "[data-level]",
-          value: ~s("h1" | "h2" | "h3" | "h4" | "h5" | "h6"),
-          description: "The heading level, kept in sync with `as`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Caller attributes such as `id`, `aria-*`, and events land on the heading."
-        }
-      ],
-      subtitle: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "subtitle",
-          description: "The supporting copy rendered below the heading."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -126,28 +121,38 @@ defmodule FlintUI.Base.Heading do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  # The styled wrapper puts its presentational hooks, class, and style on the
-  # root while the caller's global attributes stay on the native heading.
-  attr :root_attrs, :map, default: %{}, doc: false
-
-  attr :as, :string,
-    default: "h2",
-    values: ~w(h1 h2 h3 h4 h5 h6),
-    doc:
-      "The semantic heading level. It controls the document outline; the styled `size` prop controls the visual scale."
-
-  attr :rest, :global, doc: "Additional HTML attributes, rendered on the native heading."
-
-  slot :inner_block, required: true, doc: "The heading text. Use inline content."
-
-  slot :kicker,
-    doc:
-      "A short label rendered above the heading, such as a category or eyebrow. It stays outside the heading element."
-
-  slot :subtitle,
-    doc: "Supporting copy rendered below the heading. It stays outside the heading element."
+  schema_attrs(:render,
+    attrs: [
+      # The styled wrapper puts its presentational hooks, class, and style on the
+      # root while the caller's global attributes stay on the native heading.
+      %{name: :root_attrs, type: :map, default: %{}, doc: false},
+      %{
+        name: :as,
+        type: :string,
+        default: "h2",
+        values: ~w(h1 h2 h3 h4 h5 h6),
+        doc:
+          "The semantic heading level. It controls the document outline; the styled `size` prop controls the visual scale."
+      },
+      %{
+        name: :rest,
+        type: :global,
+        doc: "Additional HTML attributes, rendered on the native heading."
+      }
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The heading text. Use inline content."},
+      %{
+        name: :kicker,
+        doc:
+          "A short label rendered above the heading, such as a category or eyebrow. It stays outside the heading element."
+      },
+      %{
+        name: :subtitle,
+        doc: "Supporting copy rendered below the heading. It stays outside the heading element."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do

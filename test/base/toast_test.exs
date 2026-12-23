@@ -3,10 +3,11 @@ defmodule FlintUI.Base.ToastTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -64,6 +65,42 @@ defmodule FlintUI.Base.ToastTest do
       >
         Uploading…
       </.toast>
+      """
+    end
+
+    def with_icon(assigns) do
+      ~H"""
+      <.toast id="iconed" intent="success" show_icon={true} title="Saved">Body</.toast>
+      """
+    end
+
+    def with_icon_slot(assigns) do
+      ~H"""
+      <.toast id="custom-icon" intent="info">
+        <:icon><span data-test="custom-icon">!</span></:icon>
+        Body
+      </.toast>
+      """
+    end
+
+    def with_inline_actions(assigns) do
+      ~H"""
+      <.toast id="ack" intent="info" title="Done">
+        <:inline_actions><button type="button">OK</button></:inline_actions>
+        Body
+      </.toast>
+      """
+    end
+
+    def swipe(assigns) do
+      ~H"""
+      <.toast id="swipable" swipe>Body</.toast>
+      """
+    end
+
+    def solid_variant(assigns) do
+      ~H"""
+      <.toast id="solid" intent="success" data-variant="solid">Saved</.toast>
       """
     end
   end
@@ -150,5 +187,50 @@ defmodule FlintUI.Base.ToastTest do
     assert JSON.decode!(TestDOM.attr(document, root, "data-dismiss-params")) == %{
              "source" => "upload"
            }
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # The close control is a nested FlintUI.Base.close_button: its `type` and
+    # `aria-label` (from `close_label`) are its own contract. The native
+    # progress element's `max`, `value`, and `aria-label` mirror public props.
+    close = ["type", "aria-label"]
+
+    scenarios = [
+      {&TestComponent.default/1, close},
+      {&TestComponent.danger/1, close},
+      {&TestComponent.loading/1, ["max" | close]},
+      {&TestComponent.with_progress/1, ["max", "value" | close]},
+      {&TestComponent.not_dismissible/1, []},
+      {&TestComponent.with_actions/1, close},
+      {&TestComponent.timed/1, close},
+      {&TestComponent.with_dismiss_callback/1, close},
+      {&TestComponent.with_icon/1, close},
+      {&TestComponent.with_icon_slot/1, close},
+      {&TestComponent.with_inline_actions/1, close},
+      {&TestComponent.swipe/1, close},
+      {&TestComponent.solid_variant/1, ["data-variant" | close]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Toast, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    toast = FlintUI.Base.Toast
+
+    default = render(&TestComponent.default/1)
+    PartsContract.assert_state(toast, default, "open")
+    PartsContract.assert_state(toast, default, "closing", false)
+
+    danger = render(&TestComponent.danger/1)
+    PartsContract.assert_state(toast, danger, "open")
+    PartsContract.assert_state(toast, danger, "closing", false)
+
+    # The toaster hook owns the closing state; the server always renders open.
+    timed = render(&TestComponent.timed/1)
+    PartsContract.assert_state(toast, timed, "open")
+    PartsContract.assert_state(toast, timed, "closing", false)
   end
 end

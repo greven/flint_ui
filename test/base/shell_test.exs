@@ -3,10 +3,11 @@ defmodule FlintUI.Base.ShellTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def full(assigns) do
       ~H"""
@@ -45,6 +46,15 @@ defmodule FlintUI.Base.ShellTest do
     def minimal(assigns) do
       ~H"""
       <.shell id="app-shell" skip={false}>
+        Main
+      </.shell>
+      """
+    end
+
+    def open(assigns) do
+      ~H"""
+      <.shell id="app-shell" open>
+        <:sidebar>Sidebar</:sidebar>
         Main
       </.shell>
       """
@@ -122,5 +132,44 @@ defmodule FlintUI.Base.ShellTest do
 
     assert TestDOM.empty?(document, ~s([data-part="skip"]))
     assert TestDOM.count(document, ~s([data-part="main"])) == 1
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # The sidebar part is the nested drawer's root element, and the drawer's
+    # header/footer/body parts sit inside it; their attributes are declared in
+    # FlintUI.Base.Drawer's schema, not the shell's.
+    drawer_attrs =
+      ~w(phx-hook data-state data-opened data-side data-size data-collapse data-backdrop
+         data-modal data-drag data-snap-points data-close-threshold data-close-on-esc
+         data-close-on-backdrop data-lock-scroll role aria-label)
+
+    scenarios = [
+      {&TestComponent.full/1, drawer_attrs ++ ["class"]},
+      {&TestComponent.sidebar_end/1, drawer_attrs},
+      {&TestComponent.no_sidebar/1, []},
+      {&TestComponent.minimal/1, []},
+      {&TestComponent.open/1, drawer_attrs}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Shell, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    shell = FlintUI.Base.Shell
+
+    full = render(&TestComponent.full/1)
+    PartsContract.assert_state(shell, full, "closed")
+    PartsContract.assert_state(shell, full, "open", false)
+
+    open = render(&TestComponent.open/1)
+    PartsContract.assert_state(shell, open, "open")
+    PartsContract.assert_state(shell, open, "closed", false)
+
+    no_sidebar = render(&TestComponent.no_sidebar/1)
+    PartsContract.assert_state(shell, no_sidebar, "open", false)
+    PartsContract.assert_state(shell, no_sidebar, "closed", false)
   end
 end

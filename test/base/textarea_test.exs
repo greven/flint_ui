@@ -3,10 +3,11 @@ defmodule FlintUI.Base.TextareaTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -39,6 +40,50 @@ defmodule FlintUI.Base.TextareaTest do
     def states(assigns) do
       ~H"""
       <.textarea id="bio" name="bio" label="Bio" disabled readonly required />
+      """
+    end
+
+    def with_value(assigns) do
+      ~H"""
+      <.textarea id="bio" name="bio" label="Bio" value="I write accessible interfaces." />
+      """
+    end
+
+    def invalid(assigns) do
+      ~H"""
+      <.textarea id="bio" name="bio" label="Bio" errors={["is required"]} />
+      """
+    end
+
+    def disabled(assigns) do
+      ~H"""
+      <.textarea id="bio" name="bio" label="Bio" disabled />
+      """
+    end
+
+    def readonly(assigns) do
+      ~H"""
+      <.textarea id="bio" name="bio" label="Bio" readonly />
+      """
+    end
+
+    def required(assigns) do
+      ~H"""
+      <.textarea id="bio" name="bio" label="Bio" required />
+      """
+    end
+
+    def rest_attrs(assigns) do
+      ~H"""
+      <.textarea
+        id="bio"
+        name="bio"
+        label="Bio"
+        class="w-full"
+        rows="4"
+        placeholder="Tell us about yourself"
+        maxlength="500"
+      />
       """
     end
   end
@@ -109,5 +154,66 @@ defmodule FlintUI.Base.TextareaTest do
     assert TestDOM.attr(document, @control, "disabled") == ""
     assert TestDOM.attr(document, @control, "readonly") == ""
     assert TestDOM.attr(document, @control, "required") == ""
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.default/1, []},
+      {&TestComponent.with_value/1, []},
+      # Native control attributes that mirror public props or pass through rest.
+      {&TestComponent.labelled/1, ["rows", "placeholder"]},
+      {&TestComponent.described/1, []},
+      {&TestComponent.invalid/1, []},
+      {&TestComponent.states/1, ["disabled", "readonly", "required"]},
+      {&TestComponent.disabled/1, ["disabled"]},
+      {&TestComponent.readonly/1, ["readonly"]},
+      {&TestComponent.required/1, ["required"]},
+      {&TestComponent.rest_attrs/1, ["class", "rows", "placeholder", "maxlength"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Textarea, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    textarea = FlintUI.Base.Textarea
+
+    default = render(&TestComponent.default/1)
+
+    for name <- ~w(invalid disabled readonly required) do
+      PartsContract.assert_state(textarea, default, name, false)
+    end
+
+    invalid = render(&TestComponent.invalid/1)
+    PartsContract.assert_state(textarea, invalid, "invalid")
+    PartsContract.assert_state(textarea, invalid, "disabled", false)
+    PartsContract.assert_state(textarea, invalid, "readonly", false)
+    PartsContract.assert_state(textarea, invalid, "required", false)
+
+    disabled = render(&TestComponent.disabled/1)
+    PartsContract.assert_state(textarea, disabled, "disabled")
+    PartsContract.assert_state(textarea, disabled, "invalid", false)
+    PartsContract.assert_state(textarea, disabled, "readonly", false)
+    PartsContract.assert_state(textarea, disabled, "required", false)
+
+    readonly = render(&TestComponent.readonly/1)
+    PartsContract.assert_state(textarea, readonly, "readonly")
+    PartsContract.assert_state(textarea, readonly, "invalid", false)
+    PartsContract.assert_state(textarea, readonly, "disabled", false)
+    PartsContract.assert_state(textarea, readonly, "required", false)
+
+    required = render(&TestComponent.required/1)
+    PartsContract.assert_state(textarea, required, "required")
+    PartsContract.assert_state(textarea, required, "invalid", false)
+    PartsContract.assert_state(textarea, required, "disabled", false)
+    PartsContract.assert_state(textarea, required, "readonly", false)
+
+    states = render(&TestComponent.states/1)
+    PartsContract.assert_state(textarea, states, "disabled")
+    PartsContract.assert_state(textarea, states, "readonly")
+    PartsContract.assert_state(textarea, states, "required")
+    PartsContract.assert_state(textarea, states, "invalid", false)
   end
 end

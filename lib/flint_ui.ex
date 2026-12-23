@@ -1,169 +1,61 @@
 defmodule FlintUI do
   @moduledoc """
   FlintUI is a collection of accessible, base (unstyled) and styled UI components
-  for Phoenix LiveView. To get started, see our [guides](introduction.html).
+  for Phoenix LiveView.
+
+    * `use FlintUI` imports the styled components compiled into `FlintUI.Styled`
+      from the registry (`FlintUI.Registry`) and the templates in
+      `priv/templates/styled` — the default choice.
+    * `use FlintUI.Base` imports the headless base components compiled into
+      `FlintUI.Base`, for full control over markup.
+
+  `use FlintUI` expects the module to already have the Phoenix component setup
+  (`use Phoenix.Component`, `use Phoenix.LiveView`, or `use Phoenix.LiveComponent`
+  — the standard HTML helpers have it). It does not run the setup itself, because
+  running it twice in one module warns.
+
+  To get started, see our [guides](introduction.html).
   """
 
   use Phoenix.Component
-  # require FlintUI.API
 
-  @components [
-    {:accordion, [:open_accordion_item, :close_accordion_item, :toggle_accordion_item]},
-    {:accordion_item, []},
-    {:alert, [:close_alert]},
-    {:avatar, []},
-    {:avatar_group, []},
-    {:badge, []},
-    {:breadcrumbs, []},
-    {:breadcrumbs_item, []},
-    {:button, []},
-    {:calendar, []},
-    {:card, []},
-    {:checkbox, []},
-    {:checkbox_group, []},
-    {:close_button, []},
-    {:cluster, []},
-    {:collapsible, [:open_collapsible, :close_collapsible, :toggle_collapsible]},
-    {:color_swatch, []},
-    {:container, []},
-    {:copy_button, []},
-    {:data_list, []},
-    {:data_list_item, []},
-    {:data_list_item_label, []},
-    {:data_list_item_value, []},
-    {:date, []},
-    {:date_picker, [:open_date_picker, :close_date_picker, :toggle_date_picker]},
-    {:drawer, [:open_drawer, :close_drawer, :toggle_drawer]},
-    {:dropdown, [:open_dropdown, :close_dropdown, :toggle_dropdown]},
-    {:dropdown_group, []},
-    {:dropdown_header, []},
-    {:dropdown_item, []},
-    {:dropdown_separator, []},
-    {:dropdown_sub, []},
-    {:empty, []},
-    {:field_group, []},
-    {:file_upload, []},
-    {:flag, []},
-    {:group, []},
-    {:header, []},
-    {:heading, []},
-    {:icon, []},
-    {:indicator, []},
-    {:input, []},
-    {:intersect, []},
-    {:item, []},
-    {:item_group, []},
-    {:kbd, []},
-    {:known_date, []},
-    {:label, []},
-    {:list, []},
-    {:loading, []},
-    {:loading_text, []},
-    {:menu_mark, []},
-    {:modal, [:open_modal, :close_modal, :toggle_modal]},
-    {:navbar, []},
-    {:navbar_item, []},
-    {:navbar_menu, []},
-    {:navbar_menu_item, []},
-    {:navlist, []},
-    {:navlist_group, []},
-    {:navlist_item, []},
-    {:number, [:replay_number]},
-    {:number_input, []},
-    {:page_content, []},
-    {:page_header, []},
-    {:page_section, []},
-    {:pagination, []},
-    {:pin_input, []},
-    {:popover, [:open_popover, :close_popover, :toggle_popover]},
-    {:progress, []},
-    {:progress_group, []},
-    {:progress_ring, []},
-    {:radio, []},
-    {:radio_group, []},
-    {:relative_time, []},
-    {:scroll_area, [:scroll_to]},
-    {:select, [:open_select, :close_select, :toggle_select, :set_select, :clear_select]},
-    {:separator, []},
-    {:shell, []},
-    {:skeleton, []},
-    {:slider, []},
-    {:stack, []},
-    {:switch, []},
-    {:switch_group, []},
-    {:table, []},
-    {:tabs, [:select_tab]},
-    {:text, []},
-    {:textarea, []},
-    {:timeline, []},
-    {:timeline_item, []},
-    {:toast, []},
-    {:toaster, [:show_toast, :close_toast]},
-    {:toggle, []},
-    {:toggle_group, [:set_toggle_group]},
-    {:tooltip, []}
-  ]
+  @doc """
+  Imports the styled components, `FlintUI.Helpers`, and the
+  CoreComponents-compatible helpers (`flash/1`, `flash_group/1`, `command/4..6`).
 
+  Pass `only: [:button, :input]` or `except: [:calendar]` to import a subset.
+  The module must already have the Phoenix component setup (see the moduledoc).
+  """
   defmacro __using__(opts) do
     only = Keyword.get(opts, :only, :all)
     except = Keyword.get(opts, :except, [])
-    prefix = Keyword.get(opts, :prefix)
 
     components =
-      Enum.filter(@components, fn {name, _aux} ->
+      Enum.filter(FlintUI.Registry.names(), fn name ->
         if is_list(only), do: name in only, else: name not in except
       end)
 
-    if prefix do
-      calls =
-        for {name, aux} <- components do
-          quote do
-            FlintUI.API.component(unquote(name), other: unquote(aux), prefix: unquote(prefix))
-          end
-        end
+    imports =
+      for {name, arity} <- FlintUI.Styled.__info__(:functions),
+          name in components,
+          do: {name, arity}
 
-      quote do
-        use Phoenix.Component
-        require FlintUI.API
+    quote do
+      import FlintUI.Styled, only: unquote(imports)
 
-        import FlintUI,
-          only: [
-            sound_provider: 1,
-            flash: 1,
-            flash_group: 1,
-            command: 4,
-            command: 5,
-            command: 6
-          ]
+      import FlintUI,
+        only: [
+          sound_provider: 1,
+          flash: 1,
+          flash_group: 1,
+          command: 4,
+          command: 5,
+          command: 6
+        ]
 
-        import FlintUI.Helpers
-        unquote_splicing(calls)
-      end
-    else
-      # Reuse the wrappers compiled into FlintUI.
-      names =
-        MapSet.new(
-          [:sound_provider, :flash, :flash_group, :command] ++
-            Enum.flat_map(components, fn {name, aux} -> [name | aux] end)
-        )
-
-      imports =
-        for {name, arity} <- __MODULE__.__info__(:functions),
-            MapSet.member?(names, name),
-            do: {name, arity}
-
-      quote do
-        use Phoenix.Component
-        import FlintUI, only: unquote(imports)
-        import FlintUI.Helpers
-      end
+      import FlintUI.Helpers
     end
   end
-
-  @doc """
-  Returns the names of the components registered by the library.
-  """
-  def components, do: Enum.map(@components, fn {name, _aux} -> name end)
 
   @doc """
   Dispatches a client command to a component instance.
@@ -180,18 +72,6 @@ defmodule FlintUI do
     FlintUI.Command.dispatch(target, component, id, name, payload, opts)
   end
 
-  # Define this library's own components through the same code path consumers use.
-  for {name, aux} <- @components do
-    Code.eval_quoted(
-      quote do
-        require FlintUI.API
-        FlintUI.API.component(unquote(name), other: unquote(aux))
-      end,
-      [],
-      __ENV__
-    )
-  end
-
   ## Components
 
   @doc """
@@ -200,7 +80,7 @@ defmodule FlintUI do
   Use `flash_group/1` for the standard layout mount. This function keeps the
   CoreComponents `flash/1` contract for callers that render an individual
   message, such as a custom connection notice. It must sit inside a
-  `FlintUI.toaster/1` (or the group) to be positioned and dismissed; outside
+  `FlintUI.Base.toaster/1` (or the group) to be positioned and dismissed; outside
   one it renders as an inline toast card.
 
   The default slot wins over the value in `flash`, matching CoreComponents.
@@ -226,7 +106,7 @@ defmodule FlintUI do
 
     ~H"""
     <% message = render_slot(@inner_block) || Phoenix.Flash.get(@flash, @kind) %>
-    <FlintUI.toast
+    <FlintUI.Base.toast
       :if={message}
       id={@id}
       intent={flash_intent(@kind)}
@@ -236,7 +116,7 @@ defmodule FlintUI do
       {@rest}
     >
       {message}
-    </FlintUI.toast>
+    </FlintUI.Base.toast>
     """
   end
 
@@ -301,7 +181,7 @@ defmodule FlintUI do
 
   def flash_group(assigns) do
     ~H"""
-    <FlintUI.toaster
+    <FlintUI.Base.toaster
       id={@id}
       flash={@flash}
       flash_keys={[:info, :error]}
@@ -318,7 +198,7 @@ defmodule FlintUI do
         <% @connection != [] -> %>
           {render_slot(@connection)}
         <% @connection_toasts -> %>
-          <FlintUI.toast
+          <FlintUI.Base.toast
             id="client-error"
             intent="danger"
             title="We can't find the internet"
@@ -334,9 +214,10 @@ defmodule FlintUI do
               |> Phoenix.LiveView.JS.set_attribute({"hidden", ""}, to: "#client-error")
             }
           >
-            Attempting to reconnect <FlintUI.icon name="fl-icon-loading" class="fl-animate-spin" />
-          </FlintUI.toast>
-          <FlintUI.toast
+            Attempting to reconnect
+            <FlintUI.Base.icon name="fl-icon-loading" class="fl-animate-spin" />
+          </FlintUI.Base.toast>
+          <FlintUI.Base.toast
             id="server-error"
             intent="danger"
             title="Something went wrong!"
@@ -353,10 +234,60 @@ defmodule FlintUI do
             }
           >
             Hang in there while we get back on track
-          </FlintUI.toast>
+          </FlintUI.Base.toast>
         <% true -> %>
       <% end %>
-    </FlintUI.toaster>
+    </FlintUI.Base.toaster>
+    """
+  end
+
+  @doc """
+  Mounts the opt-in interface sound provider.
+
+  Renders a hidden element carrying the `FlintUI.Sound` hook, which listens
+  document-wide for `data-sound-*` cues. Mount it once in a shared layout,
+  after registering the sound hooks (`mix flint.setup --sound`):
+
+      <FlintUI.sound_provider theme="soft" />
+
+  Sound is opt-in per cue: elements opt in with attributes such as
+  `data-sound-click` or `data-sound-hover`, and the provider's `enabled`
+  flag gates everything.
+  """
+  attr :id, :string, default: "flint-sound-provider", doc: "The DOM id of the provider element."
+
+  attr :enabled, :boolean,
+    default: true,
+    doc: "Whether interface sounds play. Defaults to true; set false to mute everything."
+
+  attr :theme, :string,
+    values: ~w(default soft mechanical glass),
+    default: "default",
+    doc: "The synthesis theme."
+
+  attr :volume, :float,
+    default: nil,
+    doc: "Optional master volume between 0.0 and 1.0."
+
+  attr :reduced_motion, :string,
+    values: ~w(allow mute),
+    default: "mute",
+    doc: "Whether cues still play when the user prefers reduced motion."
+
+  attr :rest, :global, doc: "Additional HTML attributes for the provider element."
+
+  def sound_provider(assigns) do
+    ~H"""
+    <span
+      id={@id}
+      phx-hook="FlintUI.Sound"
+      data-sound-enabled={to_string(@enabled)}
+      data-sound-theme={@theme}
+      data-sound-volume={@volume}
+      data-sound-reduced-motion={@reduced_motion}
+      hidden
+      {@rest}
+    ></span>
     """
   end
 

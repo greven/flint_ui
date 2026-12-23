@@ -47,6 +47,30 @@ defmodule FlintUI.Base.Icon do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "icon", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the root element."},
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "Present when the icon is decorative, the default without a `label`."
+        },
+        %{
+          name: "role",
+          value: "img",
+          doc: "Present when `label` exposes the icon as an image."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name from `label`."
+        }
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -55,24 +79,6 @@ defmodule FlintUI.Base.Icon do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "icon",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the root element."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -87,22 +93,30 @@ defmodule FlintUI.Base.Icon do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :name, :string,
-    required: true,
-    doc:
-      "The icon CSS class (e.g. `\"lucide-house\"` or `\"fl-icon-close\"`), applied verbatim as a class."
-
-  attr :class, :any,
-    default: nil,
-    doc: "Additional classes for sizing. The base component ships no size of its own."
-
-  attr :label, :string,
-    default: nil,
-    doc: "An accessible name. When set, the icon is exposed as a labeled image."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :name,
+        type: :string,
+        required: true,
+        doc:
+          "The icon CSS class (e.g. `\"lucide-house\"` or `\"fl-icon-close\"`), applied verbatim as a class."
+      },
+      %{
+        name: :class,
+        type: :any,
+        default: nil,
+        doc: "Additional classes for sizing. The base component ships no size of its own."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc: "An accessible name. When set, the icon is exposed as a labeled image."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

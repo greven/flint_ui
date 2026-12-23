@@ -3,10 +3,11 @@ defmodule FlintUI.Base.IntersectTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -90,5 +91,37 @@ defmodule FlintUI.Base.IntersectTest do
 
     root = TestDOM.query(document, @selector)
     assert LazyHTML.tag(root) == ["li"]
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.default/1, []},
+      {&TestComponent.with_options/1, []},
+      {&TestComponent.disabled/1, []},
+      {&TestComponent.as_li/1, []}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Intersect, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    intersect = FlintUI.Base.Intersect
+
+    # The intersection states are published by the client hook, so no
+    # server-rendered scenario matches them.
+    for fun <- [
+          &TestComponent.default/1,
+          &TestComponent.with_options/1,
+          &TestComponent.disabled/1
+        ] do
+      document = render(fun)
+
+      for name <- ~w(enhanced intersecting intersected) do
+        PartsContract.assert_state(intersect, document, name, false)
+      end
+    end
   end
 end

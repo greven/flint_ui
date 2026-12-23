@@ -1,13 +1,13 @@
 defmodule FlintUI.Base.NavlistItem do
   @moduledoc """
-  A single link in a `FlintUI.navlist`.
+  A single link in a `FlintUI.Base.navlist`.
 
   The item renders a native link when it has a destination, and plain text
   otherwise:
 
-      <FlintUI.navlist_item navigate="/docs">Overview</FlintUI.navlist_item>
-      <FlintUI.navlist_item href="https://example.com">Example</FlintUI.navlist_item>
-      <FlintUI.navlist_item active>Current</FlintUI.navlist_item>
+      <FlintUI.Base.navlist_item navigate="/docs">Overview</FlintUI.Base.navlist_item>
+      <FlintUI.Base.navlist_item href="https://example.com">Example</FlintUI.Base.navlist_item>
+      <FlintUI.Base.navlist_item active>Current</FlintUI.Base.navlist_item>
 
   Set `active` on the item for the page being viewed. It sets
   `aria-current="page"` on the item content and exposes the `data-active` hook
@@ -40,6 +40,49 @@ defmodule FlintUI.Base.NavlistItem do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "navlist_item", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "item",
+          doc: "Identifies the list item that holds one navlist link."
+        },
+        %{
+          name: "[data-active]",
+          value: "boolean",
+          doc: "Present on the item for the current page."
+        },
+        %{name: "[data-disabled]", value: "boolean", doc: "Present when the item is disabled."}
+      ],
+      content: [
+        %{
+          name: "[data-part]",
+          value: "content",
+          doc:
+            "Identifies the element that holds the item content: a link when the item has a destination, otherwise plain text."
+        },
+        %{
+          name: "aria-current",
+          value: "page",
+          doc: "Present on the item content when `active` is set."
+        },
+        %{
+          name: "aria-disabled",
+          value: "true",
+          doc: "Present on the item content when `disabled` is set."
+        }
+      ]
+    ],
+    states: [
+      {"active",
+       attr: "[data-active]", doc: "The item links to the page currently being viewed."},
+      {"disabled",
+       attr: "[data-disabled]", doc: "The item is disabled and renders as non-focusable text."}
+    ]
+  ]
+
   @content_attrs ~w(
     href navigate patch replace method csrf_token target rel download
     hreflang referrerpolicy title aria-label aria-labelledby aria-describedby
@@ -56,52 +99,6 @@ defmodule FlintUI.Base.NavlistItem do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "navlist_item",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "item",
-          description: "Identifies the list item that holds one navlist link."
-        },
-        %Meta.PartAttr{
-          name: "[data-active]",
-          value: "boolean",
-          description: "Present on the item for the current page."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the item is disabled."
-        }
-      ],
-      content: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "content",
-          description:
-            "Identifies the element that holds the item content: a link when the item has a destination, otherwise plain text."
-        },
-        %Meta.PartAttr{
-          name: "aria-current",
-          value: "page",
-          description: "Present on the item content when `active` is set."
-        },
-        %Meta.PartAttr{
-          name: "aria-disabled",
-          value: "true",
-          description: "Present on the item content when `disabled` is set."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def keyboard do
     [
       %Meta.Keyboard{
@@ -112,22 +109,6 @@ defmodule FlintUI.Base.NavlistItem do
       %Meta.Keyboard{
         keys: "Enter",
         description: "Follows the focused link. Plain-text and disabled items are not focusable."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "active",
-        description: "The item links to the page currently being viewed.",
-        selector: ~s([data-element="navlist_item"][data-active])
-      },
-      %Meta.State{
-        name: "disabled",
-        description: "The item is disabled and renders as non-focusable text.",
-        selector: ~s([data-element="navlist_item"][data-disabled])
       }
     ]
   end
@@ -151,25 +132,35 @@ defmodule FlintUI.Base.NavlistItem do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :active, :boolean,
-    default: false,
-    doc:
-      "Whether the item links to the page currently being viewed. Sets `aria-current=\"page\"` on the item content."
-
-  attr :disabled, :boolean,
-    default: false,
-    doc:
-      "Whether the item is disabled. It renders as non-focusable text with `aria-disabled=\"true\"`, and any destination is dropped."
-
-  attr :rest, :global,
-    include: ~w(href navigate patch replace method csrf_token target rel download
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :active,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the item links to the page currently being viewed. Sets `aria-current=\"page\"` on the item content."
+      },
+      %{
+        name: :disabled,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the item is disabled. It renders as non-focusable text with `aria-disabled=\"true\"`, and any destination is dropped."
+      },
+      %{
+        name: :rest,
+        type: :global,
+        include: ~w(href navigate patch replace method csrf_token target rel download
                 hreflang referrerpolicy title aria-label aria-labelledby aria-describedby),
-    doc:
-      "Additional HTML attributes. Pass `href`, `navigate`, or `patch` to render a link instead of plain text."
-
-  slot :inner_block, required: true, doc: "The content of the item."
+        doc:
+          "Additional HTML attributes. Pass `href`, `navigate`, or `patch` to render a link instead of plain text."
+      }
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The content of the item."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

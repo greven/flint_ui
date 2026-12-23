@@ -113,11 +113,11 @@ defmodule FlintUI.Base.Number do
   formatting. Keep a ticker under about five seconds; WCAG asks for a pause
   control on longer motion, and this component does not render one.
 
-  Run a ticker again with `FlintUI.replay_number/2` (or push the `replay`
+  Run a ticker again with `FlintUI.Base.replay_number/2` (or push the `replay`
   command from a LiveView socket). Only a ticker listens; a roll waits for the
   next value change:
 
-      <button phx-click={FlintUI.replay_number("revenue")}>Replay</button>
+      <button phx-click={FlintUI.Base.replay_number("revenue")}>Replay</button>
 
   Animation needs the component CSS from the generated theme. Without it the
   server value and the animated copy would both render.
@@ -140,6 +140,125 @@ defmodule FlintUI.Base.Number do
   """
 
   use FlintUI.Component
+
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "number", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc: "The inline element that carries the formatted number."
+        },
+        %{
+          name: "[data-value]",
+          value: "string",
+          doc: "The machine-readable numeric value, before formatting."
+        },
+        %{
+          name: "lang",
+          value: "string",
+          doc:
+            "The locale passed to the formatter, when `locale` is set. A `lang` attribute from the global attributes is used when it is not."
+        },
+        %{name: "id", value: "string", doc: "The element id. Required when `animate` is set."},
+        %{
+          name: "phx-hook",
+          value: "FlintUI.Number",
+          doc: "The JS hook that animates the value. Omitted without `animate`."
+        },
+        %{
+          name: "[data-animate]",
+          value: "ticker | roll",
+          doc: "The animation mode, absent when the number is static."
+        },
+        %{
+          name: "[data-format]",
+          value: "string",
+          doc: "The resolved format, read by the hook for in-between frames."
+        },
+        %{
+          name: "[data-currency]",
+          value: "string",
+          doc: "The ISO currency code, when `format` is `currency`."
+        },
+        %{
+          name: "[data-currency-display]",
+          value: "symbol | code | name | narrow_symbol",
+          doc: "The currency label display, when `format` is `currency`."
+        },
+        %{
+          name: "[data-minimum-fraction-digits]",
+          value: "integer",
+          doc: "The explicit minimum fraction digits, when set."
+        },
+        %{
+          name: "[data-maximum-fraction-digits]",
+          value: "integer",
+          doc: "The explicit maximum fraction digits, when set."
+        },
+        %{
+          name: "[data-use-grouping]",
+          value: "\"false\"",
+          doc: "Present when thousands grouping is off."
+        },
+        %{name: "[data-sign-display]", value: "string", doc: "The sign rule, absent for `auto`."},
+        %{name: "[data-locale]", value: "string", doc: "The locale, when one is set."},
+        %{
+          name: "[data-duration]",
+          value: "integer",
+          doc: "The animation duration in milliseconds, when animating."
+        },
+        %{
+          name: "[data-delay]",
+          value: "integer",
+          doc: "The ticker delay in milliseconds, when animating."
+        },
+        %{
+          name: "[data-start-value]",
+          value: "string",
+          doc: "The value a ticker counts from, when animating."
+        },
+        %{
+          name: "[data-animated]",
+          value: "boolean",
+          doc:
+            "Present once the hook owns the visual layer; the server-rendered value stays for assistive technology."
+        },
+        %{
+          name: "[data-animating]",
+          value: "boolean",
+          doc: "Present while a ticker or roll is running."
+        }
+      ],
+      value: [
+        %{
+          name: "[data-part]",
+          value: "value",
+          doc:
+            "The server-rendered formatted value. It is the accessible text and stays in the document while the visual layer animates."
+        }
+      ],
+      visual: [
+        %{
+          name: "[data-part]",
+          value: "visual",
+          doc: "The animated copy of the value. Rendered only when `animate` is set."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The animated digits are decorative; the value part carries the text."
+        }
+      ]
+    ],
+    states: [
+      {"animated",
+       attr: "[data-animated]",
+       doc: "The hook renders the visual layer and the server value is visually hidden."},
+      {"animating", attr: "[data-animating]", doc: "A ticker or roll is running."}
+    ]
+  ]
 
   alias FlintUI.Format.Number
 
@@ -172,131 +291,6 @@ defmodule FlintUI.Base.Number do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "number",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "The inline element that carries the formatted number."
-        },
-        %Meta.PartAttr{
-          name: "data-value",
-          value: "string",
-          description: "The machine-readable numeric value, before formatting."
-        },
-        %Meta.PartAttr{
-          name: "lang",
-          value: "string",
-          description:
-            "The locale passed to the formatter, when `locale` is set. A `lang` attribute from the global attributes is used when it is not."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The element id. Required when `animate` is set."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: "FlintUI.Number",
-          description: "The JS hook that animates the value. Omitted without `animate`."
-        },
-        %Meta.PartAttr{
-          name: "[data-animate]",
-          value: "ticker | roll",
-          description: "The animation mode, absent when the number is static."
-        },
-        %Meta.PartAttr{
-          name: "[data-format]",
-          value: "string",
-          description: "The resolved format, read by the hook for in-between frames."
-        },
-        %Meta.PartAttr{
-          name: "[data-currency]",
-          value: "string",
-          description: "The ISO currency code, when `format` is `currency`."
-        },
-        %Meta.PartAttr{
-          name: "[data-minimum-fraction-digits]",
-          value: "integer",
-          description: "The explicit minimum fraction digits, when set."
-        },
-        %Meta.PartAttr{
-          name: "[data-maximum-fraction-digits]",
-          value: "integer",
-          description: "The explicit maximum fraction digits, when set."
-        },
-        %Meta.PartAttr{
-          name: "[data-use-grouping]",
-          value: ~s("false"),
-          description: "Present when thousands grouping is off."
-        },
-        %Meta.PartAttr{
-          name: "[data-sign-display]",
-          value: "string",
-          description: "The sign rule, absent for `auto`."
-        },
-        %Meta.PartAttr{
-          name: "[data-locale]",
-          value: "string",
-          description: "The locale, when one is set."
-        },
-        %Meta.PartAttr{
-          name: "[data-duration]",
-          value: "integer",
-          description: "The animation duration in milliseconds, when animating."
-        },
-        %Meta.PartAttr{
-          name: "[data-delay]",
-          value: "integer",
-          description: "The ticker delay in milliseconds, when animating."
-        },
-        %Meta.PartAttr{
-          name: "[data-start-value]",
-          value: "string",
-          description: "The value a ticker counts from, when animating."
-        },
-        %Meta.PartAttr{
-          name: "[data-animated]",
-          value: "boolean",
-          description:
-            "Present once the hook owns the visual layer; the server-rendered value stays for assistive technology."
-        },
-        %Meta.PartAttr{
-          name: "[data-animating]",
-          value: "boolean",
-          description: "Present while a ticker or roll is running."
-        }
-      ],
-      value: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "value",
-          description:
-            "The server-rendered formatted value. It is the accessible text and stays in the document while the visual layer animates."
-        }
-      ],
-      visual: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "visual",
-          description: "The animated copy of the value. Rendered only when `animate` is set."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The animated digits are decorative; the value part carries the text."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def commands do
     [
       %Meta.Command{
@@ -319,22 +313,6 @@ defmodule FlintUI.Base.Number do
   end
 
   @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "animated",
-        description: "The hook renders the visual layer and the server value is visually hidden.",
-        selector: ~s([data-element="number"][data-animated])
-      },
-      %Meta.State{
-        name: "animating",
-        description: "A ticker or roll is running.",
-        selector: ~s([data-element="number"][data-animating])
-      }
-    ]
-  end
-
-  @impl true
   def build_attrs(_assigns) do
     %{
       root: %{
@@ -352,80 +330,118 @@ defmodule FlintUI.Base.Number do
   end
 
   @doc false
-  attr :id, :string,
-    default: nil,
-    doc:
-      "Unique DOM id. Required when `animate` is set, because the hook attaches to the element by id."
-
-  attr :value, :any,
-    required: true,
-    doc:
-      "The number to render: an integer, a float, or a numeric string. Percent values are fractions, so `0.42` is `42%`."
-
-  attr :format, :string,
-    values: ~w(decimal currency percent),
-    default: "decimal",
-    doc:
-      "The shape of the number: grouped decimals, a currency amount, or a percentage of a fraction."
-
-  attr :currency, :string,
-    default: nil,
-    doc:
-      "The ISO 4217 currency code, required when `format` is `currency`. Its minor unit decides the fraction digits."
-
-  attr :currency_display, :string,
-    values: ~w(symbol code name narrow_symbol),
-    default: "symbol",
-    doc:
-      "How the currency is labelled. The built-in formatter supports `symbol` and `code`; `name` and `narrow_symbol` fall back to the code unless a formatter is configured."
-
-  attr :minimum_fraction_digits, :integer,
-    default: nil,
-    doc:
-      "The minimum fraction digits, overriding the format's default. Trailing zeros are added to reach it."
-
-  attr :maximum_fraction_digits, :integer,
-    default: nil,
-    doc:
-      "The maximum fraction digits, overriding the format's default. The value is rounded to fit."
-
-  attr :use_grouping, :boolean,
-    default: true,
-    doc: "Whether thousands are separated, following the locale's grouping."
-
-  attr :sign_display, :string,
-    values: ~w(auto always never except_zero),
-    default: "auto",
-    doc:
-      "The sign rule: `auto` shows negatives, `always` shows every value, `never` hides the sign, and `except_zero` shows every non-zero value."
-
-  attr :locale, :string,
-    default: nil,
-    doc:
-      "The locale passed to a configured formatter and to the ticker's browser formatter, and rendered as `lang`. The built-in formatter is English and ignores it."
-
-  attr :animate, :string,
-    default: nil,
-    doc:
-      "`ticker` counts up when the number scrolls into view; `roll` animates each digit when the value changes. Omit for a static number."
-
-  attr :duration, :integer,
-    default: 800,
-    doc: "The longest animation time in milliseconds."
-
-  attr :delay, :integer,
-    default: 0,
-    doc: "How long a ticker waits before counting, in milliseconds."
-
-  attr :start_value, :any,
-    default: 0,
-    doc: "The value a ticker counts from. Ignored by `roll` and static numbers."
-
-  attr :class, :any, default: nil, doc: "Additional classes for the inline element."
-
-  attr :rest, :global, doc: "Additional HTML attributes, rendered on the root element."
-
-  attr :flint_parts, :map, default: nil, doc: false
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :id,
+        type: :string,
+        default: nil,
+        doc:
+          "Unique DOM id. Required when `animate` is set, because the hook attaches to the element by id."
+      },
+      %{
+        name: :value,
+        type: :any,
+        required: true,
+        doc:
+          "The number to render: an integer, a float, or a numeric string. Percent values are fractions, so `0.42` is `42%`."
+      },
+      %{
+        name: :format,
+        type: :string,
+        values: ~w(decimal currency percent),
+        default: "decimal",
+        doc:
+          "The shape of the number: grouped decimals, a currency amount, or a percentage of a fraction."
+      },
+      %{
+        name: :currency,
+        type: :string,
+        default: nil,
+        doc:
+          "The ISO 4217 currency code, required when `format` is `currency`. Its minor unit decides the fraction digits."
+      },
+      %{
+        name: :currency_display,
+        type: :string,
+        values: ~w(symbol code name narrow_symbol),
+        default: "symbol",
+        doc:
+          "How the currency is labelled. The built-in formatter supports `symbol` and `code`; `name` and `narrow_symbol` fall back to the code unless a formatter is configured."
+      },
+      %{
+        name: :minimum_fraction_digits,
+        type: :integer,
+        default: nil,
+        doc:
+          "The minimum fraction digits, overriding the format's default. Trailing zeros are added to reach it."
+      },
+      %{
+        name: :maximum_fraction_digits,
+        type: :integer,
+        default: nil,
+        doc:
+          "The maximum fraction digits, overriding the format's default. The value is rounded to fit."
+      },
+      %{
+        name: :use_grouping,
+        type: :boolean,
+        default: true,
+        doc: "Whether thousands are separated, following the locale's grouping."
+      },
+      %{
+        name: :sign_display,
+        type: :string,
+        values: ~w(auto always never except_zero),
+        default: "auto",
+        doc:
+          "The sign rule: `auto` shows negatives, `always` shows every value, `never` hides the sign, and `except_zero` shows every non-zero value."
+      },
+      %{
+        name: :locale,
+        type: :string,
+        default: nil,
+        doc:
+          "The locale passed to a configured formatter and to the ticker's browser formatter, and rendered as `lang`. The built-in formatter is English and ignores it."
+      },
+      %{
+        name: :animate,
+        type: :string,
+        default: nil,
+        doc:
+          "`ticker` counts up when the number scrolls into view; `roll` animates each digit when the value changes. Omit for a static number."
+      },
+      %{
+        name: :duration,
+        type: :integer,
+        default: 800,
+        doc: "The longest animation time in milliseconds."
+      },
+      %{
+        name: :delay,
+        type: :integer,
+        default: 0,
+        doc: "How long a ticker waits before counting, in milliseconds."
+      },
+      %{
+        name: :start_value,
+        type: :any,
+        default: 0,
+        doc: "The value a ticker counts from. Ignored by `roll` and static numbers."
+      },
+      %{
+        name: :class,
+        type: :any,
+        default: nil,
+        doc: "Additional classes for the inline element."
+      },
+      %{
+        name: :rest,
+        type: :global,
+        doc: "Additional HTML attributes, rendered on the root element."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do
@@ -492,7 +508,7 @@ defmodule FlintUI.Base.Number do
   targets the number root, so the element must carry an `animate="ticker"` and
   an `id`:
 
-      <FlintUI.button phx-click={FlintUI.replay_number("revenue")}>Replay</FlintUI.button>
+      <FlintUI.Base.button phx-click={FlintUI.Base.replay_number("revenue")}>Replay</FlintUI.Base.button>
   """
   def replay_number(target \\ %JS{}, id) do
     FlintUI.Command.dispatch(target, :number, id, :replay)

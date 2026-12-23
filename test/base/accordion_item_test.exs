@@ -3,10 +3,11 @@ defmodule FlintUI.Base.AccordionItemTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -37,6 +38,31 @@ defmodule FlintUI.Base.AccordionItemTest do
       <.accordion_item id="item" label="Shipping">
         <:indicator><span data-test="custom">+</span></:indicator>
         <:panel>Body</:panel>
+      </.accordion_item>
+      """
+    end
+
+    def heading_none(assigns) do
+      ~H"""
+      <.accordion_item id="item" label="Shipping" heading="none">
+        <:panel>Body</:panel>
+      </.accordion_item>
+      """
+    end
+
+    def custom_header(assigns) do
+      ~H"""
+      <.accordion_item id="item" label="Shipping">
+        <:header phx-click="focus_step">Shipping</:header>
+        <:panel>Body</:panel>
+      </.accordion_item>
+      """
+    end
+
+    def panel_class(assigns) do
+      ~H"""
+      <.accordion_item id="item" label="Shipping">
+        <:panel class="padded">Body</:panel>
       </.accordion_item>
       """
     end
@@ -107,5 +133,41 @@ defmodule FlintUI.Base.AccordionItemTest do
 
     assert TestDOM.count(document, ~s(#{indicator} [data-test="custom"])) == 1
     assert TestDOM.empty?(document, ~s(#{indicator}[data-default]))
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.default/1, []},
+      {&TestComponent.expanded/1, []},
+      {&TestComponent.disabled/1, []},
+      {&TestComponent.custom_indicator/1, []},
+      {&TestComponent.heading_none/1, []},
+      {&TestComponent.custom_header/1, ["phx-click"]},
+      {&TestComponent.panel_class/1, ["class"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.AccordionItem, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    item = FlintUI.Base.AccordionItem
+
+    default = render(&TestComponent.default/1)
+    PartsContract.assert_state(item, default, "closed")
+    PartsContract.assert_state(item, default, "open", false)
+    PartsContract.assert_state(item, default, "disabled", false)
+    # JS-driven while the hook animates the panel.
+    PartsContract.assert_state(item, default, "animating", false)
+
+    expanded = render(&TestComponent.expanded/1)
+    PartsContract.assert_state(item, expanded, "open")
+    PartsContract.assert_state(item, expanded, "closed", false)
+
+    disabled = render(&TestComponent.disabled/1)
+    PartsContract.assert_state(item, disabled, "disabled")
+    PartsContract.assert_state(item, disabled, "open", false)
   end
 end

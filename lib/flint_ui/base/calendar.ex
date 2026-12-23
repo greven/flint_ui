@@ -128,6 +128,292 @@ defmodule FlintUI.Base.Calendar do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "calendar", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc: "The calendar root. It carries the client configuration."
+        },
+        %{name: "id", value: "string", doc: "The calendar id, generated when omitted."},
+        %{
+          name: "phx-hook",
+          value: "\"FlintUI.Calendar\"",
+          doc: "Attaches the hook that renders the views and grid."
+        },
+        %{
+          name: "[data-selection]",
+          value: "\"single\" | \"multiple\" | \"range\"",
+          doc: "What the calendar selects."
+        },
+        %{
+          name: "[data-values]",
+          value: "JSON array",
+          doc: "The selected ISO dates. Single holds zero or one, range zero or two."
+        },
+        %{
+          name: "[data-view]",
+          value: "\"day\" | \"month\" | \"year\"",
+          doc: "The current drill-down view, managed by the hook."
+        },
+        %{
+          name: "[data-month]",
+          value: "YYYY-MM-DD",
+          doc: "The initial displayed month, when the value or `month` provides one."
+        },
+        %{
+          name: "[data-locale]",
+          value: "string",
+          doc: "The BCP-47 locale used for month and weekday labels."
+        },
+        %{
+          name: "lang",
+          value: "string",
+          doc: "The locale as a `lang` attribute, when `locale` is set."
+        },
+        %{
+          name: "[data-week-start]",
+          value: "1..7",
+          doc: "The first day of the week, when explicitly set."
+        },
+        %{
+          name: "[data-weekday-format]",
+          value: "short | narrow | two_letter | long",
+          doc: "How weekday header labels are abbreviated."
+        },
+        %{
+          name: "[data-today]",
+          value: "YYYY-MM-DD",
+          doc: "The highlighted day, when `today` is set."
+        },
+        %{
+          name: "[data-min]",
+          value: "YYYY-MM-DD",
+          doc: "The earliest selectable date, when set."
+        },
+        %{name: "[data-max]", value: "YYYY-MM-DD", doc: "The latest selectable date, when set."},
+        %{
+          name: "[data-disabled-dates]",
+          value: "JSON array",
+          doc: "The normalized disabled-date patterns."
+        },
+        %{
+          name: "[data-hide-outside-days]",
+          value: "boolean",
+          doc: "Present when adjacent-month days are hidden."
+        },
+        %{
+          name: "[data-number-of-months]",
+          value: "1..4",
+          doc: "The number of consecutive day-view months shown side by side."
+        },
+        %{
+          name: "[data-week-numbers]",
+          value: "boolean",
+          doc: "Present when the day grid shows ISO-8601 week numbers."
+        },
+        %{
+          name: "[data-bordered]",
+          value: "boolean",
+          doc: "Present when the calendar draws its own border."
+        },
+        %{
+          name: "[data-on-change]",
+          value: "string",
+          doc: "The LiveView event pushed when the selection changes."
+        }
+      ],
+      view: [
+        %{
+          name: "[data-part]",
+          value: "view",
+          doc: "The container the hook fills with the header and the active view."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The view id, derived from the root id."
+        },
+        %{
+          name: "phx-update",
+          value: "\"ignore\"",
+          doc: "Lets the hook own the view content across LiveView patches."
+        }
+      ],
+      header: [
+        %{name: "[data-part]", value: "header", doc: "The navigation row above the grid."}
+      ],
+      prev: [
+        %{name: "[data-part]", value: "prev", doc: "The previous month, year, or decade button."},
+        %{name: "aria-label", value: "string", doc: "The control's localized accessible name."}
+      ],
+      level: [
+        %{
+          name: "[data-part]",
+          value: "level",
+          doc: "The heading button that switches between day, month, and year views."
+        },
+        %{
+          name: "aria-live",
+          value: "\"polite\"",
+          doc: "Announces the visible month or year after navigation."
+        }
+      ],
+      next: [
+        %{name: "[data-part]", value: "next", doc: "The next month, year, or decade button."},
+        %{name: "aria-label", value: "string", doc: "The control's localized accessible name."}
+      ],
+      month_panels: [
+        %{
+          name: "[data-part]",
+          value: "month-panels",
+          doc: "The row that holds the one to four visible day-view months."
+        }
+      ],
+      month_panel: [
+        %{name: "[data-part]", value: "month-panel", doc: "One visible month in the day view."},
+        %{
+          name: "[data-month]",
+          value: "YYYY-MM-DD",
+          doc: "The first day of the month shown by this panel."
+        }
+      ],
+      month_title: [
+        %{
+          name: "[data-part]",
+          value: "month-title",
+          doc: "The month label above a panel when more than one month is visible."
+        }
+      ],
+      grid: [
+        %{
+          name: "[data-part]",
+          value: "grid",
+          doc: "The `role=\"grid\"` day grid, labelled by the heading."
+        }
+      ],
+      weekdays: [
+        %{name: "[data-part]", value: "weekdays", doc: "The weekday header row."}
+      ],
+      weekday: [
+        %{
+          name: "[data-part]",
+          value: "weekday",
+          doc: "One weekday column header, rendered with its short and full name."
+        }
+      ],
+      week_number_header: [
+        %{
+          name: "[data-part]",
+          value: "week-number-header",
+          doc: "The optional ISO week-number column header."
+        }
+      ],
+      week: [
+        %{name: "[data-part]", value: "week", doc: "One `role=\"row\"` week."},
+        %{
+          name: "[data-range]",
+          value: "boolean",
+          doc: "Present when the week contains part of the selected or previewed range."
+        },
+        %{
+          name: "[data-range-preview]",
+          value: "boolean",
+          doc: "Present when the week's range band is a hover or focus preview."
+        }
+      ],
+      week_number: [
+        %{
+          name: "[data-part]",
+          value: "week-number",
+          doc: "The optional ISO-8601 week number for a week row."
+        },
+        %{name: "[data-week-number]", value: "1..53", doc: "The ISO week number."}
+      ],
+      day: [
+        %{
+          name: "[data-part]",
+          value: "day",
+          doc: "One day button inside a `role=\"gridcell\"` cell."
+        },
+        %{
+          name: "[data-date]",
+          value: "YYYY-MM-DD",
+          doc: "The day's canonical date, also available on the cell."
+        },
+        %{
+          name: "[data-outside]",
+          value: "boolean",
+          doc: "Present when the day belongs to an adjacent month."
+        },
+        %{name: "[data-today]", value: "boolean", doc: "Present on today's day."},
+        %{name: "[data-selected]", value: "boolean", doc: "Present when the day is selected."},
+        %{
+          name: "[data-in-range]",
+          value: "boolean",
+          doc: "Present when the day lies inside a complete or previewed range."
+        },
+        %{name: "[data-range-start]", value: "boolean", doc: "Present on the range start."},
+        %{name: "[data-range-end]", value: "boolean", doc: "Present on the range end."},
+        %{
+          name: "[data-disabled]",
+          value: "boolean",
+          doc: "Present when the day cannot be selected."
+        },
+        %{
+          name: "aria-selected",
+          value: "boolean",
+          doc: "Set on the grid cell for selected days and days inside a range."
+        },
+        %{name: "aria-current", value: "\"date\"", doc: "Set on today's button."},
+        %{name: "aria-disabled", value: "\"true\"", doc: "Set on disabled days."}
+      ],
+      day_content: [
+        %{
+          name: "[data-part]",
+          value: "day-content",
+          doc: "The wrapper around server-rendered content from the `:day` slot."
+        }
+      ],
+      months: [
+        %{
+          name: "[data-part]",
+          value: "months",
+          doc: "The month view grid, shown when the heading steps up from day view."
+        }
+      ],
+      month: [
+        %{name: "[data-part]", value: "month", doc: "One month button in the month view."},
+        %{
+          name: "[data-today]",
+          value: "boolean",
+          doc: "Present on the month that contains today."
+        }
+      ],
+      years: [
+        %{
+          name: "[data-part]",
+          value: "years",
+          doc: "The year view grid, shown when the heading steps up from month view."
+        }
+      ],
+      year: [
+        %{name: "[data-part]", value: "year", doc: "One year button in the year view."},
+        %{name: "[data-today]", value: "boolean", doc: "Present on the year that contains today."}
+      ]
+    ],
+    states: [
+      {"selected", attr: "[data-selected]", part: :day, doc: "A day is selected."},
+      {"today",
+       selector:
+         "[data-element=\"calendar\"] [data-part]:is([data-part=\"day\"], [data-part=\"month\"], [data-part=\"year\"])[data-today]",
+       doc: "The current day, month, or year is marked."},
+      {"disabled", attr: "[data-disabled]", part: :day, doc: "A day cannot be selected."}
+    ]
+  ]
+
   alias FlintUI.{API, Field}
   alias FlintUI.Calendar.Values
 
@@ -141,354 +427,6 @@ defmodule FlintUI.Base.Calendar do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "calendar",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "The calendar root. It carries the client configuration."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The calendar id, generated when omitted."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: ~s("FlintUI.Calendar"),
-          description: "Attaches the hook that renders the views and grid."
-        },
-        %Meta.PartAttr{
-          name: "[data-selection]",
-          value: ~s("single" | "multiple" | "range"),
-          description: "What the calendar selects."
-        },
-        %Meta.PartAttr{
-          name: "[data-values]",
-          value: "JSON array",
-          description: "The selected ISO dates. Single holds zero or one, range zero or two."
-        },
-        %Meta.PartAttr{
-          name: "[data-view]",
-          value: ~s("day" | "month" | "year"),
-          description: "The current drill-down view, managed by the hook."
-        },
-        %Meta.PartAttr{
-          name: "[data-month]",
-          value: "YYYY-MM-DD",
-          description: "The initial displayed month, when the value or `month` provides one."
-        },
-        %Meta.PartAttr{
-          name: "[data-locale]",
-          value: "string",
-          description: "The BCP-47 locale used for month and weekday labels."
-        },
-        %Meta.PartAttr{
-          name: "[data-week-start]",
-          value: "1..7",
-          description: "The first day of the week, when explicitly set."
-        },
-        %Meta.PartAttr{
-          name: "[data-weekday-format]",
-          value: "short | narrow | two_letter | long",
-          description: "How weekday header labels are abbreviated."
-        },
-        %Meta.PartAttr{
-          name: "[data-today]",
-          value: "YYYY-MM-DD",
-          description: "The highlighted day, when `today` is set."
-        },
-        %Meta.PartAttr{
-          name: "[data-min]",
-          value: "YYYY-MM-DD",
-          description: "The earliest selectable date, when set."
-        },
-        %Meta.PartAttr{
-          name: "[data-max]",
-          value: "YYYY-MM-DD",
-          description: "The latest selectable date, when set."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled-dates]",
-          value: "JSON array",
-          description: "The normalized disabled-date patterns."
-        },
-        %Meta.PartAttr{
-          name: "[data-hide-outside-days]",
-          value: "boolean",
-          description: "Present when adjacent-month days are hidden."
-        },
-        %Meta.PartAttr{
-          name: "[data-number-of-months]",
-          value: "1..4",
-          description: "The number of consecutive day-view months shown side by side."
-        },
-        %Meta.PartAttr{
-          name: "[data-week-numbers]",
-          value: "boolean",
-          description: "Present when the day grid shows ISO-8601 week numbers."
-        },
-        %Meta.PartAttr{
-          name: "[data-bordered]",
-          value: "boolean",
-          description: "Present when the calendar draws its own border."
-        },
-        %Meta.PartAttr{
-          name: "[data-on-change]",
-          value: "string",
-          description: "The LiveView event pushed when the selection changes."
-        }
-      ],
-      view: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "view",
-          description: "The container the hook fills with the header and the active view."
-        }
-      ],
-      header: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "header",
-          description: "The navigation row above the grid."
-        }
-      ],
-      prev: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "prev",
-          description: "The previous month, year, or decade button."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The control's localized accessible name."
-        }
-      ],
-      level: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "level",
-          description: "The heading button that switches between day, month, and year views."
-        },
-        %Meta.PartAttr{
-          name: "aria-live",
-          value: ~s("polite"),
-          description: "Announces the visible month or year after navigation."
-        }
-      ],
-      next: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "next",
-          description: "The next month, year, or decade button."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The control's localized accessible name."
-        }
-      ],
-      month_panels: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "month-panels",
-          description: "The row that holds the one to four visible day-view months."
-        }
-      ],
-      month_panel: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "month-panel",
-          description: "One visible month in the day view."
-        },
-        %Meta.PartAttr{
-          name: "[data-month]",
-          value: "YYYY-MM-DD",
-          description: "The first day of the month shown by this panel."
-        }
-      ],
-      month_title: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "month-title",
-          description: "The month label above a panel when more than one month is visible."
-        }
-      ],
-      grid: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "grid",
-          description: "The `role=\"grid\"` day grid, labelled by the heading."
-        }
-      ],
-      weekdays: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "weekdays",
-          description: "The weekday header row."
-        }
-      ],
-      weekday: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "weekday",
-          description: "One weekday column header, rendered with its short and full name."
-        }
-      ],
-      week_number_header: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "week-number-header",
-          description: "The optional ISO week-number column header."
-        }
-      ],
-      week: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "week",
-          description: "One `role=\"row\"` week."
-        },
-        %Meta.PartAttr{
-          name: "[data-range]",
-          value: "boolean",
-          description: "Present when the week contains part of the selected or previewed range."
-        },
-        %Meta.PartAttr{
-          name: "[data-range-preview]",
-          value: "boolean",
-          description: "Present when the week's range band is a hover or focus preview."
-        }
-      ],
-      week_number: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "week-number",
-          description: "The optional ISO-8601 week number for a week row."
-        },
-        %Meta.PartAttr{
-          name: "[data-week-number]",
-          value: "1..53",
-          description: "The ISO week number."
-        }
-      ],
-      day: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "day",
-          description: "One day button inside a `role=\"gridcell\"` cell."
-        },
-        %Meta.PartAttr{
-          name: "[data-date]",
-          value: "YYYY-MM-DD",
-          description: "The day's canonical date, also available on the cell."
-        },
-        %Meta.PartAttr{
-          name: "[data-outside]",
-          value: "boolean",
-          description: "Present when the day belongs to an adjacent month."
-        },
-        %Meta.PartAttr{
-          name: "[data-today]",
-          value: "boolean",
-          description: "Present on today's day."
-        },
-        %Meta.PartAttr{
-          name: "[data-selected]",
-          value: "boolean",
-          description: "Present when the day is selected."
-        },
-        %Meta.PartAttr{
-          name: "[data-in-range]",
-          value: "boolean",
-          description: "Present when the day lies inside a complete or previewed range."
-        },
-        %Meta.PartAttr{
-          name: "[data-range-start]",
-          value: "boolean",
-          description: "Present on the range start."
-        },
-        %Meta.PartAttr{
-          name: "[data-range-end]",
-          value: "boolean",
-          description: "Present on the range end."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the day cannot be selected."
-        },
-        %Meta.PartAttr{
-          name: "aria-selected",
-          value: "boolean",
-          description: "Set on the grid cell for selected days and days inside a range."
-        },
-        %Meta.PartAttr{
-          name: "aria-current",
-          value: ~s("date"),
-          description: "Set on today's button."
-        },
-        %Meta.PartAttr{
-          name: "aria-disabled",
-          value: ~s("true"),
-          description: "Set on disabled days."
-        }
-      ],
-      day_content: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "day-content",
-          description: "The wrapper around server-rendered content from the `:day` slot."
-        }
-      ],
-      months: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "months",
-          description: "The month view grid, shown when the heading steps up from day view."
-        }
-      ],
-      month: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "month",
-          description: "One month button in the month view."
-        },
-        %Meta.PartAttr{
-          name: "[data-today]",
-          value: "boolean",
-          description: "Present on the month that contains today."
-        }
-      ],
-      years: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "years",
-          description: "The year view grid, shown when the heading steps up from month view."
-        }
-      ],
-      year: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "year",
-          description: "One year button in the year view."
-        },
-        %Meta.PartAttr{
-          name: "[data-today]",
-          value: "boolean",
-          description: "Present on the year that contains today."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -517,28 +455,6 @@ defmodule FlintUI.Base.Calendar do
       %Meta.Keyboard{
         keys: "Enter / Space",
         description: "Selects the focused day."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "selected",
-        description: "A day is selected.",
-        selector: ~s([data-element="calendar"] [data-part="day"][data-selected])
-      },
-      %Meta.State{
-        name: "today",
-        description: "The current day, month, or year is marked.",
-        selector:
-          ~s|[data-element="calendar"] [data-part]:is([data-part="day"], [data-part="month"], [data-part="year"])[data-today]|
-      },
-      %Meta.State{
-        name: "disabled",
-        description: "A day cannot be selected.",
-        selector: ~s([data-element="calendar"] [data-part="day"][data-disabled])
       }
     ]
   end
@@ -610,88 +526,122 @@ defmodule FlintUI.Base.Calendar do
   end
 
   @doc false
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :root_attrs, :map, default: %{}, doc: false
-
-  attr :id, :any, default: nil, doc: "The calendar id, generated when omitted."
-
-  attr :selection, :string,
-    default: "single",
-    values: ~w(single multiple range),
-    doc: "What the calendar selects: `single`, `multiple`, or `range`."
-
-  attr :value, :any,
-    doc:
-      "The selected value. A `Date` or ISO string for `single`, a list for `multiple`, and a `{start, end}` tuple for `range`."
-
-  attr :min, :any, default: nil, doc: "The earliest selectable date."
-
-  attr :max, :any, default: nil, doc: "The latest selectable date."
-
-  attr :disabled_dates, :list,
-    default: [],
-    doc:
-      "A union of disabled-date patterns: dates, `Date.Range`s, `:weekends`, `:weekdays`, `{:weekday, 1..7}`, and `{:month_day, month, day}`."
-
-  attr :locale, :string,
-    default: nil,
-    doc:
-      "A BCP-47 locale for month and weekday labels. The browser falls back to the document language when omitted."
-
-  attr :week_start, :integer,
-    default: nil,
-    doc:
-      "The first day of the week, from `1` (Monday) to `7` (Sunday). Defaults to the locale's first day, then Monday."
-
-  attr :weekday_format, :string,
-    default: "two_letter",
-    values: ~w(short narrow two_letter long),
-    doc:
-      "How weekday header labels are abbreviated: `two_letter` (`Su`), `short` (`Sun`), `narrow` (`S`), or `long` (`Sunday`)."
-
-  attr :today, :any,
-    default: nil,
-    doc: "The highlighted day. Defaults to the browser's local date."
-
-  attr :month, :any,
-    default: nil,
-    doc:
-      "The initial displayed month. Defaults to the month of the first selected value, then the browser's current month."
-
-  attr :default_view, :string,
-    default: "day",
-    values: @views,
-    doc: "The initial drill-down view: `day`, `month`, or `year`."
-
-  attr :hide_outside_days, :boolean,
-    default: false,
-    doc: "Whether to hide the adjacent-month days instead of muting them."
-
-  attr :bordered, :boolean,
-    default: false,
-    doc: "Whether the calendar draws its own border, for use as a standalone surface."
-
-  attr :number_of_months, :integer,
-    default: 1,
-    doc: "The number of consecutive day-view months shown side by side, from `1` to `4`."
-
-  attr :week_numbers, :boolean,
-    default: false,
-    doc: "Whether the day grid shows ISO-8601 week numbers."
-
-  attr :on_change, :string,
-    default: nil,
-    doc:
-      "The server event pushed when the selection changes. The payload is a map with `id`, `selection`, and `values`."
-
-  attr :class, :any, default: nil, doc: "Additional classes for the calendar root."
-
-  attr :rest, :global, doc: "Additional HTML and LiveView attributes, rendered on the root."
-
-  slot :day, doc: "Server-rendered content for a specific date. Each entry needs a `date`." do
-    attr :date, :any, required: true, doc: "The date whose day cell is replaced."
-  end
+  schema_attrs(:render,
+    attrs: [
+      %{name: :root_attrs, type: :map, default: %{}, doc: false},
+      %{name: :id, type: :any, default: nil, doc: "The calendar id, generated when omitted."},
+      %{
+        name: :selection,
+        type: :string,
+        default: "single",
+        values: ~w(single multiple range),
+        doc: "What the calendar selects: `single`, `multiple`, or `range`."
+      },
+      %{
+        name: :value,
+        type: :any,
+        doc:
+          "The selected value. A `Date` or ISO string for `single`, a list for `multiple`, and a `{start, end}` tuple for `range`."
+      },
+      %{name: :min, type: :any, default: nil, doc: "The earliest selectable date."},
+      %{name: :max, type: :any, default: nil, doc: "The latest selectable date."},
+      %{
+        name: :disabled_dates,
+        type: :list,
+        default: [],
+        doc:
+          "A union of disabled-date patterns: dates, `Date.Range`s, `:weekends`, `:weekdays`, `{:weekday, 1..7}`, and `{:month_day, month, day}`."
+      },
+      %{
+        name: :locale,
+        type: :string,
+        default: nil,
+        doc:
+          "A BCP-47 locale for month and weekday labels. The browser falls back to the document language when omitted."
+      },
+      %{
+        name: :week_start,
+        type: :integer,
+        default: nil,
+        doc:
+          "The first day of the week, from `1` (Monday) to `7` (Sunday). Defaults to the locale's first day, then Monday."
+      },
+      %{
+        name: :weekday_format,
+        type: :string,
+        default: "two_letter",
+        values: ~w(short narrow two_letter long),
+        doc:
+          "How weekday header labels are abbreviated: `two_letter` (`Su`), `short` (`Sun`), `narrow` (`S`), or `long` (`Sunday`)."
+      },
+      %{
+        name: :today,
+        type: :any,
+        default: nil,
+        doc: "The highlighted day. Defaults to the browser's local date."
+      },
+      %{
+        name: :month,
+        type: :any,
+        default: nil,
+        doc:
+          "The initial displayed month. Defaults to the month of the first selected value, then the browser's current month."
+      },
+      %{
+        name: :default_view,
+        type: :string,
+        default: "day",
+        values: @views,
+        doc: "The initial drill-down view: `day`, `month`, or `year`."
+      },
+      %{
+        name: :hide_outside_days,
+        type: :boolean,
+        default: false,
+        doc: "Whether to hide the adjacent-month days instead of muting them."
+      },
+      %{
+        name: :bordered,
+        type: :boolean,
+        default: false,
+        doc: "Whether the calendar draws its own border, for use as a standalone surface."
+      },
+      %{
+        name: :number_of_months,
+        type: :integer,
+        default: 1,
+        doc: "The number of consecutive day-view months shown side by side, from `1` to `4`."
+      },
+      %{
+        name: :week_numbers,
+        type: :boolean,
+        default: false,
+        doc: "Whether the day grid shows ISO-8601 week numbers."
+      },
+      %{
+        name: :on_change,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed when the selection changes. The payload is a map with `id`, `selection`, and `values`."
+      },
+      %{name: :class, type: :any, default: nil, doc: "Additional classes for the calendar root."},
+      %{
+        name: :rest,
+        type: :global,
+        doc: "Additional HTML and LiveView attributes, rendered on the root."
+      }
+    ],
+    slots: [
+      %{
+        name: :day,
+        doc: "Server-rendered content for a specific date. Each entry needs a `date`.",
+        attrs: [
+          %{name: :date, type: :any, required: true, doc: "The date whose day cell is replaced."}
+        ]
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do

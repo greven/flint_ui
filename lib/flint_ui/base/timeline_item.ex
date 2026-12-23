@@ -1,16 +1,16 @@
 defmodule FlintUI.Base.TimelineItem do
   @moduledoc """
-  One event in a `FlintUI.timeline`.
+  One event in a `FlintUI.Base.timeline`.
 
   An item draws a marker, the connector to its neighbours, and the event's
   content. Every slot is optional, so an item can show only a title, a
   timestamp, opposite content, or custom content:
 
-      <FlintUI.timeline_item state="completed">
+      <FlintUI.Base.timeline_item state="completed">
         <:opposite><time datetime="2025-03-15">Mar 15</time></:opposite>
         <:title>Project kickoff</:title>
         <:description>Set the milestones and allocated the team.</:description>
-      </FlintUI.timeline_item>
+      </FlintUI.Base.timeline_item>
 
   `state` describes where the event sits relative to now:
 
@@ -74,6 +74,131 @@ defmodule FlintUI.Base.TimelineItem do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "timeline_item", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc: "Identifies the list item that holds one event."
+        },
+        %{
+          name: "[data-state]",
+          value: "\"upcoming\" | \"current\" | \"completed\"",
+          doc: "The event's position relative to now, for styling. Omitted when `state` is `nil`."
+        }
+      ],
+      opposite: [
+        %{
+          name: "[data-part]",
+          value: "opposite",
+          doc:
+            "Identifies the content on the other side of the rail, rendered from the `:opposite` slot."
+        }
+      ],
+      rail: [
+        %{
+          name: "[data-part]",
+          value: "rail",
+          doc: "Identifies the marker column, which holds the marker and the connector."
+        }
+      ],
+      marker: [
+        %{
+          name: "[data-part]",
+          value: "marker",
+          doc:
+            "Identifies the event marker. It holds the `:marker` slot content, or draws the default dot when empty."
+        },
+        %{
+          name: "[data-filled]",
+          value: "boolean",
+          doc: "Present when the `:marker` slot supplies content."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc:
+            "Hides the default decorative dot from assistive technology. Omitted when the `:marker` slot supplies content."
+        }
+      ],
+      connector: [
+        %{
+          name: "[data-part]",
+          value: "connector",
+          doc:
+            "Identifies the line connecting this marker to the previous and next events. Each item has a start and an end segment, so the rail stays continuous around a marker."
+        },
+        %{
+          name: "[data-connector]",
+          value: "\"start\" | \"end\"",
+          doc:
+            "Distinguishes the segment above or before the marker (`start`) from the segment below or after it (`end`)."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "Hides the decorative connector from assistive technology."
+        }
+      ],
+      content: [
+        %{
+          name: "[data-part]",
+          value: "content",
+          doc: "Identifies the column that holds the event's time and text."
+        }
+      ],
+      time: [
+        %{
+          name: "[data-part]",
+          value: "time",
+          doc:
+            "Identifies the inline timestamp from the `:time` slot: a `<time>` element when `datetime` is set, otherwise a `<span>`."
+        },
+        %{
+          name: "datetime",
+          value: "string",
+          doc: "The machine-readable date or time, present on the `<time>` element."
+        }
+      ],
+      title: [
+        %{
+          name: "[data-part]",
+          value: "title",
+          doc: "Identifies the event title, rendered from the `:title` slot."
+        }
+      ],
+      description: [
+        %{
+          name: "[data-part]",
+          value: "description",
+          doc: "Identifies the supporting text, rendered from the `:description` slot."
+        }
+      ],
+      body: [
+        %{
+          name: "[data-part]",
+          value: "body",
+          doc: "Identifies additional content rendered from the default slot."
+        }
+      ]
+    ],
+    states: [
+      {"current",
+       attr: "[data-state]", value: "current", doc: "The event currently in progress."},
+      {"completed",
+       attr: "[data-state]", value: "completed", doc: "An event that has already happened."},
+      {"upcoming",
+       attr: "[data-state]",
+       value: "upcoming",
+       doc: "A known future event. The rail into it is dashed."},
+      {"none",
+       selector: "[data-element=\"timeline_item\"]:not([data-state])",
+       doc: "No state is set. The rail into it stays dashed and neutral."}
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -82,150 +207,6 @@ defmodule FlintUI.Base.TimelineItem do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "timeline_item",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the list item that holds one event."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("upcoming" | "current" | "completed"),
-          description:
-            "The event's position relative to now, for styling. Omitted when `state` is `nil`."
-        }
-      ],
-      opposite: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "opposite",
-          description:
-            "Identifies the content on the other side of the rail, rendered from the `:opposite` slot."
-        }
-      ],
-      rail: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "rail",
-          description: "Identifies the marker column, which holds the marker and the connector."
-        }
-      ],
-      marker: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "marker",
-          description:
-            "Identifies the event marker. It holds the `:marker` slot content, or draws the default dot when empty."
-        },
-        %Meta.PartAttr{
-          name: "[data-filled]",
-          value: "boolean",
-          description: "Present when the `:marker` slot supplies content."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description:
-            "Hides the default decorative dot from assistive technology. Omitted when the `:marker` slot supplies content."
-        }
-      ],
-      connector: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "connector",
-          description:
-            "Identifies the line connecting this marker to the previous and next events. Each item has a start and an end segment, so the rail stays continuous around a marker."
-        },
-        %Meta.PartAttr{
-          name: "[data-connector]",
-          value: ~s("start" | "end"),
-          description:
-            "Distinguishes the segment above or before the marker (`start`) from the segment below or after it (`end`)."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "Hides the decorative connector from assistive technology."
-        }
-      ],
-      content: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "content",
-          description: "Identifies the column that holds the event's time and text."
-        }
-      ],
-      time: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "time",
-          description:
-            "Identifies the inline timestamp from the `:time` slot: a `<time>` element when `datetime` is set, otherwise a `<span>`."
-        },
-        %Meta.PartAttr{
-          name: "datetime",
-          value: "string",
-          description: "The machine-readable date or time, present on the `<time>` element."
-        }
-      ],
-      title: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "title",
-          description: "Identifies the event title, rendered from the `:title` slot."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description: "Identifies the supporting text, rendered from the `:description` slot."
-        }
-      ],
-      body: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "body",
-          description: "Identifies additional content rendered from the default slot."
-        }
-      ]
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "current",
-        description: "The event currently in progress.",
-        selector: ~s([data-element="timeline_item"][data-state="current"])
-      },
-      %Meta.State{
-        name: "completed",
-        description: "An event that has already happened.",
-        selector: ~s([data-element="timeline_item"][data-state="completed"])
-      },
-      %Meta.State{
-        name: "upcoming",
-        description: "A known future event. The rail into it is dashed.",
-        selector: ~s([data-element="timeline_item"][data-state="upcoming"])
-      },
-      %Meta.State{
-        name: "none",
-        description: "No state is set. The rail into it stays dashed and neutral.",
-        selector: ~s|[data-element="timeline_item"]:not([data-state])|
-      }
-    ]
   end
 
   @impl true
@@ -250,38 +231,46 @@ defmodule FlintUI.Base.TimelineItem do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :state, :string,
-    default: nil,
-    values: [nil, "upcoming", "current", "completed"],
-    doc:
-      "The event's position relative to now. `nil` is the default and leaves the event without a state, `upcoming` marks a known future event, `current` marks the event in progress, and `completed` marks an event that has already happened."
-
-  attr :datetime, :string,
-    default: nil,
-    doc:
-      "The machine-readable date or time for the event. When set, the `:time` slot renders inside a `<time>` element with this value."
-
-  attr :rest, :global, doc: "Additional HTML attributes on the list item."
-
-  slot :opposite,
-    doc:
-      "Content on the other side of the rail, such as a date, time, badge, or version. It renders above the rail in a horizontal timeline."
-
-  slot :marker,
-    doc:
-      "A custom marker, such as an icon, avatar, or status indicator. It keeps its own semantics; the default dot is decorative."
-
-  slot :time,
-    doc:
-      "An inline timestamp. It renders in a `<time>` element when `datetime` is set, otherwise in a plain text element."
-
-  slot :title, doc: "The event title."
-
-  slot :description, doc: "Supporting text rendered under the title."
-
-  slot :inner_block, doc: "Additional content rendered after the description."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :state,
+        type: :string,
+        default: nil,
+        values: [nil, "upcoming", "current", "completed"],
+        doc:
+          "The event's position relative to now. `nil` is the default and leaves the event without a state, `upcoming` marks a known future event, `current` marks the event in progress, and `completed` marks an event that has already happened."
+      },
+      %{
+        name: :datetime,
+        type: :string,
+        default: nil,
+        doc:
+          "The machine-readable date or time for the event. When set, the `:time` slot renders inside a `<time>` element with this value."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes on the list item."}
+    ],
+    slots: [
+      %{
+        name: :opposite,
+        doc:
+          "Content on the other side of the rail, such as a date, time, badge, or version. It renders above the rail in a horizontal timeline."
+      },
+      %{
+        name: :marker,
+        doc:
+          "A custom marker, such as an icon, avatar, or status indicator. It keeps its own semantics; the default dot is decorative."
+      },
+      %{
+        name: :time,
+        doc:
+          "An inline timestamp. It renders in a `<time>` element when `datetime` is set, otherwise in a plain text element."
+      },
+      %{name: :title, doc: "The event title."},
+      %{name: :description, doc: "Supporting text rendered under the title."},
+      %{name: :inner_block, doc: "Additional content rendered after the description."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

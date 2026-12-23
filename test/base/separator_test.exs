@@ -3,10 +3,11 @@ defmodule FlintUI.Base.SeparatorTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def plain(assigns) do
       ~H"""
@@ -74,5 +75,19 @@ defmodule FlintUI.Base.SeparatorTest do
     root = TestDOM.query(document, ~s([data-element="separator"]))
     assert LazyHTML.tag(root) == ["hr"]
     assert TestDOM.attr(document, ~s([data-element="separator"]), "role") == "separator"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.plain/1, ["id"]},
+      {&TestComponent.labelled/1, ["id"]},
+      {&TestComponent.decorative/1, ["id"]},
+      {&TestComponent.thematic/1, ["id"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Separator, document, ignore: ignore)
+    end
   end
 end

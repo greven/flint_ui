@@ -4,14 +4,14 @@ defmodule FlintUI.Base.Navbar do
 
   The root is a `nav` landmark wrapped around an unordered list:
 
-      <FlintUI.navbar label="Primary">
-        <FlintUI.navbar_item navigate="/">Home</FlintUI.navbar_item>
-        <FlintUI.navbar_item navigate="/projects" active>Projects</FlintUI.navbar_item>
-        <FlintUI.navbar_item navigate="/team">Team</FlintUI.navbar_item>
-      </FlintUI.navbar>
+      <FlintUI.Base.navbar label="Primary">
+        <FlintUI.Base.navbar_item navigate="/">Home</FlintUI.Base.navbar_item>
+        <FlintUI.Base.navbar_item navigate="/projects" active>Projects</FlintUI.Base.navbar_item>
+        <FlintUI.Base.navbar_item navigate="/team">Team</FlintUI.Base.navbar_item>
+      </FlintUI.Base.navbar>
 
   Use `navbar_item` for a link and `navbar_menu` when an item opens a menu of
-  links. A navbar is the horizontal counterpart to `FlintUI.navlist`, which
+  links. A navbar is the horizontal counterpart to `FlintUI.Base.navlist`, which
   stacks links vertically and supports groups.
 
   Mark the page being viewed with `active` on exactly one item. Active items
@@ -56,6 +56,80 @@ defmodule FlintUI.Base.Navbar do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "id",
+          value: "string",
+          doc: "Unique component DOM id. Generated when `id` is omitted."
+        },
+        %{
+          name: "phx-hook",
+          value: "FlintUI.Navbar",
+          doc: "The navbar hook that dismisses open menus and keeps one menu open."
+        },
+        %{name: "[data-element]", value: "navbar", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the navigation landmark."},
+        %{
+          name: "[data-loop]",
+          value: "\"true\" | \"false\"",
+          doc: "Whether arrow-key navigation wraps at the ends."
+        },
+        %{
+          name: "[data-disabled]",
+          value: "boolean",
+          doc: "Present when the whole navbar is disabled."
+        },
+        %{
+          name: "[data-scrollable]",
+          value: "boolean",
+          doc: "Present when the list scrolls horizontally on overflow."
+        },
+        %{
+          name: "[data-fadable]",
+          value: "boolean",
+          doc: "Present when the list fades at the edge with hidden items."
+        },
+        %{
+          name: "inert",
+          value: "boolean",
+          doc:
+            "Present when the navbar is disabled, removing its links and menus from interaction and the accessibility tree."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name of the navigation landmark."
+        }
+      ],
+      list: [
+        %{
+          name: "[data-part]",
+          value: "list",
+          doc: "Identifies the unordered list that holds the nav items."
+        },
+        %{
+          name: "[data-fade-start]",
+          value: "boolean",
+          doc: "Set by the hook when `fadable` is set and the list can scroll toward the start."
+        },
+        %{
+          name: "[data-fade-end]",
+          value: "boolean",
+          doc: "Set by the hook when `fadable` is set and the list can scroll toward the end."
+        }
+      ]
+    ],
+    states: [
+      {"disabled", attr: "[data-disabled]", doc: "The whole navbar is disabled and inert."},
+      {"fade-start",
+       attr: "[data-fade-start]", part: :list, doc: "The list can scroll toward its start edge."},
+      {"fade-end",
+       attr: "[data-fade-end]", part: :list, doc: "The list can scroll toward its end edge."}
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -64,84 +138,6 @@ defmodule FlintUI.Base.Navbar do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Unique component DOM id. Generated when `id` is omitted."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: "FlintUI.Navbar",
-          description: "The navbar hook that dismisses open menus and keeps one menu open."
-        },
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "navbar",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the navigation landmark."
-        },
-        %Meta.PartAttr{
-          name: "[data-loop]",
-          value: ~s("true" | "false"),
-          description: "Whether arrow-key navigation wraps at the ends."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the whole navbar is disabled."
-        },
-        %Meta.PartAttr{
-          name: "[data-scrollable]",
-          value: "boolean",
-          description: "Present when the list scrolls horizontally on overflow."
-        },
-        %Meta.PartAttr{
-          name: "[data-fadable]",
-          value: "boolean",
-          description: "Present when the list fades at the edge with hidden items."
-        },
-        %Meta.PartAttr{
-          name: "inert",
-          value: "boolean",
-          description:
-            "Present when the navbar is disabled, removing its links and menus from interaction and the accessibility tree."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name of the navigation landmark."
-        }
-      ],
-      list: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "list",
-          description: "Identifies the unordered list that holds the nav items."
-        },
-        %Meta.PartAttr{
-          name: "[data-fade-start]",
-          value: "boolean",
-          description:
-            "Set by the hook when `fadable` is set and the list can scroll toward the start."
-        },
-        %Meta.PartAttr{
-          name: "[data-fade-end]",
-          value: "boolean",
-          description:
-            "Set by the hook when `fadable` is set and the list can scroll toward the end."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -176,27 +172,6 @@ defmodule FlintUI.Base.Navbar do
   end
 
   @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "disabled",
-        description: "The whole navbar is disabled and inert.",
-        selector: ~s([data-element="navbar"][data-disabled])
-      },
-      %Meta.State{
-        name: "fade-start",
-        description: "The list can scroll toward its start edge.",
-        selector: ~s([data-element="navbar"] [data-part="list"][data-fade-start])
-      },
-      %Meta.State{
-        name: "fade-end",
-        description: "The list can scroll toward its end edge.",
-        selector: ~s([data-element="navbar"] [data-part="list"][data-fade-end])
-      }
-    ]
-  end
-
-  @impl true
   def build_attrs(assigns) do
     %{
       root: %{
@@ -217,39 +192,55 @@ defmodule FlintUI.Base.Navbar do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :id, :string,
-    default: nil,
-    doc: "Unique component DOM id. Generated when omitted."
-
-  attr :label, :string,
-    default: "Primary",
-    doc:
-      "The accessible name of the navigation landmark. Keep the default unless the page carries more than one navbar."
-
-  attr :disabled, :boolean,
-    default: false,
-    doc:
-      "Whether the whole navbar is disabled. A disabled navbar is inert: its links and menus cannot be focused, clicked, or reached by assistive technology."
-
-  attr :fadable, :boolean,
-    default: false,
-    doc:
-      "Whether the list fades at the edge that still has hidden items. It also makes the list scrollable, so use it with a bounded width."
-
-  attr :loop, :boolean,
-    default: true,
-    doc: "Whether arrow-key navigation wraps from the last top-level item to the first and back."
-
-  attr :scrollable, :boolean,
-    default: false,
-    doc:
-      "Whether the list scrolls horizontally when its items overflow. The hook keeps the active item in view."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block, required: true, doc: "The navbar items and menus."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :id,
+        type: :string,
+        default: nil,
+        doc: "Unique component DOM id. Generated when omitted."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: "Primary",
+        doc:
+          "The accessible name of the navigation landmark. Keep the default unless the page carries more than one navbar."
+      },
+      %{
+        name: :disabled,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the whole navbar is disabled. A disabled navbar is inert: its links and menus cannot be focused, clicked, or reached by assistive technology."
+      },
+      %{
+        name: :fadable,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the list fades at the edge that still has hidden items. It also makes the list scrollable, so use it with a bounded width."
+      },
+      %{
+        name: :loop,
+        type: :boolean,
+        default: true,
+        doc:
+          "Whether arrow-key navigation wraps from the last top-level item to the first and back."
+      },
+      %{
+        name: :scrollable,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the list scrolls horizontally when its items overflow. The hook keeps the active item in view."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The navbar items and menus."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

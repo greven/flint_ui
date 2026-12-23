@@ -71,6 +71,134 @@ defmodule FlintUI.Base.ProgressRing do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "progress_ring", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc: "Identifies the ring root, which carries the progressbar role."
+        },
+        %{name: "role", value: "\"progressbar\"", doc: "Exposes the value as a progress bar."},
+        %{name: "aria-valuemin", value: "0", doc: "The bottom of the scale."},
+        %{
+          name: "aria-valuemax",
+          value: "number",
+          doc: "The value that represents completion, from `max`."
+        },
+        %{
+          name: "aria-valuenow",
+          value: "number",
+          doc: "The current value. Omitted while the ring is indeterminate."
+        },
+        %{
+          name: "aria-valuetext",
+          value: "string",
+          doc:
+            "The current value as a rounded percentage, such as `40%`, or the active step label when `max` is a list. Omitted while the ring is indeterminate."
+        },
+        %{name: "aria-label", value: "string", doc: "The accessible name, set from `label`."},
+        %{
+          name: "[data-state]",
+          value: "indeterminate",
+          doc: "Present only while no `value` is set."
+        }
+      ],
+      svg: [
+        %{
+          name: "[data-part]",
+          value: "svg",
+          doc: "The drawing surface that holds the track and the arc."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The drawing is decorative; the root carries the value."
+        }
+      ],
+      track: [
+        %{name: "[data-part]", value: "track", doc: "The full circle behind the arc."},
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The track is decorative; the root carries the value."
+        }
+      ],
+      segment: [
+        %{
+          name: "[data-part]",
+          value: "segment",
+          doc: "The filled arc, starting at twelve o'clock and growing clockwise."
+        },
+        %{
+          name: "style",
+          value: "string",
+          doc:
+            "The server-rendered `stroke-dashoffset` that leaves the filled share of the circle visible. Omitted while indeterminate."
+        },
+        %{
+          name: "pathLength",
+          value: "100",
+          doc: "Normalizes the circle's circumference so the dash array reads as a percentage."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The arc is decorative; the root carries the value."
+        }
+      ],
+      status: [
+        %{
+          name: "[data-part]",
+          value: "status",
+          doc:
+            "The rounded percentage shown in the centre of the ring when `show_status` is set and the value is known."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The status repeats the percentage the progressbar already announces."
+        }
+      ],
+      steps: [
+        %{
+          name: "[data-part]",
+          value: "steps",
+          doc: "The row of step labels under the ring, rendered only when `max` is a list."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The labels repeat the step the progressbar announces as its value text."
+        }
+      ],
+      step: [
+        %{
+          name: "[data-part]",
+          value: "step",
+          doc:
+            "One step label. The theme shows the active label and keeps the rest for the crossfade."
+        },
+        %{
+          name: "[data-active]",
+          value: "boolean",
+          doc: "Present only on the label for the step that contains the current value."
+        }
+      ]
+    ],
+    states: [
+      {"indeterminate",
+       attr: "[data-state]",
+       value: "indeterminate",
+       doc: "No value is known, so the arc animates instead of filling."},
+      {"active step",
+       attr: "[data-active]",
+       part: :step,
+       doc: "Marks the step label that contains the current value."}
+    ]
+  ]
+
   alias FlintUI.ProgressScale
 
   @impl true
@@ -81,157 +209,6 @@ defmodule FlintUI.Base.ProgressRing do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "progress_ring",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the ring root, which carries the progressbar role."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("progressbar"),
-          description: "Exposes the value as a progress bar."
-        },
-        %Meta.PartAttr{
-          name: "aria-valuemin",
-          value: "0",
-          description: "The bottom of the scale."
-        },
-        %Meta.PartAttr{
-          name: "aria-valuemax",
-          value: "number",
-          description: "The value that represents completion, from `max`."
-        },
-        %Meta.PartAttr{
-          name: "aria-valuenow",
-          value: "number",
-          description: "The current value. Omitted while the ring is indeterminate."
-        },
-        %Meta.PartAttr{
-          name: "aria-valuetext",
-          value: "string",
-          description:
-            "The current value as a rounded percentage, such as `40%`, or the active step label when `max` is a list. Omitted while the ring is indeterminate."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name, set from `label`."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: "indeterminate",
-          description: "Present only while no `value` is set."
-        }
-      ],
-      svg: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "svg",
-          description: "The drawing surface that holds the track and the arc."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The drawing is decorative; the root carries the value."
-        }
-      ],
-      track: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "track",
-          description: "The full circle behind the arc."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The track is decorative; the root carries the value."
-        }
-      ],
-      segment: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "segment",
-          description: "The filled arc, starting at twelve o'clock and growing clockwise."
-        },
-        %Meta.PartAttr{
-          name: "style",
-          value: "string",
-          description:
-            "The server-rendered `stroke-dashoffset` that leaves the filled share of the circle visible. Omitted while indeterminate."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The arc is decorative; the root carries the value."
-        }
-      ],
-      status: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "status",
-          description:
-            "The rounded percentage shown in the centre of the ring when `show_status` is set and the value is known."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The status repeats the percentage the progressbar already announces."
-        }
-      ],
-      steps: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "steps",
-          description:
-            "The row of step labels under the ring, rendered only when `max` is a list."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The labels repeat the step the progressbar announces as its value text."
-        }
-      ],
-      step: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "step",
-          description:
-            "One step label. The theme shows the active label and keeps the rest for the crossfade."
-        },
-        %Meta.PartAttr{
-          name: "[data-active]",
-          value: "boolean",
-          description: "Present only on the label for the step that contains the current value."
-        }
-      ]
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "indeterminate",
-        description: "No value is known, so the arc animates instead of filling.",
-        selector: ~s([data-element="progress_ring"][data-state="indeterminate"])
-      },
-      %Meta.State{
-        name: "active step",
-        description: "Marks the step label that contains the current value.",
-        selector: ~s([data-element="progress_ring"] [data-part="step"][data-active])
-      }
-    ]
   end
 
   @impl true
@@ -293,34 +270,42 @@ defmodule FlintUI.Base.ProgressRing do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  # The styled wrapper puts its presentational hooks and the raw color's inline
-  # input on the ring root. This connector is internal.
-  attr :root_attrs, :map, default: %{}, doc: false
-
-  attr :value, :any,
-    doc:
-      "The current value, from `0` to `max`. Accepts a number or a numeric string. Omit it to render an indeterminate ring."
-
-  attr :max, :any,
-    default: 100,
-    doc:
-      "The value that represents completion. Accepts a number, a numeric string, or a list of step labels. With a list, the last label is the maximum: the labels spread from 0% to 100%, and the active label becomes the value text. Values above the scale are clamped, and a non-positive maximum falls back to 100."
-
-  attr :label, :string,
-    default: nil,
-    doc:
-      "An accessible name for the ring. Use it when no visible heading names the task; when a heading already does, pass `aria-labelledby` through the rest attributes instead."
-
-  attr :show_status, :boolean,
-    default: false,
-    doc:
-      "Whether to show the rounded percentage in the centre of the ring. Hidden while the ring is indeterminate."
-
-  attr :class, :any, default: nil, doc: "Additional classes for the ring root."
-
-  attr :rest, :global, doc: "Additional HTML attributes, rendered on the ring root."
+  schema_attrs(:render,
+    attrs: [
+      # The styled wrapper puts its presentational hooks and the raw color's inline
+      # input on the ring root. This connector is internal.
+      %{name: :root_attrs, type: :map, default: %{}, doc: false},
+      %{
+        name: :value,
+        type: :any,
+        doc:
+          "The current value, from `0` to `max`. Accepts a number or a numeric string. Omit it to render an indeterminate ring."
+      },
+      %{
+        name: :max,
+        type: :any,
+        default: 100,
+        doc:
+          "The value that represents completion. Accepts a number, a numeric string, or a list of step labels. With a list, the last label is the maximum: the labels spread from 0% to 100%, and the active label becomes the value text. Values above the scale are clamped, and a non-positive maximum falls back to 100."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc:
+          "An accessible name for the ring. Use it when no visible heading names the task; when a heading already does, pass `aria-labelledby` through the rest attributes instead."
+      },
+      %{
+        name: :show_status,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether to show the rounded percentage in the centre of the ring. Hidden while the ring is indeterminate."
+      },
+      %{name: :class, type: :any, default: nil, doc: "Additional classes for the ring root."},
+      %{name: :rest, type: :global, doc: "Additional HTML attributes, rendered on the ring root."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

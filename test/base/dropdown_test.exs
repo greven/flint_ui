@@ -3,10 +3,11 @@ defmodule FlintUI.Base.DropdownTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -38,6 +39,26 @@ defmodule FlintUI.Base.DropdownTest do
     def with_arrow(assigns) do
       ~H"""
       <.dropdown id="menu" label="Actions" arrow>
+        <.dropdown_item>Settings</.dropdown_item>
+      </.dropdown>
+      """
+    end
+
+    def with_submenu(assigns) do
+      ~H"""
+      <.dropdown id="menu" label="Actions">
+        <.dropdown_item>Settings</.dropdown_item>
+        <:submenu id="more">
+          <.dropdown_item>Documentation</.dropdown_item>
+        </:submenu>
+        <.dropdown_sub menu="more">More</.dropdown_sub>
+      </.dropdown>
+      """
+    end
+
+    def max_height(assigns) do
+      ~H"""
+      <.dropdown id="menu" label="Actions" max_height={200}>
         <.dropdown_item>Settings</.dropdown_item>
       </.dropdown>
       """
@@ -103,5 +124,37 @@ defmodule FlintUI.Base.DropdownTest do
   test "renders the arrow only when requested" do
     assert TestDOM.empty?(render(&TestComponent.default/1), ~s([data-part="arrow"]))
     assert TestDOM.count(render(&TestComponent.with_arrow/1), ~s([data-part="arrow"])) == 1
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.default/1, []},
+      {&TestComponent.positioned/1, []},
+      {&TestComponent.custom_trigger/1, ["class"]},
+      {&TestComponent.with_arrow/1, []},
+      {&TestComponent.with_submenu/1, []},
+      {&TestComponent.max_height/1, []}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Dropdown, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    dropdown = FlintUI.Base.Dropdown
+
+    default = render(&TestComponent.default/1)
+    PartsContract.assert_state(dropdown, default, "closed")
+    PartsContract.assert_state(dropdown, default, "open", false)
+    PartsContract.assert_state(dropdown, default, "submenu-open", false)
+    PartsContract.assert_state(dropdown, default, "keyboard", false)
+
+    # Open, submenu-open, and keyboard are applied by the hook on mount, so
+    # the server-rendered DOM never carries them.
+    with_submenu = render(&TestComponent.with_submenu/1)
+    PartsContract.assert_state(dropdown, with_submenu, "closed")
+    PartsContract.assert_state(dropdown, with_submenu, "submenu-open", false)
   end
 end

@@ -1,0 +1,121 @@
+defmodule FlintUI.Registry.ToggleGroup do
+  @moduledoc false
+
+  alias FlintUI.Registry.{Entry, Prop}
+
+  @colors ["neutral", "info", "success", "warning", "danger", "primary"]
+  @variants ["solid", "soft", "subtle", "surface", "outline", "ghost", "link"]
+
+  def entry do
+    %Entry{
+      name: :toggle_group,
+      base: FlintUI.Base.ToggleGroup,
+      target: "lib/my_app_web/components.ex",
+      install: "mix flint.add toggle_group",
+      css: "styled/toggle_group.css",
+      primitives: [:control],
+      tokens: [:color, :radius, :font, :spacing, :control, :duration, :ease],
+      related: [:group, :toggle, :radio_group, :tabs],
+      dependencies: [:icon],
+      props: [
+        Prop.new(
+          name: :attached,
+          values: [true, false],
+          default: false,
+          doc:
+            "Whether the option buttons are joined into one block with a single seam. The selection behavior is unchanged."
+        ),
+        Prop.new(
+          name: :surface,
+          values: ["none", "solid", "soft", "strong", "transparent"],
+          default: "none",
+          resolved: ["none"],
+          doc:
+            "Set a surface to wrap the options in a padded, bordered shell. `solid` is the base surface, `soft` and `strong` step up the neutral ladder, and `transparent` keeps the frame without a fill. The shell follows `size` and `radius`, and its inset stays concentric with the options."
+        ),
+        Prop.new(
+          name: :variant,
+          primitive: :control,
+          values: @variants,
+          default: "ghost",
+          doc: "The visual treatment of an unselected option."
+        ),
+        Prop.new(
+          name: :active_variant,
+          primitive: :control,
+          state: "on",
+          values: ["inherit"] ++ @variants,
+          default: "soft",
+          resolved: ["inherit"],
+          doc: "The visual treatment of a selected option. `inherit` follows `variant` instead."
+        ),
+        Prop.new(
+          name: :color,
+          primitive: :control,
+          values: @colors,
+          default: "neutral",
+          allow_custom: true,
+          doc:
+            "The theme color of an unselected option, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE`."
+        ),
+        Prop.new(
+          name: :active_color,
+          primitive: :control,
+          values: ["inherit"] ++ @colors,
+          default: "inherit",
+          allow_custom: true,
+          resolved: ["inherit"],
+          doc:
+            "The theme color of a selected option. `inherit` follows `color`. Accepts the same roles, palette hues, and raw colors as `color`."
+        ),
+        Prop.new(
+          name: :size,
+          primitive: :control,
+          values: ["xs", "sm", "md", "lg", "xl"],
+          default: "md",
+          doc:
+            "The option height, padding, and type scale. With `surface`, the shell takes this overall height and the options inset to fit."
+        ),
+        Prop.new(
+          name: :radius,
+          primitive: :control,
+          values: ["none", "xs", "sm", "md", "lg", "xl"],
+          default: "md",
+          doc:
+            "The corner radius of the group and its surface, following the shared radius scale. Use `pill` for a fully rounded segmented control."
+        ),
+        Prop.new(
+          name: :pill,
+          primitive: :control,
+          values: [true, false],
+          default: false,
+          doc:
+            "Whether the options are fully rounded pills. It composes with `attached` for a pill-shaped segmented control."
+        ),
+        Prop.new(
+          name: :square,
+          primitive: :control,
+          values: [true, false],
+          default: false,
+          doc: "Whether every option is square. Use it for icon-only toggle groups."
+        )
+      ],
+      color_vars: [
+        fill: "--fl-control-color",
+        on_fill: "--fl-control-color-content",
+        on_text: "--fl-control-text"
+      ],
+      active_color: %{
+        prop: :active_color,
+        inherit: "inherit",
+        vars: [
+          fill: "--fl-control-active-color",
+          on_fill: "--fl-control-active-color-content",
+          on_text: "--fl-control-active-text",
+          soft: "--fl-control-active-soft",
+          soft_border: "--fl-control-active-soft-border"
+        ]
+      }
+    }
+  end
+end

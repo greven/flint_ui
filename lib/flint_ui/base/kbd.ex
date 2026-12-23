@@ -39,6 +39,15 @@ defmodule FlintUI.Base.Kbd do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "kbd", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the root element."}
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -47,24 +56,6 @@ defmodule FlintUI.Base.Kbd do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "kbd",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the root element."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -79,13 +70,18 @@ defmodule FlintUI.Base.Kbd do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block,
-    required: true,
-    doc: "The key label, for example `K`, `Shift`, `Esc`, or `⌘`."
+  schema_attrs(:render,
+    attrs: [
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{
+        name: :inner_block,
+        required: true,
+        doc: "The key label, for example `K`, `Shift`, `Esc`, or `⌘`."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do

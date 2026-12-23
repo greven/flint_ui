@@ -80,6 +80,169 @@ defmodule FlintUI.Base.Pagination do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "id",
+          value: "string",
+          doc: "Unique component DOM id. Derived when `on_change` is set and no `id` is given."
+        },
+        %{name: "[data-element]", value: "pagination", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the navigation landmark."},
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name of the navigation landmark."
+        }
+      ],
+      list: [
+        %{
+          name: "[data-part]",
+          value: "list",
+          doc: "Identifies the list that holds the page controls."
+        }
+      ],
+      item: [
+        %{
+          name: "[data-part]",
+          value: "item",
+          doc: "Identifies one list item around a control or an ellipsis."
+        }
+      ],
+      prev: [
+        %{name: "[data-part]", value: "prev", doc: "Identifies the previous-page control."},
+        %{
+          name: "[data-disabled]",
+          value: "boolean",
+          doc: "Present on the first page, when there is no previous page."
+        },
+        %{
+          name: "aria-disabled",
+          value: "true",
+          doc: "Marks the disabled previous control on the first page."
+        },
+        %{
+          name: "aria-label",
+          value: "\"Go to previous page\"",
+          doc: "The accessible name of the previous control."
+        },
+        %{
+          name: "role",
+          value: "\"link\"",
+          doc: "Set on a disabled link, which has no destination and no implicit link role."
+        },
+        %{name: "tabindex", value: "\"0\"", doc: "Set on a disabled link so it stays focusable."},
+        %{
+          name: "phx-click",
+          value: "string",
+          doc: "The `on_change` event pushed when the control is activated in event mode."
+        },
+        %{
+          name: "phx-value-id",
+          value: "string",
+          doc: "The root id sent with the event payload in event mode."
+        },
+        %{
+          name: "phx-value-page",
+          value: "string",
+          doc: "The target page sent with the event payload in event mode."
+        }
+      ],
+      page: [
+        %{name: "[data-part]", value: "page", doc: "Identifies a numbered page control."},
+        %{
+          name: "[data-state]",
+          value: "\"on\"",
+          doc: "Present on the current page control, for styling."
+        },
+        %{name: "aria-current", value: "page", doc: "Present on the current page control."},
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The page number, named for assistive technology."
+        },
+        %{
+          name: "phx-click",
+          value: "string",
+          doc: "The `on_change` event pushed when the control is activated in event mode."
+        },
+        %{
+          name: "phx-value-id",
+          value: "string",
+          doc: "The root id sent with the event payload in event mode."
+        },
+        %{
+          name: "phx-value-page",
+          value: "string",
+          doc: "The page number sent with the event payload in event mode."
+        }
+      ],
+      ellipsis: [
+        %{
+          name: "[data-part]",
+          value: "ellipsis",
+          doc: "Identifies the decorative marker for a skipped page range."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "Hides the decorative ellipsis from assistive technology."
+        }
+      ],
+      next: [
+        %{name: "[data-part]", value: "next", doc: "Identifies the next-page control."},
+        %{
+          name: "[data-disabled]",
+          value: "boolean",
+          doc: "Present on the last page, when there is no next page."
+        },
+        %{
+          name: "aria-disabled",
+          value: "true",
+          doc: "Marks the disabled next control on the last page."
+        },
+        %{
+          name: "aria-label",
+          value: "\"Go to next page\"",
+          doc: "The accessible name of the next control."
+        },
+        %{
+          name: "role",
+          value: "\"link\"",
+          doc: "Set on a disabled link, which has no destination and no implicit link role."
+        },
+        %{name: "tabindex", value: "\"0\"", doc: "Set on a disabled link so it stays focusable."},
+        %{
+          name: "phx-click",
+          value: "string",
+          doc: "The `on_change` event pushed when the control is activated in event mode."
+        },
+        %{
+          name: "phx-value-id",
+          value: "string",
+          doc: "The root id sent with the event payload in event mode."
+        },
+        %{
+          name: "phx-value-page",
+          value: "string",
+          doc: "The target page sent with the event payload in event mode."
+        }
+      ]
+    ],
+    states: [
+      {"current",
+       attr: "[aria-current]",
+       value: "page",
+       part: :page,
+       doc: "The control for the page currently being viewed."},
+      {"disabled",
+       selector:
+         "[data-element=\"pagination\"] [data-part]:is([data-part=\"prev\"], [data-part=\"next\"])[data-disabled]",
+       doc: "A boundary control with no previous or next page."}
+    ]
+  ]
+
   @navigations ~w(navigate patch href)
 
   @impl true
@@ -90,143 +253,6 @@ defmodule FlintUI.Base.Pagination do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "pagination",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the navigation landmark."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name of the navigation landmark."
-        }
-      ],
-      list: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "list",
-          description: "Identifies the list that holds the page controls."
-        }
-      ],
-      item: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "item",
-          description: "Identifies one list item around a control or an ellipsis."
-        }
-      ],
-      prev: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "prev",
-          description: "Identifies the previous-page control."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present on the first page, when there is no previous page."
-        },
-        %Meta.PartAttr{
-          name: "aria-disabled",
-          value: "true",
-          description: "Marks the disabled previous control on the first page."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: ~s("Go to previous page"),
-          description: "The accessible name of the previous control."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("link"),
-          description:
-            "Set on a disabled link, which has no destination and no implicit link role."
-        },
-        %Meta.PartAttr{
-          name: "tabindex",
-          value: ~s("0"),
-          description: "Set on a disabled link so it stays focusable."
-        }
-      ],
-      page: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "page",
-          description: "Identifies a numbered page control."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("on"),
-          description: "Present on the current page control, for styling."
-        },
-        %Meta.PartAttr{
-          name: "aria-current",
-          value: "page",
-          description: "Present on the current page control."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The page number, named for assistive technology."
-        }
-      ],
-      ellipsis: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "ellipsis",
-          description: "Identifies the decorative marker for a skipped page range."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "Hides the decorative ellipsis from assistive technology."
-        }
-      ],
-      next: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "next",
-          description: "Identifies the next-page control."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present on the last page, when there is no next page."
-        },
-        %Meta.PartAttr{
-          name: "aria-disabled",
-          value: "true",
-          description: "Marks the disabled next control on the last page."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: ~s("Go to next page"),
-          description: "The accessible name of the next control."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("link"),
-          description:
-            "Set on a disabled link, which has no destination and no implicit link role."
-        },
-        %Meta.PartAttr{
-          name: "tabindex",
-          value: ~s("0"),
-          description: "Set on a disabled link so it stays focusable."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -244,23 +270,6 @@ defmodule FlintUI.Base.Pagination do
       %Meta.Keyboard{
         keys: "Space",
         description: "Activates a button in event mode. Does not activate a link."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "current",
-        description: "The control for the page currently being viewed.",
-        selector: ~s([data-element="pagination"] [data-part="page"][aria-current="page"])
-      },
-      %Meta.State{
-        name: "disabled",
-        description: "A boundary control with no previous or next page.",
-        selector:
-          ~s|[data-element="pagination"] [data-part]:is([data-part="prev"], [data-part="next"])[data-disabled]|
       }
     ]
   end
@@ -297,64 +306,91 @@ defmodule FlintUI.Base.Pagination do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :page, :integer,
-    required: true,
-    doc: "The current page, starting at `1`. Clamped to the valid range."
-
-  attr :page_count, :integer,
-    required: true,
-    doc: "The total number of pages. `0` renders nothing."
-
-  attr :sibling_count, :integer,
-    default: 1,
-    doc: "The number of pages shown on each side of the current page."
-
-  attr :label, :string,
-    default: "Pagination",
-    doc:
-      "The accessible name of the navigation landmark. Name the collection when the page carries more than one pagination."
-
-  attr :page_path, :fun,
-    default: nil,
-    doc:
-      "A function that receives a page number and returns its destination. Required unless `on_change` is set."
-
-  attr :navigation, :string,
-    default: "navigate",
-    values: @navigations,
-    doc:
-      "How `page_path` is applied: `navigate` for a LiveView navigation, `patch` for a patch, or `href` for a plain anchor. Ignored in event mode."
-
-  attr :on_change, :string,
-    default: nil,
-    doc:
-      "The server event pushed when a page control is activated. Mutually exclusive with `page_path`. The payload is `%{\"id\" => id, \"page\" => page}`."
-
-  attr :id, :any,
-    default: nil,
-    doc:
-      "The root id. Derived when `on_change` is set and no id is given, so multiple paginations stay distinguishable."
-
-  attr :prev_icon, :string,
-    default: nil,
-    doc: "An icon class for the previous control. Falls back to visible `Previous` text."
-
-  attr :next_icon, :string,
-    default: nil,
-    doc: "An icon class for the next control. Falls back to visible `Next` text."
-
-  attr :ellipsis_icon, :string,
-    default: nil,
-    doc: "An icon class for the skipped-range marker. Falls back to `…`."
-
-  attr :class, :any, default: nil, doc: "Additional classes for the navigation root."
-
-  # The styled wrapper supplies the control treatment through this connector.
-  attr :control_attrs, :map, default: %{}, doc: false
-
-  attr :rest, :global, doc: "Additional HTML attributes on the root `nav`."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :page,
+        type: :integer,
+        required: true,
+        doc: "The current page, starting at `1`. Clamped to the valid range."
+      },
+      %{
+        name: :page_count,
+        type: :integer,
+        required: true,
+        doc: "The total number of pages. `0` renders nothing."
+      },
+      %{
+        name: :sibling_count,
+        type: :integer,
+        default: 1,
+        doc: "The number of pages shown on each side of the current page."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: "Pagination",
+        doc:
+          "The accessible name of the navigation landmark. Name the collection when the page carries more than one pagination."
+      },
+      %{
+        name: :page_path,
+        type: :fun,
+        default: nil,
+        doc:
+          "A function that receives a page number and returns its destination. Required unless `on_change` is set."
+      },
+      %{
+        name: :navigation,
+        type: :string,
+        default: "navigate",
+        values: @navigations,
+        doc:
+          "How `page_path` is applied: `navigate` for a LiveView navigation, `patch` for a patch, or `href` for a plain anchor. Ignored in event mode."
+      },
+      %{
+        name: :on_change,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed when a page control is activated. Mutually exclusive with `page_path`. The payload is `%{\"id\" => id, \"page\" => page}`."
+      },
+      %{
+        name: :id,
+        type: :any,
+        default: nil,
+        doc:
+          "The root id. Derived when `on_change` is set and no id is given, so multiple paginations stay distinguishable."
+      },
+      %{
+        name: :prev_icon,
+        type: :string,
+        default: nil,
+        doc: "An icon class for the previous control. Falls back to visible `Previous` text."
+      },
+      %{
+        name: :next_icon,
+        type: :string,
+        default: nil,
+        doc: "An icon class for the next control. Falls back to visible `Next` text."
+      },
+      %{
+        name: :ellipsis_icon,
+        type: :string,
+        default: nil,
+        doc: "An icon class for the skipped-range marker. Falls back to `…`."
+      },
+      %{
+        name: :class,
+        type: :any,
+        default: nil,
+        doc: "Additional classes for the navigation root."
+      },
+      # The styled wrapper supplies the control treatment through this connector.
+      %{name: :control_attrs, type: :map, default: %{}, doc: false},
+      %{name: :rest, type: :global, doc: "Additional HTML attributes on the root `nav`."}
+    ]
+  )
 
   @impl true
   def render(assigns) do
@@ -428,15 +464,19 @@ defmodule FlintUI.Base.Pagination do
     end
   end
 
-  attr :kind, :atom, required: true
-  attr :page, :integer, default: nil
-  attr :current, :boolean, default: false
-  attr :disabled, :boolean, default: false
-  attr :config, :map, required: true
-  attr :root_id, :string, default: nil
-  attr :control_attrs, :map, default: %{}
-  attr :prev_icon, :string, default: nil
-  attr :next_icon, :string, default: nil
+  schema_attrs(:control,
+    attrs: [
+      %{name: :kind, type: :atom, required: true},
+      %{name: :page, type: :integer, default: nil},
+      %{name: :current, type: :boolean, default: false},
+      %{name: :disabled, type: :boolean, default: false},
+      %{name: :config, type: :map, required: true},
+      %{name: :root_id, type: :string, default: nil},
+      %{name: :control_attrs, type: :map, default: %{}},
+      %{name: :prev_icon, type: :string, default: nil},
+      %{name: :next_icon, type: :string, default: nil}
+    ]
+  )
 
   defp control(assigns) do
     mode = control_mode(assigns)
@@ -491,27 +531,35 @@ defmodule FlintUI.Base.Pagination do
     """
   end
 
-  attr :kind, :atom, required: true
-  attr :page, :integer, default: nil
-  attr :prev_icon, :string, default: nil
-  attr :next_icon, :string, default: nil
+  schema_attrs(:control_content,
+    attrs: [
+      %{name: :kind, type: :atom, required: true},
+      %{name: :page, type: :integer, default: nil},
+      %{name: :prev_icon, type: :string, default: nil},
+      %{name: :next_icon, type: :string, default: nil}
+    ]
+  )
 
   defp control_content(assigns) do
     ~H"""
-    <FlintUI.icon :if={@kind == :prev and @prev_icon} name={@prev_icon} />
+    <FlintUI.Base.icon :if={@kind == :prev and @prev_icon} name={@prev_icon} />
     <span :if={@kind == :prev and !@prev_icon}>Previous</span>
-    <FlintUI.icon :if={@kind == :next and @next_icon} name={@next_icon} />
+    <FlintUI.Base.icon :if={@kind == :next and @next_icon} name={@next_icon} />
     <span :if={@kind == :next and !@next_icon}>Next</span>
     <span :if={@kind == :page}>{@page}</span>
     """
   end
 
-  attr :icon, :string, default: nil
+  schema_attrs(:ellipsis,
+    attrs: [
+      %{name: :icon, type: :string, default: nil}
+    ]
+  )
 
   defp ellipsis(assigns) do
     ~H"""
     <span data-part="ellipsis" aria-hidden="true">
-      <FlintUI.icon :if={@icon} name={@icon} />
+      <FlintUI.Base.icon :if={@icon} name={@icon} />
       <span :if={!@icon}>…</span>
     </span>
     """

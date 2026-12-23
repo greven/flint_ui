@@ -3,10 +3,11 @@ defmodule FlintUI.Base.PopoverTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -67,6 +68,15 @@ defmodule FlintUI.Base.PopoverTest do
     def with_callbacks(assigns) do
       ~H"""
       <.popover id="pop" on_open="opened" on_close="closed" on_toggle="toggled">
+        <button type="button">Open</button>
+        <:content>Content</:content>
+      </.popover>
+      """
+    end
+
+    def portalled(assigns) do
+      ~H"""
+      <.popover id="pop" portal>
         <button type="button">Open</button>
         <:content>Content</:content>
       </.popover>
@@ -141,5 +151,34 @@ defmodule FlintUI.Base.PopoverTest do
     assert TestDOM.attr(document, root, "data-on-open") == "opened"
     assert TestDOM.attr(document, root, "data-on-close") == "closed"
     assert TestDOM.attr(document, root, "data-on-toggle") == "toggled"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.default/1, []},
+      {&TestComponent.positioned/1, []},
+      {&TestComponent.with_arrow/1, []},
+      {&TestComponent.opened/1, []},
+      {&TestComponent.labelled/1, []},
+      {&TestComponent.with_callbacks/1, []},
+      {&TestComponent.portalled/1, []}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Popover, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    popover = FlintUI.Base.Popover
+
+    default = render(&TestComponent.default/1)
+    PartsContract.assert_state(popover, default, "closed")
+    PartsContract.assert_state(popover, default, "open", false)
+
+    opened = render(&TestComponent.opened/1)
+    PartsContract.assert_state(popover, opened, "open")
+    PartsContract.assert_state(popover, opened, "closed", false)
   end
 end

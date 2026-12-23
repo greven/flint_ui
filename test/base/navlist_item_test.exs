@@ -3,10 +3,11 @@ defmodule FlintUI.Base.NavlistItemTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def link(assigns) do
       ~H"""
@@ -29,6 +30,18 @@ defmodule FlintUI.Base.NavlistItemTest do
     def disabled(assigns) do
       ~H"""
       <.navlist_item navigate="/docs" disabled>Overview</.navlist_item>
+      """
+    end
+
+    def href_link(assigns) do
+      ~H"""
+      <.navlist_item href="/docs">Overview</.navlist_item>
+      """
+    end
+
+    def with_class(assigns) do
+      ~H"""
+      <.navlist_item navigate="/docs" class="item-class">Overview</.navlist_item>
       """
     end
   end
@@ -72,5 +85,40 @@ defmodule FlintUI.Base.NavlistItemTest do
     assert TestDOM.attr(document, root, "data-disabled") == ""
     assert TestDOM.attr(document, content, "href") == nil
     assert TestDOM.attr(document, content, "aria-disabled") == "true"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # Link destinations arrive via :rest and Phoenix's .link.
+    navigate_attrs = ~w(href data-phx-link data-phx-link-state)
+
+    scenarios = [
+      {&TestComponent.link/1, navigate_attrs},
+      {&TestComponent.plain/1, []},
+      {&TestComponent.active/1, navigate_attrs},
+      {&TestComponent.disabled/1, []},
+      {&TestComponent.href_link/1, ["href"]},
+      {&TestComponent.with_class/1, navigate_attrs ++ ["class"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.NavlistItem, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    item = FlintUI.Base.NavlistItem
+
+    plain = render(&TestComponent.plain/1)
+    PartsContract.assert_state(item, plain, "active", false)
+    PartsContract.assert_state(item, plain, "disabled", false)
+
+    active = render(&TestComponent.active/1)
+    PartsContract.assert_state(item, active, "active")
+    PartsContract.assert_state(item, active, "disabled", false)
+
+    disabled = render(&TestComponent.disabled/1)
+    PartsContract.assert_state(item, disabled, "disabled")
+    PartsContract.assert_state(item, disabled, "active", false)
   end
 end

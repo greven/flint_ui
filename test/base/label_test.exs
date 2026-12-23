@@ -3,10 +3,11 @@ defmodule FlintUI.Base.LabelTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def basic(assigns) do
       ~H"""
@@ -37,6 +38,12 @@ defmodule FlintUI.Base.LabelTest do
       <.label for="email" label="Ignored">
         <strong>Email</strong>
       </.label>
+      """
+    end
+
+    def with_rest(assigns) do
+      ~H"""
+      <.label for="email" label="Email" data-testid="lbl" />
       """
     end
   end
@@ -105,5 +112,39 @@ defmodule FlintUI.Base.LabelTest do
 
     assert TestDOM.text(document, ~s([data-part="label"])) =~ "Email"
     refute TestDOM.text(document, ~s([data-part="label"])) =~ "Ignored"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # The root renders the caller's `class` prop (empty when unset).
+    scenarios = [
+      {&TestComponent.basic/1, ["class"]},
+      {&TestComponent.with_sublabel/1, ["class"]},
+      {&TestComponent.with_required/1, ["class"]},
+      {&TestComponent.with_description/1, ["class"]},
+      {&TestComponent.inner_block/1, ["class"]},
+      {&TestComponent.with_rest/1, ["class", "data-testid"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Label, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    label = FlintUI.Base.Label
+
+    default = render(&TestComponent.basic/1)
+    PartsContract.assert_state(label, default, "required", false)
+
+    required = render(&TestComponent.with_required/1)
+    PartsContract.assert_state(label, required, "required")
+
+    PartsContract.assert_state(
+      label,
+      render(&TestComponent.with_description/1),
+      "required",
+      false
+    )
   end
 end

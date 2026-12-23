@@ -4,8 +4,8 @@ defmodule FlintUI.Base.Modal do
 
   Use a modal for a task that needs the user's full attention: a form, a
   destructive confirmation, or a short flow that should not be interrupted. Use
-  `FlintUI.popover` for a surface anchored to a trigger, and
-  `FlintUI.dropdown` for a compact list of actions.
+  `FlintUI.Base.popover` for a surface anchored to a trigger, and
+  `FlintUI.Base.dropdown` for a compact list of actions.
 
   The component renders a native `<dialog>` element and opens it with
   `showModal/1`. The browser owns modality: the dialog joins the top layer, the
@@ -16,7 +16,7 @@ defmodule FlintUI.Base.Modal do
   theme.
 
   The dialog is only the positional shell. Its surface is a nested
-  `FlintUI.card`: the card supplies the header, body, footer, dividers, and
+  `FlintUI.Base.card`: the card supplies the header, body, footer, dividers, and
   banded regions, and the styled layer maps the modal's `body` and `spacing`
   props onto it. A dialog therefore gets the card's surface treatments without
   reimplementing them, and `body="separated-footer"` gives the footer a tinted
@@ -26,18 +26,18 @@ defmodule FlintUI.Base.Modal do
 
   Open a modal from a control anywhere on the page with `open_modal/2`:
 
-      <FlintUI.button phx-click={FlintUI.open_modal("invite")}>Invite</FlintUI.button>
+      <FlintUI.Base.button phx-click={FlintUI.Base.open_modal("invite")}>Invite</FlintUI.Base.button>
 
-      <FlintUI.modal id="invite">
+      <FlintUI.Base.modal id="invite">
         <:title>Invite teammate</:title>
         <:description>Send an invitation to join the workspace.</:description>
 
-        <FlintUI.input name="email" type="email" label="Email" />
+        <FlintUI.Base.input name="email" type="email" label="Email" />
 
         <:footer>
-          <FlintUI.button phx-click={FlintUI.close_modal("invite")}>Cancel</FlintUI.button>
+          <FlintUI.Base.button phx-click={FlintUI.Base.close_modal("invite")}>Cancel</FlintUI.Base.button>
         </:footer>
-      </FlintUI.modal>
+      </FlintUI.Base.modal>
 
   A control with `data-modal-toggle="invite"` toggles the same modal without a
   server round trip. The hook keeps the control's `aria-expanded` in sync and
@@ -51,7 +51,7 @@ defmodule FlintUI.Base.Modal do
   A confirmation is the same component with `role="alertdialog"`, no backdrop
   dismissal, and explicit focus on the least destructive action:
 
-      <FlintUI.modal
+      <FlintUI.Base.modal
         id="archive"
         role="alertdialog"
         show_close={false}
@@ -61,12 +61,12 @@ defmodule FlintUI.Base.Modal do
         <:description>You can restore it from the trash within 30 days.</:description>
 
         <:footer>
-          <FlintUI.button autofocus phx-click={FlintUI.close_modal("archive")}>
+          <FlintUI.Base.button autofocus phx-click={FlintUI.Base.close_modal("archive")}>
             Cancel
-          </FlintUI.button>
-          <FlintUI.button color="danger">Archive</FlintUI.button>
+          </FlintUI.Base.button>
+          <FlintUI.Base.button color="danger">Archive</FlintUI.Base.button>
         </:footer>
-      </FlintUI.modal>
+      </FlintUI.Base.modal>
 
   ## Forms
 
@@ -132,6 +132,200 @@ defmodule FlintUI.Base.Modal do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "id",
+          value: "string",
+          doc: "The stable DOM id that opens and closes the modal by command."
+        },
+        %{
+          name: "phx-hook",
+          value: "FlintUI.Modal",
+          doc: "The JS hook that opens the dialog, focuses it, and manages dismissal."
+        },
+        %{name: "[data-element]", value: "modal", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc:
+            "Identifies the dialog element, which is the positioning shell. The surface is the nested card."
+        },
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc: "Current open/closed state, managed by the hook."
+        },
+        %{
+          name: "[data-opened]",
+          value: "\"true\" | \"false\"",
+          doc:
+            "The server-driven open input. The hook applies it on mount and whenever the value changes."
+        },
+        %{
+          name: "[data-close-on-esc]",
+          value: "boolean",
+          doc: "Present when `Escape` closes the modal."
+        },
+        %{
+          name: "[data-close-on-backdrop]",
+          value: "boolean",
+          doc: "Present when a backdrop click closes the modal."
+        },
+        %{
+          name: "[data-lock-scroll]",
+          value: "boolean",
+          doc: "Present when the hook locks page scroll while the modal is open."
+        },
+        %{
+          name: "[data-on-open]",
+          value: "string",
+          doc: "Server event pushed when the modal opens."
+        },
+        %{
+          name: "[data-on-close]",
+          value: "string",
+          doc: "Server event pushed when the modal closes."
+        },
+        %{
+          name: "[data-on-toggle]",
+          value: "string",
+          doc: "Server event pushed on every open or close."
+        },
+        %{
+          name: "role",
+          value: "\"dialog\" | \"alertdialog\"",
+          doc: "The dialog role. Use `alertdialog` for a confirmation."
+        },
+        %{
+          name: "aria-modal",
+          value: "true",
+          doc: "Tells assistive technology that the dialog is modal."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "An explicit accessible name from the `aria_label` attribute."
+        },
+        %{
+          name: "aria-labelledby",
+          value: "string",
+          doc:
+            "An explicit name from `aria_labelledby`, or the generated title id when a title slot is present."
+        },
+        %{
+          name: "aria-describedby",
+          value: "string",
+          doc:
+            "An explicit description from `aria_describedby`, or the generated description id when a description slot is present."
+        }
+      ],
+      content: [
+        %{
+          name: "[data-part]",
+          value: "content",
+          doc:
+            "Identifies the focusable layout container inside the dialog. It wraps the card surface and carries the fallback focus target."
+        },
+        %{
+          name: "tabindex",
+          value: "-1",
+          doc: "Lets the content receive focus when the dialog contains no focusable element."
+        }
+      ],
+      header: [
+        %{
+          name: "[data-part]",
+          value: "header",
+          doc: "The nested card's header region, wrapping the title and description."
+        }
+      ],
+      title: [
+        %{
+          name: "[data-part]",
+          value: "title",
+          doc: "The nested card's title, rendered as the modal heading."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The heading id, used as the dialog's `aria-labelledby`."
+        }
+      ],
+      description: [
+        %{
+          name: "[data-part]",
+          value: "description",
+          doc: "The nested card's description, the supporting text under the title."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The description id, used as the dialog's `aria-describedby`."
+        }
+      ],
+      body: [
+        %{
+          name: "[data-part]",
+          value: "body",
+          doc: "The nested card's body region, which scrolls inside the dialog."
+        }
+      ],
+      section: [
+        %{
+          name: "[data-part]",
+          value: "section",
+          doc:
+            "The nested card's body section holding the default slot. The `padded` setting comes from the card."
+        },
+        %{
+          name: "[data-padded]",
+          value: "boolean",
+          doc:
+            "Present when the section carries the card inset, from the card's `padded` setting."
+        }
+      ],
+      footer: [
+        %{
+          name: "[data-part]",
+          value: "footer",
+          doc: "The nested card's footer region holding the actions."
+        }
+      ],
+      footer_actions: [
+        %{
+          name: "[data-part]",
+          value: "footer-actions",
+          doc:
+            "The nested card's actions row. The modal's `:footer` slot renders here, aligned to the end."
+        }
+      ],
+      close: [
+        %{
+          name: "[data-element]",
+          value: "close_button",
+          doc: "The built-in close control, rendered by `FlintUI.Base.close_button`."
+        },
+        %{
+          name: "[data-part]",
+          value: "close",
+          doc:
+            "The modal's part on the nested close button. The close button keeps its own `data-element` and accessible name."
+        },
+        %{
+          name: "phx-click",
+          value: "Phoenix.LiveView.JS",
+          doc: "Dispatches the `close` command to the closest modal."
+        }
+      ]
+    ],
+    states: [
+      {"open", attr: "[data-state]", value: "open", doc: "The modal is open."},
+      {"closed", attr: "[data-state]", value: "closed", doc: "The modal is closed."}
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -140,199 +334,6 @@ defmodule FlintUI.Base.Modal do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The stable DOM id that opens and closes the modal by command."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: "FlintUI.Modal",
-          description: "The JS hook that opens the dialog, focuses it, and manages dismissal."
-        },
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "modal",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description:
-            "Identifies the dialog element, which is the positioning shell. The surface is the nested card."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "Current open/closed state, managed by the hook."
-        },
-        %Meta.PartAttr{
-          name: "[data-opened]",
-          value: ~s("true" | "false"),
-          description:
-            "The server-driven open input. The hook applies it on mount and whenever the value changes."
-        },
-        %Meta.PartAttr{
-          name: "[data-close-on-esc]",
-          value: "boolean",
-          description: "Present when `Escape` closes the modal."
-        },
-        %Meta.PartAttr{
-          name: "[data-close-on-backdrop]",
-          value: "boolean",
-          description: "Present when a backdrop click closes the modal."
-        },
-        %Meta.PartAttr{
-          name: "[data-lock-scroll]",
-          value: "boolean",
-          description: "Present when the hook locks page scroll while the modal is open."
-        },
-        %Meta.PartAttr{
-          name: "[data-on-open]",
-          value: "string",
-          description: "Server event pushed when the modal opens."
-        },
-        %Meta.PartAttr{
-          name: "[data-on-close]",
-          value: "string",
-          description: "Server event pushed when the modal closes."
-        },
-        %Meta.PartAttr{
-          name: "[data-on-toggle]",
-          value: "string",
-          description: "Server event pushed on every open or close."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("dialog" | "alertdialog"),
-          description: "The dialog role. Use `alertdialog` for a confirmation."
-        },
-        %Meta.PartAttr{
-          name: "aria-modal",
-          value: "true",
-          description: "Tells assistive technology that the dialog is modal."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "An explicit accessible name from the `aria_label` attribute."
-        },
-        %Meta.PartAttr{
-          name: "aria-labelledby",
-          value: "string",
-          description:
-            "An explicit name from `aria_labelledby`, or the generated title id when a title slot is present."
-        },
-        %Meta.PartAttr{
-          name: "aria-describedby",
-          value: "string",
-          description:
-            "An explicit description from `aria_describedby`, or the generated description id when a description slot is present."
-        }
-      ],
-      content: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "content",
-          description:
-            "Identifies the focusable layout container inside the dialog. It wraps the card surface and carries the fallback focus target."
-        },
-        %Meta.PartAttr{
-          name: "tabindex",
-          value: "-1",
-          description:
-            "Lets the content receive focus when the dialog contains no focusable element."
-        }
-      ],
-      # The header, title, description, body, section, and footer regions come
-      # from the nested card. The modal owns the dialog shell and the close
-      # control, so the surface treatment stays in one place.
-      header: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "header",
-          description: "The nested card's header region, wrapping the title and description."
-        }
-      ],
-      title: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "title",
-          description: "The nested card's title, rendered as the modal heading."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The heading id, used as the dialog's `aria-labelledby`."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description: "The nested card's description, the supporting text under the title."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The description id, used as the dialog's `aria-describedby`."
-        }
-      ],
-      body: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "body",
-          description: "The nested card's body region, which scrolls inside the dialog."
-        }
-      ],
-      section: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "section",
-          description:
-            "The nested card's body section holding the default slot. The `padded` setting comes from the card."
-        }
-      ],
-      footer: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "footer",
-          description: "The nested card's footer region holding the actions."
-        }
-      ],
-      footer_actions: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "footer-actions",
-          description:
-            "The nested card's actions row. The modal's `:footer` slot renders here, aligned to the end."
-        }
-      ],
-      close: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "close_button",
-          description: "The built-in close control, rendered by `FlintUI.close_button`."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "close",
-          description:
-            "The modal's part on the nested close button. The close button keeps its own `data-element` and accessible name."
-        },
-        %Meta.PartAttr{
-          name: "phx-click",
-          value: "Phoenix.LiveView.JS",
-          description: "Dispatches the `close` command to the closest modal."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -388,22 +389,6 @@ defmodule FlintUI.Base.Modal do
   end
 
   @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "open",
-        description: "The modal is open.",
-        selector: ~s([data-element="modal"][data-state="open"])
-      },
-      %Meta.State{
-        name: "closed",
-        description: "The modal is closed.",
-        selector: ~s([data-element="modal"][data-state="closed"])
-      }
-    ]
-  end
-
-  @impl true
   def build_attrs(assigns) do
     id = assigns.id
     title_id = "#{id}-title"
@@ -451,103 +436,135 @@ defmodule FlintUI.Base.Modal do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  # The styled wrapper supplies the nested card's visual hooks. It is an
-  # internal connector, like `flint_parts`, so it stays out of the public API.
-  attr :card_attrs, :map, default: %{}, doc: false
-
-  attr :id, :string,
-    required: true,
-    doc:
-      "The stable DOM id. A modal has no trigger to derive a handle from, so it is required for `open_modal/2`, `close_modal/2`, and the server events."
-
-  attr :opened, :boolean,
-    default: false,
-    doc:
-      "The initial open state. Changing it after mount opens or closes the modal, so the server can drive it too."
-
-  attr :role, :string,
-    default: "dialog",
-    values: ~w(dialog alertdialog),
-    doc:
-      "The dialog role. Use `alertdialog` for a confirmation that requires an explicit response."
-
-  attr :show_close, :boolean,
-    default: true,
-    doc:
-      "Whether to render the built-in close button. Keep it unless the dialog provides its own dismissal controls."
-
-  attr :close_label, :string,
-    default: "Close",
-    doc: "The accessible name for the built-in close button."
-
-  attr :close_on_esc, :boolean,
-    default: true,
-    doc: "Whether pressing `Escape` closes the modal."
-
-  attr :close_on_backdrop, :boolean,
-    default: true,
-    doc: "Whether clicking the backdrop outside the dialog closes the modal."
-
-  attr :lock_scroll, :boolean,
-    default: true,
-    doc:
-      "Whether to lock page scroll while the modal is open. Set it to `false` when the dialog lives in a scrolling region that must keep scrolling."
-
-  attr :on_open, :string,
-    default: nil,
-    doc:
-      "The server event pushed when the modal opens. The payload is a map with `id` and `open`."
-
-  attr :on_close, :string,
-    default: nil,
-    doc:
-      "The server event pushed when the modal closes. The payload is a map with `id` and `open`."
-
-  attr :on_toggle, :string,
-    default: nil,
-    doc:
-      "The server event pushed on every open or close. The payload is a map with `id` and `open`."
-
-  attr :aria_label, :string,
-    default: nil,
-    doc:
-      "An accessible name for the dialog, applied as `aria-label`. Use it when the title slot is not a good name. It suppresses the generated title reference."
-
-  attr :aria_labelledby, :string,
-    default: nil,
-    doc:
-      "The DOM id of an element that names the dialog, applied as `aria-labelledby`. Takes precedence over the generated title id."
-
-  attr :aria_describedby, :string,
-    default: nil,
-    doc:
-      "The DOM id of an element that describes the dialog, applied as `aria-describedby`. Takes precedence over the generated description id."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :title, doc: "The dialog heading. It renders as an `h2` and names the dialog."
-
-  slot :description,
-    doc: "Supporting text rendered under the title. It becomes the dialog's description."
-
-  slot :inner_block, doc: "The dialog body."
-
-  slot :footer,
-    doc:
-      "Actions rendered at the end of the card's footer. `footer_layout` spreads them across the footer or stacks them on their own full-width lines, primary first."
-
-  slot :close,
-    doc:
-      "Content for the close button. The styled wrapper supplies a close icon; the unstyled base falls back to a multiplication glyph."
+  schema_attrs(:render,
+    attrs: [
+      # The styled wrapper supplies the nested card's visual hooks. It is an
+      # internal connector, like `flint_parts`, so it stays out of the public API.
+      %{name: :card_attrs, type: :map, default: %{}, doc: false},
+      %{
+        name: :id,
+        type: :string,
+        required: true,
+        doc:
+          "The stable DOM id. A modal has no trigger to derive a handle from, so it is required for `open_modal/2`, `close_modal/2`, and the server events."
+      },
+      %{
+        name: :opened,
+        type: :boolean,
+        default: false,
+        doc:
+          "The initial open state. Changing it after mount opens or closes the modal, so the server can drive it too."
+      },
+      %{
+        name: :role,
+        type: :string,
+        default: "dialog",
+        values: ~w(dialog alertdialog),
+        doc:
+          "The dialog role. Use `alertdialog` for a confirmation that requires an explicit response."
+      },
+      %{
+        name: :show_close,
+        type: :boolean,
+        default: true,
+        doc:
+          "Whether to render the built-in close button. Keep it unless the dialog provides its own dismissal controls."
+      },
+      %{
+        name: :close_label,
+        type: :string,
+        default: "Close",
+        doc: "The accessible name for the built-in close button."
+      },
+      %{
+        name: :close_on_esc,
+        type: :boolean,
+        default: true,
+        doc: "Whether pressing `Escape` closes the modal."
+      },
+      %{
+        name: :close_on_backdrop,
+        type: :boolean,
+        default: true,
+        doc: "Whether clicking the backdrop outside the dialog closes the modal."
+      },
+      %{
+        name: :lock_scroll,
+        type: :boolean,
+        default: true,
+        doc:
+          "Whether to lock page scroll while the modal is open. Set it to `false` when the dialog lives in a scrolling region that must keep scrolling."
+      },
+      %{
+        name: :on_open,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed when the modal opens. The payload is a map with `id` and `open`."
+      },
+      %{
+        name: :on_close,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed when the modal closes. The payload is a map with `id` and `open`."
+      },
+      %{
+        name: :on_toggle,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed on every open or close. The payload is a map with `id` and `open`."
+      },
+      %{
+        name: :aria_label,
+        type: :string,
+        default: nil,
+        doc:
+          "An accessible name for the dialog, applied as `aria-label`. Use it when the title slot is not a good name. It suppresses the generated title reference."
+      },
+      %{
+        name: :aria_labelledby,
+        type: :string,
+        default: nil,
+        doc:
+          "The DOM id of an element that names the dialog, applied as `aria-labelledby`. Takes precedence over the generated title id."
+      },
+      %{
+        name: :aria_describedby,
+        type: :string,
+        default: nil,
+        doc:
+          "The DOM id of an element that describes the dialog, applied as `aria-describedby`. Takes precedence over the generated description id."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{name: :title, doc: "The dialog heading. It renders as an `h2` and names the dialog."},
+      %{
+        name: :description,
+        doc: "Supporting text rendered under the title. It becomes the dialog's description."
+      },
+      %{name: :inner_block, doc: "The dialog body."},
+      %{
+        name: :footer,
+        doc:
+          "Actions rendered at the end of the card's footer. `footer_layout` spreads them across the footer or stacks them on their own full-width lines, primary first."
+      },
+      %{
+        name: :close,
+        doc:
+          "Content for the close button. The styled wrapper supplies a close icon; the unstyled base falls back to a multiplication glyph."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do
     ~H"""
     <dialog {@rest} {@flint_parts[:root]}>
       <div {@flint_parts[:content]}>
-        <FlintUI.card
+        <FlintUI.Base.card
           title_id={"#{@id}-title"}
           title_as="h2"
           description_id={"#{@id}-description"}
@@ -557,14 +574,14 @@ defmodule FlintUI.Base.Modal do
           <:description>{render_slot(@description)}</:description>
           <:footer_actions>{render_slot(@footer)}</:footer_actions>
           {render_slot(@inner_block)}
-        </FlintUI.card>
-        <FlintUI.close_button
+        </FlintUI.Base.card>
+        <FlintUI.Base.close_button
           :if={@show_close}
           label={@close_label}
           {@flint_parts[:close]}
         >
           {render_slot(@close)}
-        </FlintUI.close_button>
+        </FlintUI.Base.close_button>
       </div>
     </dialog>
     """
@@ -577,7 +594,7 @@ defmodule FlintUI.Base.Modal do
 
   The command targets the modal root:
 
-      <FlintUI.button phx-click={FlintUI.open_modal("invite")}>Invite</FlintUI.button>
+      <FlintUI.Base.button phx-click={FlintUI.Base.open_modal("invite")}>Invite</FlintUI.Base.button>
   """
   def open_modal(target \\ %JS{}, id) do
     FlintUI.Command.dispatch(target, :modal, id, :open)
@@ -588,7 +605,7 @@ defmodule FlintUI.Base.Modal do
 
   The close button and any footer control can use it:
 
-      <FlintUI.button phx-click={FlintUI.close_modal("invite")}>Cancel</FlintUI.button>
+      <FlintUI.Base.button phx-click={FlintUI.Base.close_modal("invite")}>Cancel</FlintUI.Base.button>
   """
   def close_modal(target \\ %JS{}, id) do
     FlintUI.Command.dispatch(target, :modal, id, :close)

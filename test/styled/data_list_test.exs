@@ -7,10 +7,10 @@ defmodule FlintUI.Styled.DataListTest do
       def defaults(assigns) do
         ~H"""
         <.data_list>
-          <FlintUI.data_list_item>
-            <FlintUI.data_list_item_label>Name</FlintUI.data_list_item_label>
-            <FlintUI.data_list_item_value>John Doe</FlintUI.data_list_item_value>
-          </FlintUI.data_list_item>
+          <FlintUI.Base.data_list_item>
+            <FlintUI.Base.data_list_item_label>Name</FlintUI.Base.data_list_item_label>
+            <FlintUI.Base.data_list_item_value>John Doe</FlintUI.Base.data_list_item_value>
+          </FlintUI.Base.data_list_item>
         </.data_list>
         """
       end
@@ -27,10 +27,10 @@ defmodule FlintUI.Styled.DataListTest do
           class="custom"
           data-testid="facts"
         >
-          <FlintUI.data_list_item>
-            <FlintUI.data_list_item_label>Role</FlintUI.data_list_item_label>
-            <FlintUI.data_list_item_value>Engineer</FlintUI.data_list_item_value>
-          </FlintUI.data_list_item>
+          <FlintUI.Base.data_list_item>
+            <FlintUI.Base.data_list_item_label>Role</FlintUI.Base.data_list_item_label>
+            <FlintUI.Base.data_list_item_value>Engineer</FlintUI.Base.data_list_item_value>
+          </FlintUI.Base.data_list_item>
         </.data_list>
         """
       end
@@ -38,10 +38,10 @@ defmodule FlintUI.Styled.DataListTest do
       def divided(assigns) do
         ~H"""
         <.data_list divided>
-          <FlintUI.data_list_item>
-            <FlintUI.data_list_item_label>Role</FlintUI.data_list_item_label>
-            <FlintUI.data_list_item_value>Engineer</FlintUI.data_list_item_value>
-          </FlintUI.data_list_item>
+          <FlintUI.Base.data_list_item>
+            <FlintUI.Base.data_list_item_label>Role</FlintUI.Base.data_list_item_label>
+            <FlintUI.Base.data_list_item_value>Engineer</FlintUI.Base.data_list_item_value>
+          </FlintUI.Base.data_list_item>
         </.data_list>
         """
       end

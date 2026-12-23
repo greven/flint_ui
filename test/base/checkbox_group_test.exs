@@ -3,10 +3,11 @@ defmodule FlintUI.Base.CheckboxGroupTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -40,6 +41,49 @@ defmodule FlintUI.Base.CheckboxGroupTest do
       ~H"""
       <.checkbox_group id="languages" name="languages" label="Languages" required>
         <:checkbox value="elixir" label="Elixir" />
+      </.checkbox_group>
+      """
+    end
+
+    def invalid(assigns) do
+      ~H"""
+      <.checkbox_group id="languages" name="languages" label="Languages" errors={["is required"]}>
+        <:checkbox value="elixir" label="Elixir" />
+      </.checkbox_group>
+      """
+    end
+
+    def with_description(assigns) do
+      ~H"""
+      <.checkbox_group
+        id="languages"
+        name="languages"
+        label="Languages"
+        description="Pick the languages you reach for first."
+      >
+        <:checkbox value="elixir" label="Elixir" />
+      </.checkbox_group>
+      """
+    end
+
+    def option_extras(assigns) do
+      ~H"""
+      <.checkbox_group id="languages" name="languages" label="Languages">
+        <:checkbox
+          value="elixir"
+          label="Elixir"
+          sublabel="Recommended"
+          description="A dynamic language for the BEAM."
+        />
+      </.checkbox_group>
+      """
+    end
+
+    def option_disabled(assigns) do
+      ~H"""
+      <.checkbox_group id="languages" name="languages" label="Languages">
+        <:checkbox value="elixir" label="Elixir" />
+        <:checkbox value="rust" label="Rust" disabled />
       </.checkbox_group>
       """
     end
@@ -95,5 +139,55 @@ defmodule FlintUI.Base.CheckboxGroupTest do
 
     assert TestDOM.attr(document, root, "aria-required") == "true"
     assert TestDOM.attr(document, root, "data-required") == ""
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # "for" belongs to the nested option labels; "class" mirrors the public prop
+    # on the root fieldset, which renders it even when empty.
+    scenarios = [
+      {&TestComponent.default/1, ["for", "class"]},
+      {&TestComponent.with_value/1, ["for", "class"]},
+      # the root fieldset also mirrors the disabled prop
+      {&TestComponent.disabled/1, ["for", "class", "disabled"]},
+      {&TestComponent.required/1, ["for", "class"]},
+      {&TestComponent.invalid/1, ["for", "class"]},
+      {&TestComponent.with_description/1, ["for", "class"]},
+      {&TestComponent.option_extras/1, ["for", "class"]},
+      {&TestComponent.option_disabled/1, ["for", "class"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.CheckboxGroup, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    group = FlintUI.Base.CheckboxGroup
+
+    default = render(&TestComponent.default/1)
+
+    for name <- ~w(disabled invalid required) do
+      PartsContract.assert_state(group, default, name, false)
+    end
+
+    disabled = render(&TestComponent.disabled/1)
+    PartsContract.assert_state(group, disabled, "disabled")
+    PartsContract.assert_state(group, disabled, "invalid", false)
+    PartsContract.assert_state(group, disabled, "required", false)
+
+    required = render(&TestComponent.required/1)
+    PartsContract.assert_state(group, required, "required")
+    PartsContract.assert_state(group, required, "disabled", false)
+    PartsContract.assert_state(group, required, "invalid", false)
+
+    invalid = render(&TestComponent.invalid/1)
+    PartsContract.assert_state(group, invalid, "invalid")
+    PartsContract.assert_state(group, invalid, "disabled", false)
+    PartsContract.assert_state(group, invalid, "required", false)
+
+    # an option disabled on its own does not mark the group disabled
+    option_disabled = render(&TestComponent.option_disabled/1)
+    PartsContract.assert_state(group, option_disabled, "disabled", false)
   end
 end

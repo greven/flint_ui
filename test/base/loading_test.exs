@@ -3,10 +3,11 @@ defmodule FlintUI.Base.LoadingTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -35,6 +36,24 @@ defmodule FlintUI.Base.LoadingTest do
     def bars(assigns) do
       ~H"""
       <.loading variant="bars-scale" />
+      """
+    end
+
+    def ring_dash(assigns) do
+      ~H"""
+      <.loading variant="ring-dash" />
+      """
+    end
+
+    def dots_bounce(assigns) do
+      ~H"""
+      <.loading variant="dots-bounce" />
+      """
+    end
+
+    def infinity(assigns) do
+      ~H"""
+      <.loading variant="infinity" />
       """
     end
   end
@@ -92,5 +111,24 @@ defmodule FlintUI.Base.LoadingTest do
 
     assert TestDOM.attr(document, ~s([data-element="loading"]), "data-variant") == "bars-scale"
     assert TestDOM.count(document, ~s([data-part="bar"])) == 5
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # `class` mirrors the public prop; HEEx renders it even when empty.
+    scenarios = [
+      {&TestComponent.default/1, ["class"]},
+      {&TestComponent.labelled/1, ["class"]},
+      {&TestComponent.ring_bg/1, ["class"]},
+      {&TestComponent.dots/1, ["class"]},
+      {&TestComponent.bars/1, ["class"]},
+      {&TestComponent.ring_dash/1, ["class"]},
+      {&TestComponent.dots_bounce/1, ["class"]},
+      {&TestComponent.infinity/1, ["class"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Loading, document, ignore: ignore)
+    end
   end
 end

@@ -7,16 +7,16 @@ defmodule FlintUI.Base.PageHeader do
   a `header` element, so when it sits inside `main` it is not the document's
   banner landmark.
 
-      <FlintUI.page_header
+      <FlintUI.Base.page_header
         title="Dashboard"
         description="Everything happening in your workspace today."
       >
         <:actions>
-          <FlintUI.button>New project</FlintUI.button>
+          <FlintUI.Base.button>New project</FlintUI.Base.button>
         </:actions>
-      </FlintUI.page_header>
+      </FlintUI.Base.page_header>
 
-  Use the site `FlintUI.header` for the global brand, navigation, and account
+  Use the site `FlintUI.Base.header` for the global brand, navigation, and account
   bar. A page header is a different region: it sits inside the page body and
   names the page.
 
@@ -83,6 +83,84 @@ defmodule FlintUI.Base.PageHeader do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "id", value: "string", doc: "Unique component DOM id. Generated when omitted."},
+        %{name: "[data-element]", value: "page_header", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the page header root."},
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "An optional accessible name for the header landmark."
+        }
+      ],
+      breadcrumbs: [
+        %{
+          name: "[data-part]",
+          value: "breadcrumbs",
+          doc: "The region above the title that holds the breadcrumb trail."
+        }
+      ],
+      row: [
+        %{
+          name: "[data-part]",
+          value: "row",
+          doc: "The title row that holds the heading and actions."
+        }
+      ],
+      leading: [
+        %{
+          name: "[data-part]",
+          value: "leading",
+          doc: "An optional control before the heading, such as a mobile menu or back button."
+        }
+      ],
+      heading: [
+        %{
+          name: "[data-part]",
+          value: "heading",
+          doc: "The heading column: title, description, and metadata."
+        }
+      ],
+      title: [
+        %{
+          name: "[data-part]",
+          value: "title",
+          doc: "The title element, whose tag comes from `title_as`."
+        }
+      ],
+      description: [
+        %{
+          name: "[data-part]",
+          value: "description",
+          doc: "The supporting description below the title."
+        }
+      ],
+      meta: [
+        %{
+          name: "[data-part]",
+          value: "meta",
+          doc: "The metadata region below the description, such as badges or status."
+        }
+      ],
+      actions: [
+        %{
+          name: "[data-part]",
+          value: "actions",
+          doc: "The action region at the inline end of the title row."
+        }
+      ],
+      tabs: [
+        %{
+          name: "[data-part]",
+          value: "tabs",
+          doc: "The full-width region below the title row, normally a tabs component."
+        }
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -91,98 +169,6 @@ defmodule FlintUI.Base.PageHeader do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Unique component DOM id. Generated when omitted."
-        },
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "page_header",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the page header root."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "An optional accessible name for the header landmark."
-        }
-      ],
-      breadcrumbs: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "breadcrumbs",
-          description: "The region above the title that holds the breadcrumb trail."
-        }
-      ],
-      row: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "row",
-          description: "The title row that holds the heading and actions."
-        }
-      ],
-      leading: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "leading",
-          description:
-            "An optional control before the heading, such as a mobile menu or back button."
-        }
-      ],
-      heading: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "heading",
-          description: "The heading column: title, description, and metadata."
-        }
-      ],
-      title: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "title",
-          description: "The title element, whose tag comes from `title_as`."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description: "The supporting description below the title."
-        }
-      ],
-      meta: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "meta",
-          description: "The metadata region below the description, such as badges or status."
-        }
-      ],
-      actions: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "actions",
-          description: "The action region at the inline end of the title row."
-        }
-      ],
-      tabs: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "tabs",
-          description: "The full-width region below the title row, normally a tabs component."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -217,53 +203,75 @@ defmodule FlintUI.Base.PageHeader do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :as, :string,
-    default: "header",
-    doc:
-      "The root element. A local page header is a `header`; use `div` when the surrounding page already has a banner and this region should not add a header element."
-
-  attr :id, :string, default: nil, doc: "Unique component DOM id. Generated when omitted."
-
-  attr :title, :string, required: true, doc: "The page title."
-
-  attr :title_as, :string,
-    values: ~w(h1 h2 h3 h4 h5 h6),
-    default: "h1",
-    doc:
-      "The heading element for the title. Keep `h1` for a page; use `h2` when the header is nested under another `h1`."
-
-  attr :description, :string,
-    default: nil,
-    doc: "Supporting text rendered under the title."
-
-  attr :aria_label, :string,
-    default: nil,
-    doc:
-      "An optional accessible name for the header landmark. Leave it empty when the page provides its own name."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :breadcrumbs, doc: "The region above the title, normally a breadcrumbs component." do
-    attr :class, :any, doc: "Additional classes for the breadcrumbs region."
-  end
-
-  slot :leading, doc: "An optional control before the heading in the title row." do
-    attr :class, :any, doc: "Additional classes for the leading region."
-  end
-
-  slot :actions, doc: "Actions at the inline end of the title row." do
-    attr :class, :any, doc: "Additional classes for the actions region."
-  end
-
-  slot :meta, doc: "Metadata under the description, such as badges or a status." do
-    attr :class, :any, doc: "Additional classes for the metadata region."
-  end
-
-  slot :tabs, doc: "A full-width region below the title row, normally a tabs component." do
-    attr :class, :any, doc: "Additional classes for the tabs region."
-  end
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :as,
+        type: :string,
+        default: "header",
+        doc:
+          "The root element. A local page header is a `header`; use `div` when the surrounding page already has a banner and this region should not add a header element."
+      },
+      %{
+        name: :id,
+        type: :string,
+        default: nil,
+        doc: "Unique component DOM id. Generated when omitted."
+      },
+      %{name: :title, type: :string, required: true, doc: "The page title."},
+      %{
+        name: :title_as,
+        type: :string,
+        values: ~w(h1 h2 h3 h4 h5 h6),
+        default: "h1",
+        doc:
+          "The heading element for the title. Keep `h1` for a page; use `h2` when the header is nested under another `h1`."
+      },
+      %{
+        name: :description,
+        type: :string,
+        default: nil,
+        doc: "Supporting text rendered under the title."
+      },
+      %{
+        name: :aria_label,
+        type: :string,
+        default: nil,
+        doc:
+          "An optional accessible name for the header landmark. Leave it empty when the page provides its own name."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{
+        name: :breadcrumbs,
+        doc: "The region above the title, normally a breadcrumbs component.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the breadcrumbs region."}
+        ]
+      },
+      %{
+        name: :leading,
+        doc: "An optional control before the heading in the title row.",
+        attrs: [%{name: :class, type: :any, doc: "Additional classes for the leading region."}]
+      },
+      %{
+        name: :actions,
+        doc: "Actions at the inline end of the title row.",
+        attrs: [%{name: :class, type: :any, doc: "Additional classes for the actions region."}]
+      },
+      %{
+        name: :meta,
+        doc: "Metadata under the description, such as badges or a status.",
+        attrs: [%{name: :class, type: :any, doc: "Additional classes for the metadata region."}]
+      },
+      %{
+        name: :tabs,
+        doc: "A full-width region below the title row, normally a tabs component.",
+        attrs: [%{name: :class, type: :any, doc: "Additional classes for the tabs region."}]
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do

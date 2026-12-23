@@ -236,6 +236,452 @@ defmodule FlintUI.Base.Table do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "table", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the scroll container."},
+        %{
+          name: "[data-mode]",
+          value: "\"data\" | \"markup\"",
+          doc: "The authoring mode, from whether `rows` is set."
+        },
+        %{name: "[data-loading]", value: "boolean", doc: "Present while the table is loading."},
+        %{
+          name: "[data-sticky]",
+          value: "boolean",
+          doc: "Present when the header should stick inside the scroll container."
+        },
+        %{
+          name: "[data-bleed]",
+          value: "boolean",
+          doc: "Present when the table extends into the parent's inline padding."
+        },
+        %{
+          name: "[data-selectable]",
+          value: "boolean",
+          doc: "Present when the table has a leading select column."
+        },
+        %{
+          name: "[data-expandable]",
+          value: "boolean",
+          doc: "Present when the table has a leading expand column."
+        },
+        %{name: "[data-grouped]", value: "boolean", doc: "Present when the rows are grouped."},
+        %{
+          name: "tabindex",
+          value: "\"0\"",
+          doc:
+            "Set when `focusable` is true so the scroll container can be scrolled with the keyboard."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The root id in markup mode; the body carries it in data mode."
+        }
+      ],
+      table: [
+        %{name: "[data-part]", value: "table", doc: "Identifies the native table."},
+        %{name: "aria-label", value: "string", doc: "The accessible name from `label`."},
+        %{
+          name: "aria-labelledby",
+          value: "string",
+          doc: "The accessible name from `labelledby`."
+        },
+        %{name: "aria-busy", value: "\"true\"", doc: "Present while the table is loading."}
+      ],
+      caption: [
+        %{name: "[data-part]", value: "caption", doc: "Identifies the native caption."},
+        %{
+          name: "[data-caption-side]",
+          value: "\"top\" | \"bottom\"",
+          doc: "The caption placement."
+        }
+      ],
+      head: [
+        %{name: "[data-part]", value: "head", doc: "Identifies the generated header section."}
+      ],
+      head_row: [
+        %{name: "[data-part]", value: "head-row", doc: "Identifies the generated header row."}
+      ],
+      select_column: [
+        %{
+          name: "[data-part]",
+          value: "select-column",
+          doc: "Identifies the header of the leading selection column."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "Names the selection column when it has no header checkbox."
+        }
+      ],
+      select_all: [
+        %{
+          name: "[data-part]",
+          value: "select-all",
+          doc: "Identifies the header checkbox that selects every visible row."
+        },
+        %{
+          name: "[data-state]",
+          value: "\"all\" | \"some\" | \"none\"",
+          doc: "Whether every, some, or none of the visible rows are selected."
+        },
+        %{name: "checked", value: "boolean", doc: "Checked when every visible row is selected."},
+        %{name: "type", value: "\"checkbox\"", doc: "Renders a native checkbox."},
+        %{
+          name: "disabled",
+          value: "boolean",
+          doc: "Present while the table has no rows to select."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "Names the checkbox for the current selection state."
+        },
+        %{name: "phx-click", value: "string", doc: "The `on_select` event."},
+        %{
+          name: "phx-value-all",
+          value: "\"true\"",
+          doc: "Marks the payload as the select-all event."
+        },
+        %{name: "phx-value-id", value: "string", doc: "The table id in the event payload."},
+        %{
+          name: "phx-value-selected",
+          value: "boolean",
+          doc: "The next selected state in the event payload."
+        }
+      ],
+      expand_column: [
+        %{
+          name: "[data-part]",
+          value: "expand-column",
+          doc: "Identifies the header of the leading disclosure column."
+        },
+        %{name: "aria-label", value: "string", doc: "Names the disclosure column."}
+      ],
+      column: [
+        %{name: "[data-part]", value: "column", doc: "Identifies a generated column header."},
+        %{name: "scope", value: "\"col\"", doc: "Marks the header as a column header."},
+        %{
+          name: "[data-align]",
+          value: "\"start\" | \"center\" | \"end\"",
+          doc: "The column alignment."
+        },
+        %{
+          name: "[data-sortable]",
+          value: "boolean",
+          doc: "Present when the column can be sorted."
+        },
+        %{
+          name: "aria-sort",
+          value: "\"ascending\" | \"descending\"",
+          doc: "Present on the sorted column."
+        }
+      ],
+      sort_button: [
+        %{
+          name: "[data-part]",
+          value: "sort-button",
+          doc: "Identifies the button that changes the column sort."
+        },
+        %{
+          name: "type",
+          value: "\"button\"",
+          doc: "Keeps the sort control out of form submission."
+        },
+        %{name: "phx-click", value: "string", doc: "The `on_sort` event."},
+        %{name: "phx-value-id", value: "string", doc: "The table id in the event payload."},
+        %{name: "phx-value-column", value: "string", doc: "The column id in the event payload."},
+        %{
+          name: "phx-value-direction",
+          value: "\"asc\" | \"desc\"",
+          doc: "The next sort direction in the event payload."
+        }
+      ],
+      sort_indicator: [
+        %{
+          name: "[data-part]",
+          value: "sort-indicator",
+          doc: "Identifies the decorative sort direction indicator."
+        },
+        %{
+          name: "[data-direction]",
+          value: "\"asc\" | \"desc\"",
+          doc: "The current sort direction; absent when the column is unsorted."
+        },
+        %{
+          name: "aria-hidden",
+          value: "\"true\"",
+          doc: "Hides the indicator from assistive technology."
+        }
+      ],
+      action_column: [
+        %{
+          name: "[data-part]",
+          value: "action-column",
+          doc: "Identifies the header of the action column."
+        }
+      ],
+      action_label: [
+        %{
+          name: "[data-part]",
+          value: "action-label",
+          doc: "Identifies the visually hidden action column label."
+        }
+      ],
+      loading_row: [
+        %{
+          name: "[data-part]",
+          value: "loading-row",
+          doc: "Identifies the decorative loading row below the header."
+        },
+        %{
+          name: "aria-hidden",
+          value: "\"true\"",
+          doc: "Hides the decorative loading row from assistive technology."
+        }
+      ],
+      loading_bar: [
+        %{name: "[data-part]", value: "loading-bar", doc: "Identifies the animated loading line."}
+      ],
+      body: [
+        %{name: "[data-part]", value: "body", doc: "Identifies the generated body section."},
+        %{name: "id", value: "string", doc: "The body id, from `id`. A stream requires it."},
+        %{name: "phx-update", value: "\"stream\"", doc: "Set on a streamed body."}
+      ],
+      group: [
+        %{name: "[data-part]", value: "group", doc: "Identifies a group header row."}
+      ],
+      group_cell: [
+        %{
+          name: "[data-part]",
+          value: "group-cell",
+          doc: "Identifies the full-width cell of a group header row."
+        },
+        %{name: "scope", value: "\"colgroup\"", doc: "Marks the cell as a group header."},
+        %{name: "colspan", value: "integer", doc: "Spans every generated column."}
+      ],
+      row: [
+        %{name: "[data-part]", value: "row", doc: "Identifies a generated data row."},
+        %{name: "id", value: "string", doc: "The row id, from `row_id` or the stream dom id."},
+        %{
+          name: "[data-interactive]",
+          value: "boolean",
+          doc: "Present when `row_click` makes the row interactive."
+        },
+        %{name: "[data-selected]", value: "boolean", doc: "Present when the row is selected."},
+        %{
+          name: "[data-expanded]",
+          value: "boolean",
+          doc: "Present when the row's detail is open."
+        }
+      ],
+      select: [
+        %{
+          name: "[data-part]",
+          value: "select",
+          doc: "Identifies the leading selection cell of a row."
+        }
+      ],
+      select_checkbox: [
+        %{
+          name: "[data-part]",
+          value: "select-checkbox",
+          doc: "Identifies the native checkbox that selects a row."
+        },
+        %{name: "checked", value: "boolean", doc: "Checked when the row is selected."},
+        %{name: "name", value: "string", doc: "The form field name from `select_name`."},
+        %{name: "value", value: "string", doc: "The row id submitted with `select_name`."},
+        %{name: "type", value: "\"checkbox\"", doc: "Renders a native checkbox."},
+        %{name: "aria-label", value: "string", doc: "Names the row checkbox."},
+        %{name: "phx-click", value: "string", doc: "The `on_select` event."},
+        %{name: "phx-value-id", value: "string", doc: "The row id in the event payload."},
+        %{
+          name: "phx-value-selected",
+          value: "boolean",
+          doc: "The next selected state in the event payload."
+        }
+      ],
+      expand: [
+        %{
+          name: "[data-part]",
+          value: "expand",
+          doc: "Identifies the leading disclosure cell of a row."
+        }
+      ],
+      expand_button: [
+        %{
+          name: "[data-part]",
+          value: "expand-button",
+          doc: "Identifies the button that opens and closes a row detail."
+        },
+        %{
+          name: "aria-expanded",
+          value: "\"true\" | \"false\"",
+          doc: "Whether the detail row is open."
+        },
+        %{name: "aria-controls", value: "string", doc: "The detail row id; present while open."},
+        %{
+          name: "type",
+          value: "\"button\"",
+          doc: "Keeps the disclosure control out of form submission."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "Names the control for the current expanded state."
+        },
+        %{name: "phx-click", value: "string", doc: "The `on_expand` event."},
+        %{name: "phx-value-id", value: "string", doc: "The row id in the event payload."},
+        %{
+          name: "phx-value-expanded",
+          value: "boolean",
+          doc: "The next expanded state in the event payload."
+        }
+      ],
+      expand_indicator: [
+        %{
+          name: "[data-part]",
+          value: "expand-indicator",
+          doc: "Identifies the decorative disclosure indicator."
+        },
+        %{
+          name: "aria-hidden",
+          value: "\"true\"",
+          doc: "Hides the indicator from assistive technology."
+        }
+      ],
+      row_header: [
+        %{
+          name: "[data-part]",
+          value: "row-header",
+          doc: "Identifies a body cell rendered as a row header."
+        },
+        %{name: "scope", value: "\"row\"", doc: "Marks the cell as a row header."},
+        %{
+          name: "[data-align]",
+          value: "\"start\" | \"center\" | \"end\"",
+          doc: "The column alignment."
+        },
+        %{
+          name: "[data-label]",
+          value: "string",
+          doc: "The column label, used by the styled stacked mode."
+        },
+        %{
+          name: "phx-click",
+          value: "Phoenix.LiveView.JS",
+          doc: "The `row_click` command, applied to every body cell when set."
+        }
+      ],
+      cell: [
+        %{name: "[data-part]", value: "cell", doc: "Identifies a generated body cell."},
+        %{
+          name: "[data-align]",
+          value: "\"start\" | \"center\" | \"end\"",
+          doc: "The column alignment."
+        },
+        %{
+          name: "[data-label]",
+          value: "string",
+          doc: "The column label, used by the styled stacked mode."
+        },
+        %{
+          name: "phx-click",
+          value: "Phoenix.LiveView.JS",
+          doc: "The `row_click` command, applied to every body cell when set."
+        }
+      ],
+      cell_label: [
+        %{
+          name: "[data-part]",
+          value: "cell-label",
+          doc: "Identifies the per-cell column label used by stacked mode."
+        }
+      ],
+      action: [
+        %{name: "[data-part]", value: "action", doc: "Identifies the action cell of a row."},
+        %{
+          name: "phx-click",
+          value: "Phoenix.LiveView.JS",
+          doc: "The `row_click` command, applied to the action cell when set."
+        }
+      ],
+      actions: [
+        %{
+          name: "[data-part]",
+          value: "actions",
+          doc: "Identifies the wrapper around the row actions."
+        }
+      ],
+      detail: [
+        %{name: "[data-part]", value: "detail", doc: "Identifies an expanded detail row."},
+        %{name: "id", value: "string", doc: "The detail id derived from the row id."}
+      ],
+      detail_cell: [
+        %{
+          name: "[data-part]",
+          value: "detail-cell",
+          doc: "Identifies the full-width cell of a detail row."
+        },
+        %{name: "colspan", value: "integer", doc: "Spans every generated column."}
+      ],
+      empty_body: [
+        %{
+          name: "[data-part]",
+          value: "empty-body",
+          doc: "Identifies the separate body that holds a stream's empty row."
+        }
+      ],
+      empty: [
+        %{name: "[data-part]", value: "empty", doc: "Identifies the empty row."}
+      ],
+      empty_cell: [
+        %{name: "[data-part]", value: "empty-cell", doc: "Identifies the full-width empty cell."},
+        %{name: "colspan", value: "integer", doc: "Spans every generated column."}
+      ],
+      foot: [
+        %{
+          name: "[data-part]",
+          value: "foot",
+          doc: "Identifies the footer section rendered from the `:footer` slot."
+        }
+      ],
+      loading: [
+        %{
+          name: "[data-part]",
+          value: "loading",
+          doc:
+            "Identifies the decorative loading indicator rendered below the table while loading without rows."
+        },
+        %{
+          name: "aria-hidden",
+          value: "\"true\"",
+          doc: "Hides the decorative loading indicator from assistive technology."
+        }
+      ],
+      status: [
+        %{
+          name: "[data-part]",
+          value: "status",
+          doc: "Identifies the visually hidden loading status text."
+        },
+        %{name: "role", value: "\"status\"", doc: "Announces the loading state."}
+      ]
+    ],
+    states: [
+      {"selected", attr: "[data-selected]", part: :row, doc: "The row is selected."},
+      {"some-selected",
+       attr: "[data-state]",
+       value: "some",
+       part: :select_all,
+       doc: "Some, but not all, visible rows are selected."},
+      {"expanded", attr: "[data-expanded]", part: :row, doc: "The row's detail is open."},
+      {"sorted", attr: "[aria-sort]", part: :column, doc: "The column's header is sorted."}
+    ]
+  ]
+
   alias Phoenix.LiveView.LiveStream
 
   @impl true
@@ -246,505 +692,6 @@ defmodule FlintUI.Base.Table do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "table",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the scroll container."
-        },
-        %Meta.PartAttr{
-          name: "[data-mode]",
-          value: ~s("data" | "markup"),
-          description: "The authoring mode, from whether `rows` is set."
-        },
-        %Meta.PartAttr{
-          name: "[data-loading]",
-          value: "boolean",
-          description: "Present while the table is loading."
-        },
-        %Meta.PartAttr{
-          name: "[data-sticky]",
-          value: "boolean",
-          description: "Present when the header should stick inside the scroll container."
-        },
-        %Meta.PartAttr{
-          name: "[data-bleed]",
-          value: "boolean",
-          description: "Present when the table extends into the parent's inline padding."
-        },
-        %Meta.PartAttr{
-          name: "[data-selectable]",
-          value: "boolean",
-          description: "Present when the table has a leading select column."
-        },
-        %Meta.PartAttr{
-          name: "[data-expandable]",
-          value: "boolean",
-          description: "Present when the table has a leading expand column."
-        },
-        %Meta.PartAttr{
-          name: "[data-grouped]",
-          value: "boolean",
-          description: "Present when the rows are grouped."
-        },
-        %Meta.PartAttr{
-          name: "tabindex",
-          value: ~s("0"),
-          description:
-            "Set when `focusable` is true so the scroll container can be scrolled with the keyboard."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The root id in markup mode; the body carries it in data mode."
-        }
-      ],
-      table: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "table",
-          description: "Identifies the native table."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name from `label`."
-        },
-        %Meta.PartAttr{
-          name: "aria-labelledby",
-          value: "string",
-          description: "The accessible name from `labelledby`."
-        },
-        %Meta.PartAttr{
-          name: "aria-busy",
-          value: ~s("true"),
-          description: "Present while the table is loading."
-        }
-      ],
-      caption: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "caption",
-          description: "Identifies the native caption."
-        },
-        %Meta.PartAttr{
-          name: "[data-caption-side]",
-          value: ~s("top" | "bottom"),
-          description: "The caption placement."
-        }
-      ],
-      head: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "head",
-          description: "Identifies the generated header section."
-        }
-      ],
-      head_row: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "head-row",
-          description: "Identifies the generated header row."
-        }
-      ],
-      select_column: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "select-column",
-          description: "Identifies the header of the leading selection column."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "Names the selection column when it has no header checkbox."
-        }
-      ],
-      select_all: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "select-all",
-          description: "Identifies the header checkbox that selects every visible row."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("all" | "some" | "none"),
-          description: "Whether every, some, or none of the visible rows are selected."
-        },
-        %Meta.PartAttr{
-          name: "checked",
-          value: "boolean",
-          description: "Checked when every visible row is selected."
-        }
-      ],
-      expand_column: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "expand-column",
-          description: "Identifies the header of the leading disclosure column."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "Names the disclosure column."
-        }
-      ],
-      column: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "column",
-          description: "Identifies a generated column header."
-        },
-        %Meta.PartAttr{
-          name: "scope",
-          value: ~s("col"),
-          description: "Marks the header as a column header."
-        },
-        %Meta.PartAttr{
-          name: "[data-align]",
-          value: ~s("start" | "center" | "end"),
-          description: "The column alignment."
-        },
-        %Meta.PartAttr{
-          name: "[data-sortable]",
-          value: "boolean",
-          description: "Present when the column can be sorted."
-        },
-        %Meta.PartAttr{
-          name: "aria-sort",
-          value: ~s("ascending" | "descending"),
-          description: "Present on the sorted column."
-        }
-      ],
-      sort_button: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "sort-button",
-          description: "Identifies the button that changes the column sort."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: ~s("button"),
-          description: "Keeps the sort control out of form submission."
-        }
-      ],
-      sort_indicator: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "sort-indicator",
-          description: "Identifies the decorative sort direction indicator."
-        },
-        %Meta.PartAttr{
-          name: "[data-direction]",
-          value: ~s("asc" | "desc"),
-          description: "The current sort direction; absent when the column is unsorted."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: ~s("true"),
-          description: "Hides the indicator from assistive technology."
-        }
-      ],
-      action_column: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "action-column",
-          description: "Identifies the header of the action column."
-        }
-      ],
-      action_label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "action-label",
-          description: "Identifies the visually hidden action column label."
-        }
-      ],
-      loading_row: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "loading-row",
-          description: "Identifies the decorative loading row below the header."
-        }
-      ],
-      loading_bar: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "loading-bar",
-          description: "Identifies the animated loading line."
-        }
-      ],
-      body: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "body",
-          description: "Identifies the generated body section."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The body id, from `id`. A stream requires it."
-        },
-        %Meta.PartAttr{
-          name: "phx-update",
-          value: ~s("stream"),
-          description: "Set on a streamed body."
-        }
-      ],
-      group: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "group",
-          description: "Identifies a group header row."
-        }
-      ],
-      group_cell: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "group-cell",
-          description: "Identifies the full-width cell of a group header row."
-        },
-        %Meta.PartAttr{
-          name: "scope",
-          value: ~s("colgroup"),
-          description: "Marks the cell as a group header."
-        },
-        %Meta.PartAttr{
-          name: "colspan",
-          value: "integer",
-          description: "Spans every generated column."
-        }
-      ],
-      row: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "row",
-          description: "Identifies a generated data row."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The row id, from `row_id` or the stream dom id."
-        },
-        %Meta.PartAttr{
-          name: "[data-interactive]",
-          value: "boolean",
-          description: "Present when `row_click` makes the row interactive."
-        },
-        %Meta.PartAttr{
-          name: "[data-selected]",
-          value: "boolean",
-          description: "Present when the row is selected."
-        },
-        %Meta.PartAttr{
-          name: "[data-expanded]",
-          value: "boolean",
-          description: "Present when the row's detail is open."
-        }
-      ],
-      select: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "select",
-          description: "Identifies the leading selection cell of a row."
-        }
-      ],
-      select_checkbox: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "select-checkbox",
-          description: "Identifies the native checkbox that selects a row."
-        },
-        %Meta.PartAttr{
-          name: "checked",
-          value: "boolean",
-          description: "Checked when the row is selected."
-        },
-        %Meta.PartAttr{
-          name: "name",
-          value: "string",
-          description: "The form field name from `select_name`."
-        },
-        %Meta.PartAttr{
-          name: "value",
-          value: "string",
-          description: "The row id submitted with `select_name`."
-        }
-      ],
-      expand: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "expand",
-          description: "Identifies the leading disclosure cell of a row."
-        }
-      ],
-      expand_button: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "expand-button",
-          description: "Identifies the button that opens and closes a row detail."
-        },
-        %Meta.PartAttr{
-          name: "aria-expanded",
-          value: ~s("true" | "false"),
-          description: "Whether the detail row is open."
-        },
-        %Meta.PartAttr{
-          name: "aria-controls",
-          value: "string",
-          description: "The detail row id; present while open."
-        }
-      ],
-      expand_indicator: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "expand-indicator",
-          description: "Identifies the decorative disclosure indicator."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: ~s("true"),
-          description: "Hides the indicator from assistive technology."
-        }
-      ],
-      row_header: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "row-header",
-          description: "Identifies a body cell rendered as a row header."
-        },
-        %Meta.PartAttr{
-          name: "scope",
-          value: ~s("row"),
-          description: "Marks the cell as a row header."
-        },
-        %Meta.PartAttr{
-          name: "[data-align]",
-          value: ~s("start" | "center" | "end"),
-          description: "The column alignment."
-        },
-        %Meta.PartAttr{
-          name: "[data-label]",
-          value: "string",
-          description: "The column label, used by the styled stacked mode."
-        }
-      ],
-      cell: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "cell",
-          description: "Identifies a generated body cell."
-        },
-        %Meta.PartAttr{
-          name: "[data-align]",
-          value: ~s("start" | "center" | "end"),
-          description: "The column alignment."
-        },
-        %Meta.PartAttr{
-          name: "[data-label]",
-          value: "string",
-          description: "The column label, used by the styled stacked mode."
-        }
-      ],
-      cell_label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "cell-label",
-          description: "Identifies the per-cell column label used by stacked mode."
-        }
-      ],
-      action: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "action",
-          description: "Identifies the action cell of a row."
-        }
-      ],
-      actions: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "actions",
-          description: "Identifies the wrapper around the row actions."
-        }
-      ],
-      detail: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "detail",
-          description: "Identifies an expanded detail row."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The detail id derived from the row id."
-        }
-      ],
-      detail_cell: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "detail-cell",
-          description: "Identifies the full-width cell of a detail row."
-        },
-        %Meta.PartAttr{
-          name: "colspan",
-          value: "integer",
-          description: "Spans every generated column."
-        }
-      ],
-      empty_body: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "empty-body",
-          description: "Identifies the separate body that holds a stream's empty row."
-        }
-      ],
-      empty: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "empty",
-          description: "Identifies the empty row."
-        }
-      ],
-      empty_cell: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "empty-cell",
-          description: "Identifies the full-width empty cell."
-        },
-        %Meta.PartAttr{
-          name: "colspan",
-          value: "integer",
-          description: "Spans every generated column."
-        }
-      ],
-      foot: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "foot",
-          description: "Identifies the footer section rendered from the `:footer` slot."
-        }
-      ],
-      status: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "status",
-          description: "Identifies the visually hidden loading status text."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("status"),
-          description: "Announces the loading state."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -767,32 +714,6 @@ defmodule FlintUI.Base.Table do
         source: :server,
         doc:
           "The event configured by `on_expand`, pushed with `%{\"id\" => row_id, \"expanded\" => boolean}` when a disclosure control is activated."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "selected",
-        description: "The row is selected.",
-        selector: ~s([data-element="table"] [data-part="row"][data-selected])
-      },
-      %Meta.State{
-        name: "some-selected",
-        description: "Some, but not all, visible rows are selected.",
-        selector: ~s([data-element="table"] [data-part="select-all"][data-state="some"])
-      },
-      %Meta.State{
-        name: "expanded",
-        description: "The row's detail is open.",
-        selector: ~s([data-element="table"] [data-part="row"][data-expanded])
-      },
-      %Meta.State{
-        name: "sorted",
-        description: "The column's header is sorted.",
-        selector: ~s([data-element="table"] [data-part="column"][aria-sort])
       }
     ]
   end
@@ -836,6 +757,7 @@ defmodule FlintUI.Base.Table do
       action_label: %{"data-part" => "action-label"},
       loading_row: %{"data-part" => "loading-row"},
       loading_bar: %{"data-part" => "loading-bar"},
+      loading: %{"data-part" => "loading", "aria-hidden" => "true"},
       body: %{
         "data-part" => "body",
         "id" => if(data_mode?, do: Map.get(assigns, :id))
@@ -863,212 +785,295 @@ defmodule FlintUI.Base.Table do
     }
   end
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :rest, :global, doc: "Additional HTML attributes for the scroll container."
-
-  attr :id, :string,
-    default: nil,
-    doc:
-      "The body id in data mode (the stream target) and the root id in markup mode. A stream requires it."
-
-  attr :rows, :any,
-    default: nil,
-    doc:
-      "The data rows, as a list or a `Phoenix.LiveView.LiveStream`. Setting it selects data mode; omitting it selects markup mode."
-
-  attr :row_id, :fun,
-    default: nil,
-    doc:
-      "Receives the mapped row and returns its DOM id. Optional for a list, ignored for a stream."
-
-  attr :row_item, :fun,
-    default: nil,
-    doc: "Maps each raw row before `row_id`, the column slots, and the row functions receive it."
-
-  attr :row_click, :fun,
-    default: nil,
-    doc:
-      "Receives the mapped row and returns a `JS` command applied to every body cell. Adds `data-interactive` to the row."
-
-  attr :row_class, :fun,
-    default: nil,
-    doc: "Receives the mapped row and returns extra classes for the `<tr>`."
-
-  attr :row_attrs, :fun,
-    default: nil,
-    doc:
-      "Receives the mapped row and returns a map merged onto the `<tr>`, such as `phx-click` or `data-*` hooks."
-
-  attr :caption, :string,
-    default: nil,
-    doc: "Rendered as a native `<caption>`. Use markup mode for rich caption content."
-
-  attr :caption_side, :string,
-    default: "top",
-    values: ~w(top bottom),
-    doc: "Where the caption sits relative to the table."
-
-  attr :label, :string,
-    default: nil,
-    doc: "An accessible name for the table, applied as `aria-label`."
-
-  attr :labelledby, :string,
-    default: nil,
-    doc: "The id of an element that names the table, applied as `aria-labelledby`."
-
-  attr :loading, :boolean,
-    default: false,
-    doc:
-      "Marks the table busy, shows the loading line, and suppresses the empty row while the rows stay visible."
-
-  attr :loading_label, :string,
-    default: "Loading",
-    doc: "The status text announced while `loading` is true."
-
-  attr :empty_message, :string,
-    default: "No data",
-    doc: "The empty row text when the `:empty` slot is absent."
-
-  attr :action_label, :string,
-    default: "Actions",
-    doc: "The visually hidden header of the action column."
-
-  attr :on_sort, :string,
-    default: nil,
-    doc:
-      "The server event pushed when a sortable column header is activated. Required when any column sets `sortable`. The payload is `%{\"id\" => table_id, \"column\" => column_id, \"direction\" => \"asc\" | \"desc\"}`."
-
-  attr :selectable, :boolean,
-    default: false,
-    doc:
-      "Adds a leading checkbox column. Requires `row_id` for a list, and either `on_select` or `select_name`."
-
-  attr :selected, :any,
-    default: nil,
-    doc:
-      "The selected row ids, as a list or a `MapSet`. Ids are compared as strings. Only used when `selectable` is set."
-
-  attr :on_select, :string,
-    default: nil,
-    doc:
-      "The server event pushed when a row checkbox or the select-all checkbox changes. The row payload is `%{\"id\" => row_id, \"selected\" => boolean}`; the select-all payload adds `\"all\" => true`."
-
-  attr :select_name, :string,
-    default: nil,
-    doc:
-      "The form field name for the row checkboxes, such as `\"selected[]\"`. The submitted value is the row id."
-
-  attr :expandable, :boolean,
-    default: false,
-    doc:
-      "Adds a leading disclosure column. Requires a list `rows`, `row_id`, `on_expand`, and a `:detail` slot. Not supported with streams."
-
-  attr :expanded, :any,
-    default: nil,
-    doc:
-      "The expanded row ids, as a list or a `MapSet`. Ids are compared as strings. Only used when `expandable` is set."
-
-  attr :on_expand, :string,
-    default: nil,
-    doc:
-      "The server event pushed when a disclosure button is activated. The payload is `%{\"id\" => row_id, \"expanded\" => boolean}`."
-
-  attr :group_by, :fun,
-    default: nil,
-    doc:
-      "Receives the mapped row and returns a group key. Renders a `:group` header before each group. Grouped rows require a list."
-
-  attr :sticky, :boolean,
-    default: false,
-    doc:
-      "Keeps the header visible when the scroll container has a height constraint. Give the table's parent or root a bounded block size."
-
-  attr :bleed, :boolean,
-    default: false,
-    doc:
-      "Extends the row dividers through the parent's inline padding while keeping the first and last columns aligned with the content."
-
-  attr :focusable, :boolean,
-    default: true,
-    doc:
-      "Makes the scroll container a tab stop so a wide table can be scrolled from the keyboard. Set false when the table already contains enough focusable content."
-
-  attr :cols, :any, default: nil, doc: false
-
-  attr :actions, :any, default: nil, doc: false
-
-  attr :body_slot, :any, default: nil, doc: false
-
-  attr :details, :any, default: nil, doc: false
-
-  attr :groups, :any, default: nil, doc: false
-
-  attr :stacked, :boolean, default: false, doc: false
-
-  slot :col,
-    doc:
-      "A column in data mode. The slot body is the body cell and receives the row through `:let`." do
-    attr :label, :any,
-      doc: "The header content. A string is the common case; rendered content is allowed."
-
-    attr :id, :string,
-      doc: "A stable column id. Required for a sortable column; used as the `on_sort` payload."
-
-    attr :sortable, :boolean,
-      doc:
-        "Whether the column header renders a sort button. Requires an `id` and the table's `on_sort`."
-
-    attr :sorted, :boolean,
-      doc: "Whether this column is the currently sorted column. Defaults to `false`."
-
-    attr :direction, :string,
-      values: ~w(asc desc),
-      doc:
-        "The current sort direction for a sorted column. Defaults to `asc`. The next activation toggles it."
-
-    attr :visible, :boolean,
-      doc:
-        "Whether the column renders. Defaults to `true`. Hidden columns are excluded from the empty-state colspan."
-
-    attr :align, :string,
-      values: ~w(start center end),
-      doc: "The column alignment, applied to the header and body cells. Defaults to `start`."
-
-    attr :width, :string, doc: "The column inline size, as any CSS length or percentage."
-
-    attr :scope, :string,
-      values: ~w(col row),
-      doc: "Use `row` to render the body cell as a row header. Defaults to `col`."
-
-    attr :header_class, :any, doc: "Extra classes for the header cell."
-
-    attr :cell_class, :any, doc: "Extra classes for the body cell."
-
-    attr :header_attrs, :map, doc: "Arbitrary HTML attributes merged onto the header cell."
-
-    attr :cell_attrs, :map, doc: "Arbitrary HTML attributes merged onto every body cell."
-  end
-
-  slot :action,
-    doc:
-      "A trailing action cell per row. May be repeated; every entry receives the row through `:let`."
-
-  slot :empty, doc: "The content of the full-width empty cell."
-
-  slot :detail,
-    doc:
-      "The expanded content for a row. Receives the row through `:let`. Required when `expandable` is set."
-
-  slot :group,
-    doc:
-      "A group header rendered before each group when `group_by` is set. Receives `%{key: key, rows: mapped_rows}` through `:let`."
-
-  slot :footer, doc: "Raw `<tr>` content rendered inside a `<tfoot>`."
-
-  slot :inner_block,
-    doc:
-      "Markup mode: the native table content, including `thead`, `tbody`, `tfoot`, and rows. Ignored in data mode."
+  schema_attrs(:render,
+    attrs: [
+      %{name: :rest, type: :global, doc: "Additional HTML attributes for the scroll container."},
+      %{
+        name: :id,
+        type: :string,
+        default: nil,
+        doc:
+          "The body id in data mode (the stream target) and the root id in markup mode. A stream requires it."
+      },
+      %{
+        name: :rows,
+        type: :any,
+        default: nil,
+        doc:
+          "The data rows, as a list or a `Phoenix.LiveView.LiveStream`. Setting it selects data mode; omitting it selects markup mode."
+      },
+      %{
+        name: :row_id,
+        type: :fun,
+        default: nil,
+        doc:
+          "Receives the mapped row and returns its DOM id. Optional for a list, ignored for a stream."
+      },
+      %{
+        name: :row_item,
+        type: :fun,
+        default: nil,
+        doc:
+          "Maps each raw row before `row_id`, the column slots, and the row functions receive it."
+      },
+      %{
+        name: :row_click,
+        type: :fun,
+        default: nil,
+        doc:
+          "Receives the mapped row and returns a `JS` command applied to every body cell. Adds `data-interactive` to the row."
+      },
+      %{
+        name: :row_class,
+        type: :fun,
+        default: nil,
+        doc: "Receives the mapped row and returns extra classes for the `<tr>`."
+      },
+      %{
+        name: :row_attrs,
+        type: :fun,
+        default: nil,
+        doc:
+          "Receives the mapped row and returns a map merged onto the `<tr>`, such as `phx-click` or `data-*` hooks."
+      },
+      %{
+        name: :caption,
+        type: :string,
+        default: nil,
+        doc: "Rendered as a native `<caption>`. Use markup mode for rich caption content."
+      },
+      %{
+        name: :caption_side,
+        type: :string,
+        default: "top",
+        values: ~w(top bottom),
+        doc: "Where the caption sits relative to the table."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc: "An accessible name for the table, applied as `aria-label`."
+      },
+      %{
+        name: :labelledby,
+        type: :string,
+        default: nil,
+        doc: "The id of an element that names the table, applied as `aria-labelledby`."
+      },
+      %{
+        name: :loading,
+        type: :boolean,
+        default: false,
+        doc:
+          "Marks the table busy, shows the loading line, and suppresses the empty row while the rows stay visible."
+      },
+      %{
+        name: :loading_label,
+        type: :string,
+        default: "Loading",
+        doc: "The status text announced while `loading` is true."
+      },
+      %{
+        name: :empty_message,
+        type: :string,
+        default: "No data",
+        doc: "The empty row text when the `:empty` slot is absent."
+      },
+      %{
+        name: :action_label,
+        type: :string,
+        default: "Actions",
+        doc: "The visually hidden header of the action column."
+      },
+      %{
+        name: :on_sort,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed when a sortable column header is activated. Required when any column sets `sortable`. The payload is `%{\"id\" => table_id, \"column\" => column_id, \"direction\" => \"asc\" | \"desc\"}`."
+      },
+      %{
+        name: :selectable,
+        type: :boolean,
+        default: false,
+        doc:
+          "Adds a leading checkbox column. Requires `row_id` for a list, and either `on_select` or `select_name`."
+      },
+      %{
+        name: :selected,
+        type: :any,
+        default: nil,
+        doc:
+          "The selected row ids, as a list or a `MapSet`. Ids are compared as strings. Only used when `selectable` is set."
+      },
+      %{
+        name: :on_select,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed when a row checkbox or the select-all checkbox changes. The row payload is `%{\"id\" => row_id, \"selected\" => boolean}`; the select-all payload adds `\"all\" => true`."
+      },
+      %{
+        name: :select_name,
+        type: :string,
+        default: nil,
+        doc:
+          "The form field name for the row checkboxes, such as `\"selected[]\"`. The submitted value is the row id."
+      },
+      %{
+        name: :expandable,
+        type: :boolean,
+        default: false,
+        doc:
+          "Adds a leading disclosure column. Requires a list `rows`, `row_id`, `on_expand`, and a `:detail` slot. Not supported with streams."
+      },
+      %{
+        name: :expanded,
+        type: :any,
+        default: nil,
+        doc:
+          "The expanded row ids, as a list or a `MapSet`. Ids are compared as strings. Only used when `expandable` is set."
+      },
+      %{
+        name: :on_expand,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed when a disclosure button is activated. The payload is `%{\"id\" => row_id, \"expanded\" => boolean}`."
+      },
+      %{
+        name: :group_by,
+        type: :fun,
+        default: nil,
+        doc:
+          "Receives the mapped row and returns a group key. Renders a `:group` header before each group. Grouped rows require a list."
+      },
+      %{
+        name: :sticky,
+        type: :boolean,
+        default: false,
+        doc:
+          "Keeps the header visible when the scroll container has a height constraint. Give the table's parent or root a bounded block size."
+      },
+      %{
+        name: :bleed,
+        type: :boolean,
+        default: false,
+        doc:
+          "Extends the row dividers through the parent's inline padding while keeping the first and last columns aligned with the content."
+      },
+      %{
+        name: :focusable,
+        type: :boolean,
+        default: true,
+        doc:
+          "Makes the scroll container a tab stop so a wide table can be scrolled from the keyboard. Set false when the table already contains enough focusable content."
+      },
+      %{name: :cols, type: :any, default: nil, doc: false},
+      %{name: :actions, type: :any, default: nil, doc: false},
+      %{name: :body_slot, type: :any, default: nil, doc: false},
+      %{name: :details, type: :any, default: nil, doc: false},
+      %{name: :groups, type: :any, default: nil, doc: false},
+      %{name: :stacked, type: :boolean, default: false, doc: false}
+    ],
+    slots: [
+      %{
+        name: :col,
+        doc:
+          "A column in data mode. The slot body is the body cell and receives the row through `:let`.",
+        attrs: [
+          %{
+            name: :label,
+            type: :any,
+            doc: "The header content. A string is the common case; rendered content is allowed."
+          },
+          %{
+            name: :id,
+            type: :string,
+            doc:
+              "A stable column id. Required for a sortable column; used as the `on_sort` payload."
+          },
+          %{
+            name: :sortable,
+            type: :boolean,
+            doc:
+              "Whether the column header renders a sort button. Requires an `id` and the table's `on_sort`."
+          },
+          %{
+            name: :sorted,
+            type: :boolean,
+            doc: "Whether this column is the currently sorted column. Defaults to `false`."
+          },
+          %{
+            name: :direction,
+            type: :string,
+            values: ~w(asc desc),
+            doc:
+              "The current sort direction for a sorted column. Defaults to `asc`. The next activation toggles it."
+          },
+          %{
+            name: :visible,
+            type: :boolean,
+            doc:
+              "Whether the column renders. Defaults to `true`. Hidden columns are excluded from the empty-state colspan."
+          },
+          %{
+            name: :align,
+            type: :string,
+            values: ~w(start center end),
+            doc:
+              "The column alignment, applied to the header and body cells. Defaults to `start`."
+          },
+          %{
+            name: :width,
+            type: :string,
+            doc: "The column inline size, as any CSS length or percentage."
+          },
+          %{
+            name: :scope,
+            type: :string,
+            values: ~w(col row),
+            doc: "Use `row` to render the body cell as a row header. Defaults to `col`."
+          },
+          %{name: :header_class, type: :any, doc: "Extra classes for the header cell."},
+          %{name: :cell_class, type: :any, doc: "Extra classes for the body cell."},
+          %{
+            name: :header_attrs,
+            type: :map,
+            doc: "Arbitrary HTML attributes merged onto the header cell."
+          },
+          %{
+            name: :cell_attrs,
+            type: :map,
+            doc: "Arbitrary HTML attributes merged onto every body cell."
+          }
+        ]
+      },
+      %{
+        name: :action,
+        doc:
+          "A trailing action cell per row. May be repeated; every entry receives the row through `:let`."
+      },
+      %{name: :empty, doc: "The content of the full-width empty cell."},
+      %{
+        name: :detail,
+        doc:
+          "The expanded content for a row. Receives the row through `:let`. Required when `expandable` is set."
+      },
+      %{
+        name: :group,
+        doc:
+          "A group header rendered before each group when `group_by` is set. Receives `%{key: key, rows: mapped_rows}` through `:let`."
+      },
+      %{name: :footer, doc: "Raw `<tr>` content rendered inside a `<tfoot>`."},
+      %{
+        name: :inner_block,
+        doc:
+          "Markup mode: the native table content, including `thead`, `tbody`, `tfoot`, and rows. Ignored in data mode."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do
@@ -1098,7 +1103,7 @@ defmodule FlintUI.Base.Table do
 
     if rows? and visible_cols == [] and not action? do
       raise ArgumentError,
-            "FlintUI.table/1 data mode requires at least one visible :col slot (or an :action slot)"
+            "FlintUI.Base.table/1 data mode requires at least one visible :col slot (or an :action slot)"
     end
 
     validate_sorting!(visible_cols, assigns)
@@ -1116,7 +1121,7 @@ defmodule FlintUI.Base.Table do
 
     if rows? and present?(body_content) do
       raise ArgumentError,
-            "FlintUI.table/1 accepts either rows or default table markup, not both"
+            "FlintUI.Base.table/1 accepts either rows or default table markup, not both"
     end
 
     empty_slot = render_slots(assigns, assigns.empty)
@@ -1289,7 +1294,7 @@ defmodule FlintUI.Base.Table do
           {@body_content}
         <% end %>
       </table>
-      <div :if={@loading? and not @rows?} data-part="loading" aria-hidden="true">
+      <div :if={@loading? and not @rows?} {@flint_parts[:loading]}>
         <div {@flint_parts[:loading_bar]}></div>
       </div>
       <span :if={@loading?} {@flint_parts[:status]} role="status">{@loading_label}</span>
@@ -1391,17 +1396,17 @@ defmodule FlintUI.Base.Table do
 
     if sortable_cols != [] and is_nil(assigns.on_sort) do
       raise ArgumentError,
-            "FlintUI.table/1 requires on_sort when a column is sortable"
+            "FlintUI.Base.table/1 requires on_sort when a column is sortable"
     end
 
     if Enum.any?(sortable_cols, &is_nil(&1[:id])) do
       raise ArgumentError,
-            "FlintUI.table/1 requires a column id for every sortable column"
+            "FlintUI.Base.table/1 requires a column id for every sortable column"
     end
 
     if length(sorted_cols) > 1 do
       raise ArgumentError,
-            "FlintUI.table/1 supports one sorted column at a time"
+            "FlintUI.Base.table/1 supports one sorted column at a time"
     end
   end
 
@@ -1412,11 +1417,11 @@ defmodule FlintUI.Base.Table do
 
       not stream? and is_nil(row_id_fun) ->
         raise ArgumentError,
-              "FlintUI.table/1 requires row_id when selectable is set on a list"
+              "FlintUI.Base.table/1 requires row_id when selectable is set on a list"
 
       is_nil(assigns.on_select) and is_nil(assigns.select_name) ->
         raise ArgumentError,
-              "FlintUI.table/1 requires on_select or select_name when selectable is set"
+              "FlintUI.Base.table/1 requires on_select or select_name when selectable is set"
 
       true ->
         :ok
@@ -1430,18 +1435,18 @@ defmodule FlintUI.Base.Table do
 
       stream? ->
         raise ArgumentError,
-              "FlintUI.table/1 does not support expandable rows with a stream; use a list"
+              "FlintUI.Base.table/1 does not support expandable rows with a stream; use a list"
 
       is_nil(row_id_fun) ->
-        raise ArgumentError, "FlintUI.table/1 requires row_id when expandable is set"
+        raise ArgumentError, "FlintUI.Base.table/1 requires row_id when expandable is set"
 
       details == [] ->
         raise ArgumentError,
-              "FlintUI.table/1 requires a :detail slot when expandable is set"
+              "FlintUI.Base.table/1 requires a :detail slot when expandable is set"
 
       is_nil(assigns.on_expand) ->
         raise ArgumentError,
-              "FlintUI.table/1 requires on_expand when expandable is set"
+              "FlintUI.Base.table/1 requires on_expand when expandable is set"
 
       true ->
         :ok
@@ -1455,11 +1460,11 @@ defmodule FlintUI.Base.Table do
 
       stream? ->
         raise ArgumentError,
-              "FlintUI.table/1 does not support grouped rows with a stream; use a list"
+              "FlintUI.Base.table/1 does not support grouped rows with a stream; use a list"
 
       group_slots == [] ->
         raise ArgumentError,
-              "FlintUI.table/1 requires a :group slot when group_by is set"
+              "FlintUI.Base.table/1 requires a :group slot when group_by is set"
 
       true ->
         :ok
@@ -1494,7 +1499,7 @@ defmodule FlintUI.Base.Table do
 
     if is_nil(dom_id) and (assigns.selectable or assigns.expandable) do
       raise ArgumentError,
-            "FlintUI.table/1 requires row_id/1 to return a non-nil id for selectable or expandable rows"
+            "FlintUI.Base.table/1 requires row_id/1 to return a non-nil id for selectable or expandable rows"
     end
 
     dom_id
@@ -1507,7 +1512,7 @@ defmodule FlintUI.Base.Table do
 
     if is_nil(dom_id) and (assigns.selectable? or assigns.expandable?) do
       raise ArgumentError,
-            "FlintUI.table/1 requires row_id/1 to return a non-nil id for selectable or expandable rows"
+            "FlintUI.Base.table/1 requires row_id/1 to return a non-nil id for selectable or expandable rows"
     end
 
     dom_id
@@ -1554,7 +1559,7 @@ defmodule FlintUI.Base.Table do
 
   defp normalize_ids(other) do
     raise ArgumentError,
-          "FlintUI.table/1 expects selected and expanded to be a list or MapSet, got: #{inspect(other)}"
+          "FlintUI.Base.table/1 expects selected and expanded to be a list or MapSet, got: #{inspect(other)}"
   end
 
   defp aria_sort(true, "desc"), do: "descending"

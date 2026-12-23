@@ -61,6 +61,125 @@ defmodule FlintUI.Base.Radio do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "radio", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the radio root."},
+        %{name: "[data-disabled]", value: "boolean", doc: "Present when the radio is disabled."},
+        %{
+          name: "[data-invalid]",
+          value: "boolean",
+          doc: "Present when the radio has at least one error."
+        },
+        %{name: "[data-required]", value: "boolean", doc: "Present when the radio is required."}
+      ],
+      label_group: [
+        %{
+          name: "[data-part]",
+          value: "label_group",
+          doc: "Wraps the label and its description so the label stack has its own rhythm."
+        }
+      ],
+      label: [
+        %{
+          name: "[data-part]",
+          value: "label",
+          doc:
+            "The clickable label. It wraps the indicator and the label text, and names the native control."
+        },
+        %{name: "for", value: "string", doc: "The control id, when one is present."}
+      ],
+      indicator: [
+        %{
+          name: "[data-part]",
+          value: "indicator",
+          doc:
+            "The decorative circle around the native input. The theme paints the circle and dot; the native input stays focusable above it."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The indicator is decorative; the native radio carries the semantics."
+        }
+      ],
+      control: [
+        %{name: "[data-part]", value: "control", doc: "The native radio input."},
+        %{name: "type", value: "\"radio\"", doc: "The native radio type."},
+        %{
+          name: "id",
+          value: "string",
+          doc: "The control id, derived from the field when one is not passed."
+        },
+        %{name: "name", value: "string", doc: "The form parameter name shared by the group."},
+        %{
+          name: "value",
+          value: "string",
+          doc: "The value submitted while this radio is selected."
+        },
+        %{name: "checked", value: "boolean", doc: "Present while this radio is selected."},
+        %{name: "aria-invalid", value: "\"true\"", doc: "Set when the radio has errors."},
+        %{
+          name: "aria-describedby",
+          value: "string",
+          doc: "The description and error message ids, appended to a caller-supplied value."
+        }
+      ],
+      label_text: [
+        %{
+          name: "[data-part]",
+          value: "label_text",
+          doc: "The label and sublabel wrapper next to the indicator."
+        }
+      ],
+      sublabel: [
+        %{
+          name: "[data-part]",
+          value: "sublabel",
+          doc: "A short qualifier shown beside the label, such as `Recommended`."
+        }
+      ],
+      description: [
+        %{
+          name: "[data-part]",
+          value: "description",
+          doc: "Explanatory text shown below the control and exposed through `aria-describedby`."
+        },
+        %{name: "id", value: "string", doc: "The description id, derived from the control id."}
+      ],
+      error: [
+        %{
+          name: "[data-part]",
+          value: "error",
+          doc:
+            "One error message. Each message carries its own id and is exposed through `aria-describedby`."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The error id, derived from the control id and the message index."
+        }
+      ],
+      error_icon: [
+        %{
+          name: "[data-part]",
+          value: "error_icon",
+          doc: "The decorative warning icon that precedes each error message."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The icon is decorative; the error text carries the message."
+        }
+      ]
+    ],
+    states: [
+      {"disabled", attr: "[data-disabled]", doc: "The radio is disabled."},
+      {"invalid", attr: "[data-invalid]", doc: "The radio has at least one error."},
+      {"required", attr: "[data-required]", doc: "The radio is required."}
+    ]
+  ]
+
   alias FlintUI.Field
 
   @impl true
@@ -71,168 +190,6 @@ defmodule FlintUI.Base.Radio do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "radio",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the radio root."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the radio is disabled."
-        },
-        %Meta.PartAttr{
-          name: "[data-invalid]",
-          value: "boolean",
-          description: "Present when the radio has at least one error."
-        },
-        %Meta.PartAttr{
-          name: "[data-required]",
-          value: "boolean",
-          description: "Present when the radio is required."
-        }
-      ],
-      label_group: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_group",
-          description:
-            "Wraps the label and its description so the label stack has its own rhythm."
-        }
-      ],
-      label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label",
-          description:
-            "The clickable label. It wraps the indicator and the label text, and names the native control."
-        },
-        %Meta.PartAttr{
-          name: "for",
-          value: "string",
-          description: "The control id, when one is present."
-        }
-      ],
-      indicator: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "indicator",
-          description:
-            "The decorative circle around the native input. The theme paints the circle and dot; the native input stays focusable above it."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The indicator is decorative; the native radio carries the semantics."
-        }
-      ],
-      control: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "control",
-          description: "The native radio input."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: ~s("radio"),
-          description: "The native radio type."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The control id, derived from the field when one is not passed."
-        },
-        %Meta.PartAttr{
-          name: "name",
-          value: "string",
-          description: "The form parameter name shared by the group."
-        },
-        %Meta.PartAttr{
-          name: "value",
-          value: "string",
-          description: "The value submitted while this radio is selected."
-        },
-        %Meta.PartAttr{
-          name: "checked",
-          value: "boolean",
-          description: "Present while this radio is selected."
-        },
-        %Meta.PartAttr{
-          name: "aria-invalid",
-          value: ~s("true"),
-          description: "Set when the radio has errors."
-        },
-        %Meta.PartAttr{
-          name: "aria-describedby",
-          value: "string",
-          description:
-            "The description and error message ids, appended to a caller-supplied value."
-        }
-      ],
-      label_text: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_text",
-          description: "The label and sublabel wrapper next to the indicator."
-        }
-      ],
-      sublabel: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "sublabel",
-          description: "A short qualifier shown beside the label, such as `Recommended`."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description:
-            "Explanatory text shown below the control and exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The description id, derived from the control id."
-        }
-      ],
-      error: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error",
-          description:
-            "One error message. Each message carries its own id and is exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The error id, derived from the control id and the message index."
-        }
-      ],
-      error_icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error_icon",
-          description: "The decorative warning icon that precedes each error message."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The icon is decorative; the error text carries the message."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -250,27 +207,6 @@ defmodule FlintUI.Base.Radio do
         keys: "Arrow keys",
         description:
           "Move focus within a group of radios that share a name, and select the newly focused radio."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "disabled",
-        description: "The radio is disabled.",
-        selector: ~s([data-element="radio"][data-disabled])
-      },
-      %Meta.State{
-        name: "invalid",
-        description: "The radio has at least one error.",
-        selector: ~s([data-element="radio"][data-invalid])
-      },
-      %Meta.State{
-        name: "required",
-        description: "The radio is required.",
-        selector: ~s([data-element="radio"][data-required])
       }
     ]
   end
@@ -322,64 +258,77 @@ defmodule FlintUI.Base.Radio do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  # The styled wrapper puts its presentational hooks, and the raw color's inline
-  # inputs, on the radio root while the caller's global attributes stay on the
-  # native control. This connector is internal.
-  attr :root_attrs, :map, default: %{}, doc: false
-
-  # The styled wrapper and `radio_group` pass already-rendered custom label
-  # content here so an empty default slot cannot override `label`.
-  attr :label_content, :any, default: nil, doc: false
-
-  attr :id, :any, default: nil, doc: "The control id. Derived from `field` when omitted."
-
-  attr :name, :any,
-    doc: "The form parameter name shared by the group. Derived from `field` when omitted."
-
-  attr :label, :string, default: nil, doc: "The radio label."
-
-  attr :sublabel, :string,
-    default: nil,
-    doc: "A short qualifier shown beside the label, such as `Recommended`."
-
-  attr :value, :any,
-    required: true,
-    doc:
-      "The value this radio submits, and the value compared with the field's current selection."
-
-  attr :checked, :boolean,
-    doc: "The selected state. When set, it wins over the field's current selection."
-
-  attr :field, Phoenix.HTML.FormField,
-    doc: "A form field struct retrieved from the form, for example `@form[:plan]`."
-
-  attr :errors, :list,
-    default: [],
-    doc:
-      "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
-
-  attr :description, :string,
-    default: nil,
-    doc: "Explanatory text shown below the radio and linked with `aria-describedby`."
-
-  attr :disabled, :boolean,
-    default: false,
-    doc: "Whether the radio is disabled."
-
-  attr :required, :boolean,
-    default: false,
-    doc: "Whether the radio is required."
-
-  attr :class, :any, default: nil, doc: "Additional classes for the radio root."
-
-  attr :rest, :global,
-    include: ~w(autofocus form tabindex),
-    doc: "Additional HTML and LiveView attributes, rendered on the native radio."
-
-  slot :inner_block,
-    doc: "Custom label content. Takes precedence over `label`."
+  schema_attrs(:render,
+    attrs: [
+      # The styled wrapper puts its presentational hooks, and the raw color's inline
+      # inputs, on the radio root while the caller's global attributes stay on the
+      # native control. This connector is internal.
+      %{name: :root_attrs, type: :map, default: %{}, doc: false},
+      # The styled wrapper and `radio_group` pass already-rendered custom label
+      # content here so an empty default slot cannot override `label`.
+      %{name: :label_content, type: :any, default: nil, doc: false},
+      %{
+        name: :id,
+        type: :any,
+        default: nil,
+        doc: "The control id. Derived from `field` when omitted."
+      },
+      %{
+        name: :name,
+        type: :any,
+        doc: "The form parameter name shared by the group. Derived from `field` when omitted."
+      },
+      %{name: :label, type: :string, default: nil, doc: "The radio label."},
+      %{
+        name: :sublabel,
+        type: :string,
+        default: nil,
+        doc: "A short qualifier shown beside the label, such as `Recommended`."
+      },
+      %{
+        name: :value,
+        type: :any,
+        required: true,
+        doc:
+          "The value this radio submits, and the value compared with the field's current selection."
+      },
+      %{
+        name: :checked,
+        type: :boolean,
+        doc: "The selected state. When set, it wins over the field's current selection."
+      },
+      %{
+        name: :field,
+        type: Phoenix.HTML.FormField,
+        doc: "A form field struct retrieved from the form, for example `@form[:plan]`."
+      },
+      %{
+        name: :errors,
+        type: :list,
+        default: [],
+        doc:
+          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+      },
+      %{
+        name: :description,
+        type: :string,
+        default: nil,
+        doc: "Explanatory text shown below the radio and linked with `aria-describedby`."
+      },
+      %{name: :disabled, type: :boolean, default: false, doc: "Whether the radio is disabled."},
+      %{name: :required, type: :boolean, default: false, doc: "Whether the radio is required."},
+      %{name: :class, type: :any, default: nil, doc: "Additional classes for the radio root."},
+      %{
+        name: :rest,
+        type: :global,
+        include: ~w(autofocus form tabindex),
+        doc: "Additional HTML and LiveView attributes, rendered on the native radio."
+      }
+    ],
+    slots: [
+      %{name: :inner_block, doc: "Custom label content. Takes precedence over `label`."}
+    ]
+  )
 
   @impl true
   def render(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do

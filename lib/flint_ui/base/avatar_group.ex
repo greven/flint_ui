@@ -6,10 +6,10 @@ defmodule FlintUI.Base.AvatarGroup do
   children, but it does not inspect or change them. Pass avatars directly as
   children:
 
-      <FlintUI.avatar_group label="Project members">
-        <FlintUI.avatar src={@ana.avatar_url} alt={@ana.name} />
-        <FlintUI.avatar src={@bo.avatar_url} alt={@bo.name} />
-      </FlintUI.avatar_group>
+      <FlintUI.Base.avatar_group label="Project members">
+        <FlintUI.Base.avatar src={@ana.avatar_url} alt={@ana.name} />
+        <FlintUI.Base.avatar src={@bo.avatar_url} alt={@bo.name} />
+      </FlintUI.Base.avatar_group>
 
   The generated styled component adds the overlap, size cascade, and optional
   surface ring. Overflow is caller-controlled: render an extra avatar with
@@ -29,6 +29,25 @@ defmodule FlintUI.Base.AvatarGroup do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "avatar_group", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the root element."},
+        %{
+          name: "role",
+          value: "\"group\"",
+          doc: "Set to `\"group\"` when `label` is given, unless a `role` is passed explicitly."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name, present when `label` is set."
+        }
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -37,35 +56,6 @@ defmodule FlintUI.Base.AvatarGroup do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "avatar_group",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the root element."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("group"),
-          description:
-            "Set to `\"group\"` when `label` is given, unless a `role` is passed explicitly."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name, present when `label` is set."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -82,19 +72,32 @@ defmodule FlintUI.Base.AvatarGroup do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :as, :string, default: "span", doc: "The HTML element to render the group as."
-
-  attr :label, :string,
-    default: nil,
-    doc: "An accessible name for the group. When set, the group is exposed with the `group` role."
-
-  attr :rest, :global,
-    doc:
-      "Additional HTML attributes. If you pass `role=\"group\"` yourself, the accessible name still comes from `label`."
-
-  slot :inner_block, required: true, doc: "The avatars to arrange."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :as,
+        type: :string,
+        default: "span",
+        doc: "The HTML element to render the group as."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc:
+          "An accessible name for the group. When set, the group is exposed with the `group` role."
+      },
+      %{
+        name: :rest,
+        type: :global,
+        doc:
+          "Additional HTML attributes. If you pass `role=\"group\"` yourself, the accessible name still comes from `label`."
+      }
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The avatars to arrange."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

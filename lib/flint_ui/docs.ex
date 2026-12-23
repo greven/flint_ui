@@ -19,7 +19,7 @@ defmodule FlintUI.Docs do
   Whether a component is hidden from the component catalog and its docs.
 
   A hidden component remains part of `FlintUI.components/0` and can be
-  generated with `mix flint.add`; it is only withheld from the docs surface.
+  ejected with `mix flint.add`; it is only withheld from the docs surface.
   """
   def hidden?(component) when is_atom(component), do: component in @hidden
 
@@ -34,7 +34,7 @@ defmodule FlintUI.Docs do
   def grouped_components do
     types = FlintUI.Meta.types()
 
-    FlintUI.components()
+    FlintUI.Base.components()
     |> Enum.reject(&hidden?/1)
     |> Enum.group_by(&meta(&1).type)
     |> Enum.sort_by(fn {type, _} -> Enum.find_index(types, &(&1 == type)) || length(types) end)
@@ -468,13 +468,13 @@ defmodule FlintUI.Docs do
   # them alongside the component identity.
   defp styled_root_selector(component) do
     markers =
-      case FlintUI.Styled.get(component) do
+      case FlintUI.Registry.get(component) do
         nil ->
           []
 
         entry ->
           entry.primitives
-          |> Enum.map(&FlintUI.Styled.get_primitive/1)
+          |> Enum.map(&FlintUI.Registry.get_primitive/1)
           |> Enum.reject(&is_nil/1)
           |> Enum.map(&"[#{&1.marker}]")
       end
@@ -487,14 +487,14 @@ defmodule FlintUI.Docs do
   styled entry.
   """
   def related(component) when is_atom(component) do
-    entry_relations(component, &FlintUI.Styled.Entry.related/1)
+    entry_relations(component, &FlintUI.Registry.Entry.related/1)
   end
 
   @doc """
   Returns the related components nested under a component in the docs sidebar.
   """
   def nav_related(component) when is_atom(component) do
-    entry_relations(component, &FlintUI.Styled.Entry.nav_related/1)
+    entry_relations(component, &FlintUI.Registry.Entry.nav_related/1)
   end
 
   @doc """
@@ -502,11 +502,11 @@ defmodule FlintUI.Docs do
   entry.
   """
   def dependencies(component) when is_atom(component) do
-    entry_relations(component, &FlintUI.Styled.Entry.dependencies/1)
+    entry_relations(component, &FlintUI.Registry.Entry.dependencies/1)
   end
 
   defp entry_relations(component, fun) do
-    case FlintUI.Styled.get(component) do
+    case FlintUI.Registry.get(component) do
       nil -> []
       entry -> fun.(entry)
     end

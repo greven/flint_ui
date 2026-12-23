@@ -3,10 +3,11 @@ defmodule FlintUI.Base.RelativeTimeTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -107,5 +108,21 @@ defmodule FlintUI.Base.RelativeTimeTest do
 
     assert TestDOM.text(document, ~s([data-element="relative_time"])) == "2 weeks ago"
     assert html |> LazyHTML.from_fragment() |> LazyHTML.text() |> String.trim() == "2 weeks ago."
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.default/1, ["class"]},
+      {&TestComponent.with_format/1, ["class"]},
+      {&TestComponent.with_numeric/1, ["class"]},
+      {&TestComponent.future/1, ["class"]},
+      {&TestComponent.with_locale/1, ["class"]},
+      {&TestComponent.paragraph/1, ["class"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.RelativeTime, document, ignore: ignore)
+    end
   end
 end

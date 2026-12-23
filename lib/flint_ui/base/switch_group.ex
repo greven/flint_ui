@@ -42,6 +42,97 @@ defmodule FlintUI.Base.SwitchGroup do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "switch_group", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc: "Identifies the group root, rendered as a native `fieldset`."
+        },
+        %{
+          name: "[data-disabled]",
+          value: "boolean",
+          doc: "Present when the whole group is disabled."
+        },
+        %{
+          name: "[data-invalid]",
+          value: "boolean",
+          doc: "Present when the group has at least one error."
+        },
+        %{name: "[data-required]", value: "boolean", doc: "Present when the group is required."},
+        %{
+          name: "aria-required",
+          value: "\"true\"",
+          doc: "Exposes the required state to assistive technology."
+        },
+        %{
+          name: "aria-invalid",
+          value: "\"true\"",
+          doc: "Exposes the invalid state to assistive technology."
+        },
+        %{
+          name: "aria-describedby",
+          value: "string",
+          doc: "The description and error message ids."
+        }
+      ],
+      label: [
+        %{
+          name: "[data-part]",
+          value: "label",
+          doc: "The group label, rendered as a native `legend`."
+        }
+      ],
+      options: [
+        %{
+          name: "[data-part]",
+          value: "options",
+          doc: "The wrapper that lays out the switch options."
+        }
+      ],
+      description: [
+        %{
+          name: "[data-part]",
+          value: "description",
+          doc: "Explanatory text shown below the label and exposed through `aria-describedby`."
+        },
+        %{name: "id", value: "string", doc: "The description id, derived from the group id."}
+      ],
+      error: [
+        %{
+          name: "[data-part]",
+          value: "error",
+          doc:
+            "One group error message. Each message carries its own id and is exposed through `aria-describedby`."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The error id, derived from the group id and the message index."
+        }
+      ],
+      error_icon: [
+        %{
+          name: "[data-part]",
+          value: "error_icon",
+          doc: "The decorative warning icon that precedes each error message."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The icon is decorative; the error text carries the message."
+        }
+      ]
+    ],
+    states: [
+      {"disabled", attr: "[data-disabled]", doc: "The whole group is disabled."},
+      {"invalid", attr: "[data-invalid]", doc: "The group has at least one error."},
+      {"required", attr: "[data-required]", doc: "The group is required."}
+    ]
+  ]
+
   alias FlintUI.Field
 
   @impl true
@@ -55,91 +146,6 @@ defmodule FlintUI.Base.SwitchGroup do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "switch_group",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the group root, rendered as a native `fieldset`."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the whole group is disabled."
-        },
-        %Meta.PartAttr{
-          name: "[data-invalid]",
-          value: "boolean",
-          description: "Present when the group has at least one error."
-        },
-        %Meta.PartAttr{
-          name: "[data-required]",
-          value: "boolean",
-          description: "Present when the group is required."
-        }
-      ],
-      label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label",
-          description: "The group label, rendered as a native `legend`."
-        }
-      ],
-      options: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "options",
-          description: "The wrapper that lays out the switch options."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description:
-            "Explanatory text shown below the label and exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The description id, derived from the group id."
-        }
-      ],
-      error: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error",
-          description:
-            "One group error message. Each message carries its own id and is exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The error id, derived from the group id and the message index."
-        }
-      ],
-      error_icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error_icon",
-          description: "The decorative warning icon that precedes each error message."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The icon is decorative; the error text carries the message."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def keyboard do
     [
       %Meta.Keyboard{
@@ -149,27 +155,6 @@ defmodule FlintUI.Base.SwitchGroup do
       %Meta.Keyboard{
         keys: "Space",
         description: "Toggles the focused switch."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "disabled",
-        description: "The whole group is disabled.",
-        selector: ~s([data-element="switch_group"][data-disabled])
-      },
-      %Meta.State{
-        name: "invalid",
-        description: "The group has at least one error.",
-        selector: ~s([data-element="switch_group"][data-invalid])
-      },
-      %Meta.State{
-        name: "required",
-        description: "The group is required.",
-        selector: ~s([data-element="switch_group"][data-required])
       }
     ]
   end
@@ -196,71 +181,105 @@ defmodule FlintUI.Base.SwitchGroup do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  # The styled wrapper puts its presentational hooks on the group root and the
-  # nested switch roots. These connectors are internal.
-  attr :root_attrs, :map, default: %{}, doc: false
-
-  attr :item_attrs, :map, default: %{}, doc: false
-
-  attr :id, :any, default: nil, doc: "The group id. Derives the description and error ids."
-
-  attr :label, :string, default: nil, doc: "The group label, rendered as a `legend`."
-
-  attr :description, :string,
-    default: nil,
-    doc: "Explanatory text shown below the group label and linked with `aria-describedby`."
-
-  attr :errors, :list,
-    default: [],
-    doc: "Group error messages, as translated strings or raw `{message, options}` tuples."
-
-  attr :disabled, :boolean,
-    default: false,
-    doc: "Whether the whole group is disabled."
-
-  attr :required, :boolean,
-    default: false,
-    doc:
-      "Whether the group is required. Exposed as `aria-required`; validate the rule on the server."
-
-  attr :class, :any, default: nil, doc: "Additional classes for the group root."
-
-  attr :rest, :global,
-    include: ~w(form),
-    doc:
-      "Additional HTML and LiveView attributes, rendered on the group root. A `form` attribute is forwarded to the options."
-
-  slot :switch,
-    required: true,
-    doc:
-      "One switch in the group. The inner block, when present, replaces the default label content." do
-    attr :field, :any,
-      doc: "A `Phoenix.HTML.FormField` for this switch. Supplies its id, name, and current value."
-
-    attr :name, :any, doc: "The form parameter name, used when `field` is not given."
-
-    attr :id, :any,
-      doc: "The switch id. Derived from `field`, or from the group id and option index."
-
-    attr :value, :any,
-      doc:
-        "The current value, compared with the switch's checked value. Derived from `field` when omitted."
-
-    attr :checked, :boolean, doc: "The checked state. When set, it wins over `value`."
-
-    attr :label, :string, doc: "The switch label."
-
-    attr :sublabel, :string,
-      doc: "A short qualifier shown beside the label, such as `Recommended`."
-
-    attr :description, :string, doc: "Explanatory text shown below the switch."
-
-    attr :disabled, :boolean, doc: "Whether this switch alone is disabled."
-
-    attr :class, :any, doc: "Additional classes for this switch root."
-  end
+  schema_attrs(:render,
+    attrs: [
+      # The styled wrapper puts its presentational hooks on the group root and the
+      # nested switch roots. These connectors are internal.
+      %{name: :root_attrs, type: :map, default: %{}, doc: false},
+      %{name: :item_attrs, type: :map, default: %{}, doc: false},
+      %{
+        name: :id,
+        type: :any,
+        default: nil,
+        doc: "The group id. Derives the description and error ids."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc: "The group label, rendered as a `legend`."
+      },
+      %{
+        name: :description,
+        type: :string,
+        default: nil,
+        doc: "Explanatory text shown below the group label and linked with `aria-describedby`."
+      },
+      %{
+        name: :errors,
+        type: :list,
+        default: [],
+        doc: "Group error messages, as translated strings or raw `{message, options}` tuples."
+      },
+      %{
+        name: :disabled,
+        type: :boolean,
+        default: false,
+        doc: "Whether the whole group is disabled."
+      },
+      %{
+        name: :required,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the group is required. Exposed as `aria-required`; validate the rule on the server."
+      },
+      %{name: :class, type: :any, default: nil, doc: "Additional classes for the group root."},
+      %{
+        name: :rest,
+        type: :global,
+        include: ~w(form),
+        doc:
+          "Additional HTML and LiveView attributes, rendered on the group root. A `form` attribute is forwarded to the options."
+      }
+    ],
+    slots: [
+      %{
+        name: :switch,
+        required: true,
+        doc:
+          "One switch in the group. The inner block, when present, replaces the default label content.",
+        attrs: [
+          %{
+            name: :field,
+            type: :any,
+            doc:
+              "A `Phoenix.HTML.FormField` for this switch. Supplies its id, name, and current value."
+          },
+          %{
+            name: :name,
+            type: :any,
+            doc: "The form parameter name, used when `field` is not given."
+          },
+          %{
+            name: :id,
+            type: :any,
+            doc: "The switch id. Derived from `field`, or from the group id and option index."
+          },
+          %{
+            name: :value,
+            type: :any,
+            doc:
+              "The current value, compared with the switch's checked value. Derived from `field` when omitted."
+          },
+          %{
+            name: :checked,
+            type: :boolean,
+            doc: "The checked state. When set, it wins over `value`."
+          },
+          %{name: :label, type: :string, doc: "The switch label."},
+          %{
+            name: :sublabel,
+            type: :string,
+            doc: "A short qualifier shown beside the label, such as `Recommended`."
+          },
+          %{name: :description, type: :string, doc: "Explanatory text shown below the switch."},
+          %{name: :disabled, type: :boolean, doc: "Whether this switch alone is disabled."},
+          %{name: :class, type: :any, doc: "Additional classes for this switch root."}
+        ]
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do

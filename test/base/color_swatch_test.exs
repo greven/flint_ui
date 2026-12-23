@@ -3,10 +3,11 @@ defmodule FlintUI.Base.ColorSwatchTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -128,5 +129,34 @@ defmodule FlintUI.Base.ColorSwatchTest do
 
     assert style["--fl-color-swatch-color"] == "#1D72FE"
     assert style["margin"] == "1rem"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.default/1, []},
+      {&TestComponent.colored/1, []},
+      {&TestComponent.with_content/1, []},
+      {&TestComponent.copyable/1, []},
+      {&TestComponent.copyable_with_value/1, []},
+      {&TestComponent.copyable_with_label/1, []},
+      {&TestComponent.copyable_with_aria_label/1, []},
+      {&TestComponent.with_style/1, []}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.ColorSwatch, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    color_swatch = FlintUI.Base.ColorSwatch
+
+    # success and error are set by the bundled script, never server-rendered
+    for fun <- [&TestComponent.default/1, &TestComponent.copyable/1] do
+      document = render(fun)
+      PartsContract.assert_state(color_swatch, document, "success", false)
+      PartsContract.assert_state(color_swatch, document, "error", false)
+    end
   end
 end

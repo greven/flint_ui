@@ -9,9 +9,9 @@ defmodule FlintUI.Styled.AccordionTest do
       def defaults(assigns) do
         ~H"""
         <.accordion id="faq">
-          <FlintUI.accordion_item id="one" label="One">
+          <FlintUI.Base.accordion_item id="one" label="One">
             <:panel>Body</:panel>
-          </FlintUI.accordion_item>
+          </FlintUI.Base.accordion_item>
         </.accordion>
         """
       end
@@ -27,9 +27,9 @@ defmodule FlintUI.Styled.AccordionTest do
           transition={false}
           duration={350}
         >
-          <FlintUI.accordion_item id="one" label="One">
+          <FlintUI.Base.accordion_item id="one" label="One">
             <:panel>Body</:panel>
-          </FlintUI.accordion_item>
+          </FlintUI.Base.accordion_item>
         </.accordion>
         """
       end

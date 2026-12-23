@@ -51,6 +51,38 @@ defmodule FlintUI.Base.Separator do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "separator", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the separator root element."},
+        %{
+          name: "[data-orientation]",
+          value: "\"horizontal\" | \"vertical\"",
+          doc: "The line direction, for styling."
+        },
+        %{
+          name: "role",
+          value: "\"separator\" | \"none\"",
+          doc: "Exposes the static separator role, or `none` when `decorative` is true."
+        },
+        %{
+          name: "aria-orientation",
+          value: "vertical",
+          doc:
+            "Present only on a non-decorative vertical separator; horizontal is the role default."
+        }
+      ],
+      content: [
+        %{
+          name: "[data-part]",
+          value: "content",
+          doc: "Identifies the content wrapper rendered only when the default slot has content."
+        }
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -59,48 +91,6 @@ defmodule FlintUI.Base.Separator do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "separator",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the separator root element."
-        },
-        %Meta.PartAttr{
-          name: "[data-orientation]",
-          value: ~s("horizontal" | "vertical"),
-          description: "The line direction, for styling."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("separator" | "none"),
-          description: "Exposes the static separator role, or `none` when `decorative` is true."
-        },
-        %Meta.PartAttr{
-          name: "aria-orientation",
-          value: "vertical",
-          description:
-            "Present only on a non-decorative vertical separator; horizontal is the role default."
-        }
-      ],
-      content: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "content",
-          description:
-            "Identifies the content wrapper rendered only when the default slot has content."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -120,28 +110,39 @@ defmodule FlintUI.Base.Separator do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :as, :string,
-    default: "div",
-    doc:
-      "The HTML element to render the separator as. Use `hr` for a thematic break; a void element cannot carry content."
-
-  attr :orientation, :string,
-    default: "horizontal",
-    values: ~w(horizontal vertical),
-    doc: "The direction of the line."
-
-  attr :decorative, :boolean,
-    default: false,
-    doc:
-      "Whether the separator is purely visual. When true, the root renders `role=\"none\"` and drops `aria-orientation`."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block,
-    doc:
-      "Optional content rendered between the lines, such as a label. The styled wrapper supplies it from its default slot, `label`, or `icon`."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :as,
+        type: :string,
+        default: "div",
+        doc:
+          "The HTML element to render the separator as. Use `hr` for a thematic break; a void element cannot carry content."
+      },
+      %{
+        name: :orientation,
+        type: :string,
+        default: "horizontal",
+        values: ~w(horizontal vertical),
+        doc: "The direction of the line."
+      },
+      %{
+        name: :decorative,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the separator is purely visual. When true, the root renders `role=\"none\"` and drops `aria-orientation`."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{
+        name: :inner_block,
+        doc:
+          "Optional content rendered between the lines, such as a label. The styled wrapper supplies it from its default slot, `label`, or `icon`."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do

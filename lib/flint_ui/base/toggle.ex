@@ -68,6 +68,72 @@ defmodule FlintUI.Base.Toggle do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "toggle", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the root element."},
+        %{
+          name: "[data-state]",
+          value: "\"on\" | \"off\"",
+          doc: "The toggled state, for styling."
+        },
+        %{name: "[data-disabled]", value: "boolean", doc: "Present when `disabled` is set."},
+        %{
+          name: "[data-loading]",
+          value: "boolean",
+          doc:
+            "Present when `loading` is set. The control is pending: focusable unless also hard-disabled, and non-activatable while `flint.js` is loaded."
+        },
+        %{
+          name: "[data-pending-submit]",
+          value: "boolean",
+          doc:
+            "Present on a pending `type=\"submit\"` toggle, which renders `type=\"button\"` and therefore does not submit the form."
+        },
+        %{
+          name: "aria-pressed",
+          value: "\"true\" | \"false\"",
+          doc: "The toggled state, exposed to assistive technology."
+        },
+        %{
+          name: "aria-busy",
+          value: "\"true\"",
+          doc:
+            "Set to `\"true\"` while `loading` is set. Marks the control as updating; use a status region for the announcement."
+        },
+        %{
+          name: "aria-disabled",
+          value: "\"true\"",
+          doc:
+            "Set while the control is pending. A pending control stays focusable unless also disabled."
+        },
+        %{
+          name: "type",
+          value: "\"button\" | \"submit\" | \"reset\"",
+          doc:
+            "The button type. A pending submit toggle renders `type=\"button\"` so it does not submit the form."
+        },
+        %{name: "disabled", value: "boolean", doc: "Disables the button."},
+        %{
+          name: "phx-click",
+          value: "Phoenix.LiveView.JS",
+          doc:
+            "Toggles `aria-pressed` and `data-state` client-side, then runs the caller's command or event when set."
+        }
+      ]
+    ],
+    states: [
+      {"on", attr: "[data-state]", value: "on", doc: "The toggle is pressed."},
+      {"off", attr: "[data-state]", value: "off", doc: "The toggle is not pressed."},
+      {"disabled", attr: "[data-disabled]", doc: "The toggle is disabled."},
+      {"loading", attr: "[data-loading]", doc: "The toggle is loading and cannot be activated."},
+      {"pending-submit",
+       attr: "[data-pending-submit]",
+       doc: "Applied while a submit toggle is pending; implicit form submission is blocked."}
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -79,80 +145,6 @@ defmodule FlintUI.Base.Toggle do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "toggle",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the root element."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("on" | "off"),
-          description: "The toggled state, for styling."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when `disabled` is set."
-        },
-        %Meta.PartAttr{
-          name: "[data-loading]",
-          value: "boolean",
-          description:
-            "Present when `loading` is set. The control is pending: focusable unless also hard-disabled, and non-activatable while `flint.js` is loaded."
-        },
-        %Meta.PartAttr{
-          name: "[data-pending-submit]",
-          value: "boolean",
-          description:
-            "Present on a pending `type=\"submit\"` toggle, which renders `type=\"button\"` and therefore does not submit the form."
-        },
-        %Meta.PartAttr{
-          name: "aria-pressed",
-          value: ~s("true" | "false"),
-          description: "The toggled state, exposed to assistive technology."
-        },
-        %Meta.PartAttr{
-          name: "aria-busy",
-          value: ~s("true"),
-          description:
-            "Set to `\"true\"` while `loading` is set. Marks the control as updating; use a status region for the announcement."
-        },
-        %Meta.PartAttr{
-          name: "aria-disabled",
-          value: ~s("true"),
-          description:
-            "Set while the control is pending. A pending control stays focusable unless also disabled."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: ~s("button" | "submit" | "reset"),
-          description:
-            "The button type. A pending submit toggle renders `type=\"button\"` so it does not submit the form."
-        },
-        %Meta.PartAttr{
-          name: "disabled",
-          value: "boolean",
-          description: "Disables the button."
-        },
-        %Meta.PartAttr{
-          name: "phx-click",
-          value: "Phoenix.LiveView.JS",
-          description:
-            "Toggles `aria-pressed` and `data-state` client-side, then runs the caller's command or event when set."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def keyboard do
     [
       %Meta.Keyboard{
@@ -161,38 +153,6 @@ defmodule FlintUI.Base.Toggle do
       },
       %Meta.Keyboard{keys: "Enter", description: "Toggles the button. Ignored while pending."},
       %Meta.Keyboard{keys: "Space", description: "Toggles the button. Ignored while pending."}
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "on",
-        description: "The toggle is pressed.",
-        selector: ~s([data-element="toggle"][data-state="on"])
-      },
-      %Meta.State{
-        name: "off",
-        description: "The toggle is not pressed.",
-        selector: ~s([data-element="toggle"][data-state="off"])
-      },
-      %Meta.State{
-        name: "disabled",
-        description: "The toggle is disabled.",
-        selector: ~s([data-element="toggle"][data-disabled])
-      },
-      %Meta.State{
-        name: "loading",
-        description: "The toggle is loading and cannot be activated.",
-        selector: ~s([data-element="toggle"][data-loading])
-      },
-      %Meta.State{
-        name: "pending-submit",
-        description:
-          "Applied while a submit toggle is pending; implicit form submission is blocked.",
-        selector: ~s([data-element="toggle"][data-pending-submit])
-      }
     ]
   end
 
@@ -219,33 +179,48 @@ defmodule FlintUI.Base.Toggle do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :toggled, :boolean,
-    default: false,
-    doc: "Whether the button is currently pressed (toggled on). The server-side source of truth."
-
-  attr :type, :string,
-    default: "button",
-    values: ~w(button submit reset),
-    doc:
-      "The button type, defaults to `button`. A pending submit toggle renders `type=\"button\"` until loading clears."
-
-  attr :disabled, :boolean,
-    default: false,
-    doc: "Whether the button should ignore user interaction."
-
-  attr :loading, :boolean,
-    default: false,
-    doc:
-      "Whether the control is pending. Sets `aria-busy`, `aria-disabled`, and `data-loading` while keeping it focusable unless `disabled` is also set. `flint.js` blocks activation, always guard the server event."
-
-  attr :rest, :global,
-    include: ~w(name value form formaction formenctype formmethod formnovalidate
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :toggled,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the button is currently pressed (toggled on). The server-side source of truth."
+      },
+      %{
+        name: :type,
+        type: :string,
+        default: "button",
+        values: ~w(button submit reset),
+        doc:
+          "The button type, defaults to `button`. A pending submit toggle renders `type=\"button\"` until loading clears."
+      },
+      %{
+        name: :disabled,
+        type: :boolean,
+        default: false,
+        doc: "Whether the button should ignore user interaction."
+      },
+      %{
+        name: :loading,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the control is pending. Sets `aria-busy`, `aria-disabled`, and `data-loading` while keeping it focusable unless `disabled` is also set. `flint.js` blocks activation, always guard the server event."
+      },
+      %{
+        name: :rest,
+        type: :global,
+        include: ~w(name value form formaction formenctype formmethod formnovalidate
                 formtarget autofocus command commandfor popovertarget),
-    doc: "Additional HTML attributes."
-
-  slot :inner_block, required: true, doc: "The content of the toggle button."
+        doc: "Additional HTML attributes."
+      }
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The content of the toggle button."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

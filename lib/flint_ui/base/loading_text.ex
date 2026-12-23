@@ -39,6 +39,76 @@ defmodule FlintUI.Base.LoadingText do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "loading_text", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the root element."},
+        %{
+          name: "[data-variant]",
+          value: "dots | blink | shimmer | wave",
+          doc: "The selected `variant`."
+        },
+        %{
+          name: "[data-loading-indicator]",
+          doc:
+            "Marks the element as a loading indicator so a parent can bind its visibility to its own loading state."
+        }
+      ],
+      text: [
+        %{
+          name: "[data-part]",
+          value: "text",
+          doc:
+            "The status copy. Rendered as plain text, or as one child per character for `wave`."
+        },
+        %{
+          name: "style",
+          value: "string",
+          doc: "The inline animation duration, published for `blink` and `shimmer`."
+        }
+      ],
+      dots: [
+        %{
+          name: "[data-part]",
+          value: "dots",
+          doc: "The appended ellipsis, rendered by `dots`. Hidden from assistive technology."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "Hides the decorative dots from assistive technology."
+        }
+      ],
+      dot: [
+        %{name: "[data-part]", value: "dot", doc: "One appended dot, rendered by `dots`."},
+        %{
+          name: "[data-index]",
+          value: "0..n-1",
+          doc: "The dot's position in the sequence; drives its animation delay."
+        },
+        %{
+          name: "style",
+          value: "string",
+          doc: "The inline animation timing published for the theme's keyframes."
+        }
+      ],
+      char: [
+        %{name: "[data-part]", value: "char", doc: "One grapheme, rendered by `wave`."},
+        %{
+          name: "[data-index]",
+          value: "0..n-1",
+          doc: "The character's position in the copy; drives its animation delay."
+        },
+        %{
+          name: "style",
+          value: "string",
+          doc: "The inline animation timing published for the theme's keyframes."
+        }
+      ]
+    ]
+  ]
+
   @variants ~w(dots blink shimmer wave)
 
   @impl true
@@ -49,74 +119,6 @@ defmodule FlintUI.Base.LoadingText do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "loading_text",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the root element."
-        },
-        %Meta.PartAttr{
-          name: "[data-variant]",
-          value: "dots | blink | shimmer | wave",
-          description: "The selected `variant`."
-        },
-        %Meta.PartAttr{
-          name: "[data-loading-indicator]",
-          description:
-            "Marks the element as a loading indicator so a parent can bind its visibility to its own loading state."
-        }
-      ],
-      text: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "text",
-          description:
-            "The status copy. Rendered as plain text, or as one child per character for `wave`."
-        }
-      ],
-      dots: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "dots",
-          description:
-            "The appended ellipsis, rendered by `dots`. Hidden from assistive technology."
-        }
-      ],
-      dot: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "dot",
-          description: "One appended dot, rendered by `dots`."
-        },
-        %Meta.PartAttr{
-          name: "[data-index]",
-          value: "0..n-1",
-          description: "The dot's position in the sequence; drives its animation delay."
-        }
-      ],
-      char: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "char",
-          description: "One grapheme, rendered by `wave`."
-        },
-        %Meta.PartAttr{
-          name: "[data-index]",
-          value: "0..n-1",
-          description: "The character's position in the copy; drives its animation delay."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -137,32 +139,39 @@ defmodule FlintUI.Base.LoadingText do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :text, :string,
-    required: true,
-    doc: "The status copy."
-
-  attr :variant, :string,
-    values: @variants,
-    default: "dots",
-    doc: "The text animation. One of `#{Enum.join(@variants, "`, `")}`."
-
-  attr :duration, :integer,
-    default: nil,
-    doc:
-      "Duration of one animation cycle, in milliseconds. Defaults to 1400 for `dots`, 2000 for `blink` and `shimmer`, and 1000 per character for `wave`."
-
-  attr :dots, :integer,
-    default: 3,
-    doc: "The number of dots appended by the `dots` variant. Values below 1 are treated as 1."
-
-  attr :class, :any,
-    default: nil,
-    doc:
-      "Additional classes for typography and color. The base component ships no size of its own."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
+  schema_attrs(:render,
+    attrs: [
+      %{name: :text, type: :string, required: true, doc: "The status copy."},
+      %{
+        name: :variant,
+        type: :string,
+        values: @variants,
+        default: "dots",
+        doc: "The text animation. One of `#{Enum.join(@variants, "`, `")}`."
+      },
+      %{
+        name: :duration,
+        type: :integer,
+        default: nil,
+        doc:
+          "Duration of one animation cycle, in milliseconds. Defaults to 1400 for `dots`, 2000 for `blink` and `shimmer`, and 1000 per character for `wave`."
+      },
+      %{
+        name: :dots,
+        type: :integer,
+        default: 3,
+        doc: "The number of dots appended by the `dots` variant. Values below 1 are treated as 1."
+      },
+      %{
+        name: :class,
+        type: :any,
+        default: nil,
+        doc:
+          "Additional classes for typography and color. The base component ships no size of its own."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

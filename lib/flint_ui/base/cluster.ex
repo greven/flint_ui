@@ -9,11 +9,11 @@ defmodule FlintUI.Base.Cluster do
   the unstyled element underneath. `as` chooses that element, so a cluster can
   be a `section`, a `nav`, or a list when the grouping is meaningful.
 
-      <FlintUI.cluster>
-        <FlintUI.badge>Design</FlintUI.badge>
-        <FlintUI.badge>Shipped</FlintUI.badge>
-        <FlintUI.badge>Review</FlintUI.badge>
-      </FlintUI.cluster>
+      <FlintUI.Base.cluster>
+        <FlintUI.Base.badge>Design</FlintUI.Base.badge>
+        <FlintUI.Base.badge>Shipped</FlintUI.Base.badge>
+        <FlintUI.Base.badge>Review</FlintUI.Base.badge>
+      </FlintUI.Base.cluster>
 
   The generated wrapper defaults to `align="center"`, `gap="md"`, and
   `justify="start"`. Children wrap onto the next line when the row runs out of
@@ -47,6 +47,21 @@ defmodule FlintUI.Base.Cluster do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "cluster", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the cluster root element."},
+        %{
+          name: "[data-list]",
+          value: "boolean",
+          doc:
+            "Present when `as` is `ul` or `ol`. The styled layer resets the list chrome while the native list semantics stay."
+        }
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -55,30 +70,6 @@ defmodule FlintUI.Base.Cluster do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "cluster",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the cluster root element."
-        },
-        %Meta.PartAttr{
-          name: "[data-list]",
-          value: "boolean",
-          description:
-            "Present when `as` is `ul` or `ol`. The styled layer resets the list chrome while the native list semantics stay."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -92,18 +83,26 @@ defmodule FlintUI.Base.Cluster do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :as, :string,
-    default: "div",
-    doc:
-      "The HTML element to render the cluster as. Choose a block-level element that carries the grouping's meaning, such as `section` or `nav`, or `ul`/`ol` with `li` children when the items form a list; the styled layer resets the list chrome."
-
-  attr :rest, :global,
-    doc:
-      "Additional HTML attributes. Pass a `role` and an accessible name when the grouping is meaningful."
-
-  slot :inner_block, required: true, doc: "The clustered children."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :as,
+        type: :string,
+        default: "div",
+        doc:
+          "The HTML element to render the cluster as. Choose a block-level element that carries the grouping's meaning, such as `section` or `nav`, or `ul`/`ol` with `li` children when the items form a list; the styled layer resets the list chrome."
+      },
+      %{
+        name: :rest,
+        type: :global,
+        doc:
+          "Additional HTML attributes. Pass a `role` and an accessible name when the grouping is meaningful."
+      }
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The clustered children."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

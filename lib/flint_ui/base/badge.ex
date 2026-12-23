@@ -27,6 +27,19 @@ defmodule FlintUI.Base.Badge do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "[data-element]",
+          value: "badge",
+          doc: "Identifies the component type. Shared by the element and link forms."
+        },
+        %{name: "[data-part]", value: "root", doc: "Identifies the badge root element."}
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -35,24 +48,6 @@ defmodule FlintUI.Base.Badge do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "badge",
-          description: "Identifies the component type. Shared by the element and link forms."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the badge root element."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -67,17 +62,27 @@ defmodule FlintUI.Base.Badge do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :as, :string, default: "span", doc: "The HTML element to render the badge as."
-
-  attr :rest, :global,
-    include: ~w(href navigate patch replace method csrf_token target rel download
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :as,
+        type: :string,
+        default: "span",
+        doc: "The HTML element to render the badge as."
+      },
+      %{
+        name: :rest,
+        type: :global,
+        include: ~w(href navigate patch replace method csrf_token target rel download
                 hreflang referrerpolicy),
-    doc:
-      "Additional HTML attributes. Pass `href`, `navigate`, or `patch` to render a link instead of the badge element."
-
-  slot :inner_block, doc: "The content of the badge."
+        doc:
+          "Additional HTML attributes. Pass `href`, `navigate`, or `patch` to render a link instead of the badge element."
+      }
+    ],
+    slots: [
+      %{name: :inner_block, doc: "The content of the badge."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

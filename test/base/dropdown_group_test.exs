@@ -3,10 +3,11 @@ defmodule FlintUI.Base.DropdownGroupTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -53,5 +54,18 @@ defmodule FlintUI.Base.DropdownGroupTest do
     document = render(&TestComponent.caller_wins/1)
 
     assert TestDOM.attr(document, ~s([data-element="dropdown_group"]), "aria-label") == "Caller"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.default/1, []},
+      {&TestComponent.aria_label/1, []},
+      {&TestComponent.caller_wins/1, []}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.DropdownGroup, document, ignore: ignore)
+    end
   end
 end

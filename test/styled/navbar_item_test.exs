@@ -7,9 +7,8 @@ defmodule FlintUI.Styled.NavbarItemTest do
     Code.compile_string(~s'''
     defmodule #{inspect(module)} do
       use Phoenix.Component
+      use FlintUI
 
-      #{FlintUI.Generator.component_source(:navbar)}
-      #{FlintUI.Generator.component_source(:navbar_item)}
 
       def link(assigns) do
         ~H"""

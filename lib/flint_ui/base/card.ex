@@ -5,11 +5,11 @@ defmodule FlintUI.Base.Card do
 
   ## Examples
 
-      <FlintUI.card>
+      <FlintUI.Base.card>
         <:title>Starred repositories</:title>
         <:description>Updated 2 minutes ago</:description>
         <:header_actions>
-          <FlintUI.button>Edit</FlintUI.button>
+          <FlintUI.Base.button>Edit</FlintUI.Base.button>
         </:header_actions>
         <ul>
           <li>flint_ui</li>
@@ -19,17 +19,17 @@ defmodule FlintUI.Base.Card do
         </:section>
         <:footer>3 repositories</:footer>
         <:footer_actions>
-          <FlintUI.button variant="surface">View logs</FlintUI.button>
+          <FlintUI.Base.button variant="surface">View logs</FlintUI.Base.button>
         </:footer_actions>
-      </FlintUI.card>
+      </FlintUI.Base.card>
 
   Pass `href`, `navigate`, or `patch` to render the root as a link:
 
-      <FlintUI.card href={~p"/repositories/flint_ui"} title_id="repo-title">
+      <FlintUI.Base.card href={~p"/repositories/flint_ui"} title_id="repo-title">
         <:title>flint_ui</:title>
         <:description>Updated 2 minutes ago</:description>
         <p>Open the repository</p>
-      </FlintUI.card>
+      </FlintUI.Base.card>
 
   A linked card is a single anchor, so do not put buttons or links inside it.
   Use a regular card with a separate link or action when the card needs nested
@@ -99,6 +99,119 @@ defmodule FlintUI.Base.Card do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "card", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the card root element."},
+        %{
+          name: "[data-orientation]",
+          value: "\"vertical\" | \"horizontal\"",
+          doc: "The layout direction, for styling."
+        },
+        %{
+          name: "[data-link]",
+          value: "boolean",
+          doc: "Present when `href`, `navigate`, or `patch` renders the root as a link."
+        },
+        %{
+          name: "[data-title-position]",
+          value: "\"start\" | \"end\"",
+          doc: "The title position, from the `title_position` attribute."
+        },
+        %{
+          name: "aria-labelledby",
+          value: "string",
+          doc: "Names the linked card from `title_id`, unless the caller set an `aria-label`."
+        }
+      ],
+      corner: [
+        %{
+          name: "[data-part]",
+          value: "corner",
+          doc: "Identifies the decorative corner content rendered from the `:corner` slot."
+        }
+      ],
+      header: [
+        %{
+          name: "[data-part]",
+          value: "header",
+          doc: "Identifies the header region wrapping the title, description and actions."
+        }
+      ],
+      title: [
+        %{name: "[data-part]", value: "title", doc: "Identifies the title element."},
+        %{
+          name: "id",
+          value: "string",
+          doc: "The title id, from `title_id`. A linked card also uses it for `aria-labelledby`."
+        }
+      ],
+      description: [
+        %{name: "[data-part]", value: "description", doc: "Identifies the description element."},
+        %{name: "id", value: "string", doc: "The description id, from `description_id`."}
+      ],
+      header_actions: [
+        %{
+          name: "[data-part]",
+          value: "header-actions",
+          doc: "Identifies the header actions element."
+        }
+      ],
+      header_content: [
+        %{
+          name: "[data-part]",
+          value: "header-content",
+          doc:
+            "Identifies additional header content rendered after the title, description and actions."
+        }
+      ],
+      body: [
+        %{
+          name: "[data-part]",
+          value: "body",
+          doc: "Identifies the body region wrapping the default slot and any additional sections."
+        }
+      ],
+      section: [
+        %{
+          name: "[data-part]",
+          value: "section",
+          doc: "Identifies a content section, including the implicit first section."
+        },
+        %{
+          name: "[data-padded]",
+          value: "boolean",
+          doc:
+            "Present when the section carries the card inset, from the `:section` `padded` override or the root `padded` attribute."
+        },
+        %{
+          name: "[data-divided]",
+          value: "\"true\" | \"false\"",
+          doc:
+            "Present when a `:section` overrides the card's divider treatment. `true` draws a divider before the section; `false` suppresses it."
+        }
+      ],
+      footer: [
+        %{name: "[data-part]", value: "footer", doc: "Identifies the footer region."}
+      ],
+      footer_content: [
+        %{
+          name: "[data-part]",
+          value: "footer-content",
+          doc: "Identifies the content at the start of the footer."
+        }
+      ],
+      footer_actions: [
+        %{
+          name: "[data-part]",
+          value: "footer-actions",
+          doc: "Identifies the actions at the end of the footer."
+        }
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -107,142 +220,6 @@ defmodule FlintUI.Base.Card do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "card",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the card root element."
-        },
-        %Meta.PartAttr{
-          name: "[data-orientation]",
-          value: ~s("vertical" | "horizontal"),
-          description: "The layout direction, for styling."
-        },
-        %Meta.PartAttr{
-          name: "[data-link]",
-          value: "boolean",
-          description: "Present when `href`, `navigate`, or `patch` renders the root as a link."
-        },
-        %Meta.PartAttr{
-          name: "[data-title-position]",
-          value: ~s("start" | "end"),
-          description: "The title position, from the `title_position` attribute."
-        }
-      ],
-      corner: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "corner",
-          description:
-            "Identifies the decorative corner content rendered from the `:corner` slot."
-        }
-      ],
-      header: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "header",
-          description: "Identifies the header region wrapping the title, description and actions."
-        }
-      ],
-      title: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "title",
-          description: "Identifies the title element."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description:
-            "The title id, from `title_id`. A linked card also uses it for `aria-labelledby`."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description: "Identifies the description element."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The description id, from `description_id`."
-        }
-      ],
-      header_actions: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "header-actions",
-          description: "Identifies the header actions element."
-        }
-      ],
-      header_content: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "header-content",
-          description:
-            "Identifies additional header content rendered after the title, description and actions."
-        }
-      ],
-      body: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "body",
-          description:
-            "Identifies the body region wrapping the default slot and any additional sections."
-        }
-      ],
-      section: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "section",
-          description: "Identifies a content section, including the implicit first section."
-        },
-        %Meta.PartAttr{
-          name: "[data-padded]",
-          value: "boolean",
-          description:
-            "Present when the section carries the card inset, from the `:section` `padded` override or the root `padded` attribute."
-        },
-        %Meta.PartAttr{
-          name: "[data-divided]",
-          value: ~s("true" | "false"),
-          description:
-            "Present when a `:section` overrides the card's divider treatment. `true` draws a divider before the section; `false` suppresses it."
-        }
-      ],
-      footer: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "footer",
-          description: "Identifies the footer region."
-        }
-      ],
-      footer_content: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "footer-content",
-          description: "Identifies the content at the start of the footer."
-        }
-      ],
-      footer_actions: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "footer-actions",
-          description: "Identifies the actions at the end of the footer."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -274,83 +251,116 @@ defmodule FlintUI.Base.Card do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :as, :string,
-    default: "div",
-    doc:
-      "The HTML element to render the card root as. Ignored when `href`, `navigate`, or `patch` renders a link."
-
-  attr :title_id, :string,
-    default: nil,
-    doc: "The DOM id for the title element. A linked card also uses it for `aria-labelledby`."
-
-  attr :title_as, :string,
-    default: "div",
-    doc:
-      "The HTML element for the title, for example `\"h2\"` or `\"h3\"` when the card should carry heading semantics. Set `aria-labelledby` to `title_id` on the root."
-
-  attr :description_id, :string,
-    default: nil,
-    doc:
-      "The DOM id for the description element. Point `aria-describedby` at it to describe the card by its supporting text."
-
-  attr :orientation, :string,
-    default: "vertical",
-    values: ~w(vertical horizontal),
-    doc: "The layout direction of the card's direct regions."
-
-  attr :title_position, :string,
-    default: "start",
-    values: ~w(start end),
-    doc:
-      "Where the title sits relative to the description. `start` renders it before the description; `end` renders it after it."
-
-  attr :padded, :boolean,
-    default: true,
-    doc:
-      "Adds the card inset to every body section by default. Set false for full-bleed content, or override individual `:section` entries."
-
-  attr :rest, :global,
-    include: ~w(href navigate patch replace method csrf_token target rel download
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :as,
+        type: :string,
+        default: "div",
+        doc:
+          "The HTML element to render the card root as. Ignored when `href`, `navigate`, or `patch` renders a link."
+      },
+      %{
+        name: :title_id,
+        type: :string,
+        default: nil,
+        doc: "The DOM id for the title element. A linked card also uses it for `aria-labelledby`."
+      },
+      %{
+        name: :title_as,
+        type: :string,
+        default: "div",
+        doc:
+          "The HTML element for the title, for example `\"h2\"` or `\"h3\"` when the card should carry heading semantics. Set `aria-labelledby` to `title_id` on the root."
+      },
+      %{
+        name: :description_id,
+        type: :string,
+        default: nil,
+        doc:
+          "The DOM id for the description element. Point `aria-describedby` at it to describe the card by its supporting text."
+      },
+      %{
+        name: :orientation,
+        type: :string,
+        default: "vertical",
+        values: ~w(vertical horizontal),
+        doc: "The layout direction of the card's direct regions."
+      },
+      %{
+        name: :title_position,
+        type: :string,
+        default: "start",
+        values: ~w(start end),
+        doc:
+          "Where the title sits relative to the description. `start` renders it before the description; `end` renders it after it."
+      },
+      %{
+        name: :padded,
+        type: :boolean,
+        default: true,
+        doc:
+          "Adds the card inset to every body section by default. Set false for full-bleed content, or override individual `:section` entries."
+      },
+      %{
+        name: :rest,
+        type: :global,
+        include: ~w(href navigate patch replace method csrf_token target rel download
                 hreflang referrerpolicy),
-    doc:
-      "Additional HTML attributes. Pass `href`, `navigate`, or `patch` to render the card root as a link."
-
-  slot :title, doc: "The card title. Rendered in the header."
-
-  slot :description,
-    doc: "Supporting text rendered under the title, or above it when `title_position=\"end\"`."
-
-  slot :corner,
-    doc:
-      "Decorative corner content, such as an external-link arrow. Rendered as the first child of the root; the styled theme positions it in the top-right corner."
-
-  slot :header_actions,
-    doc: "Actions rendered at the end of the header, such as buttons. May be repeated."
-
-  slot :header,
-    doc: "Additional content rendered full-width below the title, description and actions."
-
-  slot :inner_block,
-    doc: "Shorthand for the first body section. Additional sections use `:section`."
-
-  slot :section,
-    doc: "An additional body section rendered after the implicit first section." do
-    attr :padded, :boolean,
-      doc:
-        "Overrides the card's `padded` setting for this section. Set false for full-bleed content; omit to inherit."
-
-    attr :divided, :boolean,
-      doc:
-        "Overrides the card's divider treatment for this section. Set true to draw a divider before it, false to suppress it, and omit to inherit."
-  end
-
-  slot :footer, doc: "Content rendered at the start of the footer."
-
-  slot :footer_actions,
-    doc:
-      "Actions rendered at the end of the footer, such as buttons. May be repeated. The styled card's `footer_layout` prop can spread them across the footer or stack them on their own full-width lines, primary first."
+        doc:
+          "Additional HTML attributes. Pass `href`, `navigate`, or `patch` to render the card root as a link."
+      }
+    ],
+    slots: [
+      %{name: :title, doc: "The card title. Rendered in the header."},
+      %{
+        name: :description,
+        doc:
+          "Supporting text rendered under the title, or above it when `title_position=\"end\"`."
+      },
+      %{
+        name: :corner,
+        doc:
+          "Decorative corner content, such as an external-link arrow. Rendered as the first child of the root; the styled theme positions it in the top-right corner."
+      },
+      %{
+        name: :header_actions,
+        doc: "Actions rendered at the end of the header, such as buttons. May be repeated."
+      },
+      %{
+        name: :header,
+        doc: "Additional content rendered full-width below the title, description and actions."
+      },
+      %{
+        name: :inner_block,
+        doc: "Shorthand for the first body section. Additional sections use `:section`."
+      },
+      %{
+        name: :section,
+        doc: "An additional body section rendered after the implicit first section.",
+        attrs: [
+          %{
+            name: :padded,
+            type: :boolean,
+            doc:
+              "Overrides the card's `padded` setting for this section. Set false for full-bleed content; omit to inherit."
+          },
+          %{
+            name: :divided,
+            type: :boolean,
+            doc:
+              "Overrides the card's divider treatment for this section. Set true to draw a divider before it, false to suppress it, and omit to inherit."
+          }
+        ]
+      },
+      %{name: :footer, doc: "Content rendered at the start of the footer."},
+      %{
+        name: :footer_actions,
+        doc:
+          "Actions rendered at the end of the footer, such as buttons. May be repeated. The styled card's `footer_layout` prop can spread them across the footer or stack them on their own full-width lines, primary first."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do

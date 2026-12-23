@@ -65,6 +65,72 @@ defmodule FlintUI.Base.Label do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "label", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the label root."},
+        %{
+          name: "[data-required]",
+          value: "boolean",
+          doc: "Present when the label shows the required marker."
+        }
+      ],
+      label_group: [
+        %{
+          name: "[data-part]",
+          value: "label_group",
+          doc: "Wraps the label and its description so the label stack has its own rhythm."
+        }
+      ],
+      label: [
+        %{name: "[data-part]", value: "label", doc: "The native label that names the control."},
+        %{name: "for", value: "string", doc: "The id of the control this label describes."}
+      ],
+      label_text: [
+        %{
+          name: "[data-part]",
+          value: "label_text",
+          doc: "The label text, required marker, and sublabel row."
+        }
+      ],
+      required: [
+        %{
+          name: "[data-part]",
+          value: "required",
+          doc: "The decorative required asterisk shown after the label text."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The marker is decorative; the control carries the required state."
+        }
+      ],
+      sublabel: [
+        %{
+          name: "[data-part]",
+          value: "sublabel",
+          doc: "A short muted qualifier shown after the label text, such as `Optional`."
+        }
+      ],
+      description: [
+        %{
+          name: "[data-part]",
+          value: "description",
+          doc: "Explanatory text shown beneath the label row and kept outside the native label."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The description id, derived from `for` or the root id."
+        }
+      ]
+    ],
+    states: [
+      {"required", attr: "[data-required]", doc: "The label shows the required marker."}
+    ]
+  ]
+
   alias FlintUI.Field
 
   @impl true
@@ -75,99 +141,6 @@ defmodule FlintUI.Base.Label do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "label",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the label root."
-        },
-        %Meta.PartAttr{
-          name: "[data-required]",
-          value: "boolean",
-          description: "Present when the label shows the required marker."
-        }
-      ],
-      label_group: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_group",
-          description:
-            "Wraps the label and its description so the label stack has its own rhythm."
-        }
-      ],
-      label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label",
-          description: "The native label that names the control."
-        },
-        %Meta.PartAttr{
-          name: "for",
-          value: "string",
-          description: "The id of the control this label describes."
-        }
-      ],
-      label_text: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_text",
-          description: "The label text, required marker, and sublabel row."
-        }
-      ],
-      required: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "required",
-          description: "The decorative required asterisk shown after the label text."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The marker is decorative; the control carries the required state."
-        }
-      ],
-      sublabel: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "sublabel",
-          description: "A short muted qualifier shown after the label text, such as `Optional`."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description:
-            "Explanatory text shown beneath the label row and kept outside the native label."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The description id, derived from `for` or the root id."
-        }
-      ]
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "required",
-        description: "The label shows the required marker.",
-        selector: ~s([data-element="label"][data-required])
-      }
-    ]
   end
 
   @impl true
@@ -202,41 +175,52 @@ defmodule FlintUI.Base.Label do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  # The styled wrapper puts its presentational hooks on the label root while the
-  # caller's global attributes stay on the native label. This connector is
-  # internal.
-  attr :root_attrs, :map, default: %{}, doc: false
-
-  # The styled wrapper passes already-rendered custom label content here so an
-  # empty default slot cannot override `label`.
-  attr :label_content, :any, default: nil, doc: false
-
-  attr :for, :any,
-    default: nil,
-    doc: "The id of the control the label names. Also derives the description id."
-
-  attr :label, :string, default: nil, doc: "The label text."
-
-  attr :sublabel, :string,
-    default: nil,
-    doc: "A short muted qualifier shown after the label text, such as `Optional`."
-
-  attr :required, :boolean,
-    default: false,
-    doc:
-      "Whether to render the decorative required marker. The control must still carry `required` or `aria-required`."
-
-  attr :description, :string,
-    default: nil,
-    doc: "Explanatory text shown beneath the label and given the `<for>-description` id."
-
-  attr :class, :any, default: nil, doc: "Additional classes for the label root."
-
-  attr :rest, :global, doc: "Additional HTML attributes, rendered on the native label."
-
-  slot :inner_block, doc: "Custom label content. Takes precedence over `label`."
+  schema_attrs(:render,
+    attrs: [
+      # The styled wrapper puts its presentational hooks on the label root while the
+      # caller's global attributes stay on the native label. This connector is
+      # internal.
+      %{name: :root_attrs, type: :map, default: %{}, doc: false},
+      # The styled wrapper passes already-rendered custom label content here so an
+      # empty default slot cannot override `label`.
+      %{name: :label_content, type: :any, default: nil, doc: false},
+      %{
+        name: :for,
+        type: :any,
+        default: nil,
+        doc: "The id of the control the label names. Also derives the description id."
+      },
+      %{name: :label, type: :string, default: nil, doc: "The label text."},
+      %{
+        name: :sublabel,
+        type: :string,
+        default: nil,
+        doc: "A short muted qualifier shown after the label text, such as `Optional`."
+      },
+      %{
+        name: :required,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether to render the decorative required marker. The control must still carry `required` or `aria-required`."
+      },
+      %{
+        name: :description,
+        type: :string,
+        default: nil,
+        doc: "Explanatory text shown beneath the label and given the `<for>-description` id."
+      },
+      %{name: :class, type: :any, default: nil, doc: "Additional classes for the label root."},
+      %{
+        name: :rest,
+        type: :global,
+        doc: "Additional HTML attributes, rendered on the native label."
+      }
+    ],
+    slots: [
+      %{name: :inner_block, doc: "Custom label content. Takes precedence over `label`."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

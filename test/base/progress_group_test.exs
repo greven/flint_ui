@@ -3,10 +3,11 @@ defmodule FlintUI.Base.ProgressGroupTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -40,6 +41,32 @@ defmodule FlintUI.Base.ProgressGroupTest do
       <.progress_group max={100} label="Storage">
         <:segment value={42} label="Compute" color="primary" />
         <:segment value={18} label="Storage" color="info" />
+      </.progress_group>
+      """
+    end
+
+    def with_icon(assigns) do
+      ~H"""
+      <.progress_group max={100} label="Storage">
+        <:segment value={42} label="Compute" icon="lucide-database" />
+        <:segment value={18} label="Storage" />
+      </.progress_group>
+      """
+    end
+
+    def custom_status(assigns) do
+      ~H"""
+      <.progress_group max={100} label="Storage">
+        <:segment value={42} label="Compute" />
+        <:status><span data-test="custom-status">60%</span></:status>
+      </.progress_group>
+      """
+    end
+
+    def segment_attrs(assigns) do
+      ~H"""
+      <.progress_group max={100} label="Storage">
+        <:segment value={42} label="Compute" class="fl-rounded-full" style="--seg: 1" />
       </.progress_group>
       """
     end
@@ -97,5 +124,23 @@ defmodule FlintUI.Base.ProgressGroupTest do
 
     assert TestDOM.attrs(document, ~s([data-part="segment"]), "data-color") == ["primary", "info"]
     assert TestDOM.attrs(document, ~s([data-part="item"]), "data-color") == ["primary", "info"]
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # `class` mirrors the public prop; HEEx renders it even when empty.
+    scenarios = [
+      {&TestComponent.default/1, ["class"]},
+      {&TestComponent.with_status/1, ["class"]},
+      {&TestComponent.vertical/1, ["class"]},
+      {&TestComponent.with_colors/1, ["class"]},
+      {&TestComponent.with_icon/1, ["class"]},
+      {&TestComponent.custom_status/1, ["class"]},
+      {&TestComponent.segment_attrs/1, ["class"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.ProgressGroup, document, ignore: ignore)
+    end
   end
 end

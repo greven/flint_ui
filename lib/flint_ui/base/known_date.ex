@@ -81,6 +81,241 @@ defmodule FlintUI.Base.KnownDate do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "known_date", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the group root."},
+        %{name: "role", value: "\"group\"", doc: "Exposes the parts as one named group."},
+        %{
+          name: "aria-labelledby",
+          value: "string",
+          doc: "The label id, when a label is rendered."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc:
+            "The group id. Derived from `field` when omitted, and generated when neither is given. The parts derive their ids from it."
+        },
+        %{
+          name: "phx-hook",
+          value: "\"FlintUI.KnownDate\"",
+          doc: "Attaches the hook that composes the canonical ISO value."
+        },
+        %{
+          name: "[data-order]",
+          value: "\"dmy\" | \"mdy\" | \"ymd\"",
+          doc: "The order the three fields are rendered in."
+        },
+        %{name: "[data-disabled]", value: "boolean", doc: "Present when the group is disabled."},
+        %{
+          name: "[data-invalid]",
+          value: "boolean",
+          doc: "Present when the field has at least one error."
+        },
+        %{
+          name: "aria-invalid",
+          value: "\"true\"",
+          doc: "Set when the field has at least one error."
+        },
+        %{
+          name: "aria-describedby",
+          value: "string",
+          doc:
+            "The description, help, and error message ids, appended to a caller-supplied value."
+        },
+        %{
+          name: "[data-readonly]",
+          value: "boolean",
+          doc: "Present when the parts are read-only."
+        },
+        %{name: "[data-required]", value: "boolean", doc: "Present when the date is required."},
+        %{
+          name: "[data-min]",
+          value: "string",
+          doc: "The earliest accepted date as `YYYY-MM-DD`, when `min` is set."
+        },
+        %{
+          name: "[data-max]",
+          value: "string",
+          doc: "The latest accepted date as `YYYY-MM-DD`, when `max` is set."
+        }
+      ],
+      label_group: [
+        %{
+          name: "[data-part]",
+          value: "label_group",
+          doc: "Wraps the label and its description so the label stack has its own rhythm."
+        }
+      ],
+      label: [
+        %{
+          name: "[data-part]",
+          value: "label",
+          doc: "The group label, named by the root with `aria-labelledby`."
+        },
+        %{name: "id", value: "string", doc: "The label id, derived from the group id."}
+      ],
+      label_text: [
+        %{name: "[data-part]", value: "label_text", doc: "The label and sublabel row."}
+      ],
+      sublabel: [
+        %{
+          name: "[data-part]",
+          value: "sublabel",
+          doc: "A short muted qualifier shown after the label text, such as `Optional`."
+        }
+      ],
+      description: [
+        %{
+          name: "[data-part]",
+          value: "description",
+          doc:
+            "Explanatory text shown between the label and the fields and exposed through `aria-describedby`."
+        },
+        %{name: "id", value: "string", doc: "The description id, derived from the group id."}
+      ],
+      fields: [
+        %{
+          name: "[data-part]",
+          value: "fields",
+          doc: "The row that lays out the day, month, and year blocks."
+        }
+      ],
+      field: [
+        %{
+          name: "[data-part]",
+          value: "field",
+          doc: "One field block, holding a part label and its native input."
+        },
+        %{
+          name: "[data-field]",
+          value: "\"day\" | \"month\" | \"year\"",
+          doc: "Identifies which part of the date the block holds."
+        }
+      ],
+      field_label: [
+        %{
+          name: "[data-part]",
+          value: "field_label",
+          doc: "The visible `Day`, `Month`, or `Year` label for one part."
+        },
+        %{name: "for", value: "string", doc: "The part input id."}
+      ],
+      control: [
+        %{
+          name: "[data-part]",
+          value: "control",
+          doc:
+            "A native text input for one date part. Three inputs render, marked with `data-field`."
+        },
+        %{
+          name: "type",
+          value: "\"text\"",
+          doc: "The native text type, with a numeric input mode."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "`<group id>-day`, `<group id>-month`, or `<group id>-year`."
+        },
+        %{name: "inputmode", value: "\"numeric\"", doc: "Asks touch keyboards for digits."},
+        %{name: "pattern", value: "\"[0-9]*\"", doc: "Restricts form submission to digits."},
+        %{
+          name: "maxlength",
+          value: "number",
+          doc: "Two characters for day and month, four for the year."
+        },
+        %{
+          name: "autocomplete",
+          value: "string",
+          doc:
+            "Derived from `autocomplete`: `bday` expands to `bday-day`, `bday-month`, and `bday-year`."
+        },
+        %{
+          name: "aria-invalid",
+          value: "\"true\"",
+          doc: "Set on every part when the field has errors."
+        },
+        %{
+          name: "aria-describedby",
+          value: "string",
+          doc:
+            "The description, help, and error message ids, appended to a caller-supplied value."
+        },
+        %{
+          name: "[data-field]",
+          value: "\"day\" | \"month\" | \"year\"",
+          doc: "Identifies which date part the input edits."
+        },
+        %{
+          name: "[data-field-control]",
+          value: "boolean",
+          doc: "Opts the input into the shared field primitive."
+        }
+      ],
+      value: [
+        %{
+          name: "[data-part]",
+          value: "value",
+          doc:
+            "The hidden input that submits the canonical ISO date. It is disabled while the date is incomplete or invalid."
+        },
+        %{name: "name", value: "string", doc: "The form parameter name."},
+        %{
+          name: "value",
+          value: "string",
+          doc: "The canonical ISO date, or absent when it is incomplete or invalid."
+        },
+        %{
+          name: "disabled",
+          value: "boolean",
+          doc: "Present when the group is disabled or the date is incomplete or invalid."
+        }
+      ],
+      help: [
+        %{
+          name: "[data-part]",
+          value: "help",
+          doc: "Supporting text shown below the fields and exposed through `aria-describedby`."
+        },
+        %{name: "id", value: "string", doc: "The help id, derived from the group id."}
+      ],
+      error: [
+        %{
+          name: "[data-part]",
+          value: "error",
+          doc:
+            "One error message. Each message carries its own id and is exposed through `aria-describedby`."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The error id, derived from the group id and the message index."
+        }
+      ],
+      error_icon: [
+        %{
+          name: "[data-part]",
+          value: "error_icon",
+          doc: "The decorative warning icon that precedes each error message."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The icon is decorative; the error text carries the message."
+        }
+      ]
+    ],
+    states: [
+      {"invalid", attr: "[data-invalid]", doc: "The field has at least one error."},
+      {"disabled", attr: "[data-disabled]", doc: "The group is disabled."},
+      {"readonly", attr: "[data-readonly]", doc: "The parts are read-only."},
+      {"required", attr: "[data-required]", doc: "The date is required."}
+    ]
+  ]
+
   alias FlintUI.{API, Field}
 
   @field_orders %{
@@ -107,269 +342,6 @@ defmodule FlintUI.Base.KnownDate do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "known_date",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the group root."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("group"),
-          description: "Exposes the parts as one named group."
-        },
-        %Meta.PartAttr{
-          name: "aria-labelledby",
-          value: "string",
-          description: "The label id, when a label is rendered."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description:
-            "The group id. Derived from `field` when omitted, and generated when neither is given. The parts derive their ids from it."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: ~s("FlintUI.KnownDate"),
-          description: "Attaches the hook that composes the canonical ISO value."
-        },
-        %Meta.PartAttr{
-          name: "[data-order]",
-          value: ~s("dmy" | "mdy" | "ymd"),
-          description: "The order the three fields are rendered in."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the group is disabled."
-        },
-        %Meta.PartAttr{
-          name: "[data-invalid]",
-          value: "boolean",
-          description: "Present when the field has at least one error."
-        },
-        %Meta.PartAttr{
-          name: "aria-invalid",
-          value: ~s("true"),
-          description: "Set when the field has at least one error."
-        },
-        %Meta.PartAttr{
-          name: "[data-readonly]",
-          value: "boolean",
-          description: "Present when the parts are read-only."
-        },
-        %Meta.PartAttr{
-          name: "[data-required]",
-          value: "boolean",
-          description: "Present when the date is required."
-        },
-        %Meta.PartAttr{
-          name: "[data-min]",
-          value: "string",
-          description: "The earliest accepted date as `YYYY-MM-DD`, when `min` is set."
-        },
-        %Meta.PartAttr{
-          name: "[data-max]",
-          value: "string",
-          description: "The latest accepted date as `YYYY-MM-DD`, when `max` is set."
-        }
-      ],
-      label_group: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_group",
-          description:
-            "Wraps the label and its description so the label stack has its own rhythm."
-        }
-      ],
-      label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label",
-          description: "The group label, named by the root with `aria-labelledby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The label id, derived from the group id."
-        }
-      ],
-      label_text: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_text",
-          description: "The label and sublabel row."
-        }
-      ],
-      sublabel: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "sublabel",
-          description: "A short muted qualifier shown after the label text, such as `Optional`."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description:
-            "Explanatory text shown between the label and the fields and exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The description id, derived from the group id."
-        }
-      ],
-      fields: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "fields",
-          description: "The row that lays out the day, month, and year blocks."
-        }
-      ],
-      field: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "field",
-          description: "One field block, holding a part label and its native input."
-        },
-        %Meta.PartAttr{
-          name: "[data-field]",
-          value: ~s("day" | "month" | "year"),
-          description: "Identifies which part of the date the block holds."
-        }
-      ],
-      field_label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "field_label",
-          description: "The visible `Day`, `Month`, or `Year` label for one part."
-        },
-        %Meta.PartAttr{
-          name: "for",
-          value: "string",
-          description: "The part input id."
-        }
-      ],
-      control: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "control",
-          description:
-            "A native text input for one date part. Three inputs render, marked with `data-field`."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: ~s("text"),
-          description: "The native text type, with a numeric input mode."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "`<group id>-day`, `<group id>-month`, or `<group id>-year`."
-        },
-        %Meta.PartAttr{
-          name: "inputmode",
-          value: ~s("numeric"),
-          description: "Asks touch keyboards for digits."
-        },
-        %Meta.PartAttr{
-          name: "pattern",
-          value: ~s("[0-9]*"),
-          description: "Restricts form submission to digits."
-        },
-        %Meta.PartAttr{
-          name: "maxlength",
-          value: "number",
-          description: "Two characters for day and month, four for the year."
-        },
-        %Meta.PartAttr{
-          name: "autocomplete",
-          value: "string",
-          description:
-            "Derived from `autocomplete`: `bday` expands to `bday-day`, `bday-month`, and `bday-year`."
-        },
-        %Meta.PartAttr{
-          name: "aria-invalid",
-          value: ~s("true"),
-          description: "Set on every part when the field has errors."
-        },
-        %Meta.PartAttr{
-          name: "aria-describedby",
-          value: "string",
-          description:
-            "The description, help, and error message ids, appended to a caller-supplied value."
-        }
-      ],
-      value: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "value",
-          description:
-            "The hidden input that submits the canonical ISO date. It is disabled while the date is incomplete or invalid."
-        },
-        %Meta.PartAttr{
-          name: "name",
-          value: "string",
-          description: "The form parameter name."
-        },
-        %Meta.PartAttr{
-          name: "value",
-          value: "string",
-          description: "The canonical ISO date, or absent when it is incomplete or invalid."
-        }
-      ],
-      help: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "help",
-          description:
-            "Supporting text shown below the fields and exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The help id, derived from the group id."
-        }
-      ],
-      error: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error",
-          description:
-            "One error message. Each message carries its own id and is exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The error id, derived from the group id and the message index."
-        }
-      ],
-      error_icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error_icon",
-          description: "The decorative warning icon that precedes each error message."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The icon is decorative; the error text carries the message."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def keyboard do
     [
       %Meta.Keyboard{
@@ -383,32 +355,6 @@ defmodule FlintUI.Base.KnownDate do
       %Meta.Keyboard{
         keys: "Arrow keys",
         description: "Move the caret within the focused field. The control does not auto-advance."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "invalid",
-        description: "The field has at least one error.",
-        selector: ~s([data-element="known_date"][data-invalid])
-      },
-      %Meta.State{
-        name: "disabled",
-        description: "The group is disabled.",
-        selector: ~s([data-element="known_date"][data-disabled])
-      },
-      %Meta.State{
-        name: "readonly",
-        description: "The parts are read-only.",
-        selector: ~s([data-element="known_date"][data-readonly])
-      },
-      %Meta.State{
-        name: "required",
-        description: "The date is required.",
-        selector: ~s([data-element="known_date"][data-required])
       }
     ]
   end
@@ -464,97 +410,116 @@ defmodule FlintUI.Base.KnownDate do
   # connectors only.
   @doc false
 
-  attr(:flint_parts, :map, default: nil, doc: false)
-
-  # The styled wrapper puts its presentational hooks on the group root while the
-  # caller's global attributes stay on the native part inputs. This connector is
-  # internal.
-  attr(:root_attrs, :map, default: %{}, doc: false)
-
-  attr(:id, :any,
-    default: nil,
-    doc:
-      "The group id. Derived from `field` when omitted, and generated when neither is given. The part inputs derive their ids from it."
-  )
-
-  attr(:name, :any,
-    doc:
-      "The form parameter name. Derived from `field` when omitted. Only the hidden canonical input submits it."
-  )
-
-  attr(:label, :string,
-    default: nil,
-    doc: "The group label, named by the root with `aria-labelledby`."
-  )
-
-  attr(:sublabel, :string,
-    default: nil,
-    doc: "A short qualifier shown beside the label, such as `Optional`."
-  )
-
-  attr(:value, :any,
-    doc: "The date as an ISO 8601 string or a `Date`. Derived from `field` when omitted."
-  )
-
-  attr(:field, Phoenix.HTML.FormField,
-    doc: "A form field struct retrieved from the form, for example `@form[:date_of_birth]`."
-  )
-
-  attr(:errors, :list,
-    default: [],
-    doc:
-      "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
-  )
-
-  attr(:locale, :string,
-    default: nil,
-    doc:
-      "A BCP-47 locale that selects the field order. `en-US` is month-first; `ja-JP`, `zh-CN`, `ko-KR`, `hu-HU`, `lt-LT`, and `sv-SE` are year-first; everything else is day-first. Defaults to a `lang` attribute from the global attributes, then day-first."
-  )
-
-  attr(:min, :any,
-    default: nil,
-    doc: "The earliest accepted date as an ISO 8601 string or a `Date`."
-  )
-
-  attr(:max, :any,
-    default: nil,
-    doc: "The latest accepted date as an ISO 8601 string or a `Date`."
-  )
-
-  attr(:autocomplete, :string,
-    default: nil,
-    doc:
-      "Browser autofill family. `bday` expands to `bday-day`, `bday-month`, and `bday-year`; `on` and `off` apply to every part; any other value is forwarded only to the year part."
-  )
-
-  attr(:description, :string,
-    default: nil,
-    doc:
-      "Explanatory text shown between the label and the fields and linked with `aria-describedby`."
-  )
-
-  attr(:help, :string,
-    default: nil,
-    doc: "Supporting text shown below the control and linked with `aria-describedby`."
-  )
-
-  attr(:disabled, :boolean, default: false, doc: "Whether the group is disabled.")
-
-  attr(:readonly, :boolean,
-    default: false,
-    doc:
-      "Whether the parts are read-only. The values stay focusable and selectable, and the hidden canonical value still submits."
-  )
-
-  attr(:required, :boolean, default: false, doc: "Whether the date must be complete.")
-
-  attr(:class, :any, default: nil, doc: "Additional classes for the group root.")
-
-  attr(:rest, :global,
-    include: ~w(autofocus form tabindex),
-    doc:
-      "Additional HTML and LiveView attributes, rendered on every part input. A `lang` attribute also selects the field order."
+  schema_attrs(:render,
+    attrs: [
+      # The styled wrapper puts its presentational hooks on the group root while the
+      # caller's global attributes stay on the native part inputs. This connector is
+      # internal.
+      %{name: :root_attrs, type: :map, default: %{}, doc: false},
+      %{
+        name: :id,
+        type: :any,
+        default: nil,
+        doc:
+          "The group id. Derived from `field` when omitted, and generated when neither is given. The part inputs derive their ids from it."
+      },
+      %{
+        name: :name,
+        type: :any,
+        doc:
+          "The form parameter name. Derived from `field` when omitted. Only the hidden canonical input submits it."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc: "The group label, named by the root with `aria-labelledby`."
+      },
+      %{
+        name: :sublabel,
+        type: :string,
+        default: nil,
+        doc: "A short qualifier shown beside the label, such as `Optional`."
+      },
+      %{
+        name: :value,
+        type: :any,
+        doc: "The date as an ISO 8601 string or a `Date`. Derived from `field` when omitted."
+      },
+      %{
+        name: :field,
+        type: Phoenix.HTML.FormField,
+        doc: "A form field struct retrieved from the form, for example `@form[:date_of_birth]`."
+      },
+      %{
+        name: :errors,
+        type: :list,
+        default: [],
+        doc:
+          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+      },
+      %{
+        name: :locale,
+        type: :string,
+        default: nil,
+        doc:
+          "A BCP-47 locale that selects the field order. `en-US` is month-first; `ja-JP`, `zh-CN`, `ko-KR`, `hu-HU`, `lt-LT`, and `sv-SE` are year-first; everything else is day-first. Defaults to a `lang` attribute from the global attributes, then day-first."
+      },
+      %{
+        name: :min,
+        type: :any,
+        default: nil,
+        doc: "The earliest accepted date as an ISO 8601 string or a `Date`."
+      },
+      %{
+        name: :max,
+        type: :any,
+        default: nil,
+        doc: "The latest accepted date as an ISO 8601 string or a `Date`."
+      },
+      %{
+        name: :autocomplete,
+        type: :string,
+        default: nil,
+        doc:
+          "Browser autofill family. `bday` expands to `bday-day`, `bday-month`, and `bday-year`; `on` and `off` apply to every part; any other value is forwarded only to the year part."
+      },
+      %{
+        name: :description,
+        type: :string,
+        default: nil,
+        doc:
+          "Explanatory text shown between the label and the fields and linked with `aria-describedby`."
+      },
+      %{
+        name: :help,
+        type: :string,
+        default: nil,
+        doc: "Supporting text shown below the control and linked with `aria-describedby`."
+      },
+      %{name: :disabled, type: :boolean, default: false, doc: "Whether the group is disabled."},
+      %{
+        name: :readonly,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the parts are read-only. The values stay focusable and selectable, and the hidden canonical value still submits."
+      },
+      %{
+        name: :required,
+        type: :boolean,
+        default: false,
+        doc: "Whether the date must be complete."
+      },
+      %{name: :class, type: :any, default: nil, doc: "Additional classes for the group root."},
+      %{
+        name: :rest,
+        type: :global,
+        include: ~w(autofocus form tabindex),
+        doc:
+          "Additional HTML and LiveView attributes, rendered on every part input. A `lang` attribute also selects the field order."
+      }
+    ]
   )
 
   @impl true

@@ -3,15 +3,28 @@ defmodule FlintUI.Base.DataListItemLabel do
   The term of one data list item.
 
   Renders a native `<dt>`. Place it before the matching
-  `data_list_item_value` inside a `FlintUI.data_list_item`:
+  `data_list_item_value` inside a `FlintUI.Base.data_list_item`:
 
-      <FlintUI.data_list_item_label>Email</FlintUI.data_list_item_label>
+      <FlintUI.Base.data_list_item_label>Email</FlintUI.Base.data_list_item_label>
 
   The label is the name of the field, not its value. The description list
   relationship comes from the element itself, so no ARIA role is needed.
   """
 
   use FlintUI.Component
+
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "[data-element]",
+          value: "data_list_item_label",
+          doc: "Identifies the component type."
+        },
+        %{name: "[data-part]", value: "label", doc: "Identifies the term element of the item."}
+      ]
+    ]
+  ]
 
   @impl true
   def meta do
@@ -21,24 +34,6 @@ defmodule FlintUI.Base.DataListItemLabel do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "data_list_item_label",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label",
-          description: "Identifies the term element of the item."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -53,11 +48,14 @@ defmodule FlintUI.Base.DataListItemLabel do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block, required: true, doc: "The label text or content."
+  schema_attrs(:render,
+    attrs: [
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The label text or content."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

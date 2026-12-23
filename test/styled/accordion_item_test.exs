@@ -6,23 +6,23 @@ defmodule FlintUI.Styled.AccordionItemTest do
       compile_wrapper!(:accordion_item, ~S'''
       def defaults(assigns) do
         ~H"""
-        <FlintUI.accordion id="faq">
+        <FlintUI.Base.accordion id="faq">
           <.accordion_item id="one" label="One">
             <:panel>Body</:panel>
           </.accordion_item>
-        </FlintUI.accordion>
+        </FlintUI.Base.accordion>
         """
       end
 
       def configured(assigns) do
         ~H"""
-        <FlintUI.accordion id="faq">
+        <FlintUI.Base.accordion id="faq">
           <.accordion_item id="one" label="Fallback" expanded disabled heading="h2">
             <:header>Custom</:header>
             <:indicator><span>+</span></:indicator>
             <:panel>Body</:panel>
           </.accordion_item>
-        </FlintUI.accordion>
+        </FlintUI.Base.accordion>
         """
       end
       ''')

@@ -20,7 +20,7 @@ if Code.ensure_loaded?(Igniter) do
         `mix flint.icons.generate --semantic` runs afterwards to regenerate
         the semantic aliases.
       * Component props (size, variants, depth) become
-        `config :flint_ui, defaults: [...]` (see `FlintUI.Styled.Defaults`);
+        `config :flint_ui, defaults: [...]` (see `FlintUI.Registry.Defaults`);
         boolean props take booleans, not the strings codes encode.
 
     Only fields that differ from the defaults are written. Re-running with a

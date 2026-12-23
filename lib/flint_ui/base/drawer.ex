@@ -22,16 +22,16 @@ defmodule FlintUI.Base.Drawer do
   ## Examples
 
   ```heex
-  <FlintUI.drawer id="filters" opened={@filters_open}>
+  <FlintUI.Base.drawer id="filters" opened={@filters_open}>
     <:title>Filters</:title>
     <:description>Narrow the results.</:description>
 
-    <FlintUI.input name="query" label="Search" />
+    <FlintUI.Base.input name="query" label="Search" />
 
     <:footer>
-      <FlintUI.button phx-click={FlintUI.close_drawer("filters")}>Apply</FlintUI.button>
+      <FlintUI.Base.button phx-click={FlintUI.Base.close_drawer("filters")}>Apply</FlintUI.Base.button>
     </:footer>
-  </FlintUI.drawer>
+  </FlintUI.Base.drawer>
   ```
 
   Open a drawer from anywhere with `open_drawer/2`, `close_drawer/2`, or
@@ -85,6 +85,250 @@ defmodule FlintUI.Base.Drawer do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "id",
+          value: "string",
+          doc: "The stable DOM id that opens and closes the drawer by command."
+        },
+        %{
+          name: "phx-hook",
+          value: "FlintUI.Drawer",
+          doc: "The JS hook that manages state, focus, drag, and dismissal."
+        },
+        %{name: "[data-element]", value: "drawer", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc: "The native dialog root. Rendered as `sidebar` when nested in a shell."
+        },
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc: "Current open/closed state, managed by the hook."
+        },
+        %{
+          name: "[data-opened]",
+          value: "\"true\" | \"false\"",
+          doc:
+            "The server-driven open input. The hook applies it on mount and whenever the value changes."
+        },
+        %{
+          name: "[data-side]",
+          value: "\"start\" | \"end\" | \"top\" | \"bottom\"",
+          doc: "The viewport edge the drawer is attached to."
+        },
+        %{
+          name: "[data-size]",
+          value: "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\"",
+          doc: "The drawer's inline or block size."
+        },
+        %{
+          name: "[data-collapse]",
+          value: "\"always\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\" | \"never\"",
+          doc: "The breakpoint below which the drawer becomes an overlay."
+        },
+        %{
+          name: "[data-backdrop]",
+          value: "\"dim\" | \"blur\" | \"none\"",
+          doc: "The backdrop treatment."
+        },
+        %{
+          name: "[data-inset]",
+          value: "boolean",
+          doc: "Present when the panel is inset from the viewport edge."
+        },
+        %{
+          name: "[data-offset]",
+          value: "number",
+          doc:
+            "The pixel gap between the panel and every viewport edge. Absent when `offset` is `0`."
+        },
+        %{
+          name: "[data-modal]",
+          value: "boolean",
+          doc:
+            "Present when the open drawer uses native modal behavior and makes the rest of the page inert."
+        },
+        %{
+          name: "[data-drag]",
+          value: "\"none\" | \"dismiss\" | \"snap\"",
+          doc: "The drag gesture the panel supports."
+        },
+        %{
+          name: "[data-dragging]",
+          value: "boolean",
+          doc: "Present while the pointer drags the panel, set by the hook."
+        },
+        %{
+          name: "[data-snap-points]",
+          value: "JSON array",
+          doc: "Viewport-height fractions the panel can rest at when `drag=\"snap\"`."
+        },
+        %{
+          name: "[data-close-threshold]",
+          value: "number",
+          doc: "The fraction of the panel that must be dragged to close it."
+        },
+        %{
+          name: "[data-close-on-esc]",
+          value: "boolean",
+          doc: "Present when `Escape` closes the drawer."
+        },
+        %{
+          name: "[data-close-on-backdrop]",
+          value: "boolean",
+          doc: "Present when a backdrop click closes the drawer."
+        },
+        %{
+          name: "[data-lock-scroll]",
+          value: "boolean",
+          doc: "Present when scroll is locked while the drawer is open."
+        },
+        %{
+          name: "[data-on-open]",
+          value: "string",
+          doc: "Server event pushed when the drawer opens."
+        },
+        %{
+          name: "[data-on-close]",
+          value: "string",
+          doc: "Server event pushed when the drawer closes."
+        },
+        %{
+          name: "[data-on-toggle]",
+          value: "string",
+          doc: "Server event pushed on every open or close."
+        },
+        %{
+          name: "role",
+          value: "\"none\" in flow",
+          doc:
+            "The native dialog supplies dialog semantics in overlay mode. In flow the root uses `role=\"none\"` because it is part of the page."
+        },
+        %{name: "aria-modal", value: "true", doc: "Applied while the drawer is an open modal."},
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "An explicit accessible name from `aria_label`."
+        },
+        %{
+          name: "aria-labelledby",
+          value: "string",
+          doc:
+            "An explicit name from `aria_labelledby`, or the generated title id when a title slot is present."
+        },
+        %{
+          name: "aria-describedby",
+          value: "string",
+          doc:
+            "An explicit description from `aria_describedby`, or the generated description id when a description slot is present."
+        }
+      ],
+      backdrop: [
+        %{name: "[data-part]", value: "backdrop", doc: "The scrim behind an open modal drawer."},
+        %{name: "aria-hidden", value: "true", doc: "The scrim is decorative."}
+      ],
+      panel: [
+        %{
+          name: "id",
+          value: "string",
+          doc: "The panel id, derived from the root id."
+        },
+        %{
+          name: "[data-part]",
+          value: "panel",
+          doc: "The sliding surface. It is focusable as a fallback."
+        },
+        %{
+          name: "tabindex",
+          value: "-1",
+          doc: "Lets the panel receive focus when it has no focusable content."
+        }
+      ],
+      handle: [
+        %{
+          name: "[data-part]",
+          value: "handle",
+          doc: "The grab handle for a top or bottom drawer with drag enabled."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The handle is decorative; the panel handles pointer gestures."
+        }
+      ],
+      header: [
+        %{
+          name: "[data-part]",
+          value: "header",
+          doc: "The header region around the title and description."
+        },
+        %{
+          name: "class",
+          value: "string",
+          doc: "Additional classes from the `:header` slot's `class` attribute."
+        }
+      ],
+      title: [
+        %{name: "[data-part]", value: "title", doc: "The drawer heading."},
+        %{
+          name: "id",
+          value: "string",
+          doc: "The heading id, used as the drawer's `aria-labelledby`."
+        }
+      ],
+      description: [
+        %{name: "[data-part]", value: "description", doc: "Supporting text under the title."},
+        %{
+          name: "id",
+          value: "string",
+          doc: "The description id, used as the drawer's `aria-describedby`."
+        }
+      ],
+      close: [
+        %{
+          name: "[data-element]",
+          value: "close_button",
+          doc: "The built-in close control, rendered by `FlintUI.Base.close_button`."
+        },
+        %{
+          name: "[data-part]",
+          value: "close",
+          doc:
+            "The drawer's part on the nested close button. The close button keeps its own `data-element` and accessible name."
+        },
+        %{
+          name: "phx-click",
+          value: "Phoenix.LiveView.JS",
+          doc: "Dispatches the `close` command to the closest drawer."
+        }
+      ],
+      body: [
+        %{name: "[data-part]", value: "body", doc: "The scrollable content region."}
+      ],
+      footer: [
+        %{
+          name: "[data-part]",
+          value: "footer",
+          doc: "The optional footer region."
+        },
+        %{
+          name: "class",
+          value: "string",
+          doc: "Additional classes from the `:footer` slot's `class` attribute."
+        }
+      ]
+    ],
+    states: [
+      {"open", attr: "[data-state]", value: "open", doc: "The drawer is open."},
+      {"closed", attr: "[data-state]", value: "closed", doc: "The drawer is closed."},
+      {"dragging", attr: "[data-dragging]", doc: "The pointer is dragging the panel."}
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -93,254 +337,6 @@ defmodule FlintUI.Base.Drawer do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The stable DOM id that opens and closes the drawer by command."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: "FlintUI.Drawer",
-          description: "The JS hook that manages state, focus, drag, and dismissal."
-        },
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "drawer",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "The native dialog root. Rendered as `sidebar` when nested in a shell."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "Current open/closed state, managed by the hook."
-        },
-        %Meta.PartAttr{
-          name: "[data-opened]",
-          value: ~s("true" | "false"),
-          description:
-            "The server-driven open input. The hook applies it on mount and whenever the value changes."
-        },
-        %Meta.PartAttr{
-          name: "[data-side]",
-          value: ~s("start" | "end" | "top" | "bottom"),
-          description: "The viewport edge the drawer is attached to."
-        },
-        %Meta.PartAttr{
-          name: "[data-size]",
-          value: ~s("xs" | "sm" | "md" | "lg" | "xl" | "full"),
-          description: "The drawer's inline or block size."
-        },
-        %Meta.PartAttr{
-          name: "[data-collapse]",
-          value: ~s("always" | "sm" | "md" | "lg" | "xl" | "2xl" | "never"),
-          description: "The breakpoint below which the drawer becomes an overlay."
-        },
-        %Meta.PartAttr{
-          name: "[data-backdrop]",
-          value: ~s("dim" | "blur" | "none"),
-          description: "The backdrop treatment."
-        },
-        %Meta.PartAttr{
-          name: "[data-inset]",
-          value: "boolean",
-          description: "Present when the panel is inset from the viewport edge."
-        },
-        %Meta.PartAttr{
-          name: "[data-offset]",
-          value: "number",
-          description:
-            "The pixel gap between the panel and every viewport edge. Absent when `offset` is `0`."
-        },
-        %Meta.PartAttr{
-          name: "[data-modal]",
-          value: "boolean",
-          description:
-            "Present when the open drawer uses native modal behavior and makes the rest of the page inert."
-        },
-        %Meta.PartAttr{
-          name: "[data-drag]",
-          value: ~s("none" | "dismiss" | "snap"),
-          description: "The drag gesture the panel supports."
-        },
-        %Meta.PartAttr{
-          name: "[data-snap-points]",
-          value: "JSON array",
-          description: "Viewport-height fractions the panel can rest at when `drag=\"snap\"`."
-        },
-        %Meta.PartAttr{
-          name: "[data-close-threshold]",
-          value: "number",
-          description: "The fraction of the panel that must be dragged to close it."
-        },
-        %Meta.PartAttr{
-          name: "[data-close-on-esc]",
-          value: "boolean",
-          description: "Present when `Escape` closes the drawer."
-        },
-        %Meta.PartAttr{
-          name: "[data-close-on-backdrop]",
-          value: "boolean",
-          description: "Present when a backdrop click closes the drawer."
-        },
-        %Meta.PartAttr{
-          name: "[data-lock-scroll]",
-          value: "boolean",
-          description: "Present when scroll is locked while the drawer is open."
-        },
-        %Meta.PartAttr{
-          name: "[data-on-open]",
-          value: "string",
-          description: "Server event pushed when the drawer opens."
-        },
-        %Meta.PartAttr{
-          name: "[data-on-close]",
-          value: "string",
-          description: "Server event pushed when the drawer closes."
-        },
-        %Meta.PartAttr{
-          name: "[data-on-toggle]",
-          value: "string",
-          description: "Server event pushed on every open or close."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("none" in flow),
-          description:
-            "The native dialog supplies dialog semantics in overlay mode. In flow the root uses `role=\"none\"` because it is part of the page."
-        },
-        %Meta.PartAttr{
-          name: "aria-modal",
-          value: "true",
-          description: "Applied while the drawer is an open modal."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "An explicit accessible name from `aria_label`."
-        },
-        %Meta.PartAttr{
-          name: "aria-labelledby",
-          value: "string",
-          description:
-            "An explicit name from `aria_labelledby`, or the generated title id when a title slot is present."
-        },
-        %Meta.PartAttr{
-          name: "aria-describedby",
-          value: "string",
-          description:
-            "An explicit description from `aria_describedby`, or the generated description id when a description slot is present."
-        }
-      ],
-      backdrop: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "backdrop",
-          description: "The scrim behind an open modal drawer."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The scrim is decorative."
-        }
-      ],
-      panel: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "panel",
-          description: "The sliding surface. It is focusable as a fallback."
-        },
-        %Meta.PartAttr{
-          name: "tabindex",
-          value: "-1",
-          description: "Lets the panel receive focus when it has no focusable content."
-        }
-      ],
-      handle: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "handle",
-          description: "The grab handle for a top or bottom drawer with drag enabled."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The handle is decorative; the panel handles pointer gestures."
-        }
-      ],
-      header: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "header",
-          description: "The header region around the title and description."
-        }
-      ],
-      title: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "title",
-          description: "The drawer heading."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The heading id, used as the drawer's `aria-labelledby`."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description: "Supporting text under the title."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The description id, used as the drawer's `aria-describedby`."
-        }
-      ],
-      close: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "close_button",
-          description: "The built-in close control, rendered by `FlintUI.close_button`."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "close",
-          description:
-            "The drawer's part on the nested close button. The close button keeps its own `data-element` and accessible name."
-        },
-        %Meta.PartAttr{
-          name: "phx-click",
-          value: "Phoenix.LiveView.JS",
-          description: "Dispatches the `close` command to the closest drawer."
-        }
-      ],
-      body: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "body",
-          description: "The scrollable content region."
-        }
-      ],
-      footer: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "footer",
-          description: "The optional footer region."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -397,27 +393,6 @@ defmodule FlintUI.Base.Drawer do
         source: :client,
         doc:
           "Dispatched when a snapping drawer settles at a new point. The event `detail` is a map with a `snapPoint` key."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "open",
-        description: "The drawer is open.",
-        selector: ~s([data-element="drawer"][data-state="open"])
-      },
-      %Meta.State{
-        name: "closed",
-        description: "The drawer is closed.",
-        selector: ~s([data-element="drawer"][data-state="closed"])
-      },
-      %Meta.State{
-        name: "dragging",
-        description: "The pointer is dragging the panel.",
-        selector: ~s([data-element="drawer"][data-dragging])
       }
     ]
   end
@@ -497,144 +472,199 @@ defmodule FlintUI.Base.Drawer do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :id, :string,
-    required: true,
-    doc: "The stable DOM id. It is used by `open_drawer/2`, toggles, and the server events."
-
-  attr :opened, :boolean,
-    default: false,
-    doc:
-      "The initial open state. Changing it after mount opens or closes the drawer, so the server can drive it too."
-
-  attr :side, :string,
-    values: ~w(start end top bottom),
-    default: "end",
-    doc: "The viewport edge the drawer is attached to."
-
-  attr :size, :string,
-    values: ~w(xs sm md lg xl full),
-    default: "md",
-    doc: "The panel size. `full` fills the viewport axis."
-
-  attr :collapse, :string,
-    values: ~w(always sm md lg xl 2xl never),
-    default: "always",
-    doc:
-      "The breakpoint below which the drawer overlays the page. `always` overlays at every width; `never` stays in flow at every width."
-
-  attr :backdrop, :string,
-    values: ~w(dim blur none),
-    default: "dim",
-    doc:
-      "The backdrop treatment. `dim` darkens the page, `blur` adds a blur filter, and `none` leaves it visible."
-
-  attr :inset, :boolean,
-    default: false,
-    doc: "Whether the panel is inset from the viewport edge with a gutter and rounded corners."
-
-  attr :offset, :integer,
-    default: 0,
-    doc:
-      "The extra gap in pixels between the panel and every viewport edge. `0` adds no extra gap. `inset` supplies a token-based gutter and rounded corners; a positive `offset` overrides that gutter when both are set."
-
-  attr :modal, :boolean,
-    default: true,
-    doc:
-      "Whether an open drawer traps focus, makes the page inert, locks scroll, and shows the scrim. Set it to `false` for a non-blocking panel with no backdrop."
-
-  attr :show_close, :boolean,
-    default: true,
-    doc: "Whether to render the built-in close button."
-
-  attr :show_handle, :boolean,
-    default: true,
-    doc:
-      "Whether to render the grab handle on a top or bottom drawer. Hide it to drag from the header instead."
-
-  attr :close_label, :string,
-    default: "Close",
-    doc: "The accessible name for the built-in close button."
-
-  attr :close_on_esc, :boolean,
-    default: true,
-    doc: "Whether pressing `Escape` closes the drawer."
-
-  attr :close_on_backdrop, :boolean,
-    default: true,
-    doc: "Whether clicking the backdrop closes the drawer."
-
-  attr :lock_scroll, :boolean,
-    default: true,
-    doc:
-      "Whether to lock scroll while the drawer is open. Set it to `false` when the drawer lives in a scrolling region that must keep scrolling."
-
-  attr :drag, :string,
-    values: ~w(none dismiss snap),
-    default: "dismiss",
-    doc:
-      "The drag gesture. `dismiss` closes toward the attached edge, and `snap` adds viewport-height snap points for top and bottom drawers."
-
-  attr :snap_points, :list,
-    default: [0.2, 0.4, 0.6, 0.8, 1.0],
-    doc:
-      "Viewport-height fractions a snapping top or bottom drawer can rest at, from least to most visible."
-
-  attr :close_threshold, :float,
-    default: 0.25,
-    doc: "The fraction of the panel that must be dragged away to close it."
-
-  attr :on_open, :string,
-    default: nil,
-    doc:
-      "The server event pushed when the drawer opens. The payload is a map with `id` and `open`."
-
-  attr :on_close, :string,
-    default: nil,
-    doc:
-      "The server event pushed when the drawer closes. The payload is a map with `id` and `open`."
-
-  attr :on_toggle, :string,
-    default: nil,
-    doc:
-      "The server event pushed on every open or close. The payload is a map with `id` and `open`."
-
-  attr :aria_label, :string,
-    default: nil,
-    doc:
-      "An accessible name for the drawer dialog, applied as `aria-label`. Use it when the title slot is not a good name. It suppresses the generated title reference."
-
-  attr :aria_labelledby, :string,
-    default: nil,
-    doc:
-      "The DOM id of an element that names the drawer dialog, applied as `aria-labelledby`. Takes precedence over the generated title id."
-
-  attr :aria_describedby, :string,
-    default: nil,
-    doc:
-      "The DOM id of an element that describes the drawer dialog, applied as `aria-describedby`. Takes precedence over the generated description id."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :header, doc: "Content above the title, such as a toolbar or eyebrow." do
-    attr :class, :any, doc: "Additional classes for the header region."
-  end
-
-  slot :title, doc: "The drawer heading. It renders as an `h2` and names the panel."
-
-  slot :description,
-    doc: "Supporting text rendered under the title. It becomes the panel's description."
-
-  slot :inner_block, doc: "The drawer body."
-
-  slot :footer, doc: "Actions rendered in the footer region." do
-    attr :class, :any, doc: "Additional classes for the footer region."
-  end
-
-  slot :close,
-    doc:
-      "Content for the close button. The styled wrapper supplies a close icon; the unstyled base falls back to a multiplication glyph."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :id,
+        type: :string,
+        required: true,
+        doc: "The stable DOM id. It is used by `open_drawer/2`, toggles, and the server events."
+      },
+      %{
+        name: :opened,
+        type: :boolean,
+        default: false,
+        doc:
+          "The initial open state. Changing it after mount opens or closes the drawer, so the server can drive it too."
+      },
+      %{
+        name: :side,
+        type: :string,
+        values: ~w(start end top bottom),
+        default: "end",
+        doc: "The viewport edge the drawer is attached to."
+      },
+      %{
+        name: :size,
+        type: :string,
+        values: ~w(xs sm md lg xl full),
+        default: "md",
+        doc: "The panel size. `full` fills the viewport axis."
+      },
+      %{
+        name: :collapse,
+        type: :string,
+        values: ~w(always sm md lg xl 2xl never),
+        default: "always",
+        doc:
+          "The breakpoint below which the drawer overlays the page. `always` overlays at every width; `never` stays in flow at every width."
+      },
+      %{
+        name: :backdrop,
+        type: :string,
+        values: ~w(dim blur none),
+        default: "dim",
+        doc:
+          "The backdrop treatment. `dim` darkens the page, `blur` adds a blur filter, and `none` leaves it visible."
+      },
+      %{
+        name: :inset,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the panel is inset from the viewport edge with a gutter and rounded corners."
+      },
+      %{
+        name: :offset,
+        type: :integer,
+        default: 0,
+        doc:
+          "The extra gap in pixels between the panel and every viewport edge. `0` adds no extra gap. `inset` supplies a token-based gutter and rounded corners; a positive `offset` overrides that gutter when both are set."
+      },
+      %{
+        name: :modal,
+        type: :boolean,
+        default: true,
+        doc:
+          "Whether an open drawer traps focus, makes the page inert, locks scroll, and shows the scrim. Set it to `false` for a non-blocking panel with no backdrop."
+      },
+      %{
+        name: :show_close,
+        type: :boolean,
+        default: true,
+        doc: "Whether to render the built-in close button."
+      },
+      %{
+        name: :show_handle,
+        type: :boolean,
+        default: true,
+        doc:
+          "Whether to render the grab handle on a top or bottom drawer. Hide it to drag from the header instead."
+      },
+      %{
+        name: :close_label,
+        type: :string,
+        default: "Close",
+        doc: "The accessible name for the built-in close button."
+      },
+      %{
+        name: :close_on_esc,
+        type: :boolean,
+        default: true,
+        doc: "Whether pressing `Escape` closes the drawer."
+      },
+      %{
+        name: :close_on_backdrop,
+        type: :boolean,
+        default: true,
+        doc: "Whether clicking the backdrop closes the drawer."
+      },
+      %{
+        name: :lock_scroll,
+        type: :boolean,
+        default: true,
+        doc:
+          "Whether to lock scroll while the drawer is open. Set it to `false` when the drawer lives in a scrolling region that must keep scrolling."
+      },
+      %{
+        name: :drag,
+        type: :string,
+        values: ~w(none dismiss snap),
+        default: "dismiss",
+        doc:
+          "The drag gesture. `dismiss` closes toward the attached edge, and `snap` adds viewport-height snap points for top and bottom drawers."
+      },
+      %{
+        name: :snap_points,
+        type: :list,
+        default: [0.2, 0.4, 0.6, 0.8, 1.0],
+        doc:
+          "Viewport-height fractions a snapping top or bottom drawer can rest at, from least to most visible."
+      },
+      %{
+        name: :close_threshold,
+        type: :float,
+        default: 0.25,
+        doc: "The fraction of the panel that must be dragged away to close it."
+      },
+      %{
+        name: :on_open,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed when the drawer opens. The payload is a map with `id` and `open`."
+      },
+      %{
+        name: :on_close,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed when the drawer closes. The payload is a map with `id` and `open`."
+      },
+      %{
+        name: :on_toggle,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed on every open or close. The payload is a map with `id` and `open`."
+      },
+      %{
+        name: :aria_label,
+        type: :string,
+        default: nil,
+        doc:
+          "An accessible name for the drawer dialog, applied as `aria-label`. Use it when the title slot is not a good name. It suppresses the generated title reference."
+      },
+      %{
+        name: :aria_labelledby,
+        type: :string,
+        default: nil,
+        doc:
+          "The DOM id of an element that names the drawer dialog, applied as `aria-labelledby`. Takes precedence over the generated title id."
+      },
+      %{
+        name: :aria_describedby,
+        type: :string,
+        default: nil,
+        doc:
+          "The DOM id of an element that describes the drawer dialog, applied as `aria-describedby`. Takes precedence over the generated description id."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{
+        name: :header,
+        doc: "Content above the title, such as a toolbar or eyebrow.",
+        attrs: [%{name: :class, type: :any, doc: "Additional classes for the header region."}]
+      },
+      %{name: :title, doc: "The drawer heading. It renders as an `h2` and names the panel."},
+      %{
+        name: :description,
+        doc: "Supporting text rendered under the title. It becomes the panel's description."
+      },
+      %{name: :inner_block, doc: "The drawer body."},
+      %{
+        name: :footer,
+        doc: "Actions rendered in the footer region.",
+        attrs: [%{name: :class, type: :any, doc: "Additional classes for the footer region."}]
+      },
+      %{
+        name: :close,
+        doc:
+          "Content for the close button. The styled wrapper supplies a close icon; the unstyled base falls back to a multiplication glyph."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do
@@ -653,13 +683,13 @@ defmodule FlintUI.Base.Drawer do
           <p :if={@description != []} {@flint_parts[:description]}>{render_slot(@description)}</p>
         </div>
 
-        <FlintUI.close_button
+        <FlintUI.Base.close_button
           :if={@show_close}
           label={@close_label}
           {@flint_parts[:close]}
         >
           {render_slot(@close)}
-        </FlintUI.close_button>
+        </FlintUI.Base.close_button>
 
         <div {@flint_parts[:body]}>{render_slot(@inner_block)}</div>
 
@@ -676,7 +706,7 @@ defmodule FlintUI.Base.Drawer do
   @doc """
   Opens the drawer with the given DOM id from a `Phoenix.LiveView.JS` command.
 
-      <FlintUI.button phx-click={FlintUI.open_drawer("filters")}>Filters</FlintUI.button>
+      <FlintUI.Base.button phx-click={FlintUI.Base.open_drawer("filters")}>Filters</FlintUI.Base.button>
   """
   def open_drawer(target \\ %JS{}, id) do
     FlintUI.Command.dispatch(target, :drawer, id, :open)

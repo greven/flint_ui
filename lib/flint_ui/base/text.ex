@@ -58,6 +58,35 @@ defmodule FlintUI.Base.Text do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "[data-element]",
+          value: "text",
+          doc: "Identifies the component type for both the text and link forms."
+        },
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc: "The text element, or the native anchor when link attributes are given."
+        },
+        %{
+          name: "href",
+          value: "string",
+          doc: "Present on the link form, alongside the other forwarded link attributes."
+        }
+      ],
+      trailing: [
+        %{
+          name: "[data-part]",
+          value: "trailing",
+          doc: "Wraps the inline content rendered after the text, inside the same element."
+        }
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -66,37 +95,6 @@ defmodule FlintUI.Base.Text do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "text",
-          description: "Identifies the component type for both the text and link forms."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "The text element, or the native anchor when link attributes are given."
-        },
-        %Meta.PartAttr{
-          name: "href",
-          value: "string",
-          description: "Present on the link form, alongside the other forwarded link attributes."
-        }
-      ],
-      trailing: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "trailing",
-          description:
-            "Wraps the inline content rendered after the text, inside the same element."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -112,24 +110,33 @@ defmodule FlintUI.Base.Text do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :as, :string,
-    default: "p",
-    doc:
-      "The HTML element to render the text as. Use `span` for inline text. Ignored when `href`, `navigate`, or `patch` renders a link."
-
-  attr :rest, :global,
-    include: ~w(href navigate patch replace method csrf_token target rel download hreflang
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :as,
+        type: :string,
+        default: "p",
+        doc:
+          "The HTML element to render the text as. Use `span` for inline text. Ignored when `href`, `navigate`, or `patch` renders a link."
+      },
+      %{
+        name: :rest,
+        type: :global,
+        include: ~w(href navigate patch replace method csrf_token target rel download hreflang
          referrerpolicy),
-    doc:
-      "Additional HTML attributes. Pass `href`, `navigate`, or `patch` to render a link instead of the text element."
-
-  slot :inner_block, required: true, doc: "The text content."
-
-  slot :trailing,
-    doc:
-      "Inline content rendered after the text, inside the same element. Use it for a decorative indicator such as an external-link arrow."
+        doc:
+          "Additional HTML attributes. Pass `href`, `navigate`, or `patch` to render a link instead of the text element."
+      }
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The text content."},
+      %{
+        name: :trailing,
+        doc:
+          "Inline content rendered after the text, inside the same element. Use it for a decorative indicator such as an external-link arrow."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do

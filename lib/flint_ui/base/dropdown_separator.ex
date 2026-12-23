@@ -4,12 +4,12 @@ defmodule FlintUI.Base.DropdownSeparator do
 
   The separator renders `role="separator"` and is not focusable:
 
-      <FlintUI.dropdown_item>Settings</FlintUI.dropdown_item>
-      <FlintUI.dropdown_separator />
-      <FlintUI.dropdown_item intent="danger">Log out</FlintUI.dropdown_item>
+      <FlintUI.Base.dropdown_item>Settings</FlintUI.Base.dropdown_item>
+      <FlintUI.Base.dropdown_separator />
+      <FlintUI.Base.dropdown_item intent="danger">Log out</FlintUI.Base.dropdown_item>
 
   Use a separator for a visual break between unrelated actions. Use a
-  `FlintUI.dropdown_group/1` when the items share an accessible name.
+  `FlintUI.Base.dropdown_group/1` when the items share an accessible name.
 
   ## Accessibility
 
@@ -24,6 +24,20 @@ defmodule FlintUI.Base.DropdownSeparator do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "[data-element]",
+          value: "dropdown_separator",
+          doc: "Identifies the component type."
+        },
+        %{name: "[data-part]", value: "separator", doc: "Identifies the separator element."},
+        %{name: "role", value: "separator", doc: "Exposes the static separator role."}
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -32,29 +46,6 @@ defmodule FlintUI.Base.DropdownSeparator do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "dropdown_separator",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "separator",
-          description: "Identifies the separator element."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "separator",
-          description: "Exposes the static separator role."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -70,9 +61,11 @@ defmodule FlintUI.Base.DropdownSeparator do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :rest, :global, doc: "Additional HTML attributes."
+  schema_attrs(:render,
+    attrs: [
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

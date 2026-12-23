@@ -60,7 +60,7 @@ defmodule FlintUI.Helpers do
 
   Drop-in replacement for the generated `CoreComponents.show/2`.
 
-      <FlintUI.button phx-click={FlintUI.Helpers.show("#invite")}>Invite</FlintUI.button>
+      <FlintUI.Base.button phx-click={FlintUI.Helpers.show("#invite")}>Invite</FlintUI.Base.button>
   """
   def show(js \\ %JS{}, selector), do: transition(js, selector, :show)
 

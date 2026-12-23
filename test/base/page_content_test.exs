@@ -3,10 +3,11 @@ defmodule FlintUI.Base.PageContentTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -60,5 +61,17 @@ defmodule FlintUI.Base.PageContentTest do
 
     assert TestDOM.attr(document, root_selector, "role") == nil
     assert TestDOM.attr(document, root_selector, "aria-label") == nil
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.default/1, []},
+      {&TestComponent.as_main/1, ["id", "class"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.PageContent, document, ignore: ignore)
+    end
   end
 end

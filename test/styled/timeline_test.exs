@@ -7,9 +7,8 @@ defmodule FlintUI.Styled.TimelineTest do
     Code.compile_string(~s'''
     defmodule #{inspect(module)} do
       use Phoenix.Component
+      use FlintUI
 
-      #{FlintUI.Generator.component_source(:timeline)}
-      #{FlintUI.Generator.component_source(:timeline_item)}
 
       def defaults(assigns) do
         ~H"""

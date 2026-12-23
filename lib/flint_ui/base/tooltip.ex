@@ -13,9 +13,9 @@ defmodule FlintUI.Base.Tooltip do
   Wrap the tooltip around the element that should trigger it. The first element
   in the default slot becomes the trigger:
 
-      <FlintUI.tooltip text="Save changes">
+      <FlintUI.Base.tooltip text="Save changes">
         <button type="button">Save</button>
-      </FlintUI.tooltip>
+      </FlintUI.Base.tooltip>
 
   The hook needs a DOM id, so the component generates one when `id` is omitted.
   A generated id changes on every render while the `data-part` hooks do not, so
@@ -29,12 +29,12 @@ defmodule FlintUI.Base.Tooltip do
   Rich content, such as a formatted hint or a keyboard shortcut, goes in the
   `:content` slot:
 
-      <FlintUI.tooltip>
+      <FlintUI.Base.tooltip>
         <button type="button">Help</button>
         <:content>
           Hints are shown on hover and on <kbd>Tab</kbd> focus.
         </:content>
-      </FlintUI.tooltip>
+      </FlintUI.Base.tooltip>
 
   When both are given, `text` wins over the `:content` slot.
 
@@ -99,6 +99,125 @@ defmodule FlintUI.Base.Tooltip do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "id",
+          value: "string",
+          doc: "Unique component DOM id. Generated when `id` is omitted."
+        },
+        %{
+          name: "phx-hook",
+          value: "FlintUI.Tooltip",
+          doc: "The JS hook that positions and reveals the tooltip."
+        },
+        %{name: "[data-element]", value: "tooltip", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the root element."},
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc: "Current open/closed state, managed by the hook."
+        },
+        %{
+          name: "[data-placement]",
+          value: "\"top\" | \"bottom\" | \"left\" | \"right\"",
+          doc: "Preferred side of the trigger, from the `placement` attribute."
+        },
+        %{
+          name: "[data-align]",
+          value: "\"start\" | \"center\" | \"end\"",
+          doc: "Preferred alignment along the side, from the `align` attribute."
+        },
+        %{
+          name: "[data-offset]",
+          value: "number",
+          doc: "Gap between the trigger and the content, in pixels."
+        },
+        %{
+          name: "[data-delay]",
+          value: "number",
+          doc: "Hover delay before the tooltip opens, in milliseconds."
+        },
+        %{
+          name: "[data-disabled]",
+          value: "boolean",
+          doc: "Present when interactions are suppressed."
+        }
+      ],
+      trigger: [
+        %{
+          name: "[data-part]",
+          value: "trigger",
+          doc:
+            "Applied by the hook to the first element in the default slot when it has no part marker of its own. A component root keeps its own `data-part`."
+        },
+        %{
+          name: "[data-tooltip-trigger]",
+          value: "boolean",
+          doc:
+            "Applied by the hook to the first element in the default slot, identifying it as the trigger even when it keeps its own `data-part`."
+        },
+        %{
+          name: "[data-tooltip-state]",
+          value: "\"open\" | \"closed\"",
+          doc: "Current open/closed state, applied by the hook."
+        },
+        %{
+          name: "[data-tooltip-disabled]",
+          value: "boolean",
+          doc: "Applied by the hook while interactions are suppressed."
+        },
+        %{
+          name: "aria-describedby",
+          value: "string",
+          doc:
+            "The content ID, appended by the hook to any description the trigger already has. The hook removes only its own ID when `disabled` is set."
+        }
+      ],
+      content: [
+        %{name: "id", value: "string", doc: "Content element ID (derived from the root id)."},
+        %{name: "role", value: "tooltip", doc: "The tooltip role."},
+        %{
+          name: "popover",
+          value: "manual",
+          doc: "Renders the content in the top layer; the hook shows and hides it explicitly."
+        },
+        %{name: "[data-part]", value: "content", doc: "Identifies the content element."},
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc:
+            "Current open/closed state, managed by the hook. The content only joins the open state after it has been positioned."
+        },
+        %{
+          name: "[data-side]",
+          value: "\"top\" | \"bottom\" | \"left\" | \"right\"",
+          doc:
+            "The resolved side after collision handling, published by the hook. It can differ from `placement` when the content flips."
+        },
+        %{
+          name: "[data-align]",
+          value: "\"start\" | \"center\" | \"end\"",
+          doc: "The resolved alignment after collision handling, published by the hook."
+        }
+      ],
+      arrow: [
+        %{
+          name: "[data-part]",
+          value: "arrow",
+          doc: "Identifies the arrow element. Rendered only when `arrow` is set."
+        },
+        %{name: "aria-hidden", value: "true", doc: "The arrow is decorative."}
+      ]
+    ],
+    states: [
+      {"open", attr: "[data-state]", value: "open", doc: "The tooltip is visible."},
+      {"closed", attr: "[data-state]", value: "closed", doc: "The tooltip is hidden."},
+      {"disabled", attr: "[data-disabled]", doc: "The tooltip is disabled."}
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -107,146 +226,6 @@ defmodule FlintUI.Base.Tooltip do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Unique component DOM id. Generated when `id` is omitted."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: "FlintUI.Tooltip",
-          description: "The JS hook that positions and reveals the tooltip."
-        },
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "tooltip",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the root element."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "Current open/closed state, managed by the hook."
-        },
-        %Meta.PartAttr{
-          name: "[data-placement]",
-          value: ~s("top" | "bottom" | "left" | "right"),
-          description: "Preferred side of the trigger, from the `placement` attribute."
-        },
-        %Meta.PartAttr{
-          name: "[data-align]",
-          value: ~s("start" | "center" | "end"),
-          description: "Preferred alignment along the side, from the `align` attribute."
-        },
-        %Meta.PartAttr{
-          name: "[data-offset]",
-          value: "number",
-          description: "Gap between the trigger and the content, in pixels."
-        },
-        %Meta.PartAttr{
-          name: "[data-delay]",
-          value: "number",
-          description: "Hover delay before the tooltip opens, in milliseconds."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when interactions are suppressed."
-        }
-      ],
-      trigger: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "trigger",
-          description:
-            "Applied by the hook to the first element in the default slot when it has no part marker of its own. A component root keeps its own `data-part`."
-        },
-        %Meta.PartAttr{
-          name: "[data-tooltip-trigger]",
-          value: "boolean",
-          description:
-            "Applied by the hook to the first element in the default slot, identifying it as the trigger even when it keeps its own `data-part`."
-        },
-        %Meta.PartAttr{
-          name: "[data-tooltip-state]",
-          value: ~s("open" | "closed"),
-          description: "Current open/closed state, applied by the hook."
-        },
-        %Meta.PartAttr{
-          name: "[data-tooltip-disabled]",
-          value: "boolean",
-          description: "Applied by the hook while interactions are suppressed."
-        },
-        %Meta.PartAttr{
-          name: "aria-describedby",
-          value: "string",
-          description:
-            "The content ID, appended by the hook to any description the trigger already has. The hook removes only its own ID when `disabled` is set."
-        }
-      ],
-      content: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Content element ID (derived from the root id)."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "tooltip",
-          description: "The tooltip role."
-        },
-        %Meta.PartAttr{
-          name: "popover",
-          value: "manual",
-          description:
-            "Renders the content in the top layer; the hook shows and hides it explicitly."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "content",
-          description: "Identifies the content element."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description:
-            "Current open/closed state, managed by the hook. The content only joins the open state after it has been positioned."
-        },
-        %Meta.PartAttr{
-          name: "[data-side]",
-          value: ~s("top" | "bottom" | "left" | "right"),
-          description:
-            "The resolved side after collision handling, published by the hook. It can differ from `placement` when the content flips."
-        },
-        %Meta.PartAttr{
-          name: "[data-align]",
-          value: ~s("start" | "center" | "end"),
-          description: "The resolved alignment after collision handling, published by the hook."
-        }
-      ],
-      arrow: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "arrow",
-          description: "Identifies the arrow element. Rendered only when `arrow` is set."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The arrow is decorative."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -298,27 +277,6 @@ defmodule FlintUI.Base.Tooltip do
   end
 
   @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "open",
-        description: "The tooltip is visible.",
-        selector: ~s([data-element="tooltip"][data-state="open"])
-      },
-      %Meta.State{
-        name: "closed",
-        description: "The tooltip is hidden.",
-        selector: ~s([data-element="tooltip"][data-state="closed"])
-      },
-      %Meta.State{
-        name: "disabled",
-        description: "The tooltip is disabled.",
-        selector: ~s([data-element="tooltip"][data-disabled])
-      }
-    ]
-  end
-
-  @impl true
   def build_attrs(assigns) do
     id = assigns.id || FlintUI.API.use_id("fl-tooltip")
     content_id = "#{id}-content"
@@ -354,60 +312,82 @@ defmodule FlintUI.Base.Tooltip do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :id, :string,
-    default: nil,
-    doc:
-      "The DOM id. Generated when omitted; pass one only when you need a stable handle from your own CSS or JS."
-
-  attr :text, :string,
-    default: nil,
-    doc:
-      "Plain-text content for the tooltip. The short path for a one-line label; when set together with the `:content` slot, `text` wins."
-
-  attr :placement, :string,
-    default: "top",
-    values: ~w(top bottom left right),
-    doc:
-      "Preferred side of the trigger. The content flips to the opposite side when it does not fit."
-
-  attr :align, :string,
-    default: "center",
-    values: ~w(start center end),
-    doc: "Preferred alignment along the side. The content shifts to stay inside the viewport."
-
-  attr :offset, :integer,
-    default: 4,
-    doc:
-      "Gap between the trigger and the content, in pixels. When `arrow` is set, `--fl-tooltip-arrow-gap` is added on top of this gap."
-
-  attr :delay, :integer,
-    default: 200,
-    doc: "Delay in milliseconds before the tooltip opens on hover. `0` opens immediately."
-
-  attr :arrow, :boolean,
-    default: false,
-    doc:
-      "Whether to render the arrow pointing at the trigger. Off by default. The arrow needs room, so `--fl-tooltip-arrow-gap` is added to `offset`."
-
-  attr :disabled, :boolean,
-    default: false,
-    doc: "Whether the tooltip is disabled. A disabled tooltip does not open."
-
-  attr :as, :string,
-    default: "span",
-    doc:
-      "The HTML element to render the root as. Keep a phrasing element when the tooltip sits inside a paragraph."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block,
-    required: true,
-    doc:
-      "The trigger. The first element in the slot becomes the trigger; the hook marks it and wires its description."
-
-  slot :content, doc: "Rich tooltip content. Ignored when `text` is set."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :id,
+        type: :string,
+        default: nil,
+        doc:
+          "The DOM id. Generated when omitted; pass one only when you need a stable handle from your own CSS or JS."
+      },
+      %{
+        name: :text,
+        type: :string,
+        default: nil,
+        doc:
+          "Plain-text content for the tooltip. The short path for a one-line label; when set together with the `:content` slot, `text` wins."
+      },
+      %{
+        name: :placement,
+        type: :string,
+        default: "top",
+        values: ~w(top bottom left right),
+        doc:
+          "Preferred side of the trigger. The content flips to the opposite side when it does not fit."
+      },
+      %{
+        name: :align,
+        type: :string,
+        default: "center",
+        values: ~w(start center end),
+        doc: "Preferred alignment along the side. The content shifts to stay inside the viewport."
+      },
+      %{
+        name: :offset,
+        type: :integer,
+        default: 4,
+        doc:
+          "Gap between the trigger and the content, in pixels. When `arrow` is set, `--fl-tooltip-arrow-gap` is added on top of this gap."
+      },
+      %{
+        name: :delay,
+        type: :integer,
+        default: 200,
+        doc: "Delay in milliseconds before the tooltip opens on hover. `0` opens immediately."
+      },
+      %{
+        name: :arrow,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether to render the arrow pointing at the trigger. Off by default. The arrow needs room, so `--fl-tooltip-arrow-gap` is added to `offset`."
+      },
+      %{
+        name: :disabled,
+        type: :boolean,
+        default: false,
+        doc: "Whether the tooltip is disabled. A disabled tooltip does not open."
+      },
+      %{
+        name: :as,
+        type: :string,
+        default: "span",
+        doc:
+          "The HTML element to render the root as. Keep a phrasing element when the tooltip sits inside a paragraph."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{
+        name: :inner_block,
+        required: true,
+        doc:
+          "The trigger. The first element in the slot becomes the trigger; the hook marks it and wires its description."
+      },
+      %{name: :content, doc: "Rich tooltip content. Ignored when `text` is set."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

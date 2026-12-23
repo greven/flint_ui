@@ -5,11 +5,11 @@ defmodule FlintUI.Base.Breadcrumbs do
   The root is a `nav` landmark labelled with `label`, and the trail is an
   ordered list:
 
-      <FlintUI.breadcrumbs label="Breadcrumb">
-        <FlintUI.breadcrumbs_item navigate="/">Home</FlintUI.breadcrumbs_item>
-        <FlintUI.breadcrumbs_item navigate="/blog">Blog</FlintUI.breadcrumbs_item>
-        <FlintUI.breadcrumbs_item current>Post</FlintUI.breadcrumbs_item>
-      </FlintUI.breadcrumbs>
+      <FlintUI.Base.breadcrumbs label="Breadcrumb">
+        <FlintUI.Base.breadcrumbs_item navigate="/">Home</FlintUI.Base.breadcrumbs_item>
+        <FlintUI.Base.breadcrumbs_item navigate="/blog">Blog</FlintUI.Base.breadcrumbs_item>
+        <FlintUI.Base.breadcrumbs_item current>Post</FlintUI.Base.breadcrumbs_item>
+      </FlintUI.Base.breadcrumbs>
 
   Give every crumb that leads somewhere a destination with `href`, `navigate`,
   or `patch`, and mark the page being viewed with `current` on the last item.
@@ -45,6 +45,27 @@ defmodule FlintUI.Base.Breadcrumbs do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "breadcrumbs", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the navigation landmark."},
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name of the navigation landmark."
+        }
+      ],
+      list: [
+        %{
+          name: "[data-part]",
+          value: "list",
+          doc: "Identifies the ordered list that holds the crumbs."
+        }
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -53,36 +74,6 @@ defmodule FlintUI.Base.Breadcrumbs do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "breadcrumbs",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the navigation landmark."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name of the navigation landmark."
-        }
-      ],
-      list: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "list",
-          description: "Identifies the ordered list that holds the crumbs."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -99,16 +90,21 @@ defmodule FlintUI.Base.Breadcrumbs do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :label, :string,
-    default: "Breadcrumb",
-    doc:
-      "The accessible name of the navigation landmark. Keep the default unless the page carries more than one breadcrumb trail."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block, required: true, doc: "The breadcrumb items."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :label,
+        type: :string,
+        default: "Breadcrumb",
+        doc:
+          "The accessible name of the navigation landmark. Keep the default unless the page carries more than one breadcrumb trail."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The breadcrumb items."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

@@ -9,9 +9,9 @@ defmodule FlintUI.Base.Container do
   from `xs` to `9xl`, `fluid` for no cap, a number of pixels converted to rem,
   an arbitrary CSS length, or a map of breakpoint overrides.
 
-      <FlintUI.container>
+      <FlintUI.Base.container>
         ...
-      </FlintUI.container>
+      </FlintUI.Base.container>
 
   `as` chooses the element, so a page shell can render a `main`, a `section`, or
   an `article`. The headless component is the chosen element with the caller's
@@ -46,6 +46,15 @@ defmodule FlintUI.Base.Container do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "container", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "The centered, size-capped content region."}
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -57,42 +66,32 @@ defmodule FlintUI.Base.Container do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "container",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "The centered, size-capped content region."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def build_attrs(_assigns) do
     %{root: %{"data-element" => "container", "data-part" => "root"}}
   end
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :as, :string,
-    default: "div",
-    doc:
-      "The HTML element to render the container as. Choose a block-level element that carries the grouping's meaning, such as `section`, `main`, or `article`."
-
-  attr :rest, :global,
-    doc:
-      "Additional HTML attributes. Pass `role`, `aria-labelledby`, or `aria-label` when the region needs an accessible name."
-
-  slot :inner_block, required: true, doc: "The container's content."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :as,
+        type: :string,
+        default: "div",
+        doc:
+          "The HTML element to render the container as. Choose a block-level element that carries the grouping's meaning, such as `section`, `main`, or `article`."
+      },
+      %{
+        name: :rest,
+        type: :global,
+        doc:
+          "Additional HTML attributes. Pass `role`, `aria-labelledby`, or `aria-label` when the region needs an accessible name."
+      }
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The container's content."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

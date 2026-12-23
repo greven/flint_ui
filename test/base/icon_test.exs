@@ -3,10 +3,11 @@ defmodule FlintUI.Base.IconTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -78,5 +79,20 @@ defmodule FlintUI.Base.IconTest do
 
     assert TestDOM.attr(document, root, "phx-click") == "clicked"
     assert TestDOM.attr(document, root, "data-role") == "test"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # `class` merges the public `name` and `class` props; the rest are caller globals.
+    scenarios = [
+      {&TestComponent.default/1, ["class"]},
+      {&TestComponent.with_class/1, ["class"]},
+      {&TestComponent.with_label/1, ["class"]},
+      {&TestComponent.with_rest/1, ["class", "phx-click", "data-role"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Icon, document, ignore: ignore)
+    end
   end
 end

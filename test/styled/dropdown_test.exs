@@ -7,7 +7,7 @@ defmodule FlintUI.Styled.DropdownTest do
       def defaults(assigns) do
         ~H"""
         <.dropdown id="menu" label="Actions">
-          <FlintUI.dropdown_item>Settings</FlintUI.dropdown_item>
+          <FlintUI.Base.dropdown_item>Settings</FlintUI.Base.dropdown_item>
         </.dropdown>
         """
       end
@@ -25,11 +25,11 @@ defmodule FlintUI.Styled.DropdownTest do
           class="extra"
           data-role="test"
         >
-          <FlintUI.dropdown_item>Settings</FlintUI.dropdown_item>
+          <FlintUI.Base.dropdown_item>Settings</FlintUI.Base.dropdown_item>
           <:submenu id="more">
-            <FlintUI.dropdown_item>Documentation</FlintUI.dropdown_item>
+            <FlintUI.Base.dropdown_item>Documentation</FlintUI.Base.dropdown_item>
           </:submenu>
-          <FlintUI.dropdown_sub menu="more">More</FlintUI.dropdown_sub>
+          <FlintUI.Base.dropdown_sub menu="more">More</FlintUI.Base.dropdown_sub>
         </.dropdown>
         """
       end
@@ -40,7 +40,7 @@ defmodule FlintUI.Styled.DropdownTest do
           <:trigger :let={attrs}>
             <button {attrs} class="trigger-extra">Custom</button>
           </:trigger>
-          <FlintUI.dropdown_item>Settings</FlintUI.dropdown_item>
+          <FlintUI.Base.dropdown_item>Settings</FlintUI.Base.dropdown_item>
         </.dropdown>
         """
       end
@@ -48,7 +48,7 @@ defmodule FlintUI.Styled.DropdownTest do
       def generated(assigns) do
         ~H"""
         <.dropdown label="Actions">
-          <FlintUI.dropdown_item>Settings</FlintUI.dropdown_item>
+          <FlintUI.Base.dropdown_item>Settings</FlintUI.Base.dropdown_item>
         </.dropdown>
         """
       end

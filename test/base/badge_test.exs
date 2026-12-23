@@ -3,10 +3,11 @@ defmodule FlintUI.Base.BadgeTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def plain(assigns) do
       ~H"""
@@ -66,5 +67,19 @@ defmodule FlintUI.Base.BadgeTest do
     assert TestDOM.count(document, ~s(a[data-element="badge"])) == 1
     assert TestDOM.attr(document, root, "data-phx-link") == "redirect"
     assert TestDOM.attr(document, root, "href") == "/releases"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.plain/1, []},
+      {&TestComponent.as_div/1, []},
+      {&TestComponent.with_href/1, ["href"]},
+      {&TestComponent.with_navigate/1, ["href", "data-phx-link", "data-phx-link-state"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Badge, document, ignore: ignore)
+    end
   end
 end

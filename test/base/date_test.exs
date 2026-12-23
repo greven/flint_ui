@@ -3,10 +3,11 @@ defmodule FlintUI.Base.DateTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -41,6 +42,12 @@ defmodule FlintUI.Base.DateTest do
     def paragraph(assigns) do
       ~H"""
       <.date value={~D[2004-09-22]} />.
+      """
+    end
+
+    def with_rest(assigns) do
+      ~H"""
+      <.date value={~D[2024-06-15]} id="published" data-testid="date" />
       """
     end
   end
@@ -90,5 +97,23 @@ defmodule FlintUI.Base.DateTest do
 
     assert TestDOM.text(document, ~s([data-element="date"])) == "Sep 22, 2004"
     assert html |> LazyHTML.from_fragment() |> LazyHTML.text() |> String.trim() == "Sep 22, 2004."
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # The root renders the caller's `class` prop (empty when unset).
+    scenarios = [
+      {&TestComponent.default/1, ["class"]},
+      {&TestComponent.short/1, ["class"]},
+      {&TestComponent.long/1, ["class"]},
+      {&TestComponent.with_locale/1, ["class"]},
+      {&TestComponent.datetime/1, ["class"]},
+      {&TestComponent.paragraph/1, ["class"]},
+      {&TestComponent.with_rest/1, ["class", "id", "data-testid"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Date, document, ignore: ignore)
+    end
   end
 end

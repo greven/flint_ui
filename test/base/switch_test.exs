@@ -3,10 +3,11 @@ defmodule FlintUI.Base.SwitchTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -44,6 +45,60 @@ defmodule FlintUI.Base.SwitchTest do
     def states(assigns) do
       ~H"""
       <.switch id="notifications" name="notifications" label="Enable notifications" disabled required />
+      """
+    end
+
+    def with_sublabel(assigns) do
+      ~H"""
+      <.switch
+        id="notifications"
+        name="notifications"
+        label="Enable notifications"
+        sublabel="Recommended"
+      />
+      """
+    end
+
+    def with_inner_block(assigns) do
+      ~H"""
+      <.switch id="notifications" name="notifications">
+        Custom <span data-test="label-content">label</span>
+      </.switch>
+      """
+    end
+
+    def no_mirror(assigns) do
+      ~H"""
+      <.switch
+        id="notifications"
+        name="notifications"
+        label="Enable notifications"
+        unchecked_value={nil}
+      />
+      """
+    end
+
+    def checked_by_value(assigns) do
+      ~H"""
+      <.switch
+        id="notifications"
+        name="notifications"
+        label="Enable notifications"
+        value="yes"
+        checked_value="yes"
+      />
+      """
+    end
+
+    def with_rest(assigns) do
+      ~H"""
+      <.switch
+        id="notifications"
+        name="notifications"
+        label="Enable notifications"
+        tabindex="0"
+        aria-label="Notifications"
+      />
       """
     end
   end
@@ -124,5 +179,54 @@ defmodule FlintUI.Base.SwitchTest do
     assert TestDOM.attr(document, @control, "disabled") == ""
     assert TestDOM.attr(document, @control, "required") == ""
     assert TestDOM.attr(document, ~s(input[type="hidden"]), "disabled") == ""
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # The root template always renders class={@class} (empty when not passed).
+    scenarios = [
+      {&TestComponent.default/1, ["class"]},
+      {&TestComponent.checked/1, ["class"]},
+      {&TestComponent.checked_by_value/1, ["class"]},
+      {&TestComponent.state_labels/1, ["class"]},
+      # native-control attributes that mirror public props, not schema metadata
+      {&TestComponent.states/1, ["class", "disabled", "required"]},
+      {&TestComponent.described/1, ["class"]},
+      {&TestComponent.with_sublabel/1, ["class"]},
+      {&TestComponent.with_inner_block/1, ["class"]},
+      # caller-supplied :rest attributes pass through to the native control
+      {&TestComponent.with_rest/1, ["class", "tabindex", "aria-label"]},
+      {&TestComponent.no_mirror/1, ["class"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Switch, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    switch = FlintUI.Base.Switch
+
+    default = render(&TestComponent.default/1)
+
+    for name <- ~w(disabled invalid required) do
+      PartsContract.assert_state(switch, default, name, false)
+    end
+
+    states = render(&TestComponent.states/1)
+    PartsContract.assert_state(switch, states, "disabled")
+    PartsContract.assert_state(switch, states, "required")
+    PartsContract.assert_state(switch, states, "invalid", false)
+
+    described = render(&TestComponent.described/1)
+    PartsContract.assert_state(switch, described, "invalid")
+    PartsContract.assert_state(switch, described, "disabled", false)
+    PartsContract.assert_state(switch, described, "required", false)
+
+    checked = render(&TestComponent.checked/1)
+
+    for name <- ~w(disabled invalid required) do
+      PartsContract.assert_state(switch, checked, name, false)
+    end
   end
 end

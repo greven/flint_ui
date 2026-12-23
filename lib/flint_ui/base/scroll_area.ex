@@ -5,7 +5,7 @@ defmodule FlintUI.Base.ScrollArea do
 
   ## Examples
 
-      <FlintUI.scroll_area
+      <FlintUI.Base.scroll_area
         id="activity"
         class="fl-w-full fl-max-w-sm fl-rounded-lg fl-border fl-border-default"
         style="block-size: 20rem"
@@ -13,7 +13,7 @@ defmodule FlintUI.Base.ScrollArea do
         <div class="fl-p-md">
           <!-- long content -->
         </div>
-      </FlintUI.scroll_area>
+      </FlintUI.Base.scroll_area>
 
   The root needs a bounded size, either from its own `style` (`block-size`) or
   from its parent when it is a flex item (`fl-flex-1` with `fl-min-h-0`). The
@@ -62,6 +62,132 @@ defmodule FlintUI.Base.ScrollArea do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "id", value: "string", doc: "Unique component DOM id."},
+        %{
+          name: "phx-hook",
+          value: "FlintUI.ScrollArea",
+          doc: "The JS hook that powers the overlay."
+        },
+        %{name: "[data-element]", value: "scroll_area", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the root element."},
+        %{
+          name: "[data-orientation]",
+          value: "\"vertical\" | \"horizontal\" | \"both\"",
+          doc: "The scrolling axes."
+        },
+        %{
+          name: "[data-visibility]",
+          value: "\"hover\" | \"scroll\" | \"always\" | \"native\"",
+          doc: "When the overlay scrollbars are shown."
+        },
+        %{
+          name: "[data-scroll-hide-delay]",
+          value: "integer",
+          doc: "Milliseconds before the bars hide after scrolling."
+        },
+        %{
+          name: "[data-stick-to-end]",
+          value: "boolean",
+          doc: "Present when new content should be followed at the end."
+        },
+        %{
+          name: "[data-enhanced]",
+          value: "boolean",
+          doc: "Present when overlay scrollbars are active."
+        },
+        %{
+          name: "[data-visible]",
+          value: "boolean",
+          doc: "Present while the overlay scrollbars are visible."
+        },
+        %{
+          name: "[data-overflow-x]",
+          value: "boolean",
+          doc: "Present when content overflows horizontally."
+        },
+        %{
+          name: "[data-overflow-y]",
+          value: "boolean",
+          doc: "Present when content overflows vertically."
+        },
+        %{
+          name: "[data-overflow-x-start]",
+          value: "boolean",
+          doc: "Present when content is hidden at the inline start."
+        },
+        %{
+          name: "[data-overflow-x-end]",
+          value: "boolean",
+          doc: "Present when content is hidden at the inline end."
+        },
+        %{
+          name: "[data-overflow-y-start]",
+          value: "boolean",
+          doc: "Present when content is hidden at the block start."
+        },
+        %{
+          name: "[data-overflow-y-end]",
+          value: "boolean",
+          doc: "Present when content is hidden at the block end."
+        },
+        %{
+          name: "[data-stuck]",
+          value: "boolean",
+          doc: "Present while the viewport follows new content at the end."
+        }
+      ],
+      viewport: [
+        %{name: "[data-part]", value: "viewport", doc: "The native scroll container."},
+        %{name: "tabindex", value: "0", doc: "Present when `focusable` is true."},
+        %{name: "role", value: "region", doc: "Present when `aria_label` is set."},
+        %{name: "aria-label", value: "string", doc: "The accessible name for the scroll region."}
+      ],
+      content: [
+        %{name: "[data-part]", value: "content", doc: "The content wrapper inside the viewport."}
+      ],
+      scrollbar: [
+        %{name: "[data-part]", value: "scrollbar", doc: "One overlay scrollbar per axis."},
+        %{
+          name: "[data-orientation]",
+          value: "\"vertical\" | \"horizontal\"",
+          doc: "The axis controlled by this bar."
+        },
+        %{name: "aria-hidden", value: "true", doc: "The bars are decorative."}
+      ],
+      thumb: [
+        %{name: "[data-part]", value: "thumb", doc: "The draggable thumb inside a scrollbar."},
+        %{
+          name: "[data-orientation]",
+          value: "\"vertical\" | \"horizontal\"",
+          doc: "The axis controlled by this thumb."
+        },
+        %{name: "aria-hidden", value: "true", doc: "The thumb is decorative."}
+      ],
+      corner: [
+        %{name: "[data-part]", value: "corner", doc: "The gap where both scrollbars meet."},
+        %{name: "aria-hidden", value: "true", doc: "The corner is decorative."}
+      ]
+    ],
+    states: [
+      {"enhanced", attr: "[data-enhanced]", doc: "Overlay scrollbars are active."},
+      {"visible", attr: "[data-visible]", doc: "The overlay scrollbars are visible."},
+      {"overflow-x", attr: "[data-overflow-x]", doc: "Content overflows horizontally."},
+      {"overflow-y", attr: "[data-overflow-y]", doc: "Content overflows vertically."},
+      {"overflow-start",
+       selector:
+         "[data-element=\"scroll_area\"][data-overflow-x-start], [data-element=\"scroll_area\"][data-overflow-y-start]",
+       doc: "Content is hidden at the start of an axis."},
+      {"overflow-end",
+       selector:
+         "[data-element=\"scroll_area\"][data-overflow-x-end], [data-element=\"scroll_area\"][data-overflow-y-end]",
+       doc: "Content is hidden at the end of an axis."},
+      {"stuck", attr: "[data-stuck]", doc: "The viewport follows new content at the end."}
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -70,170 +196,6 @@ defmodule FlintUI.Base.ScrollArea do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{name: "id", value: "string", description: "Unique component DOM id."},
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: "FlintUI.ScrollArea",
-          description: "The JS hook that powers the overlay."
-        },
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "scroll_area",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the root element."
-        },
-        %Meta.PartAttr{
-          name: "[data-orientation]",
-          value: ~s("vertical" | "horizontal" | "both"),
-          description: "The scrolling axes."
-        },
-        %Meta.PartAttr{
-          name: "[data-visibility]",
-          value: ~s("hover" | "scroll" | "always" | "native"),
-          description: "When the overlay scrollbars are shown."
-        },
-        %Meta.PartAttr{
-          name: "[data-scroll-hide-delay]",
-          value: "integer",
-          description: "Milliseconds before the bars hide after scrolling."
-        },
-        %Meta.PartAttr{
-          name: "[data-stick-to-end]",
-          value: "boolean",
-          description: "Present when new content should be followed at the end."
-        },
-        %Meta.PartAttr{
-          name: "[data-enhanced]",
-          value: "boolean",
-          description: "Present when overlay scrollbars are active."
-        },
-        %Meta.PartAttr{
-          name: "[data-visible]",
-          value: "boolean",
-          description: "Present while the overlay scrollbars are visible."
-        },
-        %Meta.PartAttr{
-          name: "[data-overflow-x]",
-          value: "boolean",
-          description: "Present when content overflows horizontally."
-        },
-        %Meta.PartAttr{
-          name: "[data-overflow-y]",
-          value: "boolean",
-          description: "Present when content overflows vertically."
-        },
-        %Meta.PartAttr{
-          name: "[data-overflow-x-start]",
-          value: "boolean",
-          description: "Present when content is hidden at the inline start."
-        },
-        %Meta.PartAttr{
-          name: "[data-overflow-x-end]",
-          value: "boolean",
-          description: "Present when content is hidden at the inline end."
-        },
-        %Meta.PartAttr{
-          name: "[data-overflow-y-start]",
-          value: "boolean",
-          description: "Present when content is hidden at the block start."
-        },
-        %Meta.PartAttr{
-          name: "[data-overflow-y-end]",
-          value: "boolean",
-          description: "Present when content is hidden at the block end."
-        },
-        %Meta.PartAttr{
-          name: "[data-stuck]",
-          value: "boolean",
-          description: "Present while the viewport follows new content at the end."
-        }
-      ],
-      viewport: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "viewport",
-          description: "The native scroll container."
-        },
-        %Meta.PartAttr{
-          name: "tabindex",
-          value: "0",
-          description: "Present when `focusable` is true."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "region",
-          description: "Present when `aria_label` is set."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name for the scroll region."
-        }
-      ],
-      content: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "content",
-          description: "The content wrapper inside the viewport."
-        }
-      ],
-      scrollbar: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "scrollbar",
-          description: "One overlay scrollbar per axis."
-        },
-        %Meta.PartAttr{
-          name: "[data-orientation]",
-          value: ~s("vertical" | "horizontal"),
-          description: "The axis controlled by this bar."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The bars are decorative."
-        }
-      ],
-      thumb: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "thumb",
-          description: "The draggable thumb inside a scrollbar."
-        },
-        %Meta.PartAttr{
-          name: "[data-orientation]",
-          value: ~s("vertical" | "horizontal"),
-          description: "The axis controlled by this thumb."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The thumb is decorative."
-        }
-      ],
-      corner: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "corner",
-          description: "The gap where both scrollbars meet."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The corner is decorative."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -275,49 +237,6 @@ defmodule FlintUI.Base.ScrollArea do
         doc: "Scrolls the viewport to an edge or coordinate.",
         payload:
           "Optional `target` (`\"top\"`, `\"bottom\"`, `\"left\"`, `\"right\"`), `x`, `y`, and `behavior` (`\"smooth\"` or `\"auto\"`)."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "enhanced",
-        description: "Overlay scrollbars are active.",
-        selector: ~s([data-element="scroll_area"][data-enhanced])
-      },
-      %Meta.State{
-        name: "visible",
-        description: "The overlay scrollbars are visible.",
-        selector: ~s([data-element="scroll_area"][data-visible])
-      },
-      %Meta.State{
-        name: "overflow-x",
-        description: "Content overflows horizontally.",
-        selector: ~s([data-element="scroll_area"][data-overflow-x])
-      },
-      %Meta.State{
-        name: "overflow-y",
-        description: "Content overflows vertically.",
-        selector: ~s([data-element="scroll_area"][data-overflow-y])
-      },
-      %Meta.State{
-        name: "overflow-start",
-        description: "Content is hidden at the start of an axis.",
-        selector:
-          ~s([data-element="scroll_area"][data-overflow-x-start], [data-element="scroll_area"][data-overflow-y-start])
-      },
-      %Meta.State{
-        name: "overflow-end",
-        description: "Content is hidden at the end of an axis.",
-        selector:
-          ~s([data-element="scroll_area"][data-overflow-x-end], [data-element="scroll_area"][data-overflow-y-end])
-      },
-      %Meta.State{
-        name: "stuck",
-        description: "The viewport follows new content at the end.",
-        selector: ~s([data-element="scroll_area"][data-stuck])
       }
     ]
   end
@@ -367,41 +286,55 @@ defmodule FlintUI.Base.ScrollArea do
   end
 
   @doc false
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :id, :string, required: true, doc: "Unique component DOM id."
-
-  attr :orientation, :string,
-    default: "vertical",
-    values: ~w(vertical horizontal both),
-    doc: "The scrolling axes."
-
-  attr :visibility, :string,
-    default: "hover",
-    values: ~w(hover scroll always native),
-    doc: "When the overlay scrollbars are shown. `native` keeps the browser scrollbars."
-
-  attr :scroll_hide_delay, :integer,
-    default: 800,
-    doc: "Milliseconds before the overlay scrollbars hide after scrolling."
-
-  attr :aria_label, :string,
-    default: nil,
-    doc:
-      "An accessible name for the scroll region. When set, the viewport becomes a named `region`."
-
-  attr :focusable, :boolean,
-    default: true,
-    doc: "Whether the viewport receives `tabindex=\"0\"` for keyboard scrolling."
-
-  attr :stick_to_end, :boolean,
-    default: false,
-    doc:
-      "Whether to follow new content while the viewport is at the end. Scrolling away releases the pin."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block, required: true, doc: "The scrollable content."
+  schema_attrs(:render,
+    attrs: [
+      %{name: :id, type: :string, required: true, doc: "Unique component DOM id."},
+      %{
+        name: :orientation,
+        type: :string,
+        default: "vertical",
+        values: ~w(vertical horizontal both),
+        doc: "The scrolling axes."
+      },
+      %{
+        name: :visibility,
+        type: :string,
+        default: "hover",
+        values: ~w(hover scroll always native),
+        doc: "When the overlay scrollbars are shown. `native` keeps the browser scrollbars."
+      },
+      %{
+        name: :scroll_hide_delay,
+        type: :integer,
+        default: 800,
+        doc: "Milliseconds before the overlay scrollbars hide after scrolling."
+      },
+      %{
+        name: :aria_label,
+        type: :string,
+        default: nil,
+        doc:
+          "An accessible name for the scroll region. When set, the viewport becomes a named `region`."
+      },
+      %{
+        name: :focusable,
+        type: :boolean,
+        default: true,
+        doc: "Whether the viewport receives `tabindex=\"0\"` for keyboard scrolling."
+      },
+      %{
+        name: :stick_to_end,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether to follow new content while the viewport is at the end. Scrolling away releases the pin."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The scrollable content."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

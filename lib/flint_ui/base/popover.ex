@@ -6,19 +6,19 @@ defmodule FlintUI.Base.Popover do
 
   Use a popover for menus, filters, account switchers, rich hints, and small
   forms. Use a tooltip for a short, non-interactive description, and
-  `FlintUI.modal` for a task that needs the whole page.
+  `FlintUI.Base.modal` for a task that needs the whole page.
 
   ## Examples
 
   Wrap the popover around the element that should trigger it. The first element
   in the default slot becomes the trigger:
 
-      <FlintUI.popover>
-        <FlintUI.button>Account</FlintUI.button>
+      <FlintUI.Base.popover>
+        <FlintUI.Base.button>Account</FlintUI.Base.button>
         <:content>
-          <FlintUI.button variant="ghost">Sign out</FlintUI.button>
+          <FlintUI.Base.button variant="ghost">Sign out</FlintUI.Base.button>
         </:content>
-      </FlintUI.popover>
+      </FlintUI.Base.popover>
 
   The hook needs a DOM id, so the component generates one when `id` is omitted.
   A generated id changes on every render while the `data-part` hooks do not, so
@@ -122,6 +122,192 @@ defmodule FlintUI.Base.Popover do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "id",
+          value: "string",
+          doc: "Unique component DOM id. Generated when `id` is omitted."
+        },
+        %{
+          name: "phx-hook",
+          value: "FlintUI.Popover",
+          doc: "The JS hook that positions, focuses, and dismisses the popover."
+        },
+        %{name: "[data-element]", value: "popover", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the root element."},
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc: "Current open/closed state, managed by the hook."
+        },
+        %{
+          name: "[data-opened]",
+          value: "\"true\" | \"false\"",
+          doc:
+            "The server-driven open input. The hook applies it on mount and whenever the value changes."
+        },
+        %{
+          name: "[data-placement]",
+          value: "\"top\" | \"bottom\" | \"left\" | \"right\"",
+          doc: "Preferred side of the trigger, from the `placement` attribute."
+        },
+        %{
+          name: "[data-align]",
+          value: "\"start\" | \"center\" | \"end\"",
+          doc: "Preferred alignment along the side, from the `align` attribute."
+        },
+        %{
+          name: "[data-offset]",
+          value: "number",
+          doc: "Gap between the trigger and the content, in pixels."
+        },
+        %{
+          name: "[data-open-delay]",
+          value: "number",
+          doc: "Hover delay before the popover opens, in milliseconds."
+        },
+        %{
+          name: "[data-close-delay]",
+          value: "number",
+          doc: "Hover delay before the popover closes, in milliseconds."
+        },
+        %{
+          name: "[data-open-on-hover]",
+          value: "boolean",
+          doc: "Present when the popover may open on hover."
+        },
+        %{
+          name: "[data-dismissible]",
+          value: "boolean",
+          doc: "Present when outside clicks and `Escape` close the popover."
+        },
+        %{
+          name: "[data-portal]",
+          value: "boolean",
+          doc: "Present when the content is rendered through a Phoenix portal."
+        },
+        %{
+          name: "[data-on-open]",
+          value: "string",
+          doc: "Server event pushed when the popover opens."
+        },
+        %{
+          name: "[data-on-close]",
+          value: "string",
+          doc: "Server event pushed when the popover closes."
+        },
+        %{
+          name: "[data-on-toggle]",
+          value: "string",
+          doc: "Server event pushed on every open or close."
+        }
+      ],
+      trigger: [
+        %{
+          name: "id",
+          value: "string",
+          doc:
+            "Applied by the hook when the trigger has none. The content uses it as its accessible name."
+        },
+        %{
+          name: "[data-part]",
+          value: "trigger",
+          doc:
+            "Applied by the hook to the first element in the default slot, identifying it as the trigger."
+        },
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc: "Current open/closed state, applied by the hook."
+        },
+        %{
+          name: "aria-haspopup",
+          value: "dialog",
+          doc: "Tells assistive technology that the trigger opens a dialog."
+        },
+        %{
+          name: "aria-expanded",
+          value: "true | false",
+          doc: "Whether the popover content is open."
+        },
+        %{
+          name: "aria-controls",
+          value: "string",
+          doc: "The ID of the content element, applied by the hook."
+        }
+      ],
+      content: [
+        %{name: "id", value: "string", doc: "Content element ID (derived from the root id)."},
+        %{name: "role", value: "dialog", doc: "The dialog role."},
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "An explicit accessible name from the `aria_label` attribute."
+        },
+        %{
+          name: "aria-labelledby",
+          value: "string",
+          doc:
+            "An explicit accessible name from `aria_labelledby`, or the trigger id published by the hook."
+        },
+        %{
+          name: "tabindex",
+          value: "-1",
+          doc: "Lets the content receive focus when it contains no focusable element."
+        },
+        %{
+          name: "popover",
+          value: "manual",
+          doc: "Renders the content in the top layer; the hook shows and hides it explicitly."
+        },
+        %{name: "[data-part]", value: "content", doc: "Identifies the content element."},
+        %{
+          name: "[data-popover-content]",
+          value: "boolean",
+          doc:
+            "Presence hook for the content element. It survives portalling, where a root-scoped selector would not."
+        },
+        %{
+          name: "[data-elevation]",
+          value: "boolean",
+          doc:
+            "Presence hook that applies the shared raised-surface trim and elevation. It travels with the content through a portal."
+        },
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc:
+            "Current open/closed state, managed by the hook. The content only joins the open state after it has been positioned."
+        },
+        %{
+          name: "[data-side]",
+          value: "\"top\" | \"bottom\" | \"left\" | \"right\"",
+          doc:
+            "The resolved side after collision handling, published by the hook. It can differ from `placement` when the content flips."
+        },
+        %{
+          name: "[data-align]",
+          value: "\"start\" | \"center\" | \"end\"",
+          doc: "The resolved alignment after collision handling, published by the hook."
+        }
+      ],
+      arrow: [
+        %{
+          name: "[data-part]",
+          value: "arrow",
+          doc: "Identifies the arrow element. Rendered only when `arrow` is set."
+        },
+        %{name: "aria-hidden", value: "true", doc: "The arrow is decorative."}
+      ]
+    ],
+    states: [
+      {"open", attr: "[data-state]", value: "open", doc: "The popover is open."},
+      {"closed", attr: "[data-state]", value: "closed", doc: "The popover is closed."}
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -130,214 +316,6 @@ defmodule FlintUI.Base.Popover do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Unique component DOM id. Generated when `id` is omitted."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: "FlintUI.Popover",
-          description: "The JS hook that positions, focuses, and dismisses the popover."
-        },
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "popover",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the root element."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "Current open/closed state, managed by the hook."
-        },
-        %Meta.PartAttr{
-          name: "[data-opened]",
-          value: ~s("true" | "false"),
-          description:
-            "The server-driven open input. The hook applies it on mount and whenever the value changes."
-        },
-        %Meta.PartAttr{
-          name: "[data-placement]",
-          value: ~s("top" | "bottom" | "left" | "right"),
-          description: "Preferred side of the trigger, from the `placement` attribute."
-        },
-        %Meta.PartAttr{
-          name: "[data-align]",
-          value: ~s("start" | "center" | "end"),
-          description: "Preferred alignment along the side, from the `align` attribute."
-        },
-        %Meta.PartAttr{
-          name: "[data-offset]",
-          value: "number",
-          description: "Gap between the trigger and the content, in pixels."
-        },
-        %Meta.PartAttr{
-          name: "[data-open-delay]",
-          value: "number",
-          description: "Hover delay before the popover opens, in milliseconds."
-        },
-        %Meta.PartAttr{
-          name: "[data-close-delay]",
-          value: "number",
-          description: "Hover delay before the popover closes, in milliseconds."
-        },
-        %Meta.PartAttr{
-          name: "[data-open-on-hover]",
-          value: "boolean",
-          description: "Present when the popover may open on hover."
-        },
-        %Meta.PartAttr{
-          name: "[data-dismissible]",
-          value: "boolean",
-          description: "Present when outside clicks and `Escape` close the popover."
-        },
-        %Meta.PartAttr{
-          name: "[data-portal]",
-          value: "boolean",
-          description: "Present when the content is rendered through a Phoenix portal."
-        },
-        %Meta.PartAttr{
-          name: "[data-on-open]",
-          value: "string",
-          description: "Server event pushed when the popover opens."
-        },
-        %Meta.PartAttr{
-          name: "[data-on-close]",
-          value: "string",
-          description: "Server event pushed when the popover closes."
-        },
-        %Meta.PartAttr{
-          name: "[data-on-toggle]",
-          value: "string",
-          description: "Server event pushed on every open or close."
-        }
-      ],
-      trigger: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description:
-            "Applied by the hook when the trigger has none. The content uses it as its accessible name."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "trigger",
-          description:
-            "Applied by the hook to the first element in the default slot, identifying it as the trigger."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "Current open/closed state, applied by the hook."
-        },
-        %Meta.PartAttr{
-          name: "aria-haspopup",
-          value: "dialog",
-          description: "Tells assistive technology that the trigger opens a dialog."
-        },
-        %Meta.PartAttr{
-          name: "aria-expanded",
-          value: "true | false",
-          description: "Whether the popover content is open."
-        },
-        %Meta.PartAttr{
-          name: "aria-controls",
-          value: "string",
-          description: "The ID of the content element, applied by the hook."
-        }
-      ],
-      content: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Content element ID (derived from the root id)."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "dialog",
-          description: "The dialog role."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "An explicit accessible name from the `aria_label` attribute."
-        },
-        %Meta.PartAttr{
-          name: "aria-labelledby",
-          value: "string",
-          description:
-            "An explicit accessible name from `aria_labelledby`, or the trigger id published by the hook."
-        },
-        %Meta.PartAttr{
-          name: "tabindex",
-          value: "-1",
-          description: "Lets the content receive focus when it contains no focusable element."
-        },
-        %Meta.PartAttr{
-          name: "popover",
-          value: "manual",
-          description:
-            "Renders the content in the top layer; the hook shows and hides it explicitly."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "content",
-          description: "Identifies the content element."
-        },
-        %Meta.PartAttr{
-          name: "[data-popover-content]",
-          value: "boolean",
-          description:
-            "Presence hook for the content element. It survives portalling, where a root-scoped selector would not."
-        },
-        %Meta.PartAttr{
-          name: "[data-elevation]",
-          value: "boolean",
-          description:
-            "Presence hook that applies the shared raised-surface trim and elevation. It travels with the content through a portal."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description:
-            "Current open/closed state, managed by the hook. The content only joins the open state after it has been positioned."
-        },
-        %Meta.PartAttr{
-          name: "[data-side]",
-          value: ~s("top" | "bottom" | "left" | "right"),
-          description:
-            "The resolved side after collision handling, published by the hook. It can differ from `placement` when the content flips."
-        },
-        %Meta.PartAttr{
-          name: "[data-align]",
-          value: ~s("start" | "center" | "end"),
-          description: "The resolved alignment after collision handling, published by the hook."
-        }
-      ],
-      arrow: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "arrow",
-          description: "Identifies the arrow element. Rendered only when `arrow` is set."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The arrow is decorative."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -413,22 +391,6 @@ defmodule FlintUI.Base.Popover do
   end
 
   @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "open",
-        description: "The popover is open.",
-        selector: ~s([data-element="popover"][data-state="open"])
-      },
-      %Meta.State{
-        name: "closed",
-        description: "The popover is closed.",
-        selector: ~s([data-element="popover"][data-state="closed"])
-      }
-    ]
-  end
-
-  @impl true
   def build_attrs(assigns) do
     id = assigns.id || FlintUI.API.use_id("fl-popover")
     content_id = "#{id}-content"
@@ -478,104 +440,139 @@ defmodule FlintUI.Base.Popover do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :id, :string,
-    default: nil,
-    doc:
-      "The DOM id. Generated when omitted; pass one only when you need a stable handle from your own CSS or JS, such as targeting the popover with `open_popover/2`."
-
-  attr :placement, :string,
-    default: "bottom",
-    values: ~w(top bottom left right),
-    doc:
-      "Preferred side of the trigger. The content flips to the opposite side when it does not fit."
-
-  attr :align, :string,
-    default: "center",
-    values: ~w(start center end),
-    doc: "Preferred alignment along the side. The content shifts to stay inside the viewport."
-
-  attr :offset, :integer,
-    default: 4,
-    doc:
-      "Gap between the trigger and the content, in pixels. When `arrow` is set, `--fl-popover-arrow-gap` is added on top of this gap."
-
-  attr :arrow, :boolean,
-    default: false,
-    doc:
-      "Whether to render the arrow pointing at the trigger. The arrow needs room, so `--fl-popover-arrow-gap` is added to `offset`."
-
-  attr :portal, :boolean,
-    default: false,
-    doc:
-      "Whether to render the content through a Phoenix portal. The content leaves the root's DOM subtree, so its CSS variables no longer inherit from the root."
-
-  attr :portal_target, :string,
-    default: "body",
-    doc:
-      "The CSS selector of the portal target. It must identify a unique element. Used when `portal` is set."
-
-  attr :opened, :boolean,
-    default: false,
-    doc:
-      "The initial open state. Changing it after mount opens or closes the popover, so the server can drive it too."
-
-  attr :dismissible, :boolean,
-    default: true,
-    doc:
-      "Whether clicking outside or pressing `Escape` closes the popover. Set it to `false` to require an explicit close."
-
-  attr :open_on_hover, :boolean,
-    default: false,
-    doc:
-      "Whether the popover may open on hover. When `false`, it opens only on click, `Enter`, `Space`, or a JS command."
-
-  attr :open_delay, :integer,
-    default: 0,
-    doc: "Hover delay before the popover opens, in milliseconds. Requires `open_on_hover`."
-
-  attr :close_delay, :integer,
-    default: 0,
-    doc: "Hover delay before the popover closes, in milliseconds. Requires `open_on_hover`."
-
-  attr :on_open, :string,
-    default: nil,
-    doc:
-      "The server event pushed when the popover opens. The payload is a map with `id` and `open`."
-
-  attr :on_close, :string,
-    default: nil,
-    doc:
-      "The server event pushed when the popover closes. The payload is a map with `id` and `open`."
-
-  attr :on_toggle, :string,
-    default: nil,
-    doc:
-      "The server event pushed on every open or close. The payload is a map with `id` and `open`."
-
-  attr :aria_label, :string,
-    default: nil,
-    doc:
-      "An accessible name for the dialog content, applied as `aria-label`. Use it when the trigger's name is not a good dialog name. The hook otherwise labels the content with the trigger's name."
-
-  attr :aria_labelledby, :string,
-    default: nil,
-    doc:
-      "The DOM id of an element inside the content that names the dialog, applied as `aria-labelledby`. Takes precedence over the hook's trigger-based label."
-
-  attr :as, :string,
-    default: "div",
-    doc: "The HTML element to render the root as."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block,
-    required: true,
-    doc:
-      "The trigger. The first element in the slot becomes the trigger; the hook marks it and wires its ARIA state."
-
-  slot :content, required: true, doc: "The popover content."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :id,
+        type: :string,
+        default: nil,
+        doc:
+          "The DOM id. Generated when omitted; pass one only when you need a stable handle from your own CSS or JS, such as targeting the popover with `open_popover/2`."
+      },
+      %{
+        name: :placement,
+        type: :string,
+        default: "bottom",
+        values: ~w(top bottom left right),
+        doc:
+          "Preferred side of the trigger. The content flips to the opposite side when it does not fit."
+      },
+      %{
+        name: :align,
+        type: :string,
+        default: "center",
+        values: ~w(start center end),
+        doc: "Preferred alignment along the side. The content shifts to stay inside the viewport."
+      },
+      %{
+        name: :offset,
+        type: :integer,
+        default: 4,
+        doc:
+          "Gap between the trigger and the content, in pixels. When `arrow` is set, `--fl-popover-arrow-gap` is added on top of this gap."
+      },
+      %{
+        name: :arrow,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether to render the arrow pointing at the trigger. The arrow needs room, so `--fl-popover-arrow-gap` is added to `offset`."
+      },
+      %{
+        name: :portal,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether to render the content through a Phoenix portal. The content leaves the root's DOM subtree, so its CSS variables no longer inherit from the root."
+      },
+      %{
+        name: :portal_target,
+        type: :string,
+        default: "body",
+        doc:
+          "The CSS selector of the portal target. It must identify a unique element. Used when `portal` is set."
+      },
+      %{
+        name: :opened,
+        type: :boolean,
+        default: false,
+        doc:
+          "The initial open state. Changing it after mount opens or closes the popover, so the server can drive it too."
+      },
+      %{
+        name: :dismissible,
+        type: :boolean,
+        default: true,
+        doc:
+          "Whether clicking outside or pressing `Escape` closes the popover. Set it to `false` to require an explicit close."
+      },
+      %{
+        name: :open_on_hover,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the popover may open on hover. When `false`, it opens only on click, `Enter`, `Space`, or a JS command."
+      },
+      %{
+        name: :open_delay,
+        type: :integer,
+        default: 0,
+        doc: "Hover delay before the popover opens, in milliseconds. Requires `open_on_hover`."
+      },
+      %{
+        name: :close_delay,
+        type: :integer,
+        default: 0,
+        doc: "Hover delay before the popover closes, in milliseconds. Requires `open_on_hover`."
+      },
+      %{
+        name: :on_open,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed when the popover opens. The payload is a map with `id` and `open`."
+      },
+      %{
+        name: :on_close,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed when the popover closes. The payload is a map with `id` and `open`."
+      },
+      %{
+        name: :on_toggle,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed on every open or close. The payload is a map with `id` and `open`."
+      },
+      %{
+        name: :aria_label,
+        type: :string,
+        default: nil,
+        doc:
+          "An accessible name for the dialog content, applied as `aria-label`. Use it when the trigger's name is not a good dialog name. The hook otherwise labels the content with the trigger's name."
+      },
+      %{
+        name: :aria_labelledby,
+        type: :string,
+        default: nil,
+        doc:
+          "The DOM id of an element inside the content that names the dialog, applied as `aria-labelledby`. Takes precedence over the hook's trigger-based label."
+      },
+      %{name: :as, type: :string, default: "div", doc: "The HTML element to render the root as."},
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{
+        name: :inner_block,
+        required: true,
+        doc:
+          "The trigger. The first element in the slot becomes the trigger; the hook marks it and wires its ARIA state."
+      },
+      %{name: :content, required: true, doc: "The popover content."}
+    ]
+  )
 
   @impl true
   def render(assigns) do
@@ -609,7 +606,7 @@ defmodule FlintUI.Base.Popover do
 
   The command targets the popover root, so it works from any element:
 
-      <FlintUI.button phx-click={FlintUI.open_popover("filters")}>Filters</FlintUI.button>
+      <FlintUI.Base.button phx-click={FlintUI.Base.open_popover("filters")}>Filters</FlintUI.Base.button>
   """
   def open_popover(target \\ %JS{}, id) do
     FlintUI.Command.dispatch(target, :popover, id, :open)

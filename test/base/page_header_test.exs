@@ -3,10 +3,11 @@ defmodule FlintUI.Base.PageHeaderTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def full(assigns) do
       ~H"""
@@ -84,5 +85,17 @@ defmodule FlintUI.Base.PageHeaderTest do
     assert TestDOM.text(document, ~s([data-part="title"])) == "Reports"
     assert TestDOM.empty?(document, ~s([data-part="description"]))
     assert TestDOM.empty?(document, ~s([data-part="breadcrumbs"]))
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.full/1, ["class"]},
+      {&TestComponent.minimal/1, []}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.PageHeader, document, ignore: ignore)
+    end
   end
 end

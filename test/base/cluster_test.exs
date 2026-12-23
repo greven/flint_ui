@@ -3,10 +3,11 @@ defmodule FlintUI.Base.ClusterTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def plain(assigns) do
       ~H"""
@@ -73,5 +74,18 @@ defmodule FlintUI.Base.ClusterTest do
     assert TestDOM.attr(document, root, "role") == "group"
     assert TestDOM.attr(document, root, "aria-label") == "Statuses"
     assert TestDOM.attr(document, root, "data-testid") == "cluster"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.plain/1, []},
+      {&TestComponent.as_list/1, ["aria-label"]},
+      {&TestComponent.attributed/1, ["id", "role", "aria-label", "data-testid"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Cluster, document, ignore: ignore)
+    end
   end
 end

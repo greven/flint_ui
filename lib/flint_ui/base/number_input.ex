@@ -9,7 +9,7 @@ defmodule FlintUI.Base.NumberInput do
   keyboards, while a small hook owns stepping, clamping, and the ARIA value. The
   text-based control is deliberate: it leaves room for locale-aware formatting,
   which a native `input[type="number"]` cannot display. For the native control
-  without the extra behavior, use `FlintUI.input` with `type="number"`.
+  without the extra behavior, use `FlintUI.Base.input` with `type="number"`.
 
       <.number_input name="quantity" label="Quantity" value="1" min="1" max="10" />
 
@@ -57,7 +57,7 @@ defmodule FlintUI.Base.NumberInput do
 
   ## Formatting
 
-  `format` displays the value through the same formatter as `FlintUI.number`.
+  `format` displays the value through the same formatter as `FlintUI.Base.number`.
   `decimal` groups the number; `currency` also adds the currency label and
   requires `currency` as an ISO 4217 code. `locale`, `currency_display`, and
   `use_grouping` select the presentation.
@@ -83,8 +83,8 @@ defmodule FlintUI.Base.NumberInput do
   modes.
 
       <.number_input name="amount" label="Amount">
-        <:start><FlintUI.icon name="lucide-wallet" /></:start>
-        <:increment_icon><FlintUI.icon name="lucide-arrow-up" /></:increment_icon>
+        <:start><FlintUI.Base.icon name="lucide-wallet" /></:start>
+        <:increment_icon><FlintUI.Base.icon name="lucide-arrow-up" /></:increment_icon>
       </.number_input>
 
   ## Label, sublabel, hint, description, and help
@@ -117,6 +117,383 @@ defmodule FlintUI.Base.NumberInput do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "number_input", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the field root."},
+        %{
+          name: "id",
+          value: "string",
+          doc:
+            "The hook id, derived from the control id. The hook keeps the steppers, ARIA value, and bounds in step."
+        },
+        %{
+          name: "phx-hook",
+          value: "FlintUI.NumberInput",
+          doc:
+            "The JS hook that steps, clamps, formats the ARIA value, and updates the stepper states."
+        },
+        %{
+          name: "[data-controls]",
+          value: "none | start | end | both",
+          doc: "Where the stepper controls render."
+        },
+        %{
+          name: "[data-min]",
+          value: "number",
+          doc:
+            "The effective minimum, including the floor `allow_negative={false}` imposes. Read by the hook."
+        },
+        %{name: "[data-max]", value: "number", doc: "The maximum, read by the hook."},
+        %{
+          name: "[data-step]",
+          value: "number",
+          doc:
+            "The step, including its decimal precision, read by the hook. Defaults to the currency's minor unit when `format` is `currency`."
+        },
+        %{
+          name: "[data-large-step]",
+          value: "number",
+          doc: "The Shift step, when the caller overrides it."
+        },
+        %{
+          name: "[data-small-step]",
+          value: "number",
+          doc: "The Alt step, when the caller overrides it."
+        },
+        %{
+          name: "[data-allow-negative]",
+          value: "boolean",
+          doc: "Present when negative values are allowed."
+        },
+        %{
+          name: "[data-allow-decimal]",
+          value: "boolean",
+          doc: "Present when decimal values are allowed."
+        },
+        %{
+          name: "[data-select-on-focus]",
+          value: "boolean",
+          doc: "Present when the value is selected when the input gains focus."
+        },
+        %{
+          name: "[data-format]",
+          value: "decimal | currency",
+          doc: "The display format read by the hook. Omitted when no format is set."
+        },
+        %{
+          name: "[data-currency]",
+          value: "string",
+          doc: "The ISO currency code, when `format` is `currency`."
+        },
+        %{
+          name: "[data-currency-display]",
+          value: "symbol | code | name | narrow_symbol",
+          doc: "The currency label display, when `format` is `currency`."
+        },
+        %{
+          name: "[data-use-grouping]",
+          value: "\"false\"",
+          doc: "Present when thousands grouping is off."
+        },
+        %{
+          name: "[data-locale]",
+          value: "string",
+          doc: "The locale, when one is set and a format is active."
+        },
+        %{
+          name: "[data-disabled]",
+          value: "boolean",
+          doc: "Present when the input and steppers are disabled."
+        },
+        %{name: "[data-readonly]", value: "boolean", doc: "Present when the value is read-only."},
+        %{name: "[data-required]", value: "boolean", doc: "Present when the field is required."},
+        %{
+          name: "[data-invalid]",
+          value: "boolean",
+          doc: "Present when the field has at least one error."
+        },
+        %{name: "[data-empty]", value: "boolean", doc: "Present when the field has no value."},
+        %{
+          name: "[data-at-min]",
+          value: "boolean",
+          doc: "Present when the value is at the minimum. Managed by the hook."
+        },
+        %{
+          name: "[data-at-max]",
+          value: "boolean",
+          doc: "Present when the value is at the maximum. Managed by the hook."
+        }
+      ],
+      label_group: [
+        %{
+          name: "[data-part]",
+          value: "label_group",
+          doc: "Wraps the label and its description so the label stack has its own rhythm."
+        }
+      ],
+      label: [
+        %{
+          name: "[data-part]",
+          value: "label",
+          doc: "The field label. It names the control through `for`."
+        },
+        %{name: "for", value: "string", doc: "The control id."}
+      ],
+      label_text: [
+        %{
+          name: "[data-part]",
+          value: "label_text",
+          doc: "The label text, styled by the field primitive."
+        }
+      ],
+      sublabel: [
+        %{
+          name: "[data-part]",
+          value: "sublabel",
+          doc: "A short muted qualifier shown beside the label text."
+        }
+      ],
+      hint: [
+        %{
+          name: "[data-part]",
+          value: "hint",
+          doc:
+            "Hint text shown inline after the label and sublabel. It stays inside the label, so it is announced with the control's name."
+        }
+      ],
+      description: [
+        %{
+          name: "[data-part]",
+          value: "description",
+          doc:
+            "Explanatory text shown between the label and the control and exposed through `aria-describedby`."
+        },
+        %{name: "id", value: "string", doc: "The description id, derived from the control id."}
+      ],
+      box: [
+        %{
+          name: "[data-part]",
+          value: "box",
+          doc: "The bordered control surface. It holds the affixes, steppers, and input."
+        },
+        %{
+          name: "[data-field-control]",
+          value: "boolean",
+          doc:
+            "Opts the box into the shared field primitive when the styled wrapper adds `data-field`."
+        }
+      ],
+      start: [
+        %{
+          name: "[data-part]",
+          value: "start",
+          doc:
+            "Content at the start of the box, before the steppers. It sits inside the control, so keep it presentational."
+        }
+      ],
+      controls: [
+        %{
+          name: "[data-part]",
+          value: "controls",
+          doc:
+            "A stepper group. `data-position` marks the start or end side and `data-split` marks the vertical split."
+        },
+        %{
+          name: "[data-position]",
+          value: "start | end",
+          doc: "The side of the box the group occupies."
+        },
+        %{
+          name: "[data-split]",
+          value: "boolean",
+          doc: "Present on a vertical increment/decrement split."
+        }
+      ],
+      increment: [
+        %{name: "[data-part]", value: "increment", doc: "The increment button."},
+        %{
+          name: "type",
+          value: "\"button\"",
+          doc: "Prevents the button from submitting an enclosing form."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name, from `increment_label`."
+        },
+        %{name: "aria-controls", value: "string", doc: "The control id the button steps."},
+        %{
+          name: "tabindex",
+          value: "\"-1\"",
+          doc: "Keeps the stepper out of the tab order; the input is the single tab stop."
+        },
+        %{
+          name: "disabled",
+          value: "boolean",
+          doc: "Present when the field is disabled, read-only, or the value is at the maximum."
+        }
+      ],
+      decrement: [
+        %{name: "[data-part]", value: "decrement", doc: "The decrement button."},
+        %{
+          name: "type",
+          value: "\"button\"",
+          doc: "Prevents the button from submitting an enclosing form."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name, from `decrement_label`."
+        },
+        %{name: "aria-controls", value: "string", doc: "The control id the button steps."},
+        %{
+          name: "tabindex",
+          value: "\"-1\"",
+          doc: "Keeps the stepper out of the tab order; the input is the single tab stop."
+        },
+        %{
+          name: "disabled",
+          value: "boolean",
+          doc: "Present when the field is disabled, read-only, or the value is at the minimum."
+        }
+      ],
+      prefix: [
+        %{
+          name: "[data-part]",
+          value: "prefix",
+          doc: "The decorative prefix text immediately before the value."
+        },
+        %{
+          name: "aria-hidden",
+          value: "\"true\"",
+          doc: "The text is folded into the control's `aria-valuetext` instead."
+        }
+      ],
+      control: [
+        %{
+          name: "[data-part]",
+          value: "control",
+          doc: "The native text input that carries the field's HTML and LiveView attributes."
+        },
+        %{name: "id", value: "string", doc: "The control id, derived from `field` or generated."},
+        %{name: "name", value: "string", doc: "The form parameter name."},
+        %{
+          name: "type",
+          value: "\"text\"",
+          doc: "The text control keeps the raw value while leaving room for formatted display."
+        },
+        %{
+          name: "inputmode",
+          value: "decimal | numeric",
+          doc: "`decimal` by default, or `numeric` when decimals are disabled."
+        },
+        %{
+          name: "role",
+          value: "\"spinbutton\"",
+          doc: "Exposes the field as a spinbutton with its own value range."
+        },
+        %{name: "aria-valuemin", value: "number", doc: "The effective minimum, when one is set."},
+        %{name: "aria-valuemax", value: "number", doc: "The maximum, when one is set."},
+        %{
+          name: "aria-valuenow",
+          value: "number",
+          doc: "The parsed value, omitted while the field is empty or mid-edit."
+        },
+        %{
+          name: "aria-valuetext",
+          value: "string",
+          doc: "The value with its prefix and suffix, when either is present."
+        },
+        %{
+          name: "aria-describedby",
+          value: "string",
+          doc: "The description, help, and error ids, appended to a caller-supplied value."
+        },
+        %{name: "aria-invalid", value: "\"true\"", doc: "Set when the field has errors."},
+        %{
+          name: "aria-required",
+          value: "\"true\"",
+          doc: "Set when the field is required."
+        }
+      ],
+      raw: [
+        %{
+          name: "[data-part]",
+          value: "raw",
+          doc:
+            "The hidden raw input rendered when a format is set. The hook moves `name` here so the form submits the plain value while the visible control shows the formatted text."
+        },
+        %{name: "type", value: "\"hidden\"", doc: "The raw value input is hidden."}
+      ],
+      suffix: [
+        %{
+          name: "[data-part]",
+          value: "suffix",
+          doc: "The decorative suffix text immediately after the value."
+        },
+        %{
+          name: "aria-hidden",
+          value: "\"true\"",
+          doc: "The text is folded into the control's `aria-valuetext` instead."
+        }
+      ],
+      end: [
+        %{
+          name: "[data-part]",
+          value: "end",
+          doc:
+            "Content at the end of the box, before the steppers. It sits inside the control, so keep it presentational."
+        }
+      ],
+      help: [
+        %{
+          name: "[data-part]",
+          value: "help",
+          doc: "Help text shown below the control and exposed through `aria-describedby`."
+        },
+        %{name: "id", value: "string", doc: "The help id, derived from the control id."}
+      ],
+      error: [
+        %{
+          name: "[data-part]",
+          value: "error",
+          doc:
+            "One error message. Each message carries its own id and is exposed through `aria-describedby`."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The error id, derived from the control id and the message index."
+        }
+      ],
+      error_icon: [
+        %{
+          name: "[data-part]",
+          value: "error_icon",
+          doc: "The decorative warning icon that precedes each error message."
+        },
+        %{
+          name: "aria-hidden",
+          value: "\"true\"",
+          doc: "The icon is decorative; the error text carries the message."
+        }
+      ]
+    ],
+    states: [
+      {"disabled", attr: "[data-disabled]", doc: "The input and steppers are disabled."},
+      {"readonly",
+       attr: "[data-readonly]", doc: "The value is read-only and the steppers are disabled."},
+      {"invalid", attr: "[data-invalid]", doc: "The field has at least one error."},
+      {"required", attr: "[data-required]", doc: "The field is required."},
+      {"empty", attr: "[data-empty]", doc: "The field has no value."},
+      {"at-min",
+       attr: "[data-at-min]", doc: "The value is at the effective minimum. Managed by the hook."},
+      {"at-max", attr: "[data-at-max]", doc: "The value is at the maximum. Managed by the hook."}
+    ]
+  ]
+
   alias FlintUI.Field
   alias FlintUI.Format.Number, as: NumberFormat
 
@@ -143,450 +520,6 @@ defmodule FlintUI.Base.NumberInput do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "number_input",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the field root."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description:
-            "The hook id, derived from the control id. The hook keeps the steppers, ARIA value, and bounds in step."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: "FlintUI.NumberInput",
-          description:
-            "The JS hook that steps, clamps, formats the ARIA value, and updates the stepper states."
-        },
-        %Meta.PartAttr{
-          name: "[data-controls]",
-          value: "none | start | end | both",
-          description: "Where the stepper controls render."
-        },
-        %Meta.PartAttr{
-          name: "[data-min]",
-          value: "number",
-          description:
-            "The effective minimum, including the floor `allow_negative={false}` imposes. Read by the hook."
-        },
-        %Meta.PartAttr{
-          name: "[data-max]",
-          value: "number",
-          description: "The maximum, read by the hook."
-        },
-        %Meta.PartAttr{
-          name: "[data-step]",
-          value: "number",
-          description:
-            "The step, including its decimal precision, read by the hook. Defaults to the currency's minor unit when `format` is `currency`."
-        },
-        %Meta.PartAttr{
-          name: "[data-large-step]",
-          value: "number",
-          description: "The Shift step, when the caller overrides it."
-        },
-        %Meta.PartAttr{
-          name: "[data-small-step]",
-          value: "number",
-          description: "The Alt step, when the caller overrides it."
-        },
-        %Meta.PartAttr{
-          name: "[data-allow-negative]",
-          value: "boolean",
-          description: "Present when negative values are allowed."
-        },
-        %Meta.PartAttr{
-          name: "[data-allow-decimal]",
-          value: "boolean",
-          description: "Present when decimal values are allowed."
-        },
-        %Meta.PartAttr{
-          name: "[data-select-on-focus]",
-          value: "boolean",
-          description: "Present when the value is selected when the input gains focus."
-        },
-        %Meta.PartAttr{
-          name: "[data-format]",
-          value: "decimal | currency",
-          description: "The display format read by the hook. Omitted when no format is set."
-        },
-        %Meta.PartAttr{
-          name: "[data-currency]",
-          value: "string",
-          description: "The ISO currency code, when `format` is `currency`."
-        },
-        %Meta.PartAttr{
-          name: "[data-currency-display]",
-          value: "symbol | code | name | narrow_symbol",
-          description: "The currency label display, when `format` is `currency`."
-        },
-        %Meta.PartAttr{
-          name: "[data-use-grouping]",
-          value: ~s("false"),
-          description: "Present when thousands grouping is off."
-        },
-        %Meta.PartAttr{
-          name: "[data-locale]",
-          value: "string",
-          description: "The locale, when one is set and a format is active."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the input and steppers are disabled."
-        },
-        %Meta.PartAttr{
-          name: "[data-readonly]",
-          value: "boolean",
-          description: "Present when the value is read-only."
-        },
-        %Meta.PartAttr{
-          name: "[data-required]",
-          value: "boolean",
-          description: "Present when the field is required."
-        },
-        %Meta.PartAttr{
-          name: "[data-invalid]",
-          value: "boolean",
-          description: "Present when the field has at least one error."
-        },
-        %Meta.PartAttr{
-          name: "[data-empty]",
-          value: "boolean",
-          description: "Present when the field has no value."
-        },
-        %Meta.PartAttr{
-          name: "[data-at-min]",
-          value: "boolean",
-          description: "Present when the value is at the minimum. Managed by the hook."
-        },
-        %Meta.PartAttr{
-          name: "[data-at-max]",
-          value: "boolean",
-          description: "Present when the value is at the maximum. Managed by the hook."
-        }
-      ],
-      label_group: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_group",
-          description:
-            "Wraps the label and its description so the label stack has its own rhythm."
-        }
-      ],
-      label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label",
-          description: "The field label. It names the control through `for`."
-        },
-        %Meta.PartAttr{
-          name: "for",
-          value: "string",
-          description: "The control id."
-        }
-      ],
-      label_text: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_text",
-          description: "The label text, styled by the field primitive."
-        }
-      ],
-      sublabel: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "sublabel",
-          description: "A short muted qualifier shown beside the label text."
-        }
-      ],
-      hint: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "hint",
-          description:
-            "Hint text shown inline after the label and sublabel. It stays inside the label, so it is announced with the control's name."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description:
-            "Explanatory text shown between the label and the control and exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The description id, derived from the control id."
-        }
-      ],
-      box: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "box",
-          description: "The bordered control surface. It holds the affixes, steppers, and input."
-        },
-        %Meta.PartAttr{
-          name: "[data-field-control]",
-          value: "boolean",
-          description:
-            "Opts the box into the shared field primitive when the styled wrapper adds `data-field`."
-        }
-      ],
-      start: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "start",
-          description:
-            "Content at the start of the box, before the steppers. It sits inside the control, so keep it presentational."
-        }
-      ],
-      controls: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "controls",
-          description:
-            "A stepper group. `data-position` marks the start or end side and `data-split` marks the vertical split."
-        },
-        %Meta.PartAttr{
-          name: "[data-position]",
-          value: "start | end",
-          description: "The side of the box the group occupies."
-        },
-        %Meta.PartAttr{
-          name: "[data-split]",
-          value: "boolean",
-          description: "Present on a vertical increment/decrement split."
-        }
-      ],
-      increment: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "increment",
-          description: "The increment button."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: ~s("button"),
-          description: "Prevents the button from submitting an enclosing form."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name, from `increment_label`."
-        },
-        %Meta.PartAttr{
-          name: "aria-controls",
-          value: "string",
-          description: "The control id the button steps."
-        },
-        %Meta.PartAttr{
-          name: "tabindex",
-          value: ~s("-1"),
-          description: "Keeps the stepper out of the tab order; the input is the single tab stop."
-        },
-        %Meta.PartAttr{
-          name: "disabled",
-          value: "boolean",
-          description:
-            "Present when the field is disabled, read-only, or the value is at the maximum."
-        }
-      ],
-      decrement: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "decrement",
-          description: "The decrement button."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: ~s("button"),
-          description: "Prevents the button from submitting an enclosing form."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name, from `decrement_label`."
-        },
-        %Meta.PartAttr{
-          name: "aria-controls",
-          value: "string",
-          description: "The control id the button steps."
-        },
-        %Meta.PartAttr{
-          name: "tabindex",
-          value: ~s("-1"),
-          description: "Keeps the stepper out of the tab order; the input is the single tab stop."
-        },
-        %Meta.PartAttr{
-          name: "disabled",
-          value: "boolean",
-          description:
-            "Present when the field is disabled, read-only, or the value is at the minimum."
-        }
-      ],
-      prefix: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "prefix",
-          description: "The decorative prefix text immediately before the value."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: ~s("true"),
-          description: "The text is folded into the control's `aria-valuetext` instead."
-        }
-      ],
-      control: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "control",
-          description:
-            "The native text input that carries the field's HTML and LiveView attributes."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The control id, derived from `field` or generated."
-        },
-        %Meta.PartAttr{
-          name: "name",
-          value: "string",
-          description: "The form parameter name."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: ~s("text"),
-          description:
-            "The text control keeps the raw value while leaving room for formatted display."
-        },
-        %Meta.PartAttr{
-          name: "inputmode",
-          value: "decimal | numeric",
-          description: "`decimal` by default, or `numeric` when decimals are disabled."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("spinbutton"),
-          description: "Exposes the field as a spinbutton with its own value range."
-        },
-        %Meta.PartAttr{
-          name: "aria-valuemin",
-          value: "number",
-          description: "The effective minimum, when one is set."
-        },
-        %Meta.PartAttr{
-          name: "aria-valuemax",
-          value: "number",
-          description: "The maximum, when one is set."
-        },
-        %Meta.PartAttr{
-          name: "aria-valuenow",
-          value: "number",
-          description: "The parsed value, omitted while the field is empty or mid-edit."
-        },
-        %Meta.PartAttr{
-          name: "aria-valuetext",
-          value: "string",
-          description: "The value with its prefix and suffix, when either is present."
-        },
-        %Meta.PartAttr{
-          name: "aria-describedby",
-          value: "string",
-          description:
-            "The description, help, and error ids, appended to a caller-supplied value."
-        },
-        %Meta.PartAttr{
-          name: "aria-invalid",
-          value: ~s("true"),
-          description: "Set when the field has errors."
-        }
-      ],
-      raw: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "raw",
-          description:
-            "The hidden raw input rendered when a format is set. The hook moves `name` here so the form submits the plain value while the visible control shows the formatted text."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: ~s("hidden"),
-          description: "The raw value input is hidden."
-        }
-      ],
-      suffix: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "suffix",
-          description: "The decorative suffix text immediately after the value."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: ~s("true"),
-          description: "The text is folded into the control's `aria-valuetext` instead."
-        }
-      ],
-      end: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "end",
-          description:
-            "Content at the end of the box, before the steppers. It sits inside the control, so keep it presentational."
-        }
-      ],
-      help: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "help",
-          description: "Help text shown below the control and exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The help id, derived from the control id."
-        }
-      ],
-      error: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error",
-          description:
-            "One error message. Each message carries its own id and is exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The error id, derived from the control id and the message index."
-        }
-      ],
-      error_icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error_icon",
-          description: "The decorative warning icon that precedes each error message."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: ~s("true"),
-          description: "The icon is decorative; the error text carries the message."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def keyboard do
     [
       %Meta.Keyboard{keys: "Tab", description: "Moves focus into and out of the field."},
@@ -608,47 +541,6 @@ defmodule FlintUI.Base.NumberInput do
         description: "Jumps to the minimum or the maximum."
       },
       %Meta.Keyboard{keys: "Enter", description: "Submits the enclosing form."}
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "disabled",
-        description: "The input and steppers are disabled.",
-        selector: ~s([data-element="number_input"][data-disabled])
-      },
-      %Meta.State{
-        name: "readonly",
-        description: "The value is read-only and the steppers are disabled.",
-        selector: ~s([data-element="number_input"][data-readonly])
-      },
-      %Meta.State{
-        name: "invalid",
-        description: "The field has at least one error.",
-        selector: ~s([data-element="number_input"][data-invalid])
-      },
-      %Meta.State{
-        name: "required",
-        description: "The field is required.",
-        selector: ~s([data-element="number_input"][data-required])
-      },
-      %Meta.State{
-        name: "empty",
-        description: "The field has no value.",
-        selector: ~s([data-element="number_input"][data-empty])
-      },
-      %Meta.State{
-        name: "at-min",
-        description: "The value is at the effective minimum. Managed by the hook.",
-        selector: ~s([data-element="number_input"][data-at-min])
-      },
-      %Meta.State{
-        name: "at-max",
-        description: "The value is at the maximum. Managed by the hook.",
-        selector: ~s([data-element="number_input"][data-at-max])
-      }
     ]
   end
 
@@ -787,171 +679,244 @@ defmodule FlintUI.Base.NumberInput do
   # connectors only.
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  # The styled wrapper puts its presentational hooks and the raw color inputs on
-  # the field root while the caller's global attributes stay on the input. This
-  # connector is internal.
-  attr :root_attrs, :map, default: %{}, doc: false
-
-  attr :id, :any, default: nil, doc: "The control id. Derived from `field` when omitted."
-
-  attr :name, :any, doc: "The form parameter name. Derived from `field` when omitted."
-
-  attr :value, :any,
-    doc:
-      "The current value, as a number, a `Decimal`, or a string. Derived from `field` when omitted."
-
-  attr :field, Phoenix.HTML.FormField,
-    doc: "A form field struct retrieved from the form, for example `@form[:quantity]`."
-
-  attr :label, :string, default: nil, doc: "The field label."
-
-  attr :sublabel, :string,
-    default: nil,
-    doc: "A short qualifier shown beside the label, such as `Optional` or `Required`."
-
-  attr :description, :string,
-    default: nil,
-    doc:
-      "Explanatory text shown between the label and the control and linked with `aria-describedby`."
-
-  attr :hint, :string,
-    default: nil,
-    doc:
-      "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the control's name."
-
-  attr :help, :string,
-    default: nil,
-    doc: "Supporting text shown below the control and linked with `aria-describedby`."
-
-  attr :errors, :list,
-    default: [],
-    doc:
-      "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
-
-  attr :min, :any,
-    default: nil,
-    doc: "The smallest allowed value. Defaults to none."
-
-  attr :max, :any,
-    default: nil,
-    doc: "The largest allowed value. Defaults to none."
-
-  attr :step, :any,
-    default: nil,
-    doc:
-      "The amount added or removed by a step. Also sets the decimal precision used on blur. Defaults to `1`, or the currency's minor unit when `format` is `currency` and decimals are allowed."
-
-  attr :large_step, :any,
-    default: nil,
-    doc: "The Shift step. Defaults to `step * 10`."
-
-  attr :small_step, :any,
-    default: nil,
-    doc: "The Alt step. Defaults to `step / 10`."
-
-  attr :controls, :string,
-    default: "both",
-    values: @controls,
-    doc: "Where the stepper controls render."
-
-  attr :prefix, :string,
-    default: nil,
-    doc:
-      "Decorative text shown immediately before the value. It is not submitted; the value stays a plain number. For money, prefer `format=\"currency\"`."
-
-  attr :suffix, :string,
-    default: nil,
-    doc:
-      "Decorative text shown immediately after the value. It is not submitted; the value stays a plain number."
-
-  attr :format, :string,
-    default: nil,
-    values: [nil, "decimal", "currency"],
-    doc:
-      "How the value is displayed when the field is not focused. `decimal` groups and localizes the number; `currency` also adds the currency label. Omit to display the raw value."
-
-  attr :currency, :string,
-    default: nil,
-    doc: "The ISO 4217 currency code, required when `format` is `currency`."
-
-  attr :currency_display, :string,
-    default: "symbol",
-    values: ~w(symbol code name narrow_symbol),
-    doc: "How the currency is labelled when `format` is `currency`."
-
-  attr :use_grouping, :boolean,
-    default: true,
-    doc: "Whether thousands are grouped when a format is set."
-
-  attr :locale, :string,
-    default: nil,
-    doc:
-      "The locale passed to the formatter and used by the hook while editing. The built-in server formatter is English and ignores it."
-
-  attr :select_on_focus, :boolean,
-    default: false,
-    doc: "Whether to select the entire value when the input receives focus."
-
-  attr :allow_negative, :boolean,
-    default: true,
-    doc:
-      "Whether negative values are allowed. When `false`, the minus sign is rejected and the effective minimum is `0`."
-
-  attr :allow_decimal, :boolean,
-    default: true,
-    doc:
-      "Whether decimal values are allowed. When `false`, the decimal point is rejected and values round to integers."
-
-  attr :increment_label, :string,
-    default: @default_increment_label,
-    doc: "The accessible name of the increment button."
-
-  attr :decrement_label, :string,
-    default: @default_decrement_label,
-    doc: "The accessible name of the decrement button."
-
-  attr :placeholder, :string,
-    default: nil,
-    doc: "The placeholder text shown while the field is empty."
-
-  attr :disabled, :boolean,
-    default: false,
-    doc: "Whether the input and the steppers are disabled."
-
-  attr :readonly, :boolean,
-    default: false,
-    doc: "Whether the value is read-only. A read-only value is still submitted."
-
-  attr :required, :boolean,
-    default: false,
-    doc: "Whether the field must have a value before the form can be submitted."
-
-  attr :class, :any, default: nil, doc: "Additional classes for the native input."
-
-  attr :rest, :global,
-    include:
-      ~w(autocomplete autofocus enterkeyhint form inputmode maxlength minlength pattern tabindex),
-    doc: "Additional HTML and LiveView attributes, rendered on the native input."
-
-  slot :start,
-    doc: "Content at the start of the control box, before the steppers. Keep it presentational." do
-    attr :class, :any, doc: "Additional classes for the start wrapper."
-  end
-
-  slot :end,
-    doc: "Content at the end of the control box, before the steppers. Keep it presentational." do
-    attr :class, :any, doc: "Additional classes for the end wrapper."
-  end
-
-  slot :increment_icon,
-    doc:
-      "Replaces the default increment icon. The default is a plus in `both` mode and a chevron in the split modes."
-
-  slot :decrement_icon,
-    doc:
-      "Replaces the default decrement icon. The default is a minus in `both` mode and a chevron in the split modes."
+  schema_attrs(:render,
+    attrs: [
+      # The styled wrapper puts its presentational hooks and the raw color inputs on
+      # the field root while the caller's global attributes stay on the input. This
+      # connector is internal.
+      %{name: :root_attrs, type: :map, default: %{}, doc: false},
+      %{
+        name: :id,
+        type: :any,
+        default: nil,
+        doc: "The control id. Derived from `field` when omitted."
+      },
+      %{
+        name: :name,
+        type: :any,
+        doc: "The form parameter name. Derived from `field` when omitted."
+      },
+      %{
+        name: :value,
+        type: :any,
+        doc:
+          "The current value, as a number, a `Decimal`, or a string. Derived from `field` when omitted."
+      },
+      %{
+        name: :field,
+        type: Phoenix.HTML.FormField,
+        doc: "A form field struct retrieved from the form, for example `@form[:quantity]`."
+      },
+      %{name: :label, type: :string, default: nil, doc: "The field label."},
+      %{
+        name: :sublabel,
+        type: :string,
+        default: nil,
+        doc: "A short qualifier shown beside the label, such as `Optional` or `Required`."
+      },
+      %{
+        name: :description,
+        type: :string,
+        default: nil,
+        doc:
+          "Explanatory text shown between the label and the control and linked with `aria-describedby`."
+      },
+      %{
+        name: :hint,
+        type: :string,
+        default: nil,
+        doc:
+          "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the control's name."
+      },
+      %{
+        name: :help,
+        type: :string,
+        default: nil,
+        doc: "Supporting text shown below the control and linked with `aria-describedby`."
+      },
+      %{
+        name: :errors,
+        type: :list,
+        default: [],
+        doc:
+          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+      },
+      %{
+        name: :min,
+        type: :any,
+        default: nil,
+        doc: "The smallest allowed value. Defaults to none."
+      },
+      %{
+        name: :max,
+        type: :any,
+        default: nil,
+        doc: "The largest allowed value. Defaults to none."
+      },
+      %{
+        name: :step,
+        type: :any,
+        default: nil,
+        doc:
+          "The amount added or removed by a step. Also sets the decimal precision used on blur. Defaults to `1`, or the currency's minor unit when `format` is `currency` and decimals are allowed."
+      },
+      %{
+        name: :large_step,
+        type: :any,
+        default: nil,
+        doc: "The Shift step. Defaults to `step * 10`."
+      },
+      %{
+        name: :small_step,
+        type: :any,
+        default: nil,
+        doc: "The Alt step. Defaults to `step / 10`."
+      },
+      %{
+        name: :controls,
+        type: :string,
+        default: "both",
+        values: @controls,
+        doc: "Where the stepper controls render."
+      },
+      %{
+        name: :prefix,
+        type: :string,
+        default: nil,
+        doc:
+          "Decorative text shown immediately before the value. It is not submitted; the value stays a plain number. For money, prefer `format=\"currency\"`."
+      },
+      %{
+        name: :suffix,
+        type: :string,
+        default: nil,
+        doc:
+          "Decorative text shown immediately after the value. It is not submitted; the value stays a plain number."
+      },
+      %{
+        name: :format,
+        type: :string,
+        default: nil,
+        values: [nil, "decimal", "currency"],
+        doc:
+          "How the value is displayed when the field is not focused. `decimal` groups and localizes the number; `currency` also adds the currency label. Omit to display the raw value."
+      },
+      %{
+        name: :currency,
+        type: :string,
+        default: nil,
+        doc: "The ISO 4217 currency code, required when `format` is `currency`."
+      },
+      %{
+        name: :currency_display,
+        type: :string,
+        default: "symbol",
+        values: ~w(symbol code name narrow_symbol),
+        doc: "How the currency is labelled when `format` is `currency`."
+      },
+      %{
+        name: :use_grouping,
+        type: :boolean,
+        default: true,
+        doc: "Whether thousands are grouped when a format is set."
+      },
+      %{
+        name: :locale,
+        type: :string,
+        default: nil,
+        doc:
+          "The locale passed to the formatter and used by the hook while editing. The built-in server formatter is English and ignores it."
+      },
+      %{
+        name: :select_on_focus,
+        type: :boolean,
+        default: false,
+        doc: "Whether to select the entire value when the input receives focus."
+      },
+      %{
+        name: :allow_negative,
+        type: :boolean,
+        default: true,
+        doc:
+          "Whether negative values are allowed. When `false`, the minus sign is rejected and the effective minimum is `0`."
+      },
+      %{
+        name: :allow_decimal,
+        type: :boolean,
+        default: true,
+        doc:
+          "Whether decimal values are allowed. When `false`, the decimal point is rejected and values round to integers."
+      },
+      %{
+        name: :increment_label,
+        type: :string,
+        default: @default_increment_label,
+        doc: "The accessible name of the increment button."
+      },
+      %{
+        name: :decrement_label,
+        type: :string,
+        default: @default_decrement_label,
+        doc: "The accessible name of the decrement button."
+      },
+      %{
+        name: :placeholder,
+        type: :string,
+        default: nil,
+        doc: "The placeholder text shown while the field is empty."
+      },
+      %{
+        name: :disabled,
+        type: :boolean,
+        default: false,
+        doc: "Whether the input and the steppers are disabled."
+      },
+      %{
+        name: :readonly,
+        type: :boolean,
+        default: false,
+        doc: "Whether the value is read-only. A read-only value is still submitted."
+      },
+      %{
+        name: :required,
+        type: :boolean,
+        default: false,
+        doc: "Whether the field must have a value before the form can be submitted."
+      },
+      %{name: :class, type: :any, default: nil, doc: "Additional classes for the native input."},
+      %{
+        name: :rest,
+        type: :global,
+        include:
+          ~w(autocomplete autofocus enterkeyhint form inputmode maxlength minlength pattern tabindex),
+        doc: "Additional HTML and LiveView attributes, rendered on the native input."
+      }
+    ],
+    slots: [
+      %{
+        name: :start,
+        doc:
+          "Content at the start of the control box, before the steppers. Keep it presentational.",
+        attrs: [%{name: :class, type: :any, doc: "Additional classes for the start wrapper."}]
+      },
+      %{
+        name: :end,
+        doc:
+          "Content at the end of the control box, before the steppers. Keep it presentational.",
+        attrs: [%{name: :class, type: :any, doc: "Additional classes for the end wrapper."}]
+      },
+      %{
+        name: :increment_icon,
+        doc:
+          "Replaces the default increment icon. The default is a plus in `both` mode and a chevron in the split modes."
+      },
+      %{
+        name: :decrement_icon,
+        doc:
+          "Replaces the default decrement icon. The default is a minus in `both` mode and a chevron in the split modes."
+      }
+    ]
+  )
 
   @impl true
   def render(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do

@@ -3,10 +3,11 @@ defmodule FlintUI.Base.ScrollAreaTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -41,6 +42,14 @@ defmodule FlintUI.Base.ScrollAreaTest do
         scroll_hide_delay={250}
         stick_to_end
       >
+        <p>Content</p>
+      </.scroll_area>
+      """
+    end
+
+    def with_rest(assigns) do
+      ~H"""
+      <.scroll_area id="activity" class="feed" data-testid="scroll">
         <p>Content</p>
       </.scroll_area>
       """
@@ -106,5 +115,34 @@ defmodule FlintUI.Base.ScrollAreaTest do
     assert TestDOM.attr(document, root, "data-visibility") == "always"
     assert TestDOM.attr(document, root, "data-scroll-hide-delay") == "250"
     assert TestDOM.attr(document, root, "data-stick-to-end") == ""
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.default/1, []},
+      {&TestComponent.labelled/1, []},
+      {&TestComponent.not_focusable/1, []},
+      {&TestComponent.configured/1, []},
+      {&TestComponent.with_rest/1, ["class", "data-testid"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.ScrollArea, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    # Every state is published by the FlintUI.ScrollArea hook, so none are
+    # present in server-rendered scenarios.
+    scroll_area = FlintUI.Base.ScrollArea
+
+    for fun <- [&TestComponent.default/1, &TestComponent.configured/1] do
+      document = render(fun)
+
+      for name <- ~w(enhanced visible overflow-x overflow-y overflow-start overflow-end stuck) do
+        PartsContract.assert_state(scroll_area, document, name, false)
+      end
+    end
   end
 end

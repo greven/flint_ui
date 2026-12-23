@@ -3,10 +3,11 @@ defmodule FlintUI.Base.SliderTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -53,6 +54,43 @@ defmodule FlintUI.Base.SliderTest do
     def described(assigns) do
       ~H"""
       <.slider id="volume" name="volume" label="Volume" value="40" errors={["out of range"]} />
+      """
+    end
+
+    def vertical(assigns) do
+      ~H"""
+      <.slider id="volume" name="volume" label="Volume" value="60" orientation="vertical" />
+      """
+    end
+
+    def described_help(assigns) do
+      ~H"""
+      <.slider
+        id="volume"
+        name="volume"
+        label="Volume"
+        sublabel="Optional"
+        hint="0 to 100"
+        description="How loud the alert is."
+        help="Applies to notifications."
+        value="40"
+      />
+      """
+    end
+
+    def range_tooltip(assigns) do
+      ~H"""
+      <.slider
+        id="price"
+        name="price"
+        label="Price range"
+        range
+        min="0"
+        max="1000"
+        min_value="200"
+        max_value="800"
+        show_tooltip
+      />
       """
     end
   end
@@ -151,5 +189,47 @@ defmodule FlintUI.Base.SliderTest do
 
     assert TestDOM.count(document, ~s([data-part="error"])) == 1
     assert TestDOM.text(document, ~s([data-part="error"])) =~ "out of range"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # The root renders the caller's `class` prop (empty when unset).
+    scenarios = [
+      {&TestComponent.default/1, ["class"]},
+      {&TestComponent.range/1, ["class"]},
+      {&TestComponent.markers_and_tooltip/1, ["class"]},
+      {&TestComponent.states/1, ["class"]},
+      {&TestComponent.described/1, ["class"]},
+      {&TestComponent.vertical/1, ["class"]},
+      {&TestComponent.described_help/1, ["class"]},
+      {&TestComponent.range_tooltip/1, ["class"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Slider, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    slider = FlintUI.Base.Slider
+
+    default = render(&TestComponent.default/1)
+
+    for name <- ~w(disabled invalid readonly required dragging) do
+      PartsContract.assert_state(slider, default, name, false)
+    end
+
+    states = render(&TestComponent.states/1)
+    PartsContract.assert_state(slider, states, "disabled")
+    PartsContract.assert_state(slider, states, "readonly")
+    PartsContract.assert_state(slider, states, "required")
+    PartsContract.assert_state(slider, states, "invalid", false)
+
+    invalid = render(&TestComponent.described/1)
+    PartsContract.assert_state(slider, invalid, "invalid")
+    PartsContract.assert_state(slider, invalid, "disabled", false)
+
+    # Dragging is managed by the hook, so the server never renders it.
+    PartsContract.assert_state(slider, render(&TestComponent.range/1), "dragging", false)
   end
 end

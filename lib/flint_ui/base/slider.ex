@@ -117,6 +117,299 @@ defmodule FlintUI.Base.Slider do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "slider", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the field root."},
+        %{
+          name: "id",
+          value: "string",
+          doc:
+            "The field root id, derived from the field or generated. The native inputs derive their own ids from it."
+        },
+        %{
+          name: "phx-hook",
+          value: "\"FlintUI.Slider\"",
+          doc: "Attaches the hook that tracks the fill and the tooltips."
+        },
+        %{
+          name: "[data-range]",
+          value: "boolean",
+          doc: "Present when the slider selects a range with two thumbs."
+        },
+        %{
+          name: "[data-orientation]",
+          value: "\"horizontal\" | \"vertical\"",
+          doc: "The orientation the theme lays the track out in."
+        },
+        %{name: "[data-disabled]", value: "boolean", doc: "Present when the slider is disabled."},
+        %{
+          name: "[data-invalid]",
+          value: "boolean",
+          doc: "Present when the field has at least one error."
+        },
+        %{
+          name: "[data-readonly]",
+          value: "boolean",
+          doc:
+            "Present when the slider is read-only. The hook blocks changes and restores the value."
+        },
+        %{name: "[data-required]", value: "boolean", doc: "Present when the slider is required."},
+        %{
+          name: "[data-show-markers]",
+          value: "boolean",
+          doc: "Present when step markers are drawn on the track."
+        },
+        %{
+          name: "[data-show-tooltip]",
+          value: "boolean",
+          doc: "Present when the value tooltip is shown on focus or while dragging."
+        },
+        %{
+          name: "[data-dragging]",
+          value: "boolean",
+          doc: "Present while a thumb is being dragged. Managed by the hook."
+        }
+      ],
+      label_group: [
+        %{
+          name: "[data-part]",
+          value: "label_group",
+          doc: "Wraps the label and its description so the label stack has its own rhythm."
+        }
+      ],
+      label: [
+        %{
+          name: "[data-part]",
+          value: "label",
+          doc:
+            "The field label and sublabel row. It points at the single input with `for`; in range mode it names both thumbs through their `aria-label`s."
+        },
+        %{name: "for", value: "string", doc: "The single input id. Omitted in range mode."}
+      ],
+      label_text: [
+        %{
+          name: "[data-part]",
+          value: "label_text",
+          doc: "The label text and sublabel row above the track."
+        }
+      ],
+      sublabel: [
+        %{
+          name: "[data-part]",
+          value: "sublabel",
+          doc: "A short muted qualifier shown after the label text, such as `Optional`."
+        }
+      ],
+      hint: [
+        %{
+          name: "[data-part]",
+          value: "hint",
+          doc:
+            "Hint text shown inline after the label and sublabel. It stays inside the label, so it is announced with the control's name."
+        }
+      ],
+      description: [
+        %{
+          name: "[data-part]",
+          value: "description",
+          doc:
+            "Explanatory text shown between the label and the track and exposed through `aria-describedby`."
+        },
+        %{name: "id", value: "string", doc: "The description id, derived from the field root id."}
+      ],
+      control: [
+        %{
+          name: "[data-part]",
+          value: "control",
+          doc:
+            "The interactive area that stacks the track, the native inputs, and the tooltips. The hook publishes the thumb positions on it."
+        },
+        %{
+          name: "[data-range]",
+          value: "boolean",
+          doc: "Present when the control holds two thumbs."
+        },
+        %{
+          name: "style",
+          value: "string",
+          doc:
+            "The server-rendered thumb fractions, as the runtime `--_fl-slider-start` and `--_fl-slider-end` properties."
+        }
+      ],
+      track: [
+        %{
+          name: "[data-part]",
+          value: "track",
+          doc:
+            "The visual rail. It is stretched between the centres of the end thumbs and is hidden from assistive technology."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The rail is decorative; the native inputs carry the value and semantics."
+        }
+      ],
+      indicator: [
+        %{
+          name: "[data-part]",
+          value: "indicator",
+          doc:
+            "The filled part of the rail, from the minimum to the value, or between the two thumbs in range mode."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The fill is decorative; the native inputs carry the value."
+        }
+      ],
+      markers: [
+        %{
+          name: "[data-part]",
+          value: "markers",
+          doc: "The container for the step markers when `show_markers` is set."
+        },
+        %{name: "aria-hidden", value: "true", doc: "The markers are decorative."}
+      ],
+      marker: [
+        %{
+          name: "[data-part]",
+          value: "marker",
+          doc: "One step marker. Its position is published as `--_fl-slider-offset`."
+        },
+        %{name: "aria-hidden", value: "true", doc: "The marker is decorative."},
+        %{
+          name: "style",
+          value: "string",
+          doc: "The marker position as the runtime `--_fl-slider-offset` property."
+        }
+      ],
+      input: [
+        %{
+          name: "[data-part]",
+          value: "input",
+          doc:
+            "A native range input. A single slider renders one; a range renders two, marked with `data-thumb`."
+        },
+        %{name: "type", value: "\"range\"", doc: "The native range type."},
+        %{
+          name: "id",
+          value: "string",
+          doc:
+            "`<root id>-input` for a single slider, or `<root id>-min` and `<root id>-max` for a range."
+        },
+        %{
+          name: "name",
+          value: "string",
+          doc:
+            "The form parameter name. In range mode the component appends `[]`, so both values arrive as a list."
+        },
+        %{
+          name: "[data-thumb]",
+          value: "\"min\" | \"max\"",
+          doc: "Marks the lower and upper thumb in range mode."
+        },
+        %{name: "min", value: "number", doc: "The lowest selectable value. Defaults to `0`."},
+        %{name: "max", value: "number", doc: "The highest selectable value. Defaults to `100`."},
+        %{
+          name: "step",
+          value: "number",
+          doc: "The increment between values, counted from `min`."
+        },
+        %{
+          name: "value",
+          value: "number",
+          doc:
+            "The current position. A range slider renders one per thumb, from `min_value` and `max_value`."
+        },
+        %{name: "disabled", value: "boolean", doc: "Present when the slider is disabled."},
+        %{name: "required", value: "boolean", doc: "Present when the slider is required."},
+        %{name: "aria-invalid", value: "\"true\"", doc: "Set when the field has errors."},
+        %{
+          name: "aria-describedby",
+          value: "string",
+          doc:
+            "The description, help, and error message ids, appended to a caller-supplied value."
+        },
+        %{
+          name: "aria-readonly",
+          value: "\"true\"",
+          doc: "Set when the slider is read-only; the hook blocks changes."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The thumb name in range mode, derived from the label and the thumb position."
+        }
+      ],
+      tooltip: [
+        %{
+          name: "[data-part]",
+          value: "tooltip",
+          doc:
+            "The current value shown above or beside a thumb when `show_tooltip` is set. One per thumb."
+        },
+        %{
+          name: "[data-thumb]",
+          value: "\"min\" | \"max\"",
+          doc: "Identifies which thumb the tooltip follows in range mode."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The tooltip repeats the value the native input already announces."
+        },
+        %{
+          name: "style",
+          value: "string",
+          doc: "The tooltip position as the runtime `--_fl-slider-offset` property."
+        }
+      ],
+      help: [
+        %{
+          name: "[data-part]",
+          value: "help",
+          doc: "Supporting text shown below the track and exposed through `aria-describedby`."
+        },
+        %{name: "id", value: "string", doc: "The help id, derived from the field root id."}
+      ],
+      error: [
+        %{
+          name: "[data-part]",
+          value: "error",
+          doc:
+            "One error message. Each message carries its own id and is exposed through `aria-describedby`."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The error id, derived from the field root id and the message index."
+        }
+      ],
+      error_icon: [
+        %{
+          name: "[data-part]",
+          value: "error_icon",
+          doc: "The decorative warning icon that precedes each error message."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The icon is decorative; the error text carries the message."
+        }
+      ]
+    ],
+    states: [
+      {"disabled", attr: "[data-disabled]", doc: "The slider is disabled."},
+      {"invalid", attr: "[data-invalid]", doc: "The field has at least one error."},
+      {"readonly",
+       attr: "[data-readonly]", doc: "The slider is read-only; the hook blocks changes."},
+      {"required", attr: "[data-required]", doc: "The slider is required."},
+      {"dragging", attr: "[data-dragging]", doc: "A thumb is being dragged. Managed by the hook."}
+    ]
+  ]
+
   alias FlintUI.{API, Field}
 
   @max_markers 100
@@ -129,339 +422,6 @@ defmodule FlintUI.Base.Slider do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "slider",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the field root."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description:
-            "The field root id, derived from the field or generated. The native inputs derive their own ids from it."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: ~s("FlintUI.Slider"),
-          description: "Attaches the hook that tracks the fill and the tooltips."
-        },
-        %Meta.PartAttr{
-          name: "[data-range]",
-          value: "boolean",
-          description: "Present when the slider selects a range with two thumbs."
-        },
-        %Meta.PartAttr{
-          name: "[data-orientation]",
-          value: ~s("horizontal" | "vertical"),
-          description: "The orientation the theme lays the track out in."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the slider is disabled."
-        },
-        %Meta.PartAttr{
-          name: "[data-invalid]",
-          value: "boolean",
-          description: "Present when the field has at least one error."
-        },
-        %Meta.PartAttr{
-          name: "[data-readonly]",
-          value: "boolean",
-          description:
-            "Present when the slider is read-only. The hook blocks changes and restores the value."
-        },
-        %Meta.PartAttr{
-          name: "[data-required]",
-          value: "boolean",
-          description: "Present when the slider is required."
-        },
-        %Meta.PartAttr{
-          name: "[data-show-markers]",
-          value: "boolean",
-          description: "Present when step markers are drawn on the track."
-        },
-        %Meta.PartAttr{
-          name: "[data-show-tooltip]",
-          value: "boolean",
-          description: "Present when the value tooltip is shown on focus or while dragging."
-        },
-        %Meta.PartAttr{
-          name: "[data-dragging]",
-          value: "boolean",
-          description: "Present while a thumb is being dragged. Managed by the hook."
-        }
-      ],
-      label_group: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_group",
-          description:
-            "Wraps the label and its description so the label stack has its own rhythm."
-        }
-      ],
-      label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label",
-          description:
-            "The field label and sublabel row. It points at the single input with `for`; in range mode it names both thumbs through their `aria-label`s."
-        },
-        %Meta.PartAttr{
-          name: "for",
-          value: "string",
-          description: "The single input id. Omitted in range mode."
-        }
-      ],
-      label_text: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_text",
-          description: "The label text and sublabel row above the track."
-        }
-      ],
-      sublabel: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "sublabel",
-          description: "A short muted qualifier shown after the label text, such as `Optional`."
-        }
-      ],
-      hint: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "hint",
-          description:
-            "Hint text shown inline after the label and sublabel. It stays inside the label, so it is announced with the control's name."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description:
-            "Explanatory text shown between the label and the track and exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The description id, derived from the field root id."
-        }
-      ],
-      control: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "control",
-          description:
-            "The interactive area that stacks the track, the native inputs, and the tooltips. The hook publishes the thumb positions on it."
-        },
-        %Meta.PartAttr{
-          name: "[data-range]",
-          value: "boolean",
-          description: "Present when the control holds two thumbs."
-        },
-        %Meta.PartAttr{
-          name: "style",
-          value: "string",
-          description:
-            "The server-rendered thumb fractions, as the runtime `--_fl-slider-start` and `--_fl-slider-end` properties."
-        }
-      ],
-      track: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "track",
-          description:
-            "The visual rail. It is stretched between the centres of the end thumbs and is hidden from assistive technology."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The rail is decorative; the native inputs carry the value and semantics."
-        }
-      ],
-      indicator: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "indicator",
-          description:
-            "The filled part of the rail, from the minimum to the value, or between the two thumbs in range mode."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The fill is decorative; the native inputs carry the value."
-        }
-      ],
-      markers: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "markers",
-          description: "The container for the step markers when `show_markers` is set."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The markers are decorative."
-        }
-      ],
-      marker: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "marker",
-          description: "One step marker. Its position is published as `--_fl-slider-offset`."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The marker is decorative."
-        }
-      ],
-      input: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "input",
-          description:
-            "A native range input. A single slider renders one; a range renders two, marked with `data-thumb`."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: ~s("range"),
-          description: "The native range type."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description:
-            "`<root id>-input` for a single slider, or `<root id>-min` and `<root id>-max` for a range."
-        },
-        %Meta.PartAttr{
-          name: "name",
-          value: "string",
-          description:
-            "The form parameter name. In range mode the component appends `[]`, so both values arrive as a list."
-        },
-        %Meta.PartAttr{
-          name: "[data-thumb]",
-          value: ~s("min" | "max"),
-          description: "Marks the lower and upper thumb in range mode."
-        },
-        %Meta.PartAttr{
-          name: "min",
-          value: "number",
-          description: "The lowest selectable value. Defaults to `0`."
-        },
-        %Meta.PartAttr{
-          name: "max",
-          value: "number",
-          description: "The highest selectable value. Defaults to `100`."
-        },
-        %Meta.PartAttr{
-          name: "step",
-          value: "number",
-          description: "The increment between values, counted from `min`."
-        },
-        %Meta.PartAttr{
-          name: "value",
-          value: "number",
-          description:
-            "The current position. A range slider renders one per thumb, from `min_value` and `max_value`."
-        },
-        %Meta.PartAttr{
-          name: "disabled",
-          value: "boolean",
-          description: "Present when the slider is disabled."
-        },
-        %Meta.PartAttr{
-          name: "required",
-          value: "boolean",
-          description: "Present when the slider is required."
-        },
-        %Meta.PartAttr{
-          name: "aria-invalid",
-          value: ~s("true"),
-          description: "Set when the field has errors."
-        },
-        %Meta.PartAttr{
-          name: "aria-describedby",
-          value: "string",
-          description:
-            "The description, help, and error message ids, appended to a caller-supplied value."
-        },
-        %Meta.PartAttr{
-          name: "aria-readonly",
-          value: ~s("true"),
-          description: "Set when the slider is read-only; the hook blocks changes."
-        }
-      ],
-      tooltip: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "tooltip",
-          description:
-            "The current value shown above or beside a thumb when `show_tooltip` is set. One per thumb."
-        },
-        %Meta.PartAttr{
-          name: "[data-thumb]",
-          value: ~s("min" | "max"),
-          description: "Identifies which thumb the tooltip follows in range mode."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The tooltip repeats the value the native input already announces."
-        }
-      ],
-      help: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "help",
-          description:
-            "Supporting text shown below the track and exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The help id, derived from the field root id."
-        }
-      ],
-      error: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error",
-          description:
-            "One error message. Each message carries its own id and is exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The error id, derived from the field root id and the message index."
-        }
-      ],
-      error_icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error_icon",
-          description: "The decorative warning icon that precedes each error message."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The icon is decorative; the error text carries the message."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -483,37 +443,6 @@ defmodule FlintUI.Base.Slider do
       %Meta.Keyboard{
         keys: "Page Up / Page Down",
         description: "Move by a larger increment. The exact increment is the browser's."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "disabled",
-        description: "The slider is disabled.",
-        selector: ~s([data-element="slider"][data-disabled])
-      },
-      %Meta.State{
-        name: "invalid",
-        description: "The field has at least one error.",
-        selector: ~s([data-element="slider"][data-invalid])
-      },
-      %Meta.State{
-        name: "readonly",
-        description: "The slider is read-only; the hook blocks changes.",
-        selector: ~s([data-element="slider"][data-readonly])
-      },
-      %Meta.State{
-        name: "required",
-        description: "The slider is required.",
-        selector: ~s([data-element="slider"][data-required])
-      },
-      %Meta.State{
-        name: "dragging",
-        description: "A thumb is being dragged. Managed by the hook.",
-        selector: ~s([data-element="slider"][data-dragging])
       }
     ]
   end
@@ -628,114 +557,153 @@ defmodule FlintUI.Base.Slider do
   # connectors only.
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  # The styled wrapper puts its presentational hooks, and the raw color's inline
-  # inputs, on the field root while the caller's global attributes stay on the
-  # native inputs. This connector is internal.
-  attr :root_attrs, :map, default: %{}, doc: false
-
-  attr :id, :any,
-    default: nil,
-    doc:
-      "The field root id. Derived from `field` when omitted, and generated when neither is given. The native inputs derive their ids from it."
-
-  attr :name, :any,
-    doc:
-      "The form parameter name. Derived from `field` when omitted. In range mode the component appends `[]`, so both values arrive as a list."
-
-  attr :label, :string, default: nil, doc: "The field label."
-
-  attr :sublabel, :string,
-    default: nil,
-    doc: "A short qualifier shown beside the label, such as `Optional`."
-
-  attr :value, :any,
-    doc:
-      "The current value for a single slider, or a two-item list for a range slider. Derived from `field` when omitted. A single slider defaults to the midpoint of `min` and `max`."
-
-  attr :min, :any,
-    default: 0,
-    doc: "The lowest selectable value. Accepts a number or a numeric string."
-
-  attr :max, :any,
-    default: 100,
-    doc: "The highest selectable value. Accepts a number or a numeric string."
-
-  attr :step, :any,
-    default: 1,
-    doc:
-      "The increment between values, counted from `min`. Accepts a positive number or numeric string."
-
-  attr :min_value, :any,
-    doc:
-      "The lower thumb of a range slider. Defaults to `min`, or to the first item of a bound field value."
-
-  attr :max_value, :any,
-    doc:
-      "The upper thumb of a range slider. Defaults to `max`, or to the second item of a bound field value."
-
-  attr :range, :boolean,
-    default: false,
-    doc: "Whether the slider selects a span with two thumbs."
-
-  attr :orientation, :string,
-    default: "horizontal",
-    values: ~w(horizontal vertical),
-    doc:
-      "The slider orientation. A vertical slider puts the minimum at the bottom and centres the track."
-
-  attr :show_markers, :boolean,
-    default: false,
-    doc:
-      "Whether to draw a marker at every step. A range that would need more than 100 markers renders none."
-
-  attr :show_tooltip, :boolean,
-    default: false,
-    doc:
-      "Whether to show the current value in a tooltip on focus or while dragging. The hook keeps the text current."
-
-  attr :field, Phoenix.HTML.FormField,
-    doc: "A form field struct retrieved from the form, for example `@form[:volume]`."
-
-  attr :errors, :list,
-    default: [],
-    doc:
-      "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
-
-  attr :description, :string,
-    default: nil,
-    doc:
-      "Explanatory text shown between the label and the track and linked with `aria-describedby`."
-
-  attr :hint, :string,
-    default: nil,
-    doc:
-      "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the control's name."
-
-  attr :help, :string,
-    default: nil,
-    doc: "Supporting text shown below the track and linked with `aria-describedby`."
-
-  attr :disabled, :boolean,
-    default: false,
-    doc: "Whether the slider is disabled."
-
-  attr :readonly, :boolean,
-    default: false,
-    doc:
-      "Whether the slider is read-only. The value stays focusable and is still submitted; the hook blocks changes and restores it."
-
-  attr :required, :boolean,
-    default: false,
-    doc:
-      "Whether the slider is required. A range input always has a value, so required validation never fails."
-
-  attr :class, :any, default: nil, doc: "Additional classes for the field root."
-
-  attr :rest, :global,
-    include: ~w(autofocus form tabindex),
-    doc: "Additional HTML and LiveView attributes, rendered on the native inputs."
+  schema_attrs(:render,
+    attrs: [
+      # The styled wrapper puts its presentational hooks, and the raw color's inline
+      # inputs, on the field root while the caller's global attributes stay on the
+      # native inputs. This connector is internal.
+      %{name: :root_attrs, type: :map, default: %{}, doc: false},
+      %{
+        name: :id,
+        type: :any,
+        default: nil,
+        doc:
+          "The field root id. Derived from `field` when omitted, and generated when neither is given. The native inputs derive their ids from it."
+      },
+      %{
+        name: :name,
+        type: :any,
+        doc:
+          "The form parameter name. Derived from `field` when omitted. In range mode the component appends `[]`, so both values arrive as a list."
+      },
+      %{name: :label, type: :string, default: nil, doc: "The field label."},
+      %{
+        name: :sublabel,
+        type: :string,
+        default: nil,
+        doc: "A short qualifier shown beside the label, such as `Optional`."
+      },
+      %{
+        name: :value,
+        type: :any,
+        doc:
+          "The current value for a single slider, or a two-item list for a range slider. Derived from `field` when omitted. A single slider defaults to the midpoint of `min` and `max`."
+      },
+      %{
+        name: :min,
+        type: :any,
+        default: 0,
+        doc: "The lowest selectable value. Accepts a number or a numeric string."
+      },
+      %{
+        name: :max,
+        type: :any,
+        default: 100,
+        doc: "The highest selectable value. Accepts a number or a numeric string."
+      },
+      %{
+        name: :step,
+        type: :any,
+        default: 1,
+        doc:
+          "The increment between values, counted from `min`. Accepts a positive number or numeric string."
+      },
+      %{
+        name: :min_value,
+        type: :any,
+        doc:
+          "The lower thumb of a range slider. Defaults to `min`, or to the first item of a bound field value."
+      },
+      %{
+        name: :max_value,
+        type: :any,
+        doc:
+          "The upper thumb of a range slider. Defaults to `max`, or to the second item of a bound field value."
+      },
+      %{
+        name: :range,
+        type: :boolean,
+        default: false,
+        doc: "Whether the slider selects a span with two thumbs."
+      },
+      %{
+        name: :orientation,
+        type: :string,
+        default: "horizontal",
+        values: ~w(horizontal vertical),
+        doc:
+          "The slider orientation. A vertical slider puts the minimum at the bottom and centres the track."
+      },
+      %{
+        name: :show_markers,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether to draw a marker at every step. A range that would need more than 100 markers renders none."
+      },
+      %{
+        name: :show_tooltip,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether to show the current value in a tooltip on focus or while dragging. The hook keeps the text current."
+      },
+      %{
+        name: :field,
+        type: Phoenix.HTML.FormField,
+        doc: "A form field struct retrieved from the form, for example `@form[:volume]`."
+      },
+      %{
+        name: :errors,
+        type: :list,
+        default: [],
+        doc:
+          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+      },
+      %{
+        name: :description,
+        type: :string,
+        default: nil,
+        doc:
+          "Explanatory text shown between the label and the track and linked with `aria-describedby`."
+      },
+      %{
+        name: :hint,
+        type: :string,
+        default: nil,
+        doc:
+          "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the control's name."
+      },
+      %{
+        name: :help,
+        type: :string,
+        default: nil,
+        doc: "Supporting text shown below the track and linked with `aria-describedby`."
+      },
+      %{name: :disabled, type: :boolean, default: false, doc: "Whether the slider is disabled."},
+      %{
+        name: :readonly,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the slider is read-only. The value stays focusable and is still submitted; the hook blocks changes and restores it."
+      },
+      %{
+        name: :required,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the slider is required. A range input always has a value, so required validation never fails."
+      },
+      %{name: :class, type: :any, default: nil, doc: "Additional classes for the field root."},
+      %{
+        name: :rest,
+        type: :global,
+        include: ~w(autofocus form tabindex),
+        doc: "Additional HTML and LiveView attributes, rendered on the native inputs."
+      }
+    ]
+  )
 
   @impl true
   def render(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do

@@ -114,6 +114,241 @@ defmodule FlintUI.Base.PinInput do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "pin_input", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc: "The group root that owns the label, cells, and messages."
+        },
+        %{
+          name: "[data-type]",
+          value: "alphanumeric | numeric | regex",
+          doc: "The resolved character filter, read by the hook."
+        },
+        %{name: "[data-length]", value: "integer", doc: "The number of cells."},
+        %{
+          name: "[data-pattern]",
+          value: "string",
+          doc: "The regex source the hook applies to typed characters, when `type` is `regex`."
+        },
+        %{
+          name: "[data-mask]",
+          value: "boolean",
+          doc: "Present when the cells render as password inputs."
+        },
+        %{
+          name: "[data-disabled]",
+          value: "boolean",
+          doc: "Present when the pin input is disabled."
+        },
+        %{
+          name: "[data-readonly]",
+          value: "boolean",
+          doc: "Present when the pin input is read-only."
+        },
+        %{
+          name: "[data-required]",
+          value: "boolean",
+          doc: "Present when the code must be complete."
+        },
+        %{
+          name: "[data-invalid]",
+          value: "boolean",
+          doc: "Present when the pin input has at least one error."
+        },
+        %{
+          name: "[data-complete]",
+          value: "boolean",
+          doc: "Present when every cell holds a character."
+        },
+        %{
+          name: "[data-required-message]",
+          value: "string",
+          doc:
+            "The custom validity message the hook applies to the first cell while a required code is incomplete."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc:
+            "The group id, derived from `field` when omitted and generated when neither is given. The cells derive their ids from it."
+        },
+        %{
+          name: "phx-hook",
+          value: "FlintUI.PinInput",
+          doc:
+            "The JS hook that filters input, manages focus, fills from paste, and keeps the hidden value in step."
+        },
+        %{name: "role", value: "\"group\"", doc: "Exposes the cells as one named group."},
+        %{
+          name: "aria-labelledby",
+          value: "string",
+          doc: "The label id, combined with a caller-supplied value."
+        },
+        %{
+          name: "aria-describedby",
+          value: "string",
+          doc: "The description and error message ids, appended to a caller-supplied value."
+        },
+        %{name: "aria-invalid", value: "\"true\"", doc: "Set when the pin input has errors."},
+        %{name: "aria-required", value: "\"true\"", doc: "Set when the code must be complete."}
+      ],
+      label_group: [
+        %{
+          name: "[data-part]",
+          value: "label_group",
+          doc: "Wraps the label and its description so the label stack has its own rhythm."
+        }
+      ],
+      label: [
+        %{
+          name: "[data-part]",
+          value: "label",
+          doc: "The group label wrapper, named by the root with `aria-labelledby`."
+        },
+        %{name: "id", value: "string", doc: "The label id, derived from the group id."}
+      ],
+      label_text: [
+        %{
+          name: "[data-part]",
+          value: "label_text",
+          doc: "The label text styled by the field primitive."
+        }
+      ],
+      description: [
+        %{
+          name: "[data-part]",
+          value: "description",
+          doc:
+            "Explanatory text shown between the label and the cells and exposed through `aria-describedby`."
+        },
+        %{name: "id", value: "string", doc: "The description id, derived from the group id."}
+      ],
+      group: [
+        %{
+          name: "[data-part]",
+          value: "group",
+          doc: "The wrapper that lays out the cells and the hidden input."
+        }
+      ],
+      input: [
+        %{name: "[data-part]", value: "input", doc: "One native text input per character."},
+        %{
+          name: "[data-field-control]",
+          value: "boolean",
+          doc:
+            "Opts the cell into the shared field primitive when the styled wrapper adds `data-field` to the root."
+        },
+        %{
+          name: "type",
+          value: "\"text\" | \"password\"",
+          doc: "The native type. `password` is used when `mask` is set."
+        },
+        %{name: "id", value: "string", doc: "`<group id>-<position>`, starting at 1."},
+        %{
+          name: "inputmode",
+          value: "string",
+          doc: "The mobile keyboard, inferred from `type` or set by the `inputmode` attribute."
+        },
+        %{
+          name: "autocomplete",
+          value: "\"one-time-code\" | \"off\"",
+          doc:
+            "`one-time-code` when `one_time_code` is set, otherwise `off` so password managers do not offer a received code for a user-chosen PIN."
+        },
+        %{name: "value", value: "string", doc: "The character in this cell, or an empty string."},
+        %{name: "placeholder", value: "string", doc: "The placeholder character, when set."},
+        %{name: "[data-index]", value: "integer", doc: "The zero-based position of the cell."},
+        %{
+          name: "[data-filled]",
+          value: "boolean",
+          doc: "Present when the cell holds a character."
+        },
+        %{name: "aria-label", value: "string", doc: "The position name, such as `Digit 1 of 4`."},
+        %{
+          name: "aria-describedby",
+          value: "string",
+          doc: "The group's description and error message ids."
+        },
+        %{name: "aria-invalid", value: "\"true\"", doc: "Set when the pin input has errors."},
+        %{name: "aria-required", value: "\"true\"", doc: "Set when the code must be complete."},
+        %{
+          name: "required",
+          value: "boolean",
+          doc: "Set on the first cell only. The hook extends the requirement to the whole code."
+        },
+        %{name: "disabled", value: "boolean", doc: "Present when the pin input is disabled."},
+        %{name: "readonly", value: "boolean", doc: "Present when the pin input is read-only."},
+        %{
+          name: "autofocus",
+          value: "boolean",
+          doc: "Present on the first cell when the caller sets `autofocus`."
+        },
+        %{
+          name: "form",
+          value: "string",
+          doc: "The associated form id, forwarded from the global attributes."
+        }
+      ],
+      hidden_input: [
+        %{
+          name: "[data-part]",
+          value: "hidden_input",
+          doc: "The hidden input that carries the joined code to the form."
+        },
+        %{name: "type", value: "\"hidden\"", doc: "The native hidden type."},
+        %{
+          name: "autocomplete",
+          value: "\"off\"",
+          doc: "Keep password managers from offering the joined code."
+        },
+        %{name: "name", value: "string", doc: "The form parameter name."},
+        %{name: "value", value: "string", doc: "The joined code."},
+        %{name: "disabled", value: "boolean", doc: "Present when the pin input is disabled."},
+        %{
+          name: "form",
+          value: "string",
+          doc: "The associated form id, forwarded from the global attributes."
+        }
+      ],
+      error: [
+        %{
+          name: "[data-part]",
+          value: "error",
+          doc:
+            "One error message. Each message carries its own id and is exposed through `aria-describedby`."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The error id, derived from the group id and the message index."
+        }
+      ],
+      error_icon: [
+        %{
+          name: "[data-part]",
+          value: "error_icon",
+          doc: "The decorative warning icon that precedes each error message."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The icon is decorative; the error text carries the message."
+        }
+      ]
+    ],
+    states: [
+      {"disabled", attr: "[data-disabled]", doc: "The pin input is disabled."},
+      {"readonly", attr: "[data-readonly]", doc: "The pin input is read-only."},
+      {"invalid", attr: "[data-invalid]", doc: "The pin input has at least one error."},
+      {"required", attr: "[data-required]", doc: "The code must be complete."},
+      {"complete", attr: "[data-complete]", doc: "Every cell holds a character."}
+    ]
+  ]
+
   alias FlintUI.Field
 
   @types ~w(alphanumeric numeric regex)
@@ -129,319 +364,6 @@ defmodule FlintUI.Base.PinInput do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "pin_input",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "The group root that owns the label, cells, and messages."
-        },
-        %Meta.PartAttr{
-          name: "[data-type]",
-          value: "alphanumeric | numeric | regex",
-          description: "The resolved character filter, read by the hook."
-        },
-        %Meta.PartAttr{
-          name: "[data-length]",
-          value: "integer",
-          description: "The number of cells."
-        },
-        %Meta.PartAttr{
-          name: "[data-pattern]",
-          value: "string",
-          description:
-            "The regex source the hook applies to typed characters, when `type` is `regex`."
-        },
-        %Meta.PartAttr{
-          name: "[data-mask]",
-          value: "boolean",
-          description: "Present when the cells render as password inputs."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the pin input is disabled."
-        },
-        %Meta.PartAttr{
-          name: "[data-readonly]",
-          value: "boolean",
-          description: "Present when the pin input is read-only."
-        },
-        %Meta.PartAttr{
-          name: "[data-required]",
-          value: "boolean",
-          description: "Present when the code must be complete."
-        },
-        %Meta.PartAttr{
-          name: "[data-invalid]",
-          value: "boolean",
-          description: "Present when the pin input has at least one error."
-        },
-        %Meta.PartAttr{
-          name: "[data-complete]",
-          value: "boolean",
-          description: "Present when every cell holds a character."
-        },
-        %Meta.PartAttr{
-          name: "[data-required-message]",
-          value: "string",
-          description:
-            "The custom validity message the hook applies to the first cell while a required code is incomplete."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description:
-            "The group id, derived from `field` when omitted and generated when neither is given. The cells derive their ids from it."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: "FlintUI.PinInput",
-          description:
-            "The JS hook that filters input, manages focus, fills from paste, and keeps the hidden value in step."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("group"),
-          description: "Exposes the cells as one named group."
-        },
-        %Meta.PartAttr{
-          name: "aria-labelledby",
-          value: "string",
-          description: "The label id, combined with a caller-supplied value."
-        },
-        %Meta.PartAttr{
-          name: "aria-describedby",
-          value: "string",
-          description:
-            "The description and error message ids, appended to a caller-supplied value."
-        },
-        %Meta.PartAttr{
-          name: "aria-invalid",
-          value: ~s("true"),
-          description: "Set when the pin input has errors."
-        },
-        %Meta.PartAttr{
-          name: "aria-required",
-          value: ~s("true"),
-          description: "Set when the code must be complete."
-        }
-      ],
-      label_group: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_group",
-          description:
-            "Wraps the label and its description so the label stack has its own rhythm."
-        }
-      ],
-      label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label",
-          description: "The group label wrapper, named by the root with `aria-labelledby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The label id, derived from the group id."
-        }
-      ],
-      label_text: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_text",
-          description: "The label text styled by the field primitive."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description:
-            "Explanatory text shown between the label and the cells and exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The description id, derived from the group id."
-        }
-      ],
-      group: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "group",
-          description: "The wrapper that lays out the cells and the hidden input."
-        }
-      ],
-      input: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "input",
-          description: "One native text input per character."
-        },
-        %Meta.PartAttr{
-          name: "[data-field-control]",
-          value: "boolean",
-          description:
-            "Opts the cell into the shared field primitive when the styled wrapper adds `data-field` to the root."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: ~s("text" | "password"),
-          description: "The native type. `password` is used when `mask` is set."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "`<group id>-<position>`, starting at 1."
-        },
-        %Meta.PartAttr{
-          name: "inputmode",
-          value: "string",
-          description:
-            "The mobile keyboard, inferred from `type` or set by the `inputmode` attribute."
-        },
-        %Meta.PartAttr{
-          name: "autocomplete",
-          value: ~s("one-time-code" | "off"),
-          description:
-            "`one-time-code` when `one_time_code` is set, otherwise `off` so password managers do not offer a received code for a user-chosen PIN."
-        },
-        %Meta.PartAttr{
-          name: "value",
-          value: "string",
-          description: "The character in this cell, or an empty string."
-        },
-        %Meta.PartAttr{
-          name: "placeholder",
-          value: "string",
-          description: "The placeholder character, when set."
-        },
-        %Meta.PartAttr{
-          name: "[data-index]",
-          value: "integer",
-          description: "The zero-based position of the cell."
-        },
-        %Meta.PartAttr{
-          name: "[data-filled]",
-          value: "boolean",
-          description: "Present when the cell holds a character."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The position name, such as `Digit 1 of 4`."
-        },
-        %Meta.PartAttr{
-          name: "aria-describedby",
-          value: "string",
-          description: "The group's description and error message ids."
-        },
-        %Meta.PartAttr{
-          name: "aria-invalid",
-          value: ~s("true"),
-          description: "Set when the pin input has errors."
-        },
-        %Meta.PartAttr{
-          name: "aria-required",
-          value: ~s("true"),
-          description: "Set when the code must be complete."
-        },
-        %Meta.PartAttr{
-          name: "required",
-          value: "boolean",
-          description:
-            "Set on the first cell only. The hook extends the requirement to the whole code."
-        },
-        %Meta.PartAttr{
-          name: "disabled",
-          value: "boolean",
-          description: "Present when the pin input is disabled."
-        },
-        %Meta.PartAttr{
-          name: "readonly",
-          value: "boolean",
-          description: "Present when the pin input is read-only."
-        },
-        %Meta.PartAttr{
-          name: "autofocus",
-          value: "boolean",
-          description: "Present on the first cell when the caller sets `autofocus`."
-        },
-        %Meta.PartAttr{
-          name: "form",
-          value: "string",
-          description: "The associated form id, forwarded from the global attributes."
-        }
-      ],
-      hidden_input: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "hidden_input",
-          description: "The hidden input that carries the joined code to the form."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: ~s("hidden"),
-          description: "The native hidden type."
-        },
-        %Meta.PartAttr{
-          name: "name",
-          value: "string",
-          description: "The form parameter name."
-        },
-        %Meta.PartAttr{
-          name: "value",
-          value: "string",
-          description: "The joined code."
-        },
-        %Meta.PartAttr{
-          name: "disabled",
-          value: "boolean",
-          description: "Present when the pin input is disabled."
-        },
-        %Meta.PartAttr{
-          name: "form",
-          value: "string",
-          description: "The associated form id, forwarded from the global attributes."
-        }
-      ],
-      error: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error",
-          description:
-            "One error message. Each message carries its own id and is exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The error id, derived from the group id and the message index."
-        }
-      ],
-      error_icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error_icon",
-          description: "The decorative warning icon that precedes each error message."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The icon is decorative; the error text carries the message."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -491,37 +413,6 @@ defmodule FlintUI.Base.PinInput do
       %Meta.Keyboard{
         keys: "Paste",
         description: "Fills the cells from the focused position with the filtered clipboard text."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "disabled",
-        description: "The pin input is disabled.",
-        selector: ~s([data-element="pin_input"][data-disabled])
-      },
-      %Meta.State{
-        name: "readonly",
-        description: "The pin input is read-only.",
-        selector: ~s([data-element="pin_input"][data-readonly])
-      },
-      %Meta.State{
-        name: "invalid",
-        description: "The pin input has at least one error.",
-        selector: ~s([data-element="pin_input"][data-invalid])
-      },
-      %Meta.State{
-        name: "required",
-        description: "The code must be complete.",
-        selector: ~s([data-element="pin_input"][data-required])
-      },
-      %Meta.State{
-        name: "complete",
-        description: "Every cell holds a character.",
-        selector: ~s([data-element="pin_input"][data-complete])
       }
     ]
   end
@@ -606,97 +497,128 @@ defmodule FlintUI.Base.PinInput do
   # connectors only.
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  # The styled wrapper puts its presentational hooks, and the raw color's inline
-  # inputs, on the group root while the caller's global attributes stay on the
-  # group as well. This connector is internal.
-  attr :root_attrs, :map, default: %{}, doc: false
-
-  attr :id, :any,
-    default: nil,
-    doc:
-      "The group id. Derived from `field` when omitted, and generated when neither is given. The cells derive their ids from it."
-
-  attr :name, :any,
-    doc:
-      "The form parameter name. Derived from `field` when omitted. The hidden input submits the joined code under it."
-
-  attr :label, :string, default: nil, doc: "The group label."
-
-  attr :value, :any,
-    doc:
-      "The current code. Derived from `field` when omitted. Excess characters are truncated and disallowed characters are filtered."
-
-  attr :length, :integer,
-    default: @default_length,
-    doc: "The number of cells."
-
-  attr :type, :string,
-    values: @types,
-    default: "alphanumeric",
-    doc:
-      "The accepted characters: `alphanumeric` for ASCII letters and digits, `numeric` for digits only, or `regex` for characters matching `pattern`."
-
-  attr :pattern, :string,
-    default: nil,
-    doc:
-      "A JavaScript-compatible regular expression source used when `type` is `regex`, such as `[0-3]` or `^[a-z]$`. Required for the `regex` type."
-
-  attr :inputmode, :string,
-    default: nil,
-    doc:
-      "The mobile keyboard. Inferred from `type` when omitted: `numeric` for the numeric type, `text` otherwise."
-
-  attr :mask, :boolean,
-    default: false,
-    doc: "Whether the cells render as password inputs, hiding the typed characters."
-
-  attr :one_time_code, :boolean,
-    default: false,
-    doc:
-      "Whether the cells advertise `autocomplete=\"one-time-code\"`, so mobile keyboards, the operating system, and password managers can offer a received code."
-
-  attr :placeholder, :string,
-    default: nil,
-    doc: "The placeholder character shown in every empty cell."
-
-  attr :field, Phoenix.HTML.FormField,
-    doc: "A form field struct retrieved from the form, for example `@form[:code]`."
-
-  attr :errors, :list,
-    default: [],
-    doc:
-      "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
-
-  attr :description, :string,
-    default: nil,
-    doc: "Explanatory text shown below the cells and linked with `aria-describedby`."
-
-  attr :disabled, :boolean,
-    default: false,
-    doc: "Whether the pin input is disabled."
-
-  attr :readonly, :boolean,
-    default: false,
-    doc: "Whether the code is read-only. A read-only code still submits."
-
-  attr :required, :boolean,
-    default: false,
-    doc:
-      "Whether the code must be complete. The first cell gets the native requirement and the hook extends it to the whole code."
-
-  attr :required_message, :string,
-    default: @default_required_message,
-    doc:
-      "The custom validity message the hook shows while a required code is incomplete. The hook sets it through `setCustomValidity` on the first cell."
-
-  attr :class, :any, default: nil, doc: "Additional classes for the group root."
-
-  attr :rest, :global,
-    include: ~w(autofocus form tabindex),
-    doc:
-      "Additional HTML and LiveView attributes, rendered on the group root. `form` is also forwarded to the cells and the hidden input, and `autofocus` focuses the first cell."
+  schema_attrs(:render,
+    attrs: [
+      # The styled wrapper puts its presentational hooks, and the raw color's inline
+      # inputs, on the group root while the caller's global attributes stay on the
+      # group as well. This connector is internal.
+      %{name: :root_attrs, type: :map, default: %{}, doc: false},
+      %{
+        name: :id,
+        type: :any,
+        default: nil,
+        doc:
+          "The group id. Derived from `field` when omitted, and generated when neither is given. The cells derive their ids from it."
+      },
+      %{
+        name: :name,
+        type: :any,
+        doc:
+          "The form parameter name. Derived from `field` when omitted. The hidden input submits the joined code under it."
+      },
+      %{name: :label, type: :string, default: nil, doc: "The group label."},
+      %{
+        name: :value,
+        type: :any,
+        doc:
+          "The current code. Derived from `field` when omitted. Excess characters are truncated and disallowed characters are filtered."
+      },
+      %{name: :length, type: :integer, default: @default_length, doc: "The number of cells."},
+      %{
+        name: :type,
+        type: :string,
+        values: @types,
+        default: "alphanumeric",
+        doc:
+          "The accepted characters: `alphanumeric` for ASCII letters and digits, `numeric` for digits only, or `regex` for characters matching `pattern`."
+      },
+      %{
+        name: :pattern,
+        type: :string,
+        default: nil,
+        doc:
+          "A JavaScript-compatible regular expression source used when `type` is `regex`, such as `[0-3]` or `^[a-z]$`. Required for the `regex` type."
+      },
+      %{
+        name: :inputmode,
+        type: :string,
+        default: nil,
+        doc:
+          "The mobile keyboard. Inferred from `type` when omitted: `numeric` for the numeric type, `text` otherwise."
+      },
+      %{
+        name: :mask,
+        type: :boolean,
+        default: false,
+        doc: "Whether the cells render as password inputs, hiding the typed characters."
+      },
+      %{
+        name: :one_time_code,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the cells advertise `autocomplete=\"one-time-code\"`, so mobile keyboards, the operating system, and password managers can offer a received code."
+      },
+      %{
+        name: :placeholder,
+        type: :string,
+        default: nil,
+        doc: "The placeholder character shown in every empty cell."
+      },
+      %{
+        name: :field,
+        type: Phoenix.HTML.FormField,
+        doc: "A form field struct retrieved from the form, for example `@form[:code]`."
+      },
+      %{
+        name: :errors,
+        type: :list,
+        default: [],
+        doc:
+          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+      },
+      %{
+        name: :description,
+        type: :string,
+        default: nil,
+        doc: "Explanatory text shown below the cells and linked with `aria-describedby`."
+      },
+      %{
+        name: :disabled,
+        type: :boolean,
+        default: false,
+        doc: "Whether the pin input is disabled."
+      },
+      %{
+        name: :readonly,
+        type: :boolean,
+        default: false,
+        doc: "Whether the code is read-only. A read-only code still submits."
+      },
+      %{
+        name: :required,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the code must be complete. The first cell gets the native requirement and the hook extends it to the whole code."
+      },
+      %{
+        name: :required_message,
+        type: :string,
+        default: @default_required_message,
+        doc:
+          "The custom validity message the hook shows while a required code is incomplete. The hook sets it through `setCustomValidity` on the first cell."
+      },
+      %{name: :class, type: :any, default: nil, doc: "Additional classes for the group root."},
+      %{
+        name: :rest,
+        type: :global,
+        include: ~w(autofocus form tabindex),
+        doc:
+          "Additional HTML and LiveView attributes, rendered on the group root. `form` is also forwarded to the cells and the hidden input, and `autofocus` focuses the first cell."
+      }
+    ]
+  )
 
   @impl true
   def render(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do

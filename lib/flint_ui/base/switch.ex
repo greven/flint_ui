@@ -74,6 +74,165 @@ defmodule FlintUI.Base.Switch do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "switch", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the switch root."},
+        %{name: "[data-disabled]", value: "boolean", doc: "Present when the switch is disabled."},
+        %{
+          name: "[data-invalid]",
+          value: "boolean",
+          doc: "Present when the switch has at least one error."
+        },
+        %{name: "[data-required]", value: "boolean", doc: "Present when the switch is required."}
+      ],
+      label_group: [
+        %{
+          name: "[data-part]",
+          value: "label_group",
+          doc: "Wraps the label and its description so the label stack has its own rhythm."
+        }
+      ],
+      label: [
+        %{
+          name: "[data-part]",
+          value: "label",
+          doc:
+            "The clickable label. It wraps the track and the label text, and names the native control."
+        },
+        %{name: "for", value: "string", doc: "The control id, when one is present."}
+      ],
+      indicator: [
+        %{
+          name: "[data-part]",
+          value: "indicator",
+          doc:
+            "The decorative track around the native input. The theme paints the track and moves the thumb; the native input stays focusable above it."
+        }
+      ],
+      thumb: [
+        %{
+          name: "[data-part]",
+          value: "thumb",
+          doc:
+            "The decorative thumb inside the track. The theme moves and recolors it as the native input is checked."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The thumb is decorative; the native switch carries the state."
+        }
+      ],
+      on_state: [
+        %{
+          name: "[data-part]",
+          value: "on-state",
+          doc:
+            "The decorative `:on` label inside the track, shown beside the thumb while the switch is on."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The label is decorative; `role=\"switch\"` already announces the on/off state."
+        }
+      ],
+      off_state: [
+        %{
+          name: "[data-part]",
+          value: "off-state",
+          doc:
+            "The decorative `:off` label inside the track, shown beside the thumb while the switch is off."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The label is decorative; `role=\"switch\"` already announces the on/off state."
+        }
+      ],
+      control: [
+        %{name: "[data-part]", value: "control", doc: "The native switch input."},
+        %{name: "type", value: "\"checkbox\"", doc: "The native checkbox type."},
+        %{
+          name: "role",
+          value: "\"switch\"",
+          doc:
+            "Exposes the native checked state as a switch's on/off state instead of a checkbox."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The control id, derived from the field when one is not passed."
+        },
+        %{name: "name", value: "string", doc: "The form parameter name."},
+        %{
+          name: "value",
+          value: "string",
+          doc: "The value submitted while the switch is on, taken from `checked_value`."
+        },
+        %{name: "checked", value: "boolean", doc: "Present while the switch is on."},
+        %{name: "aria-invalid", value: "\"true\"", doc: "Set when the switch has errors."},
+        %{
+          name: "aria-describedby",
+          value: "string",
+          doc: "The description and error message ids, appended to a caller-supplied value."
+        }
+      ],
+      label_text: [
+        %{
+          name: "[data-part]",
+          value: "label_text",
+          doc: "The label and sublabel wrapper next to the track."
+        }
+      ],
+      sublabel: [
+        %{
+          name: "[data-part]",
+          value: "sublabel",
+          doc: "A short qualifier shown beside the label, such as `Recommended`."
+        }
+      ],
+      description: [
+        %{
+          name: "[data-part]",
+          value: "description",
+          doc: "Explanatory text shown below the control and exposed through `aria-describedby`."
+        },
+        %{name: "id", value: "string", doc: "The description id, derived from the control id."}
+      ],
+      error: [
+        %{
+          name: "[data-part]",
+          value: "error",
+          doc:
+            "One error message. Each message carries its own id and is exposed through `aria-describedby`."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The error id, derived from the control id and the message index."
+        }
+      ],
+      error_icon: [
+        %{
+          name: "[data-part]",
+          value: "error_icon",
+          doc: "The decorative warning icon that precedes each error message."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The icon is decorative; the error text carries the message."
+        }
+      ]
+    ],
+    states: [
+      {"disabled", attr: "[data-disabled]", doc: "The switch is disabled."},
+      {"invalid", attr: "[data-invalid]", doc: "The switch has at least one error."},
+      {"required", attr: "[data-required]", doc: "The switch is required."}
+    ]
+  ]
+
   alias FlintUI.Field
 
   @impl true
@@ -87,210 +246,6 @@ defmodule FlintUI.Base.Switch do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "switch",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the switch root."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the switch is disabled."
-        },
-        %Meta.PartAttr{
-          name: "[data-invalid]",
-          value: "boolean",
-          description: "Present when the switch has at least one error."
-        },
-        %Meta.PartAttr{
-          name: "[data-required]",
-          value: "boolean",
-          description: "Present when the switch is required."
-        }
-      ],
-      label_group: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_group",
-          description:
-            "Wraps the label and its description so the label stack has its own rhythm."
-        }
-      ],
-      label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label",
-          description:
-            "The clickable label. It wraps the track and the label text, and names the native control."
-        },
-        %Meta.PartAttr{
-          name: "for",
-          value: "string",
-          description: "The control id, when one is present."
-        }
-      ],
-      indicator: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "indicator",
-          description:
-            "The decorative track around the native input. The theme paints the track and moves the thumb; the native input stays focusable above it."
-        }
-      ],
-      thumb: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "thumb",
-          description:
-            "The decorative thumb inside the track. The theme moves and recolors it as the native input is checked."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The thumb is decorative; the native switch carries the state."
-        }
-      ],
-      on_state: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "on-state",
-          description:
-            "The decorative `:on` label inside the track, shown beside the thumb while the switch is on."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description:
-            "The label is decorative; `role=\"switch\"` already announces the on/off state."
-        }
-      ],
-      off_state: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "off-state",
-          description:
-            "The decorative `:off` label inside the track, shown beside the thumb while the switch is off."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description:
-            "The label is decorative; `role=\"switch\"` already announces the on/off state."
-        }
-      ],
-      control: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "control",
-          description: "The native switch input."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: ~s("checkbox"),
-          description: "The native checkbox type."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("switch"),
-          description:
-            "Exposes the native checked state as a switch's on/off state instead of a checkbox."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The control id, derived from the field when one is not passed."
-        },
-        %Meta.PartAttr{
-          name: "name",
-          value: "string",
-          description: "The form parameter name."
-        },
-        %Meta.PartAttr{
-          name: "value",
-          value: "string",
-          description: "The value submitted while the switch is on, taken from `checked_value`."
-        },
-        %Meta.PartAttr{
-          name: "checked",
-          value: "boolean",
-          description: "Present while the switch is on."
-        },
-        %Meta.PartAttr{
-          name: "aria-invalid",
-          value: ~s("true"),
-          description: "Set when the switch has errors."
-        },
-        %Meta.PartAttr{
-          name: "aria-describedby",
-          value: "string",
-          description:
-            "The description and error message ids, appended to a caller-supplied value."
-        }
-      ],
-      label_text: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_text",
-          description: "The label and sublabel wrapper next to the track."
-        }
-      ],
-      sublabel: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "sublabel",
-          description: "A short qualifier shown beside the label, such as `Recommended`."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description:
-            "Explanatory text shown below the control and exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The description id, derived from the control id."
-        }
-      ],
-      error: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error",
-          description:
-            "One error message. Each message carries its own id and is exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The error id, derived from the control id and the message index."
-        }
-      ],
-      error_icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error_icon",
-          description: "The decorative warning icon that precedes each error message."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The icon is decorative; the error text carries the message."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def keyboard do
     [
       %Meta.Keyboard{
@@ -300,27 +255,6 @@ defmodule FlintUI.Base.Switch do
       %Meta.Keyboard{
         keys: "Space",
         description: "Toggles the switch."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "disabled",
-        description: "The switch is disabled.",
-        selector: ~s([data-element="switch"][data-disabled])
-      },
-      %Meta.State{
-        name: "invalid",
-        description: "The switch has at least one error.",
-        selector: ~s([data-element="switch"][data-invalid])
-      },
-      %Meta.State{
-        name: "required",
-        description: "The switch is required.",
-        selector: ~s([data-element="switch"][data-required])
       }
     ]
   end
@@ -384,79 +318,99 @@ defmodule FlintUI.Base.Switch do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  # The styled wrapper puts its presentational hooks, and the raw color's inline
-  # inputs, on the switch root while the caller's global attributes stay on the
-  # native control. This connector is internal.
-  attr :root_attrs, :map, default: %{}, doc: false
-
-  # The styled wrapper passes already-rendered custom label content here so an
-  # empty default slot cannot override `label`.
-  attr :label_content, :any, default: nil, doc: false
-
-  attr :id, :any, default: nil, doc: "The control id. Derived from `field` when omitted."
-
-  attr :name, :any, doc: "The form parameter name. Derived from `field` when omitted."
-
-  attr :label, :string, default: nil, doc: "The switch label."
-
-  attr :sublabel, :string,
-    default: nil,
-    doc: "A short qualifier shown beside the label, such as `Recommended`."
-
-  attr :value, :any,
-    doc:
-      "The current value, compared with `checked_value` to derive the on state. Derived from `field` when omitted."
-
-  attr :checked, :boolean,
-    doc: "The on state. When set, it wins over `value` and `checked_value`."
-
-  attr :checked_value, :any,
-    default: "true",
-    doc: "The value submitted while the switch is on."
-
-  attr :unchecked_value, :any,
-    default: "false",
-    doc:
-      "The value submitted by the hidden mirror while the switch is off. Set it to `nil` to omit the mirror."
-
-  attr :field, Phoenix.HTML.FormField,
-    doc: "A form field struct retrieved from the form, for example `@form[:notifications]`."
-
-  attr :errors, :list,
-    default: [],
-    doc:
-      "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
-
-  attr :description, :string,
-    default: nil,
-    doc: "Explanatory text shown below the switch and linked with `aria-describedby`."
-
-  attr :disabled, :boolean,
-    default: false,
-    doc: "Whether the switch is disabled."
-
-  attr :required, :boolean,
-    default: false,
-    doc: "Whether the switch must be on."
-
-  attr :class, :any, default: nil, doc: "Additional classes for the switch root."
-
-  attr :rest, :global,
-    include: ~w(autofocus form tabindex),
-    doc: "Additional HTML and LiveView attributes, rendered on the native control."
-
-  slot :inner_block,
-    doc: "Custom label content. Takes precedence over `label`."
-
-  slot :on,
-    doc:
-      "Decorative text inside the track shown while the switch is on, opposite the thumb. Hidden from assistive technology; the switch already announces its state."
-
-  slot :off,
-    doc:
-      "Decorative text inside the track shown while the switch is off, opposite the thumb. Hidden from assistive technology; the switch already announces its state."
+  schema_attrs(:render,
+    attrs: [
+      # The styled wrapper puts its presentational hooks, and the raw color's inline
+      # inputs, on the switch root while the caller's global attributes stay on the
+      # native control. This connector is internal.
+      %{name: :root_attrs, type: :map, default: %{}, doc: false},
+      # The styled wrapper passes already-rendered custom label content here so an
+      # empty default slot cannot override `label`.
+      %{name: :label_content, type: :any, default: nil, doc: false},
+      %{
+        name: :id,
+        type: :any,
+        default: nil,
+        doc: "The control id. Derived from `field` when omitted."
+      },
+      %{
+        name: :name,
+        type: :any,
+        doc: "The form parameter name. Derived from `field` when omitted."
+      },
+      %{name: :label, type: :string, default: nil, doc: "The switch label."},
+      %{
+        name: :sublabel,
+        type: :string,
+        default: nil,
+        doc: "A short qualifier shown beside the label, such as `Recommended`."
+      },
+      %{
+        name: :value,
+        type: :any,
+        doc:
+          "The current value, compared with `checked_value` to derive the on state. Derived from `field` when omitted."
+      },
+      %{
+        name: :checked,
+        type: :boolean,
+        doc: "The on state. When set, it wins over `value` and `checked_value`."
+      },
+      %{
+        name: :checked_value,
+        type: :any,
+        default: "true",
+        doc: "The value submitted while the switch is on."
+      },
+      %{
+        name: :unchecked_value,
+        type: :any,
+        default: "false",
+        doc:
+          "The value submitted by the hidden mirror while the switch is off. Set it to `nil` to omit the mirror."
+      },
+      %{
+        name: :field,
+        type: Phoenix.HTML.FormField,
+        doc: "A form field struct retrieved from the form, for example `@form[:notifications]`."
+      },
+      %{
+        name: :errors,
+        type: :list,
+        default: [],
+        doc:
+          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+      },
+      %{
+        name: :description,
+        type: :string,
+        default: nil,
+        doc: "Explanatory text shown below the switch and linked with `aria-describedby`."
+      },
+      %{name: :disabled, type: :boolean, default: false, doc: "Whether the switch is disabled."},
+      %{name: :required, type: :boolean, default: false, doc: "Whether the switch must be on."},
+      %{name: :class, type: :any, default: nil, doc: "Additional classes for the switch root."},
+      %{
+        name: :rest,
+        type: :global,
+        include: ~w(autofocus form tabindex),
+        doc: "Additional HTML and LiveView attributes, rendered on the native control."
+      }
+    ],
+    slots: [
+      %{name: :inner_block, doc: "Custom label content. Takes precedence over `label`."},
+      %{
+        name: :on,
+        doc:
+          "Decorative text inside the track shown while the switch is on, opposite the thumb. Hidden from assistive technology; the switch already announces its state."
+      },
+      %{
+        name: :off,
+        doc:
+          "Decorative text inside the track shown while the switch is off, opposite the thumb. Hidden from assistive technology; the switch already announces its state."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns), do: switch(assigns)

@@ -53,6 +53,53 @@ defmodule FlintUI.Base.ColorSwatch do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "color_swatch", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the swatch root element."},
+        %{
+          name: "style",
+          value: "string",
+          doc:
+            "Publishes `--fl-color-swatch-color` and the background from `color`, merged with any caller `style`."
+        },
+        %{
+          name: "[data-copy]",
+          value: "boolean",
+          doc:
+            "Marks the element as a copy trigger when `copy` is set. The bundled `flint.js` delegates the copy behavior to it."
+        },
+        %{
+          name: "[data-copy-value]",
+          value: "string",
+          doc: "The literal text to copy: `value`, or `color` when `value` is not set."
+        },
+        %{
+          name: "[data-state]",
+          value: "\"success\" | \"error\"",
+          doc:
+            "Set by `flint.js` while copy feedback is visible, then removed. Absence is the idle state."
+        },
+        %{
+          name: "type",
+          value: "\"button\"",
+          doc: "Present when `copy` is set, so the control never submits a form."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name from `label` when `copy` is set."
+        }
+      ]
+    ],
+    states: [
+      {"success",
+       attr: "[data-state]", value: "success", doc: "Applied briefly after a successful copy."},
+      {"error", attr: "[data-state]", value: "error", doc: "Applied briefly after a failed copy."}
+    ]
+  ]
+
   alias FlintUI.Field
 
   @impl true
@@ -66,57 +113,6 @@ defmodule FlintUI.Base.ColorSwatch do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "color_swatch",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the swatch root element."
-        },
-        %Meta.PartAttr{
-          name: "style",
-          value: "string",
-          description:
-            "Publishes `--fl-color-swatch-color` and the background from `color`, merged with any caller `style`."
-        },
-        %Meta.PartAttr{
-          name: "[data-copy]",
-          value: "boolean",
-          description:
-            "Marks the element as a copy trigger when `copy` is set. The bundled `flint.js` delegates the copy behavior to it."
-        },
-        %Meta.PartAttr{
-          name: "[data-copy-value]",
-          value: "string",
-          description: "The literal text to copy: `value`, or `color` when `value` is not set."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("success" | "error"),
-          description:
-            "Set by `flint.js` while copy feedback is visible, then removed. Absence is the idle state."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: ~s("button"),
-          description: "Present when `copy` is set, so the control never submits a form."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name from `label` when `copy` is set."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def keyboard do
     [
       %Meta.Keyboard{
@@ -125,22 +121,6 @@ defmodule FlintUI.Base.ColorSwatch do
       },
       %Meta.Keyboard{keys: "Enter", description: "Copies the value."},
       %Meta.Keyboard{keys: "Space", description: "Copies the value."}
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "success",
-        description: "Applied briefly after a successful copy.",
-        selector: ~s([data-element="color_swatch"][data-state="success"])
-      },
-      %Meta.State{
-        name: "error",
-        description: "Applied briefly after a failed copy.",
-        selector: ~s([data-element="color_swatch"][data-state="error"])
-      }
     ]
   end
 
@@ -169,36 +149,51 @@ defmodule FlintUI.Base.ColorSwatch do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :color, :string,
-    default: nil,
-    doc:
-      "Any CSS color value, such as `#1D72FE` or `var(--fl-color-pink-500)`. Applied as an inline background and published as `--fl-color-swatch-color`."
-
-  attr :copy, :boolean,
-    default: false,
-    doc:
-      "Whether the swatch renders as a button that copies `value` (or `color`) to the clipboard. Needs the bundled `flint.js`."
-
-  attr :value, :string,
-    default: nil,
-    doc: "The text to copy when `copy` is set. Defaults to `color`."
-
-  attr :label, :string,
-    default: nil,
-    doc:
-      "The accessible name of the copy button, rendered as `aria-label`. Defaults to `\"Copy <value>\"`. A caller-supplied `aria-label` overrides it."
-
-  attr :style, :string,
-    default: nil,
-    doc: "Additional inline styles, merged after the color background."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block,
-    doc:
-      "Content rendered inside the swatch, such as an icon or a short label. Keep it presentational when `copy` is set."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :color,
+        type: :string,
+        default: nil,
+        doc:
+          "Any CSS color value, such as `#1D72FE` or `var(--fl-color-pink-500)`. Applied as an inline background and published as `--fl-color-swatch-color`."
+      },
+      %{
+        name: :copy,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the swatch renders as a button that copies `value` (or `color`) to the clipboard. Needs the bundled `flint.js`."
+      },
+      %{
+        name: :value,
+        type: :string,
+        default: nil,
+        doc: "The text to copy when `copy` is set. Defaults to `color`."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc:
+          "The accessible name of the copy button, rendered as `aria-label`. Defaults to `\"Copy <value>\"`. A caller-supplied `aria-label` overrides it."
+      },
+      %{
+        name: :style,
+        type: :string,
+        default: nil,
+        doc: "Additional inline styles, merged after the color background."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{
+        name: :inner_block,
+        doc:
+          "Content rendered inside the swatch, such as an icon or a short label. Keep it presentational when `copy` is set."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do

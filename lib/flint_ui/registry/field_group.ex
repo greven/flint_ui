@@ -1,0 +1,35 @@
+defmodule FlintUI.Registry.FieldGroup do
+  @moduledoc false
+
+  alias FlintUI.Registry.{Entry, Prop, Var}
+
+  def entry do
+    %Entry{
+      name: :field_group,
+      base: FlintUI.Base.FieldGroup,
+      target: "lib/my_app_web/components.ex",
+      install: "mix flint.add field_group",
+      css: "styled/field_group.css",
+      tokens: [:spacing],
+      related: [:stack, :input],
+      slots: [],
+      props: [
+        Prop.new(
+          name: :gap,
+          values: ["0", "xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
+          default: "lg",
+          doc:
+            "The space between children on the shared `--fl-spacing-*` scale. `0` joins them with no gap. `lg` is the default form rhythm; raise it for a group that separates sections."
+        )
+      ],
+      vars: [
+        Var.new(
+          name: "--fl-field-group-gap",
+          default: "var(--fl-spacing-lg)",
+          doc:
+            "The space between fields; the `gap` prop sets it from the spacing scale. With `legend`, it is also the distance from the legend to the first field."
+        )
+      ]
+    }
+  end
+end

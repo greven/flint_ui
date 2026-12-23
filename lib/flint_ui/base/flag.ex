@@ -49,6 +49,42 @@ defmodule FlintUI.Base.Flag do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "flag", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the root element."},
+        %{
+          name: "[data-name]",
+          value: "flag-<code> or flag-<code>-square",
+          doc: "The resolved flag name."
+        },
+        %{name: "[data-shape]", value: "regular", doc: "The resolved flag shape."},
+        %{
+          name: "style",
+          value: "string",
+          doc:
+            "The background image built from `code`, `shape`, and `path`, merged with any caller `style`."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "Present when `label` is not set; the flag is decorative."
+        },
+        %{
+          name: "role",
+          value: "\"img\"",
+          doc: "Present when `label` is set, exposing the flag as an image."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name from `label`."
+        }
+      ]
+    ]
+  ]
+
   @shape_values ~w(regular square round)
   @code_format ~r/^[a-z0-9-]+$/
   @default_path "/images/flags"
@@ -64,34 +100,6 @@ defmodule FlintUI.Base.Flag do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "flag",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the root element."
-        },
-        %Meta.PartAttr{
-          name: "[data-name]",
-          value: "flag-<code> or flag-<code>-square",
-          description: "The resolved flag name."
-        },
-        %Meta.PartAttr{
-          name: "[data-shape]",
-          value: "regular",
-          description: "The resolved flag shape."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def build_attrs(_assigns) do
     %{
       root: %{
@@ -103,33 +111,40 @@ defmodule FlintUI.Base.Flag do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :code, :string,
-    required: true,
-    doc:
-      "The flag code, usually an ISO 3166-1 alpha-2 code such as `\"pt\"` or `\"us\"`. Applied case-insensitively."
-
-  attr :shape, :string,
-    values: @shape_values,
-    default: "regular",
-    doc:
-      "The flag shape. `regular` is 4:3, `square` is 1:1, and `round` uses the square asset with a full radius."
-
-  attr :path, :string,
-    default: nil,
-    doc:
-      "The base URL for the copied flag SVGs. Defaults to the `:flint_ui, :flag_path` config, then `/flags`."
-
-  attr :class, :any,
-    default: nil,
-    doc: "Additional classes for the flag root."
-
-  attr :label, :string,
-    default: nil,
-    doc: "An accessible name. When set, the flag is exposed as a labeled image."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :code,
+        type: :string,
+        required: true,
+        doc:
+          "The flag code, usually an ISO 3166-1 alpha-2 code such as `\"pt\"` or `\"us\"`. Applied case-insensitively."
+      },
+      %{
+        name: :shape,
+        type: :string,
+        values: @shape_values,
+        default: "regular",
+        doc:
+          "The flag shape. `regular` is 4:3, `square` is 1:1, and `round` uses the square asset with a full radius."
+      },
+      %{
+        name: :path,
+        type: :string,
+        default: nil,
+        doc:
+          "The base URL for the copied flag SVGs. Defaults to the `:flint_ui, :flag_path` config, then `/flags`."
+      },
+      %{name: :class, type: :any, default: nil, doc: "Additional classes for the flag root."},
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc: "An accessible name. When set, the flag is exposed as a labeled image."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

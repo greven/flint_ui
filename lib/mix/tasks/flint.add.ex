@@ -1,23 +1,26 @@
 if Code.ensure_loaded?(Igniter) do
   defmodule Mix.Tasks.Flint.Add do
-    @shortdoc "Generates styled FlintUI components into your app"
+    @shortdoc "Ejects a styled FlintUI component into your app"
 
     @moduledoc """
-    Generates one or more styled FlintUI components into `MyAppWeb.Components`.
+    Ejects one or more styled FlintUI components into `MyAppWeb.Components`.
 
         mix flint.add button
         mix flint.add button toggle
         mix flint.add --all
 
-    The generated wrapper is thin: it declares the extra attributes, maps them onto
-    the `data-*` hooks the theme targets, and delegates behavior to the headless
-    component. Styling lives in the theme stylesheet (see `mix flint.setup`).
+    The styled components ship with the library (`use FlintUI`), so
+    ejecting is opt-in: use it when you want to own and edit a component's
+    code. The ejected function is a plain copy of the library's styled
+    component — there are no markers and no refresh task; you own the code
+    from here. Import your components module where you used
+    `use FlintUI`, or exclude the ejected names with
+    `use FlintUI, except: [:button]` so the two do not collide.
 
-    `--all` generates enough code that Igniter cannot display the diff, so it
+    `--all` ejects enough code that Igniter cannot display the diff, so it
     implies `--yes` and writes the changes without the preview prompt.
 
-    A component that is already generated is left alone with a notice. Use
-    `mix flint.update` to refresh it from the library.
+    A component that is already ejected is left alone with a notice.
 
     ## Replacing CoreComponents
 
@@ -29,7 +32,7 @@ if Code.ensure_loaded?(Igniter) do
     keep working; pass `field`, `type`, `options`, and the rest exactly as before.
 
     The list wrapper is a compatibility shim and is not part of the documented
-    component catalog. `--all` generates it alongside the catalog components so
+    component catalog. `--all` ejects it alongside the catalog components so
     existing `<.list>` call sites keep working; use `item_group` and `item` for
     new rows.
 
@@ -41,7 +44,7 @@ if Code.ensure_loaded?(Igniter) do
 
     use Igniter.Mix.Task
 
-    alias FlintUI.{Generator, Installer, Styled}
+    alias FlintUI.{Generator, Installer, Registry}
     alias Sourceror.Zipper
 
     @impl Igniter.Mix.Task
@@ -88,7 +91,7 @@ if Code.ensure_loaded?(Igniter) do
 
     defp resolve(positional, options) do
       if options[:all] do
-        {Styled.names(), []}
+        {Registry.names(), []}
       else
         resolve_names(positional)
       end
@@ -96,14 +99,14 @@ if Code.ensure_loaded?(Igniter) do
 
     defp resolve_names(positional) do
       Enum.reduce(positional, {[], []}, fn input, {names, unknown} ->
-        case Enum.find(Styled.names(), &(Atom.to_string(&1) == input)) do
+        case Enum.find(Registry.names(), &(Atom.to_string(&1) == input)) do
           nil -> {names, unknown ++ [input]}
           name -> {names ++ [name], unknown}
         end
       end)
     end
 
-    defp available, do: Enum.map_join(Styled.names(), ", ", &to_string/1)
+    defp available, do: Enum.map_join(Registry.names(), ", ", &to_string/1)
 
     # Adds every requested wrapper in one module update. `find_and_update_module`
     # formats the whole file, so adding components one at a time would reparse
@@ -127,14 +130,15 @@ if Code.ensure_loaded?(Igniter) do
     end
 
     defp add_missing(igniter, module, names) do
-      {igniter, existing, path} = existing_components(igniter, module)
+      {igniter, existing} = existing_components(igniter, module)
       {to_add, already} = Enum.split_with(names, &(not MapSet.member?(existing, &1)))
 
       igniter =
         Enum.reduce(already, igniter, fn name, igniter ->
           Igniter.add_notice(igniter, """
-          #{name} is already generated in #{inspect(module)}. Run
-          `mix flint.update #{name}` to refresh it from the library.
+          #{name} is already ejected in #{inspect(module)}. The ejected code is
+          yours to edit; delete the function and re-run `mix flint.add #{name}`
+          to eject a fresh copy.
           """)
         end)
 
@@ -143,77 +147,13 @@ if Code.ensure_loaded?(Igniter) do
           igniter
 
         names ->
-          source = Enum.map_join(names, "\n\n", &Generator.component_source/1)
-          statements = attach_root_comments(Sourceror.parse_string!(source))
+          source = Enum.map_join(names, "\n\n", &Generator.component_body/1)
+          statements = Sourceror.parse_string!(source)
 
           igniter
           |> Igniter.Project.Module.find_and_update_module!(module, fn zipper ->
             {:ok, Igniter.Code.Common.add_code(zipper, statements, placement: :after)}
           end)
-          |> sync_markers(path)
-      end
-    end
-
-    # Igniter inserts a block with leading comments as a single parenthesized
-    # expression, which puts the marker before the `(` instead of before the
-    # wrapper. Move the root comments onto the first and last statements so the
-    # block flattens into the module body like any other top-level statements.
-    defp attach_root_comments({:__block__, meta, statements}) do
-      leading = Keyword.get(meta, :leading_comments, [])
-      trailing = Keyword.get(meta, :trailing_comments, [])
-      meta = Keyword.drop(meta, [:leading_comments, :trailing_comments])
-
-      statements =
-        statements
-        |> add_leading(leading)
-        |> add_trailing(trailing)
-
-      {:__block__, meta, statements}
-    end
-
-    defp attach_root_comments(node), do: node
-
-    defp add_leading([{form, meta, args} | rest], comments) when is_list(meta) do
-      comments = comments ++ Keyword.get(meta, :leading_comments, [])
-      [{form, Keyword.put(meta, :leading_comments, comments), args} | rest]
-    end
-
-    defp add_leading(statements, _comments), do: statements
-
-    defp add_trailing(statements, comments) do
-      case Enum.reverse(statements) do
-        [{form, meta, args} | rest] when is_list(meta) ->
-          comments = Keyword.get(meta, :trailing_comments, []) ++ comments
-
-          Enum.reverse([
-            {form, Keyword.put(meta, :trailing_comments, comments), args} | rest
-          ])
-
-        _ ->
-          statements
-      end
-    end
-
-    # The formatter runs while the module is updated, so the marker hash must be
-    # taken from the formatted rewrite source, not from the source we inserted.
-    defp sync_markers(igniter, nil), do: igniter
-
-    defp sync_markers(igniter, path) do
-      case Rewrite.source(igniter.rewrite, path) do
-        {:ok, source} ->
-          content = Rewrite.Source.get(source, :content)
-          synced = Generator.sync_hashes(content)
-
-          if synced == content do
-            igniter
-          else
-            Igniter.update_file(igniter, path, fn source ->
-              Rewrite.Source.update(source, :content, synced)
-            end)
-          end
-
-        _ ->
-          igniter
       end
     end
 
@@ -221,7 +161,7 @@ if Code.ensure_loaded?(Igniter) do
     # `move_to_def/3` would walk the growing module once per component.
     defp existing_components(igniter, module) do
       case Igniter.Project.Module.find_module(igniter, module) do
-        {:ok, {igniter, source, zipper}} ->
+        {:ok, {igniter, _source, zipper}} ->
           names =
             zipper
             |> Zipper.node()
@@ -235,10 +175,10 @@ if Code.ensure_loaded?(Igniter) do
             end)
             |> elem(1)
 
-          {igniter, names, Rewrite.Source.get(source, :path)}
+          {igniter, names}
 
         {:error, igniter} ->
-          {igniter, MapSet.new(), nil}
+          {igniter, MapSet.new()}
       end
     end
 

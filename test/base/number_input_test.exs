@@ -4,8 +4,11 @@ defmodule FlintUI.Base.NumberInputTest do
   import Phoenix.LiveViewTest, only: [render_component: 2]
   import FlintUI.TestDOM
 
+  alias FlintUI.PartsContract
+
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -46,6 +49,109 @@ defmodule FlintUI.Base.NumberInputTest do
         currency="USD"
         step="0.001"
       />
+      """
+    end
+
+    def contract_default(assigns) do
+      ~H"""
+      <.number_input id="qty" name="qty" label="Quantity" value="5" min="1" max="10" />
+      """
+    end
+
+    def contract_empty(assigns) do
+      ~H"""
+      <.number_input id="qty" name="qty" label="Quantity" />
+      """
+    end
+
+    def contract_disabled(assigns) do
+      ~H"""
+      <.number_input id="qty" name="qty" label="Quantity" value="5" min="1" max="10" disabled />
+      """
+    end
+
+    def contract_readonly(assigns) do
+      ~H"""
+      <.number_input id="qty" name="qty" label="Quantity" value="5" readonly />
+      """
+    end
+
+    def contract_required(assigns) do
+      ~H"""
+      <.number_input id="qty" name="qty" label="Quantity" value="5" required />
+      """
+    end
+
+    def contract_invalid(assigns) do
+      ~H"""
+      <.number_input id="qty" name="qty" label="Quantity" value="5" errors={["is invalid"]} />
+      """
+    end
+
+    def contract_described(assigns) do
+      ~H"""
+      <.number_input
+        id="qty"
+        name="qty"
+        label="Quantity"
+        description="How many items."
+        help="Whole numbers only."
+        value="5"
+      />
+      """
+    end
+
+    def contract_at_min(assigns) do
+      ~H"""
+      <.number_input id="qty" name="qty" label="Quantity" value="1" min="1" max="10" />
+      """
+    end
+
+    def contract_at_max(assigns) do
+      ~H"""
+      <.number_input id="qty" name="qty" label="Quantity" value="10" min="1" max="10" />
+      """
+    end
+
+    def contract_controls_none(assigns) do
+      ~H"""
+      <.number_input id="qty" name="qty" label="Quantity" value="5" controls="none" />
+      """
+    end
+
+    def contract_controls_start(assigns) do
+      ~H"""
+      <.number_input id="qty" name="qty" label="Quantity" value="5" controls="start" />
+      """
+    end
+
+    def contract_prefix_suffix(assigns) do
+      ~H"""
+      <.number_input id="qty" name="qty" label="Quantity" value="5" prefix="$" suffix="USD" />
+      """
+    end
+
+    def contract_currency(assigns) do
+      ~H"""
+      <.number_input
+        id="qty"
+        name="qty"
+        label="Quantity"
+        value="1234.5"
+        format="currency"
+        currency="USD"
+      />
+      """
+    end
+
+    def contract_slots(assigns) do
+      ~H"""
+      <.number_input id="qty" name="qty" label="Quantity" value="5">
+        <:start class="affix"><span data-test="start">S</span></:start>
+        <:end class="affix"><span data-test="end">E</span></:end>
+        <:increment_icon><span data-test="inc">+</span></:increment_icon>
+        <:decrement_icon><span data-test="dec">-</span></:decrement_icon>
+      </.number_input>
       """
     end
   end
@@ -110,5 +216,65 @@ defmodule FlintUI.Base.NumberInputTest do
     assert_raise ArgumentError, ~r/expected step to have at most 2 decimal places/, fn ->
       render(&TestComponent.sub_minor_step/1)
     end
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # Native control attributes that mirror public props, plus static ones.
+    control_ignores = ["value", "min", "max", "step", "spellcheck", "autocapitalize"]
+
+    scenarios = [
+      {&TestComponent.contract_default/1, control_ignores},
+      {&TestComponent.contract_empty/1, control_ignores},
+      {&TestComponent.contract_disabled/1, control_ignores ++ ["disabled"]},
+      {&TestComponent.contract_readonly/1, control_ignores ++ ["readonly"]},
+      {&TestComponent.contract_required/1, control_ignores ++ ["required"]},
+      {&TestComponent.contract_invalid/1, control_ignores},
+      {&TestComponent.contract_described/1, control_ignores},
+      {&TestComponent.contract_at_min/1, control_ignores},
+      {&TestComponent.contract_at_max/1, control_ignores},
+      {&TestComponent.contract_controls_none/1, control_ignores},
+      {&TestComponent.contract_controls_start/1, control_ignores},
+      {&TestComponent.contract_prefix_suffix/1, control_ignores},
+      {&TestComponent.contract_currency/1, control_ignores},
+      {&TestComponent.contract_slots/1, control_ignores ++ ["class"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.NumberInput, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    number_input = FlintUI.Base.NumberInput
+
+    default = render(&TestComponent.contract_default/1)
+
+    for name <- ~w(disabled readonly invalid required empty at-min at-max) do
+      PartsContract.assert_state(number_input, default, name, false)
+    end
+
+    disabled = render(&TestComponent.contract_disabled/1)
+    PartsContract.assert_state(number_input, disabled, "disabled")
+
+    readonly = render(&TestComponent.contract_readonly/1)
+    PartsContract.assert_state(number_input, readonly, "readonly")
+
+    invalid = render(&TestComponent.contract_invalid/1)
+    PartsContract.assert_state(number_input, invalid, "invalid")
+
+    required = render(&TestComponent.contract_required/1)
+    PartsContract.assert_state(number_input, required, "required")
+
+    empty = render(&TestComponent.contract_empty/1)
+    PartsContract.assert_state(number_input, empty, "empty")
+
+    at_min = render(&TestComponent.contract_at_min/1)
+    PartsContract.assert_state(number_input, at_min, "at-min")
+    PartsContract.assert_state(number_input, at_min, "at-max", false)
+
+    at_max = render(&TestComponent.contract_at_max/1)
+    PartsContract.assert_state(number_input, at_max, "at-max")
+    PartsContract.assert_state(number_input, at_max, "at-min", false)
   end
 end

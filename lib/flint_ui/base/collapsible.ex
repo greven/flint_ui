@@ -4,7 +4,7 @@ defmodule FlintUI.Base.Collapsible do
 
   ## Examples
 
-    <FlintUI.collapsible id="example-collapsible" open>
+    <FlintUI.Base.collapsible id="example-collapsible" open>
       <:trigger :let={attrs}>
         <button {attrs} class="my-custom-class">Toggle</button>
       </:trigger>
@@ -13,7 +13,7 @@ defmodule FlintUI.Base.Collapsible do
           <p>Hidden content</p>
         </div>
       </:content>
-    </FlintUI.collapsible>
+    </FlintUI.Base.collapsible>
 
   Both slots receive a map of attributes for their part, which must be spread onto
   the element you render. The `:trigger` slot is expected to render a native
@@ -53,6 +53,92 @@ defmodule FlintUI.Base.Collapsible do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "id", value: "string", doc: "Unique component DOM id."},
+        %{
+          name: "phx-hook",
+          value: "FlintUI.Collapsible",
+          doc: "The JS hook that powers the component."
+        },
+        %{name: "[data-element]", value: "collapsible", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the root element."},
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc: "Current open/closed state."
+        },
+        %{name: "[data-animate]", value: "boolean", doc: "Present while the panel is animating."},
+        %{
+          name: "[data-disabled]",
+          value: "boolean",
+          doc: "Present when interactions are suppressed."
+        },
+        %{name: "[data-on-open]", value: "string", doc: "Server event pushed on open."},
+        %{name: "[data-on-close]", value: "string", doc: "Server event pushed on close."},
+        %{name: "[data-on-toggle]", value: "string", doc: "Server event pushed on toggle."},
+        %{
+          name: "[data-hidden-until-found]",
+          value: "boolean",
+          doc:
+            "Present when `hidden_until_found` is set. The JS hook uses it to apply `hidden=\"until-found\"` when closing."
+        }
+      ],
+      trigger: [
+        %{name: "disabled", value: "boolean", doc: "Whether interactions are suppressed."},
+        %{name: "[data-part]", value: "trigger", doc: "Identifies the trigger element."},
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc: "Current open/closed state."
+        },
+        %{
+          name: "[data-disabled]",
+          value: "boolean",
+          doc: "Present when trigger interactions are suppressed."
+        },
+        %{
+          name: "type",
+          value: "button",
+          doc: "Prevents the trigger from submitting an enclosing form."
+        },
+        %{
+          name: "aria-controls",
+          value: "string",
+          doc: "The ID of the controlled content element."
+        },
+        %{name: "aria-expanded", value: "true | false", doc: "Whether the content is expanded."},
+        %{name: "aria-disabled", value: "true | false", doc: "Whether the trigger is disabled."}
+      ],
+      content: [
+        %{name: "id", value: "string", doc: "Content element ID (derived from root id)."},
+        %{
+          name: "hidden",
+          value: "true | \"until-found\"",
+          doc: "Whether the content is hidden. `until-found` when `hidden_until_found` is set."
+        },
+        %{name: "[data-part]", value: "content", doc: "Identifies the content element."},
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc: "Current open/closed state."
+        },
+        %{
+          name: "[data-disabled]",
+          value: "boolean",
+          doc: "Present when interactions are suppressed."
+        }
+      ]
+    ],
+    states: [
+      {"open", attr: "[data-state]", value: "open", doc: "The collapsible is expanded."},
+      {"closed", attr: "[data-state]", value: "closed", doc: "The collapsible is collapsed."},
+      {"animating", attr: "[data-animate]", doc: "Applied while the panel is animating."},
+      {"disabled", attr: "[data-disabled]", doc: "The collapsible is disabled."}
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -61,140 +147,6 @@ defmodule FlintUI.Base.Collapsible do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Unique component DOM id."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: "FlintUI.Collapsible",
-          description: "The JS hook that powers the component."
-        },
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "collapsible",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the root element."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "Current open/closed state."
-        },
-        %Meta.PartAttr{
-          name: "[data-animate]",
-          value: "boolean",
-          description: "Present while the panel is animating."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when interactions are suppressed."
-        },
-        %Meta.PartAttr{
-          name: "[data-on-open]",
-          value: "string",
-          description: "Server event pushed on open."
-        },
-        %Meta.PartAttr{
-          name: "[data-on-close]",
-          value: "string",
-          description: "Server event pushed on close."
-        },
-        %Meta.PartAttr{
-          name: "[data-on-toggle]",
-          value: "string",
-          description: "Server event pushed on toggle."
-        },
-        %Meta.PartAttr{
-          name: "[data-hidden-until-found]",
-          value: "boolean",
-          description:
-            "Present when `hidden_until_found` is set. The JS hook uses it to apply `hidden=\"until-found\"` when closing."
-        }
-      ],
-      trigger: [
-        %Meta.PartAttr{
-          name: "disabled",
-          value: "boolean",
-          description: "Whether interactions are suppressed."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "trigger",
-          description: "Identifies the trigger element."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "Current open/closed state."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when trigger interactions are suppressed."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: "button",
-          description: "Prevents the trigger from submitting an enclosing form."
-        },
-        %Meta.PartAttr{
-          name: "aria-controls",
-          value: "string",
-          description: "The ID of the controlled content element."
-        },
-        %Meta.PartAttr{
-          name: "aria-expanded",
-          value: "true | false",
-          description: "Whether the content is expanded."
-        },
-        %Meta.PartAttr{
-          name: "aria-disabled",
-          value: "true | false",
-          description: "Whether the trigger is disabled."
-        }
-      ],
-      content: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Content element ID (derived from root id)."
-        },
-        %Meta.PartAttr{
-          name: "hidden",
-          value: ~s(true | "until-found"),
-          description:
-            "Whether the content is hidden. `until-found` when `hidden_until_found` is set."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "content",
-          description: "Identifies the content element."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "Current open/closed state."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when interactions are suppressed."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -261,32 +213,6 @@ defmodule FlintUI.Base.Collapsible do
   end
 
   @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "open",
-        description: "The collapsible is expanded.",
-        selector: ~s([data-element="collapsible"][data-state="open"])
-      },
-      %Meta.State{
-        name: "closed",
-        description: "The collapsible is collapsed.",
-        selector: ~s([data-element="collapsible"][data-state="closed"])
-      },
-      %Meta.State{
-        name: "animating",
-        description: "Applied while the panel is animating.",
-        selector: ~s([data-element="collapsible"][data-animate])
-      },
-      %Meta.State{
-        name: "disabled",
-        description: "The collapsible is disabled.",
-        selector: ~s([data-element="collapsible"][data-disabled])
-      }
-    ]
-  end
-
-  @impl true
   def build_attrs(assigns) do
     state = if(assigns.open, do: "open", else: "closed")
 
@@ -329,48 +255,61 @@ defmodule FlintUI.Base.Collapsible do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :id, :string, required: true, doc: "Unique component DOM id."
-
-  attr :as, :string,
-    default: "div",
-    doc: "The HTML element to render the collapsible root as."
-
-  attr :open, :boolean, default: false, doc: "Initial open state."
-
-  attr :disabled, :boolean,
-    default: false,
-    doc: "Whether the trigger interactions are suppressed."
-
-  attr :hidden_until_found, :boolean,
-    default: false,
-    doc:
-      "Whether the content is hidden until it is found by the browser. When true, the content is marked with `hidden=\"until-found\"`
-      when collapsed, allowing browsers to find and automatically expand it when a search is performed."
-
-  attr :on_open, :string,
-    default: nil,
-    doc: "The event pushed to the server when the collapsible is opened.
-      The event will receive a map with the collapsible's `id` and `open` state."
-
-  attr :on_close, :string,
-    default: nil,
-    doc: "The event pushed to the server when the collapsible is closed.
-      The event will receive a map with the collapsible's `id` and `open` state."
-
-  attr :on_toggle, :string,
-    default: nil,
-    doc: "The event pushed to the server when the collapsible is toggled.
-      The event will receive a map with the collapsible's `id` and `open` state."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :trigger,
-    required: true,
-    doc: "The trigger. Render a native `<button>` and spread the provided attributes onto it."
-
-  slot :content, required: true, doc: "The content to show or hide."
+  schema_attrs(:render,
+    attrs: [
+      %{name: :id, type: :string, required: true, doc: "Unique component DOM id."},
+      %{
+        name: :as,
+        type: :string,
+        default: "div",
+        doc: "The HTML element to render the collapsible root as."
+      },
+      %{name: :open, type: :boolean, default: false, doc: "Initial open state."},
+      %{
+        name: :disabled,
+        type: :boolean,
+        default: false,
+        doc: "Whether the trigger interactions are suppressed."
+      },
+      %{
+        name: :hidden_until_found,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the content is hidden until it is found by the browser. When true, the content is marked with `hidden=\"until-found\"`\n      when collapsed, allowing browsers to find and automatically expand it when a search is performed."
+      },
+      %{
+        name: :on_open,
+        type: :string,
+        default: nil,
+        doc:
+          "The event pushed to the server when the collapsible is opened.\n      The event will receive a map with the collapsible's `id` and `open` state."
+      },
+      %{
+        name: :on_close,
+        type: :string,
+        default: nil,
+        doc:
+          "The event pushed to the server when the collapsible is closed.\n      The event will receive a map with the collapsible's `id` and `open` state."
+      },
+      %{
+        name: :on_toggle,
+        type: :string,
+        default: nil,
+        doc:
+          "The event pushed to the server when the collapsible is toggled.\n      The event will receive a map with the collapsible's `id` and `open` state."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{
+        name: :trigger,
+        required: true,
+        doc: "The trigger. Render a native `<button>` and spread the provided attributes onto it."
+      },
+      %{name: :content, required: true, doc: "The content to show or hide."}
+    ]
+  )
 
   @impl true
   def render(assigns) do
@@ -389,7 +328,7 @@ defmodule FlintUI.Base.Collapsible do
 
   The command targets the collapsible root, so it works from any element:
 
-      <FlintUI.button phx-click={FlintUI.open_collapsible("details")}>Open</FlintUI.button>
+      <FlintUI.Base.button phx-click={FlintUI.Base.open_collapsible("details")}>Open</FlintUI.Base.button>
   """
   def open_collapsible(target \\ %JS{}, id) do
     FlintUI.Command.dispatch(target, :collapsible, id, :open)

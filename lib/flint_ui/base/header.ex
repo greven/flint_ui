@@ -5,22 +5,22 @@ defmodule FlintUI.Base.Header do
   A header is a layout shell, not a navigation component. It provides the
   page's banner bar and a responsive mobile disclosure; the navigation landmark,
   its links, and its keyboard behavior come from the component you place in the
-  `:nav` slot, usually `FlintUI.navbar`:
+  `:nav` slot, usually `FlintUI.Base.navbar`:
 
-      <FlintUI.header id="site-header">
+      <FlintUI.Base.header id="site-header">
         <:brand>
           <.link navigate="/">Acme</.link>
         </:brand>
         <:nav>
-          <FlintUI.navbar label="Primary">
-            <FlintUI.navbar_item navigate="/">Home</FlintUI.navbar_item>
-            <FlintUI.navbar_item navigate="/pricing">Pricing</FlintUI.navbar_item>
-          </FlintUI.navbar>
+          <FlintUI.Base.navbar label="Primary">
+            <FlintUI.Base.navbar_item navigate="/">Home</FlintUI.Base.navbar_item>
+            <FlintUI.Base.navbar_item navigate="/pricing">Pricing</FlintUI.Base.navbar_item>
+          </FlintUI.Base.navbar>
         </:nav>
         <:actions>
-          <FlintUI.button>Sign in</FlintUI.button>
+          <FlintUI.Base.button>Sign in</FlintUI.Base.button>
         </:actions>
-      </FlintUI.header>
+      </FlintUI.Base.header>
 
   The root is the element chosen by `as`, a `header` by default. A top-level
   `header` maps to the `banner` landmark; a header nested in `main`, `section`,
@@ -42,14 +42,14 @@ defmodule FlintUI.Base.Header do
 
   Pass a `:mobile` slot to replace the panel content on small screens. The
   `:nav` region then stays inline on larger screens while the `:mobile` slot
-  fills the panel. This is the place for a vertical `FlintUI.navlist`, repeated
+  fills the panel. This is the place for a vertical `FlintUI.Base.navlist`, repeated
   actions, or a custom menu, and it keeps the panel after the toggle in the DOM.
 
   Set `open` to render the panel open server-side. The toggle, `Escape`,
   outside clicks, following a link, live navigation, and crossing back above
   the breakpoint all close it.
 
-  The default toggle uses `FlintUI.menu_mark`, a hamburger mark that morphs into
+  The default toggle uses `FlintUI.Base.menu_mark`, a hamburger mark that morphs into
   a close mark while the panel is open. Add `data-toggle-icon="closed"` and
   `data-toggle-icon="open"` to custom `:toggle` content to opt into the same
   state swap.
@@ -97,6 +97,152 @@ defmodule FlintUI.Base.Header do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "id",
+          value: "string",
+          doc: "Unique component DOM id. Generated when `id` is omitted."
+        },
+        %{
+          name: "phx-hook",
+          value: "FlintUI.Header",
+          doc:
+            "The header hook that toggles the mobile panel, swaps the toggle icon, closes it on dismiss, syncs ARIA, and publishes the measured height when `measure` is set."
+        },
+        %{name: "[data-element]", value: "header", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc: "Identifies the header landmark or container."
+        },
+        %{name: "[data-state]", value: "\"open\" | \"closed\"", doc: "The mobile panel state."},
+        %{
+          name: "[data-mobile]",
+          value: "boolean",
+          doc: "Present when a custom `:mobile` panel is supplied."
+        },
+        %{
+          name: "[data-measure]",
+          value: "boolean",
+          doc:
+            "Present when `measure` is set; the header hook publishes the rendered height as `--fl-header-measured-height`."
+        },
+        %{
+          name: "[data-toggle-position]",
+          value: "\"start\" | \"end\"",
+          doc: "Which side of the bar the mobile toggle sits on."
+        }
+      ],
+      bar: [
+        %{
+          name: "[data-part]",
+          value: "bar",
+          doc:
+            "The grid row that holds the brand, toggle, navigation, and actions. The mobile panel flows as an extra row under it."
+        }
+      ],
+      brand: [
+        %{
+          name: "[data-part]",
+          value: "brand",
+          doc: "The start region, usually a logo link with the product name."
+        }
+      ],
+      nav: [
+        %{
+          name: "id",
+          value: "string",
+          doc: "Derived from the root id; the toggle controls it when no `:mobile` slot is set."
+        },
+        %{
+          name: "[data-part]",
+          value: "nav",
+          doc: "The navigation region, inline on larger screens and the panel on smaller ones."
+        },
+        %{name: "[data-state]", value: "\"open\" | \"closed\"", doc: "The mobile panel state."},
+        %{
+          name: "tabindex",
+          value: "-1",
+          doc: "Lets the panel receive focus when it has no focusable content."
+        }
+      ],
+      actions: [
+        %{
+          name: "[data-part]",
+          value: "actions",
+          doc: "The end region for account controls, theme toggles, and primary actions."
+        }
+      ],
+      toggle: [
+        %{
+          name: "type",
+          value: "button",
+          doc: "Prevents the toggle from submitting an enclosing form."
+        },
+        %{name: "[data-part]", value: "toggle", doc: "Identifies the mobile navigation toggle."},
+        %{
+          name: "[data-toggle-icon]",
+          value: "\"closed\" | \"open\"",
+          doc:
+            "Marks custom state-specific icons inside the toggle; the hook toggles their `hidden` attribute. The built-in mark uses `data-part=\"toggle-icon\"` instead."
+        },
+        %{
+          name: "aria-controls",
+          value: "string",
+          doc: "The id of the navigation or custom mobile panel."
+        },
+        %{name: "aria-expanded", value: "true | false", doc: "Whether the mobile panel is open."},
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name of the toggle; the icon is decorative."
+        }
+      ],
+      toggle_icon: [
+        %{
+          name: "[data-element]",
+          value: "menu_mark",
+          doc: "The built-in mark, rendered by `FlintUI.Base.menu_mark`."
+        },
+        %{
+          name: "[data-part]",
+          value: "toggle-icon",
+          doc:
+            "The built-in `FlintUI.Base.menu_mark` root. The styled layer morphs it into a close mark from the root `data-state`."
+        },
+        %{name: "[data-default]", value: "boolean", doc: "Present on the built-in mark."},
+        %{name: "aria-hidden", value: "true", doc: "The mark is decorative."}
+      ],
+      mobile: [
+        %{name: "id", value: "string", doc: "Derived from the root id; the toggle controls it."},
+        %{
+          name: "[data-part]",
+          value: "mobile",
+          doc: "The custom mobile panel rendered from the `:mobile` slot."
+        },
+        %{name: "[data-state]", value: "\"open\" | \"closed\"", doc: "The mobile panel state."},
+        %{
+          name: "tabindex",
+          value: "-1",
+          doc: "Lets the panel receive focus when it has no focusable content."
+        }
+      ],
+      secondary: [
+        %{
+          name: "[data-part]",
+          value: "secondary",
+          doc: "An optional full-width row below the bar."
+        }
+      ]
+    ],
+    states: [
+      {"open", attr: "[data-state]", value: "open", doc: "The mobile panel is expanded."},
+      {"closed", attr: "[data-state]", value: "closed", doc: "The mobile panel is collapsed."}
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -105,182 +251,6 @@ defmodule FlintUI.Base.Header do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Unique component DOM id. Generated when `id` is omitted."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: "FlintUI.Header",
-          description:
-            "The header hook that toggles the mobile panel, swaps the toggle icon, closes it on dismiss, syncs ARIA, and publishes the measured height when `measure` is set."
-        },
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "header",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the header landmark or container."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "The mobile panel state."
-        },
-        %Meta.PartAttr{
-          name: "[data-mobile]",
-          value: "boolean",
-          description: "Present when a custom `:mobile` panel is supplied."
-        },
-        %Meta.PartAttr{
-          name: "[data-measure]",
-          value: "boolean",
-          description:
-            "Present when `measure` is set; the header hook publishes the rendered height as `--fl-header-measured-height`."
-        },
-        %Meta.PartAttr{
-          name: "[data-toggle-position]",
-          value: ~s("start" | "end"),
-          description: "Which side of the bar the mobile toggle sits on."
-        }
-      ],
-      bar: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "bar",
-          description:
-            "The grid row that holds the brand, toggle, navigation, and actions. The mobile panel flows as an extra row under it."
-        }
-      ],
-      brand: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "brand",
-          description: "The start region, usually a logo link with the product name."
-        }
-      ],
-      nav: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description:
-            "Derived from the root id; the toggle controls it when no `:mobile` slot is set."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "nav",
-          description:
-            "The navigation region, inline on larger screens and the panel on smaller ones."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "The mobile panel state."
-        },
-        %Meta.PartAttr{
-          name: "tabindex",
-          value: "-1",
-          description: "Lets the panel receive focus when it has no focusable content."
-        }
-      ],
-      actions: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "actions",
-          description: "The end region for account controls, theme toggles, and primary actions."
-        }
-      ],
-      toggle: [
-        %Meta.PartAttr{
-          name: "type",
-          value: "button",
-          description: "Prevents the toggle from submitting an enclosing form."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "toggle",
-          description: "Identifies the mobile navigation toggle."
-        },
-        %Meta.PartAttr{
-          name: "[data-toggle-icon]",
-          value: ~s("closed" | "open"),
-          description:
-            "Marks custom state-specific icons inside the toggle; the hook toggles their `hidden` attribute. The built-in mark uses `data-part=\"toggle-icon\"` instead."
-        },
-        %Meta.PartAttr{
-          name: "aria-controls",
-          value: "string",
-          description: "The id of the navigation or custom mobile panel."
-        },
-        %Meta.PartAttr{
-          name: "aria-expanded",
-          value: "true | false",
-          description: "Whether the mobile panel is open."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name of the toggle; the icon is decorative."
-        }
-      ],
-      toggle_icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "toggle-icon",
-          description:
-            "The built-in `FlintUI.menu_mark` root. The styled layer morphs it into a close mark from the root `data-state`."
-        },
-        %Meta.PartAttr{
-          name: "[data-default]",
-          value: "boolean",
-          description: "Present on the built-in mark."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The mark is decorative."
-        }
-      ],
-      mobile: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Derived from the root id; the toggle controls it."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "mobile",
-          description: "The custom mobile panel rendered from the `:mobile` slot."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "The mobile panel state."
-        },
-        %Meta.PartAttr{
-          name: "tabindex",
-          value: "-1",
-          description: "Lets the panel receive focus when it has no focusable content."
-        }
-      ],
-      secondary: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "secondary",
-          description: "An optional full-width row below the bar."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -298,22 +268,6 @@ defmodule FlintUI.Base.Header do
       %Meta.Keyboard{
         keys: "Escape",
         description: "Closes the mobile panel and returns focus to the toggle."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "open",
-        description: "The mobile panel is expanded.",
-        selector: ~s([data-element="header"][data-state="open"])
-      },
-      %Meta.State{
-        name: "closed",
-        description: "The mobile panel is collapsed.",
-        selector: ~s([data-element="header"][data-state="closed"])
       }
     ]
   end
@@ -393,71 +347,103 @@ defmodule FlintUI.Base.Header do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :as, :string,
-    default: "header",
-    doc:
-      "The HTML element to render the header as. A top-level `header` is the page's `banner` landmark; `div` renders a plain container."
-
-  attr :id, :string,
-    default: nil,
-    doc: "Unique component DOM id. Generated when omitted."
-
-  attr :open, :boolean,
-    default: false,
-    doc:
-      "Whether the mobile panel is rendered open. Bind it to an assign to make the server the source of truth."
-
-  attr :measure, :boolean,
-    default: false,
-    doc:
-      "Publish the rendered height of the whole header as `--fl-header-measured-height` on the nearest shell, or the document root without a shell, using a `ResizeObserver`. Attaches the header hook even without navigation."
-
-  attr :toggle_label, :string,
-    default: "Menu",
-    doc:
-      "The accessible name of the mobile toggle. The toggle icon is decorative, so keep this meaningful."
-
-  attr :toggle_position, :string,
-    values: ~w(start end),
-    default: "end",
-    doc:
-      "Which side of the bar the mobile toggle sits on. `end` places it after the actions, `start` before the brand. The panel always flows under the bar."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :brand,
-    doc: "The start region, usually a logo link with the product name." do
-    attr :class, :any, doc: "Additional classes for the brand region wrapper."
-  end
-
-  slot :nav,
-    doc:
-      "The desktop navigation region, normally a `FlintUI.navbar`. It becomes the mobile panel when `:mobile` is not set." do
-    attr :class, :any, doc: "Additional classes for the navigation region wrapper."
-  end
-
-  slot :actions,
-    doc: "The end region for account controls, theme toggles, and primary actions." do
-    attr :class, :any, doc: "Additional classes for the actions region wrapper."
-  end
-
-  slot :mobile,
-    doc:
-      "Content for the mobile panel. When set, `:nav` stays inline on larger screens and this slot fills the panel on smaller ones." do
-    attr :class, :any, doc: "Additional classes for the mobile panel wrapper."
-  end
-
-  slot :secondary,
-    doc: "A full-width row below the bar, such as a section nav, filters, or an announcement." do
-    attr :class, :any, doc: "Additional classes for the secondary row wrapper."
-  end
-
-  slot :toggle,
-    validate_attrs: false,
-    doc:
-      "Custom content for the mobile toggle. The default is a hamburger mark that morphs into a close mark; the button's accessible name still comes from `toggle_label`. Add `data-toggle-icon=\"closed\"` and `data-toggle-icon=\"open\"` to opt into the state swap with your own icons."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :as,
+        type: :string,
+        default: "header",
+        doc:
+          "The HTML element to render the header as. A top-level `header` is the page's `banner` landmark; `div` renders a plain container."
+      },
+      %{
+        name: :id,
+        type: :string,
+        default: nil,
+        doc: "Unique component DOM id. Generated when omitted."
+      },
+      %{
+        name: :open,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the mobile panel is rendered open. Bind it to an assign to make the server the source of truth."
+      },
+      %{
+        name: :measure,
+        type: :boolean,
+        default: false,
+        doc:
+          "Publish the rendered height of the whole header as `--fl-header-measured-height` on the nearest shell, or the document root without a shell, using a `ResizeObserver`. Attaches the header hook even without navigation."
+      },
+      %{
+        name: :toggle_label,
+        type: :string,
+        default: "Menu",
+        doc:
+          "The accessible name of the mobile toggle. The toggle icon is decorative, so keep this meaningful."
+      },
+      %{
+        name: :toggle_position,
+        type: :string,
+        values: ~w(start end),
+        default: "end",
+        doc:
+          "Which side of the bar the mobile toggle sits on. `end` places it after the actions, `start` before the brand. The panel always flows under the bar."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{
+        name: :brand,
+        doc: "The start region, usually a logo link with the product name.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the brand region wrapper."}
+        ]
+      },
+      %{
+        name: :nav,
+        doc:
+          "The desktop navigation region, normally a `FlintUI.Base.navbar`. It becomes the mobile panel when `:mobile` is not set.",
+        attrs: [
+          %{
+            name: :class,
+            type: :any,
+            doc: "Additional classes for the navigation region wrapper."
+          }
+        ]
+      },
+      %{
+        name: :actions,
+        doc: "The end region for account controls, theme toggles, and primary actions.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the actions region wrapper."}
+        ]
+      },
+      %{
+        name: :mobile,
+        doc:
+          "Content for the mobile panel. When set, `:nav` stays inline on larger screens and this slot fills the panel on smaller ones.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the mobile panel wrapper."}
+        ]
+      },
+      %{
+        name: :secondary,
+        doc:
+          "A full-width row below the bar, such as a section nav, filters, or an announcement.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the secondary row wrapper."}
+        ]
+      },
+      %{
+        name: :toggle,
+        validate_attrs: false,
+        doc:
+          "Custom content for the mobile toggle. The default is a hamburger mark that morphs into a close mark; the button's accessible name still comes from `toggle_label`. Add `data-toggle-icon=\"closed\"` and `data-toggle-icon=\"open\"` to opt into the state swap with your own icons."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do
@@ -492,7 +478,7 @@ defmodule FlintUI.Base.Header do
     ~H"""
     <button :if={@show} {@attrs}>
       {render_slot(@content)}
-      <FlintUI.menu_mark :if={@content == []} {@icon_attrs} />
+      <FlintUI.Base.menu_mark :if={@content == []} {@icon_attrs} />
     </button>
     """
   end

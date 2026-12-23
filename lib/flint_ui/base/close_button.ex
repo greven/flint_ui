@@ -7,7 +7,7 @@ defmodule FlintUI.Base.CloseButton do
   with the surface that owns it, so pass `phx-click` or any other event hook
   through the global attributes:
 
-      <.close_button label="Close settings" phx-click={FlintUI.close_modal("settings")} />
+      <.close_button label="Close settings" phx-click={FlintUI.Base.close_modal("settings")} />
 
   The default content is a decorative multiplication glyph. Pass an icon as the
   default slot to replace it; the styled wrapper supplies a close icon unless
@@ -37,6 +37,38 @@ defmodule FlintUI.Base.CloseButton do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "close_button", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc: "Identifies the root element. A composing component may set its own part name."
+        },
+        %{
+          name: "type",
+          value: "button",
+          doc: "Prevents the close button from submitting an enclosing form."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name from `label`; the icon is decorative."
+        }
+      ],
+      close_icon: [
+        %{
+          name: "[data-part]",
+          value: "close-icon",
+          doc:
+            "Identifies the fallback close glyph. It renders only when the default slot is empty; the styled wrapper supplies an icon instead."
+        },
+        %{name: "aria-hidden", value: "true", doc: "The fallback glyph is decorative."}
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -45,48 +77,6 @@ defmodule FlintUI.Base.CloseButton do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "close_button",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description:
-            "Identifies the root element. A composing component may set its own part name."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: "button",
-          description: "Prevents the close button from submitting an enclosing form."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name from `label`; the icon is decorative."
-        }
-      ],
-      close_icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "close-icon",
-          description:
-            "Identifies the fallback close glyph. It renders only when the default slot is empty; the styled wrapper supplies an icon instead."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The fallback glyph is decorative."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -104,20 +94,30 @@ defmodule FlintUI.Base.CloseButton do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :label, :string,
-    default: "Close",
-    doc:
-      "The accessible name, rendered as `aria-label`. Say what closes when the surface is not obvious, for example \"Close settings\"."
-
-  attr :rest, :global,
-    doc:
-      "Additional HTML attributes. Set `phx-click` or another event hook here; the component owns only the close contract."
-
-  slot :inner_block,
-    doc:
-      "The visible content, normally an icon. The base falls back to a decorative multiplication glyph; the styled wrapper supplies a close icon when the slot is empty."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :label,
+        type: :string,
+        default: "Close",
+        doc:
+          "The accessible name, rendered as `aria-label`. Say what closes when the surface is not obvious, for example \"Close settings\"."
+      },
+      %{
+        name: :rest,
+        type: :global,
+        doc:
+          "Additional HTML attributes. Set `phx-click` or another event hook here; the component owns only the close contract."
+      }
+    ],
+    slots: [
+      %{
+        name: :inner_block,
+        doc:
+          "The visible content, normally an icon. The base falls back to a decorative multiplication glyph; the styled wrapper supplies a close icon when the slot is empty."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do

@@ -6,19 +6,19 @@ defmodule FlintUI.Base.PageContent do
   lists, and the forms or tables they contain. It carries the page's block and
   inline padding, spaces its top-level regions with a consistent gap, and fills
   the shell's main region in app layout. It adds no landmark of its own, so it
-  normally sits inside the `main` element that `FlintUI.shell` renders.
+  normally sits inside the `main` element that `FlintUI.Base.shell` renders.
 
-      <FlintUI.shell>
-        <:header><FlintUI.header>...</FlintUI.header></:header>
+      <FlintUI.Base.shell>
+        <:header><FlintUI.Base.header>...</FlintUI.Base.header></:header>
 
-        <FlintUI.page_header title="Reports" />
+        <FlintUI.Base.page_header title="Reports" />
 
-        <FlintUI.page_content>
+        <FlintUI.Base.page_content>
           ...
-        </FlintUI.page_content>
-      </FlintUI.shell>
+        </FlintUI.Base.page_content>
+      </FlintUI.Base.shell>
 
-  Use `FlintUI.container` instead when the content needs a narrower measure and
+  Use `FlintUI.Base.container` instead when the content needs a narrower measure and
   no page-level alignment: a container caps and centers a region anywhere. A
   page content region is the page's own body, so it stays flush with the page
   header and lets the sections inside choose their own width.
@@ -32,8 +32,8 @@ defmodule FlintUI.Base.PageContent do
   override for the cases that need one:
 
       <div style="--fl-page-padding-inline: 2.5rem">
-        <FlintUI.page_header title="Reports" />
-        <FlintUI.page_content>...</FlintUI.page_content>
+        <FlintUI.Base.page_header title="Reports" />
+        <FlintUI.Base.page_content>...</FlintUI.Base.page_content>
       </div>
 
   `--fl-page-content-padding-inline` and `--fl-page-content-padding-block` set
@@ -76,6 +76,19 @@ defmodule FlintUI.Base.PageContent do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "page_content", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc: "The page's block region below the page header."
+        }
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -87,42 +100,35 @@ defmodule FlintUI.Base.PageContent do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "page_content",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "The page's block region below the page header."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def build_attrs(_assigns) do
     %{root: %{"data-element" => "page_content", "data-part" => "root"}}
   end
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :as, :string,
-    default: "div",
-    doc:
-      "The HTML element to render the region as. Use `main` when the page has no shell to supply the landmark."
-
-  attr :rest, :global, doc: "Additional HTML attributes, such as a `class` or a data attribute."
-
-  slot :inner_block,
-    required: true,
-    doc: "The page's top-level regions: sections, cards, lists, and their content."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :as,
+        type: :string,
+        default: "div",
+        doc:
+          "The HTML element to render the region as. Use `main` when the page has no shell to supply the landmark."
+      },
+      %{
+        name: :rest,
+        type: :global,
+        doc: "Additional HTML attributes, such as a `class` or a data attribute."
+      }
+    ],
+    slots: [
+      %{
+        name: :inner_block,
+        required: true,
+        doc: "The page's top-level regions: sections, cards, lists, and their content."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do

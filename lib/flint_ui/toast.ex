@@ -9,7 +9,7 @@ defmodule FlintUI.Toast do
 
   Mount the stack once in the layout:
 
-      <FlintUI.toaster flash={@flash} />
+      <FlintUI.Base.toaster flash={@flash} />
 
   Then send a toast from a LiveView:
 

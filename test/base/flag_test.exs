@@ -3,10 +3,11 @@ defmodule FlintUI.Base.FlagTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -29,6 +30,12 @@ defmodule FlintUI.Base.FlagTest do
     def with_path(assigns) do
       ~H"""
       <.flag code="pt" path="/assets/flags/" />
+      """
+    end
+
+    def with_class(assigns) do
+      ~H"""
+      <.flag code="pt" class="inline-block" />
       """
     end
   end
@@ -76,5 +83,22 @@ defmodule FlintUI.Base.FlagTest do
 
     styles = TestDOM.style_vars(document, @selector)
     assert styles["background-image"] == ~s|url("/assets/flags/pt.svg")|
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # class is a styling pass-through; the inline attribute renders even when
+    # empty, so every scenario ignores it
+    scenarios = [
+      {&TestComponent.default/1, ["class"]},
+      {&TestComponent.with_shape/1, ["class"]},
+      {&TestComponent.with_label/1, ["class"]},
+      {&TestComponent.with_path/1, ["class"]},
+      {&TestComponent.with_class/1, ["class"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Flag, document, ignore: ignore)
+    end
   end
 end

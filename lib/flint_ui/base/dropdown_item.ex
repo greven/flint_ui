@@ -5,15 +5,15 @@ defmodule FlintUI.Base.DropdownItem do
   The item renders a native `<button>` by default. Pass `href`, `navigate`, or
   `patch` to render a link instead:
 
-      <FlintUI.dropdown_item>Settings</FlintUI.dropdown_item>
-      <FlintUI.dropdown_item navigate="/account">Account</FlintUI.dropdown_item>
-      <FlintUI.dropdown_item href="https://example.com">Billing</FlintUI.dropdown_item>
-      <FlintUI.dropdown_item disabled>Referrals</FlintUI.dropdown_item>
+      <FlintUI.Base.dropdown_item>Settings</FlintUI.Base.dropdown_item>
+      <FlintUI.Base.dropdown_item navigate="/account">Account</FlintUI.Base.dropdown_item>
+      <FlintUI.Base.dropdown_item href="https://example.com">Billing</FlintUI.Base.dropdown_item>
+      <FlintUI.Base.dropdown_item disabled>Referrals</FlintUI.Base.dropdown_item>
 
   `intent` tints the item with a semantic color. Use it sparingly for a
   destructive action or a state the item confirms:
 
-      <FlintUI.dropdown_item intent="danger">Delete project</FlintUI.dropdown_item>
+      <FlintUI.Base.dropdown_item intent="danger">Delete project</FlintUI.Base.dropdown_item>
 
   ## Custom content
 
@@ -22,9 +22,9 @@ defmodule FlintUI.Base.DropdownItem do
   treatment, so it can hold a footer, an account summary, or other arbitrary
   content:
 
-      <FlintUI.dropdown_item custom>
+      <FlintUI.Base.dropdown_item custom>
         <p>Signed in as ada@example.com</p>
-      </FlintUI.dropdown_item>
+      </FlintUI.Base.dropdown_item>
 
   Do not put a `custom` item in the arrow-key sequence; its children keep their
   own semantics and are reached through normal page navigation.
@@ -47,6 +47,63 @@ defmodule FlintUI.Base.DropdownItem do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "[data-element]",
+          value: "dropdown_item",
+          doc: "Identifies the component type. Shared by the button, link, and custom forms."
+        },
+        %{name: "[data-part]", value: "item", doc: "Identifies the item root."},
+        %{
+          name: "role",
+          value: "menuitem",
+          doc: "Exposes the item role. Absent on a `custom` item."
+        },
+        %{
+          name: "tabindex",
+          value: "-1",
+          doc:
+            "Set by the server and managed by the hook, which keeps the active item at `0` and the rest at `-1`. Absent on a `custom` item."
+        },
+        %{
+          name: "[data-intent]",
+          value: "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\" | \"primary\"",
+          doc: "The semantic color of the item."
+        },
+        %{
+          name: "[data-custom]",
+          value: "boolean",
+          doc:
+            "Present when the item is a non-interactive content block. It has no menu role, tab stop, or item layout."
+        },
+        %{name: "[data-disabled]", value: "boolean", doc: "Present when the item is disabled."},
+        %{
+          name: "[data-active]",
+          value: "boolean",
+          doc: "Present on the item the roving focus currently owns."
+        },
+        %{
+          name: "aria-disabled",
+          value: "true",
+          doc: "Present on a disabled item that has no native `disabled` state."
+        },
+        %{
+          name: "disabled",
+          value: "boolean",
+          doc: "The native disabled state, rendered only on the button form."
+        }
+      ]
+    ],
+    states: [
+      {"disabled",
+       attr: "[data-disabled]", doc: "The item is disabled and skipped by menu navigation."},
+      {"active", attr: "[data-active]", doc: "The item currently owns the roving focus."},
+      {"custom", attr: "[data-custom]", doc: "The item is a non-interactive content block."}
+    ]
+  ]
+
   @intents ~w(neutral info success warning danger primary)
 
   @impl true
@@ -60,67 +117,6 @@ defmodule FlintUI.Base.DropdownItem do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "dropdown_item",
-          description:
-            "Identifies the component type. Shared by the button, link, and custom forms."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "item",
-          description: "Identifies the item root."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "menuitem",
-          description: "Exposes the item role. Absent on a `custom` item."
-        },
-        %Meta.PartAttr{
-          name: "tabindex",
-          value: "-1",
-          description:
-            "Set by the server and managed by the hook, which keeps the active item at `0` and the rest at `-1`. Absent on a `custom` item."
-        },
-        %Meta.PartAttr{
-          name: "[data-intent]",
-          value: ~s("neutral" | "info" | "success" | "warning" | "danger" | "primary"),
-          description: "The semantic color of the item."
-        },
-        %Meta.PartAttr{
-          name: "[data-custom]",
-          value: "boolean",
-          description:
-            "Present when the item is a non-interactive content block. It has no menu role, tab stop, or item layout."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the item is disabled."
-        },
-        %Meta.PartAttr{
-          name: "[data-active]",
-          value: "boolean",
-          description: "Present on the item the roving focus currently owns."
-        },
-        %Meta.PartAttr{
-          name: "aria-disabled",
-          value: "true",
-          description: "Present on a disabled item that has no native `disabled` state."
-        },
-        %Meta.PartAttr{
-          name: "disabled",
-          value: "boolean",
-          description: "The native disabled state, rendered only on the button form."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def keyboard do
     [
       %Meta.Keyboard{
@@ -130,27 +126,6 @@ defmodule FlintUI.Base.DropdownItem do
       %Meta.Keyboard{
         keys: "Space",
         description: "Activates a focused button. Does not activate a link."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "disabled",
-        description: "The item is disabled and skipped by menu navigation.",
-        selector: ~s([data-element="dropdown_item"][data-disabled])
-      },
-      %Meta.State{
-        name: "active",
-        description: "The item currently owns the roving focus.",
-        selector: ~s([data-element="dropdown_item"][data-active])
-      },
-      %Meta.State{
-        name: "custom",
-        description: "The item is a non-interactive content block.",
-        selector: ~s([data-element="dropdown_item"][data-custom])
       }
     ]
   end
@@ -182,36 +157,50 @@ defmodule FlintUI.Base.DropdownItem do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :as, :string,
-    default: "button",
-    values: ~w(button a div),
-    doc:
-      "The element used for the interactive item. A link destination (`href`, `navigate`, or `patch`) always renders a link."
-
-  attr :intent, :string,
-    default: "neutral",
-    values: @intents,
-    doc: "The semantic color of the item."
-
-  attr :custom, :boolean,
-    default: false,
-    doc:
-      "Whether the item is a non-interactive content block. It renders a `div` with no menu role, tab stop, or item layout."
-
-  attr :disabled, :boolean,
-    default: false,
-    doc:
-      "Whether the item is disabled. A button renders the native `disabled` attribute; a link loses its destination and stays discoverable."
-
-  attr :rest, :global,
-    include: ~w(href navigate patch replace method csrf_token target rel download
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :as,
+        type: :string,
+        default: "button",
+        values: ~w(button a div),
+        doc:
+          "The element used for the interactive item. A link destination (`href`, `navigate`, or `patch`) always renders a link."
+      },
+      %{
+        name: :intent,
+        type: :string,
+        default: "neutral",
+        values: @intents,
+        doc: "The semantic color of the item."
+      },
+      %{
+        name: :custom,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the item is a non-interactive content block. It renders a `div` with no menu role, tab stop, or item layout."
+      },
+      %{
+        name: :disabled,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the item is disabled. A button renders the native `disabled` attribute; a link loses its destination and stays discoverable."
+      },
+      %{
+        name: :rest,
+        type: :global,
+        include: ~w(href navigate patch replace method csrf_token target rel download
                 hreflang referrerpolicy),
-    doc:
-      "Additional HTML attributes. Pass `href`, `navigate`, or `patch` to render a link instead of a button."
-
-  slot :inner_block, required: true, doc: "The item content."
+        doc:
+          "Additional HTML attributes. Pass `href`, `navigate`, or `patch` to render a link instead of a button."
+      }
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The item content."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

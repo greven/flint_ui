@@ -6,10 +6,10 @@ defmodule FlintUI.Base.Group do
   it never changes their behavior and it does not care what they are, so any
   control can sit inside.
 
-      <FlintUI.group>
-        <FlintUI.button>Copy</FlintUI.button>
-        <FlintUI.button>Paste</FlintUI.button>
-      </FlintUI.group>
+      <FlintUI.Base.group>
+        <FlintUI.Base.button>Copy</FlintUI.Base.button>
+        <FlintUI.Base.button>Paste</FlintUI.Base.button>
+      </FlintUI.Base.group>
 
   The generated styled component adds the visual treatment through the
   `attached` and `surface` hooks. By default the children keep a gap between
@@ -38,6 +38,30 @@ defmodule FlintUI.Base.Group do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "group", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the root element."},
+        %{
+          name: "[data-orientation]",
+          value: "\"horizontal\" | \"vertical\"",
+          doc: "The layout direction, for styling."
+        },
+        %{
+          name: "role",
+          value: "\"group\"",
+          doc: "Set to `\"group\"` when `label` is given, unless a `role` is passed explicitly."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name, present when `label` is set."
+        }
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -46,40 +70,6 @@ defmodule FlintUI.Base.Group do
       since: "0.1",
       status: :stable
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "group",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the root element."
-        },
-        %Meta.PartAttr{
-          name: "[data-orientation]",
-          value: ~s("horizontal" | "vertical"),
-          description: "The layout direction, for styling."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("group"),
-          description:
-            "Set to `\"group\"` when `label` is given, unless a `role` is passed explicitly."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name, present when `label` is set."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -97,24 +87,39 @@ defmodule FlintUI.Base.Group do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :as, :string, default: "div", doc: "The HTML element to render the group as."
-
-  attr :orientation, :string,
-    default: "horizontal",
-    values: ~w(horizontal vertical),
-    doc: "The layout direction of the group."
-
-  attr :label, :string,
-    default: nil,
-    doc: "An accessible name for the group. When set, the group is exposed with the `group` role."
-
-  attr :rest, :global,
-    doc:
-      "Additional HTML attributes. If you pass `role=\"toolbar\"`, also pass `aria-orientation` and provide the expected keyboard interaction."
-
-  slot :inner_block, required: true, doc: "The grouped children."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :as,
+        type: :string,
+        default: "div",
+        doc: "The HTML element to render the group as."
+      },
+      %{
+        name: :orientation,
+        type: :string,
+        default: "horizontal",
+        values: ~w(horizontal vertical),
+        doc: "The layout direction of the group."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc:
+          "An accessible name for the group. When set, the group is exposed with the `group` role."
+      },
+      %{
+        name: :rest,
+        type: :global,
+        doc:
+          "Additional HTML attributes. If you pass `role=\"toolbar\"`, also pass `aria-orientation` and provide the expected keyboard interaction."
+      }
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The grouped children."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

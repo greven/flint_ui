@@ -40,7 +40,7 @@ defmodule FlintUI.Styled.ToasterTest do
       def slot(assigns) do
         ~H"""
         <.toaster id="notices">
-          <FlintUI.toast id="custom" intent="success">Custom</FlintUI.toast>
+          <FlintUI.Base.toast id="custom" intent="success">Custom</FlintUI.Base.toast>
         </.toaster>
         """
       end

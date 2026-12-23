@@ -3,10 +3,11 @@ defmodule FlintUI.Base.KnownDateTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -42,6 +43,42 @@ defmodule FlintUI.Base.KnownDateTest do
     def disabled(assigns) do
       ~H"""
       <.known_date id="dob" name="date_of_birth" label="Date of birth" value="2007-03-27" disabled />
+      """
+    end
+
+    def readonly(assigns) do
+      ~H"""
+      <.known_date id="dob" name="date_of_birth" label="Date of birth" value="2007-03-27" readonly />
+      """
+    end
+
+    def required(assigns) do
+      ~H"""
+      <.known_date id="dob" name="date_of_birth" label="Date of birth" required />
+      """
+    end
+
+    def min_max(assigns) do
+      ~H"""
+      <.known_date
+        id="dob"
+        name="date_of_birth"
+        label="Date of birth"
+        min="2000-01-01"
+        max="2010-12-31"
+      />
+      """
+    end
+
+    def autocomplete_bday(assigns) do
+      ~H"""
+      <.known_date id="dob" name="date_of_birth" label="Date of birth" autocomplete="bday" />
+      """
+    end
+
+    def ymd_locale(assigns) do
+      ~H"""
+      <.known_date id="dob" name="date_of_birth" label="Date of birth" locale="ja-JP" />
       """
     end
   end
@@ -136,5 +173,51 @@ defmodule FlintUI.Base.KnownDateTest do
     end
 
     assert TestDOM.attr(document, ~s([data-part="value"]), "disabled") == ""
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # Native control attributes that mirror public props, the hidden input's
+    # static type, and the root's `class` prop (empty when unset).
+    control_ignores = ["value", "size", "type", "class"]
+
+    scenarios = [
+      {&TestComponent.default/1, control_ignores},
+      {&TestComponent.empty/1, control_ignores},
+      {&TestComponent.us_locale/1, control_ignores ++ ["lang"]},
+      {&TestComponent.with_errors/1, control_ignores},
+      {&TestComponent.disabled/1, control_ignores ++ ["disabled"]},
+      {&TestComponent.readonly/1, control_ignores ++ ["readonly"]},
+      {&TestComponent.required/1, control_ignores ++ ["required"]},
+      {&TestComponent.min_max/1, control_ignores},
+      {&TestComponent.autocomplete_bday/1, control_ignores},
+      {&TestComponent.ymd_locale/1, control_ignores ++ ["lang"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.KnownDate, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    known_date = FlintUI.Base.KnownDate
+
+    default = render(&TestComponent.default/1)
+
+    for name <- ~w(invalid disabled readonly required) do
+      PartsContract.assert_state(known_date, default, name, false)
+    end
+
+    invalid = render(&TestComponent.with_errors/1)
+    PartsContract.assert_state(known_date, invalid, "invalid")
+
+    disabled = render(&TestComponent.disabled/1)
+    PartsContract.assert_state(known_date, disabled, "disabled")
+
+    readonly = render(&TestComponent.readonly/1)
+    PartsContract.assert_state(known_date, readonly, "readonly")
+
+    required = render(&TestComponent.required/1)
+    PartsContract.assert_state(known_date, required, "required")
   end
 end

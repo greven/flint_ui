@@ -10,14 +10,14 @@ defmodule FlintUI.Base.Item do
 
   ## Examples
 
-      <FlintUI.item_group>
-        <FlintUI.item>
-          <:media><FlintUI.avatar src={@user.avatar_url} /></:media>
+      <FlintUI.Base.item_group>
+        <FlintUI.Base.item>
+          <:media><FlintUI.Base.avatar src={@user.avatar_url} /></:media>
           <:title>José Valim</:title>
           <:description>valim@elixir.com</:description>
-          <:actions><FlintUI.button size="sm">Edit profile</FlintUI.button></:actions>
-        </FlintUI.item>
-      </FlintUI.item_group>
+          <:actions><FlintUI.Base.button size="sm">Edit profile</FlintUI.Base.button></:actions>
+        </FlintUI.Base.item>
+      </FlintUI.Base.item_group>
 
   The default slot renders after the description as additional content. Use the
   `:footer` slot for a full-width row below the main line, such as metadata or a
@@ -25,10 +25,10 @@ defmodule FlintUI.Base.Item do
 
   Pass `href`, `navigate`, or `patch` to render the whole item as a link:
 
-      <FlintUI.item navigate={~p"/settings/profile"}>
+      <FlintUI.Base.item navigate={~p"/settings/profile"}>
         <:title>Profile</:title>
         <:description>Name, email, and avatar.</:description>
-      </FlintUI.item>
+      </FlintUI.Base.item>
 
   A linked item is a single anchor, so do not put buttons or links inside it.
   Keep the item non-linked when it contains actions, or move those actions
@@ -54,6 +54,69 @@ defmodule FlintUI.Base.Item do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "item", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the item root element."},
+        %{
+          name: "[data-link]",
+          value: "boolean",
+          doc: "Present when `href`, `navigate`, or `patch` renders the root as a link."
+        }
+      ],
+      media: [
+        %{
+          name: "[data-part]",
+          value: "media",
+          doc: "Identifies the leading media region, rendered from the `:media` slot."
+        }
+      ],
+      content: [
+        %{
+          name: "[data-part]",
+          value: "content",
+          doc: "Identifies the content column wrapping the title, description, and default slot."
+        }
+      ],
+      title: [
+        %{
+          name: "[data-part]",
+          value: "title",
+          doc: "Identifies the title, rendered from the `:title` slot."
+        }
+      ],
+      description: [
+        %{
+          name: "[data-part]",
+          value: "description",
+          doc: "Identifies the supporting text, rendered from the `:description` slot."
+        }
+      ],
+      body: [
+        %{
+          name: "[data-part]",
+          value: "body",
+          doc: "Identifies additional content rendered from the default slot."
+        }
+      ],
+      actions: [
+        %{
+          name: "[data-part]",
+          value: "actions",
+          doc: "Identifies the trailing actions region, rendered from the `:actions` slot."
+        }
+      ],
+      footer: [
+        %{
+          name: "[data-part]",
+          value: "footer",
+          doc: "Identifies the full-width footer region, rendered from the `:footer` slot."
+        }
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -62,81 +125,6 @@ defmodule FlintUI.Base.Item do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "item",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the item root element."
-        },
-        %Meta.PartAttr{
-          name: "[data-link]",
-          value: "boolean",
-          description: "Present when `href`, `navigate`, or `patch` renders the root as a link."
-        }
-      ],
-      media: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "media",
-          description: "Identifies the leading media region, rendered from the `:media` slot."
-        }
-      ],
-      content: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "content",
-          description:
-            "Identifies the content column wrapping the title, description, and default slot."
-        }
-      ],
-      title: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "title",
-          description: "Identifies the title, rendered from the `:title` slot."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description: "Identifies the supporting text, rendered from the `:description` slot."
-        }
-      ],
-      body: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "body",
-          description: "Identifies additional content rendered from the default slot."
-        }
-      ],
-      actions: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "actions",
-          description:
-            "Identifies the trailing actions region, rendered from the `:actions` slot."
-        }
-      ],
-      footer: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "footer",
-          description:
-            "Identifies the full-width footer region, rendered from the `:footer` slot."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -173,30 +161,33 @@ defmodule FlintUI.Base.Item do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :as, :string,
-    default: "div",
-    doc:
-      "The HTML element to render the item root as. Ignored when `href`, `navigate`, or `patch` renders a link."
-
-  attr :rest, :global,
-    include: ~w(href navigate patch replace method csrf_token target rel download
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :as,
+        type: :string,
+        default: "div",
+        doc:
+          "The HTML element to render the item root as. Ignored when `href`, `navigate`, or `patch` renders a link."
+      },
+      %{
+        name: :rest,
+        type: :global,
+        include: ~w(href navigate patch replace method csrf_token target rel download
                 hreflang referrerpolicy),
-    doc:
-      "Additional HTML attributes. Pass `href`, `navigate`, or `patch` to render the item root as a link."
-
-  slot :media, doc: "Leading media, such as an avatar, icon, or image."
-
-  slot :title, doc: "The item title."
-
-  slot :description, doc: "Supporting text rendered under the title."
-
-  slot :inner_block, doc: "Additional content rendered after the description."
-
-  slot :actions, doc: "Trailing actions, such as a button or a chevron."
-
-  slot :footer, doc: "Full-width content rendered below the main row, such as metadata."
+        doc:
+          "Additional HTML attributes. Pass `href`, `navigate`, or `patch` to render the item root as a link."
+      }
+    ],
+    slots: [
+      %{name: :media, doc: "Leading media, such as an avatar, icon, or image."},
+      %{name: :title, doc: "The item title."},
+      %{name: :description, doc: "Supporting text rendered under the title."},
+      %{name: :inner_block, doc: "Additional content rendered after the description."},
+      %{name: :actions, doc: "Trailing actions, such as a button or a chevron."},
+      %{name: :footer, doc: "Full-width content rendered below the main row, such as metadata."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

@@ -52,6 +52,69 @@ defmodule FlintUI.Base.Avatar do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "avatar", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the root element."},
+        %{
+          name: "[data-status]",
+          value: "\"loading\" | \"loaded\" | \"error\" | \"fallback\"",
+          doc:
+            "The image state. `fallback` is server-rendered when `src` is absent; the bundled script updates the others."
+        }
+      ],
+      image: [
+        %{name: "[data-part]", value: "image", doc: "Identifies the image element."},
+        %{name: "src", value: "string", doc: "The image URL."},
+        %{name: "alt", value: "string", doc: "The image alternative text from `alt`."}
+      ],
+      fallback: [
+        %{name: "[data-part]", value: "fallback", doc: "Identifies the fallback element."},
+        %{
+          name: "[data-fallback]",
+          value: "\"initials\" | \"text\" | \"slot\" | \"none\"",
+          doc: "What the fallback is rendering."
+        },
+        %{
+          name: "title",
+          value: "string",
+          doc: "The `alt` text, or the `text` when alt is not set."
+        },
+        %{
+          name: "role",
+          value: "\"img\"",
+          doc: "Present when the fallback has an accessible label."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible label, taken from `alt` or `text`."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc:
+            "Present while a labeled image loads and when the avatar is decorative, keeping the placeholder out of the accessibility tree."
+        },
+        %{
+          name: "hidden",
+          value: "boolean",
+          doc: "Set by the bundled script once the image loads, hiding the placeholder."
+        }
+      ]
+    ],
+    states: [
+      {"loading", attr: "[data-status]", value: "loading", doc: "The image is loading."},
+      {"loaded", attr: "[data-status]", value: "loaded", doc: "The image has loaded."},
+      {"error", attr: "[data-status]", value: "error", doc: "The image failed to load."},
+      {"fallback",
+       attr: "[data-status]",
+       value: "fallback",
+       doc: "The fallback is rendered because no image source was provided."}
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -60,105 +123,6 @@ defmodule FlintUI.Base.Avatar do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "avatar",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the root element."
-        },
-        %Meta.PartAttr{
-          name: "[data-status]",
-          value: ~s("loading" | "loaded" | "error" | "fallback"),
-          description:
-            "The image state. `fallback` is server-rendered when `src` is absent; the bundled script updates the others."
-        }
-      ],
-      image: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "image",
-          description: "Identifies the image element."
-        },
-        %Meta.PartAttr{
-          name: "src",
-          value: "string",
-          description: "The image URL."
-        },
-        %Meta.PartAttr{
-          name: "alt",
-          value: "string",
-          description: "The image alternative text from `alt`."
-        }
-      ],
-      fallback: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "fallback",
-          description: "Identifies the fallback element."
-        },
-        %Meta.PartAttr{
-          name: "[data-fallback]",
-          value: ~s("initials" | "text" | "slot" | "none"),
-          description: "What the fallback is rendering."
-        },
-        %Meta.PartAttr{
-          name: "title",
-          value: "string",
-          description: "The `alt` text, or the `text` when alt is not set."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("img"),
-          description: "Present when the fallback has an accessible label."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible label, taken from `alt` or `text`."
-        },
-        %Meta.PartAttr{
-          name: "hidden",
-          value: "boolean",
-          description: "Set by the bundled script once the image loads, hiding the placeholder."
-        }
-      ]
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "loading",
-        description: "The image is loading.",
-        selector: ~s([data-element="avatar"][data-status="loading"])
-      },
-      %Meta.State{
-        name: "loaded",
-        description: "The image has loaded.",
-        selector: ~s([data-element="avatar"][data-status="loaded"])
-      },
-      %Meta.State{
-        name: "error",
-        description: "The image failed to load.",
-        selector: ~s([data-element="avatar"][data-status="error"])
-      },
-      %Meta.State{
-        name: "fallback",
-        description: "The fallback is rendered because no image source was provided.",
-        selector: ~s([data-element="avatar"][data-status="fallback"])
-      }
-    ]
   end
 
   @impl true
@@ -176,39 +140,53 @@ defmodule FlintUI.Base.Avatar do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :src, :string,
-    default: nil,
-    doc: "The image URL. When it is missing or fails to load, the fallback is shown."
-
-  attr :alt, :string,
-    default: nil,
-    doc:
-      "The image alternative text and the avatar's accessible name. Initials are derived from it. Pass `\"\"` for a decorative avatar."
-
-  attr :text, :string,
-    default: nil,
-    doc:
-      "Fallback text shown instead of initials, such as `\"+3\"` for an overflow avatar. Labels the fallback when `alt` is not set."
-
-  attr :class, :any,
-    default: nil,
-    doc: "Additional classes for the avatar root. `rest` applies to the image instead."
-
-  attr :root_attrs, :map, default: %{}, doc: false
-
-  attr :root_style, :string, default: nil, doc: false
-
-  attr :rest, :global,
-    include: ~w(loading decoding fetchpriority crossorigin referrerpolicy sizes srcset usemap
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :src,
+        type: :string,
+        default: nil,
+        doc: "The image URL. When it is missing or fails to load, the fallback is shown."
+      },
+      %{
+        name: :alt,
+        type: :string,
+        default: nil,
+        doc:
+          "The image alternative text and the avatar's accessible name. Initials are derived from it. Pass `\"\"` for a decorative avatar."
+      },
+      %{
+        name: :text,
+        type: :string,
+        default: nil,
+        doc:
+          "Fallback text shown instead of initials, such as `\"+3\"` for an overflow avatar. Labels the fallback when `alt` is not set."
+      },
+      %{
+        name: :class,
+        type: :any,
+        default: nil,
+        doc: "Additional classes for the avatar root. `rest` applies to the image instead."
+      },
+      %{name: :root_attrs, type: :map, default: %{}, doc: false},
+      %{name: :root_style, type: :string, default: nil, doc: false},
+      %{
+        name: :rest,
+        type: :global,
+        include: ~w(loading decoding fetchpriority crossorigin referrerpolicy sizes srcset usemap
          ismap width height),
-    doc:
-      "Additional HTML attributes, forwarded to the image. Image attributes have no target when `src` is not set."
-
-  slot :fallback,
-    doc:
-      "Custom fallback content. Takes precedence over `text` and initials. The styled wrapper supplies a user icon when both `alt` and `text` are blank."
+        doc:
+          "Additional HTML attributes, forwarded to the image. Image attributes have no target when `src` is not set."
+      }
+    ],
+    slots: [
+      %{
+        name: :fallback,
+        doc:
+          "Custom fallback content. Takes precedence over `text` and initials. The styled wrapper supplies a user icon when both `alt` and `text` are blank."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do

@@ -3,10 +3,11 @@ defmodule FlintUI.Base.HeaderTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -41,6 +42,46 @@ defmodule FlintUI.Base.HeaderTest do
       ~H"""
       <.header id="site-header">
         <:brand>Acme</:brand>
+      </.header>
+      """
+    end
+
+    def measured(assigns) do
+      ~H"""
+      <.header id="site-header" measure>
+        <:brand>Acme</:brand>
+      </.header>
+      """
+    end
+
+    def with_secondary(assigns) do
+      ~H"""
+      <.header id="site-header">
+        <:brand>Acme</:brand>
+        <:secondary><a href="/filters">Filters</a></:secondary>
+      </.header>
+      """
+    end
+
+    def slot_classes(assigns) do
+      ~H"""
+      <.header id="site-header">
+        <:brand class="brand-x">Acme</:brand>
+        <:nav class="nav-x"><a href="/docs">Docs</a></:nav>
+        <:actions class="actions-x"><button type="button">Sign in</button></:actions>
+      </.header>
+      """
+    end
+
+    def custom_toggle(assigns) do
+      ~H"""
+      <.header id="site-header">
+        <:brand>Acme</:brand>
+        <:nav><a href="/docs">Docs</a></:nav>
+        <:toggle>
+          <span data-toggle-icon="closed">open</span>
+          <span data-toggle-icon="open">close</span>
+        </:toggle>
       </.header>
       """
     end
@@ -107,5 +148,40 @@ defmodule FlintUI.Base.HeaderTest do
 
     assert TestDOM.empty?(document, ~s([data-part="toggle"]))
     assert TestDOM.attr(document, ~s([data-element="header"]), "phx-hook") == nil
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # Slot `class` attrs style the region wrappers; they are caller attributes.
+    scenarios = [
+      {&TestComponent.default/1, []},
+      {&TestComponent.with_mobile/1, []},
+      {&TestComponent.toggle_start/1, []},
+      {&TestComponent.bare/1, []},
+      {&TestComponent.measured/1, []},
+      {&TestComponent.with_secondary/1, []},
+      {&TestComponent.slot_classes/1, ["class"]},
+      {&TestComponent.custom_toggle/1, []}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Header, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    header = FlintUI.Base.Header
+
+    default = render(&TestComponent.default/1)
+    PartsContract.assert_state(header, default, "closed")
+    PartsContract.assert_state(header, default, "open", false)
+
+    open = render(&TestComponent.with_mobile/1)
+    PartsContract.assert_state(header, open, "open")
+    PartsContract.assert_state(header, open, "closed", false)
+
+    bare = render(&TestComponent.bare/1)
+    PartsContract.assert_state(header, bare, "closed")
+    PartsContract.assert_state(header, bare, "open", false)
   end
 end

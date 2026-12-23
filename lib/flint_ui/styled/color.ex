@@ -1,6 +1,6 @@
 defmodule FlintUI.Styled.Color do
   @moduledoc """
-  Resolves the `color` prop of a generated wrapper.
+  Resolves the `color` prop of a styled component.
 
   Known semantic roles and palette hues stay on `data-color`, so the theme's
   value rules apply unchanged. Any other value is parsed as a raw color and
@@ -28,13 +28,10 @@ defmodule FlintUI.Styled.Color do
   initials-style colors that read as an image rather than body text; the default
   `:best` always picks the stronger of white and black.
 
-  This module is **generated-code API**: the styled wrappers emitted by
-  `mix flint.add` call `apply/4`, `clear/2`, `apply_style/4`, `resolve_style/4`,
-  and `initials_color/1` at runtime. Their names, arities, option keys, written
-  assigns, and return shapes are frozen; the resolution and contrast
-  implementation is not. Changing a frozen part requires bumping
-  `FlintUI.Generator.wrapper_api/0` so `mix flint.update` can refresh existing
-  wrappers.
+  These helpers are called by the styled components compiled into
+  `FlintUI.Styled` (and by components ejected with `mix flint.add`), so treat
+  their names, arities, option keys, written assigns, and return shapes as
+  public API; the resolution and contrast implementation is internal.
   """
 
   alias FlintUI.Palette

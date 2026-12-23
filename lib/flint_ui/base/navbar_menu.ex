@@ -5,17 +5,17 @@ defmodule FlintUI.Base.NavbarMenu do
   The trigger is a native button marked with `aria-expanded` and
   `aria-controls`, and the menu is a nested list of ordinary links:
 
-      <FlintUI.navbar label="Primary">
-        <FlintUI.navbar_item navigate="/">Home</FlintUI.navbar_item>
-        <FlintUI.navbar_menu label="Products" icon="lucide-box">
-          <FlintUI.navbar_menu_item navigate="/products/overview">
+      <FlintUI.Base.navbar label="Primary">
+        <FlintUI.Base.navbar_item navigate="/">Home</FlintUI.Base.navbar_item>
+        <FlintUI.Base.navbar_menu label="Products" icon="lucide-box">
+          <FlintUI.Base.navbar_menu_item navigate="/products/overview">
             Overview
-          </FlintUI.navbar_menu_item>
-          <FlintUI.navbar_menu_item navigate="/products/pricing">
+          </FlintUI.Base.navbar_menu_item>
+          <FlintUI.Base.navbar_menu_item navigate="/products/pricing">
             Pricing
-          </FlintUI.navbar_menu_item>
-        </FlintUI.navbar_menu>
-      </FlintUI.navbar>
+          </FlintUI.Base.navbar_menu_item>
+        </FlintUI.Base.navbar_menu>
+      </FlintUI.Base.navbar>
 
   The disclosure pattern is deliberate. Site navigation is a list of links, not
   an application menu, so the links keep their native semantics and the keyboard
@@ -62,6 +62,112 @@ defmodule FlintUI.Base.NavbarMenu do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "id",
+          value: "string",
+          doc: "Unique component DOM id. Generated when `id` is omitted."
+        },
+        %{
+          name: "phx-hook",
+          value: "FlintUI.Collapsible",
+          doc: "The collapsible hook that toggles the menu and updates ARIA."
+        },
+        %{name: "[data-element]", value: "navbar_menu", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the menu root."},
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc: "Current open/closed state."
+        },
+        %{
+          name: "[data-active]",
+          value: "boolean",
+          doc: "Present when the menu's own page or section is current."
+        },
+        %{
+          name: "[data-open-on-hover]",
+          value: "boolean",
+          doc: "Present when the menu may open when the pointer rests on it."
+        },
+        %{
+          name: "[data-position]",
+          value: "\"start\" | \"center\" | \"end\"",
+          doc: "The horizontal alignment of the panel relative to its trigger."
+        }
+      ],
+      trigger: [
+        %{name: "id", value: "string", doc: "Derived from the root id; labels the menu."},
+        %{
+          name: "type",
+          value: "button",
+          doc: "Prevents the trigger from submitting an enclosing form."
+        },
+        %{name: "[data-part]", value: "trigger", doc: "Identifies the menu trigger."},
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc: "Current open/closed state."
+        },
+        %{name: "aria-expanded", value: "true | false", doc: "Whether the menu is open."},
+        %{name: "aria-controls", value: "string", doc: "The ID of the menu content."},
+        %{
+          name: "aria-disabled",
+          value: "true | false",
+          doc: "Whether the trigger is disabled."
+        }
+      ],
+      indicator: [
+        %{
+          name: "[data-part]",
+          value: "indicator",
+          doc: "The default chevron, or a custom indicator wrapper."
+        },
+        %{
+          name: "[data-default]",
+          value: "boolean",
+          doc: "Present on the default chevron, which rotates when the menu is open."
+        },
+        %{name: "aria-hidden", value: "true", doc: "The indicator is decorative."}
+      ],
+      content: [
+        %{
+          name: "id",
+          value: "string",
+          doc: "Derived from the root id; the menu the trigger controls."
+        },
+        %{name: "hidden", value: "boolean", doc: "Present while the menu is closed."},
+        %{
+          name: "popover",
+          value: "manual",
+          doc:
+            "Renders the menu in the top layer; the navbar hook shows, hides, and positions it."
+        },
+        %{name: "[data-part]", value: "content", doc: "Identifies the menu panel."},
+        %{
+          name: "[data-elevation]",
+          value: "boolean",
+          doc: "Presence hook that applies the shared raised-surface trim and elevation."
+        },
+        %{name: "[data-state]", value: "\"open\" | \"closed\"", doc: "Current open/closed state."}
+      ],
+      list: [
+        %{
+          name: "[data-part]",
+          value: "list",
+          doc: "Identifies the unordered list that holds the menu links."
+        }
+      ]
+    ],
+    states: [
+      {"open", attr: "[data-state]", value: "open", doc: "The menu is expanded."},
+      {"closed", attr: "[data-state]", value: "closed", doc: "The menu is collapsed."},
+      {"active", attr: "[data-active]", doc: "The menu's own page or section is current."}
+    ]
+  ]
+
   alias FlintUI.Base.Collapsible
 
   @impl true
@@ -72,143 +178,6 @@ defmodule FlintUI.Base.NavbarMenu do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Unique component DOM id. Generated when `id` is omitted."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: "FlintUI.Collapsible",
-          description: "The collapsible hook that toggles the menu and updates ARIA."
-        },
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "navbar_menu",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the menu root."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "Current open/closed state."
-        },
-        %Meta.PartAttr{
-          name: "[data-active]",
-          value: "boolean",
-          description: "Present when the menu's own page or section is current."
-        },
-        %Meta.PartAttr{
-          name: "[data-open-on-hover]",
-          value: "boolean",
-          description: "Present when the menu may open when the pointer rests on it."
-        },
-        %Meta.PartAttr{
-          name: "[data-position]",
-          value: ~s("start" | "center" | "end"),
-          description: "The horizontal alignment of the panel relative to its trigger."
-        }
-      ],
-      trigger: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Derived from the root id; labels the menu."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: "button",
-          description: "Prevents the trigger from submitting an enclosing form."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "trigger",
-          description: "Identifies the menu trigger."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "Current open/closed state."
-        },
-        %Meta.PartAttr{
-          name: "aria-expanded",
-          value: "true | false",
-          description: "Whether the menu is open."
-        },
-        %Meta.PartAttr{
-          name: "aria-controls",
-          value: "string",
-          description: "The ID of the menu content."
-        }
-      ],
-      indicator: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "indicator",
-          description: "The default chevron, or a custom indicator wrapper."
-        },
-        %Meta.PartAttr{
-          name: "[data-default]",
-          value: "boolean",
-          description: "Present on the default chevron, which rotates when the menu is open."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The indicator is decorative."
-        }
-      ],
-      content: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Derived from the root id; the menu the trigger controls."
-        },
-        %Meta.PartAttr{
-          name: "hidden",
-          value: "boolean",
-          description: "Present while the menu is closed."
-        },
-        %Meta.PartAttr{
-          name: "popover",
-          value: "manual",
-          description:
-            "Renders the menu in the top layer; the navbar hook shows, hides, and positions it."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "content",
-          description: "Identifies the menu panel."
-        },
-        %Meta.PartAttr{
-          name: "[data-elevation]",
-          value: "boolean",
-          description: "Presence hook that applies the shared raised-surface trim and elevation."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "Current open/closed state."
-        }
-      ],
-      list: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "list",
-          description: "Identifies the unordered list that holds the menu links."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -223,27 +192,6 @@ defmodule FlintUI.Base.NavbarMenu do
       %Meta.Keyboard{
         keys: "Escape",
         description: "Closes the menu and returns focus to the trigger."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "open",
-        description: "The menu is expanded.",
-        selector: ~s([data-element="navbar_menu"][data-state="open"])
-      },
-      %Meta.State{
-        name: "closed",
-        description: "The menu is collapsed.",
-        selector: ~s([data-element="navbar_menu"][data-state="closed"])
-      },
-      %Meta.State{
-        name: "active",
-        description: "The menu's own page or section is current.",
-        selector: ~s([data-element="navbar_menu"][data-active])
       }
     ]
   end
@@ -311,54 +259,76 @@ defmodule FlintUI.Base.NavbarMenu do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :id, :string,
-    default: nil,
-    doc: "Unique component DOM id. Generated when omitted."
-
-  attr :label, :string,
-    default: nil,
-    doc:
-      "The text of the trigger. Provide a label, or use the leading/trailing slots with an accessible name on the root."
-
-  attr :open, :boolean,
-    default: false,
-    doc:
-      "The server-rendered open state. Bind it to an assign to make the server the source of truth."
-
-  attr :active, :boolean,
-    default: false,
-    doc:
-      "Whether the menu's own page or section is current. Marks the trigger without setting `aria-current`."
-
-  attr :open_on_hover, :boolean,
-    default: false,
-    doc:
-      "Whether the menu may open when the pointer rests on its trigger or panel. Hover opening never moves focus; clicking the trigger pins the menu open. When `false`, it opens only on click, `Enter`, or `Space`."
-
-  attr :position, :string,
-    default: "center",
-    values: ~w(start center end),
-    doc:
-      "The horizontal alignment of the panel relative to its trigger. The panel opens below the trigger and flips or shifts when it does not fit in the viewport."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block, required: true, doc: "The menu links: `navbar_menu_item` components."
-
-  slot :leading,
-    validate_attrs: false,
-    doc: "Optional content rendered before the trigger label."
-
-  slot :trailing,
-    validate_attrs: false,
-    doc: "Optional content rendered after the trigger label."
-
-  slot :indicator,
-    validate_attrs: false,
-    doc:
-      "A custom indicator. Omit it for the default chevron; pass an empty slot to render no indicator. Attributes are applied to the indicator wrapper. The wrapper is decorative and carries `aria-hidden`."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :id,
+        type: :string,
+        default: nil,
+        doc: "Unique component DOM id. Generated when omitted."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc:
+          "The text of the trigger. Provide a label, or use the leading/trailing slots with an accessible name on the root."
+      },
+      %{
+        name: :open,
+        type: :boolean,
+        default: false,
+        doc:
+          "The server-rendered open state. Bind it to an assign to make the server the source of truth."
+      },
+      %{
+        name: :active,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the menu's own page or section is current. Marks the trigger without setting `aria-current`."
+      },
+      %{
+        name: :open_on_hover,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the menu may open when the pointer rests on its trigger or panel. Hover opening never moves focus; clicking the trigger pins the menu open. When `false`, it opens only on click, `Enter`, or `Space`."
+      },
+      %{
+        name: :position,
+        type: :string,
+        default: "center",
+        values: ~w(start center end),
+        doc:
+          "The horizontal alignment of the panel relative to its trigger. The panel opens below the trigger and flips or shifts when it does not fit in the viewport."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{
+        name: :inner_block,
+        required: true,
+        doc: "The menu links: `navbar_menu_item` components."
+      },
+      %{
+        name: :leading,
+        validate_attrs: false,
+        doc: "Optional content rendered before the trigger label."
+      },
+      %{
+        name: :trailing,
+        validate_attrs: false,
+        doc: "Optional content rendered after the trigger label."
+      },
+      %{
+        name: :indicator,
+        validate_attrs: false,
+        doc:
+          "A custom indicator. Omit it for the default chevron; pass an empty slot to render no indicator. Attributes are applied to the indicator wrapper. The wrapper is decorative and carries `aria-hidden`."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do

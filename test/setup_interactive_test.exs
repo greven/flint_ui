@@ -24,7 +24,7 @@ defmodule FlintUI.SetupInteractiveTest do
     :ok
   end
 
-  defp project(app_css \\ "@import \"./flint.css\";\n") do
+  defp project(app_css \\ "") do
     phx_test_project()
     |> Igniter.create_new_file("assets/css/app.css", app_css, on_exists: :overwrite)
   end
@@ -124,6 +124,8 @@ defmodule FlintUI.SetupInteractiveTest do
       |> compose([], [])
       |> apply_igniter!()
 
-    assert Igniter.exists?(igniter, "assets/css/flint.css")
+    app_css = content(igniter, "assets/css/app.css")
+    assert app_css =~ ~s(@import "flint_ui/flint.css";)
+    refute Igniter.exists?(igniter, "assets/css/flint.css")
   end
 end

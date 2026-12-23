@@ -42,6 +42,21 @@ defmodule FlintUI.Base.Skeleton do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "skeleton", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the placeholder box."},
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc:
+            "The placeholder is decorative. Put `aria-busy` and an accessible name on the region that is loading."
+        }
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -50,30 +65,6 @@ defmodule FlintUI.Base.Skeleton do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "skeleton",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the placeholder box."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description:
-            "The placeholder is decorative. Put `aria-busy` and an accessible name on the region that is loading."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -89,18 +80,24 @@ defmodule FlintUI.Base.Skeleton do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :as, :string,
-    default: "div",
-    doc:
-      "The HTML element to render the placeholder as. Use an inline element such as `span` when the skeleton sits inside text."
-
-  attr :class, :any,
-    default: nil,
-    doc: "Additional classes for size, shape, and layout. The base ships no size of its own."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :as,
+        type: :string,
+        default: "div",
+        doc:
+          "The HTML element to render the placeholder as. Use an inline element such as `span` when the skeleton sits inside text."
+      },
+      %{
+        name: :class,
+        type: :any,
+        default: nil,
+        doc: "Additional classes for size, shape, and layout. The base ships no size of its own."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

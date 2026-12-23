@@ -11,25 +11,25 @@ defmodule FlintUI.Base.Dropdown do
 
   `label` renders the default trigger. The default slot is the menu content:
 
-      <FlintUI.dropdown label="Actions">
-        <FlintUI.dropdown_header>Account</FlintUI.dropdown_header>
-        <FlintUI.dropdown_item>Settings</FlintUI.dropdown_item>
-        <FlintUI.dropdown_item navigate="/account">Account</FlintUI.dropdown_item>
-        <FlintUI.dropdown_separator />
-        <FlintUI.dropdown_group aria-label="Session">
-          <FlintUI.dropdown_item intent="danger">Log out</FlintUI.dropdown_item>
-        </FlintUI.dropdown_group>
-      </FlintUI.dropdown>
+      <FlintUI.Base.dropdown label="Actions">
+        <FlintUI.Base.dropdown_header>Account</FlintUI.Base.dropdown_header>
+        <FlintUI.Base.dropdown_item>Settings</FlintUI.Base.dropdown_item>
+        <FlintUI.Base.dropdown_item navigate="/account">Account</FlintUI.Base.dropdown_item>
+        <FlintUI.Base.dropdown_separator />
+        <FlintUI.Base.dropdown_group aria-label="Session">
+          <FlintUI.Base.dropdown_item intent="danger">Log out</FlintUI.Base.dropdown_item>
+        </FlintUI.Base.dropdown_group>
+      </FlintUI.Base.dropdown>
 
   Pass a `:trigger` slot for a custom trigger. The slot receives the attributes
-  to spread onto the element, like `FlintUI.collapsible/1`:
+  to spread onto the element, like `FlintUI.Base.collapsible/1`:
 
-      <FlintUI.dropdown>
+      <FlintUI.Base.dropdown>
         <:trigger :let={attrs}>
-          <FlintUI.button {attrs}>Actions</FlintUI.button>
+          <FlintUI.Base.button {attrs}>Actions</FlintUI.Base.button>
         </:trigger>
-        <FlintUI.dropdown_item>Settings</FlintUI.dropdown_item>
-      </FlintUI.dropdown>
+        <FlintUI.Base.dropdown_item>Settings</FlintUI.Base.dropdown_item>
+      </FlintUI.Base.dropdown>
 
   The default trigger is a native `<button>`. A custom trigger should also be a
   button; the hook marks it as the trigger and mirrors the open state onto it.
@@ -56,14 +56,14 @@ defmodule FlintUI.Base.Dropdown do
   Declare submenu content in a `:submenu` slot with an `id`, then point a
   `dropdown_sub` at it with `menu`:
 
-      <FlintUI.dropdown label="Actions">
-        <FlintUI.dropdown_item>Settings</FlintUI.dropdown_item>
+      <FlintUI.Base.dropdown label="Actions">
+        <FlintUI.Base.dropdown_item>Settings</FlintUI.Base.dropdown_item>
         <:submenu id="more">
-          <FlintUI.dropdown_item>Documentation</FlintUI.dropdown_item>
-          <FlintUI.dropdown_item>Changelog</FlintUI.dropdown_item>
+          <FlintUI.Base.dropdown_item>Documentation</FlintUI.Base.dropdown_item>
+          <FlintUI.Base.dropdown_item>Changelog</FlintUI.Base.dropdown_item>
         </:submenu>
-        <FlintUI.dropdown_sub menu="more">More</FlintUI.dropdown_sub>
-      </FlintUI.dropdown>
+        <FlintUI.Base.dropdown_sub menu="more">More</FlintUI.Base.dropdown_sub>
+      </FlintUI.Base.dropdown>
 
   A submenu opens to the right of its trigger and flips left when it does not
   fit. The root menu closes its open submenu when focus or the pointer leaves,
@@ -127,6 +127,218 @@ defmodule FlintUI.Base.Dropdown do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "id",
+          value: "string",
+          doc: "Unique component DOM id. Generated when `id` is omitted."
+        },
+        %{
+          name: "phx-hook",
+          value: "FlintUI.Dropdown",
+          doc: "The JS hook that positions the menu, manages focus, and dismisses it."
+        },
+        %{name: "[data-element]", value: "dropdown", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the root element."},
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc: "Current open/closed state, managed by the hook."
+        },
+        %{
+          name: "[data-placement]",
+          value: "\"top\" | \"bottom\" | \"left\" | \"right\"",
+          doc: "Preferred side of the trigger, from the `placement` attribute."
+        },
+        %{
+          name: "[data-align]",
+          value: "\"start\" | \"center\" | \"end\"",
+          doc: "Preferred alignment along the side, from the `align` attribute."
+        },
+        %{
+          name: "[data-offset]",
+          value: "number",
+          doc: "Gap between the trigger and the menu, in pixels."
+        },
+        %{
+          name: "[data-open-on-hover]",
+          value: "boolean",
+          doc: "Present when the menu may open on hover."
+        },
+        %{
+          name: "[data-open-delay]",
+          value: "number",
+          doc: "Hover delay before the menu opens, in milliseconds."
+        },
+        %{
+          name: "[data-close-delay]",
+          value: "number",
+          doc: "Hover delay before the menu closes, in milliseconds."
+        }
+      ],
+      trigger: [
+        %{
+          name: "id",
+          value: "string",
+          doc: "Derived from the root id. The hook points the menu's `aria-labelledby` at it."
+        },
+        %{
+          name: "type",
+          value: "button",
+          doc: "Prevents the default trigger from submitting an enclosing form."
+        },
+        %{name: "[data-part]", value: "trigger", doc: "Identifies the trigger element."},
+        %{
+          name: "[data-dropdown-trigger]",
+          value: "boolean",
+          doc:
+            "Present on the default trigger. Use it to style the built-in trigger without touching a custom one."
+        },
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc: "Current open/closed state, applied by the hook."
+        },
+        %{
+          name: "[data-focus-ring]",
+          value: "boolean",
+          doc:
+            "Present while the menu is open after a keyboard open. The trigger keeps its focus ring after focus moves into the menu."
+        },
+        %{
+          name: "aria-haspopup",
+          value: "menu",
+          doc: "Tells assistive technology that the trigger opens a menu."
+        },
+        %{name: "aria-expanded", value: "true | false", doc: "Whether the menu is open."},
+        %{
+          name: "aria-controls",
+          value: "string",
+          doc: "The ID of the menu content, applied by the hook."
+        }
+      ],
+      indicator: [
+        %{
+          name: "[data-part]",
+          value: "indicator",
+          doc: "The default trigger's trailing chevron. Hidden from assistive technology."
+        },
+        %{name: "aria-hidden", value: "true", doc: "The chevron is decorative."}
+      ],
+      content: [
+        %{name: "id", value: "string", doc: "Menu element ID, derived from the root id."},
+        %{name: "role", value: "menu", doc: "Exposes the menu collection role."},
+        %{
+          name: "aria-labelledby",
+          value: "string",
+          doc: "The trigger ID, so the menu borrows the trigger's accessible name."
+        },
+        %{
+          name: "tabindex",
+          value: "-1",
+          doc: "Lets the menu receive focus when it has no enabled item."
+        },
+        %{
+          name: "popover",
+          value: "manual",
+          doc: "Renders the menu in the top layer; the hook shows and hides it explicitly."
+        },
+        %{name: "[data-part]", value: "content", doc: "Identifies the menu element."},
+        %{
+          name: "[data-dropdown-content]",
+          value: "boolean",
+          doc: "Presence hook for the menu element, used by the styled layer."
+        },
+        %{
+          name: "[data-elevation]",
+          value: "boolean",
+          doc: "Presence hook that applies the shared raised-surface trim and elevation."
+        },
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc:
+            "Current open/closed state, managed by the hook. The menu joins the open state only after it has been positioned."
+        },
+        %{
+          name: "[data-side]",
+          value: "\"top\" | \"bottom\" | \"left\" | \"right\"",
+          doc:
+            "The resolved side after collision handling, published by the hook. It can differ from `placement` when the menu flips."
+        },
+        %{
+          name: "[data-align]",
+          value: "\"start\" | \"center\" | \"end\"",
+          doc: "The resolved alignment after collision handling, published by the hook."
+        }
+      ],
+      arrow: [
+        %{
+          name: "[data-part]",
+          value: "arrow",
+          doc: "Identifies the arrow element. Rendered only when `arrow` is set."
+        },
+        %{name: "aria-hidden", value: "true", doc: "The arrow is decorative."}
+      ],
+      list: [
+        %{
+          name: "[data-part]",
+          value: "list",
+          doc:
+            "The scrollable list inside the menu surface. `max_height` caps its height, so the arrow stays outside the scroll area."
+        },
+        %{
+          name: "style",
+          value: "string",
+          doc: "The `--fl-dropdown-max-height` cap, rendered when `max_height` is set."
+        }
+      ],
+      submenu: [
+        %{name: "id", value: "string", doc: "The submenu DOM id, from the `:submenu` slot."},
+        %{name: "role", value: "menu", doc: "Exposes the nested menu collection role."},
+        %{
+          name: "aria-labelledby",
+          value: "string",
+          doc: "The ID of the `dropdown_sub` trigger that opened the submenu."
+        },
+        %{
+          name: "tabindex",
+          value: "-1",
+          doc: "Lets the submenu receive focus when it has no enabled item."
+        },
+        %{name: "popover", value: "manual", doc: "Renders the submenu in the top layer."},
+        %{name: "[data-part]", value: "submenu", doc: "Identifies a nested menu element."},
+        %{
+          name: "[data-dropdown-submenu]",
+          value: "boolean",
+          doc: "Presence hook for a nested menu, used by the styled layer."
+        },
+        %{
+          name: "[data-elevation]",
+          value: "boolean",
+          doc: "Presence hook that applies the shared raised-surface trim and elevation."
+        },
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc: "Current open/closed state of the submenu, managed by the hook."
+        }
+      ]
+    ],
+    states: [
+      {"open", attr: "[data-state]", value: "open", doc: "The dropdown is open."},
+      {"closed", attr: "[data-state]", value: "closed", doc: "The dropdown is closed."},
+      {"submenu-open",
+       attr: "[data-state]", value: "open", part: :submenu, doc: "A submenu is open."},
+      {"keyboard",
+       selector: "[data-element=\"dropdown\"] > [data-part=\"trigger\"][data-focus-ring]",
+       doc:
+         "The trigger keeps its focus ring because the open menu was activated from the keyboard."}
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -135,258 +347,6 @@ defmodule FlintUI.Base.Dropdown do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Unique component DOM id. Generated when `id` is omitted."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: "FlintUI.Dropdown",
-          description: "The JS hook that positions the menu, manages focus, and dismisses it."
-        },
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "dropdown",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the root element."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "Current open/closed state, managed by the hook."
-        },
-        %Meta.PartAttr{
-          name: "[data-placement]",
-          value: ~s("top" | "bottom" | "left" | "right"),
-          description: "Preferred side of the trigger, from the `placement` attribute."
-        },
-        %Meta.PartAttr{
-          name: "[data-align]",
-          value: ~s("start" | "center" | "end"),
-          description: "Preferred alignment along the side, from the `align` attribute."
-        },
-        %Meta.PartAttr{
-          name: "[data-offset]",
-          value: "number",
-          description: "Gap between the trigger and the menu, in pixels."
-        },
-        %Meta.PartAttr{
-          name: "[data-open-on-hover]",
-          value: "boolean",
-          description: "Present when the menu may open on hover."
-        },
-        %Meta.PartAttr{
-          name: "[data-open-delay]",
-          value: "number",
-          description: "Hover delay before the menu opens, in milliseconds."
-        },
-        %Meta.PartAttr{
-          name: "[data-close-delay]",
-          value: "number",
-          description: "Hover delay before the menu closes, in milliseconds."
-        }
-      ],
-      trigger: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description:
-            "Derived from the root id. The hook points the menu's `aria-labelledby` at it."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: "button",
-          description: "Prevents the default trigger from submitting an enclosing form."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "trigger",
-          description: "Identifies the trigger element."
-        },
-        %Meta.PartAttr{
-          name: "[data-dropdown-trigger]",
-          value: "boolean",
-          description:
-            "Present on the default trigger. Use it to style the built-in trigger without touching a custom one."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "Current open/closed state, applied by the hook."
-        },
-        %Meta.PartAttr{
-          name: "[data-focus-ring]",
-          value: "boolean",
-          description:
-            "Present while the menu is open after a keyboard open. The trigger keeps its focus ring after focus moves into the menu."
-        },
-        %Meta.PartAttr{
-          name: "aria-haspopup",
-          value: "menu",
-          description: "Tells assistive technology that the trigger opens a menu."
-        },
-        %Meta.PartAttr{
-          name: "aria-expanded",
-          value: "true | false",
-          description: "Whether the menu is open."
-        },
-        %Meta.PartAttr{
-          name: "aria-controls",
-          value: "string",
-          description: "The ID of the menu content, applied by the hook."
-        }
-      ],
-      indicator: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "indicator",
-          description: "The default trigger's trailing chevron. Hidden from assistive technology."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The chevron is decorative."
-        }
-      ],
-      content: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Menu element ID, derived from the root id."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "menu",
-          description: "Exposes the menu collection role."
-        },
-        %Meta.PartAttr{
-          name: "aria-labelledby",
-          value: "string",
-          description: "The trigger ID, so the menu borrows the trigger's accessible name."
-        },
-        %Meta.PartAttr{
-          name: "tabindex",
-          value: "-1",
-          description: "Lets the menu receive focus when it has no enabled item."
-        },
-        %Meta.PartAttr{
-          name: "popover",
-          value: "manual",
-          description:
-            "Renders the menu in the top layer; the hook shows and hides it explicitly."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "content",
-          description: "Identifies the menu element."
-        },
-        %Meta.PartAttr{
-          name: "[data-dropdown-content]",
-          value: "boolean",
-          description: "Presence hook for the menu element, used by the styled layer."
-        },
-        %Meta.PartAttr{
-          name: "[data-elevation]",
-          value: "boolean",
-          description: "Presence hook that applies the shared raised-surface trim and elevation."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description:
-            "Current open/closed state, managed by the hook. The menu joins the open state only after it has been positioned."
-        },
-        %Meta.PartAttr{
-          name: "[data-side]",
-          value: ~s("top" | "bottom" | "left" | "right"),
-          description:
-            "The resolved side after collision handling, published by the hook. It can differ from `placement` when the menu flips."
-        },
-        %Meta.PartAttr{
-          name: "[data-align]",
-          value: ~s("start" | "center" | "end"),
-          description: "The resolved alignment after collision handling, published by the hook."
-        }
-      ],
-      arrow: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "arrow",
-          description: "Identifies the arrow element. Rendered only when `arrow` is set."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The arrow is decorative."
-        }
-      ],
-      list: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "list",
-          description:
-            "The scrollable list inside the menu surface. `max_height` caps its height, so the arrow stays outside the scroll area."
-        }
-      ],
-      submenu: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The submenu DOM id, from the `:submenu` slot."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "menu",
-          description: "Exposes the nested menu collection role."
-        },
-        %Meta.PartAttr{
-          name: "aria-labelledby",
-          value: "string",
-          description: "The ID of the `dropdown_sub` trigger that opened the submenu."
-        },
-        %Meta.PartAttr{
-          name: "tabindex",
-          value: "-1",
-          description: "Lets the submenu receive focus when it has no enabled item."
-        },
-        %Meta.PartAttr{
-          name: "popover",
-          value: "manual",
-          description: "Renders the submenu in the top layer."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "submenu",
-          description: "Identifies a nested menu element."
-        },
-        %Meta.PartAttr{
-          name: "[data-dropdown-submenu]",
-          value: "boolean",
-          description: "Presence hook for a nested menu, used by the styled layer."
-        },
-        %Meta.PartAttr{
-          name: "[data-elevation]",
-          value: "boolean",
-          description: "Presence hook that applies the shared raised-surface trim and elevation."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "Current open/closed state of the submenu, managed by the hook."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -460,33 +420,6 @@ defmodule FlintUI.Base.Dropdown do
   end
 
   @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "open",
-        description: "The dropdown is open.",
-        selector: ~s([data-element="dropdown"][data-state="open"])
-      },
-      %Meta.State{
-        name: "closed",
-        description: "The dropdown is closed.",
-        selector: ~s([data-element="dropdown"][data-state="closed"])
-      },
-      %Meta.State{
-        name: "submenu-open",
-        description: "A submenu is open.",
-        selector: ~s([data-element="dropdown"] [data-part="submenu"][data-state="open"])
-      },
-      %Meta.State{
-        name: "keyboard",
-        description:
-          "The trigger keeps its focus ring because the open menu was activated from the keyboard.",
-        selector: ~s([data-element="dropdown"] > [data-part="trigger"][data-focus-ring])
-      }
-    ]
-  end
-
-  @impl true
   def build_attrs(assigns) do
     id = assigns.id || FlintUI.API.use_id("fl-dropdown")
     trigger_id = "#{id}-trigger"
@@ -553,77 +486,108 @@ defmodule FlintUI.Base.Dropdown do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :id, :string,
-    default: nil,
-    doc:
-      "The DOM id. Generated when omitted; pass one only when you need a stable handle from your own CSS or JS, such as targeting the dropdown with `open_dropdown/2`."
-
-  attr :label, :string,
-    default: nil,
-    doc:
-      "The text of the default trigger. Ignored when the `:trigger` slot is given. Provide one of the two so the trigger has an accessible name."
-
-  attr :placement, :string,
-    default: "bottom",
-    values: ~w(top bottom left right),
-    doc:
-      "Preferred side of the trigger. The menu flips to the opposite side when it does not fit."
-
-  attr :align, :string,
-    default: "start",
-    values: ~w(start center end),
-    doc:
-      "Preferred alignment along the side. The menu shifts to stay inside the viewport. Menus default to `start` so items line up with the trigger."
-
-  attr :offset, :integer,
-    default: 4,
-    doc:
-      "Gap between the trigger and the menu, in pixels. When `arrow` is set, `--fl-dropdown-arrow-gap` is added on top of this gap so the arrow keeps its clearance."
-
-  attr :arrow, :boolean,
-    default: false,
-    doc:
-      "Whether to render the arrow pointing at the trigger. The arrow needs room, so the theme's `--fl-dropdown-arrow-gap` is added to `offset`."
-
-  attr :max_height, :integer,
-    default: nil,
-    doc:
-      "Maximum height of the menu in pixels. The menu scrolls when its content is taller. Leave it unset to let the menu grow with its content."
-
-  attr :open_on_hover, :boolean,
-    default: false,
-    doc:
-      "Whether the menu may open on hover. When `false`, it opens only on click, `Enter`, `Space`, `ArrowDown`, `ArrowUp`, or a JS command."
-
-  attr :open_delay, :integer,
-    default: 100,
-    doc:
-      "Hover delay before the menu opens, in milliseconds. Requires `open_on_hover`. Submenus share it, so it is the hover intent delay for both."
-
-  attr :close_delay, :integer,
-    default: 0,
-    doc:
-      "Hover delay before the menu closes, in milliseconds. Requires `open_on_hover`. The hook always waits at least 150 ms so the pointer can cross the gap between the trigger and the menu."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block,
-    required: true,
-    doc: "The menu content: items, groups, headers, and separators."
-
-  slot :trigger,
-    doc:
-      "A custom trigger. Render a button and spread the provided attributes onto it. Overrides `label`."
-
-  slot :submenu,
-    doc:
-      "A submenu linked by id. Point a `DropdownSub` at it with `menu`, and render its items in this slot." do
-    attr :id, :string,
-      required: true,
-      doc: "The DOM id the matching `DropdownSub` references with `menu`."
-  end
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :id,
+        type: :string,
+        default: nil,
+        doc:
+          "The DOM id. Generated when omitted; pass one only when you need a stable handle from your own CSS or JS, such as targeting the dropdown with `open_dropdown/2`."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc:
+          "The text of the default trigger. Ignored when the `:trigger` slot is given. Provide one of the two so the trigger has an accessible name."
+      },
+      %{
+        name: :placement,
+        type: :string,
+        default: "bottom",
+        values: ~w(top bottom left right),
+        doc:
+          "Preferred side of the trigger. The menu flips to the opposite side when it does not fit."
+      },
+      %{
+        name: :align,
+        type: :string,
+        default: "start",
+        values: ~w(start center end),
+        doc:
+          "Preferred alignment along the side. The menu shifts to stay inside the viewport. Menus default to `start` so items line up with the trigger."
+      },
+      %{
+        name: :offset,
+        type: :integer,
+        default: 4,
+        doc:
+          "Gap between the trigger and the menu, in pixels. When `arrow` is set, `--fl-dropdown-arrow-gap` is added on top of this gap so the arrow keeps its clearance."
+      },
+      %{
+        name: :arrow,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether to render the arrow pointing at the trigger. The arrow needs room, so the theme's `--fl-dropdown-arrow-gap` is added to `offset`."
+      },
+      %{
+        name: :max_height,
+        type: :integer,
+        default: nil,
+        doc:
+          "Maximum height of the menu in pixels. The menu scrolls when its content is taller. Leave it unset to let the menu grow with its content."
+      },
+      %{
+        name: :open_on_hover,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the menu may open on hover. When `false`, it opens only on click, `Enter`, `Space`, `ArrowDown`, `ArrowUp`, or a JS command."
+      },
+      %{
+        name: :open_delay,
+        type: :integer,
+        default: 100,
+        doc:
+          "Hover delay before the menu opens, in milliseconds. Requires `open_on_hover`. Submenus share it, so it is the hover intent delay for both."
+      },
+      %{
+        name: :close_delay,
+        type: :integer,
+        default: 0,
+        doc:
+          "Hover delay before the menu closes, in milliseconds. Requires `open_on_hover`. The hook always waits at least 150 ms so the pointer can cross the gap between the trigger and the menu."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{
+        name: :inner_block,
+        required: true,
+        doc: "The menu content: items, groups, headers, and separators."
+      },
+      %{
+        name: :trigger,
+        doc:
+          "A custom trigger. Render a button and spread the provided attributes onto it. Overrides `label`."
+      },
+      %{
+        name: :submenu,
+        doc:
+          "A submenu linked by id. Point a `DropdownSub` at it with `menu`, and render its items in this slot.",
+        attrs: [
+          %{
+            name: :id,
+            type: :string,
+            required: true,
+            doc: "The DOM id the matching `DropdownSub` references with `menu`."
+          }
+        ]
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do
@@ -672,7 +636,7 @@ defmodule FlintUI.Base.Dropdown do
 
   The command targets the dropdown root:
 
-      <button phx-click={FlintUI.open_dropdown("account-menu")}>Open</button>
+      <button phx-click={FlintUI.Base.open_dropdown("account-menu")}>Open</button>
   """
   def open_dropdown(target \\ %JS{}, id) do
     FlintUI.Command.dispatch(target, :dropdown, id, :open)

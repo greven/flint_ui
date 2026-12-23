@@ -26,6 +26,8 @@
     "./sound": {
       "types": "./priv/static/sound.d.ts",
       "import": "./priv/static/flint-sound.js"
-    }
+    },
+    "./flint.css": "./priv/static/flint.css",
+    "./flint-utilities.css": "./priv/static/flint-utilities.css"
   }
 }

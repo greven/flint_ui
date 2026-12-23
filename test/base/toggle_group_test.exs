@@ -3,10 +3,11 @@ defmodule FlintUI.Base.ToggleGroupTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def single(assigns) do
       ~H"""
@@ -67,6 +68,42 @@ defmodule FlintUI.Base.ToggleGroupTest do
       >
         <:toggle value="a" label="A" icon="lucide-a" class="opt-a" />
         <:toggle value="b" aria_label="Option B" disabled />
+      </.toggle_group>
+      """
+    end
+
+    def item_disabled(assigns) do
+      ~H"""
+      <.toggle_group id="align" label="Alignment" value="left">
+        <:toggle value="left" label="Left" />
+        <:toggle value="center" label="Center" disabled />
+      </.toggle_group>
+      """
+    end
+
+    def all_pressed(assigns) do
+      ~H"""
+      <.toggle_group id="format" label="Formatting" multiple value={["bold", "italic"]}>
+        <:toggle value="bold" label="Bold" />
+        <:toggle value="italic" label="Italic" />
+      </.toggle_group>
+      """
+    end
+
+    def disabled_with_name(assigns) do
+      ~H"""
+      <.toggle_group id="align" name="align" value="left" disabled>
+        <:toggle value="left" label="Left" />
+        <:toggle value="center" label="Center" />
+      </.toggle_group>
+      """
+    end
+
+    def with_form(assigns) do
+      ~H"""
+      <.toggle_group id="align" name="align" value="left" form="profile">
+        <:toggle value="left" label="Left" />
+        <:toggle value="center" label="Center" />
       </.toggle_group>
       """
     end
@@ -155,5 +192,68 @@ defmodule FlintUI.Base.ToggleGroupTest do
     assert TestDOM.count(document, ~s(#{item_sel("a")} [data-element="icon"])) == 1
     assert TestDOM.attr(document, item_sel("b"), "aria-label") == "Option B"
     assert TestDOM.attr(document, item_sel("b"), "data-disabled") == ""
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # The root always renders class={@class} (empty while unset) and the item
+    # class mirrors the slot's class prop: both mirror public props.
+    scenarios = [
+      {&TestComponent.unselected/1, ["class"]},
+      {&TestComponent.single/1, ["class"]},
+      {&TestComponent.multiple/1, ["class"]},
+      {&TestComponent.with_name/1, ["class"]},
+      {&TestComponent.multiple_with_name/1, ["class"]},
+      {&TestComponent.configured/1, ["class"]},
+      {&TestComponent.item_disabled/1, ["class"]},
+      {&TestComponent.all_pressed/1, ["class"]},
+      # the hidden input's disabled mirrors the group's disabled prop
+      {&TestComponent.disabled_with_name/1, ["class", "disabled"]},
+      # the hidden input's form passes through :rest
+      {&TestComponent.with_form/1, ["class", "form"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.ToggleGroup, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    toggle_group = FlintUI.Base.ToggleGroup
+
+    default = render(&TestComponent.unselected/1)
+    PartsContract.assert_state(toggle_group, default, "on", false)
+    PartsContract.assert_state(toggle_group, default, "disabled", false)
+    PartsContract.assert_state(toggle_group, default, "item-disabled", false)
+
+    # one item on, one off
+    selected = render(&TestComponent.with_name/1)
+    PartsContract.assert_state(toggle_group, selected, "on")
+    PartsContract.assert_state(toggle_group, selected, "off")
+    PartsContract.assert_state(toggle_group, selected, "disabled", false)
+    PartsContract.assert_state(toggle_group, selected, "item-disabled", false)
+
+    # only the underline option is off
+    multiple = render(&TestComponent.multiple/1)
+    PartsContract.assert_state(toggle_group, multiple, "off")
+    PartsContract.assert_state(toggle_group, multiple, "disabled", false)
+    PartsContract.assert_state(toggle_group, multiple, "item-disabled", false)
+
+    # every option is pressed, so none is off
+    all_pressed = render(&TestComponent.all_pressed/1)
+    PartsContract.assert_state(toggle_group, all_pressed, "off", false)
+    PartsContract.assert_state(toggle_group, all_pressed, "disabled", false)
+    PartsContract.assert_state(toggle_group, all_pressed, "item-disabled", false)
+
+    # one disabled option, group enabled: one on, one off, one item-disabled
+    item_disabled = render(&TestComponent.item_disabled/1)
+    PartsContract.assert_state(toggle_group, item_disabled, "on")
+    PartsContract.assert_state(toggle_group, item_disabled, "off")
+    PartsContract.assert_state(toggle_group, item_disabled, "item-disabled")
+    PartsContract.assert_state(toggle_group, item_disabled, "disabled", false)
+
+    group_disabled = render(&TestComponent.configured/1)
+    PartsContract.assert_state(toggle_group, group_disabled, "disabled")
+    PartsContract.assert_state(toggle_group, group_disabled, "on", false)
   end
 end

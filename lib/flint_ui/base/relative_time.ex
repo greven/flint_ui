@@ -89,6 +89,30 @@ defmodule FlintUI.Base.RelativeTime do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "relative_time", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc: "The native `time` element that carries the timestamp and the phrase."
+        },
+        %{
+          name: "datetime",
+          value: "string",
+          doc: "The canonical ISO 8601 timestamp derived from `at`."
+        },
+        %{
+          name: "lang",
+          value: "string",
+          doc:
+            "The locale passed to the formatter, when `locale` is set. A `lang` attribute from the global attributes is used when it is not."
+        }
+      ]
+    ]
+  ]
+
   alias FlintUI.Format.RelativeTime
 
   @formats %{"long" => :long, "short" => :short, "narrow" => :narrow}
@@ -105,35 +129,6 @@ defmodule FlintUI.Base.RelativeTime do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "relative_time",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "The native `time` element that carries the timestamp and the phrase."
-        },
-        %Meta.PartAttr{
-          name: "datetime",
-          value: "string",
-          description: "The canonical ISO 8601 timestamp derived from `at`."
-        },
-        %Meta.PartAttr{
-          name: "lang",
-          value: "string",
-          description:
-            "The locale passed to the formatter, when `locale` is set. A `lang` attribute from the global attributes is used when it is not."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def build_attrs(_assigns) do
     %{
       root: %{
@@ -145,38 +140,58 @@ defmodule FlintUI.Base.RelativeTime do
 
   @doc false
 
-  attr :at, :any,
-    required: true,
-    doc:
-      "The timestamp as a `DateTime`, `NaiveDateTime`, `Date`, or ISO 8601 string. Naive values are treated as UTC; a `Date` is midnight UTC."
-
-  attr :now, :any,
-    default: nil,
-    doc:
-      "The instant the phrase is relative to, as a `DateTime`, `NaiveDateTime`, `Date`, or ISO 8601 string. Defaults to `DateTime.utc_now()`; pass it for deterministic output."
-
-  attr :format, :string,
-    values: ~w(long short narrow),
-    default: "long",
-    doc:
-      "The phrase style: `long` (`3 hours ago`), `short` (`3 hr. ago`), or `narrow` (`3h ago`)."
-
-  attr :numeric, :string,
-    values: ~w(auto always),
-    default: "auto",
-    doc:
-      "`auto` uses named forms such as `yesterday` and `last week` where they exist; `always` always renders a number."
-
-  attr :locale, :string,
-    default: nil,
-    doc:
-      "The locale passed to a configured formatter and rendered as `lang`. The built-in formatter is English and ignores it."
-
-  attr :class, :any, default: nil, doc: "Additional classes for the `time` element."
-
-  attr :rest, :global, doc: "Additional HTML attributes, rendered on the `time` element."
-
-  attr :flint_parts, :map, default: nil, doc: false
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :at,
+        type: :any,
+        required: true,
+        doc:
+          "The timestamp as a `DateTime`, `NaiveDateTime`, `Date`, or ISO 8601 string. Naive values are treated as UTC; a `Date` is midnight UTC."
+      },
+      %{
+        name: :now,
+        type: :any,
+        default: nil,
+        doc:
+          "The instant the phrase is relative to, as a `DateTime`, `NaiveDateTime`, `Date`, or ISO 8601 string. Defaults to `DateTime.utc_now()`; pass it for deterministic output."
+      },
+      %{
+        name: :format,
+        type: :string,
+        values: ~w(long short narrow),
+        default: "long",
+        doc:
+          "The phrase style: `long` (`3 hours ago`), `short` (`3 hr. ago`), or `narrow` (`3h ago`)."
+      },
+      %{
+        name: :numeric,
+        type: :string,
+        values: ~w(auto always),
+        default: "auto",
+        doc:
+          "`auto` uses named forms such as `yesterday` and `last week` where they exist; `always` always renders a number."
+      },
+      %{
+        name: :locale,
+        type: :string,
+        default: nil,
+        doc:
+          "The locale passed to a configured formatter and rendered as `lang`. The built-in formatter is English and ignores it."
+      },
+      %{
+        name: :class,
+        type: :any,
+        default: nil,
+        doc: "Additional classes for the `time` element."
+      },
+      %{
+        name: :rest,
+        type: :global,
+        doc: "Additional HTML attributes, rendered on the `time` element."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do

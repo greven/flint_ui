@@ -3,10 +3,11 @@ defmodule FlintUI.Base.ModalTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -103,5 +104,36 @@ defmodule FlintUI.Base.ModalTest do
 
     assert TestDOM.text(document, ~s([data-part="close"])) |> String.trim() == "x"
     assert TestDOM.count(document, ~s([data-part="close"] #custom-close)) == 1
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # The built-in close button is a nested FlintUI.Base.close_button: its
+    # `type` and `aria-label` (from `close_label`) are its own contract.
+    close_button_attrs = ["type", "aria-label"]
+
+    scenarios = [
+      {&TestComponent.default/1, close_button_attrs},
+      {&TestComponent.opened/1, []},
+      {&TestComponent.named/1, close_button_attrs},
+      {&TestComponent.custom_close/1, close_button_attrs}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Modal, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    modal = FlintUI.Base.Modal
+
+    default = render(&TestComponent.default/1)
+    PartsContract.assert_state(modal, default, "closed")
+    PartsContract.assert_state(modal, default, "open", false)
+
+    # The hook owns the open state; the server always renders the dialog closed.
+    opened = render(&TestComponent.opened/1)
+    PartsContract.assert_state(modal, opened, "closed")
+    PartsContract.assert_state(modal, opened, "open", false)
   end
 end

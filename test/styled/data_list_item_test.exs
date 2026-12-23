@@ -7,8 +7,8 @@ defmodule FlintUI.Styled.DataListItemTest do
       def defaults(assigns) do
         ~H"""
         <.data_list_item class="custom" data-testid="row">
-          <FlintUI.data_list_item_label>Name</FlintUI.data_list_item_label>
-          <FlintUI.data_list_item_value>John Doe</FlintUI.data_list_item_value>
+          <FlintUI.Base.data_list_item_label>Name</FlintUI.Base.data_list_item_label>
+          <FlintUI.Base.data_list_item_value>John Doe</FlintUI.Base.data_list_item_value>
         </.data_list_item>
         """
       end
@@ -16,8 +16,8 @@ defmodule FlintUI.Styled.DataListItemTest do
       def vertical(assigns) do
         ~H"""
         <.data_list_item orientation="vertical">
-          <FlintUI.data_list_item_label>Name</FlintUI.data_list_item_label>
-          <FlintUI.data_list_item_value>John Doe</FlintUI.data_list_item_value>
+          <FlintUI.Base.data_list_item_label>Name</FlintUI.Base.data_list_item_label>
+          <FlintUI.Base.data_list_item_value>John Doe</FlintUI.Base.data_list_item_value>
         </.data_list_item>
         """
       end
@@ -25,8 +25,8 @@ defmodule FlintUI.Styled.DataListItemTest do
       def label_end(assigns) do
         ~H"""
         <.data_list_item label_position="end">
-          <FlintUI.data_list_item_label>Name</FlintUI.data_list_item_label>
-          <FlintUI.data_list_item_value>John Doe</FlintUI.data_list_item_value>
+          <FlintUI.Base.data_list_item_label>Name</FlintUI.Base.data_list_item_label>
+          <FlintUI.Base.data_list_item_value>John Doe</FlintUI.Base.data_list_item_value>
         </.data_list_item>
         """
       end

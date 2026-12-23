@@ -1,15 +1,11 @@
 defmodule FlintUI.Styled.Size do
   @moduledoc """
-  Size helpers for generated wrappers.
+  Size helpers for the styled components.
 
-  This is **generated-code API**: the styled wrappers emitted by `mix flint.add`
-  call these functions at runtime, so an already generated wrapper depends on
-  their names and signatures. Treat them as public and add rather than rename
-  or change arity; doing so requires bumping `FlintUI.Generator.wrapper_api/0`
-  so `mix flint.update` can refresh existing wrappers.
-
-  The implementation, including how a numeric size becomes a `rem` value, is
-  not frozen.
+  These helpers are called by the styled components compiled into
+  `FlintUI.Styled` (and by components ejected with `mix flint.add`), so treat
+  their names and arities as public API. The implementation, including how a
+  numeric size becomes a `rem` value, is internal.
   """
 
   @scale ~w(xs sm md lg xl)

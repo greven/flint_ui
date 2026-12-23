@@ -3,10 +3,11 @@ defmodule FlintUI.Base.IndicatorTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def with_label(assigns) do
       ~H"""
@@ -90,5 +91,19 @@ defmodule FlintUI.Base.IndicatorTest do
     assert TestDOM.attr(document, @badge, "role") == "status"
     assert TestDOM.attr(document, @badge, "aria-label") == "3 unread messages"
     assert TestDOM.attr(document, @badge, "aria-hidden") == nil
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.with_label/1, []},
+      {&TestComponent.dot/1, []},
+      {&TestComponent.labelled_badge/1, []},
+      {&TestComponent.status_badge/1, []}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Indicator, document, ignore: ignore)
+    end
   end
 end

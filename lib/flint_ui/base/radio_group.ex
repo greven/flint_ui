@@ -47,6 +47,97 @@ defmodule FlintUI.Base.RadioGroup do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "radio_group", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc: "Identifies the group root, rendered as a native `fieldset`."
+        },
+        %{
+          name: "[data-disabled]",
+          value: "boolean",
+          doc: "Present when the whole group is disabled."
+        },
+        %{
+          name: "[data-invalid]",
+          value: "boolean",
+          doc: "Present when the group has at least one error."
+        },
+        %{name: "[data-required]", value: "boolean", doc: "Present when the group is required."},
+        %{
+          name: "aria-required",
+          value: "\"true\"",
+          doc: "Set when the group is required; mirrored on the native radios."
+        },
+        %{
+          name: "aria-invalid",
+          value: "\"true\"",
+          doc: "Set when the group has at least one error."
+        },
+        %{
+          name: "aria-describedby",
+          value: "string",
+          doc: "The description and error message ids, appended to a caller-supplied value."
+        }
+      ],
+      label: [
+        %{
+          name: "[data-part]",
+          value: "label",
+          doc: "The group label, rendered as a native `legend`."
+        }
+      ],
+      options: [
+        %{
+          name: "[data-part]",
+          value: "options",
+          doc: "The wrapper that lays out the radio options."
+        }
+      ],
+      description: [
+        %{
+          name: "[data-part]",
+          value: "description",
+          doc: "Explanatory text shown below the label and exposed through `aria-describedby`."
+        },
+        %{name: "id", value: "string", doc: "The description id, derived from the group id."}
+      ],
+      error: [
+        %{
+          name: "[data-part]",
+          value: "error",
+          doc:
+            "One group error message. Each message carries its own id and is exposed through `aria-describedby`."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The error id, derived from the group id and the message index."
+        }
+      ],
+      error_icon: [
+        %{
+          name: "[data-part]",
+          value: "error_icon",
+          doc: "The decorative warning icon that precedes each error message."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The icon is decorative; the error text carries the message."
+        }
+      ]
+    ],
+    states: [
+      {"disabled", attr: "[data-disabled]", doc: "The whole group is disabled."},
+      {"invalid", attr: "[data-invalid]", doc: "The group has at least one error."},
+      {"required", attr: "[data-required]", doc: "The group requires a selection."}
+    ]
+  ]
+
   alias FlintUI.Field
 
   @impl true
@@ -57,91 +148,6 @@ defmodule FlintUI.Base.RadioGroup do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "radio_group",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the group root, rendered as a native `fieldset`."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the whole group is disabled."
-        },
-        %Meta.PartAttr{
-          name: "[data-invalid]",
-          value: "boolean",
-          description: "Present when the group has at least one error."
-        },
-        %Meta.PartAttr{
-          name: "[data-required]",
-          value: "boolean",
-          description: "Present when the group is required."
-        }
-      ],
-      label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label",
-          description: "The group label, rendered as a native `legend`."
-        }
-      ],
-      options: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "options",
-          description: "The wrapper that lays out the radio options."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description:
-            "Explanatory text shown below the label and exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The description id, derived from the group id."
-        }
-      ],
-      error: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error",
-          description:
-            "One group error message. Each message carries its own id and is exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The error id, derived from the group id and the message index."
-        }
-      ],
-      error_icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error_icon",
-          description: "The decorative warning icon that precedes each error message."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The icon is decorative; the error text carries the message."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -158,27 +164,6 @@ defmodule FlintUI.Base.RadioGroup do
       %Meta.Keyboard{
         keys: "Arrow keys",
         description: "Move focus and selection between the options in the group."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "disabled",
-        description: "The whole group is disabled.",
-        selector: ~s([data-element="radio_group"][data-disabled])
-      },
-      %Meta.State{
-        name: "invalid",
-        description: "The group has at least one error.",
-        selector: ~s([data-element="radio_group"][data-invalid])
-      },
-      %Meta.State{
-        name: "required",
-        description: "The group requires a selection.",
-        selector: ~s([data-element="radio_group"][data-required])
       }
     ]
   end
@@ -205,75 +190,107 @@ defmodule FlintUI.Base.RadioGroup do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  # The styled wrapper puts its presentational hooks on the group root and the
-  # nested radio roots. These connectors are internal.
-  attr :root_attrs, :map, default: %{}, doc: false
-
-  attr :item_attrs, :map, default: %{}, doc: false
-
-  attr :id, :any, default: nil, doc: "The group id. Derived from `field` when omitted."
-
-  attr :name, :any,
-    doc:
-      "The form parameter name. Every option shares it and the group submits one value. Derived from `field` when omitted."
-
-  attr :label, :string, default: nil, doc: "The group label, rendered as a `legend`."
-
-  attr :value, :any,
-    doc: "The selected value. Derived from `field` when omitted; the matching option is checked."
-
-  attr :field, Phoenix.HTML.FormField,
-    doc: "A form field struct retrieved from the form, for example `@form[:plan]`."
-
-  attr :errors, :list,
-    default: [],
-    doc:
-      "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
-
-  attr :description, :string,
-    default: nil,
-    doc: "Explanatory text shown below the group label and linked with `aria-describedby`."
-
-  attr :disabled, :boolean,
-    default: false,
-    doc: "Whether the whole group is disabled."
-
-  attr :required, :boolean,
-    default: false,
-    doc: "Whether one option must be selected."
-
-  attr :class, :any, default: nil, doc: "Additional classes for the group root."
-
-  attr :rest, :global,
-    include: ~w(form),
-    doc:
-      "Additional HTML and LiveView attributes, rendered on the group root. A `form` attribute is forwarded to the options."
-
-  slot :radio,
-    required: true,
-    doc:
-      "One option in the group. The inner block, when present, replaces the default label content." do
-    attr :value, :any,
-      required: true,
-      doc: "The value submitted while this option is selected."
-
-    attr :label, :string, doc: "The option label."
-
-    attr :sublabel, :string,
-      doc: "A short qualifier shown beside the option label, such as `Recommended`."
-
-    attr :description, :string, doc: "Explanatory text shown below the option."
-
-    attr :disabled, :boolean, doc: "Whether this option alone is disabled."
-
-    attr :checked, :boolean,
-      doc:
-        "Forces this option's selected state. When omitted, a match with the group's `value` decides."
-
-    attr :class, :any, doc: "Additional classes for this option's native radio."
-  end
+  schema_attrs(:render,
+    attrs: [
+      # The styled wrapper puts its presentational hooks on the group root and the
+      # nested radio roots. These connectors are internal.
+      %{name: :root_attrs, type: :map, default: %{}, doc: false},
+      %{name: :item_attrs, type: :map, default: %{}, doc: false},
+      %{
+        name: :id,
+        type: :any,
+        default: nil,
+        doc: "The group id. Derived from `field` when omitted."
+      },
+      %{
+        name: :name,
+        type: :any,
+        doc:
+          "The form parameter name. Every option shares it and the group submits one value. Derived from `field` when omitted."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc: "The group label, rendered as a `legend`."
+      },
+      %{
+        name: :value,
+        type: :any,
+        doc:
+          "The selected value. Derived from `field` when omitted; the matching option is checked."
+      },
+      %{
+        name: :field,
+        type: Phoenix.HTML.FormField,
+        doc: "A form field struct retrieved from the form, for example `@form[:plan]`."
+      },
+      %{
+        name: :errors,
+        type: :list,
+        default: [],
+        doc:
+          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+      },
+      %{
+        name: :description,
+        type: :string,
+        default: nil,
+        doc: "Explanatory text shown below the group label and linked with `aria-describedby`."
+      },
+      %{
+        name: :disabled,
+        type: :boolean,
+        default: false,
+        doc: "Whether the whole group is disabled."
+      },
+      %{
+        name: :required,
+        type: :boolean,
+        default: false,
+        doc: "Whether one option must be selected."
+      },
+      %{name: :class, type: :any, default: nil, doc: "Additional classes for the group root."},
+      %{
+        name: :rest,
+        type: :global,
+        include: ~w(form),
+        doc:
+          "Additional HTML and LiveView attributes, rendered on the group root. A `form` attribute is forwarded to the options."
+      }
+    ],
+    slots: [
+      %{
+        name: :radio,
+        required: true,
+        doc:
+          "One option in the group. The inner block, when present, replaces the default label content.",
+        attrs: [
+          %{
+            name: :value,
+            type: :any,
+            required: true,
+            doc: "The value submitted while this option is selected."
+          },
+          %{name: :label, type: :string, doc: "The option label."},
+          %{
+            name: :sublabel,
+            type: :string,
+            doc: "A short qualifier shown beside the option label, such as `Recommended`."
+          },
+          %{name: :description, type: :string, doc: "Explanatory text shown below the option."},
+          %{name: :disabled, type: :boolean, doc: "Whether this option alone is disabled."},
+          %{
+            name: :checked,
+            type: :boolean,
+            doc:
+              "Forces this option's selected state. When omitted, a match with the group's `value` decides."
+          },
+          %{name: :class, type: :any, doc: "Additional classes for this option's native radio."}
+        ]
+      }
+    ]
+  )
 
   @impl true
   def render(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do

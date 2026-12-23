@@ -3,10 +3,11 @@ defmodule FlintUI.Base.ProgressRingTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -103,5 +104,37 @@ defmodule FlintUI.Base.ProgressRingTest do
 
     active = TestDOM.query(document, ~s([data-part="step"][data-active]))
     assert LazyHTML.text(active) |> String.trim() == "Migrating"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # `class` mirrors the public prop; HEEx renders it even when empty.
+    scenarios = [
+      {&TestComponent.default/1, ["class"]},
+      {&TestComponent.with_status/1, ["class"]},
+      {&TestComponent.indeterminate/1, ["class"]},
+      {&TestComponent.with_steps/1, ["class"]},
+      {&TestComponent.clamped/1, ["class"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.ProgressRing, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    ring = FlintUI.Base.ProgressRing
+
+    default = render(&TestComponent.default/1)
+    PartsContract.assert_state(ring, default, "indeterminate", false)
+    PartsContract.assert_state(ring, default, "active step", false)
+
+    indeterminate = render(&TestComponent.indeterminate/1)
+    PartsContract.assert_state(ring, indeterminate, "indeterminate")
+    PartsContract.assert_state(ring, indeterminate, "active step", false)
+
+    steps = render(&TestComponent.with_steps/1)
+    PartsContract.assert_state(ring, steps, "active step")
+    PartsContract.assert_state(ring, steps, "indeterminate", false)
   end
 end

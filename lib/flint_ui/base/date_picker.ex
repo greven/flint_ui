@@ -148,6 +148,542 @@ defmodule FlintUI.Base.DatePicker do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "date_picker", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc: "The field root. It carries the client configuration."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The field id, derived from `field` or `name` and generated when neither is given."
+        },
+        %{
+          name: "phx-hook",
+          value: "\"FlintUI.DatePicker\"",
+          doc:
+            "Attaches the hook that opens the popup, renders the calendar, and syncs the inputs."
+        },
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc: "The popup state, managed by the hook."
+        },
+        %{
+          name: "[data-selection]",
+          value: "\"single\" | \"multiple\" | \"range\"",
+          doc: "What the picker selects."
+        },
+        %{
+          name: "[data-values]",
+          value: "JSON array",
+          doc: "The selected ISO dates, used by the hook to reconcile with the server."
+        },
+        %{
+          name: "[data-filled]",
+          value: "boolean",
+          doc: "Present when at least one date is selected."
+        },
+        %{
+          name: "[data-invalid]",
+          value: "boolean",
+          doc: "Present when the field has at least one error."
+        },
+        %{name: "[data-disabled]", value: "boolean", doc: "Present when the picker is disabled."},
+        %{
+          name: "[data-readonly]",
+          value: "boolean",
+          doc: "Present when the picker is read-only."
+        },
+        %{name: "[data-required]", value: "boolean", doc: "Present when the picker is required."},
+        %{
+          name: "[data-format]",
+          value: "\"short\" | \"medium\" | \"long\" | \"full\"",
+          doc: "The trigger label format, read by the hook."
+        },
+        %{
+          name: "[data-range-separator]",
+          value: "string",
+          doc: "The text between the two formatted dates in a range."
+        },
+        %{
+          name: "[data-count-label]",
+          value: "string",
+          doc: "The multiple-selection summary, with `%{count}` replaced."
+        },
+        %{
+          name: "[data-placeholder]",
+          value: "string",
+          doc: "The empty-state text."
+        },
+        %{
+          name: "[data-close-on-select]",
+          value: "\"true\" | \"false\"",
+          doc: "Whether picking a date closes the popup."
+        },
+        %{
+          name: "[data-disabled-dates]",
+          value: "JSON array",
+          doc: "The disabled-date patterns, read by the hook."
+        },
+        %{
+          name: "[data-placement]",
+          value: "\"top\" | \"bottom\" | \"left\" | \"right\"",
+          doc: "The preferred popup side."
+        },
+        %{
+          name: "[data-align]",
+          value: "\"start\" | \"center\" | \"end\"",
+          doc: "The preferred alignment along the popup side."
+        },
+        %{
+          name: "[data-offset]",
+          value: "number",
+          doc: "The gap between the control and the popup, in pixels."
+        },
+        %{
+          name: "[data-month]",
+          value: "string",
+          doc: "The initial displayed month as `YYYY-MM`, when set."
+        },
+        %{name: "[data-locale]", value: "string", doc: "The locale, when one is set."},
+        %{
+          name: "lang",
+          value: "string",
+          doc: "The locale rendered as the document language, when set."
+        },
+        %{
+          name: "[data-week-start]",
+          value: "1..7",
+          doc: "The first day of the week, when set."
+        },
+        %{
+          name: "[data-today]",
+          value: "string",
+          doc: "The highlighted day as `YYYY-MM-DD`, when set."
+        },
+        %{name: "[data-min]", value: "string", doc: "The earliest selectable date, when set."},
+        %{name: "[data-max]", value: "string", doc: "The latest selectable date, when set."},
+        %{
+          name: "[data-indicator-position]",
+          value: "\"left\" | \"right\"",
+          doc: "Which side of the field shows the calendar icon."
+        },
+        %{
+          name: "[data-number-of-months]",
+          value: "1..4",
+          doc: "The number of consecutive day-view months shown in the popup."
+        },
+        %{
+          name: "[data-week-numbers]",
+          value: "boolean",
+          doc: "Present when the popup calendar shows ISO-8601 week numbers."
+        },
+        %{
+          name: "[data-weekday-format]",
+          value: "short | narrow | two_letter | long",
+          doc: "How weekday header labels in the popup calendar are abbreviated."
+        },
+        %{name: "[data-name]", value: "string", doc: "The form parameter name, when set."},
+        %{
+          name: "[data-end-name]",
+          value: "string",
+          doc: "The range end form parameter name, when set."
+        },
+        %{
+          name: "[data-form]",
+          value: "string",
+          doc: "The form id for the hidden inputs, when set."
+        },
+        %{
+          name: "[data-on-change]",
+          value: "string",
+          doc: "The server event pushed on a complete selection change, when set."
+        },
+        %{
+          name: "[data-clearable]",
+          value: "boolean",
+          doc: "Present when the clear button renders."
+        },
+        %{
+          name: "[data-hide-outside-days]",
+          value: "boolean",
+          doc: "Present when adjacent-month days are hidden."
+        },
+        %{
+          name: "[data-default-view]",
+          value: "\"day\" | \"month\" | \"year\"",
+          doc: "The initial drill-down view."
+        },
+        %{
+          name: "[data-typeable]",
+          value: "boolean",
+          doc: "Present when the field is a text input instead of a button."
+        },
+        %{
+          name: "[data-input-format]",
+          value: "string",
+          doc: "The typeable input mask, when `typeable` is set."
+        },
+        %{
+          name: "[data-input-invalid]",
+          value: "boolean",
+          doc: "Present when the typed text is not a selectable date."
+        }
+      ],
+      label_group: [
+        %{
+          name: "[data-part]",
+          value: "label_group",
+          doc: "Wraps the label and its description so the label stack has its own rhythm."
+        }
+      ],
+      label: [
+        %{
+          name: "[data-part]",
+          value: "label",
+          doc: "The field label, associated with the trigger."
+        },
+        %{name: "for", value: "string", doc: "The trigger id."},
+        %{name: "id", value: "string", doc: "The label id, derived from the field id."}
+      ],
+      label_text: [
+        %{name: "[data-part]", value: "label_text", doc: "The label and sublabel row."}
+      ],
+      sublabel: [
+        %{
+          name: "[data-part]",
+          value: "sublabel",
+          doc: "A short muted qualifier shown after the label."
+        }
+      ],
+      hint: [
+        %{
+          name: "[data-part]",
+          value: "hint",
+          doc:
+            "Hint text shown inline after the label and sublabel. It stays inside the label, so it is announced with the control's name."
+        }
+      ],
+      description: [
+        %{
+          name: "[data-part]",
+          value: "description",
+          doc: "Explanatory text linked with `aria-describedby`."
+        },
+        %{name: "id", value: "string", doc: "The description id, derived from the field id."}
+      ],
+      row: [
+        %{
+          name: "[data-part]",
+          value: "row",
+          doc:
+            "The control row that holds the outer prefix and suffix around the bordered control."
+        }
+      ],
+      outer_prefix: [
+        %{
+          name: "[data-part]",
+          value: "outer_prefix",
+          doc: "Content outside the control border, before it."
+        }
+      ],
+      control: [
+        %{
+          name: "[data-part]",
+          value: "control",
+          doc: "The bordered field control, rendered as a row."
+        },
+        %{
+          name: "[data-field-control]",
+          value: "boolean",
+          doc: "Opts the control into the shared field primitive."
+        }
+      ],
+      inner_prefix: [
+        %{
+          name: "[data-part]",
+          value: "inner_prefix",
+          doc:
+            "Content inside the control before the text. On the icon side it sits inside the opener and replaces the calendar icon."
+        }
+      ],
+      trigger: [
+        %{
+          name: "[data-part]",
+          value: "trigger",
+          doc: "The button or text input at the center of the control."
+        },
+        %{
+          name: "type",
+          value: "\"button\" | \"text\"",
+          doc: "A button normally, or a text input when `typeable` is set."
+        },
+        %{name: "id", value: "string", doc: "`<field id>-trigger`; the label points at it."},
+        %{
+          name: "aria-describedby",
+          value: "string",
+          doc: "The description, help, and error message ids."
+        },
+        %{name: "aria-invalid", value: "\"true\"", doc: "Set when the field has errors."},
+        %{name: "aria-required", value: "\"true\"", doc: "Set when the field is required."},
+        %{
+          name: "aria-disabled",
+          value: "\"true\"",
+          doc: "Set when the picker is disabled or read-only."
+        },
+        %{
+          name: "aria-haspopup",
+          value: "\"dialog\"",
+          doc: "The trigger opens the popup dialog."
+        },
+        %{
+          name: "aria-expanded",
+          value: "\"true\" | \"false\"",
+          doc: "The popup state, managed by the hook."
+        },
+        %{name: "aria-controls", value: "string", doc: "The popup content id."}
+      ],
+      value: [
+        %{
+          name: "[data-part]",
+          value: "value",
+          doc: "The formatted selection, or the placeholder."
+        },
+        %{
+          name: "[data-placeholder]",
+          value: "boolean",
+          doc: "Present while the placeholder is shown."
+        }
+      ],
+      indicator: [
+        %{
+          name: "[data-part]",
+          value: "indicator",
+          doc:
+            "The calendar icon. With `typeable` it is a button that opens the popup; otherwise it is decorative inside the trigger."
+        },
+        %{
+          name: "aria-hidden",
+          value: "\"true\"",
+          doc: "Set only when the indicator is decorative."
+        },
+        %{
+          name: "aria-haspopup",
+          value: "\"dialog\"",
+          doc: "Set when the indicator is a button that opens the popup."
+        },
+        %{
+          name: "aria-expanded",
+          value: "\"true\" | \"false\"",
+          doc: "The popup state, managed by the hook."
+        },
+        %{name: "aria-controls", value: "string", doc: "The popup content id."},
+        %{
+          name: "type",
+          value: "\"button\"",
+          doc: "With `typeable` the indicator is a button that opens the popup."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name of the indicator button."
+        },
+        %{
+          name: "aria-disabled",
+          value: "\"true\"",
+          doc: "Set on the indicator button when the picker is read-only."
+        }
+      ],
+      inner_suffix: [
+        %{
+          name: "[data-part]",
+          value: "inner_suffix",
+          doc:
+            "Content inside the control after the text. On the icon side it sits inside the opener and replaces the calendar icon."
+        }
+      ],
+      clear: [
+        %{
+          name: "[data-part]",
+          value: "clear",
+          doc: "The clear button, shown while a value is selected."
+        },
+        %{name: "type", value: "\"button\"", doc: "The clear button never submits the form."},
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name, from `clear_label`."
+        },
+        %{
+          name: "hidden",
+          value: "boolean",
+          doc: "Present while no value is selected or the picker is disabled."
+        }
+      ],
+      outer_suffix: [
+        %{
+          name: "[data-part]",
+          value: "outer_suffix",
+          doc: "Content outside the control border, after it."
+        }
+      ],
+      inputs: [
+        %{
+          name: "[data-part]",
+          value: "inputs",
+          doc: "The container the hook rebuilds with the hidden form inputs."
+        }
+      ],
+      input: [
+        %{
+          name: "[data-part]",
+          value: "input",
+          doc: "One hidden input that carries a canonical ISO date."
+        },
+        %{
+          name: "[data-role]",
+          value: "\"start\" | \"end\"",
+          doc: "The endpoint role for a range."
+        }
+      ],
+      content: [
+        %{
+          name: "[data-part]",
+          value: "content",
+          doc: "The popup dialog, rendered in the browser top layer."
+        },
+        %{name: "role", value: "\"dialog\"", doc: "The popup is a non-modal dialog."},
+        %{name: "id", value: "string", doc: "The popup content id."},
+        %{
+          name: "popover",
+          value: "\"manual\"",
+          doc: "Renders the popup in the browser top layer."
+        },
+        %{
+          name: "aria-labelledby",
+          value: "string",
+          doc: "The label id, or a caller-supplied value."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name when no label labels the popup."
+        },
+        %{name: "[data-state]", value: "\"open\" | \"closed\"", doc: "The popup state."},
+        %{
+          name: "[data-side]",
+          value: "\"top\" | \"bottom\" | \"left\" | \"right\"",
+          doc: "The resolved side after collision handling."
+        },
+        %{
+          name: "[data-align]",
+          value: "\"start\" | \"center\" | \"end\"",
+          doc: "The resolved alignment after collision handling."
+        },
+        %{
+          name: "[data-elevation]",
+          value: "boolean",
+          doc: "Marks the popup for the theme's elevated surface."
+        }
+      ],
+      body: [
+        %{
+          name: "[data-part]",
+          value: "body",
+          doc: "The row that lays out the calendar and the presets."
+        }
+      ],
+      calendar: [
+        %{
+          name: "[data-element]",
+          value: "calendar",
+          doc: "The calendar grid mounted inside the popup. It shares the calendar parts."
+        },
+        %{
+          name: "[data-part]",
+          value: "calendar",
+          doc: "The mount point the hook fills with the calendar grid."
+        },
+        %{name: "id", value: "string", doc: "The calendar mount id, derived from the field id."},
+        %{
+          name: "phx-update",
+          value: "\"ignore\"",
+          doc: "The hook owns the calendar grid, so LiveView never patches it."
+        }
+      ],
+      day_content: [
+        %{
+          name: "[data-part]",
+          value: "day-content",
+          doc: "The wrapper around server-rendered content from the `:day` slot."
+        }
+      ],
+      header: [
+        %{
+          name: "[data-part]",
+          value: "header",
+          doc: "Custom content above the calendar, rendered from the `:header` slot."
+        }
+      ],
+      presets: [
+        %{name: "[data-part]", value: "presets", doc: "The preset sidebar."}
+      ],
+      preset: [
+        %{name: "[data-part]", value: "preset", doc: "One preset button."},
+        %{name: "type", value: "\"button\"", doc: "The preset button never submits the form."},
+        %{name: "[data-values]", value: "JSON array", doc: "The ISO dates the preset selects."}
+      ],
+      footer: [
+        %{
+          name: "[data-part]",
+          value: "footer",
+          doc: "Custom content below the calendar, rendered from the `:footer` slot."
+        }
+      ],
+      help: [
+        %{
+          name: "[data-part]",
+          value: "help",
+          doc: "Supporting text linked with `aria-describedby`."
+        },
+        %{name: "id", value: "string", doc: "The help id, derived from the field id."}
+      ],
+      error: [
+        %{name: "[data-part]", value: "error", doc: "One error message."},
+        %{
+          name: "id",
+          value: "string",
+          doc: "The error id, derived from the field id and the message index."
+        }
+      ],
+      error_icon: [
+        %{
+          name: "[data-part]",
+          value: "error_icon",
+          doc: "The decorative warning icon that precedes each error."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The icon is decorative; the error text carries the message."
+        }
+      ]
+    ],
+    states: [
+      {"open", attr: "[data-state]", value: "open", doc: "The popup is open."},
+      {"closed", attr: "[data-state]", value: "closed", doc: "The popup is closed."},
+      {"filled", attr: "[data-filled]", doc: "At least one date is selected."},
+      {"invalid", attr: "[data-invalid]", doc: "The field has at least one error."},
+      {"disabled", attr: "[data-disabled]", doc: "The picker is disabled."},
+      {"readonly", attr: "[data-readonly]", doc: "The picker is read-only."}
+    ]
+  ]
+
   alias FlintUI.{API, Field}
   alias FlintUI.Calendar.Values
 
@@ -164,435 +700,6 @@ defmodule FlintUI.Base.DatePicker do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "date_picker",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "The field root. It carries the client configuration."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description:
-            "The field id, derived from `field` or `name` and generated when neither is given."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: ~s("FlintUI.DatePicker"),
-          description:
-            "Attaches the hook that opens the popup, renders the calendar, and syncs the inputs."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "The popup state, managed by the hook."
-        },
-        %Meta.PartAttr{
-          name: "[data-selection]",
-          value: ~s("single" | "multiple" | "range"),
-          description: "What the picker selects."
-        },
-        %Meta.PartAttr{
-          name: "[data-values]",
-          value: "JSON array",
-          description: "The selected ISO dates, used by the hook to reconcile with the server."
-        },
-        %Meta.PartAttr{
-          name: "[data-filled]",
-          value: "boolean",
-          description: "Present when at least one date is selected."
-        },
-        %Meta.PartAttr{
-          name: "[data-invalid]",
-          value: "boolean",
-          description: "Present when the field has at least one error."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the picker is disabled."
-        },
-        %Meta.PartAttr{
-          name: "[data-readonly]",
-          value: "boolean",
-          description: "Present when the picker is read-only."
-        },
-        %Meta.PartAttr{
-          name: "[data-required]",
-          value: "boolean",
-          description: "Present when the picker is required."
-        },
-        %Meta.PartAttr{
-          name: "[data-placement]",
-          value: ~s("top" | "bottom" | "left" | "right"),
-          description: "The preferred popup side."
-        },
-        %Meta.PartAttr{
-          name: "[data-align]",
-          value: ~s("start" | "center" | "end"),
-          description: "The preferred alignment along the popup side."
-        },
-        %Meta.PartAttr{
-          name: "[data-offset]",
-          value: "number",
-          description: "The gap between the control and the popup, in pixels."
-        },
-        %Meta.PartAttr{
-          name: "[data-indicator-position]",
-          value: ~s("left" | "right"),
-          description: "Which side of the field shows the calendar icon."
-        },
-        %Meta.PartAttr{
-          name: "[data-number-of-months]",
-          value: "1..4",
-          description: "The number of consecutive day-view months shown in the popup."
-        },
-        %Meta.PartAttr{
-          name: "[data-week-numbers]",
-          value: "boolean",
-          description: "Present when the popup calendar shows ISO-8601 week numbers."
-        },
-        %Meta.PartAttr{
-          name: "[data-weekday-format]",
-          value: "short | narrow | two_letter | long",
-          description: "How weekday header labels in the popup calendar are abbreviated."
-        },
-        %Meta.PartAttr{
-          name: "[data-typeable]",
-          value: "boolean",
-          description: "Present when the field is a text input instead of a button."
-        },
-        %Meta.PartAttr{
-          name: "[data-input-format]",
-          value: "string",
-          description: "The typeable input mask, when `typeable` is set."
-        },
-        %Meta.PartAttr{
-          name: "[data-input-invalid]",
-          value: "boolean",
-          description: "Present when the typed text is not a selectable date."
-        }
-      ],
-      label_group: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_group",
-          description:
-            "Wraps the label and its description so the label stack has its own rhythm."
-        }
-      ],
-      label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label",
-          description: "The field label, associated with the trigger."
-        },
-        %Meta.PartAttr{
-          name: "for",
-          value: "string",
-          description: "The trigger id."
-        }
-      ],
-      label_text: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_text",
-          description: "The label and sublabel row."
-        }
-      ],
-      sublabel: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "sublabel",
-          description: "A short muted qualifier shown after the label."
-        }
-      ],
-      hint: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "hint",
-          description:
-            "Hint text shown inline after the label and sublabel. It stays inside the label, so it is announced with the control's name."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description: "Explanatory text linked with `aria-describedby`."
-        }
-      ],
-      row: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "row",
-          description:
-            "The control row that holds the outer prefix and suffix around the bordered control."
-        }
-      ],
-      outer_prefix: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "outer_prefix",
-          description: "Content outside the control border, before it."
-        }
-      ],
-      control: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "control",
-          description: "The bordered field control, rendered as a row."
-        },
-        %Meta.PartAttr{
-          name: "[data-field-control]",
-          value: "boolean",
-          description: "Opts the control into the shared field primitive."
-        }
-      ],
-      inner_prefix: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "inner_prefix",
-          description:
-            "Content inside the control before the text. On the icon side it sits inside the opener and replaces the calendar icon."
-        }
-      ],
-      trigger: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "trigger",
-          description: "The button or text input at the center of the control."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: ~s("button" | "text"),
-          description: "A button normally, or a text input when `typeable` is set."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "`<field id>-trigger`; the label points at it."
-        },
-        %Meta.PartAttr{
-          name: "aria-describedby",
-          value: "string",
-          description: "The description, help, and error message ids."
-        },
-        %Meta.PartAttr{
-          name: "aria-invalid",
-          value: ~s("true"),
-          description: "Set when the field has errors."
-        },
-        %Meta.PartAttr{
-          name: "aria-required",
-          value: ~s("true"),
-          description: "Set when the field is required."
-        }
-      ],
-      value: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "value",
-          description: "The formatted selection, or the placeholder."
-        },
-        %Meta.PartAttr{
-          name: "[data-placeholder]",
-          value: "boolean",
-          description: "Present while the placeholder is shown."
-        }
-      ],
-      indicator: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "indicator",
-          description:
-            "The calendar icon. With `typeable` it is a button that opens the popup; otherwise it is decorative inside the trigger."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: ~s("true"),
-          description: "Set only when the indicator is decorative."
-        },
-        %Meta.PartAttr{
-          name: "aria-haspopup",
-          value: ~s("dialog"),
-          description: "Set when the indicator is a button that opens the popup."
-        },
-        %Meta.PartAttr{
-          name: "aria-expanded",
-          value: ~s("true" | "false"),
-          description: "The popup state, managed by the hook."
-        },
-        %Meta.PartAttr{
-          name: "aria-controls",
-          value: "string",
-          description: "The popup content id."
-        }
-      ],
-      inner_suffix: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "inner_suffix",
-          description:
-            "Content inside the control after the text. On the icon side it sits inside the opener and replaces the calendar icon."
-        }
-      ],
-      clear: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "clear",
-          description: "The clear button, shown while a value is selected."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: ~s("button"),
-          description: "The clear button never submits the form."
-        }
-      ],
-      outer_suffix: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "outer_suffix",
-          description: "Content outside the control border, after it."
-        }
-      ],
-      inputs: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "inputs",
-          description: "The container the hook rebuilds with the hidden form inputs."
-        }
-      ],
-      input: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "input",
-          description: "One hidden input that carries a canonical ISO date."
-        },
-        %Meta.PartAttr{
-          name: "[data-role]",
-          value: ~s("start" | "end"),
-          description: "The endpoint role for a range."
-        }
-      ],
-      content: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "content",
-          description: "The popup dialog, rendered in the browser top layer."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("dialog"),
-          description: "The popup is a non-modal dialog."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "The popup state."
-        },
-        %Meta.PartAttr{
-          name: "[data-side]",
-          value: ~s("top" | "bottom" | "left" | "right"),
-          description: "The resolved side after collision handling."
-        },
-        %Meta.PartAttr{
-          name: "[data-align]",
-          value: ~s("start" | "center" | "end"),
-          description: "The resolved alignment after collision handling."
-        }
-      ],
-      body: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "body",
-          description: "The row that lays out the calendar and the presets."
-        }
-      ],
-      calendar: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "calendar",
-          description: "The calendar grid mounted inside the popup. It shares the calendar parts."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "calendar",
-          description: "The mount point the hook fills with the calendar grid."
-        }
-      ],
-      day_content: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "day-content",
-          description: "The wrapper around server-rendered content from the `:day` slot."
-        }
-      ],
-      header: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "header",
-          description: "Custom content above the calendar, rendered from the `:header` slot."
-        }
-      ],
-      presets: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "presets",
-          description: "The preset sidebar."
-        }
-      ],
-      preset: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "preset",
-          description: "One preset button."
-        },
-        %Meta.PartAttr{
-          name: "[data-values]",
-          value: "JSON array",
-          description: "The ISO dates the preset selects."
-        }
-      ],
-      footer: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "footer",
-          description: "Custom content below the calendar, rendered from the `:footer` slot."
-        }
-      ],
-      help: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "help",
-          description: "Supporting text linked with `aria-describedby`."
-        }
-      ],
-      error: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error",
-          description: "One error message."
-        }
-      ],
-      error_icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error_icon",
-          description: "The decorative warning icon that precedes each error."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -635,42 +742,6 @@ defmodule FlintUI.Base.DatePicker do
       %Meta.Keyboard{
         keys: "Tab / Shift+Tab",
         description: "Cycles focus through the popup controls while it is open."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "open",
-        description: "The popup is open.",
-        selector: ~s([data-element="date_picker"][data-state="open"])
-      },
-      %Meta.State{
-        name: "closed",
-        description: "The popup is closed.",
-        selector: ~s([data-element="date_picker"][data-state="closed"])
-      },
-      %Meta.State{
-        name: "filled",
-        description: "At least one date is selected.",
-        selector: ~s([data-element="date_picker"][data-filled])
-      },
-      %Meta.State{
-        name: "invalid",
-        description: "The field has at least one error.",
-        selector: ~s([data-element="date_picker"][data-invalid])
-      },
-      %Meta.State{
-        name: "disabled",
-        description: "The picker is disabled.",
-        selector: ~s([data-element="date_picker"][data-disabled])
-      },
-      %Meta.State{
-        name: "readonly",
-        description: "The picker is read-only.",
-        selector: ~s([data-element="date_picker"][data-readonly])
       }
     ]
   end
@@ -829,235 +900,334 @@ defmodule FlintUI.Base.DatePicker do
   end
 
   @doc false
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :root_attrs, :map, default: %{}, doc: false
-
-  attr :id, :any,
-    default: nil,
-    doc: "The field id. Derived from `field` or `name`, and generated when neither is given."
-
-  attr :name, :any,
-    doc:
-      "The form parameter name. Derived from `field` when omitted. `multiple` appends `[]` when missing."
-
-  attr :end_name, :any,
-    doc:
-      "The range end form parameter name. Derived from `end_field`; required for `selection=\"range\"` when there is no `end_field`."
-
-  attr :field, Phoenix.HTML.FormField,
-    doc: "A form field struct retrieved from the form, for example `@form[:starts_on]`."
-
-  attr :end_field, Phoenix.HTML.FormField,
-    doc: "The end form field for `selection=\"range\"`, for example `@form[:ends_on]`."
-
-  attr :value, :any,
-    doc:
-      "The selected value. A `Date` or ISO string for `single`, a list for `multiple`, and a `{start, end}` tuple for `range`. Derived from the fields when omitted."
-
-  attr :selection, :string,
-    default: "single",
-    values: ~w(single multiple range),
-    doc: "What the picker selects: `single`, `multiple`, or `range`."
-
-  attr :label, :string, default: nil, doc: "The field label, associated with the trigger."
-
-  attr :sublabel, :string,
-    default: nil,
-    doc: "A short qualifier shown beside the label, such as `Optional`."
-
-  attr :description, :string,
-    default: nil,
-    doc: "Explanatory text between the label and the control, linked with `aria-describedby`."
-
-  attr :hint, :string,
-    default: nil,
-    doc:
-      "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the control's name."
-
-  attr :help, :string,
-    default: nil,
-    doc: "Supporting text shown below the control and linked with `aria-describedby`."
-
-  attr :errors, :list,
-    default: [],
-    doc:
-      "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
-
-  attr :placeholder, :string,
-    default: nil,
-    doc:
-      "The empty-state text. Defaults to `Select a date`, `Select dates`, or `Select a date range`."
-
-  attr :format, :string,
-    default: "medium",
-    values: @formats,
-    doc:
-      "The trigger label format: `short`, `medium`, `long`, or `full`. Matches `FlintUI.Format.date/2`."
-
-  attr :range_separator, :string,
-    default: " – ",
-    doc: "The text between the two formatted dates in a range."
-
-  attr :count_label, :string,
-    default: "%{count} dates",
-    doc:
-      "The multiple-selection summary. `%{count}` is replaced with the number of selected dates."
-
-  attr :min, :any, default: nil, doc: "The earliest selectable date."
-
-  attr :max, :any, default: nil, doc: "The latest selectable date."
-
-  attr :disabled_dates, :list,
-    default: [],
-    doc:
-      "A union of disabled-date patterns: dates, `Date.Range`s, `:weekends`, `:weekdays`, `{:weekday, 1..7}`, and `{:month_day, month, day}`."
-
-  attr :locale, :string,
-    default: nil,
-    doc:
-      "A BCP-47 locale for month and weekday labels and the trigger label. Defaults to the document language."
-
-  attr :week_start, :integer,
-    default: nil,
-    doc:
-      "The first day of the week, from `1` (Monday) to `7` (Sunday). Defaults to the locale's first day, then Monday."
-
-  attr :weekday_format, :string,
-    default: "two_letter",
-    values: ~w(short narrow two_letter long),
-    doc:
-      "How weekday header labels are abbreviated: `two_letter` (`Su`), `short` (`Sun`), `narrow` (`S`), or `long` (`Sunday`)."
-
-  attr :today, :any,
-    default: nil,
-    doc: "The highlighted day. Defaults to the browser's local date."
-
-  attr :month, :any,
-    default: nil,
-    doc:
-      "The initial displayed month. Defaults to the month of the first selected value, then the browser's current month."
-
-  attr :default_view, :string,
-    default: "day",
-    values: @views,
-    doc: "The initial drill-down view: `day`, `month`, or `year`."
-
-  attr :hide_outside_days, :boolean,
-    default: false,
-    doc: "Whether to hide the adjacent-month days instead of muting them."
-
-  attr :number_of_months, :integer,
-    default: 1,
-    doc: "The number of consecutive day-view months shown in the popup, from `1` to `4`."
-
-  attr :week_numbers, :boolean,
-    default: false,
-    doc: "Whether the popup day grid shows ISO-8601 week numbers."
-
-  attr :presets, :list,
-    default: [],
-    doc:
-      "A list of `{label, value}` presets. The value follows `selection`; a range preset is a `{start, end}` tuple."
-
-  attr :indicator_position, :string,
-    default: "left",
-    values: ~w(left right),
-    doc:
-      "The calendar icon side. `right` matches the select control, placing the icon at the end and the clear button before it."
-
-  attr :typeable, :boolean,
-    default: false,
-    doc:
-      "Whether the trigger is a text input that accepts typed dates. The calendar icon still opens the popup. Only `selection=\"single\"` is supported."
-
-  attr :input_format, :string,
-    default: "yyyy-mm-dd",
-    doc:
-      "The typeable input mask. `dd`, `mm`, `yyyy`, and `yy` are tokens; other characters are separators."
-
-  attr :clearable, :boolean,
-    default: false,
-    doc: "Whether to render a clear button while a value is selected."
-
-  attr :clear_label, :string, default: "Clear", doc: "The accessible name of the clear button."
-
-  attr :close_on_select, :boolean,
-    default: true,
-    doc:
-      "Whether picking a date closes the popup. Multiple selection always stays open; a range closes when both endpoints are picked."
-
-  attr :placement, :string,
-    default: "bottom",
-    values: @placements,
-    doc: "The preferred popup side. It flips when it does not fit."
-
-  attr :align, :string,
-    default: "start",
-    values: @alignments,
-    doc: "The preferred alignment along the popup side. It shifts to stay in the viewport."
-
-  attr :offset, :integer,
-    default: 4,
-    doc: "The gap between the control and the popup, in pixels."
-
-  attr :form, :string,
-    default: nil,
-    doc: "The form id for the hidden inputs when the picker is rendered outside its form."
-
-  attr :disabled, :boolean, default: false, doc: "Whether the picker is disabled."
-
-  attr :readonly, :boolean,
-    default: false,
-    doc: "Whether the value is read-only. The trigger stays focusable and the value submits."
-
-  attr :required, :boolean,
-    default: false,
-    doc:
-      "Whether a value is required. Exposed with `aria-required`; server validation is the source of truth."
-
-  attr :on_change, :string,
-    default: nil,
-    doc:
-      "The server event pushed when a complete selection changes. The payload is a map with `id`, `selection`, and `values`."
-
-  attr :class, :any, default: nil, doc: "Additional classes for the field root."
-
-  attr :rest, :global,
-    include: ~w(autofocus aria-label aria-labelledby form),
-    doc: "Additional HTML and LiveView attributes, rendered on the root element."
-
-  slot :inner_prefix,
-    doc:
-      "Content inside the control before the text. On the calendar-icon side it replaces the icon inside the opener, so keep it non-interactive; on the other side it renders as an affix." do
-    attr :class, :any, doc: "Additional classes for the inner prefix wrapper."
-  end
-
-  slot :inner_suffix,
-    doc:
-      "Content inside the control after the text. On the calendar-icon side it replaces the icon inside the opener, so keep it non-interactive; on the other side it renders as an affix." do
-    attr :class, :any, doc: "Additional classes for the inner suffix wrapper."
-  end
-
-  slot :outer_prefix,
-    doc: "Content outside the control border, before it. It may contain interactive content." do
-    attr :class, :any, doc: "Additional classes for the outer prefix wrapper."
-  end
-
-  slot :outer_suffix,
-    doc: "Content outside the control border, after it. It may contain interactive content." do
-    attr :class, :any, doc: "Additional classes for the outer suffix wrapper."
-  end
-
-  slot :header, doc: "Content rendered above the calendar, inside the popup."
-
-  slot :footer,
-    doc:
-      "Content rendered below the calendar, inside the popup. Use it for actions such as a `Done` button."
-
-  slot :day, doc: "Server-rendered content for a specific date in the popup calendar." do
-    attr :date, :any, required: true, doc: "The date whose day cell is replaced."
-  end
+  schema_attrs(:render,
+    attrs: [
+      %{name: :root_attrs, type: :map, default: %{}, doc: false},
+      %{
+        name: :id,
+        type: :any,
+        default: nil,
+        doc: "The field id. Derived from `field` or `name`, and generated when neither is given."
+      },
+      %{
+        name: :name,
+        type: :any,
+        doc:
+          "The form parameter name. Derived from `field` when omitted. `multiple` appends `[]` when missing."
+      },
+      %{
+        name: :end_name,
+        type: :any,
+        doc:
+          "The range end form parameter name. Derived from `end_field`; required for `selection=\"range\"` when there is no `end_field`."
+      },
+      %{
+        name: :field,
+        type: Phoenix.HTML.FormField,
+        doc: "A form field struct retrieved from the form, for example `@form[:starts_on]`."
+      },
+      %{
+        name: :end_field,
+        type: Phoenix.HTML.FormField,
+        doc: "The end form field for `selection=\"range\"`, for example `@form[:ends_on]`."
+      },
+      %{
+        name: :value,
+        type: :any,
+        doc:
+          "The selected value. A `Date` or ISO string for `single`, a list for `multiple`, and a `{start, end}` tuple for `range`. Derived from the fields when omitted."
+      },
+      %{
+        name: :selection,
+        type: :string,
+        default: "single",
+        values: ~w(single multiple range),
+        doc: "What the picker selects: `single`, `multiple`, or `range`."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc: "The field label, associated with the trigger."
+      },
+      %{
+        name: :sublabel,
+        type: :string,
+        default: nil,
+        doc: "A short qualifier shown beside the label, such as `Optional`."
+      },
+      %{
+        name: :description,
+        type: :string,
+        default: nil,
+        doc: "Explanatory text between the label and the control, linked with `aria-describedby`."
+      },
+      %{
+        name: :hint,
+        type: :string,
+        default: nil,
+        doc:
+          "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the control's name."
+      },
+      %{
+        name: :help,
+        type: :string,
+        default: nil,
+        doc: "Supporting text shown below the control and linked with `aria-describedby`."
+      },
+      %{
+        name: :errors,
+        type: :list,
+        default: [],
+        doc:
+          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+      },
+      %{
+        name: :placeholder,
+        type: :string,
+        default: nil,
+        doc:
+          "The empty-state text. Defaults to `Select a date`, `Select dates`, or `Select a date range`."
+      },
+      %{
+        name: :format,
+        type: :string,
+        default: "medium",
+        values: @formats,
+        doc:
+          "The trigger label format: `short`, `medium`, `long`, or `full`. Matches `FlintUI.Format.date/2`."
+      },
+      %{
+        name: :range_separator,
+        type: :string,
+        default: " – ",
+        doc: "The text between the two formatted dates in a range."
+      },
+      %{
+        name: :count_label,
+        type: :string,
+        default: "%{count} dates",
+        doc:
+          "The multiple-selection summary. `%{count}` is replaced with the number of selected dates."
+      },
+      %{name: :min, type: :any, default: nil, doc: "The earliest selectable date."},
+      %{name: :max, type: :any, default: nil, doc: "The latest selectable date."},
+      %{
+        name: :disabled_dates,
+        type: :list,
+        default: [],
+        doc:
+          "A union of disabled-date patterns: dates, `Date.Range`s, `:weekends`, `:weekdays`, `{:weekday, 1..7}`, and `{:month_day, month, day}`."
+      },
+      %{
+        name: :locale,
+        type: :string,
+        default: nil,
+        doc:
+          "A BCP-47 locale for month and weekday labels and the trigger label. Defaults to the document language."
+      },
+      %{
+        name: :week_start,
+        type: :integer,
+        default: nil,
+        doc:
+          "The first day of the week, from `1` (Monday) to `7` (Sunday). Defaults to the locale's first day, then Monday."
+      },
+      %{
+        name: :weekday_format,
+        type: :string,
+        default: "two_letter",
+        values: ~w(short narrow two_letter long),
+        doc:
+          "How weekday header labels are abbreviated: `two_letter` (`Su`), `short` (`Sun`), `narrow` (`S`), or `long` (`Sunday`)."
+      },
+      %{
+        name: :today,
+        type: :any,
+        default: nil,
+        doc: "The highlighted day. Defaults to the browser's local date."
+      },
+      %{
+        name: :month,
+        type: :any,
+        default: nil,
+        doc:
+          "The initial displayed month. Defaults to the month of the first selected value, then the browser's current month."
+      },
+      %{
+        name: :default_view,
+        type: :string,
+        default: "day",
+        values: @views,
+        doc: "The initial drill-down view: `day`, `month`, or `year`."
+      },
+      %{
+        name: :hide_outside_days,
+        type: :boolean,
+        default: false,
+        doc: "Whether to hide the adjacent-month days instead of muting them."
+      },
+      %{
+        name: :number_of_months,
+        type: :integer,
+        default: 1,
+        doc: "The number of consecutive day-view months shown in the popup, from `1` to `4`."
+      },
+      %{
+        name: :week_numbers,
+        type: :boolean,
+        default: false,
+        doc: "Whether the popup day grid shows ISO-8601 week numbers."
+      },
+      %{
+        name: :presets,
+        type: :list,
+        default: [],
+        doc:
+          "A list of `{label, value}` presets. The value follows `selection`; a range preset is a `{start, end}` tuple."
+      },
+      %{
+        name: :indicator_position,
+        type: :string,
+        default: "left",
+        values: ~w(left right),
+        doc:
+          "The calendar icon side. `right` matches the select control, placing the icon at the end and the clear button before it."
+      },
+      %{
+        name: :typeable,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the trigger is a text input that accepts typed dates. The calendar icon still opens the popup. Only `selection=\"single\"` is supported."
+      },
+      %{
+        name: :input_format,
+        type: :string,
+        default: "yyyy-mm-dd",
+        doc:
+          "The typeable input mask. `dd`, `mm`, `yyyy`, and `yy` are tokens; other characters are separators."
+      },
+      %{
+        name: :clearable,
+        type: :boolean,
+        default: false,
+        doc: "Whether to render a clear button while a value is selected."
+      },
+      %{
+        name: :clear_label,
+        type: :string,
+        default: "Clear",
+        doc: "The accessible name of the clear button."
+      },
+      %{
+        name: :close_on_select,
+        type: :boolean,
+        default: true,
+        doc:
+          "Whether picking a date closes the popup. Multiple selection always stays open; a range closes when both endpoints are picked."
+      },
+      %{
+        name: :placement,
+        type: :string,
+        default: "bottom",
+        values: @placements,
+        doc: "The preferred popup side. It flips when it does not fit."
+      },
+      %{
+        name: :align,
+        type: :string,
+        default: "start",
+        values: @alignments,
+        doc: "The preferred alignment along the popup side. It shifts to stay in the viewport."
+      },
+      %{
+        name: :offset,
+        type: :integer,
+        default: 4,
+        doc: "The gap between the control and the popup, in pixels."
+      },
+      %{
+        name: :form,
+        type: :string,
+        default: nil,
+        doc: "The form id for the hidden inputs when the picker is rendered outside its form."
+      },
+      %{name: :disabled, type: :boolean, default: false, doc: "Whether the picker is disabled."},
+      %{
+        name: :readonly,
+        type: :boolean,
+        default: false,
+        doc: "Whether the value is read-only. The trigger stays focusable and the value submits."
+      },
+      %{
+        name: :required,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether a value is required. Exposed with `aria-required`; server validation is the source of truth."
+      },
+      %{
+        name: :on_change,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed when a complete selection changes. The payload is a map with `id`, `selection`, and `values`."
+      },
+      %{name: :class, type: :any, default: nil, doc: "Additional classes for the field root."},
+      %{
+        name: :rest,
+        type: :global,
+        include: ~w(autofocus aria-label aria-labelledby form),
+        doc: "Additional HTML and LiveView attributes, rendered on the root element."
+      }
+    ],
+    slots: [
+      %{
+        name: :inner_prefix,
+        doc:
+          "Content inside the control before the text. On the calendar-icon side it replaces the icon inside the opener, so keep it non-interactive; on the other side it renders as an affix.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the inner prefix wrapper."}
+        ]
+      },
+      %{
+        name: :inner_suffix,
+        doc:
+          "Content inside the control after the text. On the calendar-icon side it replaces the icon inside the opener, so keep it non-interactive; on the other side it renders as an affix.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the inner suffix wrapper."}
+        ]
+      },
+      %{
+        name: :outer_prefix,
+        doc: "Content outside the control border, before it. It may contain interactive content.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the outer prefix wrapper."}
+        ]
+      },
+      %{
+        name: :outer_suffix,
+        doc: "Content outside the control border, after it. It may contain interactive content.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the outer suffix wrapper."}
+        ]
+      },
+      %{name: :header, doc: "Content rendered above the calendar, inside the popup."},
+      %{
+        name: :footer,
+        doc:
+          "Content rendered below the calendar, inside the popup. Use it for actions such as a `Done` button."
+      },
+      %{
+        name: :day,
+        doc: "Server-rendered content for a specific date in the popup calendar.",
+        attrs: [
+          %{name: :date, type: :any, required: true, doc: "The date whose day cell is replaced."}
+        ]
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do

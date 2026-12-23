@@ -3,8 +3,11 @@ defmodule FlintUI.Base.CardTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
+  alias FlintUI.PartsContract
+
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -30,6 +33,31 @@ defmodule FlintUI.Base.CardTest do
         <:section padded={false} divided={false}>Media</:section>
         <:section padded={true} divided={true}>Detail</:section>
         <:section>Default</:section>
+      </.card>
+      """
+    end
+
+    def full(assigns) do
+      ~H"""
+      <.card title_id="card-title" description_id="card-desc" title_as="h2">
+        <:corner><span data-test="corner">↗</span></:corner>
+        <:title>Savings</:title>
+        <:description>Updated just now</:description>
+        <:header_actions><button type="button">Edit</button></:header_actions>
+        <:header><span data-test="header-content">Extra</span></:header>
+        <p data-test="body">Body</p>
+        <:section>More</:section>
+        <:footer><span data-test="footer-content">3 repositories</span></:footer>
+        <:footer_actions><button type="button">View</button></:footer_actions>
+      </.card>
+      """
+    end
+
+    def linked(assigns) do
+      ~H"""
+      <.card href="/repositories/flint_ui" title_id="repo-title">
+        <:title>flint_ui</:title>
+        <p>Open the repository</p>
       </.card>
       """
     end
@@ -81,5 +109,20 @@ defmodule FlintUI.Base.CardTest do
              {[""], ["true"]},
              {[""], []}
            ]
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.default/1, []},
+      {&TestComponent.title_after_description/1, []},
+      {&TestComponent.section_overrides/1, []},
+      {&TestComponent.full/1, []},
+      {&TestComponent.linked/1, ["href"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Card, document, ignore: ignore)
+    end
   end
 end

@@ -3,10 +3,11 @@ defmodule FlintUI.Base.TabsTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -71,6 +72,54 @@ defmodule FlintUI.Base.TabsTest do
     def with_on_change(assigns) do
       ~H"""
       <.tabs id="account" value="profile" label="Sections" on_change="tab_changed">
+        <:tab value="profile">Profile</:tab>
+        <:tab value="billing">Billing</:tab>
+        <:panel value="profile">Profile content</:panel>
+        <:panel value="billing">Billing content</:panel>
+      </.tabs>
+      """
+    end
+
+    def custom_trigger(assigns) do
+      ~H"""
+      <.tabs id="account" value="profile" label="Sections">
+        <:tab :let={attrs} value="profile" custom>
+          <button type="button" {attrs}>Profile</button>
+        </:tab>
+        <:tab :let={attrs} value="billing" custom>
+          <button type="button" {attrs}>Billing</button>
+        </:tab>
+        <:panel value="profile">Profile content</:panel>
+        <:panel value="billing">Billing content</:panel>
+      </.tabs>
+      """
+    end
+
+    def slot_classes(assigns) do
+      ~H"""
+      <.tabs id="account" value="profile" label="Sections">
+        <:tab value="profile" class="tab-extra">Profile</:tab>
+        <:tab value="billing">Billing</:tab>
+        <:panel value="profile" class="panel-extra">Profile content</:panel>
+        <:panel value="billing">Billing content</:panel>
+      </.tabs>
+      """
+    end
+
+    def overflow(assigns) do
+      ~H"""
+      <.tabs id="account" value="profile" label="Sections" scrollable fadable>
+        <:tab value="profile">Profile</:tab>
+        <:tab value="billing">Billing</:tab>
+        <:panel value="profile">Profile content</:panel>
+        <:panel value="billing">Billing content</:panel>
+      </.tabs>
+      """
+    end
+
+    def disabled_all(assigns) do
+      ~H"""
+      <.tabs id="account" value="profile" label="Sections" disabled>
         <:tab value="profile">Profile</:tab>
         <:tab value="billing">Billing</:tab>
         <:panel value="profile">Profile content</:panel>
@@ -174,5 +223,51 @@ defmodule FlintUI.Base.TabsTest do
 
     document = render(&TestComponent.with_on_change/1)
     assert TestDOM.attr(document, root, "data-on-change") == "tab_changed"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.default/1, []},
+      {&TestComponent.vertical/1, []},
+      {&TestComponent.disabled_tab/1, []},
+      {&TestComponent.focusable_panel/1, []},
+      {&TestComponent.findable/1, []},
+      {&TestComponent.with_on_change/1, []},
+      {&TestComponent.custom_trigger/1, []},
+      {&TestComponent.slot_classes/1, ["class"]},
+      {&TestComponent.overflow/1, []},
+      {&TestComponent.disabled_all/1, []}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Tabs, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    tabs = FlintUI.Base.Tabs
+
+    default = render(&TestComponent.default/1)
+    PartsContract.assert_state(tabs, default, "active")
+    PartsContract.assert_state(tabs, default, "inactive")
+    PartsContract.assert_state(tabs, default, "disabled", false)
+    PartsContract.assert_state(tabs, default, "fade-start", false)
+    PartsContract.assert_state(tabs, default, "fade-end", false)
+
+    disabled_tab = render(&TestComponent.disabled_tab/1)
+    PartsContract.assert_state(tabs, disabled_tab, "disabled")
+    PartsContract.assert_state(tabs, disabled_tab, "active")
+    PartsContract.assert_state(tabs, disabled_tab, "inactive")
+
+    custom_trigger = render(&TestComponent.custom_trigger/1)
+    PartsContract.assert_state(tabs, custom_trigger, "active")
+    PartsContract.assert_state(tabs, custom_trigger, "inactive")
+    PartsContract.assert_state(tabs, custom_trigger, "disabled", false)
+
+    # fade-start/fade-end are set by the hook while scrolling, not on the server.
+    overflow = render(&TestComponent.overflow/1)
+    PartsContract.assert_state(tabs, overflow, "fade-start", false)
+    PartsContract.assert_state(tabs, overflow, "fade-end", false)
   end
 end

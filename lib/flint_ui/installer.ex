@@ -2,16 +2,16 @@ if Code.ensure_loaded?(Igniter) do
   defmodule FlintUI.Installer do
     @moduledoc false
 
-    alias FlintUI.{Generator, Icons, Utilities}
+    alias FlintUI.{Generator, Icons}
 
-    @theme_css "assets/css/flint.css"
-    @utilities_css "assets/css/flint-utilities.css"
     @app_css "assets/css/app.css"
     @app_js "assets/js/app.js"
     @flint_js_import ~s(import {hooks as flintHooks} from "flint_ui")
     @sound_js_import ~s(import {hooks as soundHooks} from "flint_ui/sound")
+    @theme_css_import ~s(@import "flint_ui/flint.css";)
+    @utilities_css_import ~s(@import "flint_ui/flint-utilities.css";)
 
-    @doc "Creates the generated components module if it does not exist."
+    @doc "Creates the components module ejected components are written into."
     def ensure_components_module(igniter, module) do
       Igniter.Project.Module.find_and_update_or_create_module(
         igniter,
@@ -22,47 +22,29 @@ if Code.ensure_loaded?(Igniter) do
     end
 
     @doc """
-    Writes the theme stylesheet and imports it from the app stylesheet.
+    Adds `@import "flint_ui/flint.css";` to the app stylesheet.
 
-    Defaults to leaving an existing `flint.css` untouched (`:skip`); pass
-    `on_exists: :overwrite` to refresh it from the library. Pass `reset: false`
-    to omit the minimal base reset.
+    The theme ships with the flint_ui npm package, so the app imports it
+    instead of owning a copy. Token overrides (`--fl-*` custom properties) and
+    custom rules targeting the components' `data-*` hooks go in the app
+    stylesheet after the import.
     """
-    def install_theme_css(igniter, opts \\ []) do
-      on_exists = Keyword.get(opts, :on_exists, :skip)
-      reset? = Keyword.get(opts, :reset, true)
-
-      igniter
-      |> Igniter.create_new_file(@theme_css, Generator.theme_source(reset: reset?),
-        on_exists: on_exists
-      )
-      |> import_theme_css()
-    end
-
-    @doc "Adds `@import \"./flint.css\";` to the app stylesheet."
     def import_theme_css(igniter) do
-      append_app_css(igniter, ~s(@import "./flint.css";))
+      append_app_css(igniter, @theme_css_import)
     end
 
     @doc """
-    Writes the utility stylesheet and imports it from the app stylesheet.
+    Adds `@import "flint_ui/flint-utilities.css";` to the app stylesheet when
+    `import: true` (the default).
 
-    Defaults to leaving an existing `flint-utilities.css` untouched (`:skip`);
-    pass `on_exists: :overwrite` to refresh it from the library.
+    The static utility sheet ships with the flint_ui npm package.
     """
-    def install_utilities_css(igniter, opts \\ []) do
-      on_exists = Keyword.get(opts, :on_exists, :skip)
-      import? = Keyword.get(opts, :import, true)
-
-      igniter =
-        Igniter.create_new_file(igniter, @utilities_css, Utilities.source(), on_exists: on_exists)
-
-      if import?, do: import_utilities_css(igniter), else: igniter
-    end
-
-    @doc "Adds `@import \"./flint-utilities.css\";` to the app stylesheet."
-    def import_utilities_css(igniter) do
-      append_app_css(igniter, ~s(@import "./flint-utilities.css";))
+    def import_utilities_css(igniter, opts \\ []) do
+      if Keyword.get(opts, :import, true) do
+        append_app_css(igniter, @utilities_css_import)
+      else
+        igniter
+      end
     end
 
     @doc """
@@ -113,20 +95,21 @@ if Code.ensure_loaded?(Igniter) do
         stylesheet from the `/flint/jit.css` route, `runtime: false` imports a
         build-time `assets/css/flint-jit.css` instead. Both wire
         `mix flint.jit` into `assets.build`.
-      * `:static` — writes the static `assets/css/flint-utilities.css` sheet.
+      * `:static` — imports the static sheet shipped with the package
+        (`flint_ui/flint-utilities.css`).
       * `:off` — turns the utility layer off.
       * `:keep` (the default) — refreshes per the current configuration:
-        static (or unconfigured) projects get the sheet rewritten, JIT and
+        static (or unconfigured) projects get the sheet imported, JIT and
         off projects are left alone.
 
-    Options: `:runtime` (JIT only), `:import` (static sheet import, default
-    true), and `:on_exists` (static sheet, default `:overwrite`).
+    Options: `:runtime` (JIT only) and `:import` (static sheet import, default
+    true).
     """
     def configure_utilities(igniter, opts \\ []) do
       case Keyword.get(opts, :mode, :keep) do
         :keep ->
           if static_utilities?() do
-            install_utilities_css(igniter, utilities_opts(opts))
+            import_utilities_css(igniter, opts)
           else
             igniter
           end
@@ -137,7 +120,7 @@ if Code.ensure_loaded?(Igniter) do
         :static ->
           igniter
           |> configure_jit(mode: :static, runtime: false)
-          |> install_utilities_css(utilities_opts(opts))
+          |> import_utilities_css(opts)
 
         :off ->
           configure_jit(igniter, mode: :off, runtime: false)
@@ -159,13 +142,6 @@ if Code.ensure_loaded?(Igniter) do
       |> add_assets_build_jit()
     end
 
-    defp utilities_opts(opts) do
-      [
-        on_exists: Keyword.get(opts, :on_exists, :overwrite),
-        import: Keyword.get(opts, :import, true)
-      ]
-    end
-
     @doc """
     Records which CSS classes `FlintUI.Helpers.show/2` and `hide/2` should use.
 
@@ -181,38 +157,6 @@ if Code.ensure_loaded?(Igniter) do
         [:helpers],
         [{[:css], css}]
       )
-    end
-
-    @doc """
-    Records whether the generated theme includes the minimal reset.
-
-    The preference lives under `:flint_ui, :theme` so `mix flint.theme` and
-    `mix flint.update` keep the opted-out state.
-    """
-    def configure_theme_reset(igniter, reset?) do
-      Igniter.Project.Config.configure_group(
-        igniter,
-        "config.exs",
-        :flint_ui,
-        [:theme],
-        [{[:reset], reset?}]
-      )
-    end
-
-    @doc "Whether the generated theme includes the minimal reset."
-    def theme_reset? do
-      :flint_ui
-      |> Application.get_env(:theme, [])
-      |> Keyword.get(:reset, true)
-    end
-
-    @doc "Records the reset preference when `--reset`/`--no-reset` was passed."
-    def maybe_configure_theme_reset(igniter, options) do
-      if Keyword.has_key?(options, :reset) do
-        configure_theme_reset(igniter, Keyword.get(options, :reset, true))
-      else
-        igniter
-      end
     end
 
     @doc "Registers an icon set as a JIT plugin."
@@ -450,9 +394,48 @@ if Code.ensure_loaded?(Igniter) do
       if options[:tailwind], do: tailwind_bridge(igniter), else: igniter
     end
 
-    @doc "Imports the generated components module into the app's HTML helpers."
-    def import_components(igniter, web_module, components_module) do
-      import_in_html_helpers(igniter, web_module, components_module)
+    @doc """
+    Adds `use FlintUI` to the app's HTML helpers, so the styled
+    components are available as `<.button>`, `<.toggle>`, and so on.
+
+    When the helpers still import the Phoenix `CoreComponents`, adds a notice:
+    both sides define components such as `input/1` and `flash_group/1`, and
+    importing both makes those calls ambiguous.
+    """
+    def use_flint_styled(igniter, web_module) do
+      case Igniter.Project.Module.find_module(igniter, web_module) do
+        {:ok, {igniter, source, _zipper}} ->
+          content = Rewrite.Source.get(source, :content)
+
+          igniter =
+            Igniter.Project.Module.find_and_update_module!(igniter, web_module, fn zipper ->
+              with {:ok, zipper} <- Igniter.Code.Function.move_to_defp(zipper, :html_helpers, 0),
+                   {:ok, zipper} <- Igniter.Code.Common.move_to_do_block(zipper) do
+                {:ok, Igniter.Code.Common.add_code(zipper, "use FlintUI", placement: :after)}
+              else
+                _ -> {:ok, zipper}
+              end
+            end)
+
+          if String.contains?(content, "CoreComponents") do
+            Igniter.add_notice(igniter, """
+            Your HTML helpers still import CoreComponents. FlintUI components share
+            names with some of them (`input`, `button`, `icon`, `flash`,
+            `flash_group`, `table`, `list`, ...), and importing both makes those
+            calls ambiguous. Remove the CoreComponents import — and delete the
+            module once nothing uses it — or import a subset with
+            `use FlintUI, only: [...]` / `except: [...]`.
+            """)
+          else
+            igniter
+          end
+
+        {:error, igniter} ->
+          Igniter.add_notice(
+            igniter,
+            "Add `use FlintUI` where your HTML helpers are defined."
+          )
+      end
     end
 
     @doc """

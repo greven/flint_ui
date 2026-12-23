@@ -4,16 +4,16 @@ defmodule FlintUI.Base.Alert do
 
   ## Examples
 
-      <FlintUI.alert intent="success" title="Saved">
+      <FlintUI.Base.alert intent="success" title="Saved">
         Your changes are now live.
-      </FlintUI.alert>
+      </FlintUI.Base.alert>
 
-      <FlintUI.alert intent="warning" title="Storage almost full">
+      <FlintUI.Base.alert intent="warning" title="Storage almost full">
         You have used 90% of your plan.
         <:actions>
-          <FlintUI.button size="sm" variant="subtle" color="warning">Upgrade</FlintUI.button>
+          <FlintUI.Base.button size="sm" variant="subtle" color="warning">Upgrade</FlintUI.Base.button>
         </:actions>
-      </FlintUI.alert>
+      </FlintUI.Base.alert>
 
   The `title` names the message and the default slot is its body. Both render
   when both are set. Actions render below the body, or beside it when
@@ -51,9 +51,9 @@ defmodule FlintUI.Base.Alert do
   nearest alert. When `on_close` is set, it also pushes that server event with
   `%{"id" => id}` so the server can remove the alert from its assigns.
 
-      <FlintUI.alert id="billing-alert" show_close on_close="dismiss_alert">
+      <FlintUI.Base.alert id="billing-alert" show_close on_close="dismiss_alert">
         Your trial ends in three days.
-      </FlintUI.alert>
+      </FlintUI.Base.alert>
 
       def handle_event("dismiss_alert", %{"id" => id}, socket) do
         {:noreply, update(socket, :alerts, &Enum.reject(&1, fn alert -> alert.id == id end))}
@@ -62,9 +62,9 @@ defmodule FlintUI.Base.Alert do
   To close an alert from a server-rendered control, use `close_alert/2` with the
   alert's `id`. It dispatches `fl:alert:close` and hides the alert:
 
-      <FlintUI.button phx-click={FlintUI.close_alert("billing-alert")}>
+      <FlintUI.Base.button phx-click={FlintUI.Base.close_alert("billing-alert")}>
         Hide notice
-      </FlintUI.button>
+      </FlintUI.Base.button>
 
   The helper targets an id, so give the alert one when you use it. Without
   `on_close`, the alert stays hidden until the server re-renders it.
@@ -77,6 +77,88 @@ defmodule FlintUI.Base.Alert do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "alert", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the alert root element."},
+        %{
+          name: "[data-intent]",
+          value: "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
+          doc: "The semantic intent, when set. It selects the default icon and color."
+        },
+        %{
+          name: "[data-orientation]",
+          value: "\"vertical\" | \"horizontal\"",
+          doc: "Where the actions sit relative to the content."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The optional DOM id. Required when closing the alert with `close_alert/2`."
+        },
+        %{
+          name: "role",
+          value: "\"alert\" | \"status\" | \"none\"",
+          doc:
+            "The live-region role. `warning`/`danger` default to `alert`, the other intents default to `status`. A caller-supplied role wins."
+        }
+      ],
+      icon: [
+        %{
+          name: "[data-part]",
+          value: "icon",
+          doc: "Identifies the icon region. Rendered only when an icon is present."
+        }
+      ],
+      content: [
+        %{
+          name: "[data-part]",
+          value: "content",
+          doc: "Identifies the region wrapping the title, body, and actions."
+        }
+      ],
+      title: [
+        %{name: "[data-part]", value: "title", doc: "Identifies the title line."}
+      ],
+      body: [
+        %{name: "[data-part]", value: "body", doc: "Identifies the default-slot body."}
+      ],
+      actions: [
+        %{name: "[data-part]", value: "actions", doc: "Identifies the actions region."}
+      ],
+      close: [
+        %{
+          name: "[data-element]",
+          value: "close_button",
+          doc: "The close control, rendered by `FlintUI.Base.close_button`."
+        },
+        %{
+          name: "[data-part]",
+          value: "close",
+          doc:
+            "The alert's part on the nested close button. The close button keeps its own `data-element` and accessible name."
+        },
+        %{
+          name: "phx-click",
+          value: "Phoenix.LiveView.JS",
+          doc:
+            "Dispatches `fl:alert:close`, hides the nearest alert, and pushes `on_close` when set."
+        },
+        %{
+          name: "type",
+          value: "button",
+          doc: "Rendered by the close button so it never submits an enclosing form."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name from `close_label`, rendered by the close button."
+        }
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -85,100 +167,6 @@ defmodule FlintUI.Base.Alert do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "alert",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the alert root element."
-        },
-        %Meta.PartAttr{
-          name: "[data-intent]",
-          value: ~s("neutral" | "info" | "success" | "warning" | "danger"),
-          description: "The semantic intent, when set. It selects the default icon and color."
-        },
-        %Meta.PartAttr{
-          name: "[data-orientation]",
-          value: ~s("vertical" | "horizontal"),
-          description: "Where the actions sit relative to the content."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description:
-            "The optional DOM id. Required when closing the alert with `close_alert/2`."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("alert" | "status" | "none"),
-          description:
-            "The live-region role. `warning`/`danger` default to `alert`, the other intents default to `status`. A caller-supplied role wins."
-        }
-      ],
-      icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "icon",
-          description: "Identifies the icon region. Rendered only when an icon is present."
-        }
-      ],
-      content: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "content",
-          description: "Identifies the region wrapping the title, body, and actions."
-        }
-      ],
-      title: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "title",
-          description: "Identifies the title line."
-        }
-      ],
-      body: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "body",
-          description: "Identifies the default-slot body."
-        }
-      ],
-      actions: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "actions",
-          description: "Identifies the actions region."
-        }
-      ],
-      close: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "close_button",
-          description: "The close control, rendered by `FlintUI.close_button`."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "close",
-          description:
-            "The alert's part on the nested close button. The close button keeps its own `data-element` and accessible name."
-        },
-        %Meta.PartAttr{
-          name: "phx-click",
-          value: "Phoenix.LiveView.JS",
-          description:
-            "Dispatches `fl:alert:close`, hides the nearest alert, and pushes `on_close` when set."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -243,62 +231,88 @@ defmodule FlintUI.Base.Alert do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :as, :string, default: "div", doc: "The HTML element to render the alert root as."
-
-  attr :intent, :string,
-    default: nil,
-    doc:
-      "The semantic meaning of the message: `neutral`, `info`, `success`, `warning`, or `danger`. It selects the default icon and is the fallback color when `color` is not set."
-
-  attr :title, :string,
-    default: nil,
-    doc: "A title line rendered above the body. The default slot is the body."
-
-  attr :show_close, :boolean,
-    default: false,
-    doc:
-      "Whether to render a close button. It hides the alert in the browser and pushes `on_close` when set."
-
-  attr :close_label, :string,
-    default: "Dismiss",
-    doc: "The accessible name for the close button."
-
-  attr :on_close, :string,
-    default: nil,
-    doc:
-      "The server event pushed when the close button is clicked. The payload includes the alert `id`."
-
-  attr :orientation, :string,
-    values: ~w(vertical horizontal),
-    default: "vertical",
-    doc: "Where the actions sit relative to the content."
-
-  attr :id, :string,
-    default: nil,
-    doc: "The optional DOM id. Required when closing the alert with `close_alert/2`."
-
-  attr :role, :string,
-    default: nil,
-    doc:
-      "The live-region role. Defaults to `alert` for warning and danger intents, and `status` otherwise."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block, doc: "The body of the alert."
-
-  slot :icon,
-    doc:
-      "An icon rendered before the content. It replaces the default intent icon; the styled wrapper supplies one from the intent when this slot is absent."
-
-  slot :actions,
-    doc:
-      "Actions rendered below the body, or beside it with `orientation=\"horizontal\"`. May be repeated."
-
-  slot :close,
-    doc:
-      "Content for the close button. The styled wrapper supplies a close icon; the unstyled base falls back to a multiplication glyph."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :as,
+        type: :string,
+        default: "div",
+        doc: "The HTML element to render the alert root as."
+      },
+      %{
+        name: :intent,
+        type: :string,
+        default: nil,
+        doc:
+          "The semantic meaning of the message: `neutral`, `info`, `success`, `warning`, or `danger`. It selects the default icon and is the fallback color when `color` is not set."
+      },
+      %{
+        name: :title,
+        type: :string,
+        default: nil,
+        doc: "A title line rendered above the body. The default slot is the body."
+      },
+      %{
+        name: :show_close,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether to render a close button. It hides the alert in the browser and pushes `on_close` when set."
+      },
+      %{
+        name: :close_label,
+        type: :string,
+        default: "Dismiss",
+        doc: "The accessible name for the close button."
+      },
+      %{
+        name: :on_close,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed when the close button is clicked. The payload includes the alert `id`."
+      },
+      %{
+        name: :orientation,
+        type: :string,
+        values: ~w(vertical horizontal),
+        default: "vertical",
+        doc: "Where the actions sit relative to the content."
+      },
+      %{
+        name: :id,
+        type: :string,
+        default: nil,
+        doc: "The optional DOM id. Required when closing the alert with `close_alert/2`."
+      },
+      %{
+        name: :role,
+        type: :string,
+        default: nil,
+        doc:
+          "The live-region role. Defaults to `alert` for warning and danger intents, and `status` otherwise."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{name: :inner_block, doc: "The body of the alert."},
+      %{
+        name: :icon,
+        doc:
+          "An icon rendered before the content. It replaces the default intent icon; the styled wrapper supplies one from the intent when this slot is absent."
+      },
+      %{
+        name: :actions,
+        doc:
+          "Actions rendered below the body, or beside it with `orientation=\"horizontal\"`. May be repeated."
+      },
+      %{
+        name: :close,
+        doc:
+          "Content for the close button. The styled wrapper supplies a close icon; the unstyled base falls back to a multiplication glyph."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do
@@ -313,13 +327,13 @@ defmodule FlintUI.Base.Alert do
         <div :if={present?(body)} {@flint_parts[:body]}>{body}</div>
         <div :if={present?(actions)} {@flint_parts[:actions]}>{actions}</div>
       </div>
-      <FlintUI.close_button
+      <FlintUI.Base.close_button
         :if={@show_close}
         label={@close_label}
         {@flint_parts[:close]}
       >
         {render_slot(@close)}
-      </FlintUI.close_button>
+      </FlintUI.Base.close_button>
     </.dynamic_tag>
     """
   end
@@ -332,9 +346,9 @@ defmodule FlintUI.Base.Alert do
   Dispatches `fl:alert:close` and hides the alert. Use it in a `phx-click` on a
   server-rendered control:
 
-      <FlintUI.button phx-click={FlintUI.close_alert("billing-alert")}>
+      <FlintUI.Base.button phx-click={FlintUI.Base.close_alert("billing-alert")}>
         Hide notice
-      </FlintUI.button>
+      </FlintUI.Base.button>
   """
   def close_alert(js \\ %JS{}, id) do
     js

@@ -3,10 +3,11 @@ defmodule FlintUI.Base.DropdownItemTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def button(assigns) do
       ~H"""
@@ -123,5 +124,46 @@ defmodule FlintUI.Base.DropdownItemTest do
     assert TestDOM.empty?(document, ~s(#{root}[role]))
     assert TestDOM.empty?(document, ~s(#{root}[tabindex]))
     assert TestDOM.text(document, root) =~ "Signed in as ada@example.com"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.button/1, ["type"]},
+      {&TestComponent.with_intent/1, ["type"]},
+      {&TestComponent.disabled_button/1, ["type"]},
+      {&TestComponent.link/1, ["href", "target"]},
+      {&TestComponent.navigate/1, ["href", "data-phx-link", "data-phx-link-state"]},
+      {&TestComponent.disabled_link/1, []},
+      {&TestComponent.custom/1, []}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.DropdownItem, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    item = FlintUI.Base.DropdownItem
+
+    button = render(&TestComponent.button/1)
+    PartsContract.assert_state(item, button, "disabled", false)
+    PartsContract.assert_state(item, button, "custom", false)
+    PartsContract.assert_state(item, button, "active", false)
+
+    disabled = render(&TestComponent.disabled_button/1)
+    PartsContract.assert_state(item, disabled, "disabled")
+    PartsContract.assert_state(item, disabled, "custom", false)
+
+    disabled_link = render(&TestComponent.disabled_link/1)
+    PartsContract.assert_state(item, disabled_link, "disabled")
+
+    custom = render(&TestComponent.custom/1)
+    PartsContract.assert_state(item, custom, "custom")
+    PartsContract.assert_state(item, custom, "disabled", false)
+
+    # The active state is applied by the dropdown hook's roving focus.
+    link = render(&TestComponent.link/1)
+    PartsContract.assert_state(item, link, "active", false)
   end
 end

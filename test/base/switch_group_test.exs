@@ -3,10 +3,11 @@ defmodule FlintUI.Base.SwitchGroupTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -30,6 +31,37 @@ defmodule FlintUI.Base.SwitchGroupTest do
       ~H"""
       <.switch_group id="notifications" label="Notifications" errors={["pick a channel"]}>
         <:switch name="email" label="Email" />
+      </.switch_group>
+      """
+    end
+
+    def option_extras(assigns) do
+      ~H"""
+      <.switch_group id="notifications" label="Notifications">
+        <:switch
+          name="email"
+          label="Email"
+          sublabel="Recommended"
+          description="Account updates."
+        />
+      </.switch_group>
+      """
+    end
+
+    def option_disabled(assigns) do
+      ~H"""
+      <.switch_group id="notifications" label="Notifications">
+        <:switch name="email" label="Email" />
+        <:switch name="sms" label="SMS" disabled />
+      </.switch_group>
+      """
+    end
+
+    def selected(assigns) do
+      ~H"""
+      <.switch_group id="notifications" label="Notifications">
+        <:switch name="email" label="Email" value="true" />
+        <:switch name="sms" label="SMS" value="false" />
       </.switch_group>
       """
     end
@@ -85,5 +117,52 @@ defmodule FlintUI.Base.SwitchGroupTest do
     assert TestDOM.count(document, ~s([data-part="error"])) == 1
     assert TestDOM.text(document, ~s([data-part="error"])) =~ "pick a channel"
     assert TestDOM.attr(document, ~s([data-part="error_icon"]), "aria-hidden") == "true"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # Nested options render FlintUI.Base.Switch parts inside the group root;
+    # their attributes (e.g. `for` on the switch labels) belong to that
+    # module's schema, not the group's. `class` and `disabled` merely mirror
+    # public props on the group root.
+    nested_switch = ["for"]
+    root_props = ["class" | nested_switch]
+
+    scenarios = [
+      {&TestComponent.default/1, root_props},
+      {&TestComponent.states/1, ["disabled" | root_props]},
+      {&TestComponent.described/1, root_props},
+      {&TestComponent.option_extras/1, root_props},
+      {&TestComponent.option_disabled/1, root_props},
+      {&TestComponent.selected/1, root_props}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.SwitchGroup, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    group = FlintUI.Base.SwitchGroup
+
+    default = render(&TestComponent.default/1)
+
+    for name <- ~w(disabled invalid required) do
+      PartsContract.assert_state(group, default, name, false)
+    end
+
+    states = render(&TestComponent.states/1)
+    PartsContract.assert_state(group, states, "disabled")
+    PartsContract.assert_state(group, states, "required")
+    PartsContract.assert_state(group, states, "invalid", false)
+
+    described = render(&TestComponent.described/1)
+    PartsContract.assert_state(group, described, "invalid")
+    PartsContract.assert_state(group, described, "disabled", false)
+    PartsContract.assert_state(group, described, "required", false)
+
+    # An option disabled on its own does not mark the group disabled.
+    option_disabled = render(&TestComponent.option_disabled/1)
+    PartsContract.assert_state(group, option_disabled, "disabled", false)
   end
 end

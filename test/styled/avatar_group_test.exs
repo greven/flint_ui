@@ -2,31 +2,27 @@ defmodule FlintUI.Styled.AvatarGroupTest do
   use FlintUI.StyledCase, async: true
 
   setup_all do
-    avatar = FlintUI.Generator.component_source(:avatar)
-
     wrapper =
       compile_wrapper!(
         :avatar_group,
-        avatar <>
-          "\n" <>
-          ~S'''
-          def defaults(assigns) do
-            ~H"""
-            <.avatar_group>
-              <.avatar alt="Jane Doe" />
-              <.avatar alt="John Smith" />
-            </.avatar_group>
-            """
-          end
+        ~S'''
+        def defaults(assigns) do
+          ~H"""
+          <.avatar_group>
+            <.avatar alt="Jane Doe" />
+            <.avatar alt="John Smith" />
+          </.avatar_group>
+          """
+        end
 
-          def custom(assigns) do
-            ~H"""
-            <.avatar_group size="lg" overlap="xl" ring label="Members" class="extra">
-              <.avatar alt="Jane Doe" />
-            </.avatar_group>
-            """
-          end
-          '''
+        def custom(assigns) do
+          ~H"""
+          <.avatar_group size="lg" overlap="xl" ring label="Members" class="extra">
+            <.avatar alt="Jane Doe" />
+          </.avatar_group>
+          """
+        end
+        '''
       )
 
     %{wrapper: wrapper}

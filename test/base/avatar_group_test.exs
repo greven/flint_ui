@@ -3,10 +3,11 @@ defmodule FlintUI.Base.AvatarGroupTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def plain(assigns) do
       ~H"""
@@ -61,5 +62,18 @@ defmodule FlintUI.Base.AvatarGroupTest do
 
     assert TestDOM.attr(document, root, "role") == "list"
     assert TestDOM.attr(document, root, "aria-label") == "Project members"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.plain/1, []},
+      {&TestComponent.labelled/1, []},
+      {&TestComponent.role_wins/1, []}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.AvatarGroup, document, ignore: ignore)
+    end
   end
 end

@@ -12,28 +12,50 @@ defmodule FlintUI.StyledCase do
   end
 
   @doc false
-  # Compiles the generated wrapper for `name` together with the example
-  # functions a test file provides. The examples are source so the test keeps
-  # exercising the wrapper the generator actually produces.
+  # Compiles the example functions a test file provides into a module that
+  # uses the real styled components, so the test exercises the same code the
+  # library ships.
   def compile_wrapper!(name, examples, tag \\ nil) do
-    module =
-      Module.concat([
-        FlintUITest,
-        Styled,
-        Macro.camelize(to_string(name)) <> if(tag, do: Macro.camelize(to_string(tag)), else: "")
-      ])
+    module = wrapper_module(name, tag)
 
     Code.compile_string(~s'''
     defmodule #{inspect(module)} do
       use Phoenix.Component
-
-      #{FlintUI.Generator.component_source(name)}
+      use FlintUI
 
       #{examples}
     end
     ''')
 
     module
+  end
+
+  @doc false
+  # Compiles one styled component from the registry through the same macro
+  # the library uses, so compile-time config (config-based defaults) can be
+  # set per test before the module compiles.
+  def compile_generated!(name, examples, tag \\ nil) do
+    module = wrapper_module(name, tag)
+
+    Code.compile_string(~s'''
+    defmodule #{inspect(module)} do
+      use Phoenix.Component
+      require FlintUI.Styled.API
+      FlintUI.Styled.API.component(#{inspect(name)})
+
+      #{examples}
+    end
+    ''')
+
+    module
+  end
+
+  defp wrapper_module(name, tag) do
+    Module.concat([
+      FlintUITest,
+      Styled,
+      Macro.camelize(to_string(name)) <> if(tag, do: Macro.camelize(to_string(tag)), else: "")
+    ])
   end
 
   @doc false

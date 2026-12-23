@@ -3,10 +3,11 @@ defmodule FlintUI.Base.RadioGroupTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -38,6 +39,31 @@ defmodule FlintUI.Base.RadioGroupTest do
       >
         <:radio value="free" label="Free" />
         <:radio value="pro" label="Pro" />
+      </.radio_group>
+      """
+    end
+
+    def with_errors(assigns) do
+      ~H"""
+      <.radio_group id="plan" name="plan" label="Plan" errors={["pick a plan"]}>
+        <:radio value="free" label="Free" />
+        <:radio value="pro" label="Pro" />
+      </.radio_group>
+      """
+    end
+
+    def option_details(assigns) do
+      ~H"""
+      <.radio_group id="plan" name="plan" label="Plan" value="pro">
+        <:radio value="free" label="Free" />
+        <:radio
+          value="pro"
+          label="Pro"
+          sublabel="Recommended"
+          description="Unlimited projects and priority support."
+        >
+          <span data-test="custom-label">Pro plan</span>
+        </:radio>
       </.radio_group>
       """
     end
@@ -108,5 +134,55 @@ defmodule FlintUI.Base.RadioGroupTest do
     assert TestDOM.count(document, ~s([data-part="error"])) == 1
     assert TestDOM.text(document, ~s([data-part="error"])) =~ "pick a plan"
     assert TestDOM.attr(document, ~s([data-part="error_icon"]), "aria-hidden") == "true"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # "for" is rendered on the nested FlintUI.Base.Radio labels, which the
+    # descendant part selectors also match; it belongs to Radio's schema.
+    # "class" mirrors the public prop on the native fieldset.
+    scenarios = [
+      {&TestComponent.default/1, ["for", "class"]},
+      # "disabled" mirrors the public prop on the native fieldset.
+      {&TestComponent.states/1, ["for", "class", "disabled"]},
+      {&TestComponent.described/1, ["for", "class"]},
+      {&TestComponent.with_errors/1, ["for", "class"]},
+      {&TestComponent.option_details/1, ["for", "class"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.RadioGroup, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    group = FlintUI.Base.RadioGroup
+
+    default = render(&TestComponent.default/1)
+
+    for name <- ~w(disabled invalid required) do
+      PartsContract.assert_state(group, default, name, false)
+    end
+
+    states = render(&TestComponent.states/1)
+    PartsContract.assert_state(group, states, "disabled")
+    PartsContract.assert_state(group, states, "required")
+    PartsContract.assert_state(group, states, "invalid", false)
+
+    described = render(&TestComponent.described/1)
+    PartsContract.assert_state(group, described, "invalid")
+    PartsContract.assert_state(group, described, "disabled", false)
+    PartsContract.assert_state(group, described, "required", false)
+
+    with_errors = render(&TestComponent.with_errors/1)
+    PartsContract.assert_state(group, with_errors, "invalid")
+    PartsContract.assert_state(group, with_errors, "disabled", false)
+    PartsContract.assert_state(group, with_errors, "required", false)
+
+    option_details = render(&TestComponent.option_details/1)
+
+    for name <- ~w(disabled invalid required) do
+      PartsContract.assert_state(group, option_details, name, false)
+    end
   end
 end

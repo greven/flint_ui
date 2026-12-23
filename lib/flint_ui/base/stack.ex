@@ -9,10 +9,10 @@ defmodule FlintUI.Base.Stack do
   the unstyled element underneath. `as` chooses that element, so a stack can be
   a `section`, `article`, or `nav` when the grouping is meaningful.
 
-      <FlintUI.stack>
-        <FlintUI.card>...</FlintUI.card>
-        <FlintUI.card>...</FlintUI.card>
-      </FlintUI.stack>
+      <FlintUI.Base.stack>
+        <FlintUI.Base.card>...</FlintUI.Base.card>
+        <FlintUI.Base.card>...</FlintUI.Base.card>
+      </FlintUI.Base.stack>
 
   The generated wrapper defaults to `align="stretch"`, `gap="md"`, and
   `justify="start"`. Use `justify` when the stack itself is taller than its
@@ -58,6 +58,15 @@ defmodule FlintUI.Base.Stack do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "stack", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the stack root element."}
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -69,42 +78,32 @@ defmodule FlintUI.Base.Stack do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "stack",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the stack root element."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def build_attrs(_assigns) do
     %{root: %{"data-element" => "stack", "data-part" => "root"}}
   end
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :as, :string,
-    default: "div",
-    doc:
-      "The HTML element to render the stack as. Choose a block-level element that carries the grouping's meaning, such as `section` or `article`."
-
-  attr :rest, :global,
-    doc:
-      "Additional HTML attributes. Pass a `role` and an accessible name when the grouping is meaningful."
-
-  slot :inner_block, required: true, doc: "The stacked children."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :as,
+        type: :string,
+        default: "div",
+        doc:
+          "The HTML element to render the stack as. Choose a block-level element that carries the grouping's meaning, such as `section` or `article`."
+      },
+      %{
+        name: :rest,
+        type: :global,
+        doc:
+          "Additional HTML attributes. Pass a `role` and an accessible name when the grouping is meaningful."
+      }
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The stacked children."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

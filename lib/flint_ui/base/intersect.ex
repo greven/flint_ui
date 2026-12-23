@@ -92,6 +92,77 @@ defmodule FlintUI.Base.Intersect do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "id",
+          value: "string",
+          doc: "The observed element's id. It is also the identity in the pushed event payload."
+        },
+        %{
+          name: "phx-hook",
+          value: "FlintUI.Intersect",
+          doc: "The JS hook that observes the element. Omitted while `disabled` is set."
+        },
+        %{name: "[data-element]", value: "intersect", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the observed element."},
+        %{
+          name: "[data-threshold]",
+          value: "string",
+          doc: "Space-separated visibility ratios that trigger the observer."
+        },
+        %{
+          name: "[data-root]",
+          value: "string",
+          doc: "The id of the scroll container to observe within. Absent for the viewport."
+        },
+        %{
+          name: "[data-root-margin]",
+          value: "string",
+          doc: "A margin that grows or shrinks the root's observation box."
+        },
+        %{
+          name: "[data-once]",
+          value: "boolean",
+          doc: "Present when observation stops after the first intersection."
+        },
+        %{
+          name: "[data-on-intersect]",
+          value: "string",
+          doc: "The server event pushed when the intersection state changes."
+        },
+        %{
+          name: "[data-disabled]",
+          value: "boolean",
+          doc: "Present when the observer is inactive."
+        },
+        %{
+          name: "[data-enhanced]",
+          value: "boolean",
+          doc: "Present once the hook starts observing."
+        },
+        %{
+          name: "[data-intersecting]",
+          value: "boolean",
+          doc: "Present while the element intersects."
+        },
+        %{
+          name: "[data-intersected]",
+          value: "boolean",
+          doc: "Present after the first intersection and kept afterwards."
+        }
+      ]
+    ],
+    states: [
+      {"enhanced", attr: "[data-enhanced]", doc: "The hook is observing the element."},
+      {"intersecting",
+       attr: "[data-intersecting]", doc: "The element is currently intersecting."},
+      {"intersected",
+       attr: "[data-intersected]", doc: "The element has intersected at least once."}
+    ]
+  ]
+
   @viewport_bindings [
     :phx_viewport_top,
     :phx_viewport_bottom,
@@ -112,81 +183,6 @@ defmodule FlintUI.Base.Intersect do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description:
-            "The observed element's id. It is also the identity in the pushed event payload."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: "FlintUI.Intersect",
-          description: "The JS hook that observes the element. Omitted while `disabled` is set."
-        },
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "intersect",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the observed element."
-        },
-        %Meta.PartAttr{
-          name: "[data-threshold]",
-          value: "string",
-          description: "Space-separated visibility ratios that trigger the observer."
-        },
-        %Meta.PartAttr{
-          name: "[data-root]",
-          value: "string",
-          description:
-            "The id of the scroll container to observe within. Absent for the viewport."
-        },
-        %Meta.PartAttr{
-          name: "[data-root-margin]",
-          value: "string",
-          description: "A margin that grows or shrinks the root's observation box."
-        },
-        %Meta.PartAttr{
-          name: "[data-once]",
-          value: "boolean",
-          description: "Present when observation stops after the first intersection."
-        },
-        %Meta.PartAttr{
-          name: "[data-on-intersect]",
-          value: "string",
-          description: "The server event pushed when the intersection state changes."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the observer is inactive."
-        },
-        %Meta.PartAttr{
-          name: "[data-enhanced]",
-          value: "boolean",
-          description: "Present once the hook starts observing."
-        },
-        %Meta.PartAttr{
-          name: "[data-intersecting]",
-          value: "boolean",
-          description: "Present while the element intersects."
-        },
-        %Meta.PartAttr{
-          name: "[data-intersected]",
-          value: "boolean",
-          description: "Present after the first intersection and kept afterwards."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def events do
     [
       %Meta.Event{
@@ -194,27 +190,6 @@ defmodule FlintUI.Base.Intersect do
         source: :client,
         doc:
           "Dispatched on the root whenever the intersection state changes. Bubbles up the DOM. The event `detail` is a map with `intersecting` and `ratio`."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "enhanced",
-        description: "The hook is observing the element.",
-        selector: ~s([data-element="intersect"][data-enhanced])
-      },
-      %Meta.State{
-        name: "intersecting",
-        description: "The element is currently intersecting.",
-        selector: ~s([data-element="intersect"][data-intersecting])
-      },
-      %Meta.State{
-        name: "intersected",
-        description: "The element has intersected at least once.",
-        selector: ~s([data-element="intersect"][data-intersected])
       }
     ]
   end
@@ -240,44 +215,69 @@ defmodule FlintUI.Base.Intersect do
   end
 
   @doc false
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :id, :string, required: true, doc: "Unique, stable DOM id for the observed element."
-
-  attr :as, :string,
-    default: "div",
-    doc: "The HTML element to render and observe. Use a semantic tag such as `li` or `tr`."
-
-  attr :threshold, :string,
-    default: "0",
-    doc: "A space-separated list of visibility ratios from `0` to `1`, for example `\"0 0.5 1\"`."
-
-  attr :root, :string,
-    default: nil,
-    doc: "The id of a scroll container to observe within. The browser viewport is the default."
-
-  attr :root_margin, :string,
-    default: "0px",
-    doc:
-      "A margin around the root's box, such as `\"400px 0px\"`, to trigger before the element is visible."
-
-  attr :once, :boolean,
-    default: false,
-    doc: "Whether to stop observing after the first intersection."
-
-  attr :on_intersect, :string,
-    default: nil,
-    doc:
-      "The server event pushed when the intersection state changes. The payload has the element `id`, `intersecting`, and `ratio`."
-
-  attr :disabled, :boolean,
-    default: false,
-    doc: "Whether to render the element without observing it."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block,
-    doc: "The content to render inside the observed element. Omit it for an empty sentinel."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :id,
+        type: :string,
+        required: true,
+        doc: "Unique, stable DOM id for the observed element."
+      },
+      %{
+        name: :as,
+        type: :string,
+        default: "div",
+        doc: "The HTML element to render and observe. Use a semantic tag such as `li` or `tr`."
+      },
+      %{
+        name: :threshold,
+        type: :string,
+        default: "0",
+        doc:
+          "A space-separated list of visibility ratios from `0` to `1`, for example `\"0 0.5 1\"`."
+      },
+      %{
+        name: :root,
+        type: :string,
+        default: nil,
+        doc:
+          "The id of a scroll container to observe within. The browser viewport is the default."
+      },
+      %{
+        name: :root_margin,
+        type: :string,
+        default: "0px",
+        doc:
+          "A margin around the root's box, such as `\"400px 0px\"`, to trigger before the element is visible."
+      },
+      %{
+        name: :once,
+        type: :boolean,
+        default: false,
+        doc: "Whether to stop observing after the first intersection."
+      },
+      %{
+        name: :on_intersect,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed when the intersection state changes. The payload has the element `id`, `intersecting`, and `ratio`."
+      },
+      %{
+        name: :disabled,
+        type: :boolean,
+        default: false,
+        doc: "Whether to render the element without observing it."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{
+        name: :inner_block,
+        doc: "The content to render inside the observed element. Omit it for an empty sentinel."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do

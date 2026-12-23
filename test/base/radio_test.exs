@@ -3,10 +3,11 @@ defmodule FlintUI.Base.RadioTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -45,6 +46,64 @@ defmodule FlintUI.Base.RadioTest do
       <.radio id="plan-pro" name="plan" value="pro" label="Ignored">
         <strong data-test="custom-label">Pro plan</strong>
       </.radio>
+      """
+    end
+
+    def disabled(assigns) do
+      ~H"""
+      <.radio id="plan-pro" name="plan" value="pro" label="Pro" disabled />
+      """
+    end
+
+    def required(assigns) do
+      ~H"""
+      <.radio id="plan-pro" name="plan" value="pro" label="Pro" required />
+      """
+    end
+
+    def with_errors(assigns) do
+      ~H"""
+      <.radio id="plan-pro" name="plan" value="pro" label="Pro" errors={["pick a plan"]} />
+      """
+    end
+
+    def with_description(assigns) do
+      ~H"""
+      <.radio
+        id="plan-pro"
+        name="plan"
+        value="pro"
+        label="Pro"
+        description="Choose carefully."
+      />
+      """
+    end
+
+    def with_sublabel(assigns) do
+      ~H"""
+      <.radio id="plan-pro" name="plan" value="pro" label="Pro" sublabel="Recommended" />
+      """
+    end
+
+    def field(assigns) do
+      form = to_form(%{"plan" => "pro"}, as: :user)
+      assigns = assign(assigns, :field, form[:plan])
+
+      ~H"""
+      <.radio field={@field} value="pro" label="Pro" />
+      """
+    end
+
+    def with_rest(assigns) do
+      ~H"""
+      <.radio
+        id="plan-pro"
+        name="plan"
+        value="pro"
+        label="Pro"
+        tabindex="0"
+        aria-label="Pro plan"
+      />
       """
     end
   end
@@ -119,5 +178,65 @@ defmodule FlintUI.Base.RadioTest do
 
     assert TestDOM.count(document, ~s([data-part="label_text"] [data-test="custom-label"])) == 1
     assert TestDOM.text(document, ~s([data-part="label_text"])) =~ "Pro plan"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # The root template always renders class={@class} (empty when not passed).
+    scenarios = [
+      {&TestComponent.default/1, ["class"]},
+      {&TestComponent.checked/1, ["class"]},
+      # Native control attributes that mirror the public props.
+      {&TestComponent.states/1, ["class", "disabled", "required"]},
+      {&TestComponent.described/1, ["class"]},
+      {&TestComponent.inner_block/1, ["class"]},
+      {&TestComponent.disabled/1, ["class", "disabled"]},
+      {&TestComponent.required/1, ["class", "required"]},
+      {&TestComponent.with_errors/1, ["class"]},
+      {&TestComponent.with_description/1, ["class"]},
+      {&TestComponent.with_sublabel/1, ["class"]},
+      {&TestComponent.field/1, ["class"]},
+      # Caller globals that pass through :rest onto the native control.
+      {&TestComponent.with_rest/1, ["class", "tabindex", "aria-label"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Radio, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    radio = FlintUI.Base.Radio
+
+    default = render(&TestComponent.default/1)
+
+    for name <- ~w(disabled invalid required) do
+      PartsContract.assert_state(radio, default, name, false)
+    end
+
+    disabled = render(&TestComponent.disabled/1)
+    PartsContract.assert_state(radio, disabled, "disabled")
+    PartsContract.assert_state(radio, disabled, "invalid", false)
+    PartsContract.assert_state(radio, disabled, "required", false)
+
+    required = render(&TestComponent.required/1)
+    PartsContract.assert_state(radio, required, "required")
+    PartsContract.assert_state(radio, required, "disabled", false)
+    PartsContract.assert_state(radio, required, "invalid", false)
+
+    with_errors = render(&TestComponent.with_errors/1)
+    PartsContract.assert_state(radio, with_errors, "invalid")
+    PartsContract.assert_state(radio, with_errors, "disabled", false)
+    PartsContract.assert_state(radio, with_errors, "required", false)
+
+    states = render(&TestComponent.states/1)
+    PartsContract.assert_state(radio, states, "disabled")
+    PartsContract.assert_state(radio, states, "required")
+    PartsContract.assert_state(radio, states, "invalid", false)
+
+    described = render(&TestComponent.described/1)
+    PartsContract.assert_state(radio, described, "invalid")
+    PartsContract.assert_state(radio, described, "disabled", false)
+    PartsContract.assert_state(radio, described, "required", false)
   end
 end

@@ -3,8 +3,11 @@ defmodule FlintUI.Base.FieldGroupTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
+  alias FlintUI.PartsContract
+
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def defaults(assigns) do
       ~H"""
@@ -91,6 +94,20 @@ defmodule FlintUI.Base.FieldGroupTest do
     assert attr(document, "aria-label") == ["Filters"]
     assert attr(document, "class") == ["custom"]
     assert attr(document, "data-testid") == ["fields"]
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.defaults/1, ["id"]},
+      {&TestComponent.legend/1, []},
+      {&TestComponent.described/1, ["id"]},
+      {&TestComponent.attributed/1, ["id", "role", "aria-label", "class", "data-testid"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.FieldGroup, document, ignore: ignore)
+    end
   end
 
   describe "metadata" do

@@ -4,12 +4,12 @@ defmodule FlintUI.Base.Navlist do
 
   The root is a `nav` landmark wrapped around an unordered list:
 
-      <FlintUI.navlist label="Documentation" rail>
-        <FlintUI.navlist_item navigate="/docs">Overview</FlintUI.navlist_item>
-        <FlintUI.navlist_item navigate="/docs/install">Installation</FlintUI.navlist_item>
-      </FlintUI.navlist>
+      <FlintUI.Base.navlist label="Documentation" rail>
+        <FlintUI.Base.navlist_item navigate="/docs">Overview</FlintUI.Base.navlist_item>
+        <FlintUI.Base.navlist_item navigate="/docs/install">Installation</FlintUI.Base.navlist_item>
+      </FlintUI.Base.navlist>
 
-  A navlist is the vertical counterpart to `FlintUI.navbar`. Use
+  A navlist is the vertical counterpart to `FlintUI.Base.navbar`. Use
   `navlist_group` to label a section or group related links, and
   `navlist_item` for each link.
 
@@ -35,6 +35,27 @@ defmodule FlintUI.Base.Navlist do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "navlist", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the navigation landmark."},
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name of the navigation landmark."
+        }
+      ],
+      list: [
+        %{
+          name: "[data-part]",
+          value: "list",
+          doc: "Identifies the unordered list that holds the navlist items."
+        }
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -43,36 +64,6 @@ defmodule FlintUI.Base.Navlist do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "navlist",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the navigation landmark."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name of the navigation landmark."
-        }
-      ],
-      list: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "list",
-          description: "Identifies the unordered list that holds the navlist items."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -89,16 +80,21 @@ defmodule FlintUI.Base.Navlist do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :label, :string,
-    default: "Navigation",
-    doc:
-      "The accessible name of the navigation landmark. Keep the default unless the page carries more than one navlist."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block, required: true, doc: "The navlist items and groups."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :label,
+        type: :string,
+        default: "Navigation",
+        doc:
+          "The accessible name of the navigation landmark. Keep the default unless the page carries more than one navlist."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The navlist items and groups."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

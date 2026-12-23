@@ -3,10 +3,11 @@ defmodule FlintUI.Base.ProgressTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -45,6 +46,14 @@ defmodule FlintUI.Base.ProgressTest do
         max={["Waiting", "Cloning", "Migrating", "Deploying", "Done"]}
         label="Deployment"
       />
+      """
+    end
+
+    def custom_status(assigns) do
+      ~H"""
+      <.progress value={40}>
+        <:status>Almost there</:status>
+      </.progress>
       """
     end
   end
@@ -95,6 +104,13 @@ defmodule FlintUI.Base.ProgressTest do
     assert TestDOM.attr(document, ~s([data-part="status"]), "aria-hidden") == "true"
   end
 
+  test "renders custom content from the :status slot instead of the percentage" do
+    document = render(&TestComponent.custom_status/1)
+
+    assert TestDOM.text(document, ~s([data-part="status"])) == "Almost there"
+    assert TestDOM.attr(document, ~s([data-part="status"]), "aria-hidden") == nil
+  end
+
   test "marks a vertical bar and fills on the block axis" do
     document = render(&TestComponent.vertical/1)
     root = ~s([data-element="progress"])
@@ -112,5 +128,39 @@ defmodule FlintUI.Base.ProgressTest do
     assert TestDOM.count(document, ~s([data-part="step"])) == 5
     assert TestDOM.count(document, ~s([data-part="step"][data-active])) == 1
     assert TestDOM.text(document, ~s([data-part="step"][data-active])) == "Migrating"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # `class` mirrors the public prop; HEEx renders it even when empty.
+    scenarios = [
+      {&TestComponent.default/1, ["class"]},
+      {&TestComponent.with_label/1, ["class"]},
+      {&TestComponent.with_max/1, ["class"]},
+      {&TestComponent.indeterminate/1, ["class"]},
+      {&TestComponent.vertical/1, ["class"]},
+      {&TestComponent.with_steps/1, ["class"]},
+      {&TestComponent.custom_status/1, ["class"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Progress, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    progress = FlintUI.Base.Progress
+
+    default = render(&TestComponent.default/1)
+    PartsContract.assert_state(progress, default, "indeterminate", false)
+    PartsContract.assert_state(progress, default, "active step", false)
+
+    indeterminate = render(&TestComponent.indeterminate/1)
+    PartsContract.assert_state(progress, indeterminate, "indeterminate")
+    PartsContract.assert_state(progress, indeterminate, "active step", false)
+
+    steps = render(&TestComponent.with_steps/1)
+    PartsContract.assert_state(progress, steps, "active step")
+    PartsContract.assert_state(progress, steps, "indeterminate", false)
   end
 end

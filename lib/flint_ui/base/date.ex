@@ -76,6 +76,30 @@ defmodule FlintUI.Base.Date do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "date", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc: "The native `time` element that carries the timestamp and the date."
+        },
+        %{
+          name: "datetime",
+          value: "string",
+          doc: "The canonical ISO 8601 timestamp derived from `value`."
+        },
+        %{
+          name: "lang",
+          value: "string",
+          doc:
+            "The locale passed to the formatter, when `locale` is set. A `lang` attribute from the global attributes is used when it is not."
+        }
+      ]
+    ]
+  ]
+
   alias FlintUI.Format.Date
 
   @formats %{
@@ -96,35 +120,6 @@ defmodule FlintUI.Base.Date do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "date",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "The native `time` element that carries the timestamp and the date."
-        },
-        %Meta.PartAttr{
-          name: "datetime",
-          value: "string",
-          description: "The canonical ISO 8601 timestamp derived from `value`."
-        },
-        %Meta.PartAttr{
-          name: "lang",
-          value: "string",
-          description:
-            "The locale passed to the formatter, when `locale` is set. A `lang` attribute from the global attributes is used when it is not."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def build_attrs(_assigns) do
     %{
       root: %{
@@ -136,27 +131,43 @@ defmodule FlintUI.Base.Date do
 
   @doc false
 
-  attr :value, :any,
-    required: true,
-    doc:
-      "The date as a `Date`, `NaiveDateTime`, `DateTime`, or ISO 8601 string. Only the date part is rendered; the value's own time zone decides which date that is."
-
-  attr :format, :string,
-    values: ~w(short medium long full),
-    default: "medium",
-    doc:
-      "The date style: `short` (`6/15/24`), `medium` (`Jun 15, 2024`), `long` (`June 15, 2024`), or `full` (`Saturday, June 15, 2024`)."
-
-  attr :locale, :string,
-    default: nil,
-    doc:
-      "The locale passed to a configured formatter and rendered as `lang`. The built-in formatter is English and ignores it."
-
-  attr :class, :any, default: nil, doc: "Additional classes for the `time` element."
-
-  attr :rest, :global, doc: "Additional HTML attributes, rendered on the `time` element."
-
-  attr :flint_parts, :map, default: nil, doc: false
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :value,
+        type: :any,
+        required: true,
+        doc:
+          "The date as a `Date`, `NaiveDateTime`, `DateTime`, or ISO 8601 string. Only the date part is rendered; the value's own time zone decides which date that is."
+      },
+      %{
+        name: :format,
+        type: :string,
+        values: ~w(short medium long full),
+        default: "medium",
+        doc:
+          "The date style: `short` (`6/15/24`), `medium` (`Jun 15, 2024`), `long` (`June 15, 2024`), or `full` (`Saturday, June 15, 2024`)."
+      },
+      %{
+        name: :locale,
+        type: :string,
+        default: nil,
+        doc:
+          "The locale passed to a configured formatter and rendered as `lang`. The built-in formatter is English and ignores it."
+      },
+      %{
+        name: :class,
+        type: :any,
+        default: nil,
+        doc: "Additional classes for the `time` element."
+      },
+      %{
+        name: :rest,
+        type: :global,
+        doc: "Additional HTML attributes, rendered on the `time` element."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do

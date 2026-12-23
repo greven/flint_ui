@@ -2,23 +2,23 @@ defmodule FlintUI.Base.Shell do
   @moduledoc """
   Builds the page scaffold around a header, content, and optional side regions.
 
-  A shell owns the page's regions, not their content. Put a `FlintUI.header` in
-  the `:header` slot, a `FlintUI.navlist` in `:sidebar`, and the primary content
+  A shell owns the page's regions, not their content. Put a `FlintUI.Base.header` in
+  the `:header` slot, a `FlintUI.Base.navlist` in `:sidebar`, and the primary content
   in the inner block. The shell adds a `main` landmark and a skip link; the
   header and sidebar wrappers stay plain `div`s because those components supply
   their own landmarks.
 
-      <FlintUI.shell>
+      <FlintUI.Base.shell>
         <:header>
-          <FlintUI.header>...</FlintUI.header>
+          <FlintUI.Base.header>...</FlintUI.Base.header>
         </:header>
 
         <:sidebar>
-          <FlintUI.navlist label="Main">...</FlintUI.navlist>
+          <FlintUI.Base.navlist label="Main">...</FlintUI.Base.navlist>
         </:sidebar>
 
         <.container>...</.container>
-      </FlintUI.shell>
+      </FlintUI.Base.shell>
 
   ## Regions
 
@@ -79,7 +79,7 @@ defmodule FlintUI.Base.Shell do
 
   ## Responsive sidebar
 
-  The sidebar is a `FlintUI.drawer` with `collapse`, so it is an in-flow rail
+  The sidebar is a `FlintUI.Base.drawer` with `collapse`, so it is an in-flow rail
   above the breakpoint and an off-canvas panel below it. Point a control at the
   generated sidebar id with `data-drawer-toggle="app-shell-sidebar"`; the Drawer
   hook owns opening, focus, the backdrop, `Escape`, and returning above the
@@ -109,6 +109,115 @@ defmodule FlintUI.Base.Shell do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "id", value: "string", doc: "Unique component DOM id, generated when omitted."},
+        %{name: "[data-element]", value: "shell", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "The page scaffold."},
+        %{
+          name: "[data-sidebar]",
+          value: "boolean",
+          doc: "Present when a `:sidebar` slot is supplied."
+        },
+        %{
+          name: "[data-sidebar-header]",
+          value: "boolean",
+          doc: "Present when a `:sidebar_header` slot is supplied."
+        },
+        %{
+          name: "[data-sidebar-footer]",
+          value: "boolean",
+          doc: "Present when a `:sidebar_footer` slot is supplied."
+        },
+        %{
+          name: "[data-aside]",
+          value: "boolean",
+          doc: "Present when an `:aside` slot is supplied."
+        },
+        %{
+          name: "[data-sidebar-position]",
+          value: "\"start\" | \"end\"",
+          doc: "The side the sidebar occupies."
+        },
+        %{
+          name: "[data-collapse]",
+          value: "\"always\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\" | \"never\"",
+          doc: "The breakpoint below which the sidebar becomes a drawer."
+        }
+      ],
+      skip: [
+        %{name: "href", value: "string", doc: "Targets the generated main id."},
+        %{name: "[data-part]", value: "skip", doc: "The skip-to-content link, visible on focus."}
+      ],
+      banner: [
+        %{name: "[data-part]", value: "banner", doc: "The full-width region above the header."}
+      ],
+      header: [
+        %{
+          name: "[data-part]",
+          value: "header",
+          doc:
+            "The header region wrapper. A plain element; a nested `FlintUI.Base.header` supplies the banner landmark."
+        }
+      ],
+      body: [
+        %{
+          name: "[data-part]",
+          value: "body",
+          doc: "The grid that holds the sidebar, main content, and aside."
+        }
+      ],
+      sidebar: [
+        %{
+          name: "id",
+          value: "string",
+          doc: "Derived from the root id. `data-drawer-toggle` targets this id."
+        },
+        %{
+          name: "[data-element]",
+          value: "drawer",
+          doc: "The sidebar is a `FlintUI.Base.drawer` root."
+        },
+        %{
+          name: "[data-part]",
+          value: "sidebar",
+          doc:
+            "The primary navigation rail. Becomes a drawer below the collapse breakpoint and stacks in flow when scripting is disabled."
+        }
+      ],
+      main: [
+        %{
+          name: "id",
+          value: "string",
+          doc: "Derived from the root id; the skip link targets it."
+        },
+        %{name: "[data-part]", value: "main", doc: "The primary content region."},
+        %{name: "tabindex", value: "-1", doc: "Lets the skip link move focus to the region."}
+      ],
+      aside: [
+        %{
+          name: "[data-part]",
+          value: "aside",
+          doc:
+            "The supplementary rail. Sits opposite the sidebar and is hidden below the collapse breakpoint."
+        },
+        %{name: "aria-label", value: "string", doc: "The accessible name from `aside_label`."}
+      ],
+      footer: [
+        %{name: "[data-part]", value: "footer", doc: "The optional footer region."}
+      ]
+    ],
+    states: [
+      {"open",
+       selector: "[data-element=\"shell\"] [data-element=\"drawer\"][data-state=\"open\"]",
+       doc: "The sidebar drawer is expanded."},
+      {"closed",
+       selector: "[data-element=\"shell\"] [data-element=\"drawer\"][data-state=\"closed\"]",
+       doc: "The sidebar drawer is collapsed."}
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -117,148 +226,6 @@ defmodule FlintUI.Base.Shell do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Unique component DOM id, generated when omitted."
-        },
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "shell",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "The page scaffold."
-        },
-        %Meta.PartAttr{
-          name: "[data-sidebar]",
-          value: "boolean",
-          description: "Present when a `:sidebar` slot is supplied."
-        },
-        %Meta.PartAttr{
-          name: "[data-sidebar-header]",
-          value: "boolean",
-          description: "Present when a `:sidebar_header` slot is supplied."
-        },
-        %Meta.PartAttr{
-          name: "[data-sidebar-footer]",
-          value: "boolean",
-          description: "Present when a `:sidebar_footer` slot is supplied."
-        },
-        %Meta.PartAttr{
-          name: "[data-aside]",
-          value: "boolean",
-          description: "Present when an `:aside` slot is supplied."
-        },
-        %Meta.PartAttr{
-          name: "[data-sidebar-position]",
-          value: ~s("start" | "end"),
-          description: "The side the sidebar occupies."
-        },
-        %Meta.PartAttr{
-          name: "[data-collapse]",
-          value: ~s("always" | "sm" | "md" | "lg" | "xl" | "2xl" | "never"),
-          description: "The breakpoint below which the sidebar becomes a drawer."
-        }
-      ],
-      skip: [
-        %Meta.PartAttr{
-          name: "href",
-          value: "string",
-          description: "Targets the generated main id."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "skip",
-          description: "The skip-to-content link, visible on focus."
-        }
-      ],
-      banner: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "banner",
-          description: "The full-width region above the header."
-        }
-      ],
-      header: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "header",
-          description:
-            "The header region wrapper. A plain element; a nested `FlintUI.header` supplies the banner landmark."
-        }
-      ],
-      body: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "body",
-          description: "The grid that holds the sidebar, main content, and aside."
-        }
-      ],
-      sidebar: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Derived from the root id. `data-drawer-toggle` targets this id."
-        },
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "drawer",
-          description: "The sidebar is a `FlintUI.drawer` root."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "sidebar",
-          description:
-            "The primary navigation rail. Becomes a drawer below the collapse breakpoint and stacks in flow when scripting is disabled."
-        }
-      ],
-      main: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Derived from the root id; the skip link targets it."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "main",
-          description: "The primary content region."
-        },
-        %Meta.PartAttr{
-          name: "tabindex",
-          value: "-1",
-          description: "Lets the skip link move focus to the region."
-        }
-      ],
-      aside: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "aside",
-          description:
-            "The supplementary rail. Sits opposite the sidebar and is hidden below the collapse breakpoint."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name from `aside_label`."
-        }
-      ],
-      footer: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "footer",
-          description: "The optional footer region."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -276,22 +243,6 @@ defmodule FlintUI.Base.Shell do
       %Meta.Keyboard{
         keys: "Escape",
         description: "Closes the drawer and returns focus to the toggle that opened it."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "open",
-        description: "The sidebar drawer is expanded.",
-        selector: ~s([data-element="shell"] [data-element="drawer"][data-state="open"])
-      },
-      %Meta.State{
-        name: "closed",
-        description: "The sidebar drawer is collapsed.",
-        selector: ~s([data-element="shell"] [data-element="drawer"][data-state="closed"])
       }
     ]
   end
@@ -364,99 +315,129 @@ defmodule FlintUI.Base.Shell do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :as, :string,
-    default: "div",
-    doc: "The root element. A plain `div` is the right default for a page scaffold."
-
-  attr :id, :string, default: nil, doc: "Unique component DOM id. Generated when omitted."
-
-  attr :main_as, :string,
-    default: "main",
-    doc:
-      "The main region element. Keep `main` in an app; use `div` when the shell is nested inside an existing main."
-
-  attr :footer_as, :string,
-    default: "footer",
-    doc: "The footer region element."
-
-  attr :aside_as, :string,
-    default: "aside",
-    doc:
-      "The aside region element. `aside` is a complementary landmark; use `div` for a purely presentational rail."
-
-  attr :aside_label, :string,
-    default: "Supplemental",
-    doc: "The accessible name of the aside region. Set an empty string to leave it unnamed."
-
-  attr :sidebar_label, :string,
-    default: "Navigation",
-    doc: "The accessible name of the sidebar drawer panel."
-
-  attr :open, :boolean,
-    default: false,
-    doc:
-      "Whether the sidebar drawer is rendered open. Bind it to an assign to make the server the source of truth."
-
-  attr :skip, :boolean,
-    default: true,
-    doc: "Whether to render the skip-to-content link."
-
-  attr :skip_label, :string,
-    default: "Skip to content",
-    doc: "The skip link text."
-
-  attr :close_label, :string,
-    default: "Close navigation",
-    doc: "The accessible name of the built-in drawer close button."
-
-  attr :sidebar_position, :string,
-    values: ~w(start end),
-    default: "start",
-    doc:
-      "The side the sidebar occupies. `end` also moves the sidebar after the main content in DOM order; the aside takes the opposite side."
-
-  attr :collapse, :string,
-    values: ~w(always sm md lg xl 2xl never),
-    default: "lg",
-    doc:
-      "The breakpoint below which the sidebar becomes a drawer and the aside is hidden. `always` keeps the drawer at every width; `never` keeps the sidebar in flow and hides the toggle behavior."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :banner, doc: "A full-width region above the header, such as an announcement." do
-    attr :class, :any, doc: "Additional classes for the banner wrapper."
-  end
-
-  slot :header, doc: "The header region, normally a `FlintUI.header`." do
-    attr :class, :any, doc: "Additional classes for the header wrapper."
-  end
-
-  slot :sidebar_header,
-    doc: "A pinned region above the scrolling sidebar body, such as a brand row or switcher." do
-    attr :class, :any, doc: "Additional classes for the sidebar header region."
-  end
-
-  slot :sidebar, doc: "The primary navigation rail, normally a `FlintUI.navlist`." do
-    attr :class, :any, doc: "Additional classes for the sidebar wrapper."
-  end
-
-  slot :sidebar_footer,
-    doc: "A pinned region below the scrolling sidebar body, such as a user menu." do
-    attr :class, :any, doc: "Additional classes for the sidebar footer region."
-  end
-
-  slot :aside,
-    doc: "A supplementary rail opposite the sidebar. It is hidden below the collapse breakpoint." do
-    attr :class, :any, doc: "Additional classes for the aside wrapper."
-  end
-
-  slot :footer, doc: "An optional footer region." do
-    attr :class, :any, doc: "Additional classes for the footer wrapper."
-  end
-
-  slot :inner_block, required: true, doc: "The primary content."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :as,
+        type: :string,
+        default: "div",
+        doc: "The root element. A plain `div` is the right default for a page scaffold."
+      },
+      %{
+        name: :id,
+        type: :string,
+        default: nil,
+        doc: "Unique component DOM id. Generated when omitted."
+      },
+      %{
+        name: :main_as,
+        type: :string,
+        default: "main",
+        doc:
+          "The main region element. Keep `main` in an app; use `div` when the shell is nested inside an existing main."
+      },
+      %{name: :footer_as, type: :string, default: "footer", doc: "The footer region element."},
+      %{
+        name: :aside_as,
+        type: :string,
+        default: "aside",
+        doc:
+          "The aside region element. `aside` is a complementary landmark; use `div` for a purely presentational rail."
+      },
+      %{
+        name: :aside_label,
+        type: :string,
+        default: "Supplemental",
+        doc: "The accessible name of the aside region. Set an empty string to leave it unnamed."
+      },
+      %{
+        name: :sidebar_label,
+        type: :string,
+        default: "Navigation",
+        doc: "The accessible name of the sidebar drawer panel."
+      },
+      %{
+        name: :open,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the sidebar drawer is rendered open. Bind it to an assign to make the server the source of truth."
+      },
+      %{
+        name: :skip,
+        type: :boolean,
+        default: true,
+        doc: "Whether to render the skip-to-content link."
+      },
+      %{name: :skip_label, type: :string, default: "Skip to content", doc: "The skip link text."},
+      %{
+        name: :close_label,
+        type: :string,
+        default: "Close navigation",
+        doc: "The accessible name of the built-in drawer close button."
+      },
+      %{
+        name: :sidebar_position,
+        type: :string,
+        values: ~w(start end),
+        default: "start",
+        doc:
+          "The side the sidebar occupies. `end` also moves the sidebar after the main content in DOM order; the aside takes the opposite side."
+      },
+      %{
+        name: :collapse,
+        type: :string,
+        values: ~w(always sm md lg xl 2xl never),
+        default: "lg",
+        doc:
+          "The breakpoint below which the sidebar becomes a drawer and the aside is hidden. `always` keeps the drawer at every width; `never` keeps the sidebar in flow and hides the toggle behavior."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{
+        name: :banner,
+        doc: "A full-width region above the header, such as an announcement.",
+        attrs: [%{name: :class, type: :any, doc: "Additional classes for the banner wrapper."}]
+      },
+      %{
+        name: :header,
+        doc: "The header region, normally a `FlintUI.Base.header`.",
+        attrs: [%{name: :class, type: :any, doc: "Additional classes for the header wrapper."}]
+      },
+      %{
+        name: :sidebar_header,
+        doc: "A pinned region above the scrolling sidebar body, such as a brand row or switcher.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the sidebar header region."}
+        ]
+      },
+      %{
+        name: :sidebar,
+        doc: "The primary navigation rail, normally a `FlintUI.Base.navlist`.",
+        attrs: [%{name: :class, type: :any, doc: "Additional classes for the sidebar wrapper."}]
+      },
+      %{
+        name: :sidebar_footer,
+        doc: "A pinned region below the scrolling sidebar body, such as a user menu.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the sidebar footer region."}
+        ]
+      },
+      %{
+        name: :aside,
+        doc:
+          "A supplementary rail opposite the sidebar. It is hidden below the collapse breakpoint.",
+        attrs: [%{name: :class, type: :any, doc: "Additional classes for the aside wrapper."}]
+      },
+      %{
+        name: :footer,
+        doc: "An optional footer region.",
+        attrs: [%{name: :class, type: :any, doc: "Additional classes for the footer wrapper."}]
+      },
+      %{name: :inner_block, required: true, doc: "The primary content."}
+    ]
+  )
 
   @impl true
   def render(assigns) do
@@ -534,27 +515,26 @@ defmodule FlintUI.Base.Shell do
     """
   end
 
-  attr :flint_parts, :map, required: true
-  attr :id, :string, required: true
-  attr :side, :string, required: true
-  attr :open, :boolean, default: false
-  attr :collapse, :string, required: true
-  attr :close_label, :string, required: true
-  attr :sidebar_label, :string, required: true
-
-  slot :sidebar_header do
-    attr :class, :any
-  end
-
-  slot :content, required: true
-
-  slot :sidebar_footer do
-    attr :class, :any
-  end
+  schema_attrs(:sidebar,
+    attrs: [
+      %{name: :flint_parts, type: :map, required: true},
+      %{name: :id, type: :string, required: true},
+      %{name: :side, type: :string, required: true},
+      %{name: :open, type: :boolean, default: false},
+      %{name: :collapse, type: :string, required: true},
+      %{name: :close_label, type: :string, required: true},
+      %{name: :sidebar_label, type: :string, required: true}
+    ],
+    slots: [
+      %{name: :sidebar_header, attrs: [%{name: :class, type: :any}]},
+      %{name: :content, required: true},
+      %{name: :sidebar_footer, attrs: [%{name: :class, type: :any}]}
+    ]
+  )
 
   defp sidebar(assigns) do
     ~H"""
-    <FlintUI.drawer
+    <FlintUI.Base.drawer
       {@flint_parts[:sidebar]}
       id={"#{@id}-sidebar"}
       opened={@open}
@@ -572,7 +552,7 @@ defmodule FlintUI.Base.Shell do
       <:footer :if={@sidebar_footer != []} class={slot_class_value(@sidebar_footer)}>
         {render_slot(@sidebar_footer)}
       </:footer>
-    </FlintUI.drawer>
+    </FlintUI.Base.drawer>
     """
   end
 end

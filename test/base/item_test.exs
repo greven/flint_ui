@@ -3,10 +3,11 @@ defmodule FlintUI.Base.ItemTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -99,5 +100,19 @@ defmodule FlintUI.Base.ItemTest do
 
     root = TestDOM.query(document, @selector)
     assert LazyHTML.tag(root) == ["li"]
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.default/1, []},
+      {&TestComponent.full/1, ["id"]},
+      {&TestComponent.linked/1, ["href"]},
+      {&TestComponent.as_li/1, []}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Item, document, ignore: ignore)
+    end
   end
 end

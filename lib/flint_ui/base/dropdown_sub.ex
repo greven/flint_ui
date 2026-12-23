@@ -3,16 +3,16 @@ defmodule FlintUI.Base.DropdownSub do
   A menu item that opens a submenu.
 
   Point `menu` at the `id` of a `:submenu` slot declared on the surrounding
-  `FlintUI.dropdown/1`:
+  `FlintUI.Base.dropdown/1`:
 
-      <FlintUI.dropdown label="Actions">
-        <FlintUI.dropdown_item>Settings</FlintUI.dropdown_item>
+      <FlintUI.Base.dropdown label="Actions">
+        <FlintUI.Base.dropdown_item>Settings</FlintUI.Base.dropdown_item>
         <:submenu id="more">
-          <FlintUI.dropdown_item>Documentation</FlintUI.dropdown_item>
-          <FlintUI.dropdown_item>Changelog</FlintUI.dropdown_item>
+          <FlintUI.Base.dropdown_item>Documentation</FlintUI.Base.dropdown_item>
+          <FlintUI.Base.dropdown_item>Changelog</FlintUI.Base.dropdown_item>
         </:submenu>
-        <FlintUI.dropdown_sub menu="more">More</FlintUI.dropdown_sub>
-      </FlintUI.dropdown>
+        <FlintUI.Base.dropdown_sub menu="more">More</FlintUI.Base.dropdown_sub>
+      </FlintUI.Base.dropdown>
 
   The submenu opens to the right of the item, flips when it does not fit, and is
   managed by the dropdown's hook. A submenu can contain items, groups, headers,
@@ -49,6 +49,64 @@ defmodule FlintUI.Base.DropdownSub do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "id",
+          value: "string",
+          doc: "Derived from the referenced menu id; labels the submenu."
+        },
+        %{
+          name: "type",
+          value: "button",
+          doc: "Prevents the trigger from submitting an enclosing form."
+        },
+        %{name: "[data-element]", value: "dropdown_sub", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "submenu-trigger", doc: "Identifies the submenu trigger."},
+        %{name: "[data-menu]", value: "string", doc: "The submenu DOM id the trigger opens."},
+        %{
+          name: "[data-disabled]",
+          value: "boolean",
+          doc: "Present when the trigger is disabled."
+        },
+        %{
+          name: "[data-open-on-hover]",
+          value: "boolean",
+          doc: "Present when the submenu may open on hover."
+        },
+        %{name: "role", value: "menuitem", doc: "Exposes the trigger as a menu item."},
+        %{
+          name: "tabindex",
+          value: "-1",
+          doc:
+            "Set by the server and managed by the hook, which keeps the active item at `0` and the rest at `-1`."
+        },
+        %{
+          name: "aria-haspopup",
+          value: "menu",
+          doc: "Tells assistive technology that the item opens a menu."
+        },
+        %{name: "aria-expanded", value: "true | false", doc: "Whether the submenu is open."},
+        %{name: "aria-controls", value: "string", doc: "The submenu DOM id."},
+        %{name: "aria-disabled", value: "true", doc: "Present when the trigger is disabled."},
+        %{
+          name: "disabled",
+          value: "boolean",
+          doc: "The native disabled state for a disabled trigger."
+        }
+      ],
+      indicator: [
+        %{
+          name: "[data-part]",
+          value: "submenu-indicator",
+          doc: "The trailing chevron that marks a submenu."
+        },
+        %{name: "aria-hidden", value: "true", doc: "The chevron is decorative."}
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -57,91 +115,6 @@ defmodule FlintUI.Base.DropdownSub do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Derived from the referenced menu id; labels the submenu."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: "button",
-          description: "Prevents the trigger from submitting an enclosing form."
-        },
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "dropdown_sub",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "submenu-trigger",
-          description: "Identifies the submenu trigger."
-        },
-        %Meta.PartAttr{
-          name: "[data-menu]",
-          value: "string",
-          description: "The submenu DOM id the trigger opens."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the trigger is disabled."
-        },
-        %Meta.PartAttr{
-          name: "[data-open-on-hover]",
-          value: "boolean",
-          description: "Present when the submenu may open on hover."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "menuitem",
-          description: "Exposes the trigger as a menu item."
-        },
-        %Meta.PartAttr{
-          name: "aria-haspopup",
-          value: "menu",
-          description: "Tells assistive technology that the item opens a menu."
-        },
-        %Meta.PartAttr{
-          name: "aria-expanded",
-          value: "true | false",
-          description: "Whether the submenu is open."
-        },
-        %Meta.PartAttr{
-          name: "aria-controls",
-          value: "string",
-          description: "The submenu DOM id."
-        },
-        %Meta.PartAttr{
-          name: "aria-disabled",
-          value: "true",
-          description: "Present when the trigger is disabled."
-        },
-        %Meta.PartAttr{
-          name: "disabled",
-          value: "boolean",
-          description: "The native disabled state for a disabled trigger."
-        }
-      ],
-      indicator: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "submenu-indicator",
-          description: "The trailing chevron that marks a submenu."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The chevron is decorative."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -171,24 +144,33 @@ defmodule FlintUI.Base.DropdownSub do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :menu, :string,
-    required: true,
-    doc: "The DOM id of the `:submenu` slot this item opens."
-
-  attr :disabled, :boolean,
-    default: false,
-    doc: "Whether the trigger is disabled and skipped by menu navigation."
-
-  attr :open_on_hover, :boolean,
-    default: true,
-    doc:
-      "Whether the submenu opens when the pointer rests on its trigger. Uses the dropdown's `open_delay`. When `false`, it opens only on click, `Enter`, `Space`, or `ArrowRight`."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block, required: true, doc: "The submenu trigger label."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :menu,
+        type: :string,
+        required: true,
+        doc: "The DOM id of the `:submenu` slot this item opens."
+      },
+      %{
+        name: :disabled,
+        type: :boolean,
+        default: false,
+        doc: "Whether the trigger is disabled and skipped by menu navigation."
+      },
+      %{
+        name: :open_on_hover,
+        type: :boolean,
+        default: true,
+        doc:
+          "Whether the submenu opens when the pointer rests on its trigger. Uses the dropdown's `open_delay`. When `false`, it opens only on click, `Enter`, `Space`, or `ArrowRight`."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The submenu trigger label."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

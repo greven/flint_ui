@@ -2,21 +2,21 @@ defmodule FlintUI.Base.Timeline do
   @moduledoc """
   Shows a sequence of events in the order they happened.
 
-  The timeline is an ordered list. Each event is a `FlintUI.timeline_item` with
+  The timeline is an ordered list. Each event is a `FlintUI.Base.timeline_item` with
   its own marker and content:
 
-      <FlintUI.timeline label="Order history">
-        <FlintUI.timeline_item state="completed">
+      <FlintUI.Base.timeline label="Order history">
+        <FlintUI.Base.timeline_item state="completed">
           <:opposite><time datetime="2025-03-15">Mar 15</time></:opposite>
           <:title>Order placed</:title>
           <:description>We received your order.</:description>
-        </FlintUI.timeline_item>
-        <FlintUI.timeline_item state="current">
+        </FlintUI.Base.timeline_item>
+        <FlintUI.Base.timeline_item state="current">
           <:opposite><time datetime="2025-03-22">Mar 22</time></:opposite>
           <:title>Order shipped</:title>
           <:description>Your package left the warehouse.</:description>
-        </FlintUI.timeline_item>
-      </FlintUI.timeline>
+        </FlintUI.Base.timeline_item>
+      </FlintUI.Base.timeline>
 
   Write events oldest first. The list keeps that order; the component does not
   sort by `datetime`.
@@ -56,12 +56,12 @@ defmodule FlintUI.Base.Timeline do
   usually a date, time, badge, or version. The main content holds the event
   itself:
 
-      <FlintUI.timeline>
-        <FlintUI.timeline_item>
+      <FlintUI.Base.timeline>
+        <FlintUI.Base.timeline_item>
           <:opposite><time datetime="2025-03-15">Mar 15</time></:opposite>
           <:title>Project kickoff</:title>
-        </FlintUI.timeline_item>
-      </FlintUI.timeline>
+        </FlintUI.Base.timeline_item>
+      </FlintUI.Base.timeline>
 
   The opposite content stays before the rail and the main content in the
   document, so the reading order is the same no matter which side each item
@@ -89,6 +89,40 @@ defmodule FlintUI.Base.Timeline do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "timeline", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the ordered list of events."},
+        %{
+          name: "[data-orientation]",
+          value: "\"vertical\" | \"horizontal\"",
+          doc: "The layout direction of the events, for styling."
+        },
+        %{
+          name: "[data-marker-placement]",
+          value: "\"start\" | \"end\" | \"alternate\"",
+          doc: "Which side of the content the markers sit on, for styling."
+        },
+        %{
+          name: "[data-marker-alignment]",
+          value: "\"start\" | \"center\"",
+          doc: "Where the markers sit along each item, for styling."
+        },
+        %{
+          name: "[data-content-alignment]",
+          value: "\"start\" | \"center\" | \"end\"",
+          doc: "How opposite and main content align in a horizontal timeline, for styling."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name of the timeline, set from `label`."
+        }
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -97,50 +131,6 @@ defmodule FlintUI.Base.Timeline do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "timeline",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the ordered list of events."
-        },
-        %Meta.PartAttr{
-          name: "[data-orientation]",
-          value: ~s("vertical" | "horizontal"),
-          description: "The layout direction of the events, for styling."
-        },
-        %Meta.PartAttr{
-          name: "[data-marker-placement]",
-          value: ~s("start" | "end" | "alternate"),
-          description: "Which side of the content the markers sit on, for styling."
-        },
-        %Meta.PartAttr{
-          name: "[data-marker-alignment]",
-          value: ~s("start" | "center"),
-          description: "Where the markers sit along each item, for styling."
-        },
-        %Meta.PartAttr{
-          name: "[data-content-alignment]",
-          value: ~s("start" | "center" | "end"),
-          description:
-            "How opposite and main content align in a horizontal timeline, for styling."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name of the timeline, set from `label`."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -161,40 +151,53 @@ defmodule FlintUI.Base.Timeline do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :orientation, :string,
-    default: "vertical",
-    values: ~w(vertical horizontal),
-    doc:
-      "The layout direction of the events. `vertical` stacks them and `horizontal` lays them out in a row."
-
-  attr :marker_placement, :string,
-    default: "start",
-    values: ~w(start end alternate),
-    doc:
-      "Which side of the event content the marker sits on in a vertical timeline. `alternate` switches sides item by item so the rail runs down the middle."
-
-  attr :marker_alignment, :string,
-    default: "start",
-    values: ~w(start center),
-    doc:
-      "Where the marker sits along a vertical item. `start` centers it on the event's first line and `center` centers it on the event's full height."
-
-  attr :content_alignment, :string,
-    default: "start",
-    values: ~w(start center end),
-    doc:
-      "How a horizontal event aligns with its marker. `start` puts the marker at the start of the content, `center` centers both, and `end` puts the marker at the end."
-
-  attr :label, :string,
-    default: nil,
-    doc:
-      "An accessible name for the timeline. Set it when the page carries more than one timeline."
-
-  attr :rest, :global, doc: "Additional HTML attributes on the list."
-
-  slot :inner_block, required: true, doc: "The timeline items, oldest first."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :orientation,
+        type: :string,
+        default: "vertical",
+        values: ~w(vertical horizontal),
+        doc:
+          "The layout direction of the events. `vertical` stacks them and `horizontal` lays them out in a row."
+      },
+      %{
+        name: :marker_placement,
+        type: :string,
+        default: "start",
+        values: ~w(start end alternate),
+        doc:
+          "Which side of the event content the marker sits on in a vertical timeline. `alternate` switches sides item by item so the rail runs down the middle."
+      },
+      %{
+        name: :marker_alignment,
+        type: :string,
+        default: "start",
+        values: ~w(start center),
+        doc:
+          "Where the marker sits along a vertical item. `start` centers it on the event's first line and `center` centers it on the event's full height."
+      },
+      %{
+        name: :content_alignment,
+        type: :string,
+        default: "start",
+        values: ~w(start center end),
+        doc:
+          "How a horizontal event aligns with its marker. `start` puts the marker at the start of the content, `center` centers both, and `end` puts the marker at the end."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc:
+          "An accessible name for the timeline. Set it when the page carries more than one timeline."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes on the list."}
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The timeline items, oldest first."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

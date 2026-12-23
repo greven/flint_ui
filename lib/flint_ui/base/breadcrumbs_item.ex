@@ -1,12 +1,12 @@
 defmodule FlintUI.Base.BreadcrumbsItem do
   @moduledoc """
-  A single crumb in a `FlintUI.breadcrumbs` trail.
+  A single crumb in a `FlintUI.Base.breadcrumbs` trail.
 
   The item renders a link when it has a destination, and plain text otherwise:
 
-      <FlintUI.breadcrumbs_item navigate="/">Home</FlintUI.breadcrumbs_item>
-      <FlintUI.breadcrumbs_item href="https://example.com">Example</FlintUI.breadcrumbs_item>
-      <FlintUI.breadcrumbs_item current>Post</FlintUI.breadcrumbs_item>
+      <FlintUI.Base.breadcrumbs_item navigate="/">Home</FlintUI.Base.breadcrumbs_item>
+      <FlintUI.Base.breadcrumbs_item href="https://example.com">Example</FlintUI.Base.breadcrumbs_item>
+      <FlintUI.Base.breadcrumbs_item current>Post</FlintUI.Base.breadcrumbs_item>
 
   Mark the page being viewed with `current`, which sets `aria-current="page"`
   on the item's content. Use the no-destination form for that page rather than a
@@ -37,6 +37,58 @@ defmodule FlintUI.Base.BreadcrumbsItem do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "[data-element]",
+          value: "breadcrumbs_item",
+          doc: "Identifies the component type."
+        },
+        %{
+          name: "[data-part]",
+          value: "item",
+          doc: "Identifies the list item that holds one crumb."
+        },
+        %{
+          name: "[data-current]",
+          value: "boolean",
+          doc: "Present on the crumb for the current page."
+        }
+      ],
+      separator: [
+        %{
+          name: "[data-part]",
+          value: "separator",
+          doc:
+            "Identifies the decorative separator before the crumb. The styled layer supplies its glyph; the element is always hidden from assistive technology."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "Hides the decorative separator from assistive technology."
+        }
+      ],
+      content: [
+        %{
+          name: "[data-part]",
+          value: "content",
+          doc:
+            "Identifies the element that holds the crumb content: a link when the item has a destination, otherwise a plain container."
+        },
+        %{
+          name: "aria-current",
+          value: "page",
+          doc: "Present on the current crumb's content when `current` is set."
+        }
+      ]
+    ],
+    states: [
+      {"current",
+       attr: "[data-current]", doc: "The crumb represents the page currently being viewed."}
+    ]
+  ]
+
   @content_attrs ~w(
     href navigate patch replace method csrf_token target rel download
     hreflang referrerpolicy title aria-label aria-labelledby aria-describedby
@@ -53,55 +105,6 @@ defmodule FlintUI.Base.BreadcrumbsItem do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "breadcrumbs_item",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "item",
-          description: "Identifies the list item that holds one crumb."
-        },
-        %Meta.PartAttr{
-          name: "[data-current]",
-          value: "boolean",
-          description: "Present on the crumb for the current page."
-        }
-      ],
-      separator: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "separator",
-          description:
-            "Identifies the decorative separator before the crumb. The styled layer supplies its glyph; the element is always hidden from assistive technology."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "Hides the decorative separator from assistive technology."
-        }
-      ],
-      content: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "content",
-          description:
-            "Identifies the element that holds the crumb content: a link when the item has a destination, otherwise a plain container."
-        },
-        %Meta.PartAttr{
-          name: "aria-current",
-          value: "page",
-          description: "Present on the current crumb's content when `current` is set."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def keyboard do
     [
       %Meta.Keyboard{
@@ -111,17 +114,6 @@ defmodule FlintUI.Base.BreadcrumbsItem do
       %Meta.Keyboard{
         keys: "Enter",
         description: "Follows the focused link. Plain-text crumbs are not focusable."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "current",
-        description: "The crumb represents the page currently being viewed.",
-        selector: ~s([data-element="breadcrumbs_item"][data-current])
       }
     ]
   end
@@ -147,20 +139,28 @@ defmodule FlintUI.Base.BreadcrumbsItem do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :current, :boolean,
-    default: false,
-    doc:
-      "Whether the crumb is the page currently being viewed. Sets `aria-current=\"page\"` on the item content."
-
-  attr :rest, :global,
-    include: ~w(href navigate patch replace method csrf_token target rel download
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :current,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the crumb is the page currently being viewed. Sets `aria-current=\"page\"` on the item content."
+      },
+      %{
+        name: :rest,
+        type: :global,
+        include: ~w(href navigate patch replace method csrf_token target rel download
                 hreflang referrerpolicy title aria-label aria-labelledby aria-describedby),
-    doc:
-      "Additional HTML attributes. Pass `href`, `navigate`, or `patch` to render a link instead of plain text."
-
-  slot :inner_block, required: true, doc: "The content of the crumb."
+        doc:
+          "Additional HTML attributes. Pass `href`, `navigate`, or `patch` to render a link instead of plain text."
+      }
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The content of the crumb."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

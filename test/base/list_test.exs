@@ -3,10 +3,11 @@ defmodule FlintUI.Base.ListTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -40,5 +41,16 @@ defmodule FlintUI.Base.ListTest do
     assert TestDOM.text(document, @selector) =~ "The Pragmatic Programmer"
     assert TestDOM.text(document, @selector) =~ "Views"
     assert TestDOM.text(document, @selector) =~ "42"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.default/1, ["id"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.List, document, ignore: ignore)
+    end
   end
 end

@@ -3,10 +3,11 @@ defmodule FlintUI.Base.ContainerTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -55,5 +56,17 @@ defmodule FlintUI.Base.ContainerTest do
     assert TestDOM.attr(document, root, "role") == "region"
     assert TestDOM.attr(document, root, "aria-labelledby") == "intro-title"
     assert TestDOM.attr(document, root, "class") == "custom"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.default/1, []},
+      {&TestComponent.as_section/1, ["id", "role", "aria-labelledby", "class"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Container, document, ignore: ignore)
+    end
   end
 end

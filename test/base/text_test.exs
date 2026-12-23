@@ -3,10 +3,11 @@ defmodule FlintUI.Base.TextTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -75,5 +76,20 @@ defmodule FlintUI.Base.TextTest do
     assert TestDOM.count(document, ~s([data-part="trailing"])) == 1
     assert TestDOM.count(document, ~s([data-part="trailing"] [data-test="arrow"])) == 1
     assert TestDOM.text(document, ~s([data-element="text"])) =~ "Read the docs"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # Caller globals (`id`, `class`) pass through :rest; `href` is declared.
+    scenarios = [
+      {&TestComponent.default/1, ["id", "class"]},
+      {&TestComponent.inline/1, []},
+      {&TestComponent.link/1, ["class"]},
+      {&TestComponent.with_trailing/1, []}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Text, document, ignore: ignore)
+    end
   end
 end

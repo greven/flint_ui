@@ -7,7 +7,7 @@ defmodule FlintUI.Styled.DropdownGroupTest do
       def example(assigns) do
         ~H"""
         <.dropdown_group label="Session" class="extra" data-role="test">
-          <FlintUI.dropdown_item>Log out</FlintUI.dropdown_item>
+          <FlintUI.Base.dropdown_item>Log out</FlintUI.Base.dropdown_item>
         </.dropdown_group>
         """
       end

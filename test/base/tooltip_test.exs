@@ -3,10 +3,11 @@ defmodule FlintUI.Base.TooltipTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -45,6 +46,14 @@ defmodule FlintUI.Base.TooltipTest do
     def generated_id(assigns) do
       ~H"""
       <.tooltip text="Save changes">
+        <button type="button">Save</button>
+      </.tooltip>
+      """
+    end
+
+    def disabled(assigns) do
+      ~H"""
+      <.tooltip id="tip" text="Save changes" disabled>
         <button type="button">Save</button>
       </.tooltip>
       """
@@ -118,5 +127,38 @@ defmodule FlintUI.Base.TooltipTest do
 
     document = render(&TestComponent.text_wins/1)
     assert TestDOM.text(document, ~s([data-part="content"])) == "From the attribute"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.default/1, []},
+      {&TestComponent.positioned/1, []},
+      {&TestComponent.content_slot/1, []},
+      {&TestComponent.text_wins/1, []},
+      {&TestComponent.generated_id/1, []},
+      {&TestComponent.disabled/1, []}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Tooltip, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    tooltip = FlintUI.Base.Tooltip
+
+    default = render(&TestComponent.default/1)
+    PartsContract.assert_state(tooltip, default, "closed")
+    PartsContract.assert_state(tooltip, default, "open", false)
+    PartsContract.assert_state(tooltip, default, "disabled", false)
+
+    disabled = render(&TestComponent.disabled/1)
+    PartsContract.assert_state(tooltip, disabled, "disabled")
+    PartsContract.assert_state(tooltip, disabled, "closed")
+
+    # The open state is applied by the hook on hover or focus.
+    positioned = render(&TestComponent.positioned/1)
+    PartsContract.assert_state(tooltip, positioned, "open", false)
   end
 end

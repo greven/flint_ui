@@ -686,7 +686,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
             size="sm"
             variant="surface"
             icon={icon_alias(:copy)}
-            phx-click={FlintUI.open_modal("themes-code-modal")}
+            phx-click={FlintUI.Base.open_modal("themes-code-modal")}
           >
             Get Code
           </.button>
@@ -1416,7 +1416,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     color="primary"
                     size="sm"
                     depth={@button_depth}
-                    phx-click={FlintUI.close_drawer("themes-settings")}
+                    phx-click={FlintUI.Base.close_drawer("themes-settings")}
                   >
                     Done
                   </.button>
@@ -2158,7 +2158,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
         />
 
         <:footer>
-          <.button phx-click={FlintUI.close_modal("themes-code-modal")}>Close</.button>
+          <.button phx-click={FlintUI.Base.close_modal("themes-code-modal")}>Close</.button>
           <.copy_button
             id="themes-copy-code"
             value={@share_url}

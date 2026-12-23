@@ -114,6 +114,333 @@ defmodule FlintUI.Base.FileUpload do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "file_upload", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the field root."},
+        %{name: "[data-disabled]", value: "boolean", doc: "Present when the upload is disabled."},
+        %{
+          name: "[data-invalid]",
+          value: "boolean",
+          doc: "Present when the upload or one of its files has an error."
+        },
+        %{
+          name: "[data-uploading]",
+          value: "boolean",
+          doc: "Present while at least one file is uploading."
+        },
+        %{
+          name: "[data-multiple]",
+          value: "boolean",
+          doc: "Present when the upload accepts more than one file."
+        },
+        %{
+          name: "[data-auto-upload]",
+          value: "boolean",
+          doc: "Present when the upload config starts uploads automatically."
+        },
+        %{
+          name: "[data-inline]",
+          value: "boolean",
+          doc: "Present when the dropzone uses the compact horizontal layout."
+        }
+      ],
+      label_group: [
+        %{
+          name: "[data-part]",
+          value: "label_group",
+          doc: "Wraps the label and its description so the label stack has its own rhythm."
+        }
+      ],
+      label: [
+        %{
+          name: "[data-part]",
+          value: "label",
+          doc: "The field label. It points at the file input."
+        },
+        %{name: "for", value: "string", doc: "The upload ref, which is also the input id."},
+        %{name: "id", value: "string", doc: "The label id, derived from the field id."}
+      ],
+      label_text: [
+        %{name: "[data-part]", value: "label_text", doc: "The label text and sublabel row."}
+      ],
+      sublabel: [
+        %{
+          name: "[data-part]",
+          value: "sublabel",
+          doc: "A short muted qualifier shown after the label text."
+        }
+      ],
+      hint: [
+        %{
+          name: "[data-part]",
+          value: "hint",
+          doc:
+            "Hint text shown inline after the label and sublabel. It stays inside the label, so it is announced with the control's name."
+        }
+      ],
+      description: [
+        %{
+          name: "[data-part]",
+          value: "description",
+          doc:
+            "Explanatory text shown between the label and the dropzone and exposed through `aria-describedby`."
+        },
+        %{name: "id", value: "string", doc: "The description id, derived from the field id."}
+      ],
+      dropzone: [
+        %{
+          name: "[data-part]",
+          value: "dropzone",
+          doc:
+            "The clickable drop target. It contains the native file input and the dropzone copy."
+        },
+        %{name: "for", value: "string", doc: "The upload ref, which opens the file picker."},
+        %{
+          name: "phx-drop-target",
+          value: "string",
+          doc: "The upload ref, enabling LiveView drag and drop. Omitted while disabled."
+        },
+        %{
+          name: "[data-field-control]",
+          value: "boolean",
+          doc: "Opts the dropzone into the shared field primitive."
+        }
+      ],
+      dropzone_icon: [
+        %{
+          name: "[data-part]",
+          value: "dropzone_icon",
+          doc: "The decorative upload glyph, or the `:icon` slot content."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The glyph is decorative; the label and copy carry the meaning."
+        }
+      ],
+      dropzone_copy: [
+        %{
+          name: "[data-part]",
+          value: "dropzone_copy",
+          doc: "The title and supporting text block inside the dropzone."
+        }
+      ],
+      dropzone_title: [
+        %{
+          name: "[data-part]",
+          value: "dropzone_title",
+          doc: "The primary dropzone instruction. Defaults to a file-count-aware prompt."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The title id, derived from the field id and linked with `aria-describedby`."
+        }
+      ],
+      dropzone_text: [
+        %{
+          name: "[data-part]",
+          value: "dropzone_text",
+          doc:
+            "The constraint line under the title, derived from the accepted types and size limit when omitted."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The constraint id, derived from the field id and linked with `aria-describedby`."
+        }
+      ],
+      input: [
+        %{
+          name: "[data-part]",
+          value: "input",
+          doc:
+            "The native file input rendered by `Phoenix.Component.live_file_input/1`. The visual theme keeps it visually hidden but focusable."
+        },
+        %{name: "id", value: "string", doc: "The upload ref. LiveView owns this id."},
+        %{
+          name: "aria-invalid",
+          value: "\"true\"",
+          doc: "Set when the upload or a file has an error."
+        },
+        %{
+          name: "aria-describedby",
+          value: "string",
+          doc:
+            "The description, help, dropzone copy, and error message ids, appended to a caller-supplied value."
+        },
+        %{
+          name: "aria-labelledby",
+          value: "string",
+          doc: "The label id, or a caller-supplied value."
+        }
+      ],
+      entries: [
+        %{
+          name: "[data-part]",
+          value: "entries",
+          doc: "The list of selected files, omitted when the upload is empty."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The list's accessible name, defaulting to `Selected files`."
+        }
+      ],
+      entry: [
+        %{name: "[data-part]", value: "entry", doc: "One selected file row."},
+        %{
+          name: "[data-state]",
+          value: "\"ready\" | \"uploading\" | \"done\" | \"error\"",
+          doc: "The derived upload state of the file."
+        }
+      ],
+      preview: [
+        %{
+          name: "[data-part]",
+          value: "preview",
+          doc: "The file thumbnail or decorative file-type glyph."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The preview is decorative; the file name carries the meaning."
+        }
+      ],
+      entry_body: [
+        %{
+          name: "[data-part]",
+          value: "entry_body",
+          doc: "The file name, size, progress, and error stack."
+        }
+      ],
+      entry_name: [
+        %{
+          name: "[data-part]",
+          value: "entry_name",
+          doc: "The client file name, truncated when it overflows."
+        }
+      ],
+      entry_size: [
+        %{
+          name: "[data-part]",
+          value: "entry_size",
+          doc: "The client file size, formatted for display."
+        }
+      ],
+      progress: [
+        %{
+          name: "[data-part]",
+          value: "progress",
+          doc: "The progress bar wrapper while the file is uploading."
+        },
+        %{name: "role", value: "\"progressbar\"", doc: "Exposes the upload percentage."},
+        %{name: "aria-valuenow", value: "integer", doc: "The current percentage, from 0 to 100."},
+        %{name: "aria-valuemin", value: "\"0\"", doc: "The minimum percentage."},
+        %{name: "aria-valuemax", value: "\"100\"", doc: "The maximum percentage."},
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name, derived from the file name."
+        }
+      ],
+      progress_bar: [
+        %{
+          name: "[data-part]",
+          value: "progress_bar",
+          doc: "The filled bar. Its inline size follows the upload percentage."
+        },
+        %{
+          name: "style",
+          value: "string",
+          doc: "The inline size, following the upload percentage."
+        }
+      ],
+      entry_error: [
+        %{
+          name: "[data-part]",
+          value: "entry_error",
+          doc: "One validation or upload error for the file."
+        },
+        %{name: "role", value: "\"alert\"", doc: "Announces the error when it appears."}
+      ],
+      entry_status: [
+        %{
+          name: "[data-part]",
+          value: "entry_status",
+          doc: "The short state label, such as `Uploading 42%`, `Uploaded`, or `Ready`."
+        }
+      ],
+      entry_remove: [
+        %{
+          name: "[data-part]",
+          value: "entry_remove",
+          doc: "The remove button. It dispatches the configured cancel event with the entry ref."
+        },
+        %{
+          name: "type",
+          value: "\"button\"",
+          doc: "The remove button never submits the form."
+        },
+        %{
+          name: "phx-click",
+          value: "string",
+          doc: "The configured `cancel_event`, `cancel_upload` by default."
+        },
+        %{
+          name: "phx-value-ref",
+          value: "string",
+          doc: "The upload entry ref the server passes to `cancel_upload/3`."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name, derived from `remove_label` and the file name."
+        }
+      ],
+      help: [
+        %{
+          name: "[data-part]",
+          value: "help",
+          doc: "Supporting text shown below the dropzone and exposed through `aria-describedby`."
+        },
+        %{name: "id", value: "string", doc: "The help id, derived from the field id."}
+      ],
+      error: [
+        %{
+          name: "[data-part]",
+          value: "error",
+          doc:
+            "One form-level error. Each message carries its own id and is exposed through `aria-describedby`."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The error id, derived from the field id and the message index."
+        }
+      ],
+      error_icon: [
+        %{
+          name: "[data-part]",
+          value: "error_icon",
+          doc: "The decorative warning icon that precedes an error message."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The icon is decorative; the error text carries the message."
+        }
+      ]
+    ],
+    states: [
+      {"invalid", attr: "[data-invalid]", doc: "The upload or one of its files has an error."},
+      {"disabled", attr: "[data-disabled]", doc: "The upload is disabled."},
+      {"uploading", attr: "[data-uploading]", doc: "At least one selected file is uploading."}
+    ]
+  ]
+
   alias FlintUI.Field
 
   @impl true
@@ -127,353 +454,6 @@ defmodule FlintUI.Base.FileUpload do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "file_upload",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the field root."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the upload is disabled."
-        },
-        %Meta.PartAttr{
-          name: "[data-invalid]",
-          value: "boolean",
-          description: "Present when the upload or one of its files has an error."
-        },
-        %Meta.PartAttr{
-          name: "[data-uploading]",
-          value: "boolean",
-          description: "Present while at least one file is uploading."
-        },
-        %Meta.PartAttr{
-          name: "[data-multiple]",
-          value: "boolean",
-          description: "Present when the upload accepts more than one file."
-        },
-        %Meta.PartAttr{
-          name: "[data-auto-upload]",
-          value: "boolean",
-          description: "Present when the upload config starts uploads automatically."
-        },
-        %Meta.PartAttr{
-          name: "[data-inline]",
-          value: "boolean",
-          description: "Present when the dropzone uses the compact horizontal layout."
-        }
-      ],
-      label_group: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_group",
-          description:
-            "Wraps the label and its description so the label stack has its own rhythm."
-        }
-      ],
-      label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label",
-          description: "The field label. It points at the file input."
-        },
-        %Meta.PartAttr{
-          name: "for",
-          value: "string",
-          description: "The upload ref, which is also the input id."
-        }
-      ],
-      label_text: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_text",
-          description: "The label text and sublabel row."
-        }
-      ],
-      sublabel: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "sublabel",
-          description: "A short muted qualifier shown after the label text."
-        }
-      ],
-      hint: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "hint",
-          description:
-            "Hint text shown inline after the label and sublabel. It stays inside the label, so it is announced with the control's name."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description:
-            "Explanatory text shown between the label and the dropzone and exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The description id, derived from the field id."
-        }
-      ],
-      dropzone: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "dropzone",
-          description:
-            "The clickable drop target. It contains the native file input and the dropzone copy."
-        },
-        %Meta.PartAttr{
-          name: "for",
-          value: "string",
-          description: "The upload ref, which opens the file picker."
-        },
-        %Meta.PartAttr{
-          name: "phx-drop-target",
-          value: "string",
-          description: "The upload ref, enabling LiveView drag and drop. Omitted while disabled."
-        }
-      ],
-      dropzone_icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "dropzone_icon",
-          description: "The decorative upload glyph, or the `:icon` slot content."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The glyph is decorative; the label and copy carry the meaning."
-        }
-      ],
-      dropzone_copy: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "dropzone_copy",
-          description: "The title and supporting text block inside the dropzone."
-        }
-      ],
-      dropzone_title: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "dropzone_title",
-          description: "The primary dropzone instruction. Defaults to a file-count-aware prompt."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description:
-            "The title id, derived from the field id and linked with `aria-describedby`."
-        }
-      ],
-      dropzone_text: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "dropzone_text",
-          description:
-            "The constraint line under the title, derived from the accepted types and size limit when omitted."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description:
-            "The constraint id, derived from the field id and linked with `aria-describedby`."
-        }
-      ],
-      input: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "input",
-          description:
-            "The native file input rendered by `Phoenix.Component.live_file_input/1`. The visual theme keeps it visually hidden but focusable."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The upload ref. LiveView owns this id."
-        },
-        %Meta.PartAttr{
-          name: "aria-invalid",
-          value: ~s("true"),
-          description: "Set when the upload or a file has an error."
-        },
-        %Meta.PartAttr{
-          name: "aria-describedby",
-          value: "string",
-          description:
-            "The description, help, dropzone copy, and error message ids, appended to a caller-supplied value."
-        }
-      ],
-      entries: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "entries",
-          description: "The list of selected files, omitted when the upload is empty."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The list's accessible name, defaulting to `Selected files`."
-        }
-      ],
-      entry: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "entry",
-          description: "One selected file row."
-        },
-        %Meta.PartAttr{
-          name: "data-state",
-          value: ~s("ready" | "uploading" | "done" | "error"),
-          description: "The derived upload state of the file."
-        }
-      ],
-      preview: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "preview",
-          description: "The file thumbnail or decorative file-type glyph."
-        }
-      ],
-      entry_body: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "entry_body",
-          description: "The file name, size, progress, and error stack."
-        }
-      ],
-      entry_name: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "entry_name",
-          description: "The client file name, truncated when it overflows."
-        }
-      ],
-      entry_size: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "entry_size",
-          description: "The client file size, formatted for display."
-        }
-      ],
-      progress: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "progress",
-          description: "The progress bar wrapper while the file is uploading."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("progressbar"),
-          description: "Exposes the upload percentage."
-        },
-        %Meta.PartAttr{
-          name: "aria-valuenow",
-          value: "integer",
-          description: "The current percentage, from 0 to 100."
-        }
-      ],
-      progress_bar: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "progress_bar",
-          description: "The filled bar. Its inline size follows the upload percentage."
-        }
-      ],
-      entry_error: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "entry_error",
-          description: "One validation or upload error for the file."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("alert"),
-          description: "Announces the error when it appears."
-        }
-      ],
-      entry_status: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "entry_status",
-          description: "The short state label, such as `Uploading 42%`, `Uploaded`, or `Ready`."
-        }
-      ],
-      entry_remove: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "entry_remove",
-          description:
-            "The remove button. It dispatches the configured cancel event with the entry ref."
-        },
-        %Meta.PartAttr{
-          name: "phx-click",
-          value: "string",
-          description: "The configured `cancel_event`, `cancel_upload` by default."
-        },
-        %Meta.PartAttr{
-          name: "phx-value-ref",
-          value: "string",
-          description: "The upload entry ref the server passes to `cancel_upload/3`."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name, derived from `remove_label` and the file name."
-        }
-      ],
-      help: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "help",
-          description:
-            "Supporting text shown below the dropzone and exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The help id, derived from the field id."
-        }
-      ],
-      error: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error",
-          description:
-            "One form-level error. Each message carries its own id and is exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The error id, derived from the field id and the message index."
-        }
-      ],
-      error_icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error_icon",
-          description: "The decorative warning icon that precedes an error message."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The icon is decorative; the error text carries the message."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def keyboard do
     [
       %Meta.Keyboard{
@@ -483,27 +463,6 @@ defmodule FlintUI.Base.FileUpload do
       %Meta.Keyboard{
         keys: "Enter / Space",
         description: "Opens the native file picker from the focused dropzone."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "invalid",
-        description: "The upload or one of its files has an error.",
-        selector: ~s([data-element="file_upload"][data-invalid])
-      },
-      %Meta.State{
-        name: "disabled",
-        description: "The upload is disabled.",
-        selector: ~s([data-element="file_upload"][data-disabled])
-      },
-      %Meta.State{
-        name: "uploading",
-        description: "At least one selected file is uploading.",
-        selector: ~s([data-element="file_upload"][data-uploading])
       }
     ]
   end
@@ -612,133 +571,175 @@ defmodule FlintUI.Base.FileUpload do
   # connectors only.
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  # The styled wrapper puts its presentational hooks on the field root while the
-  # caller's global attributes stay on the native input. This connector is
-  # internal.
-  attr :root_attrs, :map, default: %{}, doc: false
-
-  attr :upload, Phoenix.LiveView.UploadConfig,
-    required: true,
-    doc:
-      "The upload config from `allow_upload/3`. The component renders its entries, progress, and errors."
-
-  attr :id, :any,
-    default: nil,
-    doc:
-      "The field id used for the description, help, and error links. The input keeps the upload ref as its id."
-
-  attr :label, :string, default: nil, doc: "The field label."
-
-  attr :sublabel, :string,
-    default: nil,
-    doc: "A short qualifier shown beside the label, such as `Optional`."
-
-  attr :description, :string,
-    default: nil,
-    doc:
-      "Explanatory text shown between the label and the dropzone and linked with `aria-describedby`."
-
-  attr :hint, :string,
-    default: nil,
-    doc:
-      "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the control's name."
-
-  attr :help, :string,
-    default: nil,
-    doc: "Supporting text shown below the control and linked with `aria-describedby`."
-
-  attr :errors, :list,
-    default: [],
-    doc:
-      "Form-level errors, as translated strings or raw `{message, options}` tuples. Upload errors come from the upload config."
-
-  attr :title, :string,
-    default: nil,
-    doc:
-      "The dropzone heading. Defaults to a file-count-aware prompt such as `Drop files here or click to browse`."
-
-  attr :text, :string,
-    default: nil,
-    doc:
-      "The constraint line under the heading. Defaults to the accepted types, size limit, and file count from the upload config."
-
-  attr :entries_label, :string,
-    default: nil,
-    doc: "The accessible name of the selected-file list. Defaults to `Selected files`."
-
-  attr :inline, :boolean,
-    default: false,
-    doc: "Uses the compact horizontal dropzone layout."
-
-  attr :preview, :boolean,
-    default: true,
-    doc: "Shows a client-side image preview for image entries instead of a file-type glyph."
-
-  attr :show_progress, :boolean,
-    default: true,
-    doc: "Shows the progress bar while an entry is uploading."
-
-  attr :disabled, :boolean,
-    default: false,
-    doc: "Whether the upload is disabled. The drop target is removed as well."
-
-  attr :required, :boolean,
-    default: false,
-    doc: "Whether the native file input is required."
-
-  attr :capture, :string,
-    default: nil,
-    doc: "The native `capture` attribute, such as `user` or `environment`, for mobile capture."
-
-  attr :cancel_event, :string,
-    default: "cancel_upload",
-    doc:
-      "The server event dispatched by a remove button. It receives the entry ref as `phx-value-ref`."
-
-  attr :remove_label, :string,
-    default: "Remove %{name}",
-    doc: "The remove button's accessible name. `%{name}` is replaced with the file name."
-
-  attr :error_messages, :map,
-    default: %{},
-    doc:
-      "Overrides for upload error messages, keyed by the LiveView reason, such as `%{too_large: \"That file is too large.\"}`."
-
-  attr :class, :any, default: nil, doc: "Additional classes for the field root."
-
-  attr :rest, :global,
-    include: ~w(autofocus form webkitdirectory),
-    doc: "Additional HTML and LiveView attributes, rendered on the native file input."
-
-  slot :icon, doc: "Replaces the decorative upload glyph inside the dropzone."
-
-  slot :entry,
-    doc: "Replaces the content of one selected-file row. Receives the derived file map." do
-    attr :entry, :map, doc: "The raw `Phoenix.LiveView.UploadEntry`."
-
-    attr :name, :string, doc: "The client file name."
-
-    attr :size, :integer, doc: "The client file size in bytes."
-
-    attr :size_label, :string, doc: "The formatted file size."
-
-    attr :type, :string, doc: "The client MIME type."
-
-    attr :progress, :integer, doc: "The upload percentage from 0 to 100."
-
-    attr :state, :atom,
-      values: [:ready, :uploading, :done, :error],
-      doc: "The derived upload state."
-
-    attr :errors, :list, doc: "The mapped error messages for the file."
-
-    attr :image?, :boolean, doc: "Whether the client type is an image."
-
-    attr :remove, :map,
-      doc: "Attributes for a remove button, including the cancel event, ref, and accessible name."
-  end
+  schema_attrs(:render,
+    attrs: [
+      # The styled wrapper puts its presentational hooks on the field root while the
+      # caller's global attributes stay on the native input. This connector is
+      # internal.
+      %{name: :root_attrs, type: :map, default: %{}, doc: false},
+      %{
+        name: :upload,
+        type: Phoenix.LiveView.UploadConfig,
+        required: true,
+        doc:
+          "The upload config from `allow_upload/3`. The component renders its entries, progress, and errors."
+      },
+      %{
+        name: :id,
+        type: :any,
+        default: nil,
+        doc:
+          "The field id used for the description, help, and error links. The input keeps the upload ref as its id."
+      },
+      %{name: :label, type: :string, default: nil, doc: "The field label."},
+      %{
+        name: :sublabel,
+        type: :string,
+        default: nil,
+        doc: "A short qualifier shown beside the label, such as `Optional`."
+      },
+      %{
+        name: :description,
+        type: :string,
+        default: nil,
+        doc:
+          "Explanatory text shown between the label and the dropzone and linked with `aria-describedby`."
+      },
+      %{
+        name: :hint,
+        type: :string,
+        default: nil,
+        doc:
+          "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the control's name."
+      },
+      %{
+        name: :help,
+        type: :string,
+        default: nil,
+        doc: "Supporting text shown below the control and linked with `aria-describedby`."
+      },
+      %{
+        name: :errors,
+        type: :list,
+        default: [],
+        doc:
+          "Form-level errors, as translated strings or raw `{message, options}` tuples. Upload errors come from the upload config."
+      },
+      %{
+        name: :title,
+        type: :string,
+        default: nil,
+        doc:
+          "The dropzone heading. Defaults to a file-count-aware prompt such as `Drop files here or click to browse`."
+      },
+      %{
+        name: :text,
+        type: :string,
+        default: nil,
+        doc:
+          "The constraint line under the heading. Defaults to the accepted types, size limit, and file count from the upload config."
+      },
+      %{
+        name: :entries_label,
+        type: :string,
+        default: nil,
+        doc: "The accessible name of the selected-file list. Defaults to `Selected files`."
+      },
+      %{
+        name: :inline,
+        type: :boolean,
+        default: false,
+        doc: "Uses the compact horizontal dropzone layout."
+      },
+      %{
+        name: :preview,
+        type: :boolean,
+        default: true,
+        doc: "Shows a client-side image preview for image entries instead of a file-type glyph."
+      },
+      %{
+        name: :show_progress,
+        type: :boolean,
+        default: true,
+        doc: "Shows the progress bar while an entry is uploading."
+      },
+      %{
+        name: :disabled,
+        type: :boolean,
+        default: false,
+        doc: "Whether the upload is disabled. The drop target is removed as well."
+      },
+      %{
+        name: :required,
+        type: :boolean,
+        default: false,
+        doc: "Whether the native file input is required."
+      },
+      %{
+        name: :capture,
+        type: :string,
+        default: nil,
+        doc:
+          "The native `capture` attribute, such as `user` or `environment`, for mobile capture."
+      },
+      %{
+        name: :cancel_event,
+        type: :string,
+        default: "cancel_upload",
+        doc:
+          "The server event dispatched by a remove button. It receives the entry ref as `phx-value-ref`."
+      },
+      %{
+        name: :remove_label,
+        type: :string,
+        default: "Remove %{name}",
+        doc: "The remove button's accessible name. `%{name}` is replaced with the file name."
+      },
+      %{
+        name: :error_messages,
+        type: :map,
+        default: %{},
+        doc:
+          "Overrides for upload error messages, keyed by the LiveView reason, such as `%{too_large: \"That file is too large.\"}`."
+      },
+      %{name: :class, type: :any, default: nil, doc: "Additional classes for the field root."},
+      %{
+        name: :rest,
+        type: :global,
+        include: ~w(autofocus form webkitdirectory),
+        doc: "Additional HTML and LiveView attributes, rendered on the native file input."
+      }
+    ],
+    slots: [
+      %{name: :icon, doc: "Replaces the decorative upload glyph inside the dropzone."},
+      %{
+        name: :entry,
+        doc: "Replaces the content of one selected-file row. Receives the derived file map.",
+        attrs: [
+          %{name: :entry, type: :map, doc: "The raw `Phoenix.LiveView.UploadEntry`."},
+          %{name: :name, type: :string, doc: "The client file name."},
+          %{name: :size, type: :integer, doc: "The client file size in bytes."},
+          %{name: :size_label, type: :string, doc: "The formatted file size."},
+          %{name: :type, type: :string, doc: "The client MIME type."},
+          %{name: :progress, type: :integer, doc: "The upload percentage from 0 to 100."},
+          %{
+            name: :state,
+            type: :atom,
+            values: [:ready, :uploading, :done, :error],
+            doc: "The derived upload state."
+          },
+          %{name: :errors, type: :list, doc: "The mapped error messages for the file."},
+          %{name: :image?, type: :boolean, doc: "Whether the client type is an image."},
+          %{
+            name: :remove,
+            type: :map,
+            doc:
+              "Attributes for a remove button, including the cancel event, ref, and accessible name."
+          }
+        ]
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do
@@ -902,8 +903,12 @@ defmodule FlintUI.Base.FileUpload do
     """
   end
 
-  attr :file, :map, required: true, doc: false
-  attr :preview, :boolean, default: true, doc: false
+  schema_attrs(:file_preview,
+    attrs: [
+      %{name: :file, type: :map, required: true, doc: false},
+      %{name: :preview, type: :boolean, default: true, doc: false}
+    ]
+  )
 
   defp file_preview(%{preview: true, file: %{image?: true}} = assigns) do
     ~H"""

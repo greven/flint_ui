@@ -85,10 +85,9 @@ defmodule FlintUIDocsWeb do
       # HTML escaping functionality
       import Phoenix.HTML
 
-      # FlintUI Components
-      import FlintUI, only: [flash_group: 1]
-      import FlintUI.Helpers
-      import FlintUIDocsWeb.Components
+      # FlintUI styled components, FlintUI.Helpers, and the
+      # CoreComponents-compatible helpers (flash_group, command)
+      use FlintUI
 
       # Common modules used in templates
       alias Phoenix.LiveView.JS

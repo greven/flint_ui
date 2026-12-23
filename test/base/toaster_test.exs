@@ -3,10 +3,11 @@ defmodule FlintUI.Base.ToasterTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def flash(assigns) do
       assigns =
@@ -52,6 +53,27 @@ defmodule FlintUI.Base.ToasterTest do
           <.toast id="copied" intent="success" duration={1_500}>Copied</.toast>
         </:template>
       </.toaster>
+      """
+    end
+
+    def with_actions(assigns) do
+      payload =
+        JSON.encode!(%{
+          "v" => 1,
+          "id" => "deleted",
+          "seq" => 1,
+          "intent" => "info",
+          "message" => "Item deleted",
+          "actions" => [
+            %{"label" => "Undo", "event" => "undo_delete", "position" => "inline"},
+            %{"label" => "Details", "href" => "/items/1"}
+          ]
+        })
+
+      assigns = assign(assigns, :flash, %{"flint_toast:deleted" => payload})
+
+      ~H"""
+      <.toaster id="notices" flash={@flash} />
       """
     end
   end
@@ -126,5 +148,21 @@ defmodule FlintUI.Base.ToasterTest do
 
     assert TestDOM.count(document, ~s([data-part="client-toasts"][phx-update="ignore"])) == 1
     assert TestDOM.count(document, ~s(template[data-toast-template="copied"])) == 1
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.flash/1, []},
+      {&TestComponent.custom_keys/1, []},
+      {&TestComponent.slot/1, []},
+      {&TestComponent.configured/1, []},
+      {&TestComponent.with_template/1, []},
+      {&TestComponent.with_actions/1, []}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Toaster, document, ignore: ignore)
+    end
   end
 end

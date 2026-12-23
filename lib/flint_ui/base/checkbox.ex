@@ -70,6 +70,157 @@ defmodule FlintUI.Base.Checkbox do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "checkbox", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the checkbox root."},
+        %{
+          name: "[data-disabled]",
+          value: "boolean",
+          doc: "Present when the checkbox is disabled."
+        },
+        %{
+          name: "[data-invalid]",
+          value: "boolean",
+          doc: "Present when the checkbox has at least one error."
+        },
+        %{
+          name: "[data-required]",
+          value: "boolean",
+          doc: "Present when the checkbox is required."
+        }
+      ],
+      label_group: [
+        %{
+          name: "[data-part]",
+          value: "label_group",
+          doc: "Wraps the label and its description so the label stack has its own rhythm."
+        }
+      ],
+      label: [
+        %{
+          name: "[data-part]",
+          value: "label",
+          doc:
+            "The clickable label. It wraps the indicator and the label text, and names the native control."
+        },
+        %{name: "for", value: "string", doc: "The control id, when one is present."}
+      ],
+      indicator: [
+        %{
+          name: "[data-part]",
+          value: "indicator",
+          doc:
+            "The decorative box around the native input. The theme paints the box and check mark; the native input stays focusable above it."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The indicator is decorative; the native checkbox carries the semantics."
+        }
+      ],
+      check: [
+        %{
+          name: "[data-part]",
+          value: "check",
+          doc:
+            "The inline SVG check mark shown while checked. The theme swaps it for a dash while the native input is indeterminate."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The check mark is decorative; the native checkbox carries the state."
+        }
+      ],
+      control: [
+        %{name: "[data-part]", value: "control", doc: "The native checkbox input."},
+        %{name: "type", value: "\"checkbox\"", doc: "The native checkbox type."},
+        %{
+          name: "id",
+          value: "string",
+          doc: "The control id, derived from the field when one is not passed."
+        },
+        %{name: "name", value: "string", doc: "The form parameter name."},
+        %{
+          name: "value",
+          value: "string",
+          doc: "The value submitted while checked, taken from `checked_value`."
+        },
+        %{name: "checked", value: "boolean", doc: "Present while the checkbox is checked."},
+        %{
+          name: "[data-indeterminate]",
+          value: "true",
+          doc:
+            "Present when `indeterminate` is set. Shows the mixed/dash appearance and is mirrored onto the native DOM property by `flint.js`; it does not change the checked state or the submitted value."
+        },
+        %{name: "aria-invalid", value: "\"true\"", doc: "Set when the checkbox has errors."},
+        %{
+          name: "aria-describedby",
+          value: "string",
+          doc: "The description and error message ids, appended to a caller-supplied value."
+        }
+      ],
+      label_text: [
+        %{
+          name: "[data-part]",
+          value: "label_text",
+          doc: "The label and sublabel wrapper next to the indicator."
+        }
+      ],
+      sublabel: [
+        %{
+          name: "[data-part]",
+          value: "sublabel",
+          doc: "A short qualifier shown beside the label, such as `Recommended`."
+        }
+      ],
+      description: [
+        %{
+          name: "[data-part]",
+          value: "description",
+          doc: "Explanatory text shown below the control and exposed through `aria-describedby`."
+        },
+        %{name: "id", value: "string", doc: "The description id, derived from the control id."}
+      ],
+      error: [
+        %{
+          name: "[data-part]",
+          value: "error",
+          doc:
+            "One error message. Each message carries its own id and is exposed through `aria-describedby`."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The error id, derived from the control id and the message index."
+        }
+      ],
+      error_icon: [
+        %{
+          name: "[data-part]",
+          value: "error_icon",
+          doc: "The decorative warning icon that precedes each error message."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The icon is decorative; the error text carries the message."
+        }
+      ]
+    ],
+    states: [
+      {"disabled", attr: "[data-disabled]", doc: "The checkbox is disabled."},
+      {"invalid", attr: "[data-invalid]", doc: "The checkbox has at least one error."},
+      {"required", attr: "[data-required]", doc: "The checkbox must be checked."},
+      {"indeterminate",
+       attr: "[data-indeterminate]",
+       part: :control,
+       doc:
+         "The checkbox shows the mixed/dash appearance. `flint.js` also sets the native DOM property; it does not change the submitted value."}
+    ]
+  ]
+
   alias FlintUI.Field
 
   @impl true
@@ -83,187 +234,6 @@ defmodule FlintUI.Base.Checkbox do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "checkbox",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the checkbox root."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the checkbox is disabled."
-        },
-        %Meta.PartAttr{
-          name: "[data-invalid]",
-          value: "boolean",
-          description: "Present when the checkbox has at least one error."
-        },
-        %Meta.PartAttr{
-          name: "[data-required]",
-          value: "boolean",
-          description: "Present when the checkbox is required."
-        }
-      ],
-      label_group: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_group",
-          description:
-            "Wraps the label and its description so the label stack has its own rhythm."
-        }
-      ],
-      label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label",
-          description:
-            "The clickable label. It wraps the indicator and the label text, and names the native control."
-        },
-        %Meta.PartAttr{
-          name: "for",
-          value: "string",
-          description: "The control id, when one is present."
-        }
-      ],
-      indicator: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "indicator",
-          description:
-            "The decorative box around the native input. The theme paints the box and check mark; the native input stays focusable above it."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The indicator is decorative; the native checkbox carries the semantics."
-        }
-      ],
-      check: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "check",
-          description:
-            "The inline SVG check mark shown while checked. The theme swaps it for a dash while the native input is indeterminate."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The check mark is decorative; the native checkbox carries the state."
-        }
-      ],
-      control: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "control",
-          description: "The native checkbox input."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: ~s("checkbox"),
-          description: "The native checkbox type."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The control id, derived from the field when one is not passed."
-        },
-        %Meta.PartAttr{
-          name: "name",
-          value: "string",
-          description: "The form parameter name."
-        },
-        %Meta.PartAttr{
-          name: "value",
-          value: "string",
-          description: "The value submitted while checked, taken from `checked_value`."
-        },
-        %Meta.PartAttr{
-          name: "checked",
-          value: "boolean",
-          description: "Present while the checkbox is checked."
-        },
-        %Meta.PartAttr{
-          name: "[data-indeterminate]",
-          value: "true",
-          description:
-            "Present when `indeterminate` is set. Shows the mixed/dash appearance and is mirrored onto the native DOM property by `flint.js`; it does not change the checked state or the submitted value."
-        },
-        %Meta.PartAttr{
-          name: "aria-invalid",
-          value: ~s("true"),
-          description: "Set when the checkbox has errors."
-        },
-        %Meta.PartAttr{
-          name: "aria-describedby",
-          value: "string",
-          description:
-            "The description and error message ids, appended to a caller-supplied value."
-        }
-      ],
-      label_text: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_text",
-          description: "The label and sublabel wrapper next to the indicator."
-        }
-      ],
-      sublabel: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "sublabel",
-          description: "A short qualifier shown beside the label, such as `Recommended`."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description:
-            "Explanatory text shown below the control and exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The description id, derived from the control id."
-        }
-      ],
-      error: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error",
-          description:
-            "One error message. Each message carries its own id and is exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The error id, derived from the control id and the message index."
-        }
-      ],
-      error_icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error_icon",
-          description: "The decorative warning icon that precedes each error message."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The icon is decorative; the error text carries the message."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def keyboard do
     [
       %Meta.Keyboard{
@@ -273,33 +243,6 @@ defmodule FlintUI.Base.Checkbox do
       %Meta.Keyboard{
         keys: "Space",
         description: "Toggles the checkbox."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "disabled",
-        description: "The checkbox is disabled.",
-        selector: ~s([data-element="checkbox"][data-disabled])
-      },
-      %Meta.State{
-        name: "invalid",
-        description: "The checkbox has at least one error.",
-        selector: ~s([data-element="checkbox"][data-invalid])
-      },
-      %Meta.State{
-        name: "required",
-        description: "The checkbox must be checked.",
-        selector: ~s([data-element="checkbox"][data-required])
-      },
-      %Meta.State{
-        name: "indeterminate",
-        description:
-          "The checkbox shows the mixed/dash appearance. `flint.js` also sets the native DOM property; it does not change the submitted value.",
-        selector: ~s([data-element="checkbox"] [data-part="control"][data-indeterminate])
       }
     ]
   end
@@ -356,76 +299,106 @@ defmodule FlintUI.Base.Checkbox do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  # The styled wrapper puts its presentational hooks, and the raw color's inline
-  # inputs, on the checkbox root while the caller's global attributes stay on
-  # the native control. This connector is internal.
-  attr :root_attrs, :map, default: %{}, doc: false
-
-  # The styled wrapper and `checkbox_group` pass already-rendered custom label
-  # content here so an empty default slot cannot override `label`.
-  attr :label_content, :any, default: nil, doc: false
-
-  attr :id, :any, default: nil, doc: "The control id. Derived from `field` when omitted."
-
-  attr :name, :any, doc: "The form parameter name. Derived from `field` when omitted."
-
-  attr :label, :string, default: nil, doc: "The checkbox label."
-
-  attr :sublabel, :string,
-    default: nil,
-    doc: "A short qualifier shown beside the label, such as `Recommended`."
-
-  attr :value, :any,
-    doc:
-      "The current value, compared with `checked_value` to derive the checked state. Derived from `field` when omitted."
-
-  attr :checked, :boolean,
-    doc: "The checked state. When set, it wins over `value` and `checked_value`."
-
-  attr :indeterminate, :boolean,
-    default: false,
-    doc:
-      "Shows the mixed/dash appearance and sets `data-indeterminate=\"true\"` on the native input. `flint.js` mirrors that hook onto the native `indeterminate` DOM property for assistive technology; the dash still renders without JavaScript. It does not change the checked state or the submitted value."
-
-  attr :checked_value, :any,
-    default: "true",
-    doc: "The value submitted while the checkbox is checked."
-
-  attr :unchecked_value, :any,
-    default: "false",
-    doc:
-      "The value submitted by the hidden mirror while the checkbox is unchecked. Set it to `nil` to omit the mirror."
-
-  attr :field, Phoenix.HTML.FormField,
-    doc: "A form field struct retrieved from the form, for example `@form[:terms]`."
-
-  attr :errors, :list,
-    default: [],
-    doc:
-      "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
-
-  attr :description, :string,
-    default: nil,
-    doc: "Explanatory text shown below the checkbox and linked with `aria-describedby`."
-
-  attr :disabled, :boolean,
-    default: false,
-    doc: "Whether the checkbox is disabled."
-
-  attr :required, :boolean,
-    default: false,
-    doc: "Whether the checkbox must be checked."
-
-  attr :class, :any, default: nil, doc: "Additional classes for the checkbox root."
-
-  attr :rest, :global,
-    include: ~w(autofocus form tabindex),
-    doc: "Additional HTML and LiveView attributes, rendered on the native checkbox."
-
-  slot :inner_block,
-    doc: "Custom label content. Takes precedence over `label`."
+  schema_attrs(:render,
+    attrs: [
+      # The styled wrapper puts its presentational hooks, and the raw color's inline
+      # inputs, on the checkbox root while the caller's global attributes stay on
+      # the native control. This connector is internal.
+      %{name: :root_attrs, type: :map, default: %{}, doc: false},
+      # The styled wrapper and `checkbox_group` pass already-rendered custom label
+      # content here so an empty default slot cannot override `label`.
+      %{name: :label_content, type: :any, default: nil, doc: false},
+      %{
+        name: :id,
+        type: :any,
+        default: nil,
+        doc: "The control id. Derived from `field` when omitted."
+      },
+      %{
+        name: :name,
+        type: :any,
+        doc: "The form parameter name. Derived from `field` when omitted."
+      },
+      %{name: :label, type: :string, default: nil, doc: "The checkbox label."},
+      %{
+        name: :sublabel,
+        type: :string,
+        default: nil,
+        doc: "A short qualifier shown beside the label, such as `Recommended`."
+      },
+      %{
+        name: :value,
+        type: :any,
+        doc:
+          "The current value, compared with `checked_value` to derive the checked state. Derived from `field` when omitted."
+      },
+      %{
+        name: :checked,
+        type: :boolean,
+        doc: "The checked state. When set, it wins over `value` and `checked_value`."
+      },
+      %{
+        name: :indeterminate,
+        type: :boolean,
+        default: false,
+        doc:
+          "Shows the mixed/dash appearance and sets `data-indeterminate=\"true\"` on the native input. `flint.js` mirrors that hook onto the native `indeterminate` DOM property for assistive technology; the dash still renders without JavaScript. It does not change the checked state or the submitted value."
+      },
+      %{
+        name: :checked_value,
+        type: :any,
+        default: "true",
+        doc: "The value submitted while the checkbox is checked."
+      },
+      %{
+        name: :unchecked_value,
+        type: :any,
+        default: "false",
+        doc:
+          "The value submitted by the hidden mirror while the checkbox is unchecked. Set it to `nil` to omit the mirror."
+      },
+      %{
+        name: :field,
+        type: Phoenix.HTML.FormField,
+        doc: "A form field struct retrieved from the form, for example `@form[:terms]`."
+      },
+      %{
+        name: :errors,
+        type: :list,
+        default: [],
+        doc:
+          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+      },
+      %{
+        name: :description,
+        type: :string,
+        default: nil,
+        doc: "Explanatory text shown below the checkbox and linked with `aria-describedby`."
+      },
+      %{
+        name: :disabled,
+        type: :boolean,
+        default: false,
+        doc: "Whether the checkbox is disabled."
+      },
+      %{
+        name: :required,
+        type: :boolean,
+        default: false,
+        doc: "Whether the checkbox must be checked."
+      },
+      %{name: :class, type: :any, default: nil, doc: "Additional classes for the checkbox root."},
+      %{
+        name: :rest,
+        type: :global,
+        include: ~w(autofocus form tabindex),
+        doc: "Additional HTML and LiveView attributes, rendered on the native checkbox."
+      }
+    ],
+    slots: [
+      %{name: :inner_block, doc: "Custom label content. Takes precedence over `label`."}
+    ]
+  )
 
   @impl true
   def render(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do

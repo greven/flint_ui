@@ -1,15 +1,15 @@
 defmodule FlintUI.Base.NavlistGroup do
   @moduledoc """
-  A labelled section of a `FlintUI.navlist`, with optional collapsible children.
+  A labelled section of a `FlintUI.Base.navlist`, with optional collapsible children.
 
   A group has a header and a nested list of `navlist_item` components:
 
-      <FlintUI.navlist label="Documentation">
-        <FlintUI.navlist_group label="Overview" icon="lucide-book-open">
-          <FlintUI.navlist_item navigate="/docs">Introduction</FlintUI.navlist_item>
-          <FlintUI.navlist_item navigate="/docs/install">Installation</FlintUI.navlist_item>
-        </FlintUI.navlist_group>
-      </FlintUI.navlist>
+      <FlintUI.Base.navlist label="Documentation">
+        <FlintUI.Base.navlist_group label="Overview" icon="lucide-book-open">
+          <FlintUI.Base.navlist_item navigate="/docs">Introduction</FlintUI.Base.navlist_item>
+          <FlintUI.Base.navlist_item navigate="/docs/install">Installation</FlintUI.Base.navlist_item>
+        </FlintUI.Base.navlist_group>
+      </FlintUI.Base.navlist>
 
   Set `collapsible` (the default) for a group that opens and closes. Set
   `collapsible={false}` for a static section label whose items are always
@@ -43,6 +43,134 @@ defmodule FlintUI.Base.NavlistGroup do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "id",
+          value: "string",
+          doc: "Unique component DOM id. Generated when `id` is omitted."
+        },
+        %{
+          name: "phx-hook",
+          value: "FlintUI.Collapsible",
+          doc: "The collapsible hook, present only when the group is collapsible."
+        },
+        %{name: "[data-element]", value: "navlist_group", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "group", doc: "Identifies the group root."},
+        %{
+          name: "[data-collapsible]",
+          value: "boolean",
+          doc: "Present when the group can be opened and closed."
+        },
+        %{
+          name: "[data-static]",
+          value: "boolean",
+          doc: "Present when the group is a static header that cannot be collapsed."
+        },
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc: "Current open/closed state, present only on a collapsible group."
+        }
+      ],
+      row: [
+        %{
+          name: "[data-part]",
+          value: "row",
+          doc: "The header row that holds the group header and its action."
+        }
+      ],
+      header: [
+        %{
+          name: "[data-part]",
+          value: "header",
+          doc: "Identifies the non-interactive header of a static group."
+        }
+      ],
+      trigger: [
+        %{name: "id", value: "string", doc: "Derived from the root id; labels the nested list."},
+        %{
+          name: "type",
+          value: "button",
+          doc: "Prevents the header from submitting an enclosing form."
+        },
+        %{
+          name: "[data-part]",
+          value: "trigger",
+          doc: "Identifies the collapsible group header button."
+        },
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc: "Current open/closed state."
+        },
+        %{name: "aria-expanded", value: "true | false", doc: "Whether the group is open."},
+        %{
+          name: "aria-disabled",
+          value: "false",
+          doc: "Always `false`: a group header is never disabled."
+        },
+        %{
+          name: "aria-controls",
+          value: "string",
+          doc: "The ID of the nested list's content wrapper."
+        }
+      ],
+      indicator: [
+        %{
+          name: "[data-part]",
+          value: "indicator",
+          doc:
+            "The default chevron, or a custom indicator wrapper. Rendered only on a collapsible group."
+        },
+        %{
+          name: "[data-default]",
+          value: "boolean",
+          doc: "Present on the default chevron, which rotates when the group is open."
+        },
+        %{name: "aria-hidden", value: "true", doc: "The indicator is decorative."}
+      ],
+      action: [
+        %{
+          name: "[data-part]",
+          value: "action",
+          doc: "The trailing action region beside the group header."
+        }
+      ],
+      content: [
+        %{
+          name: "id",
+          value: "string",
+          doc: "Derived from the root id on a collapsible group; the element the header controls."
+        },
+        %{name: "hidden", value: "boolean", doc: "Present while a collapsible group is closed."},
+        %{
+          name: "[data-part]",
+          value: "content",
+          doc: "Identifies the wrapper around the nested list."
+        },
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc: "Current open/closed state, present only on a collapsible group."
+        }
+      ],
+      list: [
+        %{
+          name: "[data-part]",
+          value: "list",
+          doc: "Identifies the nested unordered list of navlist items."
+        }
+      ]
+    ],
+    states: [
+      {"open", attr: "[data-state]", value: "open", doc: "The collapsible group is expanded."},
+      {"closed",
+       attr: "[data-state]", value: "closed", doc: "The collapsible group is collapsed."}
+    ]
+  ]
+
   alias FlintUI.Base.Collapsible
 
   @impl true
@@ -56,150 +184,6 @@ defmodule FlintUI.Base.NavlistGroup do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Unique component DOM id. Generated when `id` is omitted."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: "FlintUI.Collapsible",
-          description: "The collapsible hook, present only when the group is collapsible."
-        },
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "navlist_group",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "group",
-          description: "Identifies the group root."
-        },
-        %Meta.PartAttr{
-          name: "[data-collapsible]",
-          value: "boolean",
-          description: "Present when the group can be opened and closed."
-        },
-        %Meta.PartAttr{
-          name: "[data-static]",
-          value: "boolean",
-          description: "Present when the group is a static header that cannot be collapsed."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "Current open/closed state, present only on a collapsible group."
-        }
-      ],
-      row: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "row",
-          description: "The header row that holds the group header and its action."
-        }
-      ],
-      header: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "header",
-          description: "Identifies the non-interactive header of a static group."
-        }
-      ],
-      trigger: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Derived from the root id; labels the nested list."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: "button",
-          description: "Prevents the header from submitting an enclosing form."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "trigger",
-          description: "Identifies the collapsible group header button."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "Current open/closed state."
-        },
-        %Meta.PartAttr{
-          name: "aria-expanded",
-          value: "true | false",
-          description: "Whether the group is open."
-        },
-        %Meta.PartAttr{
-          name: "aria-controls",
-          value: "string",
-          description: "The ID of the nested list's content wrapper."
-        }
-      ],
-      indicator: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "indicator",
-          description:
-            "The default chevron, or a custom indicator wrapper. Rendered only on a collapsible group."
-        },
-        %Meta.PartAttr{
-          name: "[data-default]",
-          value: "boolean",
-          description: "Present on the default chevron, which rotates when the group is open."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The indicator is decorative."
-        }
-      ],
-      action: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "action",
-          description: "The trailing action region beside the group header."
-        }
-      ],
-      content: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description:
-            "Derived from the root id on a collapsible group; the element the header controls."
-        },
-        %Meta.PartAttr{
-          name: "hidden",
-          value: "boolean",
-          description: "Present while a collapsible group is closed."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "content",
-          description: "Identifies the wrapper around the nested list."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "Current open/closed state, present only on a collapsible group."
-        }
-      ],
-      list: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "list",
-          description: "Identifies the nested unordered list of navlist items."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def keyboard do
     [
       %Meta.Keyboard{keys: "Enter", description: "Toggles a collapsible group header."},
@@ -207,22 +191,6 @@ defmodule FlintUI.Base.NavlistGroup do
       %Meta.Keyboard{
         keys: "Tab",
         description: "Moves through the header and the visible links."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "open",
-        description: "The collapsible group is expanded.",
-        selector: ~s([data-element="navlist_group"][data-state="open"])
-      },
-      %Meta.State{
-        name: "closed",
-        description: "The collapsible group is collapsed.",
-        selector: ~s([data-element="navlist_group"][data-state="closed"])
       }
     ]
   end
@@ -283,48 +251,62 @@ defmodule FlintUI.Base.NavlistGroup do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :id, :string,
-    default: nil,
-    doc: "Unique component DOM id. Generated when omitted."
-
-  attr :label, :string,
-    default: nil,
-    doc:
-      "The header text. Provide a label, or use the leading/trailing slots with an accessible name on the root."
-
-  attr :collapsible, :boolean,
-    default: true,
-    doc:
-      "Whether the group can be opened and closed. Set it to false for a static section header whose items are always visible."
-
-  attr :open, :boolean,
-    default: false,
-    doc:
-      "The server-rendered open state of a collapsible group. Ignored when `collapsible` is false."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block, required: true, doc: "The group links: `navlist_item` components."
-
-  slot :leading,
-    validate_attrs: false,
-    doc: "Optional content rendered before the header label."
-
-  slot :trailing,
-    validate_attrs: false,
-    doc: "Optional content rendered after the header label."
-
-  slot :action,
-    doc: "An optional control beside the header, such as a kebab menu or an add button." do
-    attr :class, :any, doc: "Additional classes for the action region."
-  end
-
-  slot :indicator,
-    validate_attrs: false,
-    doc:
-      "A custom indicator. Omit it for the default chevron; pass an empty slot to render no indicator. Only rendered on a collapsible group. Attributes are applied to the indicator wrapper. The wrapper is decorative and carries `aria-hidden`."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :id,
+        type: :string,
+        default: nil,
+        doc: "Unique component DOM id. Generated when omitted."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc:
+          "The header text. Provide a label, or use the leading/trailing slots with an accessible name on the root."
+      },
+      %{
+        name: :collapsible,
+        type: :boolean,
+        default: true,
+        doc:
+          "Whether the group can be opened and closed. Set it to false for a static section header whose items are always visible."
+      },
+      %{
+        name: :open,
+        type: :boolean,
+        default: false,
+        doc:
+          "The server-rendered open state of a collapsible group. Ignored when `collapsible` is false."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The group links: `navlist_item` components."},
+      %{
+        name: :leading,
+        validate_attrs: false,
+        doc: "Optional content rendered before the header label."
+      },
+      %{
+        name: :trailing,
+        validate_attrs: false,
+        doc: "Optional content rendered after the header label."
+      },
+      %{
+        name: :action,
+        doc: "An optional control beside the header, such as a kebab menu or an add button.",
+        attrs: [%{name: :class, type: :any, doc: "Additional classes for the action region."}]
+      },
+      %{
+        name: :indicator,
+        validate_attrs: false,
+        doc:
+          "A custom indicator. Omit it for the default chevron; pass an empty slot to render no indicator. Only rendered on a collapsible group. Attributes are applied to the indicator wrapper. The wrapper is decorative and carries `aria-hidden`."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do

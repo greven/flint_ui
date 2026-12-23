@@ -4,8 +4,8 @@ defmodule FlintUI.Base.Empty do
 
   An empty state explains what is missing and gives the user a next step. Use it
   when a list, table, search, or page has loaded successfully but has nothing to
-  show. For a region that is still loading, use `FlintUI.skeleton` or
-  `FlintUI.loading` instead.
+  show. For a region that is still loading, use `FlintUI.Base.skeleton` or
+  `FlintUI.Base.loading` instead.
 
       <.empty
         icon="lucide-folder-plus"
@@ -44,7 +44,7 @@ defmodule FlintUI.Base.Empty do
 
   An empty state is static, so it adds no live-region behavior. When content
   changes from loading to empty, announce the transition from a polite status
-  region or use `FlintUI.toaster`; do not rely on the empty state appearing to
+  region or use `FlintUI.Base.toaster`; do not rely on the empty state appearing to
   announce itself.
 
   The actions and footer keep their native control semantics. The component
@@ -64,6 +64,69 @@ defmodule FlintUI.Base.Empty do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "empty", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the empty-state root element."},
+        %{
+          name: "aria-labelledby",
+          value: "string",
+          doc:
+            "Set from `title_id` when a title is present and no explicit `aria-label` is supplied."
+        },
+        %{
+          name: "aria-describedby",
+          value: "string",
+          doc: "Set from `description_id` when a description is present."
+        }
+      ],
+      header: [
+        %{
+          name: "[data-part]",
+          value: "header",
+          doc: "Identifies the region wrapping the media, title, and description."
+        }
+      ],
+      media: [
+        %{name: "[data-part]", value: "media", doc: "Identifies the media region."},
+        %{
+          name: "[data-media]",
+          value: "\"icon\" | \"custom\"",
+          doc:
+            "`icon` for the generated icon tile, `custom` when the `:media` slot supplies the content."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc:
+            "Present on the generated icon media. A custom `:media` slot keeps its own semantics."
+        }
+      ],
+      title: [
+        %{name: "[data-part]", value: "title", doc: "Identifies the title element."},
+        %{name: "id", value: "string", doc: "The title id, from `title_id`."}
+      ],
+      description: [
+        %{name: "[data-part]", value: "description", doc: "Identifies the description element."},
+        %{name: "id", value: "string", doc: "The description id, from `description_id`."}
+      ],
+      body: [
+        %{
+          name: "[data-part]",
+          value: "body",
+          doc: "Identifies the default-slot body rendered before the actions."
+        }
+      ],
+      actions: [
+        %{name: "[data-part]", value: "actions", doc: "Identifies the primary action row."}
+      ],
+      footer: [
+        %{name: "[data-part]", value: "footer", doc: "Identifies the secondary footer row."}
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -72,106 +135,6 @@ defmodule FlintUI.Base.Empty do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "empty",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the empty-state root element."
-        },
-        %Meta.PartAttr{
-          name: "aria-labelledby",
-          value: "string",
-          description:
-            "Set from `title_id` when a title is present and no explicit `aria-label` is supplied."
-        },
-        %Meta.PartAttr{
-          name: "aria-describedby",
-          value: "string",
-          description: "Set from `description_id` when a description is present."
-        }
-      ],
-      header: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "header",
-          description: "Identifies the region wrapping the media, title, and description."
-        }
-      ],
-      media: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "media",
-          description: "Identifies the media region."
-        },
-        %Meta.PartAttr{
-          name: "[data-media]",
-          value: ~s("icon" | "custom"),
-          description:
-            "`icon` for the generated icon tile, `custom` when the `:media` slot supplies the content."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description:
-            "Present on the generated icon media. A custom `:media` slot keeps its own semantics."
-        }
-      ],
-      title: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "title",
-          description: "Identifies the title element."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The title id, from `title_id`."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description: "Identifies the description element."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The description id, from `description_id`."
-        }
-      ],
-      body: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "body",
-          description: "Identifies the default-slot body rendered before the actions."
-        }
-      ],
-      actions: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "actions",
-          description: "Identifies the primary action row."
-        }
-      ],
-      footer: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "footer",
-          description: "Identifies the secondary footer row."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -197,50 +160,70 @@ defmodule FlintUI.Base.Empty do
 
   @doc false
 
-  attr :as, :string, default: "div", doc: "The HTML element to render the empty-state root as."
-
-  attr :icon, :string,
-    default: nil,
-    doc:
-      "An icon class rendered in the styled media tile, such as `\"lucide-folder-plus\"`. The `:media` slot takes precedence."
-
-  attr :title, :string,
-    default: nil,
-    doc: "The title text. It renders as `title_as`, an `h2` by default."
-
-  attr :description, :string,
-    default: nil,
-    doc: "Supporting text rendered below the title."
-
-  attr :title_as, :string,
-    default: "h2",
-    doc:
-      "The HTML element for the title, for example `\"h2\"`, `\"h3\"`, or `\"p\"`. Choose the level that fits the surrounding page."
-
-  attr :title_id, :string,
-    default: nil,
-    doc:
-      "The DOM id for the title element. When set, the root uses it for `aria-labelledby` unless `aria-label` is provided."
-
-  attr :description_id, :string,
-    default: nil,
-    doc:
-      "The DOM id for the description element. When set, the root uses it for `aria-describedby`."
-
-  slot :media,
-    doc:
-      "Custom media such as an avatar, image, or illustration. Takes precedence over `icon`; the slot is not marked decorative."
-
-  slot :actions, doc: "Primary controls rendered below the body, such as buttons."
-
-  slot :footer, doc: "Secondary content rendered below the actions, such as a link."
-
-  slot :inner_block,
-    doc: "Additional body content rendered between the description and the actions."
-
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :rest, :global, doc: "Additional HTML attributes."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :as,
+        type: :string,
+        default: "div",
+        doc: "The HTML element to render the empty-state root as."
+      },
+      %{
+        name: :icon,
+        type: :string,
+        default: nil,
+        doc:
+          "An icon class rendered in the styled media tile, such as `\"lucide-folder-plus\"`. The `:media` slot takes precedence."
+      },
+      %{
+        name: :title,
+        type: :string,
+        default: nil,
+        doc: "The title text. It renders as `title_as`, an `h2` by default."
+      },
+      %{
+        name: :description,
+        type: :string,
+        default: nil,
+        doc: "Supporting text rendered below the title."
+      },
+      %{
+        name: :title_as,
+        type: :string,
+        default: "h2",
+        doc:
+          "The HTML element for the title, for example `\"h2\"`, `\"h3\"`, or `\"p\"`. Choose the level that fits the surrounding page."
+      },
+      %{
+        name: :title_id,
+        type: :string,
+        default: nil,
+        doc:
+          "The DOM id for the title element. When set, the root uses it for `aria-labelledby` unless `aria-label` is provided."
+      },
+      %{
+        name: :description_id,
+        type: :string,
+        default: nil,
+        doc:
+          "The DOM id for the description element. When set, the root uses it for `aria-describedby`."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{
+        name: :media,
+        doc:
+          "Custom media such as an avatar, image, or illustration. Takes precedence over `icon`; the slot is not marked decorative."
+      },
+      %{name: :actions, doc: "Primary controls rendered below the body, such as buttons."},
+      %{name: :footer, doc: "Secondary content rendered below the actions, such as a link."},
+      %{
+        name: :inner_block,
+        doc: "Additional body content rendered between the description and the actions."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do
@@ -265,7 +248,7 @@ defmodule FlintUI.Base.Empty do
           <%= if custom_media? do %>
             {media}
           <% else %>
-            <FlintUI.icon name={@icon} />
+            <FlintUI.Base.icon name={@icon} />
           <% end %>
         </div>
         <.dynamic_tag :if={title?} tag_name={@title_as} {@flint_parts[:title]}>

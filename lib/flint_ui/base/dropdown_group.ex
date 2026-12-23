@@ -5,14 +5,14 @@ defmodule FlintUI.Base.DropdownGroup do
   The group renders `role="group"` and takes an accessible name from `label` or
   a caller-supplied `aria-label`:
 
-      <FlintUI.dropdown_group aria-label="Session">
-        <FlintUI.dropdown_item>Switch user</FlintUI.dropdown_item>
-        <FlintUI.dropdown_item intent="danger">Log out</FlintUI.dropdown_item>
-      </FlintUI.dropdown_group>
+      <FlintUI.Base.dropdown_group aria-label="Session">
+        <FlintUI.Base.dropdown_item>Switch user</FlintUI.Base.dropdown_item>
+        <FlintUI.Base.dropdown_item intent="danger">Log out</FlintUI.Base.dropdown_item>
+      </FlintUI.Base.dropdown_group>
 
   Use a group when the items share a name that helps a screen-reader user
   understand the collection. For a purely visual split, use a
-  `FlintUI.dropdown_separator/1` instead.
+  `FlintUI.Base.dropdown_separator/1` instead.
 
   ## Accessibility
 
@@ -28,6 +28,21 @@ defmodule FlintUI.Base.DropdownGroup do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "dropdown_group", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "group", doc: "Identifies the group element."},
+        %{name: "role", value: "group", doc: "Exposes the collection role."},
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The group's accessible name, from `label` or a caller-supplied `aria-label`."
+        }
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -36,35 +51,6 @@ defmodule FlintUI.Base.DropdownGroup do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "dropdown_group",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "group",
-          description: "Identifies the group element."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "group",
-          description: "Exposes the collection role."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description:
-            "The group's accessible name, from `label` or a caller-supplied `aria-label`."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -81,16 +67,21 @@ defmodule FlintUI.Base.DropdownGroup do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :label, :string,
-    default: nil,
-    doc:
-      "The group's accessible name, applied as `aria-label`. A caller-supplied `aria-label` wins."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block, required: true, doc: "The items in the group."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc:
+          "The group's accessible name, applied as `aria-label`. A caller-supplied `aria-label` wins."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The items in the group."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

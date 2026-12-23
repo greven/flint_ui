@@ -12,7 +12,7 @@ defmodule FlintUI.Styled.DefaultsTest do
       else: Application.delete_env(:flint_ui, :defaults)
 
     try do
-      compile_wrapper!(name, examples, tag)
+      compile_generated!(name, examples, tag)
     after
       if previous,
         do: Application.put_env(:flint_ui, :defaults, previous),

@@ -39,7 +39,7 @@ defmodule FlintUI.Base.Input do
 
   The label and description branches apply to the text-like, `select`, and
   `textarea` types. A `hidden` input renders only the native control; the
-  `checkbox` type uses the standalone `FlintUI.checkbox` contract for its label
+  `checkbox` type uses the standalone `FlintUI.Base.checkbox` contract for its label
   and description.
 
   ## Field structs
@@ -68,13 +68,13 @@ defmodule FlintUI.Base.Input do
   `multiple`. `hidden` renders only the input; it has no label or errors.
 
   For a standalone textarea with the resize and autogrow props, use
-  `FlintUI.textarea`. The `textarea` type stays for `CoreComponents` parity and
+  `FlintUI.Base.textarea`. The `textarea` type stays for `CoreComponents` parity and
   for the prefix and suffix slots.
 
   FlintUI keeps the native `<select>` control for its popup and keyboard
   behavior. The styled theme replaces the platform indicator with a decorative
   chevron so it matches the rest of the system. For custom option content,
-  filtering, and multiple values, use `FlintUI.select`; this one stays progressive
+  filtering, and multiple values, use `FlintUI.Base.select`; this one stays progressive
   and usable without JavaScript.
 
   ## Prefix and suffix slots
@@ -134,7 +134,7 @@ defmodule FlintUI.Base.Input do
   control box. A disabled or read-only field hides it.
 
   The `select`, `textarea`, `checkbox`, and `hidden` branches ignore
-  `clearable`; use `FlintUI.select` for a clearable custom select. Give the
+  `clearable`; use `FlintUI.Base.select` for a clearable custom select. Give the
   field an `id` or `name` so the hook's root id stays stable across LiveView
   renders; without either a generated id is used.
 
@@ -200,6 +200,289 @@ defmodule FlintUI.Base.Input do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "input", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the field root."},
+        %{
+          name: "[data-type]",
+          value: "string",
+          doc:
+            "The input type, such as `text`, `select`, `textarea`, or `checkbox`. Drives the per-type theme rules."
+        },
+        %{
+          name: "[data-invalid]",
+          value: "boolean",
+          doc: "Present when the field has at least one error."
+        },
+        %{
+          name: "[data-disabled]",
+          value: "boolean",
+          doc: "Present when the control is disabled."
+        },
+        %{
+          name: "[data-readonly]",
+          value: "boolean",
+          doc: "Present when the control is read-only."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc:
+            "The root id that anchors the clear-button hook. Present only when `clearable` is set on a text-like input."
+        },
+        %{
+          name: "phx-hook",
+          value: "FlintUI.Input",
+          doc:
+            "The JS hook that toggles the clear button and clears the native control. Present only when `clearable` is set."
+        },
+        %{
+          name: "[data-clearable]",
+          value: "boolean",
+          doc: "Present when the text-like input renders a clear button."
+        }
+      ],
+      row: [
+        %{
+          name: "[data-part]",
+          value: "row",
+          doc:
+            "The control row for text inputs, `select`, and `textarea`. It places the outer slots on either side of the control box."
+        }
+      ],
+      outer_prefix: [
+        %{
+          name: "[data-part]",
+          value: "outer_prefix",
+          doc:
+            "Content outside the control border, before the label. It sits outside the `<label>`, so it may contain an interactive control."
+        }
+      ],
+      label_group: [
+        %{
+          name: "[data-part]",
+          value: "label_group",
+          doc:
+            "The label stack. It holds the label and the description so the label and its supporting text share one rhythm."
+        }
+      ],
+      label: [
+        %{
+          name: "[data-part]",
+          value: "label",
+          doc:
+            "The field label and control box. It wraps the native control, so it names the control even without an `id`; a checkbox's label also wraps its indicator."
+        },
+        %{name: "for", value: "string", doc: "The control id, when one is present."}
+      ],
+      label_text: [
+        %{
+          name: "[data-part]",
+          value: "label_text",
+          doc:
+            "The label text for text inputs, `select`, and `textarea`. It spans the control row above the box, so a field with an outer prefix keeps its label aligned with the rest of the form."
+        }
+      ],
+      sublabel: [
+        %{
+          name: "[data-part]",
+          value: "sublabel",
+          doc: "A short muted qualifier shown after the label text, such as `Optional`."
+        }
+      ],
+      hint: [
+        %{
+          name: "[data-part]",
+          value: "hint",
+          doc:
+            "Hint text shown inline after the label and sublabel. It stays inside the label, so it is announced with the control's name."
+        }
+      ],
+      indicator: [
+        %{
+          name: "[data-part]",
+          value: "indicator",
+          doc:
+            "The decorative box around a checkbox's native input. The theme paints the box and check mark; the native input stays focusable above it."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The indicator is decorative; the native checkbox carries the semantics."
+        }
+      ],
+      check: [
+        %{
+          name: "[data-part]",
+          value: "check",
+          doc:
+            "The inline SVG check mark shown while a checkbox is checked. The theme swaps it for a dash while the native input is indeterminate."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The check mark is decorative; the native checkbox carries the state."
+        }
+      ],
+      box: [
+        %{
+          name: "[data-part]",
+          value: "box",
+          doc:
+            "The bordered control surface for text inputs, `select`, and `textarea`. It holds the inner slots and the native control."
+        },
+        %{
+          name: "[data-field-control]",
+          value: "boolean",
+          doc: "Opts the control surface into the shared field primitive."
+        }
+      ],
+      inner_prefix: [
+        %{
+          name: "[data-part]",
+          value: "inner_prefix",
+          doc:
+            "Content inside the control border, before the native control. It sits inside the `<label>`, so keep it decorative or textual."
+        }
+      ],
+      control: [
+        %{
+          name: "[data-part]",
+          value: "control",
+          doc:
+            "The native `input`, `select`, or `textarea`, which carries the field's HTML and LiveView attributes."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The control id, derived from the field when one is not passed."
+        },
+        %{
+          name: "name",
+          value: "string",
+          doc: "The form parameter name, with a `[]` suffix for multiple selects."
+        },
+        %{
+          name: "type",
+          value: "string",
+          doc: "The input type. Omitted on `select` and `textarea`."
+        },
+        %{name: "aria-invalid", value: "\"true\"", doc: "Set when the field has errors."},
+        %{
+          name: "aria-describedby",
+          value: "string",
+          doc: "The help and error message ids, appended to a caller-supplied value."
+        }
+      ],
+      select_indicator: [
+        %{
+          name: "[data-part]",
+          value: "select_indicator",
+          doc:
+            "The decorative chevron over a native single-value select. The theme hides the platform indicator and paints this chevron instead; the native select keeps its popup and semantics."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The chevron is decorative; the native select carries the state."
+        }
+      ],
+      inner_suffix: [
+        %{
+          name: "[data-part]",
+          value: "inner_suffix",
+          doc:
+            "Content inside the control border, after the native control. It sits inside the `<label>`, so keep it decorative or textual."
+        }
+      ],
+      description: [
+        %{
+          name: "[data-part]",
+          value: "description",
+          doc:
+            "Explanatory text shown between the label and the control and exposed through `aria-describedby`."
+        },
+        %{name: "id", value: "string", doc: "The description id, derived from the control id."}
+      ],
+      clear: [
+        %{
+          name: "[data-part]",
+          value: "clear",
+          doc:
+            "The optional native button that clears a text-like input. It sits outside the `<label>`."
+        },
+        %{
+          name: "type",
+          value: "button",
+          doc: "Prevents the button from submitting an enclosing form."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible clear label, from `clear_label`."
+        },
+        %{
+          name: "hidden",
+          value: "boolean",
+          doc: "Present while the control is empty, disabled, or read-only."
+        },
+        %{
+          name: "disabled",
+          value: "boolean",
+          doc: "Present while the control is disabled or read-only."
+        }
+      ],
+      outer_suffix: [
+        %{
+          name: "[data-part]",
+          value: "outer_suffix",
+          doc:
+            "Content outside the control border, after the label. It sits outside the `<label>`, so it may contain an interactive control."
+        }
+      ],
+      help: [
+        %{
+          name: "[data-part]",
+          value: "help",
+          doc: "Help text shown below the control and exposed through `aria-describedby`."
+        },
+        %{name: "id", value: "string", doc: "The help id, derived from the control id."}
+      ],
+      error: [
+        %{
+          name: "[data-part]",
+          value: "error",
+          doc:
+            "One error message. Each message carries its own id and is exposed through `aria-describedby`."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The error id, derived from the control id and the message index."
+        }
+      ],
+      error_icon: [
+        %{
+          name: "[data-part]",
+          value: "error_icon",
+          doc: "The decorative warning icon that precedes each error message."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The icon is decorative; the error text carries the message."
+        }
+      ]
+    ],
+    states: [
+      {"invalid", attr: "[data-invalid]", doc: "The field has at least one error."},
+      {"disabled", attr: "[data-disabled]", doc: "The control is disabled."},
+      {"readonly", attr: "[data-readonly]", doc: "The control is read-only."}
+    ]
+  ]
+
   alias FlintUI.Field
 
   @types ~w(checkbox color date datetime-local email file month number password
@@ -218,299 +501,6 @@ defmodule FlintUI.Base.Input do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "input",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the field root."
-        },
-        %Meta.PartAttr{
-          name: "[data-type]",
-          value: "string",
-          description:
-            "The input type, such as `text`, `select`, `textarea`, or `checkbox`. Drives the per-type theme rules."
-        },
-        %Meta.PartAttr{
-          name: "[data-invalid]",
-          value: "boolean",
-          description: "Present when the field has at least one error."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the control is disabled."
-        },
-        %Meta.PartAttr{
-          name: "[data-readonly]",
-          value: "boolean",
-          description: "Present when the control is read-only."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description:
-            "The root id that anchors the clear-button hook. Present only when `clearable` is set on a text-like input."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: "FlintUI.Input",
-          description:
-            "The JS hook that toggles the clear button and clears the native control. Present only when `clearable` is set."
-        },
-        %Meta.PartAttr{
-          name: "[data-clearable]",
-          value: "boolean",
-          description: "Present when the text-like input renders a clear button."
-        }
-      ],
-      row: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "row",
-          description:
-            "The control row for text inputs, `select`, and `textarea`. It places the outer slots on either side of the control box."
-        }
-      ],
-      outer_prefix: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "outer_prefix",
-          description:
-            "Content outside the control border, before the label. It sits outside the `<label>`, so it may contain an interactive control."
-        }
-      ],
-      label_group: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_group",
-          description:
-            "The label stack. It holds the label and the description so the label and its supporting text share one rhythm."
-        }
-      ],
-      label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label",
-          description:
-            "The field label and control box. It wraps the native control, so it names the control even without an `id`; a checkbox's label also wraps its indicator."
-        },
-        %Meta.PartAttr{
-          name: "for",
-          value: "string",
-          description: "The control id, when one is present."
-        }
-      ],
-      label_text: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_text",
-          description:
-            "The label text for text inputs, `select`, and `textarea`. It spans the control row above the box, so a field with an outer prefix keeps its label aligned with the rest of the form."
-        }
-      ],
-      sublabel: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "sublabel",
-          description: "A short muted qualifier shown after the label text, such as `Optional`."
-        }
-      ],
-      hint: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "hint",
-          description:
-            "Hint text shown inline after the label and sublabel. It stays inside the label, so it is announced with the control's name."
-        }
-      ],
-      indicator: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "indicator",
-          description:
-            "The decorative box around a checkbox's native input. The theme paints the box and check mark; the native input stays focusable above it."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The indicator is decorative; the native checkbox carries the semantics."
-        }
-      ],
-      check: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "check",
-          description:
-            "The inline SVG check mark shown while a checkbox is checked. The theme swaps it for a dash while the native input is indeterminate."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The check mark is decorative; the native checkbox carries the state."
-        }
-      ],
-      box: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "box",
-          description:
-            "The bordered control surface for text inputs, `select`, and `textarea`. It holds the inner slots and the native control."
-        }
-      ],
-      inner_prefix: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "inner_prefix",
-          description:
-            "Content inside the control border, before the native control. It sits inside the `<label>`, so keep it decorative or textual."
-        }
-      ],
-      control: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "control",
-          description:
-            "The native `input`, `select`, or `textarea`, which carries the field's HTML and LiveView attributes."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The control id, derived from the field when one is not passed."
-        },
-        %Meta.PartAttr{
-          name: "name",
-          value: "string",
-          description: "The form parameter name, with a `[]` suffix for multiple selects."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: "string",
-          description: "The input type. Omitted on `select` and `textarea`."
-        },
-        %Meta.PartAttr{
-          name: "aria-invalid",
-          value: ~s("true"),
-          description: "Set when the field has errors."
-        },
-        %Meta.PartAttr{
-          name: "aria-describedby",
-          value: "string",
-          description: "The help and error message ids, appended to a caller-supplied value."
-        }
-      ],
-      select_indicator: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "select_indicator",
-          description:
-            "The decorative chevron over a native single-value select. The theme hides the platform indicator and paints this chevron instead; the native select keeps its popup and semantics."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The chevron is decorative; the native select carries the state."
-        }
-      ],
-      inner_suffix: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "inner_suffix",
-          description:
-            "Content inside the control border, after the native control. It sits inside the `<label>`, so keep it decorative or textual."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description:
-            "Explanatory text shown between the label and the control and exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The description id, derived from the control id."
-        }
-      ],
-      clear: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "clear",
-          description:
-            "The optional native button that clears a text-like input. It sits outside the `<label>`."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: "button",
-          description: "Prevents the button from submitting an enclosing form."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible clear label, from `clear_label`."
-        },
-        %Meta.PartAttr{
-          name: "hidden",
-          value: "boolean",
-          description: "Present while the control is empty, disabled, or read-only."
-        }
-      ],
-      outer_suffix: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "outer_suffix",
-          description:
-            "Content outside the control border, after the label. It sits outside the `<label>`, so it may contain an interactive control."
-        }
-      ],
-      help: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "help",
-          description: "Help text shown below the control and exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The help id, derived from the control id."
-        }
-      ],
-      error: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error",
-          description:
-            "One error message. Each message carries its own id and is exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The error id, derived from the control id and the message index."
-        }
-      ],
-      error_icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error_icon",
-          description: "The decorative warning icon that precedes each error message."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The icon is decorative; the error text carries the message."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def keyboard do
     [
       %Meta.Keyboard{keys: "Tab", description: "Moves focus into and out of the control."},
@@ -526,27 +516,6 @@ defmodule FlintUI.Base.Input do
       %Meta.Keyboard{
         keys: "Arrow keys",
         description: "Move through native select options and date segments."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "invalid",
-        description: "The field has at least one error.",
-        selector: ~s([data-element="input"][data-invalid])
-      },
-      %Meta.State{
-        name: "disabled",
-        description: "The control is disabled.",
-        selector: ~s([data-element="input"][data-disabled])
-      },
-      %Meta.State{
-        name: "readonly",
-        description: "The control is read-only.",
-        selector: ~s([data-element="input"][data-readonly])
       }
     ]
   end
@@ -673,110 +642,160 @@ defmodule FlintUI.Base.Input do
   # connectors only.
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  # The styled wrapper puts its presentational hooks on the field root while the
-  # caller's global attributes stay on the native control. This connector is
-  # internal, like `FlintUI.Base.Indicator`'s `badge_attrs`.
-  attr :root_attrs, :map, default: %{}, doc: false
-
-  attr :id, :any, default: nil, doc: "The control id. Derived from `field` when omitted."
-
-  attr :name, :any,
-    doc:
-      "The form parameter name. Derived from `field` when omitted, with a `[]` suffix for multiple selects."
-
-  attr :label, :string, default: nil, doc: "The field label."
-
-  attr :sublabel, :string,
-    default: nil,
-    doc: "A short qualifier shown beside the label, such as `Optional` or `Required`."
-
-  attr :description, :string,
-    default: nil,
-    doc:
-      "Explanatory text shown between the label and the control and linked with `aria-describedby`."
-
-  attr :value, :any, doc: "The control value. Derived from `field` when omitted."
-
-  attr :type, :string,
-    default: "text",
-    values: @types,
-    doc: "The input type. `select`, `textarea`, `checkbox`, and `hidden` have dedicated markup."
-
-  attr :field, Phoenix.HTML.FormField,
-    doc: "A form field struct retrieved from the form, for example `@form[:email]`."
-
-  attr :errors, :list,
-    default: [],
-    doc:
-      "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
-
-  attr :checked, :boolean,
-    doc:
-      "The checked flag for checkbox inputs. When omitted, the value is normalized like `Phoenix.HTML.Form.normalize_value/2`."
-
-  attr :prompt, :string, default: nil, doc: "The prompt option for select inputs."
-
-  attr :options, :list, doc: "The options to pass to `Phoenix.HTML.Form.options_for_select/2`."
-
-  attr :multiple, :boolean,
-    default: false,
-    doc: "The multiple flag for select and file inputs."
-
-  attr :hint, :string,
-    default: nil,
-    doc:
-      "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the control's name."
-
-  attr :help, :string,
-    default: nil,
-    doc: "Supporting text shown below the control and linked with `aria-describedby`."
-
-  attr :clearable, :boolean,
-    default: false,
-    doc:
-      "Whether to render a clear button on a text-like input while it has a value. Ignored by the `select`, `textarea`, `checkbox`, and `hidden` branches."
-
-  attr :clear_label, :string,
-    default: "Clear",
-    doc: "The accessible name of the clear button."
-
-  attr :class, :any, default: nil, doc: "Additional classes for the native control."
-
-  attr :error_class, :any,
-    default: nil,
-    doc: "Additional classes for the native control while the field has errors."
-
-  attr :rest, :global,
-    include: ~w(accept autocomplete autocapitalize capture cols dirname disabled enterkeyhint form
+  schema_attrs(:render,
+    attrs: [
+      # The styled wrapper puts its presentational hooks on the field root while the
+      # caller's global attributes stay on the native control. This connector is
+      # internal, like `FlintUI.Base.Indicator`'s `badge_attrs`.
+      %{name: :root_attrs, type: :map, default: %{}, doc: false},
+      %{
+        name: :id,
+        type: :any,
+        default: nil,
+        doc: "The control id. Derived from `field` when omitted."
+      },
+      %{
+        name: :name,
+        type: :any,
+        doc:
+          "The form parameter name. Derived from `field` when omitted, with a `[]` suffix for multiple selects."
+      },
+      %{name: :label, type: :string, default: nil, doc: "The field label."},
+      %{
+        name: :sublabel,
+        type: :string,
+        default: nil,
+        doc: "A short qualifier shown beside the label, such as `Optional` or `Required`."
+      },
+      %{
+        name: :description,
+        type: :string,
+        default: nil,
+        doc:
+          "Explanatory text shown between the label and the control and linked with `aria-describedby`."
+      },
+      %{name: :value, type: :any, doc: "The control value. Derived from `field` when omitted."},
+      %{
+        name: :type,
+        type: :string,
+        default: "text",
+        values: @types,
+        doc:
+          "The input type. `select`, `textarea`, `checkbox`, and `hidden` have dedicated markup."
+      },
+      %{
+        name: :field,
+        type: Phoenix.HTML.FormField,
+        doc: "A form field struct retrieved from the form, for example `@form[:email]`."
+      },
+      %{
+        name: :errors,
+        type: :list,
+        default: [],
+        doc:
+          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+      },
+      %{
+        name: :checked,
+        type: :boolean,
+        doc:
+          "The checked flag for checkbox inputs. When omitted, the value is normalized like `Phoenix.HTML.Form.normalize_value/2`."
+      },
+      %{name: :prompt, type: :string, default: nil, doc: "The prompt option for select inputs."},
+      %{
+        name: :options,
+        type: :list,
+        doc: "The options to pass to `Phoenix.HTML.Form.options_for_select/2`."
+      },
+      %{
+        name: :multiple,
+        type: :boolean,
+        default: false,
+        doc: "The multiple flag for select and file inputs."
+      },
+      %{
+        name: :hint,
+        type: :string,
+        default: nil,
+        doc:
+          "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the control's name."
+      },
+      %{
+        name: :help,
+        type: :string,
+        default: nil,
+        doc: "Supporting text shown below the control and linked with `aria-describedby`."
+      },
+      %{
+        name: :clearable,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether to render a clear button on a text-like input while it has a value. Ignored by the `select`, `textarea`, `checkbox`, and `hidden` branches."
+      },
+      %{
+        name: :clear_label,
+        type: :string,
+        default: "Clear",
+        doc: "The accessible name of the clear button."
+      },
+      %{
+        name: :class,
+        type: :any,
+        default: nil,
+        doc: "Additional classes for the native control."
+      },
+      %{
+        name: :error_class,
+        type: :any,
+        default: nil,
+        doc: "Additional classes for the native control while the field has errors."
+      },
+      %{
+        name: :rest,
+        type: :global,
+        include:
+          ~w(accept autocomplete autocapitalize capture cols dirname disabled enterkeyhint form
          inputmode list max maxlength min minlength multiple pattern placeholder readonly
          required rows size spellcheck step),
-    doc: "Additional HTML and LiveView attributes, rendered on the native control."
-
-  slot :inner_prefix,
-    doc:
-      "Content inside the control border, before the native control. Keep it decorative or textual; use `:outer_prefix` for interactive content." do
-    attr :class, :any, doc: "Additional classes for the inner prefix wrapper."
-  end
-
-  slot :inner_suffix,
-    doc:
-      "Content inside the control border, after the native control. Keep it decorative or textual; use `:outer_suffix` for interactive content." do
-    attr :class, :any, doc: "Additional classes for the inner suffix wrapper."
-  end
-
-  slot :outer_prefix,
-    doc:
-      "Content outside the control border, before the label. It may contain interactive content." do
-    attr :class, :any, doc: "Additional classes for the outer prefix wrapper."
-  end
-
-  slot :outer_suffix,
-    doc:
-      "Content outside the control border, after the label. It may contain interactive content." do
-    attr :class, :any, doc: "Additional classes for the outer suffix wrapper."
-  end
+        doc: "Additional HTML and LiveView attributes, rendered on the native control."
+      }
+    ],
+    slots: [
+      %{
+        name: :inner_prefix,
+        doc:
+          "Content inside the control border, before the native control. Keep it decorative or textual; use `:outer_prefix` for interactive content.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the inner prefix wrapper."}
+        ]
+      },
+      %{
+        name: :inner_suffix,
+        doc:
+          "Content inside the control border, after the native control. Keep it decorative or textual; use `:outer_suffix` for interactive content.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the inner suffix wrapper."}
+        ]
+      },
+      %{
+        name: :outer_prefix,
+        doc:
+          "Content outside the control border, before the label. It may contain interactive content.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the outer prefix wrapper."}
+        ]
+      },
+      %{
+        name: :outer_suffix,
+        doc:
+          "Content outside the control border, after the label. It may contain interactive content.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the outer suffix wrapper."}
+        ]
+      }
+    ]
+  )
 
   @impl true
   def render(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do

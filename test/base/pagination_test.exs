@@ -3,10 +3,11 @@ defmodule FlintUI.Base.PaginationTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def navigate(assigns) do
       ~H"""
@@ -35,6 +36,58 @@ defmodule FlintUI.Base.PaginationTest do
     def none(assigns) do
       ~H"""
       <.pagination page={1} page_count={0} page_path={fn page -> "/posts?page=#{page}" end} />
+      """
+    end
+
+    def last(assigns) do
+      ~H"""
+      <.pagination page={10} page_count={10} page_path={fn page -> "/posts?page=#{page}" end} />
+      """
+    end
+
+    def patch(assigns) do
+      ~H"""
+      <.pagination
+        page={5}
+        page_count={10}
+        page_path={fn page -> "/posts?page=#{page}" end}
+        navigation="patch"
+      />
+      """
+    end
+
+    def href(assigns) do
+      ~H"""
+      <.pagination
+        page={5}
+        page_count={10}
+        page_path={fn page -> "/posts?page=#{page}" end}
+        navigation="href"
+      />
+      """
+    end
+
+    def event_first(assigns) do
+      ~H"""
+      <.pagination id="pg-first" page={1} page_count={10} on_change="page_changed" />
+      """
+    end
+
+    def event_derived_id(assigns) do
+      ~H"""
+      <.pagination page={2} page_count={4} on_change="page_changed" />
+      """
+    end
+
+    def classed(assigns) do
+      ~H"""
+      <.pagination
+        page={2}
+        page_count={4}
+        page_path={fn page -> "/posts?page=#{page}" end}
+        class="extra"
+        data-test="pg"
+      />
       """
     end
   end
@@ -128,5 +181,58 @@ defmodule FlintUI.Base.PaginationTest do
     document = render(&TestComponent.none/1)
 
     assert TestDOM.empty?(document, ~s([data-element="pagination"]))
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # href and the data-phx-link hooks mirror the destination props applied
+    # through the Phoenix link component; type is native on the event buttons;
+    # class mirrors the :class prop (rendered on the root in every scenario).
+    link_ignores = ["href", "data-phx-link", "data-phx-link-state", "class"]
+
+    scenarios = [
+      {&TestComponent.navigate/1, link_ignores},
+      {&TestComponent.event/1, ["type", "class"]},
+      {&TestComponent.first/1, link_ignores},
+      {&TestComponent.small/1, link_ignores},
+      {&TestComponent.last/1, link_ignores},
+      {&TestComponent.patch/1, link_ignores},
+      {&TestComponent.href/1, ["href", "class"]},
+      {&TestComponent.event_first/1, ["type", "class"]},
+      {&TestComponent.event_derived_id/1, ["type", "class"]},
+      {&TestComponent.classed/1, link_ignores ++ ["data-test"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Pagination, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    pagination = FlintUI.Base.Pagination
+
+    navigate = render(&TestComponent.navigate/1)
+    PartsContract.assert_state(pagination, navigate, "current")
+    PartsContract.assert_state(pagination, navigate, "disabled", false)
+
+    first = render(&TestComponent.first/1)
+    PartsContract.assert_state(pagination, first, "disabled")
+    PartsContract.assert_state(pagination, first, "current")
+
+    last = render(&TestComponent.last/1)
+    PartsContract.assert_state(pagination, last, "disabled")
+
+    event_first = render(&TestComponent.event_first/1)
+    PartsContract.assert_state(pagination, event_first, "disabled")
+    PartsContract.assert_state(pagination, event_first, "current")
+
+    small = render(&TestComponent.small/1)
+    PartsContract.assert_state(pagination, small, "current")
+    PartsContract.assert_state(pagination, small, "disabled", false)
+
+    # page_count 0 renders no root, so no state can match.
+    none = render(&TestComponent.none/1)
+    PartsContract.assert_state(pagination, none, "current", false)
+    PartsContract.assert_state(pagination, none, "disabled", false)
   end
 end

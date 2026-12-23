@@ -3,9 +3,9 @@ defmodule FlintUI.Base.DataListItemValue do
   The definition of one data list item.
 
   Renders a native `<dd>`. Place it after the matching `data_list_item_label`
-  inside a `FlintUI.data_list_item`:
+  inside a `FlintUI.Base.data_list_item`:
 
-      <FlintUI.data_list_item_value>john@example.com</FlintUI.data_list_item_value>
+      <FlintUI.Base.data_list_item_value>john@example.com</FlintUI.Base.data_list_item_value>
 
   The value can contain any flow content, including links or a stacked set of
   values. The description list relationship comes from the element itself, so
@@ -13,6 +13,23 @@ defmodule FlintUI.Base.DataListItemValue do
   """
 
   use FlintUI.Component
+
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "[data-element]",
+          value: "data_list_item_value",
+          doc: "Identifies the component type."
+        },
+        %{
+          name: "[data-part]",
+          value: "value",
+          doc: "Identifies the definition element of the item."
+        }
+      ]
+    ]
+  ]
 
   @impl true
   def meta do
@@ -22,24 +39,6 @@ defmodule FlintUI.Base.DataListItemValue do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "data_list_item_value",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "value",
-          description: "Identifies the definition element of the item."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -54,11 +53,14 @@ defmodule FlintUI.Base.DataListItemValue do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block, required: true, doc: "The value content."
+  schema_attrs(:render,
+    attrs: [
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The value content."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

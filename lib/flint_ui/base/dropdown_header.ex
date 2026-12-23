@@ -5,8 +5,8 @@ defmodule FlintUI.Base.DropdownHeader do
   A header is presentational: it helps sighted users scan the menu, while the
   menu itself and its groups carry the accessible structure.
 
-      <FlintUI.dropdown_header>Account</FlintUI.dropdown_header>
-      <FlintUI.dropdown_item>Settings</FlintUI.dropdown_item>
+      <FlintUI.Base.dropdown_header>Account</FlintUI.Base.dropdown_header>
+      <FlintUI.Base.dropdown_item>Settings</FlintUI.Base.dropdown_item>
 
   The default color is muted. `color` tints the label with a semantic role when
   the section itself needs emphasis.
@@ -29,6 +29,29 @@ defmodule FlintUI.Base.DropdownHeader do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "[data-element]",
+          value: "dropdown_header",
+          doc: "Identifies the component type."
+        },
+        %{name: "[data-part]", value: "header", doc: "Identifies the header element."},
+        %{
+          name: "role",
+          value: "presentation",
+          doc: "Drops the implicit `banner` landmark and keeps the label out of the page outline."
+        },
+        %{
+          name: "[data-color]",
+          value: "string",
+          doc: "The semantic color of the header. Absent when no color is set."
+        }
+      ]
+    ]
+  ]
+
   @colors ~w(neutral info success warning danger primary)
 
   @impl true
@@ -39,35 +62,6 @@ defmodule FlintUI.Base.DropdownHeader do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "dropdown_header",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "header",
-          description: "Identifies the header element."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "presentation",
-          description:
-            "Drops the implicit `banner` landmark and keeps the label out of the page outline."
-        },
-        %Meta.PartAttr{
-          name: "[data-color]",
-          value: "string",
-          description: "The semantic color of the header. Absent when no color is set."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -84,15 +78,20 @@ defmodule FlintUI.Base.DropdownHeader do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :color, :string,
-    values: @colors,
-    doc: "The semantic color of the header. When omitted, the label uses the muted ink tier."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block, required: true, doc: "The header label."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :color,
+        type: :string,
+        values: @colors,
+        doc: "The semantic color of the header. When omitted, the label uses the muted ink tier."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The header label."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

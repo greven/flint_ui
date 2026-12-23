@@ -8,16 +8,16 @@ defmodule FlintUI.Base.FieldGroup do
   component supplies `gap`; the headless component is the unstyled element
   underneath.
 
-      <FlintUI.field_group>
-        <FlintUI.input field={@form[:email]} label="Email" type="email" />
-        <FlintUI.input field={@form[:password]} label="Password" type="password" />
-      </FlintUI.field_group>
+      <FlintUI.Base.field_group>
+        <FlintUI.Base.input field={@form[:email]} label="Email" type="email" />
+        <FlintUI.Base.input field={@form[:password]} label="Password" type="password" />
+      </FlintUI.Base.field_group>
 
   Pass `legend` to render the group as a native `fieldset` with a `legend`:
 
-      <FlintUI.field_group legend="Account">
-        <FlintUI.input field={@form[:email]} label="Email" type="email" />
-      </FlintUI.field_group>
+      <FlintUI.Base.field_group legend="Account">
+        <FlintUI.Base.input field={@form[:email]} label="Email" type="email" />
+      </FlintUI.Base.field_group>
 
   The group only lays out fields and provides optional group semantics. Each
   field still owns its label, description, help, and errors.
@@ -49,6 +49,41 @@ defmodule FlintUI.Base.FieldGroup do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "field_group", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc:
+            "Identifies the field group root, rendered as a `div` or, with `legend`, a native `fieldset`."
+        },
+        %{
+          name: "aria-describedby",
+          value: "string",
+          doc: "The description id, appended to a caller-supplied value."
+        }
+      ],
+      legend: [
+        %{
+          name: "[data-part]",
+          value: "legend",
+          doc: "The group label, rendered as a native `legend` when `legend` is set."
+        }
+      ],
+      description: [
+        %{
+          name: "[data-part]",
+          value: "description",
+          doc:
+            "Explanatory text shown between the legend and the fields and linked with `aria-describedby` when the root has an id."
+        },
+        %{name: "id", value: "string", doc: "The description id, derived from the group id."}
+      ]
+    ]
+  ]
+
   alias FlintUI.Field
 
   @impl true
@@ -62,45 +97,6 @@ defmodule FlintUI.Base.FieldGroup do
   end
 
   @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "field_group",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description:
-            "Identifies the field group root, rendered as a `div` or, with `legend`, a native `fieldset`."
-        }
-      ],
-      legend: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "legend",
-          description: "The group label, rendered as a native `legend` when `legend` is set."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description:
-            "Explanatory text shown between the legend and the fields and linked with `aria-describedby` when the root has an id."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The description id, derived from the group id."
-        }
-      ]
-    ]
-  end
-
-  @impl true
   def build_attrs(_assigns) do
     %{
       root: %{"data-element" => "field_group", "data-part" => "root"},
@@ -111,22 +107,28 @@ defmodule FlintUI.Base.FieldGroup do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :id, :any, default: nil, doc: "The group id. Derives the description id."
-
-  attr :legend, :string,
-    default: nil,
-    doc:
-      "An optional group name rendered as a native `legend`. When set, the root is a native `fieldset`."
-
-  attr :description, :string,
-    default: nil,
-    doc: "Explanatory text shown below the legend and linked with `aria-describedby`."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block, required: true, doc: "The fields, and any content between them."
+  schema_attrs(:render,
+    attrs: [
+      %{name: :id, type: :any, default: nil, doc: "The group id. Derives the description id."},
+      %{
+        name: :legend,
+        type: :string,
+        default: nil,
+        doc:
+          "An optional group name rendered as a native `legend`. When set, the root is a native `fieldset`."
+      },
+      %{
+        name: :description,
+        type: :string,
+        default: nil,
+        doc: "Explanatory text shown below the legend and linked with `aria-describedby`."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The fields, and any content between them."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

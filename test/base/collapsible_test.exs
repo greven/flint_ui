@@ -3,10 +3,11 @@ defmodule FlintUI.Base.CollapsibleTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -117,5 +118,41 @@ defmodule FlintUI.Base.CollapsibleTest do
     document = render(&TestComponent.hidden_until_found/1)
 
     assert TestDOM.attr(document, ~s([data-part="content"]), "hidden") == "until-found"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.default/1, []},
+      {&TestComponent.open/1, []},
+      {&TestComponent.disabled/1, []},
+      {&TestComponent.hidden_until_found/1, []}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Collapsible, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    collapsible = FlintUI.Base.Collapsible
+
+    default = render(&TestComponent.default/1)
+    PartsContract.assert_state(collapsible, default, "closed")
+    PartsContract.assert_state(collapsible, default, "open", false)
+    PartsContract.assert_state(collapsible, default, "disabled", false)
+    PartsContract.assert_state(collapsible, default, "animating", false)
+
+    open = render(&TestComponent.open/1)
+    PartsContract.assert_state(collapsible, open, "open")
+    PartsContract.assert_state(collapsible, open, "closed", false)
+
+    disabled = render(&TestComponent.disabled/1)
+    PartsContract.assert_state(collapsible, disabled, "disabled")
+    PartsContract.assert_state(collapsible, disabled, "closed")
+
+    # The animating state is applied by the hook while the panel animates.
+    hidden_until_found = render(&TestComponent.hidden_until_found/1)
+    PartsContract.assert_state(collapsible, hidden_until_found, "animating", false)
   end
 end

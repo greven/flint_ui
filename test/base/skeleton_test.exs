@@ -3,10 +3,11 @@ defmodule FlintUI.Base.SkeletonTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def defaults(assigns) do
       ~H"""
@@ -17,6 +18,12 @@ defmodule FlintUI.Base.SkeletonTest do
     def inline(assigns) do
       ~H"""
       <.skeleton as="span" class="fl-inline-block fl-w-40" />
+      """
+    end
+
+    def styled(assigns) do
+      ~H"""
+      <.skeleton style="block-size: 0.75rem" />
       """
     end
   end
@@ -53,5 +60,19 @@ defmodule FlintUI.Base.SkeletonTest do
 
     assert TestDOM.attr(document, ~s([data-element="skeleton"]), "class") ==
              "fl-inline-block fl-w-40"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # `class` and `style` mirror public props; HEEx renders class even when empty.
+    scenarios = [
+      {&TestComponent.defaults/1, ["id", "data-role", "class"]},
+      {&TestComponent.inline/1, ["class"]},
+      {&TestComponent.styled/1, ["class", "style"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.Skeleton, document, ignore: ignore)
+    end
   end
 end

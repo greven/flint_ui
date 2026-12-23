@@ -7,18 +7,18 @@ defmodule FlintUI.Base.PageSection do
   named by its title, so assistive technology can announce it as a region and a
   long page can be navigated by its landmarks.
 
-      <FlintUI.page_section title="Recent orders" description="The last seven days.">
+      <FlintUI.Base.page_section title="Recent orders" description="The last seven days.">
         <:actions>
-          <FlintUI.button size="sm">Export</FlintUI.button>
+          <FlintUI.Base.button size="sm">Export</FlintUI.Base.button>
         </:actions>
 
         ...
-      </FlintUI.page_section>
+      </FlintUI.Base.page_section>
 
   Use it inside a page content region for the page's top-level regions. It also
   works inside a card body, a drawer, or a modal, because the contract is a
   named region rather than a page role; the name reflects its main use. Use
-  `FlintUI.page_header` for the page's own header, and a plain stack or
+  `FlintUI.Base.page_header` for the page's own header, and a plain stack or
   container when the grouping does not carry a heading.
 
   ## Heading level
@@ -91,6 +91,74 @@ defmodule FlintUI.Base.PageSection do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "id", value: "string", doc: "Unique component DOM id. Generated when omitted."},
+        %{name: "[data-element]", value: "page_section", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "The named region, a `section` element."},
+        %{
+          name: "aria-labelledby",
+          value: "string",
+          doc: "Points at the title part, so the section is a named landmark."
+        }
+      ],
+      header: [
+        %{
+          name: "[data-part]",
+          value: "header",
+          doc: "The row that holds the leading mark, the heading, and the actions."
+        }
+      ],
+      leading: [
+        %{
+          name: "[data-part]",
+          value: "leading",
+          doc: "An optional icon or avatar before the heading."
+        }
+      ],
+      heading: [
+        %{
+          name: "[data-part]",
+          value: "heading",
+          doc: "The heading column: headline, title, and description."
+        }
+      ],
+      headline: [
+        %{name: "[data-part]", value: "headline", doc: "The short label above the title."}
+      ],
+      title: [
+        %{
+          name: "id",
+          value: "string",
+          doc: "The generated id the root's `aria-labelledby` points at."
+        },
+        %{
+          name: "[data-part]",
+          value: "title",
+          doc: "The title element, whose tag comes from `title_as`."
+        }
+      ],
+      description: [
+        %{
+          name: "[data-part]",
+          value: "description",
+          doc: "The supporting description below the title."
+        }
+      ],
+      actions: [
+        %{
+          name: "[data-part]",
+          value: "actions",
+          doc: "The action region at the inline end of the header row."
+        }
+      ],
+      body: [
+        %{name: "[data-part]", value: "body", doc: "The region's content, below the header row."}
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -99,90 +167,6 @@ defmodule FlintUI.Base.PageSection do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Unique component DOM id. Generated when omitted."
-        },
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "page_section",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "The named region, a `section` element."
-        },
-        %Meta.PartAttr{
-          name: "aria-labelledby",
-          value: "string",
-          description: "Points at the title part, so the section is a named landmark."
-        }
-      ],
-      header: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "header",
-          description: "The row that holds the leading mark, the heading, and the actions."
-        }
-      ],
-      leading: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "leading",
-          description: "An optional icon or avatar before the heading."
-        }
-      ],
-      heading: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "heading",
-          description: "The heading column: headline, title, and description."
-        }
-      ],
-      headline: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "headline",
-          description: "The short label above the title."
-        }
-      ],
-      title: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "title",
-          description: "The title element, whose tag comes from `title_as`."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description: "The supporting description below the title."
-        }
-      ],
-      actions: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "actions",
-          description: "The action region at the inline end of the header row."
-        }
-      ],
-      body: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "body",
-          description: "The region's content, below the header row."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -213,39 +197,56 @@ defmodule FlintUI.Base.PageSection do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :id, :string, default: nil, doc: "Unique component DOM id. Generated when omitted."
-
-  attr :title, :string, required: true, doc: "The region's heading text."
-
-  attr :title_as, :string,
-    values: ~w(h2 h3 h4 h5 h6),
-    default: "h2",
-    doc:
-      "The heading element for the title. Keep `h2` for a top-level region; use `h3` for a section nested inside another section."
-
-  attr :headline, :string,
-    default: nil,
-    doc: "A short label above the title, such as a category or a step."
-
-  attr :description, :string,
-    default: nil,
-    doc: "Supporting text rendered under the title."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :leading, doc: "An optional icon or avatar before the heading." do
-    attr :class, :any, doc: "Additional classes for the leading region."
-  end
-
-  slot :actions,
-    doc:
-      "Actions in the heading row. The styled component's `justify` decides whether they sit opposite the heading or beside it." do
-    attr :class, :any, doc: "Additional classes for the actions region."
-  end
-
-  slot :inner_block, required: true, doc: "The region's content, rendered below the header row."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :id,
+        type: :string,
+        default: nil,
+        doc: "Unique component DOM id. Generated when omitted."
+      },
+      %{name: :title, type: :string, required: true, doc: "The region's heading text."},
+      %{
+        name: :title_as,
+        type: :string,
+        values: ~w(h2 h3 h4 h5 h6),
+        default: "h2",
+        doc:
+          "The heading element for the title. Keep `h2` for a top-level region; use `h3` for a section nested inside another section."
+      },
+      %{
+        name: :headline,
+        type: :string,
+        default: nil,
+        doc: "A short label above the title, such as a category or a step."
+      },
+      %{
+        name: :description,
+        type: :string,
+        default: nil,
+        doc: "Supporting text rendered under the title."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{
+        name: :leading,
+        doc: "An optional icon or avatar before the heading.",
+        attrs: [%{name: :class, type: :any, doc: "Additional classes for the leading region."}]
+      },
+      %{
+        name: :actions,
+        doc:
+          "Actions in the heading row. The styled component's `justify` decides whether they sit opposite the heading or beside it.",
+        attrs: [%{name: :class, type: :any, doc: "Additional classes for the actions region."}]
+      },
+      %{
+        name: :inner_block,
+        required: true,
+        doc: "The region's content, rendered below the header row."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do

@@ -5,13 +5,14 @@ if Code.ensure_loaded?(Igniter) do
     @moduledoc """
     Sets up FlintUI in a Phoenix project:
 
-      * creates `MyAppWeb.Components` (where `mix flint.add` generates wrappers),
-      * copies the theme stylesheet to `assets/css/flint.css` and imports it,
+      * adds `use FlintUI` to your HTML helpers, so the styled
+        components are available as `<.button>`, `<.toggle>`, and so on,
+      * adds `@import "flint_ui/flint.css";` to your app stylesheet (the theme
+        ships with the flint_ui npm package — run `npm install flint_ui` in
+        your assets directory so the import and the JS hooks resolve),
       * enables the JIT stylesheet by default: it adds the
         `/flint/jit.css` route, links it from the root layout, and runs
         `mix flint.jit` from `assets.build`,
-      * imports `MyAppWeb.Components` into your HTML helpers, so generated
-        components are available as `<.button>`, `<.toggle>`, and so on,
       * registers FlintUI's LiveView hooks in `assets/js/app.js`.
 
     ## Options
@@ -24,15 +25,12 @@ if Code.ensure_loaded?(Igniter) do
         hook; mount `<FlintUI.sound_provider enabled={false} theme="default" />`
         once in your layout to use it.
       * `--no-js` - skip the `assets/js/app.js` wiring.
-      * `--no-jit` - write the static utility sheet instead of using the JIT
-        pipeline. This drops variant support.
+      * `--no-jit` - import the static utility sheet shipped with the package
+        instead of using the JIT pipeline. This drops variant support.
       * `--no-runtime` - keep JIT but build `assets/css/flint-jit.css` at build
         time instead of serving the runtime endpoint.
       * `--no-utilities` - do not include the utility layer at all. Utilities
         are included by default; the `fl-` prefix keeps them out of the way.
-      * `--no-reset` - omit the minimal base reset from the generated theme.
-        The reset sets `box-sizing`, zero initial border widths, and the `body`
-        margin; components and border utilities assume it.
       * `--interactive` - ask a few questions instead of reading flags: whether
         your app uses Tailwind, and which icon sets to install (multi-select).
         The icon integration mode follows the Tailwind answer (`--tailwind`
@@ -41,6 +39,13 @@ if Code.ensure_loaded?(Igniter) do
         written as plain CSS with `--no-jit`. An explicit `--tailwind` skips
         the question. Empty answers take the defaults, so piped stdin degrades
         to the defaults instead of hanging.
+
+    ## Theming
+
+    The theme and the components ship with the library. Customize by setting
+    `--fl-*` tokens and writing rules that target the components' `data-*`
+    hooks in your app stylesheet, after the `@import "flint_ui/flint.css";`
+    line. To own a component's code instead, eject it with `mix flint.add`.
     """
 
     use Igniter.Mix.Task
@@ -61,7 +66,6 @@ if Code.ensure_loaded?(Igniter) do
           utilities: :boolean,
           jit: :boolean,
           runtime: :boolean,
-          reset: :boolean,
           interactive: :boolean
         ]
       }
@@ -70,24 +74,24 @@ if Code.ensure_loaded?(Igniter) do
     @impl Igniter.Mix.Task
     def igniter(igniter) do
       web = Igniter.Libs.Phoenix.web_module(igniter)
-      components = Igniter.Libs.Phoenix.web_module_name(igniter, "Components")
       {options, icon_sets} = interactive_answers(igniter)
       tailwind? = options[:tailwind] == true
       sound? = options[:sound] == true
       js? = Keyword.get(options, :js) != false
       utilities? = Keyword.get(options, :utilities) != false
-      reset? = Keyword.get(options, :reset, Installer.theme_reset?())
 
       igniter
-      |> Installer.ensure_components_module(components)
-      |> Installer.install_theme_css(reset: reset?)
-      |> Installer.maybe_configure_theme_reset(options)
-      |> Installer.import_components(web, components)
+      |> Installer.import_theme_css()
+      |> Installer.use_flint_styled(web)
       |> maybe_install_js(js?, sound?)
       |> Installer.configure_utilities(utility_opts(options))
       |> Installer.maybe_tailwind_bridge(options)
       |> Installer.configure_helpers(helpers_css(tailwind?, utilities?))
       |> maybe_install_icons(icon_sets, options)
+      |> Igniter.add_notice("""
+      Run `npm install flint_ui` in your assets directory so the
+      `@import "flint_ui/flint.css";` stylesheet import and the JS hooks resolve.
+      """)
     end
 
     # `--interactive` asks what flags cannot say: Tailwind or not, and which
@@ -188,8 +192,7 @@ if Code.ensure_loaded?(Igniter) do
     defp utility_opts(options) do
       [
         mode: utility_mode(options),
-        runtime: Keyword.get(options, :runtime) != false,
-        on_exists: :skip
+        runtime: Keyword.get(options, :runtime) != false
       ]
     end
 

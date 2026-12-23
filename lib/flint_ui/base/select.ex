@@ -5,7 +5,7 @@ defmodule FlintUI.Base.Select do
   Use this component when a native `<select>` is not enough: you need custom
   option content, client-side filtering, tags for multiple values, or a popup
   that matches the rest of the design system. For simple forms and progressive
-  enhancement, keep `FlintUI.input type="select"`.
+  enhancement, keep `FlintUI.Base.input type="select"`.
 
       <.select
         field={@form[:country]}
@@ -31,7 +31,7 @@ defmodule FlintUI.Base.Select do
 
   ## Prefix and suffix slots
 
-  Four slots frame the control, matching `FlintUI.input`. `:inner_prefix` and
+  Four slots frame the control, matching `FlintUI.Base.input`. `:inner_prefix` and
   `:inner_suffix` render inside the control border, and `:outer_prefix` and
   `:outer_suffix` render outside it, on either side of the control box.
 
@@ -363,6 +363,958 @@ defmodule FlintUI.Base.Select do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{
+          name: "id",
+          value: "string",
+          doc:
+            "Unique component DOM id. Derived from `field` or `name` when possible, otherwise generated."
+        },
+        %{
+          name: "phx-hook",
+          value: "FlintUI.Select",
+          doc: "The JS hook that filters, navigates, selects, and syncs the form values."
+        },
+        %{name: "[data-element]", value: "select", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the root element."},
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc: "Current popup state, managed by the hook."
+        },
+        %{
+          name: "[data-values]",
+          value: "JSON array",
+          doc: "The server-owned selected values, used by the hook to reconcile state."
+        },
+        %{
+          name: "[data-filled]",
+          value: "boolean",
+          doc: "Present when at least one value is selected."
+        },
+        %{
+          name: "[data-multiple]",
+          value: "boolean",
+          doc: "Present when the select accepts multiple values."
+        },
+        %{
+          name: "[data-searchable]",
+          value: "boolean",
+          doc: "Present when the select filters options as the user types."
+        },
+        %{
+          name: "[data-search-mode]",
+          value: "\"inline\" | \"popup\"",
+          doc:
+            "Where the search field lives: the trigger combobox or a field at the top of the popup."
+        },
+        %{
+          name: "[data-search-threshold]",
+          value: "number",
+          doc: "Minimum query length before filtering starts."
+        },
+        %{
+          name: "[data-on-search]",
+          value: "string",
+          doc:
+            "The LiveView event pushed with `%{id, query, values}` when server-side search is enabled."
+        },
+        %{
+          name: "[data-creatable]",
+          value: "boolean",
+          doc: "Present when the searchable select can create values outside `options`."
+        },
+        %{
+          name: "[data-on-create]",
+          value: "string",
+          doc:
+            "The LiveView event pushed with `%{id, value, values}` after a creatable value is committed."
+        },
+        %{
+          name: "[data-create-message]",
+          value: "string",
+          doc: "The create row text template, including `%{query}`."
+        },
+        %{
+          name: "[data-search-debounce]",
+          value: "number",
+          doc: "Debounce in milliseconds before the server search event is pushed."
+        },
+        %{
+          name: "[data-on-load-more]",
+          value: "string",
+          doc:
+            "The LiveView event pushed with `%{id, query, values}` when the list approaches its end."
+        },
+        %{
+          name: "[data-has-more]",
+          value: "boolean",
+          doc: "Present while the server has more options to load."
+        },
+        %{
+          name: "[data-loading-more]",
+          value: "boolean",
+          doc: "Present while the next option page is loading."
+        },
+        %{
+          name: "[data-load-more-message]",
+          value: "string",
+          doc: "The load-more row text."
+        },
+        %{
+          name: "[data-loading-more-message]",
+          value: "string",
+          doc: "The load-more row text while the next page loads."
+        },
+        %{
+          name: "[data-loading]",
+          value: "boolean",
+          doc: "Present while the option list is loading."
+        },
+        %{
+          name: "[data-empty-message]",
+          value: "string",
+          doc: "The empty message pattern, including an optional `%{query}` placeholder."
+        },
+        %{
+          name: "[data-display]",
+          value: "\"text\" | \"tags\"",
+          doc:
+            "How selected values render for `multiple`: a comma-separated list or removable tags."
+        },
+        %{
+          name: "[data-tag-overflow]",
+          value: "\"wrap\" | \"collapse\"",
+          doc: "Whether overflowing tags wrap to another row or collapse behind a `+n` tag."
+        },
+        %{
+          name: "[data-max]",
+          value: "number",
+          doc: "Maximum number of values a multiple select accepts, when set."
+        },
+        %{
+          name: "[data-maxed]",
+          value: "boolean",
+          doc: "Present when a multiple select has reached its `max`."
+        },
+        %{
+          name: "[data-clearable]",
+          value: "boolean",
+          doc: "Present when a clear button is rendered."
+        },
+        %{name: "[data-disabled]", value: "boolean", doc: "Present when the select is disabled."},
+        %{
+          name: "[data-invalid]",
+          value: "boolean",
+          doc: "Present when the field has at least one error."
+        },
+        %{name: "[data-required]", value: "boolean", doc: "Present when the field is required."},
+        %{
+          name: "[data-align-item-with-trigger]",
+          value: "boolean",
+          doc: "Present when the list can open with the selected option over the control."
+        },
+        %{
+          name: "[data-toggle-label]",
+          value: "boolean",
+          doc: "Present when the `:toggle_label` slot supplies the selected-value content."
+        },
+        %{
+          name: "[data-placement]",
+          value: "\"top\" | \"bottom\" | \"left\" | \"right\"",
+          doc: "Preferred side of the control, from the `placement` attribute."
+        },
+        %{
+          name: "[data-align]",
+          value: "\"start\" | \"center\" | \"end\"",
+          doc: "Preferred alignment along the side, from the `align` attribute."
+        },
+        %{
+          name: "[data-offset]",
+          value: "number",
+          doc: "Gap between the control and the listbox, in pixels."
+        },
+        %{
+          name: "[data-name]",
+          value: "string",
+          doc: "The form parameter name, with `[]` appended for `multiple`."
+        },
+        %{
+          name: "[data-form]",
+          value: "string",
+          doc: "The form id for the hidden inputs, from the `form` attribute."
+        },
+        %{
+          name: "[data-placeholder]",
+          value: "string",
+          doc: "Text shown when nothing is selected."
+        },
+        %{
+          name: "[data-search-placeholder]",
+          value: "string",
+          doc: "Text shown while searching, from `search_placeholder` or `placeholder`."
+        },
+        %{
+          name: "[data-remove-label]",
+          value: "string",
+          doc: "The prefix for each chip remove button's accessible name."
+        },
+        %{
+          name: "[data-on-change]",
+          value: "string",
+          doc: "The LiveView event pushed when the selection changes."
+        },
+        %{
+          name: "[data-on-highlight]",
+          value: "string",
+          doc: "The LiveView event pushed when the highlighted option changes."
+        },
+        %{
+          name: "[data-on-close]",
+          value: "string",
+          doc: "The LiveView event pushed whenever the open list closes."
+        }
+      ],
+      label_group: [
+        %{
+          name: "[data-part]",
+          value: "label_group",
+          doc: "Wraps the label and its description so the label stack has its own rhythm."
+        }
+      ],
+      label: [
+        %{
+          name: "[data-part]",
+          value: "label",
+          doc: "The field label element, associated with the combobox."
+        },
+        %{name: "for", value: "string", doc: "The combobox id."},
+        %{
+          name: "id",
+          value: "string",
+          doc: "The label id, used by the listbox's accessible name."
+        }
+      ],
+      label_text: [
+        %{name: "[data-part]", value: "label_text", doc: "The label text and sublabel row."}
+      ],
+      sublabel: [
+        %{
+          name: "[data-part]",
+          value: "sublabel",
+          doc: "A short muted qualifier shown after the label text, such as `Optional`."
+        }
+      ],
+      hint: [
+        %{
+          name: "[data-part]",
+          value: "hint",
+          doc:
+            "Hint text shown inline after the label and sublabel. It stays inside the label, so it is announced with the control's name."
+        }
+      ],
+      description: [
+        %{
+          name: "[data-part]",
+          value: "description",
+          doc:
+            "Explanatory text shown between the label and the control and exposed through `aria-describedby`."
+        },
+        %{name: "id", value: "string", doc: "The description id, derived from the component id."}
+      ],
+      row: [
+        %{
+          name: "[data-part]",
+          value: "row",
+          doc:
+            "The control row. It places the outer affix slots on either side of the control box."
+        }
+      ],
+      outer_prefix: [
+        %{
+          name: "[data-part]",
+          value: "outer_prefix",
+          doc:
+            "Content outside the control border, before the control. It may contain an interactive control."
+        }
+      ],
+      control: [
+        %{
+          name: "[data-part]",
+          value: "control",
+          doc:
+            "The bordered control surface. It carries the field primitive's box, state, and focus hooks."
+        },
+        %{
+          name: "[data-field-control]",
+          value: "boolean",
+          doc: "Opts the control into the shared field primitive."
+        },
+        %{
+          name: "[data-custom-toggle]",
+          value: "boolean",
+          doc: "Present when the `:toggle` slot replaces the control chrome."
+        }
+      ],
+      inner_prefix: [
+        %{
+          name: "[data-part]",
+          value: "inner_prefix",
+          doc:
+            "Content inside the control border, before the trigger. Keep it decorative or textual."
+        }
+      ],
+      trigger: [
+        %{
+          name: "[data-part]",
+          value: "trigger",
+          doc: "The clickable row inside the control. It holds the tags and the search input."
+        }
+      ],
+      toggle_label: [
+        %{
+          name: "[data-part]",
+          value: "toggle_label",
+          doc:
+            "The wrapper for the custom selected-value content rendered by the `:toggle_label` slot."
+        }
+      ],
+      toggle_label_item: [
+        %{
+          name: "[data-part]",
+          value: "toggle_label_item",
+          doc:
+            "One item rendered by the `:toggle` or `:toggle_label` slot. Only the selected item is visible; the placeholder item has no `data-value`."
+        },
+        %{
+          name: "[data-value]",
+          value: "string",
+          doc: "The option value represented by this custom toggle item."
+        },
+        %{
+          name: "[data-selected]",
+          value: "boolean",
+          doc:
+            "Present on the selected item, or on the placeholder item when nothing is selected."
+        }
+      ],
+      chips: [
+        %{
+          name: "[data-part]",
+          value: "chips",
+          doc:
+            "The wrapper for selected-value tags when `display=\"tags\"`. It is empty in text display mode."
+        }
+      ],
+      chip: [
+        %{name: "[data-part]", value: "chip", doc: "One selected value in a multiple select."},
+        %{
+          name: "[data-value]",
+          value: "string",
+          doc: "The selected value represented by the chip."
+        }
+      ],
+      chip_label: [
+        %{name: "[data-part]", value: "chip_label", doc: "The truncated label inside a chip."}
+      ],
+      chip_overflow: [
+        %{
+          name: "[data-part]",
+          value: "chip_overflow",
+          doc:
+            "The `+n` tag when `tag_overflow` is `collapse`; it names the hidden selected values."
+        },
+        %{
+          name: "role",
+          value: "status",
+          doc: "Announces the hidden selected-value count when it changes."
+        },
+        %{
+          name: "hidden",
+          value: "boolean",
+          doc: "Present until the hook measures which tags overflow."
+        }
+      ],
+      chip_overflow_count: [
+        %{
+          name: "[data-part]",
+          value: "chip_overflow_count",
+          doc: "The hidden selected-value count inside the overflow tag."
+        }
+      ],
+      chip_remove: [
+        %{
+          name: "[data-part]",
+          value: "chip_remove",
+          doc: "The native button that removes its chip."
+        },
+        %{
+          name: "type",
+          value: "button",
+          doc: "Prevents the chip button from submitting an enclosing form."
+        },
+        %{name: "aria-label", value: "string", doc: "Names the removal action and the value."},
+        %{name: "[data-value]", value: "string", doc: "The value removed by this button."}
+      ],
+      search: [
+        %{
+          name: "[data-part]",
+          value: "search",
+          doc:
+            "The native input that owns the combobox role and focus. It is read-only when not searchable."
+        },
+        %{name: "id", value: "string", doc: "The combobox id, derived from the component id."},
+        %{name: "role", value: "combobox", doc: "Exposes the ARIA combobox pattern."},
+        %{name: "aria-haspopup", value: "listbox", doc: "Exposes the popup role."},
+        %{
+          name: "aria-expanded",
+          value: "\"true\" | \"false\"",
+          doc: "Whether the listbox is open."
+        },
+        %{name: "aria-controls", value: "string", doc: "The listbox id."},
+        %{
+          name: "aria-activedescendant",
+          value: "string",
+          doc: "The active option id while the listbox is open."
+        },
+        %{
+          name: "aria-autocomplete",
+          value: "list",
+          doc: "Present when searchable in inline mode."
+        },
+        %{
+          name: "aria-describedby",
+          value: "string",
+          doc: "The description, help, and error ids linked to the combobox."
+        },
+        %{
+          name: "aria-invalid",
+          value: "true",
+          doc: "Present when the field has at least one error."
+        },
+        %{
+          name: "aria-required",
+          value: "true",
+          doc: "Present when the field is required."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name, from the caller's global attributes."
+        },
+        %{
+          name: "aria-labelledby",
+          value: "string",
+          doc: "The accessible name reference, from the caller's global attributes."
+        },
+        %{
+          name: "readonly",
+          value: "boolean",
+          doc:
+            "Present when the select is not searchable, or when `search_mode=\"popup\"` keeps the display in the trigger."
+        }
+      ],
+      clear: [
+        %{
+          name: "[data-part]",
+          value: "clear",
+          doc: "The optional native button that clears the selection."
+        },
+        %{
+          name: "type",
+          value: "button",
+          doc: "Prevents the button from submitting an enclosing form."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible clear label, from `clear_label`."
+        },
+        %{name: "hidden", value: "boolean", doc: "Present while no value is selected."}
+      ],
+      indicator: [
+        %{
+          name: "[data-part]",
+          value: "indicator",
+          doc: "The decorative chevron. It rotates in the open state."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The chevron is decorative; the input carries the state."
+        }
+      ],
+      inner_suffix: [
+        %{
+          name: "[data-part]",
+          value: "inner_suffix",
+          doc:
+            "Content inside the control border, after the trigger. It replaces the default indicator; keep it decorative or textual."
+        }
+      ],
+      outer_suffix: [
+        %{
+          name: "[data-part]",
+          value: "outer_suffix",
+          doc:
+            "Content outside the control border, after the control. It may contain an interactive control."
+        }
+      ],
+      content: [
+        %{
+          name: "[data-part]",
+          value: "content",
+          doc:
+            "The manual popover that holds the listbox. It is rendered in the browser top layer."
+        },
+        %{
+          name: "popover",
+          value: "manual",
+          doc: "Keeps the popup in the top layer without native light-dismiss behavior."
+        },
+        %{
+          name: "[data-state]",
+          value: "\"open\" | \"closed\"",
+          doc: "The popup state, managed by the hook."
+        },
+        %{
+          name: "[data-side]",
+          value: "\"top\" | \"bottom\" | \"left\" | \"right\"",
+          doc: "The resolved side after collision handling."
+        },
+        %{
+          name: "[data-align]",
+          value: "\"start\" | \"center\" | \"end\"",
+          doc: "The resolved alignment after collision handling."
+        },
+        %{
+          name: "[data-item-aligned]",
+          value: "boolean",
+          doc:
+            "Present while the open list is positioned with the selected option over the control."
+        },
+        %{
+          name: "[data-empty]",
+          value: "boolean",
+          doc:
+            "Present while no option is visible. The theme hides the listbox and shows the empty state."
+        },
+        %{
+          name: "[data-loading]",
+          value: "boolean",
+          doc: "Present while the option list is loading."
+        },
+        %{
+          name: "[data-elevation]",
+          value: "boolean",
+          doc: "Marks the popup for the theme's elevated surface styles."
+        }
+      ],
+      search_header: [
+        %{
+          name: "[data-part]",
+          value: "search_header",
+          doc:
+            "The wrapper for the popup search field when `searchable` and `search_mode=\"popup\"`."
+        }
+      ],
+      popup_search_icon: [
+        %{
+          name: "[data-part]",
+          value: "popup_search_icon",
+          doc: "The decorative search icon before the popup search field."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The icon is decorative; the searchbox carries the field's name."
+        }
+      ],
+      popup_search: [
+        %{
+          name: "[data-part]",
+          value: "popup_search",
+          doc:
+            "The search field at the top of the popup. It filters the listbox while the trigger keeps the selected state."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The popup search field id, derived from the component id."
+        },
+        %{name: "role", value: "searchbox", doc: "Exposes the popup filter as a search field."},
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name of the popup search field, from `search_label`."
+        },
+        %{name: "aria-controls", value: "string", doc: "The listbox id."},
+        %{
+          name: "aria-autocomplete",
+          value: "list",
+          doc: "Exposes the filtering behavior of the popup search field."
+        }
+      ],
+      header: [
+        %{
+          name: "[data-part]",
+          value: "header",
+          doc: "Optional content above the listbox when the `:header` slot is given."
+        }
+      ],
+      separator: [
+        %{
+          name: "[data-part]",
+          value: "separator",
+          doc: "Divides the header or footer region from the listbox."
+        },
+        %{name: "role", value: "separator", doc: "Exposes the divider as a structural separator."}
+      ],
+      listbox: [
+        %{
+          name: "[data-part]",
+          value: "listbox",
+          doc: "The scroll container with the listbox role."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The listbox id, referenced by the combobox's `aria-controls`."
+        },
+        %{name: "role", value: "listbox", doc: "Exposes the option collection."},
+        %{name: "aria-multiselectable", value: "true", doc: "Present when `multiple` is set."},
+        %{name: "aria-busy", value: "true", doc: "Present while `loading` is set."},
+        %{
+          name: "aria-labelledby",
+          value: "string",
+          doc: "The label id, when a label is rendered."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc:
+            "The accessible name when no label is rendered, from the caller's global attributes."
+        }
+      ],
+      group: [
+        %{
+          name: "[data-part]",
+          value: "group",
+          doc: "Wraps consecutive options that share a `group` label."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The group id, derived from the component id and the group index."
+        },
+        %{name: "role", value: "group", doc: "Exposes the option group to assistive technology."},
+        %{name: "aria-labelledby", value: "string", doc: "The associated group label id."}
+      ],
+      group_label: [
+        %{
+          name: "[data-part]",
+          value: "group_label",
+          doc: "The visible heading for an option group."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The group label id, referenced by the group's `aria-labelledby`."
+        }
+      ],
+      option: [
+        %{name: "[data-part]", value: "option", doc: "One selectable option row."},
+        %{
+          name: "id",
+          value: "string",
+          doc: "The option id, referenced by `aria-activedescendant`."
+        },
+        %{name: "role", value: "option", doc: "Exposes the option."},
+        %{
+          name: "aria-selected",
+          value: "\"true\" | \"false\"",
+          doc: "Whether the option is selected."
+        },
+        %{
+          name: "aria-disabled",
+          value: "true",
+          doc: "Present when the option cannot be selected."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The option label, announced with the option."
+        },
+        %{
+          name: "aria-describedby",
+          value: "string",
+          doc: "The option description id, when a description is rendered."
+        },
+        %{name: "[data-value]", value: "string", doc: "The submitted value."},
+        %{
+          name: "[data-label]",
+          value: "string",
+          doc: "The option label, used by filtering and the selected display."
+        },
+        %{
+          name: "[data-description]",
+          value: "string",
+          doc: "The option description, also included in filtering."
+        },
+        %{name: "[data-keywords]", value: "string", doc: "Space-separated filtering aliases."},
+        %{name: "[data-group]", value: "string", doc: "The option's group label, when grouped."},
+        %{
+          name: "[data-disabled]",
+          value: "boolean",
+          doc: "Present when the option is disabled in `options`."
+        },
+        %{
+          name: "[data-index]",
+          value: "number",
+          doc: "The option's render index, used to derive its id."
+        },
+        %{
+          name: "[data-custom]",
+          value: "boolean",
+          doc: "Present when the `:option` slot replaces the option content."
+        },
+        %{
+          name: "[data-active]",
+          value: "boolean",
+          doc: "Managed by the hook; marks the highlighted option."
+        }
+      ],
+      option_label: [
+        %{name: "[data-part]", value: "option_label", doc: "The option's primary label."}
+      ],
+      option_description: [
+        %{
+          name: "[data-part]",
+          value: "option_description",
+          doc: "The optional secondary description."
+        },
+        %{name: "id", value: "string", doc: "The description id, linked from the option."}
+      ],
+      option_indicator: [
+        %{
+          name: "[data-part]",
+          value: "option_indicator",
+          doc: "The decorative check mark shown on selected options."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The check is decorative; `aria-selected` carries the state."
+        }
+      ],
+      create_option: [
+        %{
+          name: "[data-part]",
+          value: "create_option",
+          doc:
+            "The inline create row when `creatable` is set. It is a real option, hidden until the query has no exact match."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The create row id, referenced by `aria-activedescendant` while active."
+        },
+        %{
+          name: "role",
+          value: "option",
+          doc: "Exposes the create action as a selectable option."
+        },
+        %{
+          name: "aria-selected",
+          value: "false",
+          doc: "The create row is an action, never a selected value."
+        },
+        %{
+          name: "[data-value]",
+          value: "string",
+          doc: "The trimmed query the row will create. Managed by the hook."
+        },
+        %{
+          name: "hidden",
+          value: "boolean",
+          doc: "Present while the query is empty, matches an option, or cannot be created."
+        }
+      ],
+      create_icon: [
+        %{
+          name: "[data-part]",
+          value: "create_icon",
+          doc: "The decorative plus icon before the create message."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The icon is decorative; the create message carries the action."
+        }
+      ],
+      create_label: [
+        %{
+          name: "[data-part]",
+          value: "create_label",
+          doc: "The create message, including the current query."
+        }
+      ],
+      load_more: [
+        %{
+          name: "[data-part]",
+          value: "load_more",
+          doc:
+            "The load-more row when `on_load_more` is set. It is a real option, shown while `has_more` or `loading_more` is true."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The load-more row id, referenced by `aria-activedescendant` while active."
+        },
+        %{
+          name: "role",
+          value: "option",
+          doc: "Exposes the load-more action as a selectable option."
+        },
+        %{
+          name: "aria-selected",
+          value: "false",
+          doc: "The load-more row is an action, never a selected value."
+        },
+        %{
+          name: "aria-disabled",
+          value: "true",
+          doc: "Present while `loading_more` blocks another request."
+        },
+        %{
+          name: "[data-loading-more]",
+          value: "boolean",
+          doc: "Present while the next page is loading."
+        },
+        %{
+          name: "hidden",
+          value: "boolean",
+          doc: "Present unless `has_more` or `loading_more` is set."
+        }
+      ],
+      load_more_icon: [
+        %{
+          name: "[data-part]",
+          value: "load_more_icon",
+          doc: "The decorative chevron or spinner before the load-more message."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The icon is decorative; the row text carries the action."
+        }
+      ],
+      load_more_label: [
+        %{
+          name: "[data-part]",
+          value: "load_more_label",
+          doc: "The load-more message, switching to the loading message while a page loads."
+        }
+      ],
+      loading: [
+        %{
+          name: "[data-part]",
+          value: "loading",
+          doc: "The loading row shown while `loading` is set."
+        },
+        %{name: "role", value: "status", doc: "Announces when the option list starts loading."},
+        %{
+          name: "aria-live",
+          value: "polite",
+          doc: "Announces loading changes without interrupting typing."
+        },
+        %{name: "hidden", value: "boolean", doc: "Present unless `loading` is set."}
+      ],
+      empty: [
+        %{
+          name: "[data-part]",
+          value: "empty",
+          doc: "The empty state shown when no option is visible."
+        },
+        %{name: "role", value: "status", doc: "Announces when the result set becomes empty."},
+        %{
+          name: "aria-live",
+          value: "polite",
+          doc: "Announces empty result changes without interrupting typing."
+        },
+        %{
+          name: "[data-custom]",
+          value: "boolean",
+          doc: "Present when the `:empty` slot replaces the empty message."
+        },
+        %{
+          name: "hidden",
+          value: "boolean",
+          doc: "Managed by the hook when filtering hides every option."
+        }
+      ],
+      footer: [
+        %{
+          name: "[data-part]",
+          value: "footer",
+          doc: "Optional content below the listbox when the `:footer` slot is given."
+        }
+      ],
+      help: [
+        %{
+          name: "[data-part]",
+          value: "help",
+          doc: "Supporting text linked with `aria-describedby`."
+        },
+        %{name: "id", value: "string", doc: "The help id, derived from the component id."}
+      ],
+      error: [
+        %{
+          name: "[data-part]",
+          value: "error",
+          doc: "One error message, linked with `aria-describedby`."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The error id, derived from the component id and message index."
+        }
+      ],
+      error_icon: [
+        %{
+          name: "[data-part]",
+          value: "error_icon",
+          doc: "The decorative warning icon before an error message."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The icon is decorative; the message text carries the error."
+        }
+      ]
+    ],
+    states: [
+      {"open", attr: "[data-state]", value: "open", doc: "The listbox is open."},
+      {"closed", attr: "[data-state]", value: "closed", doc: "The listbox is closed."},
+      {"multiple", attr: "[data-multiple]", doc: "The select accepts multiple values."},
+      {"maxed",
+       attr: "[data-maxed]",
+       doc: "The multiple select has reached its `max`; unselected options are unavailable."},
+      {"creatable",
+       attr: "[data-creatable]",
+       doc: "The searchable select can create values that are not in `options`."},
+      {"disabled", attr: "[data-disabled]", doc: "The select is disabled."},
+      {"invalid", attr: "[data-invalid]", doc: "The field has at least one error."},
+      {"required", attr: "[data-required]", doc: "The field is required."},
+      {"empty",
+       selector: "[data-element=\"select\"] [data-part=\"empty\"]:not([hidden])",
+       doc: "The listbox has no visible option."},
+      {"loading", attr: "[data-loading]", doc: "The option list is loading."}
+    ]
+  ]
+
   alias FlintUI.Field
 
   @impl true
@@ -373,920 +1325,6 @@ defmodule FlintUI.Base.Select do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description:
-            "Unique component DOM id. Derived from `field` or `name` when possible, otherwise generated."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: "FlintUI.Select",
-          description: "The JS hook that filters, navigates, selects, and syncs the form values."
-        },
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "select",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the root element."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "Current popup state, managed by the hook."
-        },
-        %Meta.PartAttr{
-          name: "[data-values]",
-          value: "JSON array",
-          description: "The server-owned selected values, used by the hook to reconcile state."
-        },
-        %Meta.PartAttr{
-          name: "[data-filled]",
-          value: "boolean",
-          description: "Present when at least one value is selected."
-        },
-        %Meta.PartAttr{
-          name: "[data-multiple]",
-          value: "boolean",
-          description: "Present when the select accepts multiple values."
-        },
-        %Meta.PartAttr{
-          name: "[data-searchable]",
-          value: "boolean",
-          description: "Present when the select filters options as the user types."
-        },
-        %Meta.PartAttr{
-          name: "[data-search-mode]",
-          value: ~s("inline" | "popup"),
-          description:
-            "Where the search field lives: the trigger combobox or a field at the top of the popup."
-        },
-        %Meta.PartAttr{
-          name: "[data-search-threshold]",
-          value: "number",
-          description: "Minimum query length before filtering starts."
-        },
-        %Meta.PartAttr{
-          name: "[data-on-search]",
-          value: "string",
-          description:
-            "The LiveView event pushed with `%{id, query, values}` when server-side search is enabled."
-        },
-        %Meta.PartAttr{
-          name: "[data-creatable]",
-          value: "boolean",
-          description: "Present when the searchable select can create values outside `options`."
-        },
-        %Meta.PartAttr{
-          name: "[data-on-create]",
-          value: "string",
-          description:
-            "The LiveView event pushed with `%{id, value, values}` after a creatable value is committed."
-        },
-        %Meta.PartAttr{
-          name: "[data-create-message]",
-          value: "string",
-          description: "The create row text template, including `%{query}`."
-        },
-        %Meta.PartAttr{
-          name: "[data-search-debounce]",
-          value: "number",
-          description: "Debounce in milliseconds before the server search event is pushed."
-        },
-        %Meta.PartAttr{
-          name: "[data-loading]",
-          value: "boolean",
-          description: "Present while the option list is loading."
-        },
-        %Meta.PartAttr{
-          name: "[data-empty-message]",
-          value: "string",
-          description: "The empty message pattern, including an optional `%{query}` placeholder."
-        },
-        %Meta.PartAttr{
-          name: "[data-display]",
-          value: ~s("text" | "tags"),
-          description:
-            "How selected values render for `multiple`: a comma-separated list or removable tags."
-        },
-        %Meta.PartAttr{
-          name: "[data-tag-overflow]",
-          value: ~s("wrap" | "collapse"),
-          description:
-            "Whether overflowing tags wrap to another row or collapse behind a `+n` tag."
-        },
-        %Meta.PartAttr{
-          name: "[data-max]",
-          value: "number",
-          description: "Maximum number of values a multiple select accepts, when set."
-        },
-        %Meta.PartAttr{
-          name: "[data-maxed]",
-          value: "boolean",
-          description: "Present when a multiple select has reached its `max`."
-        },
-        %Meta.PartAttr{
-          name: "[data-clearable]",
-          value: "boolean",
-          description: "Present when a clear button is rendered."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the select is disabled."
-        },
-        %Meta.PartAttr{
-          name: "[data-invalid]",
-          value: "boolean",
-          description: "Present when the field has at least one error."
-        },
-        %Meta.PartAttr{
-          name: "[data-required]",
-          value: "boolean",
-          description: "Present when the field is required."
-        },
-        %Meta.PartAttr{
-          name: "[data-align-item-with-trigger]",
-          value: "boolean",
-          description: "Present when the list can open with the selected option over the control."
-        },
-        %Meta.PartAttr{
-          name: "[data-toggle-label]",
-          value: "boolean",
-          description:
-            "Present when the `:toggle_label` slot supplies the selected-value content."
-        },
-        %Meta.PartAttr{
-          name: "[data-placement]",
-          value: ~s("top" | "bottom" | "left" | "right"),
-          description: "Preferred side of the control, from the `placement` attribute."
-        },
-        %Meta.PartAttr{
-          name: "[data-align]",
-          value: ~s("start" | "center" | "end"),
-          description: "Preferred alignment along the side, from the `align` attribute."
-        },
-        %Meta.PartAttr{
-          name: "[data-offset]",
-          value: "number",
-          description: "Gap between the control and the listbox, in pixels."
-        }
-      ],
-      label_group: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_group",
-          description:
-            "Wraps the label and its description so the label stack has its own rhythm."
-        }
-      ],
-      label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label",
-          description: "The field label element, associated with the combobox."
-        },
-        %Meta.PartAttr{
-          name: "for",
-          value: "string",
-          description: "The combobox id."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The label id, used by the listbox's accessible name."
-        }
-      ],
-      label_text: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label_text",
-          description: "The label text and sublabel row."
-        }
-      ],
-      sublabel: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "sublabel",
-          description: "A short muted qualifier shown after the label text, such as `Optional`."
-        }
-      ],
-      hint: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "hint",
-          description:
-            "Hint text shown inline after the label and sublabel. It stays inside the label, so it is announced with the control's name."
-        }
-      ],
-      description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "description",
-          description:
-            "Explanatory text shown between the label and the control and exposed through `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The description id, derived from the component id."
-        }
-      ],
-      row: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "row",
-          description:
-            "The control row. It places the outer affix slots on either side of the control box."
-        }
-      ],
-      outer_prefix: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "outer_prefix",
-          description:
-            "Content outside the control border, before the control. It may contain an interactive control."
-        }
-      ],
-      control: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "control",
-          description:
-            "The bordered control surface. It carries the field primitive's box, state, and focus hooks."
-        },
-        %Meta.PartAttr{
-          name: "[data-field-control]",
-          value: "boolean",
-          description: "Opts the control into the shared field primitive."
-        }
-      ],
-      inner_prefix: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "inner_prefix",
-          description:
-            "Content inside the control border, before the trigger. Keep it decorative or textual."
-        }
-      ],
-      trigger: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "trigger",
-          description:
-            "The clickable row inside the control. It holds the tags and the search input."
-        }
-      ],
-      toggle_label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "toggle_label",
-          description:
-            "The wrapper for the custom selected-value content rendered by the `:toggle_label` slot."
-        }
-      ],
-      toggle_label_item: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "toggle_label_item",
-          description:
-            "One item rendered by the `:toggle` or `:toggle_label` slot. Only the selected item is visible; the placeholder item has no `data-value`."
-        },
-        %Meta.PartAttr{
-          name: "[data-value]",
-          value: "string",
-          description: "The option value represented by this custom toggle item."
-        },
-        %Meta.PartAttr{
-          name: "[data-selected]",
-          value: "boolean",
-          description:
-            "Present on the selected item, or on the placeholder item when nothing is selected."
-        }
-      ],
-      chips: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "chips",
-          description:
-            "The wrapper for selected-value tags when `display=\"tags\"`. It is empty in text display mode."
-        }
-      ],
-      chip: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "chip",
-          description: "One selected value in a multiple select."
-        },
-        %Meta.PartAttr{
-          name: "[data-value]",
-          value: "string",
-          description: "The selected value represented by the chip."
-        }
-      ],
-      chip_label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "chip_label",
-          description: "The truncated label inside a chip."
-        }
-      ],
-      chip_overflow: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "chip_overflow",
-          description:
-            "The `+n` tag when `tag_overflow` is `collapse`; it names the hidden selected values."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "status",
-          description: "Announces the hidden selected-value count when it changes."
-        }
-      ],
-      chip_overflow_count: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "chip_overflow_count",
-          description: "The hidden selected-value count inside the overflow tag."
-        }
-      ],
-      chip_remove: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "chip_remove",
-          description: "The native button that removes its chip."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: "button",
-          description: "Prevents the chip button from submitting an enclosing form."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "Names the removal action and the value."
-        },
-        %Meta.PartAttr{
-          name: "[data-value]",
-          value: "string",
-          description: "The value removed by this button."
-        }
-      ],
-      search: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "search",
-          description:
-            "The native input that owns the combobox role and focus. It is read-only when not searchable."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The combobox id, derived from the component id."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "combobox",
-          description: "Exposes the ARIA combobox pattern."
-        },
-        %Meta.PartAttr{
-          name: "aria-expanded",
-          value: ~s("true" | "false"),
-          description: "Whether the listbox is open."
-        },
-        %Meta.PartAttr{
-          name: "aria-controls",
-          value: "string",
-          description: "The listbox id."
-        },
-        %Meta.PartAttr{
-          name: "aria-activedescendant",
-          value: "string",
-          description: "The active option id while the listbox is open."
-        },
-        %Meta.PartAttr{
-          name: "aria-autocomplete",
-          value: "list",
-          description: "Present when searchable in inline mode."
-        },
-        %Meta.PartAttr{
-          name: "readonly",
-          value: "boolean",
-          description:
-            "Present when the select is not searchable, or when `search_mode=\"popup\"` keeps the display in the trigger."
-        }
-      ],
-      clear: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "clear",
-          description: "The optional native button that clears the selection."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: "button",
-          description: "Prevents the button from submitting an enclosing form."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible clear label, from `clear_label`."
-        },
-        %Meta.PartAttr{
-          name: "hidden",
-          value: "boolean",
-          description: "Present while no value is selected."
-        }
-      ],
-      indicator: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "indicator",
-          description: "The decorative chevron. It rotates in the open state."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The chevron is decorative; the input carries the state."
-        }
-      ],
-      inner_suffix: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "inner_suffix",
-          description:
-            "Content inside the control border, after the trigger. It replaces the default indicator; keep it decorative or textual."
-        }
-      ],
-      outer_suffix: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "outer_suffix",
-          description:
-            "Content outside the control border, after the control. It may contain an interactive control."
-        }
-      ],
-      content: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "content",
-          description:
-            "The manual popover that holds the listbox. It is rendered in the browser top layer."
-        },
-        %Meta.PartAttr{
-          name: "popover",
-          value: "manual",
-          description: "Keeps the popup in the top layer without native light-dismiss behavior."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("open" | "closed"),
-          description: "The popup state, managed by the hook."
-        },
-        %Meta.PartAttr{
-          name: "[data-side]",
-          value: ~s("top" | "bottom" | "left" | "right"),
-          description: "The resolved side after collision handling."
-        },
-        %Meta.PartAttr{
-          name: "[data-align]",
-          value: ~s("start" | "center" | "end"),
-          description: "The resolved alignment after collision handling."
-        },
-        %Meta.PartAttr{
-          name: "[data-item-aligned]",
-          value: "boolean",
-          description:
-            "Present while the open list is positioned with the selected option over the control."
-        },
-        %Meta.PartAttr{
-          name: "[data-empty]",
-          value: "boolean",
-          description:
-            "Present while no option is visible. The theme hides the listbox and shows the empty state."
-        }
-      ],
-      search_header: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "search_header",
-          description:
-            "The wrapper for the popup search field when `searchable` and `search_mode=\"popup\"`."
-        }
-      ],
-      popup_search_icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "popup_search_icon",
-          description: "The decorative search icon before the popup search field."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The icon is decorative; the searchbox carries the field's name."
-        }
-      ],
-      popup_search: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "popup_search",
-          description:
-            "The search field at the top of the popup. It filters the listbox while the trigger keeps the selected state."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "searchbox",
-          description: "Exposes the popup filter as a search field."
-        },
-        %Meta.PartAttr{
-          name: "aria-controls",
-          value: "string",
-          description: "The listbox id."
-        }
-      ],
-      header: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "header",
-          description: "Optional content above the listbox when the `:header` slot is given."
-        }
-      ],
-      separator: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "separator",
-          description: "Divides the header or footer region from the listbox."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "separator",
-          description: "Exposes the divider as a structural separator."
-        }
-      ],
-      listbox: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "listbox",
-          description: "The scroll container with the listbox role."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The listbox id, referenced by the combobox's `aria-controls`."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "listbox",
-          description: "Exposes the option collection."
-        },
-        %Meta.PartAttr{
-          name: "aria-multiselectable",
-          value: "true",
-          description: "Present when `multiple` is set."
-        },
-        %Meta.PartAttr{
-          name: "aria-busy",
-          value: "true",
-          description: "Present while `loading` is set."
-        },
-        %Meta.PartAttr{
-          name: "aria-labelledby",
-          value: "string",
-          description: "The label id, when a label is rendered."
-        }
-      ],
-      group: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "group",
-          description: "Wraps consecutive options that share a `group` label."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "group",
-          description: "Exposes the option group to assistive technology."
-        },
-        %Meta.PartAttr{
-          name: "aria-labelledby",
-          value: "string",
-          description: "The associated group label id."
-        }
-      ],
-      group_label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "group_label",
-          description: "The visible heading for an option group."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The group label id, referenced by the group's `aria-labelledby`."
-        }
-      ],
-      option: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "option",
-          description: "One selectable option row."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The option id, referenced by `aria-activedescendant`."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "option",
-          description: "Exposes the option."
-        },
-        %Meta.PartAttr{
-          name: "aria-selected",
-          value: ~s("true" | "false"),
-          description: "Whether the option is selected."
-        },
-        %Meta.PartAttr{
-          name: "aria-disabled",
-          value: "true",
-          description: "Present when the option cannot be selected."
-        },
-        %Meta.PartAttr{
-          name: "[data-value]",
-          value: "string",
-          description: "The submitted value."
-        },
-        %Meta.PartAttr{
-          name: "[data-label]",
-          value: "string",
-          description: "The option label, used by filtering and the selected display."
-        },
-        %Meta.PartAttr{
-          name: "[data-description]",
-          value: "string",
-          description: "The option description, also included in filtering."
-        },
-        %Meta.PartAttr{
-          name: "[data-keywords]",
-          value: "string",
-          description: "Space-separated filtering aliases."
-        },
-        %Meta.PartAttr{
-          name: "[data-group]",
-          value: "string",
-          description: "The option's group label, when grouped."
-        },
-        %Meta.PartAttr{
-          name: "[data-index]",
-          value: "number",
-          description: "The option's render index, used to derive its id."
-        },
-        %Meta.PartAttr{
-          name: "[data-active]",
-          value: "boolean",
-          description: "Managed by the hook; marks the highlighted option."
-        }
-      ],
-      option_label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "option_label",
-          description: "The option's primary label."
-        }
-      ],
-      option_description: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "option_description",
-          description: "The optional secondary description."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The description id, linked from the option."
-        }
-      ],
-      option_indicator: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "option_indicator",
-          description: "The decorative check mark shown on selected options."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The check is decorative; `aria-selected` carries the state."
-        }
-      ],
-      create_option: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "create_option",
-          description:
-            "The inline create row when `creatable` is set. It is a real option, hidden until the query has no exact match."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The create row id, referenced by `aria-activedescendant` while active."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "option",
-          description: "Exposes the create action as a selectable option."
-        },
-        %Meta.PartAttr{
-          name: "aria-selected",
-          value: "false",
-          description: "The create row is an action, never a selected value."
-        },
-        %Meta.PartAttr{
-          name: "[data-value]",
-          value: "string",
-          description: "The trimmed query the row will create. Managed by the hook."
-        },
-        %Meta.PartAttr{
-          name: "hidden",
-          value: "boolean",
-          description:
-            "Present while the query is empty, matches an option, or cannot be created."
-        }
-      ],
-      create_icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "create_icon",
-          description: "The decorative plus icon before the create message."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The icon is decorative; the create message carries the action."
-        }
-      ],
-      create_label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "create_label",
-          description: "The create message, including the current query."
-        }
-      ],
-      load_more: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "load_more",
-          description:
-            "The load-more row when `on_load_more` is set. It is a real option, shown while `has_more` or `loading_more` is true."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The load-more row id, referenced by `aria-activedescendant` while active."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "option",
-          description: "Exposes the load-more action as a selectable option."
-        },
-        %Meta.PartAttr{
-          name: "aria-selected",
-          value: "false",
-          description: "The load-more row is an action, never a selected value."
-        },
-        %Meta.PartAttr{
-          name: "aria-disabled",
-          value: "true",
-          description: "Present while `loading_more` blocks another request."
-        },
-        %Meta.PartAttr{
-          name: "[data-loading-more]",
-          value: "boolean",
-          description: "Present while the next page is loading."
-        },
-        %Meta.PartAttr{
-          name: "hidden",
-          value: "boolean",
-          description: "Present unless `has_more` or `loading_more` is set."
-        }
-      ],
-      load_more_icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "load_more_icon",
-          description: "The decorative chevron or spinner before the load-more message."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The icon is decorative; the row text carries the action."
-        }
-      ],
-      load_more_label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "load_more_label",
-          description:
-            "The load-more message, switching to the loading message while a page loads."
-        }
-      ],
-      loading: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "loading",
-          description: "The loading row shown while `loading` is set."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "status",
-          description: "Announces when the option list starts loading."
-        },
-        %Meta.PartAttr{
-          name: "aria-live",
-          value: "polite",
-          description: "Announces loading changes without interrupting typing."
-        },
-        %Meta.PartAttr{
-          name: "hidden",
-          value: "boolean",
-          description: "Present unless `loading` is set."
-        }
-      ],
-      empty: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "empty",
-          description: "The empty state shown when no option is visible."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: "status",
-          description: "Announces when the result set becomes empty."
-        },
-        %Meta.PartAttr{
-          name: "aria-live",
-          value: "polite",
-          description: "Announces empty result changes without interrupting typing."
-        },
-        %Meta.PartAttr{
-          name: "hidden",
-          value: "boolean",
-          description: "Managed by the hook when filtering hides every option."
-        }
-      ],
-      footer: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "footer",
-          description: "Optional content below the listbox when the `:footer` slot is given."
-        }
-      ],
-      help: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "help",
-          description: "Supporting text linked with `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The help id, derived from the component id."
-        }
-      ],
-      error: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error",
-          description: "One error message, linked with `aria-describedby`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The error id, derived from the component id and message index."
-        }
-      ],
-      error_icon: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "error_icon",
-          description: "The decorative warning icon before an error message."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The icon is decorative; the message text carries the error."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -1326,63 +1364,6 @@ defmodule FlintUI.Base.Select do
       %Meta.Keyboard{
         keys: "Printable characters",
         description: "Runs label typeahead on a non-searchable select."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "open",
-        description: "The listbox is open.",
-        selector: ~s([data-element="select"][data-state="open"])
-      },
-      %Meta.State{
-        name: "closed",
-        description: "The listbox is closed.",
-        selector: ~s([data-element="select"][data-state="closed"])
-      },
-      %Meta.State{
-        name: "multiple",
-        description: "The select accepts multiple values.",
-        selector: ~s([data-element="select"][data-multiple])
-      },
-      %Meta.State{
-        name: "maxed",
-        description:
-          "The multiple select has reached its `max`; unselected options are unavailable.",
-        selector: ~s([data-element="select"][data-maxed])
-      },
-      %Meta.State{
-        name: "creatable",
-        description: "The searchable select can create values that are not in `options`.",
-        selector: ~s([data-element="select"][data-creatable])
-      },
-      %Meta.State{
-        name: "disabled",
-        description: "The select is disabled.",
-        selector: ~s([data-element="select"][data-disabled])
-      },
-      %Meta.State{
-        name: "invalid",
-        description: "The field has at least one error.",
-        selector: ~s([data-element="select"][data-invalid])
-      },
-      %Meta.State{
-        name: "required",
-        description: "The field is required.",
-        selector: ~s([data-element="select"][data-required])
-      },
-      %Meta.State{
-        name: "empty",
-        description: "The listbox has no visible option.",
-        selector: ~s|[data-element="select"] [data-part="empty"]:not([hidden])|
-      },
-      %Meta.State{
-        name: "loading",
-        description: "The option list is loading.",
-        selector: ~s([data-element="select"][data-loading])
       }
     ]
   end
@@ -1839,301 +1820,405 @@ defmodule FlintUI.Base.Select do
   # connectors only.
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  # The styled wrapper puts its presentational hooks on the field root while the
-  # caller's global attributes stay on the root element. This connector is
-  # internal, like the input's `root_attrs`.
-  attr :root_attrs, :map, default: %{}, doc: false
-
-  attr :id, :any,
-    default: nil,
-    doc:
-      "The component id. Derived from `field` or `name` when possible; pass a unique id when two selects share a name,
-      and a stable id for a standalone select that is re-rendered while open."
-
-  attr :name, :any,
-    doc:
-      "The form parameter name. `multiple` appends `[]` when missing. Derived from `field` when omitted."
-
-  attr :value, :any,
-    doc:
-      "The selected value, or a list of selected values when `multiple`. Derived from `field` when omitted."
-
-  attr :field, Phoenix.HTML.FormField,
-    doc: "A form field struct retrieved from the form, for example `@form[:country]`."
-
-  attr :options, :list,
-    default: [],
-    doc:
-      "The selectable options as maps or keyword lists with `value`, `label`, `description`, `keywords`, `group`, and `disabled` keys."
-
-  attr :label, :string,
-    default: nil,
-    doc: "The field label, associated with the combobox input."
-
-  attr :sublabel, :string,
-    default: nil,
-    doc: "A short qualifier shown beside the label, such as `Optional` or `Required`."
-
-  attr :description, :string,
-    default: nil,
-    doc:
-      "Explanatory text shown between the label and the control and linked with `aria-describedby`."
-
-  attr :hint, :string,
-    default: nil,
-    doc:
-      "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the control's name."
-
-  attr :help, :string,
-    default: nil,
-    doc: "Supporting text shown below the control and linked with `aria-describedby`."
-
-  attr :errors, :list,
-    default: [],
-    doc:
-      "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
-
-  attr :placeholder, :string,
-    default: nil,
-    doc: "Text shown when nothing is selected."
-
-  attr :search_placeholder, :string,
-    default: nil,
-    doc: "Text shown while searching. Falls back to `placeholder`."
-
-  attr :search_label, :string,
-    default: "Search options",
-    doc: "The accessible name of the popup search field when `search_mode` is `popup`."
-
-  attr :empty_message, :string,
-    default: "No options",
-    doc:
-      "The message shown when the list has no visible option. `%{query}` is replaced with the current search query."
-
-  attr :create_message, :string,
-    default: ~s(Create "%{query}"),
-    doc:
-      "The text of the inline create row. `%{query}` is replaced with the trimmed search query. Only used when `creatable` is set."
-
-  attr :clear_label, :string,
-    default: "Clear",
-    doc: "The accessible name of the clear button."
-
-  attr :remove_label, :string,
-    default: "Remove",
-    doc: "The prefix for each chip remove button's accessible name."
-
-  attr :multiple, :boolean,
-    default: false,
-    doc: "Whether the select accepts multiple values."
-
-  attr :display, :string,
-    default: "text",
-    values: ~w(text tags),
-    doc:
-      "How selected values render when `multiple`: `text` joins labels with commas, `tags` renders removable tags. Ignored for a single select."
-
-  attr :max, :integer,
-    default: nil,
-    doc:
-      "Maximum number of values a multiple select accepts. Once reached, unselected options are unavailable until a value is removed. Ignored for a single select."
-
-  attr :tag_overflow, :string,
-    default: "wrap",
-    values: ~w(wrap collapse),
-    doc:
-      "How tags handle a row that runs out of room: `wrap` starts another row, `collapse` keeps one row and shows a `+n`
-      tag with the hidden count. Only affects `multiple` with `display=\"tags\"`."
-
-  attr :searchable, :boolean,
-    default: false,
-    doc: "Whether the select filters options as the user types."
-
-  attr :creatable, :boolean,
-    default: false,
-    doc:
-      "Whether a searchable select lets users create values that are not in `options`. Adds an inline create row to the listbox. Requires `searchable`."
-
-  attr :search_mode, :string,
-    default: "inline",
-    values: ~w(inline popup),
-    doc:
-      "Where the search field lives when `searchable`: `inline` edits the combobox input and `popup` keeps the selected state
-      in the trigger and filters from a field at the top of the list. Only affects `searchable`."
-
-  attr :search_threshold, :integer,
-    default: 0,
-    doc:
-      "Minimum query length before filtering starts. Below the threshold the full list stays visible. `0` filters immediately."
-
-  attr :on_search, :string,
-    default: nil,
-    doc:
-      "The LiveView event pushed with `%{id, query, values}` after a debounced search. Setting it disables client-side
-      filtering and asks the server to own the option list. Requires `searchable`."
-
-  attr :on_create, :string,
-    default: nil,
-    doc:
-      "The LiveView event pushed with `%{id, value, values}` after a creatable value is committed. Requires `creatable`."
-
-  attr :on_load_more, :string,
-    default: nil,
-    doc:
-      "The LiveView event pushed with `%{id, query, values}` when the list approaches its end, or when the load-more row is chosen. Enables the load-more row."
-
-  attr :has_more, :boolean,
-    default: false,
-    doc:
-      "Whether more options are available. Shows the load-more row at the end of the listbox. Only used with `on_load_more`."
-
-  attr :loading_more, :boolean,
-    default: false,
-    doc:
-      "Whether the next page is loading. Marks the load-more row busy and prevents another request until the server clears it. Only used with `on_load_more`."
-
-  attr :load_more_message, :string,
-    default: "Load more",
-    doc: "The text of the load-more row. Only used with `on_load_more`."
-
-  attr :loading_more_message, :string,
-    default: "Loading more",
-    doc: "The text of the load-more row while `loading_more` is set."
-
-  attr :search_debounce, :integer,
-    default: 300,
-    doc:
-      "Milliseconds to wait after the last search input before pushing `on_search`. `0` pushes immediately."
-
-  attr :loading, :boolean,
-    default: false,
-    doc:
-      "Whether the option list is loading. Shows the loading row, hides the options, and marks the listbox busy."
-
-  attr :loading_message, :string,
-    default: "Loading options",
-    doc:
-      "The default text shown in the loading row. Replace the row with the `:loading_indicator` slot."
-
-  attr :clearable, :boolean,
-    default: false,
-    doc: "Whether to render a clear button while a value is selected."
-
-  attr :disabled, :boolean,
-    default: false,
-    doc: "Whether the select is disabled."
-
-  attr :required, :boolean,
-    default: false,
-    doc:
-      "Whether the field is required. Exposed with `aria-required`; server validation remains the source of truth."
-
-  attr :max_height, :integer,
-    default: nil,
-    doc: "Maximum height of the listbox in pixels. The styled theme defaults it to 20rem."
-
-  attr :placement, :string,
-    default: "bottom",
-    values: ~w(top bottom left right),
-    doc: "Preferred side of the control. The list flips when it does not fit."
-
-  attr :align, :string,
-    default: "start",
-    values: ~w(start center end),
-    doc: "Preferred alignment along the side. The list shifts to stay inside the viewport."
-
-  attr :offset, :integer,
-    default: 4,
-    doc: "Gap between the control and the listbox, in pixels."
-
-  attr :align_item_with_trigger, :boolean,
-    default: false,
-    doc:
-      "Whether the list opens with the selected option over the control, like a native menu. Applies to single, non-searchable selects and falls back to normal positioning for touch or pen input, arrow-key opens at an edge, and lists that do not fit in the viewport."
-
-  attr :form, :string,
-    default: nil,
-    doc: "The form id for the hidden inputs when the select is rendered outside its form."
-
-  attr :on_change, :string,
-    default: nil,
-    doc:
-      "The server event pushed when the selection changes. The payload is a map with `id`, `value`, and `values`."
-
-  attr :on_highlight, :string,
-    default: nil,
-    doc:
-      "The server event pushed when the highlighted option changes while the list is open. The payload is a map with `id`, `value`, and `values`. `value` is the highlighted option's value, or `nil` when no option is highlighted. Highlighting never changes the selection and the initial highlight when opening is not pushed. Requires a connected LiveView."
-
-  attr :on_close, :string,
-    default: nil,
-    doc:
-      "The server event pushed whenever an open list closes, including after a selection, `Escape`, an outside click, `Tab`, or a JS command. The payload is a map with `id`, `value`, and `values` for the committed selection. `on_change` is pushed before `on_close` when selecting an option closes the list. Requires a connected LiveView."
-
-  attr :rest, :global,
-    doc: "Additional HTML and LiveView attributes, rendered on the root element."
-
-  slot :option,
-    doc:
-      "Replaces the label and description content of every option while keeping the selection check indicator. The block receives the normalized option map, including `selected`."
-
-  slot :tag,
-    doc:
-      "Replaces the inner content of each tag when `display=\"tags\"`. The block receives the normalized option map. The base keeps the tag
-      wrapper and remove button; keep the slot presentational, because the hook clones it for newly selected values."
-
-  slot :toggle,
-    doc:
-      "Replaces the visible control. The block runs once per option plus a placeholder item and receives the option map with the default
-      clear and indicator attributes. Only the selected item is displayed; the hook moves `data-selected` on selection. The base keeps the combobox input,
-      focus, ARIA, keyboard, popup, and hidden form inputs; the slot owns the control chrome. Requires `search_mode=\"popup\"` when `searchable`."
-
-  slot :toggle_label,
-    doc:
-      "Replaces only the selected-value content inside the default control chrome. The block runs once per option plus a placeholder item,
-      receives the option map and field-level values, and the hook moves `data-selected` on selection. For multiple selects without
-      `display=\"tags\"`, every selected value renders its own item. Requires `search_mode=\"popup\"` when `searchable`. Use `:tag` for chips."
-
-  slot :inner_prefix,
-    doc:
-      "Content inside the control border, before the trigger. Keep it decorative or textual; use `:outer_prefix` for interactive content." do
-    attr :class, :any, doc: "Additional classes for the inner prefix wrapper."
-  end
-
-  slot :inner_suffix,
-    doc:
-      "Content inside the control border, after the trigger. Replaces the default chevron indicator; keep it decorative or textual." do
-    attr :class, :any, doc: "Additional classes for the inner suffix wrapper."
-  end
-
-  slot :outer_prefix,
-    doc:
-      "Content outside the control border, before the control. It may contain interactive content." do
-    attr :class, :any, doc: "Additional classes for the outer prefix wrapper."
-  end
-
-  slot :outer_suffix,
-    doc:
-      "Content outside the control border, after the control. It may contain interactive content." do
-    attr :class, :any, doc: "Additional classes for the outer suffix wrapper."
-  end
-
-  slot :header,
-    doc:
-      "Content rendered above the listbox, inside the popup, and separated from the options by a divider."
-
-  slot :footer,
-    doc:
-      "Content rendered below the listbox, inside the popup, and separated from the options by a divider."
-
-  slot :empty,
-    doc: "Content shown when the list has no visible option. Replaces `empty_message`."
-
-  slot :loading_indicator,
-    doc:
-      "Replaces the default loading row content. The base keeps the status wrapper and its `hidden` state."
+  schema_attrs(:render,
+    attrs: [
+      # The styled wrapper puts its presentational hooks on the field root while the
+      # caller's global attributes stay on the root element. This connector is
+      # internal, like the input's `root_attrs`.
+      %{name: :root_attrs, type: :map, default: %{}, doc: false},
+      %{
+        name: :id,
+        type: :any,
+        default: nil,
+        doc:
+          "The component id. Derived from `field` or `name` when possible; pass a unique id when two selects share a name,\n      and a stable id for a standalone select that is re-rendered while open."
+      },
+      %{
+        name: :name,
+        type: :any,
+        doc:
+          "The form parameter name. `multiple` appends `[]` when missing. Derived from `field` when omitted."
+      },
+      %{
+        name: :value,
+        type: :any,
+        doc:
+          "The selected value, or a list of selected values when `multiple`. Derived from `field` when omitted."
+      },
+      %{
+        name: :field,
+        type: Phoenix.HTML.FormField,
+        doc: "A form field struct retrieved from the form, for example `@form[:country]`."
+      },
+      %{
+        name: :options,
+        type: :list,
+        default: [],
+        doc:
+          "The selectable options as maps or keyword lists with `value`, `label`, `description`, `keywords`, `group`, and `disabled` keys."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc: "The field label, associated with the combobox input."
+      },
+      %{
+        name: :sublabel,
+        type: :string,
+        default: nil,
+        doc: "A short qualifier shown beside the label, such as `Optional` or `Required`."
+      },
+      %{
+        name: :description,
+        type: :string,
+        default: nil,
+        doc:
+          "Explanatory text shown between the label and the control and linked with `aria-describedby`."
+      },
+      %{
+        name: :hint,
+        type: :string,
+        default: nil,
+        doc:
+          "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the control's name."
+      },
+      %{
+        name: :help,
+        type: :string,
+        default: nil,
+        doc: "Supporting text shown below the control and linked with `aria-describedby`."
+      },
+      %{
+        name: :errors,
+        type: :list,
+        default: [],
+        doc:
+          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+      },
+      %{
+        name: :placeholder,
+        type: :string,
+        default: nil,
+        doc: "Text shown when nothing is selected."
+      },
+      %{
+        name: :search_placeholder,
+        type: :string,
+        default: nil,
+        doc: "Text shown while searching. Falls back to `placeholder`."
+      },
+      %{
+        name: :search_label,
+        type: :string,
+        default: "Search options",
+        doc: "The accessible name of the popup search field when `search_mode` is `popup`."
+      },
+      %{
+        name: :empty_message,
+        type: :string,
+        default: "No options",
+        doc:
+          "The message shown when the list has no visible option. `%{query}` is replaced with the current search query."
+      },
+      %{
+        name: :create_message,
+        type: :string,
+        default: ~s(Create "%{query}"),
+        doc:
+          "The text of the inline create row. `%{query}` is replaced with the trimmed search query. Only used when `creatable` is set."
+      },
+      %{
+        name: :clear_label,
+        type: :string,
+        default: "Clear",
+        doc: "The accessible name of the clear button."
+      },
+      %{
+        name: :remove_label,
+        type: :string,
+        default: "Remove",
+        doc: "The prefix for each chip remove button's accessible name."
+      },
+      %{
+        name: :multiple,
+        type: :boolean,
+        default: false,
+        doc: "Whether the select accepts multiple values."
+      },
+      %{
+        name: :display,
+        type: :string,
+        default: "text",
+        values: ~w(text tags),
+        doc:
+          "How selected values render when `multiple`: `text` joins labels with commas, `tags` renders removable tags. Ignored for a single select."
+      },
+      %{
+        name: :max,
+        type: :integer,
+        default: nil,
+        doc:
+          "Maximum number of values a multiple select accepts. Once reached, unselected options are unavailable until a value is removed. Ignored for a single select."
+      },
+      %{
+        name: :tag_overflow,
+        type: :string,
+        default: "wrap",
+        values: ~w(wrap collapse),
+        doc:
+          "How tags handle a row that runs out of room: `wrap` starts another row, `collapse` keeps one row and shows a `+n`\n      tag with the hidden count. Only affects `multiple` with `display=\"tags\"`."
+      },
+      %{
+        name: :searchable,
+        type: :boolean,
+        default: false,
+        doc: "Whether the select filters options as the user types."
+      },
+      %{
+        name: :creatable,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether a searchable select lets users create values that are not in `options`. Adds an inline create row to the listbox. Requires `searchable`."
+      },
+      %{
+        name: :search_mode,
+        type: :string,
+        default: "inline",
+        values: ~w(inline popup),
+        doc:
+          "Where the search field lives when `searchable`: `inline` edits the combobox input and `popup` keeps the selected state\n      in the trigger and filters from a field at the top of the list. Only affects `searchable`."
+      },
+      %{
+        name: :search_threshold,
+        type: :integer,
+        default: 0,
+        doc:
+          "Minimum query length before filtering starts. Below the threshold the full list stays visible. `0` filters immediately."
+      },
+      %{
+        name: :on_search,
+        type: :string,
+        default: nil,
+        doc:
+          "The LiveView event pushed with `%{id, query, values}` after a debounced search. Setting it disables client-side\n      filtering and asks the server to own the option list. Requires `searchable`."
+      },
+      %{
+        name: :on_create,
+        type: :string,
+        default: nil,
+        doc:
+          "The LiveView event pushed with `%{id, value, values}` after a creatable value is committed. Requires `creatable`."
+      },
+      %{
+        name: :on_load_more,
+        type: :string,
+        default: nil,
+        doc:
+          "The LiveView event pushed with `%{id, query, values}` when the list approaches its end, or when the load-more row is chosen. Enables the load-more row."
+      },
+      %{
+        name: :has_more,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether more options are available. Shows the load-more row at the end of the listbox. Only used with `on_load_more`."
+      },
+      %{
+        name: :loading_more,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the next page is loading. Marks the load-more row busy and prevents another request until the server clears it. Only used with `on_load_more`."
+      },
+      %{
+        name: :load_more_message,
+        type: :string,
+        default: "Load more",
+        doc: "The text of the load-more row. Only used with `on_load_more`."
+      },
+      %{
+        name: :loading_more_message,
+        type: :string,
+        default: "Loading more",
+        doc: "The text of the load-more row while `loading_more` is set."
+      },
+      %{
+        name: :search_debounce,
+        type: :integer,
+        default: 300,
+        doc:
+          "Milliseconds to wait after the last search input before pushing `on_search`. `0` pushes immediately."
+      },
+      %{
+        name: :loading,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the option list is loading. Shows the loading row, hides the options, and marks the listbox busy."
+      },
+      %{
+        name: :loading_message,
+        type: :string,
+        default: "Loading options",
+        doc:
+          "The default text shown in the loading row. Replace the row with the `:loading_indicator` slot."
+      },
+      %{
+        name: :clearable,
+        type: :boolean,
+        default: false,
+        doc: "Whether to render a clear button while a value is selected."
+      },
+      %{name: :disabled, type: :boolean, default: false, doc: "Whether the select is disabled."},
+      %{
+        name: :required,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the field is required. Exposed with `aria-required`; server validation remains the source of truth."
+      },
+      %{
+        name: :max_height,
+        type: :integer,
+        default: nil,
+        doc: "Maximum height of the listbox in pixels. The styled theme defaults it to 20rem."
+      },
+      %{
+        name: :placement,
+        type: :string,
+        default: "bottom",
+        values: ~w(top bottom left right),
+        doc: "Preferred side of the control. The list flips when it does not fit."
+      },
+      %{
+        name: :align,
+        type: :string,
+        default: "start",
+        values: ~w(start center end),
+        doc: "Preferred alignment along the side. The list shifts to stay inside the viewport."
+      },
+      %{
+        name: :offset,
+        type: :integer,
+        default: 4,
+        doc: "Gap between the control and the listbox, in pixels."
+      },
+      %{
+        name: :align_item_with_trigger,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the list opens with the selected option over the control, like a native menu. Applies to single, non-searchable selects and falls back to normal positioning for touch or pen input, arrow-key opens at an edge, and lists that do not fit in the viewport."
+      },
+      %{
+        name: :form,
+        type: :string,
+        default: nil,
+        doc: "The form id for the hidden inputs when the select is rendered outside its form."
+      },
+      %{
+        name: :on_change,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed when the selection changes. The payload is a map with `id`, `value`, and `values`."
+      },
+      %{
+        name: :on_highlight,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed when the highlighted option changes while the list is open. The payload is a map with `id`, `value`, and `values`. `value` is the highlighted option's value, or `nil` when no option is highlighted. Highlighting never changes the selection and the initial highlight when opening is not pushed. Requires a connected LiveView."
+      },
+      %{
+        name: :on_close,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed whenever an open list closes, including after a selection, `Escape`, an outside click, `Tab`, or a JS command. The payload is a map with `id`, `value`, and `values` for the committed selection. `on_change` is pushed before `on_close` when selecting an option closes the list. Requires a connected LiveView."
+      },
+      %{
+        name: :rest,
+        type: :global,
+        doc: "Additional HTML and LiveView attributes, rendered on the root element."
+      }
+    ],
+    slots: [
+      %{
+        name: :option,
+        doc:
+          "Replaces the label and description content of every option while keeping the selection check indicator. The block receives the normalized option map, including `selected`."
+      },
+      %{
+        name: :tag,
+        doc:
+          "Replaces the inner content of each tag when `display=\"tags\"`. The block receives the normalized option map. The base keeps the tag\n      wrapper and remove button; keep the slot presentational, because the hook clones it for newly selected values."
+      },
+      %{
+        name: :toggle,
+        doc:
+          "Replaces the visible control. The block runs once per option plus a placeholder item and receives the option map with the default\n      clear and indicator attributes. Only the selected item is displayed; the hook moves `data-selected` on selection. The base keeps the combobox input,\n      focus, ARIA, keyboard, popup, and hidden form inputs; the slot owns the control chrome. Requires `search_mode=\"popup\"` when `searchable`."
+      },
+      %{
+        name: :toggle_label,
+        doc:
+          "Replaces only the selected-value content inside the default control chrome. The block runs once per option plus a placeholder item,\n      receives the option map and field-level values, and the hook moves `data-selected` on selection. For multiple selects without\n      `display=\"tags\"`, every selected value renders its own item. Requires `search_mode=\"popup\"` when `searchable`. Use `:tag` for chips."
+      },
+      %{
+        name: :inner_prefix,
+        doc:
+          "Content inside the control border, before the trigger. Keep it decorative or textual; use `:outer_prefix` for interactive content.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the inner prefix wrapper."}
+        ]
+      },
+      %{
+        name: :inner_suffix,
+        doc:
+          "Content inside the control border, after the trigger. Replaces the default chevron indicator; keep it decorative or textual.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the inner suffix wrapper."}
+        ]
+      },
+      %{
+        name: :outer_prefix,
+        doc:
+          "Content outside the control border, before the control. It may contain interactive content.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the outer prefix wrapper."}
+        ]
+      },
+      %{
+        name: :outer_suffix,
+        doc:
+          "Content outside the control border, after the control. It may contain interactive content.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the outer suffix wrapper."}
+        ]
+      },
+      %{
+        name: :header,
+        doc:
+          "Content rendered above the listbox, inside the popup, and separated from the options by a divider."
+      },
+      %{
+        name: :footer,
+        doc:
+          "Content rendered below the listbox, inside the popup, and separated from the options by a divider."
+      },
+      %{
+        name: :empty,
+        doc: "Content shown when the list has no visible option. Replaces `empty_message`."
+      },
+      %{
+        name: :loading_indicator,
+        doc:
+          "Replaces the default loading row content. The base keeps the status wrapper and its `hidden` state."
+      }
+    ]
+  )
 
   @impl true
   def render(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do
@@ -2947,7 +3032,7 @@ defmodule FlintUI.Base.Select do
 
   The command targets the select root, so it works from any element:
 
-      <FlintUI.button phx-click={FlintUI.open_select("country")}>Choose a country</FlintUI.button>
+      <FlintUI.Base.button phx-click={FlintUI.Base.open_select("country")}>Choose a country</FlintUI.Base.button>
   """
   def open_select(target \\ %JS{}, id) do
     FlintUI.Command.dispatch(target, :select, id, :open)

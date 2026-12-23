@@ -37,6 +37,32 @@ defmodule FlintUI.Base.MenuMark do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "menu_mark", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc: "Identifies the mark root. A composing component may set its own part name."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The mark is decorative; the parent control owns the accessible name."
+        }
+      ],
+      bar: [
+        %{
+          name: "[data-part]",
+          value: "bar",
+          doc: "One of the three bars. All three share the same height."
+        },
+        %{name: "height", value: "2", doc: "The bar thickness in the mark's 16×12 grid."}
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -45,42 +71,6 @@ defmodule FlintUI.Base.MenuMark do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "menu_mark",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description:
-            "Identifies the mark root. A composing component may set its own part name."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The mark is decorative; the parent control owns the accessible name."
-        }
-      ],
-      bar: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "bar",
-          description: "One of the three bars. All three share the same height."
-        },
-        %Meta.PartAttr{
-          name: "height",
-          value: "2",
-          description: "The bar thickness in the mark's 16×12 grid."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -97,9 +87,11 @@ defmodule FlintUI.Base.MenuMark do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :rest, :global, doc: "Additional HTML attributes."
+  schema_attrs(:render,
+    attrs: [
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

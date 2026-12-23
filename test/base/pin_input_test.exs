@@ -3,10 +3,11 @@ defmodule FlintUI.Base.PinInputTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -47,6 +48,42 @@ defmodule FlintUI.Base.PinInputTest do
     def disabled(assigns) do
       ~H"""
       <.pin_input id="otp" name="code" label="Code" disabled />
+      """
+    end
+
+    def readonly(assigns) do
+      ~H"""
+      <.pin_input id="otp" name="code" label="Code" readonly />
+      """
+    end
+
+    def required(assigns) do
+      ~H"""
+      <.pin_input id="otp" name="code" label="Code" required />
+      """
+    end
+
+    def regex(assigns) do
+      ~H"""
+      <.pin_input id="otp" name="code" label="Code" type="regex" pattern="[0-3]" />
+      """
+    end
+
+    def with_placeholder(assigns) do
+      ~H"""
+      <.pin_input id="otp" name="code" label="Code" placeholder="•" />
+      """
+    end
+
+    def described(assigns) do
+      ~H"""
+      <.pin_input id="otp" name="code" label="Code" description="The code we sent you." />
+      """
+    end
+
+    def one_time_code(assigns) do
+      ~H"""
+      <.pin_input id="otp" name="code" label="Code" one_time_code />
       """
     end
   end
@@ -141,5 +178,59 @@ defmodule FlintUI.Base.PinInputTest do
     assert TestDOM.attr(document, root, "data-disabled") == ""
     assert LazyHTML.attribute(inputs, "disabled") == ["", "", "", ""]
     assert TestDOM.attr(document, ~s([data-part="hidden_input"]), "disabled") == ""
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # Static cell attributes and the root's `class` prop (empty when unset).
+    cell_statics = ["spellcheck", "autocapitalize", "class"]
+
+    scenarios = [
+      {&TestComponent.default/1, cell_statics},
+      {&TestComponent.with_value/1, cell_statics},
+      {&TestComponent.complete/1, cell_statics},
+      {&TestComponent.numeric/1, cell_statics},
+      {&TestComponent.masked/1, cell_statics},
+      {&TestComponent.with_errors/1, cell_statics},
+      {&TestComponent.disabled/1, cell_statics},
+      {&TestComponent.readonly/1, cell_statics},
+      {&TestComponent.required/1, cell_statics},
+      {&TestComponent.regex/1, cell_statics},
+      {&TestComponent.with_placeholder/1, cell_statics},
+      {&TestComponent.described/1, cell_statics},
+      {&TestComponent.one_time_code/1, cell_statics}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.PinInput, document, ignore: ignore)
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    pin_input = FlintUI.Base.PinInput
+
+    default = render(&TestComponent.default/1)
+
+    for name <- ~w(disabled readonly invalid required complete) do
+      PartsContract.assert_state(pin_input, default, name, false)
+    end
+
+    disabled = render(&TestComponent.disabled/1)
+    PartsContract.assert_state(pin_input, disabled, "disabled")
+    PartsContract.assert_state(pin_input, disabled, "readonly", false)
+
+    readonly = render(&TestComponent.readonly/1)
+    PartsContract.assert_state(pin_input, readonly, "readonly")
+    PartsContract.assert_state(pin_input, readonly, "disabled", false)
+
+    invalid = render(&TestComponent.with_errors/1)
+    PartsContract.assert_state(pin_input, invalid, "invalid")
+
+    required = render(&TestComponent.required/1)
+    PartsContract.assert_state(pin_input, required, "required")
+
+    complete = render(&TestComponent.complete/1)
+    PartsContract.assert_state(pin_input, complete, "complete")
+    PartsContract.assert_state(pin_input, render(&TestComponent.with_value/1), "complete", false)
   end
 end

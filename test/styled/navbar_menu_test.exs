@@ -7,10 +7,8 @@ defmodule FlintUI.Styled.NavbarMenuTest do
     Code.compile_string(~s'''
     defmodule #{inspect(module)} do
       use Phoenix.Component
+      use FlintUI
 
-      #{FlintUI.Generator.component_source(:navbar)}
-      #{FlintUI.Generator.component_source(:navbar_menu)}
-      #{FlintUI.Generator.component_source(:navbar_menu_item)}
 
       def defaults(assigns) do
         ~H"""

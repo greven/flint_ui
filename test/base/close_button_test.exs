@@ -3,10 +3,11 @@ defmodule FlintUI.Base.CloseButtonTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -25,6 +26,12 @@ defmodule FlintUI.Base.CloseButtonTest do
       <.close_button label="Dismiss">
         <span data-test="custom-close">x</span>
       </.close_button>
+      """
+    end
+
+    def with_click(assigns) do
+      ~H"""
+      <.close_button label="Dismiss" phx-click="dismiss" />
       """
     end
   end
@@ -64,5 +71,19 @@ defmodule FlintUI.Base.CloseButtonTest do
     assert TestDOM.count(document, ~s([data-test="custom-close"])) == 1
     assert TestDOM.empty?(document, ~s([data-part="close-icon"]))
     assert TestDOM.attr(document, ~s([data-element="close_button"]), "aria-label") == "Dismiss"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.default/1, []},
+      {&TestComponent.labelled/1, []},
+      {&TestComponent.custom_content/1, []},
+      {&TestComponent.with_click/1, ["phx-click"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.CloseButton, document, ignore: ignore)
+    end
   end
 end

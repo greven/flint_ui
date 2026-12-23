@@ -97,7 +97,7 @@ defmodule FlintUI.Base.Tabs do
         }
       })
 
-  Because `FlintUI.select_tab/3` respects the guard by default, continue after
+  Because `FlintUI.Base.select_tab/3` respects the guard by default, continue after
   an asynchronous confirmation with `force: true`:
 
       FlintUI.command(js, :tabs, "account", :select, %{value: "billing"}, force: true)
@@ -162,6 +162,177 @@ defmodule FlintUI.Base.Tabs do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "id", value: "string", doc: "Unique component DOM id."},
+        %{name: "phx-hook", value: "FlintUI.Tabs", doc: "The JS hook that powers the component."},
+        %{name: "[data-element]", value: "tabs", doc: "Identifies the component type."},
+        %{name: "[data-part]", value: "root", doc: "Identifies the root element."},
+        %{name: "[data-value]", value: "string", doc: "The server-rendered active tab value."},
+        %{
+          name: "[data-orientation]",
+          value: "\"horizontal\" | \"vertical\"",
+          doc: "The tab list orientation."
+        },
+        %{
+          name: "[data-activation]",
+          value: "\"automatic\" | \"manual\"",
+          doc: "How arrow-key focus activates a tab."
+        },
+        %{
+          name: "[data-loop]",
+          value: "\"true\" | \"false\"",
+          doc: "Whether arrow-key navigation wraps."
+        },
+        %{
+          name: "[data-disabled]",
+          value: "boolean",
+          doc: "Present when the whole tab list is disabled."
+        },
+        %{
+          name: "[data-on-change]",
+          value: "string",
+          doc: "The server event pushed on a user change."
+        },
+        %{
+          name: "[data-findable]",
+          value: "boolean",
+          doc: "Present when inactive panels use `hidden=\"until-found\"`."
+        },
+        %{
+          name: "[data-scrollable]",
+          value: "boolean",
+          doc: "Present when the tab list scrolls horizontally."
+        },
+        %{name: "[data-fadable]", value: "boolean", doc: "Present when edge fading is enabled."}
+      ],
+      tablist: [
+        %{name: "role", value: "\"tablist\"", doc: "The tab list role."},
+        %{
+          name: "aria-orientation",
+          value: "\"horizontal\" | \"vertical\"",
+          doc: "The orientation of the tab list."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name, present when `label` is set."
+        },
+        %{name: "[data-part]", value: "tablist", doc: "Identifies the tab list."},
+        %{
+          name: "[data-orientation]",
+          value: "\"horizontal\" | \"vertical\"",
+          doc: "The orientation, for styling."
+        },
+        %{
+          name: "[data-fade-start]",
+          value: "boolean",
+          doc: "Set by the hook when `fadable` and the tab list can scroll toward the start."
+        },
+        %{
+          name: "[data-fade-end]",
+          value: "boolean",
+          doc: "Set by the hook when `fadable` and the tab list can scroll toward the end."
+        }
+      ],
+      tab: [
+        %{name: "role", value: "\"tab\"", doc: "The tab role."},
+        %{
+          name: "type",
+          value: "button",
+          doc:
+            "Present on default triggers. Set it on a raw custom button too, so it cannot submit an enclosing form."
+        },
+        %{name: "id", value: "string", doc: "Derived from the root id and the tab value."},
+        %{
+          name: "[data-part]",
+          value: "tab",
+          doc:
+            "Identifies the trigger part. A composed component keeps this part hook and its own `data-element`."
+        },
+        %{
+          name: "[data-tabs-trigger]",
+          value: "boolean",
+          doc:
+            "Present on every trigger. The hook uses it to find triggers, so a composed component still works after it takes over `data-part`."
+        },
+        %{
+          name: "[data-tabs-tab]",
+          value: "boolean",
+          doc:
+            "Present on default triggers only. The styled layer scopes its trigger visuals to this marker, so a custom trigger keeps its own component styles."
+        },
+        %{name: "[data-value]", value: "string", doc: "The tab value."},
+        %{
+          name: "[data-state]",
+          value: "\"active\" | \"inactive\"",
+          doc: "The selection state, for styling."
+        },
+        %{name: "[data-disabled]", value: "boolean", doc: "Present when the tab is disabled."},
+        %{
+          name: "aria-selected",
+          value: "\"true\" | \"false\"",
+          doc: "Whether the tab is selected."
+        },
+        %{
+          name: "aria-controls",
+          value: "string",
+          doc: "The id of the matching panel, when one exists."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "An optional accessible name, present when `aria_label` is set."
+        },
+        %{
+          name: "tabindex",
+          value: "\"0\" | \"-1\"",
+          doc: "Roving tab stop: `0` for the selected tab, `-1` for the rest."
+        },
+        %{name: "disabled", value: "boolean", doc: "Disables a default trigger."},
+        %{name: "aria-disabled", value: "\"true\"", doc: "Present when the trigger is disabled."}
+      ],
+      panel: [
+        %{name: "role", value: "\"tabpanel\"", doc: "The tab panel role."},
+        %{name: "id", value: "string", doc: "Derived from the root id and the panel value."},
+        %{name: "[data-part]", value: "panel", doc: "Identifies the panel."},
+        %{name: "[data-value]", value: "string", doc: "The value matching the panel's tab."},
+        %{
+          name: "[data-state]",
+          value: "\"active\" | \"inactive\"",
+          doc: "The visibility state, for styling."
+        },
+        %{name: "aria-labelledby", value: "string", doc: "The id of the matching tab."},
+        %{name: "tabindex", value: "\"0\"", doc: "Present when the panel is focusable."},
+        %{
+          name: "hidden",
+          value: "true | \"until-found\"",
+          doc: "Present while the panel is inactive. `until-found` when `findable` is set."
+        }
+      ]
+    ],
+    states: [
+      {"active", attr: "[data-state]", value: "active", part: :tab, doc: "The tab is selected."},
+      {"inactive",
+       attr: "[data-state]", value: "inactive", part: :tab, doc: "The tab is not selected."},
+      {"active",
+       attr: "[data-state]", value: "active", part: :panel, doc: "The panel is visible."},
+      {"inactive",
+       attr: "[data-state]", value: "inactive", part: :panel, doc: "The panel is hidden."},
+      {"disabled", attr: "[data-disabled]", part: :tab, doc: "The tab is disabled."},
+      {"fade-start",
+       attr: "[data-fade-start]",
+       part: :tablist,
+       doc: "The tab list can scroll toward its start edge."},
+      {"fade-end",
+       attr: "[data-fade-end]",
+       part: :tablist,
+       doc: "The tab list can scroll toward its end edge."},
+      {"disabled", attr: "[data-disabled]", doc: "The tab list is disabled."}
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -170,242 +341,6 @@ defmodule FlintUI.Base.Tabs do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Unique component DOM id."
-        },
-        %Meta.PartAttr{
-          name: "phx-hook",
-          value: "FlintUI.Tabs",
-          description: "The JS hook that powers the component."
-        },
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "tabs",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the root element."
-        },
-        %Meta.PartAttr{
-          name: "[data-value]",
-          value: "string",
-          description: "The server-rendered active tab value."
-        },
-        %Meta.PartAttr{
-          name: "[data-orientation]",
-          value: ~s("horizontal" | "vertical"),
-          description: "The tab list orientation."
-        },
-        %Meta.PartAttr{
-          name: "[data-activation]",
-          value: ~s("automatic" | "manual"),
-          description: "How arrow-key focus activates a tab."
-        },
-        %Meta.PartAttr{
-          name: "[data-loop]",
-          value: ~s("true" | "false"),
-          description: "Whether arrow-key navigation wraps."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the whole tab list is disabled."
-        },
-        %Meta.PartAttr{
-          name: "[data-on-change]",
-          value: "string",
-          description: "The server event pushed on a user change."
-        },
-        %Meta.PartAttr{
-          name: "[data-findable]",
-          value: "boolean",
-          description: "Present when inactive panels use `hidden=\"until-found\"`."
-        },
-        %Meta.PartAttr{
-          name: "[data-scrollable]",
-          value: "boolean",
-          description: "Present when the tab list scrolls horizontally."
-        },
-        %Meta.PartAttr{
-          name: "[data-fadable]",
-          value: "boolean",
-          description: "Present when edge fading is enabled."
-        }
-      ],
-      tablist: [
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("tablist"),
-          description: "The tab list role."
-        },
-        %Meta.PartAttr{
-          name: "aria-orientation",
-          value: ~s("horizontal" | "vertical"),
-          description: "The orientation of the tab list."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "The accessible name, present when `label` is set."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "tablist",
-          description: "Identifies the tab list."
-        },
-        %Meta.PartAttr{
-          name: "[data-orientation]",
-          value: ~s("horizontal" | "vertical"),
-          description: "The orientation, for styling."
-        },
-        %Meta.PartAttr{
-          name: "[data-fade-start]",
-          value: "boolean",
-          description:
-            "Set by the hook when `fadable` and the tab list can scroll toward the start."
-        },
-        %Meta.PartAttr{
-          name: "[data-fade-end]",
-          value: "boolean",
-          description:
-            "Set by the hook when `fadable` and the tab list can scroll toward the end."
-        }
-      ],
-      tab: [
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("tab"),
-          description: "The tab role."
-        },
-        %Meta.PartAttr{
-          name: "type",
-          value: "button",
-          description:
-            "Present on default triggers. Set it on a raw custom button too, so it cannot submit an enclosing form."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Derived from the root id and the tab value."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "tab",
-          description:
-            "Identifies the trigger part. A composed component keeps this part hook and its own `data-element`."
-        },
-        %Meta.PartAttr{
-          name: "[data-tabs-trigger]",
-          value: "boolean",
-          description:
-            "Present on every trigger. The hook uses it to find triggers, so a composed component still works after it takes over `data-part`."
-        },
-        %Meta.PartAttr{
-          name: "[data-tabs-tab]",
-          value: "boolean",
-          description:
-            "Present on default triggers only. The styled layer scopes its trigger visuals to this marker, so a custom trigger keeps its own component styles."
-        },
-        %Meta.PartAttr{
-          name: "[data-value]",
-          value: "string",
-          description: "The tab value."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("active" | "inactive"),
-          description: "The selection state, for styling."
-        },
-        %Meta.PartAttr{
-          name: "[data-disabled]",
-          value: "boolean",
-          description: "Present when the tab is disabled."
-        },
-        %Meta.PartAttr{
-          name: "aria-selected",
-          value: ~s("true" | "false"),
-          description: "Whether the tab is selected."
-        },
-        %Meta.PartAttr{
-          name: "aria-controls",
-          value: "string",
-          description: "The id of the matching panel, when one exists."
-        },
-        %Meta.PartAttr{
-          name: "aria-label",
-          value: "string",
-          description: "An optional accessible name, present when `aria_label` is set."
-        },
-        %Meta.PartAttr{
-          name: "tabindex",
-          value: ~s("0" | "-1"),
-          description: "Roving tab stop: `0` for the selected tab, `-1` for the rest."
-        },
-        %Meta.PartAttr{
-          name: "disabled",
-          value: "boolean",
-          description: "Disables a default trigger."
-        },
-        %Meta.PartAttr{
-          name: "aria-disabled",
-          value: ~s("true"),
-          description: "Present when the trigger is disabled."
-        }
-      ],
-      panel: [
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("tabpanel"),
-          description: "The tab panel role."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "Derived from the root id and the panel value."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "panel",
-          description: "Identifies the panel."
-        },
-        %Meta.PartAttr{
-          name: "[data-value]",
-          value: "string",
-          description: "The value matching the panel's tab."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: ~s("active" | "inactive"),
-          description: "The visibility state, for styling."
-        },
-        %Meta.PartAttr{
-          name: "aria-labelledby",
-          value: "string",
-          description: "The id of the matching tab."
-        },
-        %Meta.PartAttr{
-          name: "tabindex",
-          value: ~s("0"),
-          description: "Present when the panel is focusable."
-        },
-        %Meta.PartAttr{
-          name: "hidden",
-          value: ~s(true | "until-found"),
-          description:
-            "Present while the panel is inactive. `until-found` when `findable` is set."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -455,52 +390,6 @@ defmodule FlintUI.Base.Tabs do
         source: :client,
         doc:
           "Dispatched on the root after the active tab changes, including find-in-page selection. The event detail is a map with `id`, `value`, and `previous`."
-      }
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "active",
-        description: "The tab is selected.",
-        selector: ~s([data-element="tabs"] [data-part="tab"][data-state="active"])
-      },
-      %Meta.State{
-        name: "inactive",
-        description: "The tab is not selected.",
-        selector: ~s([data-element="tabs"] [data-part="tab"][data-state="inactive"])
-      },
-      %Meta.State{
-        name: "active",
-        description: "The panel is visible.",
-        selector: ~s([data-element="tabs"] [data-part="panel"][data-state="active"])
-      },
-      %Meta.State{
-        name: "inactive",
-        description: "The panel is hidden.",
-        selector: ~s([data-element="tabs"] [data-part="panel"][data-state="inactive"])
-      },
-      %Meta.State{
-        name: "disabled",
-        description: "The tab is disabled.",
-        selector: ~s([data-element="tabs"] [data-part="tab"][data-disabled])
-      },
-      %Meta.State{
-        name: "fade-start",
-        description: "The tab list can scroll toward its start edge.",
-        selector: ~s([data-element="tabs"] [data-part="tablist"][data-fade-start])
-      },
-      %Meta.State{
-        name: "fade-end",
-        description: "The tab list can scroll toward its end edge.",
-        selector: ~s([data-element="tabs"] [data-part="tablist"][data-fade-end])
-      },
-      %Meta.State{
-        name: "disabled",
-        description: "The tab list is disabled.",
-        selector: ~s([data-element="tabs"][data-disabled])
       }
     ]
   end
@@ -631,92 +520,138 @@ defmodule FlintUI.Base.Tabs do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :id, :string, required: true, doc: "Unique component DOM id."
-
-  attr :label, :string,
-    default: nil,
-    doc: "An accessible name for the tab list, applied as `aria-label`."
-
-  attr :value, :string,
-    default: nil,
-    doc:
-      "The active tab value. Defaults to the first enabled tab when it is missing or does not match a tab."
-
-  attr :orientation, :string,
-    default: "horizontal",
-    values: ~w(horizontal vertical),
-    doc: "The orientation of the tab list and the arrow-key axis."
-
-  attr :activation_mode, :string,
-    default: "automatic",
-    values: ~w(automatic manual),
-    doc:
-      "Whether arrow-key focus selects the tab (`automatic`) or only moves focus (`manual`). Use `manual` when guarding changes."
-
-  attr :loop, :boolean,
-    default: true,
-    doc: "Whether arrow-key navigation wraps at the ends."
-
-  attr :disabled, :boolean,
-    default: false,
-    doc: "Whether the whole tab list is disabled."
-
-  attr :findable, :boolean,
-    default: false,
-    doc:
-      "Whether inactive panels use `hidden=\"until-found\"`, so browser find-in-page can reveal them and select the matching tab."
-
-  attr :scrollable, :boolean,
-    default: false,
-    doc:
-      "Whether the tab list scrolls horizontally when its tabs overflow. Horizontal orientation only."
-
-  attr :fadable, :boolean,
-    default: false,
-    doc:
-      "Whether to fade the tab list edge that has more tabs. It also makes the list scrollable, so use it with a bounded width. Horizontal orientation only."
-
-  attr :on_change, :string,
-    default: nil,
-    doc:
-      "The server event pushed when a button tab changes. The event receives a map with the component's `id` and the new `value`. Link tabs rely on navigation instead."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :tab,
-    required: true,
-    doc:
-      "One tab. Render the label as the slot content, or set `custom` and render the trigger yourself with the provided attributes." do
-    attr :value, :string,
-      required: true,
-      doc: "The tab value. Used in the tab and panel ids, so use a slug."
-
-    attr :disabled, :boolean, doc: "Whether the tab is disabled. Defaults to `false`."
-
-    attr :custom, :boolean,
-      doc:
-        "Whether the slot renders the trigger. The slot receives the trigger attributes through `:let`. Defaults to `false`. A raw custom button should set `type=\"button\"`."
-
-    attr :aria_label, :string,
-      doc:
-        "An accessible name for the trigger, applied as `aria-label`. Useful for icon-only tabs."
-
-    attr :class, :any,
-      doc:
-        "Additional classes for a default trigger. A custom trigger is styled by the element you render."
-  end
-
-  slot :panel, doc: "A panel. Match its value to a tab value." do
-    attr :value, :string, required: true, doc: "The value of the tab this panel belongs to."
-
-    attr :focusable, :boolean,
-      doc:
-        "Whether the panel receives `tabindex=\"0\"`. Defaults to `false`; set it on a panel without focusable content so keyboard users can still reach the panel. A panel that already contains focusable elements should keep the default, so Tab moves from the tab list straight into the panel content."
-
-    attr :class, :any, doc: "Additional classes for the panel."
-  end
+  schema_attrs(:render,
+    attrs: [
+      %{name: :id, type: :string, required: true, doc: "Unique component DOM id."},
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc: "An accessible name for the tab list, applied as `aria-label`."
+      },
+      %{
+        name: :value,
+        type: :string,
+        default: nil,
+        doc:
+          "The active tab value. Defaults to the first enabled tab when it is missing or does not match a tab."
+      },
+      %{
+        name: :orientation,
+        type: :string,
+        default: "horizontal",
+        values: ~w(horizontal vertical),
+        doc: "The orientation of the tab list and the arrow-key axis."
+      },
+      %{
+        name: :activation_mode,
+        type: :string,
+        default: "automatic",
+        values: ~w(automatic manual),
+        doc:
+          "Whether arrow-key focus selects the tab (`automatic`) or only moves focus (`manual`). Use `manual` when guarding changes."
+      },
+      %{
+        name: :loop,
+        type: :boolean,
+        default: true,
+        doc: "Whether arrow-key navigation wraps at the ends."
+      },
+      %{
+        name: :disabled,
+        type: :boolean,
+        default: false,
+        doc: "Whether the whole tab list is disabled."
+      },
+      %{
+        name: :findable,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether inactive panels use `hidden=\"until-found\"`, so browser find-in-page can reveal them and select the matching tab."
+      },
+      %{
+        name: :scrollable,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the tab list scrolls horizontally when its tabs overflow. Horizontal orientation only."
+      },
+      %{
+        name: :fadable,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether to fade the tab list edge that has more tabs. It also makes the list scrollable, so use it with a bounded width. Horizontal orientation only."
+      },
+      %{
+        name: :on_change,
+        type: :string,
+        default: nil,
+        doc:
+          "The server event pushed when a button tab changes. The event receives a map with the component's `id` and the new `value`. Link tabs rely on navigation instead."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{
+        name: :tab,
+        required: true,
+        doc:
+          "One tab. Render the label as the slot content, or set `custom` and render the trigger yourself with the provided attributes.",
+        attrs: [
+          %{
+            name: :value,
+            type: :string,
+            required: true,
+            doc: "The tab value. Used in the tab and panel ids, so use a slug."
+          },
+          %{
+            name: :disabled,
+            type: :boolean,
+            doc: "Whether the tab is disabled. Defaults to `false`."
+          },
+          %{
+            name: :custom,
+            type: :boolean,
+            doc:
+              "Whether the slot renders the trigger. The slot receives the trigger attributes through `:let`. Defaults to `false`. A raw custom button should set `type=\"button\"`."
+          },
+          %{
+            name: :aria_label,
+            type: :string,
+            doc:
+              "An accessible name for the trigger, applied as `aria-label`. Useful for icon-only tabs."
+          },
+          %{
+            name: :class,
+            type: :any,
+            doc:
+              "Additional classes for a default trigger. A custom trigger is styled by the element you render."
+          }
+        ]
+      },
+      %{
+        name: :panel,
+        doc: "A panel. Match its value to a tab value.",
+        attrs: [
+          %{
+            name: :value,
+            type: :string,
+            required: true,
+            doc: "The value of the tab this panel belongs to."
+          },
+          %{
+            name: :focusable,
+            type: :boolean,
+            doc:
+              "Whether the panel receives `tabindex=\"0\"`. Defaults to `false`; set it on a panel without focusable content so keyboard users can still reach the panel. A panel that already contains focusable elements should keep the default, so Tab moves from the tab list straight into the panel content."
+          },
+          %{name: :class, type: :any, doc: "Additional classes for the panel."}
+        ]
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do
@@ -755,7 +690,7 @@ defmodule FlintUI.Base.Tabs do
   `FlintUI.command(target, :tabs, id, :select, %{value: value}, force: true)` to
   bypass the guard:
 
-      <button phx-click={FlintUI.select_tab("account", "billing")}>Billing</button>
+      <button phx-click={FlintUI.Base.select_tab("account", "billing")}>Billing</button>
   """
   def select_tab(target \\ %JS{}, id, value) do
     FlintUI.Command.dispatch(target, :tabs, id, :select, %{value: value})

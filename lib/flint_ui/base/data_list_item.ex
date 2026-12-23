@@ -6,12 +6,12 @@ defmodule FlintUI.Base.DataListItem do
   `data_list_item_value`. That grouping is part of the description-list
   content model, and it gives the pair one grid item for the list layout.
 
-      <FlintUI.data_list_item>
-        <FlintUI.data_list_item_label>Email</FlintUI.data_list_item_label>
-        <FlintUI.data_list_item_value>john@example.com</FlintUI.data_list_item_value>
-      </FlintUI.data_list_item>
+      <FlintUI.Base.data_list_item>
+        <FlintUI.Base.data_list_item_label>Email</FlintUI.Base.data_list_item_label>
+        <FlintUI.Base.data_list_item_value>john@example.com</FlintUI.Base.data_list_item_value>
+      </FlintUI.Base.data_list_item>
 
-  Render the item inside `FlintUI.data_list` and put the label before the
+  Render the item inside `FlintUI.Base.data_list` and put the label before the
   value. `orientation` controls how the pair is arranged: `"horizontal"` (the
   default) puts the label beside the value, while `"vertical"` stacks the
   label above the value.
@@ -23,6 +23,30 @@ defmodule FlintUI.Base.DataListItem do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "data_list_item", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc: "Identifies the item element that groups the label and value."
+        },
+        %{
+          name: "[data-orientation]",
+          value: "\"horizontal\" | \"vertical\"",
+          doc: "Whether the label sits beside or above its value."
+        },
+        %{
+          name: "[data-label-position]",
+          value: "\"start\" | \"end\"",
+          doc:
+            "Whether the label is laid out before or after its value. `end` is visual only; the DOM keeps the label first."
+        }
+      ]
+    ]
+  ]
+
   @impl true
   def meta do
     %Meta{
@@ -31,35 +55,6 @@ defmodule FlintUI.Base.DataListItem do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "data_list_item",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the item element that groups the label and value."
-        },
-        %Meta.PartAttr{
-          name: "[data-orientation]",
-          value: ~s("horizontal" | "vertical"),
-          description: "Whether the label sits beside or above its value."
-        },
-        %Meta.PartAttr{
-          name: "[data-label-position]",
-          value: ~s("start" | "end"),
-          description:
-            "Whether the label is laid out before or after its value. `end` is visual only; the DOM keeps the label first."
-        }
-      ]
-    ]
   end
 
   @impl true
@@ -76,22 +71,29 @@ defmodule FlintUI.Base.DataListItem do
 
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  attr :orientation, :string,
-    default: "horizontal",
-    values: ~w(horizontal vertical),
-    doc: "Whether the label sits beside its value (`horizontal`) or above it (`vertical`)."
-
-  attr :label_position, :string,
-    default: "start",
-    values: ~w(start end),
-    doc:
-      "Whether the label is laid out before (`start`) or after (`end`) its value. `end` is visual only; the DOM keeps the label first for valid description-list semantics."
-
-  attr :rest, :global, doc: "Additional HTML attributes."
-
-  slot :inner_block, required: true, doc: "The item label and value."
+  schema_attrs(:render,
+    attrs: [
+      %{
+        name: :orientation,
+        type: :string,
+        default: "horizontal",
+        values: ~w(horizontal vertical),
+        doc: "Whether the label sits beside its value (`horizontal`) or above it (`vertical`)."
+      },
+      %{
+        name: :label_position,
+        type: :string,
+        default: "start",
+        values: ~w(start end),
+        doc:
+          "Whether the label is laid out before (`start`) or after (`end`) its value. `end` is visual only; the DOM keeps the label first for valid description-list semantics."
+      },
+      %{name: :rest, type: :global, doc: "Additional HTML attributes."}
+    ],
+    slots: [
+      %{name: :inner_block, required: true, doc: "The item label and value."}
+    ]
+  )
 
   @impl true
   def render(assigns) do

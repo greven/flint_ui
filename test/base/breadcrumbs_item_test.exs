@@ -3,10 +3,11 @@ defmodule FlintUI.Base.BreadcrumbsItemTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
-  alias FlintUI.TestDOM
+  alias FlintUI.{PartsContract, TestDOM}
 
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def link(assigns) do
       ~H"""
@@ -29,6 +30,24 @@ defmodule FlintUI.Base.BreadcrumbsItemTest do
     def plain(assigns) do
       ~H"""
       <.breadcrumbs_item>Section</.breadcrumbs_item>
+      """
+    end
+
+    def patch_link(assigns) do
+      ~H"""
+      <.breadcrumbs_item patch="/post">Post</.breadcrumbs_item>
+      """
+    end
+
+    def href_link(assigns) do
+      ~H"""
+      <.breadcrumbs_item href="/post">Post</.breadcrumbs_item>
+      """
+    end
+
+    def link_with_target(assigns) do
+      ~H"""
+      <.breadcrumbs_item navigate="/post" target="_blank">Post</.breadcrumbs_item>
       """
     end
   end
@@ -72,5 +91,45 @@ defmodule FlintUI.Base.BreadcrumbsItemTest do
 
     assert TestDOM.empty?(document, ~s(#{root}[data-current]))
     assert TestDOM.empty?(document, ~s([data-part="content"][aria-current]))
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    # href and the data-phx-link hooks mirror the destination props passed
+    # through :rest to the Phoenix link component.
+    link_ignores = ["href", "data-phx-link", "data-phx-link-state"]
+
+    scenarios = [
+      {&TestComponent.link/1, link_ignores},
+      {&TestComponent.current/1, []},
+      {&TestComponent.current_link/1, ["href"]},
+      {&TestComponent.plain/1, []},
+      {&TestComponent.patch_link/1, link_ignores},
+      {&TestComponent.href_link/1, ["href"]},
+      {&TestComponent.link_with_target/1, link_ignores ++ ["target"]}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+
+      PartsContract.assert_emitted_declared(FlintUI.Base.BreadcrumbsItem, document,
+        ignore: ignore
+      )
+    end
+  end
+
+  test "declared state selectors match the rendered DOM" do
+    item = FlintUI.Base.BreadcrumbsItem
+
+    link = render(&TestComponent.link/1)
+    PartsContract.assert_state(item, link, "current", false)
+
+    plain = render(&TestComponent.plain/1)
+    PartsContract.assert_state(item, plain, "current", false)
+
+    current = render(&TestComponent.current/1)
+    PartsContract.assert_state(item, current, "current")
+
+    current_link = render(&TestComponent.current_link/1)
+    PartsContract.assert_state(item, current_link, "current")
   end
 end

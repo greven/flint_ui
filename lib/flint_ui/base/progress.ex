@@ -86,6 +86,149 @@ defmodule FlintUI.Base.Progress do
 
   use FlintUI.Component
 
+  @flint_schema [
+    parts: [
+      root: [
+        %{name: "[data-element]", value: "progress", doc: "Identifies the component type."},
+        %{
+          name: "[data-part]",
+          value: "root",
+          doc: "Identifies the progress root, which carries the progressbar role."
+        },
+        %{name: "role", value: "\"progressbar\"", doc: "Exposes the value as a progress bar."},
+        %{name: "aria-valuemin", value: "0", doc: "The bottom of the scale."},
+        %{
+          name: "aria-valuemax",
+          value: "number",
+          doc: "The value that represents completion, from `max`."
+        },
+        %{
+          name: "aria-valuenow",
+          value: "number",
+          doc: "The current value. Omitted while the bar is indeterminate."
+        },
+        %{
+          name: "aria-valuetext",
+          value: "string",
+          doc:
+            "The current value as a rounded percentage, such as `40%`, or the active step label when `max` is a list. Omitted while the bar is indeterminate."
+        },
+        %{
+          name: "aria-labelledby",
+          value: "string",
+          doc:
+            "The id of the visible label, set from `label`. A caller-supplied `aria-label` or `aria-labelledby` wins."
+        },
+        %{
+          name: "aria-orientation",
+          value: "vertical",
+          doc: "Present only on a vertical bar; horizontal is the progressbar default."
+        },
+        %{
+          name: "[data-orientation]",
+          value: "\"horizontal\" | \"vertical\"",
+          doc: "The layout direction the theme uses."
+        },
+        %{
+          name: "[data-state]",
+          value: "indeterminate",
+          doc: "Present only while no `value` is set."
+        }
+      ],
+      header: [
+        %{
+          name: "[data-part]",
+          value: "header",
+          doc:
+            "The row above the bar that holds the visible label and the status. Rendered only when one of them has content."
+        }
+      ],
+      label: [
+        %{
+          name: "[data-part]",
+          value: "label",
+          doc: "The visible label text at the inline start of the header, set from `label`."
+        },
+        %{
+          name: "id",
+          value: "string",
+          doc: "The label id, referenced by the root's `aria-labelledby`."
+        }
+      ],
+      status: [
+        %{
+          name: "[data-part]",
+          value: "status",
+          doc:
+            "The rounded percentage at the inline end of the header when `show_status` is set and the value is known, or custom content from the `:status` slot."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc:
+            "Present when the status is the default percentage, which repeats the value the root announces. A custom status is readable."
+        }
+      ],
+      track: [
+        %{name: "[data-part]", value: "track", doc: "The visual rail that bounds the fill."},
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The rail is decorative; the root carries the value."
+        }
+      ],
+      segment: [
+        %{name: "[data-part]", value: "segment", doc: "The filled part of the rail."},
+        %{
+          name: "style",
+          value: "string",
+          doc:
+            "The server-rendered fill size, as `inline-size` for a horizontal bar or `block-size` for a vertical bar. Omitted while indeterminate."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The fill is decorative; the root carries the value."
+        }
+      ],
+      steps: [
+        %{
+          name: "[data-part]",
+          value: "steps",
+          doc: "The row of step labels under the bar, rendered only when `max` is a list."
+        },
+        %{
+          name: "aria-hidden",
+          value: "true",
+          doc: "The labels repeat the step the progressbar announces as its value text."
+        }
+      ],
+      step: [
+        %{
+          name: "[data-part]",
+          value: "step",
+          doc:
+            "One step label. The theme shows the active label and keeps the rest for the crossfade."
+        },
+        %{
+          name: "[data-active]",
+          value: "boolean",
+          doc: "Present only on the label for the step that contains the current value."
+        }
+      ]
+    ],
+    states: [
+      {"indeterminate",
+       attr: "[data-state]",
+       value: "indeterminate",
+       doc: "No value is known, so the bar animates instead of filling."},
+      {"active step",
+       attr: "[data-active]",
+       part: :step,
+       doc: "Marks the step label that contains the current value."}
+    ]
+  ]
+
   alias FlintUI.{API, ProgressScale}
 
   @impl true
@@ -96,177 +239,6 @@ defmodule FlintUI.Base.Progress do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def parts_attrs do
-    [
-      root: [
-        %Meta.PartAttr{
-          name: "[data-element]",
-          value: "progress",
-          description: "Identifies the component type."
-        },
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "root",
-          description: "Identifies the progress root, which carries the progressbar role."
-        },
-        %Meta.PartAttr{
-          name: "role",
-          value: ~s("progressbar"),
-          description: "Exposes the value as a progress bar."
-        },
-        %Meta.PartAttr{
-          name: "aria-valuemin",
-          value: "0",
-          description: "The bottom of the scale."
-        },
-        %Meta.PartAttr{
-          name: "aria-valuemax",
-          value: "number",
-          description: "The value that represents completion, from `max`."
-        },
-        %Meta.PartAttr{
-          name: "aria-valuenow",
-          value: "number",
-          description: "The current value. Omitted while the bar is indeterminate."
-        },
-        %Meta.PartAttr{
-          name: "aria-valuetext",
-          value: "string",
-          description:
-            "The current value as a rounded percentage, such as `40%`, or the active step label when `max` is a list. Omitted while the bar is indeterminate."
-        },
-        %Meta.PartAttr{
-          name: "aria-labelledby",
-          value: "string",
-          description:
-            "The id of the visible label, set from `label`. A caller-supplied `aria-label` or `aria-labelledby` wins."
-        },
-        %Meta.PartAttr{
-          name: "aria-orientation",
-          value: "vertical",
-          description: "Present only on a vertical bar; horizontal is the progressbar default."
-        },
-        %Meta.PartAttr{
-          name: "[data-orientation]",
-          value: ~s("horizontal" | "vertical"),
-          description: "The layout direction the theme uses."
-        },
-        %Meta.PartAttr{
-          name: "[data-state]",
-          value: "indeterminate",
-          description: "Present only while no `value` is set."
-        }
-      ],
-      header: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "header",
-          description:
-            "The row above the bar that holds the visible label and the status. Rendered only when one of them has content."
-        }
-      ],
-      label: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "label",
-          description:
-            "The visible label text at the inline start of the header, set from `label`."
-        },
-        %Meta.PartAttr{
-          name: "id",
-          value: "string",
-          description: "The label id, referenced by the root's `aria-labelledby`."
-        }
-      ],
-      status: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "status",
-          description:
-            "The rounded percentage at the inline end of the header when `show_status` is set and the value is known, or custom content from the `:status` slot."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description:
-            "Present when the status is the default percentage, which repeats the value the root announces. A custom status is readable."
-        }
-      ],
-      track: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "track",
-          description: "The visual rail that bounds the fill."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The rail is decorative; the root carries the value."
-        }
-      ],
-      segment: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "segment",
-          description: "The filled part of the rail."
-        },
-        %Meta.PartAttr{
-          name: "style",
-          value: "string",
-          description:
-            "The server-rendered fill size, as `inline-size` for a horizontal bar or `block-size` for a vertical bar. Omitted while indeterminate."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The fill is decorative; the root carries the value."
-        }
-      ],
-      steps: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "steps",
-          description: "The row of step labels under the bar, rendered only when `max` is a list."
-        },
-        %Meta.PartAttr{
-          name: "aria-hidden",
-          value: "true",
-          description: "The labels repeat the step the progressbar announces as its value text."
-        }
-      ],
-      step: [
-        %Meta.PartAttr{
-          name: "[data-part]",
-          value: "step",
-          description:
-            "One step label. The theme shows the active label and keeps the rest for the crossfade."
-        },
-        %Meta.PartAttr{
-          name: "[data-active]",
-          value: "boolean",
-          description: "Present only on the label for the step that contains the current value."
-        }
-      ]
-    ]
-  end
-
-  @impl true
-  def states do
-    [
-      %Meta.State{
-        name: "indeterminate",
-        description: "No value is known, so the bar animates instead of filling.",
-        selector: ~s([data-element="progress"][data-state="indeterminate"])
-      },
-      %Meta.State{
-        name: "active step",
-        description: "Marks the step label that contains the current value.",
-        selector: ~s([data-element="progress"] [data-part="step"][data-active])
-      }
-    ]
   end
 
   @impl true
@@ -341,58 +313,75 @@ defmodule FlintUI.Base.Progress do
   # connectors only.
   @doc false
 
-  attr :flint_parts, :map, default: nil, doc: false
-
-  # The styled wrapper puts its presentational hooks and the raw color's inline
-  # input on the progress root. This connector is internal.
-  attr :root_attrs, :map, default: %{}, doc: false
-
-  attr :value, :any,
-    doc:
-      "The current value, from `0` to `max`. Accepts a number or a numeric string. Omit it to render an indeterminate bar."
-
-  attr :max, :any,
-    default: 100,
-    doc:
-      "The value that represents completion. Accepts a number, a numeric string, or a list of step labels. With a list, the last label is the maximum: the labels spread from 0% to 100%, and the active label becomes the value text. Values above the scale are clamped, and a non-positive maximum falls back to 100."
-
-  attr :label, :string,
-    default: nil,
-    doc:
-      "The visible label above the bar. It also names the bar through `aria-labelledby`. Use it when no visible heading names the task; when a heading already does, pass `aria-labelledby` through the rest attributes instead."
-
-  attr :orientation, :string,
-    default: "horizontal",
-    values: ~w(horizontal vertical),
-    doc:
-      "The layout direction. A vertical bar fills from the bottom and defaults to ten rems tall."
-
-  attr :show_status, :boolean,
-    default: false,
-    doc:
-      "Whether to show the rounded percentage in the header above the bar, aligned to the right. Hidden while the bar is indeterminate. A `:status` slot replaces the percentage."
-
-  attr :class, :any, default: nil, doc: "Additional classes for the progress root."
-
-  attr :rest, :global, doc: "Additional HTML attributes, rendered on the progress root."
-
-  slot :status,
-    doc:
-      "Custom content for the status above the bar. Replaces the rounded percentage and renders even when `show_status` is false."
+  schema_attrs(:render,
+    attrs: [
+      # The styled wrapper puts its presentational hooks and the raw color's inline
+      # input on the progress root. This connector is internal.
+      %{name: :root_attrs, type: :map, default: %{}, doc: false},
+      %{
+        name: :value,
+        type: :any,
+        doc:
+          "The current value, from `0` to `max`. Accepts a number or a numeric string. Omit it to render an indeterminate bar."
+      },
+      %{
+        name: :max,
+        type: :any,
+        default: 100,
+        doc:
+          "The value that represents completion. Accepts a number, a numeric string, or a list of step labels. With a list, the last label is the maximum: the labels spread from 0% to 100%, and the active label becomes the value text. Values above the scale are clamped, and a non-positive maximum falls back to 100."
+      },
+      %{
+        name: :label,
+        type: :string,
+        default: nil,
+        doc:
+          "The visible label above the bar. It also names the bar through `aria-labelledby`. Use it when no visible heading names the task; when a heading already does, pass `aria-labelledby` through the rest attributes instead."
+      },
+      %{
+        name: :orientation,
+        type: :string,
+        default: "horizontal",
+        values: ~w(horizontal vertical),
+        doc:
+          "The layout direction. A vertical bar fills from the bottom and defaults to ten rems tall."
+      },
+      %{
+        name: :show_status,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether to show the rounded percentage in the header above the bar, aligned to the right. Hidden while the bar is indeterminate. A `:status` slot replaces the percentage."
+      },
+      %{name: :class, type: :any, default: nil, doc: "Additional classes for the progress root."},
+      %{
+        name: :rest,
+        type: :global,
+        doc: "Additional HTML attributes, rendered on the progress root."
+      }
+    ],
+    slots: [
+      %{
+        name: :status,
+        doc:
+          "Custom content for the status above the bar. Replaces the rounded percentage and renders even when `show_status` is false."
+      }
+    ]
+  )
 
   @impl true
   def render(assigns) do
     derived = resolve(assigns)
     label = present_label(assigns)
     custom_status = custom_status?(assigns)
-    status = if assigns.show_status and not derived.indeterminate, do: derived.percent_label
-    show_header? = label || custom_status || status
+    status_text = if assigns.show_status and not derived.indeterminate, do: derived.percent_label
+    show_header? = label || custom_status || status_text
 
     assigns =
       assigns
       |> assign(:label, label)
       |> assign(:custom_status, custom_status)
-      |> assign(:status, status)
+      |> assign(:status_text, status_text)
       |> assign(:show_header?, show_header?)
       |> assign(:steps, derived.steps)
       |> assign(:active_step, derived.active_step)
@@ -401,11 +390,11 @@ defmodule FlintUI.Base.Progress do
     <div {@rest} {@flint_parts[:root]} {@root_attrs} class={@class}>
       <div :if={@show_header?} {@flint_parts[:header]}>
         <div :if={@label} {@flint_parts[:label]}>{@label}</div>
-        <div :if={@custom_status || @status} {@flint_parts[:status]}>
+        <div :if={@custom_status || @status_text} {@flint_parts[:status]}>
           <%= if @custom_status do %>
             {render_slot(@status)}
           <% else %>
-            {@status}
+            {@status_text}
           <% end %>
         </div>
       </div>

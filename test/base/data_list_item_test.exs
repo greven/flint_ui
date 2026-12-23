@@ -3,8 +3,11 @@ defmodule FlintUI.Base.DataListItemTest do
 
   import Phoenix.LiveViewTest, only: [render_component: 2]
 
+  alias FlintUI.PartsContract
+
   defmodule TestComponent do
-    use FlintUI
+    use Phoenix.Component
+    use FlintUI.Base
 
     def default(assigns) do
       ~H"""
@@ -95,5 +98,18 @@ defmodule FlintUI.Base.DataListItemTest do
 
     parts = FlintUI.Base.DataListItem.parts_attrs()
     assert Enum.find(parts[:root], &(&1.name == "[data-element]")).value == "data_list_item"
+  end
+
+  test "every rendered part attribute is declared in the schema" do
+    scenarios = [
+      {&TestComponent.default/1, ["class", "id", "data-testid"]},
+      {&TestComponent.vertical/1, []},
+      {&TestComponent.label_end/1, []}
+    ]
+
+    for {fun, ignore} <- scenarios do
+      document = render(fun)
+      PartsContract.assert_emitted_declared(FlintUI.Base.DataListItem, document, ignore: ignore)
+    end
   end
 end
