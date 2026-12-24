@@ -45,5 +45,5 @@ export const hooks = {
   "FlintUI.Tabs": Tabs,
   "FlintUI.ToggleGroup": ToggleGroup,
   "FlintUI.Toaster": Toaster,
-  "FlintUI.Tooltip": Tooltip
+  "FlintUI.Tooltip": Tooltip,
 };

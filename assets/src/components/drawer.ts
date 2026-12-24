@@ -797,7 +797,6 @@ export class Drawer extends FlintHook {
     this.el.removeEventListener("pointerdown", this.handlePointerDownRoot);
     this.el.removeEventListener("click", this.handleClick);
 
-
     document.removeEventListener("keydown", this.handleKeydown);
     document.removeEventListener("phx:page-loading-start", this.handlePageLoading);
 

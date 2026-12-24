@@ -33,7 +33,7 @@ export type CommandResult =
 
 export type CommandHandler = (
   payload: Record<string, unknown>,
-  context: CommandContext
+  context: CommandContext,
 ) => CommandResult | void;
 
 export type CommandTable = Record<string, CommandHandler>;
@@ -50,9 +50,7 @@ export interface CommandResultDetail {
 }
 
 export function commandError(reason: string, message?: string): CommandResult {
-  return message === undefined
-    ? { ok: false, reason }
-    : { ok: false, reason, message };
+  return message === undefined ? { ok: false, reason } : { ok: false, reason, message };
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
@@ -74,7 +72,7 @@ export function dispatchCommand(
     bubbles?: boolean;
     force?: boolean;
     notify?: boolean;
-  } = {}
+  } = {},
 ): CustomEvent<CommandEnvelope> {
   const envelope: CommandEnvelope = {
     component,
@@ -108,7 +106,10 @@ export abstract class FlintHook extends ViewHook {
   private outsidePointerEnd: (() => void) | null = null;
   private readonly ownedPresentation = new OwnedPresentation();
   private readonly focusMemory = new FocusMemory();
-  private readonly partBindings = new Map<string, { el: HTMLElement; controller: AbortController }>();
+  private readonly partBindings = new Map<
+    string,
+    { el: HTMLElement; controller: AbortController }
+  >();
 
   mounted() {
     this.refreshParts();
@@ -175,7 +176,7 @@ export abstract class FlintHook extends ViewHook {
    */
   protected bindPart(
     name: string,
-    setup: (element: HTMLElement, signal: AbortSignal) => void
+    setup: (element: HTMLElement, signal: AbortSignal) => void,
   ): HTMLElement | null {
     const element = this.parts[name] ?? null;
     if (!element) {
@@ -283,8 +284,7 @@ export abstract class FlintHook extends ViewHook {
     const component = (this.constructor as typeof FlintHook).component;
     if (!component) return;
 
-    const acceptsDescendants = (this.constructor as typeof FlintHook)
-      .commandTargetsDescendants;
+    const acceptsDescendants = (this.constructor as typeof FlintHook).commandTargetsDescendants;
 
     this.commandListener = (event: Event) => {
       const detail = (event as CustomEvent<Partial<CommandEnvelope>>).detail;
@@ -315,7 +315,7 @@ export abstract class FlintHook extends ViewHook {
   private runCommand(
     table: CommandTable,
     envelope: Partial<CommandEnvelope>,
-    fallbackSource: CommandSource
+    fallbackSource: CommandSource,
   ): void {
     const component = (this.constructor as typeof FlintHook).component;
     const source: CommandSource =
@@ -329,10 +329,7 @@ export abstract class FlintHook extends ViewHook {
       id: this.el.id || (typeof envelope.id === "string" ? envelope.id : ""),
       command,
       source,
-      notify:
-        typeof envelope.notify === "boolean"
-          ? envelope.notify
-          : source === "client",
+      notify: typeof envelope.notify === "boolean" ? envelope.notify : source === "client",
       force: envelope.force === true,
     };
 
@@ -363,14 +360,8 @@ export abstract class FlintHook extends ViewHook {
           outcome = commandError("error", "Command handler returned an invalid result");
         }
       } catch (error) {
-        console.error(
-          `[FlintUI] ${component}.${command} failed`,
-          error
-        );
-        outcome = commandError(
-          "error",
-          error instanceof Error ? error.message : String(error)
-        );
+        console.error(`[FlintUI] ${component}.${command} failed`, error);
+        outcome = commandError("error", error instanceof Error ? error.message : String(error));
       }
     }
 
@@ -380,9 +371,7 @@ export abstract class FlintHook extends ViewHook {
       command,
       ok: outcome.ok,
       source,
-      ...(outcome.ok && outcome.result !== undefined
-        ? { result: outcome.result }
-        : {}),
+      ...(outcome.ok && outcome.result !== undefined ? { result: outcome.result } : {}),
       ...(!outcome.ok
         ? {
             reason: outcome.reason,
@@ -392,10 +381,7 @@ export abstract class FlintHook extends ViewHook {
     };
 
     if (!outcome.ok) {
-      console.warn(
-        `[FlintUI] ${component}.${command} rejected: ${outcome.reason}`,
-        detail
-      );
+      console.warn(`[FlintUI] ${component}.${command} rejected: ${outcome.reason}`, detail);
     }
 
     this.el.dispatchEvent(
@@ -403,7 +389,7 @@ export abstract class FlintHook extends ViewHook {
         detail,
         bubbles: true,
         composed: true,
-      })
+      }),
     );
 
     if (typeof envelope.result_event === "string" && envelope.result_event !== "") {

@@ -23,7 +23,10 @@ export class ScrollArea extends FlintHook {
     };
   }
 
-  private scrollToCommand(payload: Record<string, unknown>, _context: CommandContext): CommandResult {
+  private scrollToCommand(
+    payload: Record<string, unknown>,
+    _context: CommandContext,
+  ): CommandResult {
     const target = payload.target;
     const x = payload.x;
     const y = payload.y;
@@ -32,7 +35,8 @@ export class ScrollArea extends FlintHook {
     if (target !== undefined && typeof target !== "string") return commandError("invalid_payload");
     if (x !== undefined && typeof x !== "number") return commandError("invalid_payload");
     if (y !== undefined && typeof y !== "number") return commandError("invalid_payload");
-    if (behavior !== undefined && typeof behavior !== "string") return commandError("invalid_payload");
+    if (behavior !== undefined && typeof behavior !== "string")
+      return commandError("invalid_payload");
 
     const viewport = this.viewport;
     if (!viewport) return commandError("unavailable");

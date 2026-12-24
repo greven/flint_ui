@@ -306,9 +306,7 @@ export class Number extends FlintHook {
   }
 
   private dispatchFinish(value: number): void {
-    this.el.dispatchEvent(
-      new CustomEvent(FINISH_EVENT, { detail: { value }, bubbles: true }),
-    );
+    this.el.dispatchEvent(new CustomEvent(FINISH_EVENT, { detail: { value }, bubbles: true }));
   }
 
   private reset(): void {

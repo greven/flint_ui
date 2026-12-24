@@ -77,10 +77,8 @@ export class DatePicker extends FlintHook {
 
   protected commands() {
     return {
-      open: (_payload: Record<string, unknown>, _context: CommandContext) =>
-        this.openCommand(),
-      close: (_payload: Record<string, unknown>, _context: CommandContext) =>
-        this.closeCommand(),
+      open: (_payload: Record<string, unknown>, _context: CommandContext) => this.openCommand(),
+      close: (_payload: Record<string, unknown>, _context: CommandContext) => this.closeCommand(),
       toggle: (_payload: Record<string, unknown>, _context: CommandContext) =>
         this.openState ? this.closeCommand() : this.openCommand(),
     };
@@ -198,7 +196,9 @@ export class DatePicker extends FlintHook {
     });
 
     this.readConfig();
-    this.overlay = new LocalStateOverlay(() => readValues(this.el.dataset.values), { equals: sameValues });
+    this.overlay = new LocalStateOverlay(() => readValues(this.el.dataset.values), {
+      equals: sameValues,
+    });
     this.serverMonth = this.el.dataset.month || undefined;
     this.bindForm();
     this.mountCalendar();

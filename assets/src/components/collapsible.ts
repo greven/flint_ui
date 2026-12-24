@@ -176,10 +176,7 @@ export class Collapsible extends FlintHook {
     if (onToggle) this.pushEvent(onToggle, payload);
   }
 
-  private setState(
-    state: CollapsibleState,
-    options: SetStateOptions = {},
-  ): CommandResult {
+  private setState(state: CollapsibleState, options: SetStateOptions = {}): CommandResult {
     const { guard = true, force = false, notify = true } = options;
     if (state === this.currentState) return { ok: true };
 
@@ -258,7 +255,6 @@ export class Collapsible extends FlintHook {
       const content = this.parts.content;
       if (content) content.style.animationName = "none";
     }
-
   }
 
   updated() {

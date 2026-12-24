@@ -212,8 +212,7 @@ class SoundEngine {
     if (persist) {
       try {
         localStorage.setItem(STORAGE_KEY, enabled ? "on" : "off");
-      } catch {
-      }
+      } catch {}
     }
 
     document.querySelectorAll<HTMLElement>("[data-sound-enable]").forEach((el) => {

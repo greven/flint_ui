@@ -70,13 +70,14 @@ export class Toaster extends FlintHook {
       return commandError("invalid_payload");
     }
 
-    const toast =
-      typeof payload.id === "string"
-        ? this.findToast(payload.id)
-        : this.newestToast();
+    const toast = typeof payload.id === "string" ? this.findToast(payload.id) : this.newestToast();
     if (!toast) return commandError("not_found");
 
-    this.dismiss(toast, typeof payload.reason === "string" ? payload.reason : "closed", context.notify);
+    this.dismiss(
+      toast,
+      typeof payload.reason === "string" ? payload.reason : "closed",
+      context.notify,
+    );
     return { ok: true };
   }
 

@@ -168,8 +168,7 @@ export class TransientNodeRegistry {
     }
 
     entries.set(key, { node, onRelease: options.onRelease });
-    if (options.append && node.parentNode !== container)
-      container.appendChild(node);
+    if (options.append && node.parentNode !== container) container.appendChild(node);
   }
 
   get(container: Element, key: string): Node | null {
@@ -212,16 +211,14 @@ export class TransientNodeRegistry {
 }
 
 function escapeSelector(value: string): string {
-  const css = (globalThis as { CSS?: { escape?: (value: string) => string } })
-    .CSS;
+  const css = (globalThis as { CSS?: { escape?: (value: string) => string } }).CSS;
   if (css?.escape) return css.escape(value);
   return value.replace(/["\\]/g, "\\$&");
 }
 
 function canFocus(element: HTMLElement): boolean {
   if (!element.isConnected) return false;
-  if (element.hasAttribute("hidden") || element.hasAttribute("inert"))
-    return false;
+  if (element.hasAttribute("hidden") || element.hasAttribute("inert")) return false;
   if (element.closest("[hidden], [inert]")) return false;
   if (element.getAttribute("aria-hidden") === "true") return false;
   if ((element as HTMLButtonElement).disabled) return false;
@@ -230,11 +227,7 @@ function canFocus(element: HTMLElement): boolean {
 
 function focusIsLost(): boolean {
   const active = document.activeElement;
-  return (
-    active === null ||
-    active === document.body ||
-    active === document.documentElement
-  );
+  return active === null || active === document.body || active === document.documentElement;
 }
 
 /**
@@ -290,19 +283,14 @@ export class FocusMemory {
       target.focus();
     }
 
-    return (
-      document.activeElement === target ||
-      target.contains(document.activeElement)
-    );
+    return document.activeElement === target || target.contains(document.activeElement);
   }
 
   clear(): void {
     this.captured = null;
   }
 
-  private resolve(
-    captured: NonNullable<FocusMemory["captured"]>,
-  ): HTMLElement | null {
+  private resolve(captured: NonNullable<FocusMemory["captured"]>): HTMLElement | null {
     if (captured.original.isConnected) return captured.original;
 
     if (captured.key) {

@@ -549,8 +549,7 @@ export class Dropdown extends FlintHook {
 
     try {
       trigger.focus();
-    } catch {
-    }
+    } catch {}
   }
 
   /** Focuses the menu surface with no active item, so a pointer open shows no hovered row. */
@@ -559,8 +558,7 @@ export class Dropdown extends FlintHook {
 
     try {
       menu.focus();
-    } catch {
-    }
+    } catch {}
   }
 
   private focusMenu(menu: HTMLElement, target: Exclude<FocusTarget, "none" | "menu">): void {
@@ -574,8 +572,7 @@ export class Dropdown extends FlintHook {
 
     try {
       menu.focus();
-    } catch {
-    }
+    } catch {}
   }
 
   // --- Menu items ---
@@ -601,8 +598,7 @@ export class Dropdown extends FlintHook {
 
     try {
       item.focus();
-    } catch {
-    }
+    } catch {}
   }
 
   private clearActive(): void {
@@ -856,8 +852,7 @@ export class Dropdown extends FlintHook {
     ) {
       try {
         trigger.focus();
-      } catch {
-      }
+      } catch {}
     }
 
     awaitAnimationsPromise(menu).then(() => {
@@ -1313,7 +1308,6 @@ export class Dropdown extends FlintHook {
     this.state = "closed";
     this.setState("closed");
 
-
     this.el.addEventListener("click", this.handleClick);
     this.el.addEventListener("pointerover", this.handlePointerOver);
     this.el.addEventListener("pointerout", this.handlePointerOut);
@@ -1342,7 +1336,6 @@ export class Dropdown extends FlintHook {
     this.positioner?.stop();
     this.positioner = null;
     this.closeAllSubmenus();
-
 
     this.el.removeEventListener("click", this.handleClick);
     this.el.removeEventListener("pointerover", this.handlePointerOver);

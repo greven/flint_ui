@@ -15,8 +15,7 @@ type HookClass = {
   prototype: { commands: (this: unknown) => Record<string, unknown> };
 };
 
-const hookClass = (hook: string) =>
-  hooks[hook as keyof typeof hooks] as unknown as HookClass;
+const hookClass = (hook: string) => hooks[hook as keyof typeof hooks] as unknown as HookClass;
 
 describe("behavior contracts", () => {
   for (const [name, contract] of Object.entries(contracts)) {

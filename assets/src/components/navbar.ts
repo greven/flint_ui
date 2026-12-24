@@ -29,9 +29,7 @@ export class Navbar extends FlintHook {
   private hoverCloseMenu: HTMLElement | null = null;
 
   private get disabled(): boolean {
-    return (
-      this.el.hasAttribute("data-disabled") || this.el.hasAttribute("inert")
-    );
+    return this.el.hasAttribute("data-disabled") || this.el.hasAttribute("inert");
   }
 
   private get fadable(): boolean {
@@ -48,10 +46,7 @@ export class Navbar extends FlintHook {
 
   private list(): HTMLElement | null {
     for (const child of Array.from(this.el.children)) {
-      if (
-        child instanceof HTMLElement &&
-        child.getAttribute("data-part") === "list"
-      ) {
+      if (child instanceof HTMLElement && child.getAttribute("data-part") === "list") {
         return child;
       }
     }
@@ -60,9 +55,7 @@ export class Navbar extends FlintHook {
   }
 
   private openMenus(): HTMLElement[] {
-    return Array.from(
-      this.el.querySelectorAll<HTMLElement>(OPEN_MENU_SELECTOR),
-    );
+    return Array.from(this.el.querySelectorAll<HTMLElement>(OPEN_MENU_SELECTOR));
   }
 
   private menuTrigger(menu: HTMLElement): HTMLElement | null {
@@ -87,11 +80,7 @@ export class Navbar extends FlintHook {
     const controls: HTMLElement[] = [];
 
     for (const child of Array.from(list.children)) {
-      if (
-        !(child instanceof HTMLElement) ||
-        child.hasAttribute("data-disabled")
-      )
-        continue;
+      if (!(child instanceof HTMLElement) || child.hasAttribute("data-disabled")) continue;
 
       const element = child.getAttribute("data-element");
       const selector =
@@ -104,18 +93,13 @@ export class Navbar extends FlintHook {
       if (!selector) continue;
 
       const control = child.querySelector<HTMLElement>(selector);
-      if (control?.matches("a[href], button:not([disabled])"))
-        controls.push(control);
+      if (control?.matches("a[href], button:not([disabled])")) controls.push(control);
     }
 
     return controls;
   }
 
-  private nextControl(
-    controls: HTMLElement[],
-    index: number,
-    key: string,
-  ): HTMLElement | null {
+  private nextControl(controls: HTMLElement[], index: number, key: string): HTMLElement | null {
     if (key === "Home") return controls[0] ?? null;
     if (key === "End") return controls[controls.length - 1] ?? null;
 
@@ -150,12 +134,7 @@ export class Navbar extends FlintHook {
     const align = this.menuAlign(menu);
     let entry = this.positioners.get(menu);
 
-    if (
-      !entry ||
-      entry.trigger !== trigger ||
-      entry.content !== content ||
-      entry.align !== align
-    ) {
+    if (!entry || entry.trigger !== trigger || entry.content !== content || entry.align !== align) {
       entry?.positioner.stop();
 
       entry = {
@@ -224,8 +203,7 @@ export class Navbar extends FlintHook {
   }
 
   private clearHoverCloseTimer(): void {
-    if (this.hoverCloseTimer !== null)
-      window.clearTimeout(this.hoverCloseTimer);
+    if (this.hoverCloseTimer !== null) window.clearTimeout(this.hoverCloseTimer);
 
     this.hoverCloseTimer = null;
     this.hoverCloseMenu = null;
@@ -277,12 +255,7 @@ export class Navbar extends FlintHook {
     if (!(target instanceof Element)) return;
 
     const menu = target.closest<HTMLElement>(MENU_SELECTOR);
-    if (
-      !menu ||
-      !this.el.contains(menu) ||
-      !menu.hasAttribute("data-open-on-hover")
-    )
-      return;
+    if (!menu || !this.el.contains(menu) || !menu.hasAttribute("data-open-on-hover")) return;
 
     const related = event.relatedTarget;
     if (related instanceof Node && menu.contains(related)) return;
@@ -327,11 +300,7 @@ export class Navbar extends FlintHook {
     this.boundList = list;
   }
 
-  private setRuntimeAttribute(
-    element: HTMLElement,
-    name: string,
-    enabled: boolean,
-  ): void {
+  private setRuntimeAttribute(element: HTMLElement, name: string, enabled: boolean): void {
     if (enabled) {
       this.js().setAttribute(element, name, "");
     } else {
@@ -397,9 +366,8 @@ export class Navbar extends FlintHook {
 
       const focused = document.activeElement;
       const owning =
-        open.find(
-          (menu) => focused instanceof Node && menu.contains(focused),
-        ) ?? open[open.length - 1];
+        open.find((menu) => focused instanceof Node && menu.contains(focused)) ??
+        open[open.length - 1];
 
       if (owning) this.closeMenu(owning, true);
       return;
@@ -503,11 +471,7 @@ export class Navbar extends FlintHook {
     this.el.addEventListener("pointerover", this.handlePointerOver);
     this.el.addEventListener("pointerout", this.handlePointerOut);
     this.el.addEventListener("fl:collapsible:change", this.handleMenuChange);
-    document.addEventListener(
-      "pointerdown",
-      this.handleOutsidePointerDown,
-      true,
-    );
+    document.addEventListener("pointerdown", this.handleOutsidePointerDown, true);
     document.addEventListener("phx:page-loading-start", this.handlePageLoading);
 
     this.syncList();
@@ -529,16 +493,14 @@ export class Navbar extends FlintHook {
     this.syncFade();
 
     for (const menu of Array.from(this.hoverOpened)) {
-      if (!menu.isConnected || !this.el.contains(menu))
-        this.hoverOpened.delete(menu);
+      if (!menu.isConnected || !this.el.contains(menu)) this.hoverOpened.delete(menu);
     }
 
     if (this.disabled) {
       this.resetHover();
       this.closeMenus(false);
 
-      for (const menu of Array.from(this.positioners.keys()))
-        this.hideMenu(menu);
+      for (const menu of Array.from(this.positioners.keys())) this.hideMenu(menu);
 
       this.restoreClosingMenus();
       return;
@@ -566,15 +528,8 @@ export class Navbar extends FlintHook {
     this.el.removeEventListener("pointerover", this.handlePointerOver);
     this.el.removeEventListener("pointerout", this.handlePointerOut);
     this.el.removeEventListener("fl:collapsible:change", this.handleMenuChange);
-    document.removeEventListener(
-      "pointerdown",
-      this.handleOutsidePointerDown,
-      true,
-    );
-    document.removeEventListener(
-      "phx:page-loading-start",
-      this.handlePageLoading,
-    );
+    document.removeEventListener("pointerdown", this.handleOutsidePointerDown, true);
+    document.removeEventListener("phx:page-loading-start", this.handlePageLoading);
 
     this.boundList?.removeEventListener("scroll", this.handleListScroll);
     this.resizeObserver?.disconnect();
