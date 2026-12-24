@@ -71,9 +71,11 @@ defmodule FlintUI.Registry.NavlistGroup do
         values: ~w(sm lg),
         rules: [
           %{
-            selector:
-              ~s|[data-element="navlist"][data-size="{value}"] [{marker}][data-variant="nav"] > [data-part="row"] > :is([data-part="trigger"],
-              [data-part="header"])|,
+            selector: [
+              ~s|[data-element="navlist"][data-size="{value}"] [{marker}][data-variant="nav"]|,
+              ~s|> [data-part="row"]|,
+              ~s|> :is([data-part="trigger"], [data-part="header"])|
+            ],
             declarations: [
               {"min-block-size", "var(--fl-control-height-sm)"},
               {"gap", "var(--fl-control-gap-xs)"},

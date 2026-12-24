@@ -154,10 +154,12 @@ defmodule FlintUI.Registry.Navbar do
         values: ~w(xs sm lg xl),
         rules: [
           %{
-            selector:
-              ~s|[{marker}][data-size="{value}"] :is([data-element="navbar_item"] > [data-part="content"],
-              [data-element="navbar_menu"] > [data-part="trigger"],
-              [data-element="navbar_menu_item"] > [data-part="content"])|,
+            selector: [
+              ~s|[{marker}][data-size="{value}"]|,
+              ~s|:is([data-element="navbar_item"] > [data-part="content"],|,
+              ~s|[data-element="navbar_menu"] > [data-part="trigger"],|,
+              ~s|[data-element="navbar_menu_item"] > [data-part="content"])|
+            ],
             declarations: [
               {"min-block-size", "var(--fl-control-height-{value})"},
               {"padding-inline", "var(--__fl-navbar-item-padding-inline)"},
@@ -177,9 +179,11 @@ defmodule FlintUI.Registry.Navbar do
         values: ~w(xs sm lg xl),
         rules: [
           %{
-            selector:
-              ~s|[{marker}][data-size="{value}"] :is([data-element="navbar_item"] > [data-part="content"],
-              [data-element="navbar_menu_item"] > [data-part="content"])|,
+            selector: [
+              ~s|[{marker}][data-size="{value}"]|,
+              ~s|:is([data-element="navbar_item"] > [data-part="content"],|,
+              ~s|[data-element="navbar_menu_item"] > [data-part="content"])|
+            ],
             declarations: [{"gap", "var(--fl-control-gap-{value})"}]
           }
         ],
@@ -205,9 +209,11 @@ defmodule FlintUI.Registry.Navbar do
         values: ~w(xs sm lg xl),
         rules: [
           %{
-            selector: ~s|[{marker}][data-size="{value}"] :is([data-element="navbar_item"],
-              [data-element="navbar_menu"],
-              [data-element="navbar_menu_item"]) [data-element="icon"]|,
+            selector: [
+              ~s|[{marker}][data-size="{value}"]|,
+              ~s|:is([data-element="navbar_item"], [data-element="navbar_menu"],|,
+              ~s|[data-element="navbar_menu_item"]) [data-element="icon"]|
+            ],
             declarations: [{"--fl-icon-size", "var(--fl-control-icon-{value})"}]
           }
         ]

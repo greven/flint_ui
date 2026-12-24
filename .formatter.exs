@@ -7,6 +7,9 @@
   inputs: [
     "{mix,.formatter}.exs",
     "{config,lib,test}/**/*.{ex,exs,heex}",
+    "integration_test/mix.exs",
+    "integration_test/.formatter.exs",
+    "integration_test/{config,lib,test}/**/*.{ex,exs,heex}",
     "docs/mix.exs",
     "docs/{config,lib,test}/**/*.{ex,exs,heex}"
   ]

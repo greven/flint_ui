@@ -11,7 +11,10 @@ defmodule FlintUI.Registry.Block do
 
   Rule templates use `{value}` as the placeholder for the current value and
   `{marker}` for the owner's marker attribute, in both the selector and the
-  declaration values. `overrides` replaces or adds declarations for specific
+  declaration values. A selector can be a string or a list of segments; list
+  segments are trimmed and joined with one space before rendering, so long
+  selectors can be split across source lines without embedding newlines in the
+  generated CSS. `overrides` replaces or adds declarations for specific
   values, for scales that are not uniform (the field's text size step, or
   `radius="none"` mapping to `0`); an override value of `nil` omits the
   declaration for that value.
@@ -35,9 +38,11 @@ defmodule FlintUI.Registry.Block do
   @enforce_keys [:prop, :values, :rules]
   defstruct [:prop, :values, :rules, :label, media: %{}, reverse: false, overrides: %{}]
 
+  @type selector :: String.t() | [String.t()]
+
   @typedoc "One rule template: a selector and its declarations, both templated."
   @type rule :: %{
-          required(:selector) => String.t(),
+          required(:selector) => selector(),
           required(:declarations) => [{String.t(), String.t()}],
           optional(:cumulative) => boolean(),
           optional(:overrides) => %{optional(String.t()) => [{String.t(), String.t() | nil}]}
@@ -58,14 +63,23 @@ defmodule FlintUI.Registry.Block do
     block = struct!(__MODULE__, fields)
 
     Enum.each(block.rules, fn rule ->
-      unless is_binary(rule[:selector]) and is_list(rule[:declarations]) do
+      unless valid_selector?(rule[:selector]) and is_list(rule[:declarations]) do
         raise ArgumentError,
-              "block rules need a :selector and :declarations, got: #{inspect(rule)}"
+              "block rules need a :selector string or non-empty list of strings, and :declarations, got: #{inspect(rule)}"
       end
     end)
 
     block
   end
+
+  defp valid_selector?(selector) when is_binary(selector), do: true
+
+  defp valid_selector?(selector) when is_list(selector) do
+    selector != [] and
+      Enum.all?(selector, &(is_binary(&1) and String.trim(&1) != ""))
+  end
+
+  defp valid_selector?(_selector), do: false
 
   @doc "The control size scale: composition vars resolved from the control size tokens."
   def control_size do

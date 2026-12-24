@@ -25,6 +25,43 @@ defmodule FlintUI.CSSBlocksTest do
     assert css =~ "--_height: var(--fl-control-height-md);"
   end
 
+  test "selector segments are trimmed and joined before placeholder expansion" do
+    block =
+      Block.new(
+        prop: :size,
+        values: ~w(sm),
+        rules: [
+          %{
+            selector: [
+              "  [{marker}][data-size=\"{value}\"]  ",
+              "> [data-part=\"row\"]",
+              ":is([data-part=\"outer_prefix\"], [data-part=\"outer_suffix\"])"
+            ],
+            declarations: [{"display", "flex"}]
+          }
+        ]
+      )
+
+    css = CSSBlocks.render_block(block, "data-control")
+
+    assert css =~
+             ~s|[data-control][data-size="sm"] > [data-part="row"] :is([data-part="outer_prefix"], [data-part="outer_suffix"]) {|
+
+    assert css =~ "display: flex;"
+  end
+
+  test "selector segment lists must contain non-blank strings" do
+    for selector <- [[], [" "], ["[data-root]", 1]] do
+      assert_raise ArgumentError, ~r/:selector/, fn ->
+        Block.new(
+          prop: :size,
+          values: ~w(sm),
+          rules: [%{selector: selector, declarations: []}]
+        )
+      end
+    end
+  end
+
   test "renders every rule template for each value" do
     css = CSSBlocks.render_block(Block.field_size(), "data-field")
 

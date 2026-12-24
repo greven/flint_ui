@@ -177,9 +177,13 @@ defmodule FlintUI.Registry.CopyButton do
         values: ~w(xs sm md lg xl),
         rules: [
           %{
-            selector:
-              ~s|[{marker}][data-copy_button][data-size="{value}"] > [data-part="states"] > :is([data-part="copy_state"],
-              [data-part="success_state"], [data-part="error_state"])|,
+            selector: [
+              ~s|[{marker}][data-copy_button][data-size="{value}"]|,
+              ~s|> [data-part="states"]|,
+              ~s|> :is([data-part="copy_state"],|,
+              ~s|[data-part="success_state"],|,
+              ~s|[data-part="error_state"])|
+            ],
             declarations: [{"gap", "var(--fl-control-gap-{value})"}]
           }
         ]

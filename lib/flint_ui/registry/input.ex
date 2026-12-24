@@ -75,9 +75,12 @@ defmodule FlintUI.Registry.Input do
             ]
           },
           %{
-            selector:
-              ~s|[{marker}][data-size="{value}"][data-input] > [data-part="row"] > :is([data-part="outer_prefix"],
-              [data-part="outer_suffix"])|,
+            selector: [
+              ~s|[{marker}][data-size="{value}"][data-input]|,
+              ~s|> [data-part="row"]|,
+              ~s|> :is([data-part="outer_prefix"],|,
+              ~s|[data-part="outer_suffix"])|
+            ],
             declarations: [
               {"--_input-addon-padding", "var(--fl-field-padding-x-{value})"},
               {"min-block-size", "var(--fl-control-height-{value})"},

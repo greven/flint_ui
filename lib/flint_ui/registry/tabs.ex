@@ -107,9 +107,11 @@ defmodule FlintUI.Registry.Tabs do
             ]
           },
           %{
-            selector:
-              ~s|[{marker}][data-size="{value}"] > [data-part="tablist"] > [data-part="tab"][data-tabs-tab] > :is([data-element="icon"],
-              [data-element="loading"])|,
+            selector: [
+              ~s|[{marker}][data-size="{value}"]|,
+              ~s|> [data-part="tablist"] > [data-part="tab"][data-tabs-tab]|,
+              ~s|> :is([data-element="icon"], [data-element="loading"])|
+            ],
             declarations: [{"--fl-icon-size", "var(--fl-control-icon-{value})"}]
           }
         ]

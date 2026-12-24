@@ -59,6 +59,7 @@ defmodule FlintUI.MixProject do
   defp aliases do
     [
       setup: ["deps.get", "assets.setup", "assets.build"],
+      "test.integration": ["cmd --cd integration_test mix test"],
       "assets.setup": ["cmd npm install --prefix assets"],
       "assets.build": ["flint.jit", "flint.gen.contracts", "cmd npm run build --prefix assets"],
       "assets.watch": ["cmd npm start --prefix assets"],

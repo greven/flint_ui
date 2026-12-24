@@ -9,7 +9,9 @@ defmodule FlintUI.CSSBlocks do
   hand-written rules they replace.
 
   Rule templates use `{value}` for the current prop value and `{marker}` for
-  the owner's marker attribute (such as `data-control`). `{value+N}` and
+  the owner's marker attribute (such as `data-control`). Selectors may be
+  strings or lists of segments; list segments are trimmed and joined with one
+  space before placeholder expansion. `{value+N}` and
   `{value-N}` expand to the numeric value offset by N, for scales whose
   multipliers step with the value. Selectors may also use `{values_from}` for
   the cumulative attribute list of the remaining values, and a rule with
@@ -88,7 +90,10 @@ defmodule FlintUI.CSSBlocks do
   end
 
   defp render_rule(rule, block, marker, value, index, pad) do
-    template = String.replace(rule.selector, "{marker}", marker)
+    template =
+      rule.selector
+      |> selector_template()
+      |> String.replace("{marker}", marker)
 
     selector =
       if rule[:cumulative] do
@@ -119,6 +124,14 @@ defmodule FlintUI.CSSBlocks do
       |> Enum.join("\n")
 
     "#{pad}#{selector} {\n#{body}\n#{pad}}"
+  end
+
+  defp selector_template(selector) when is_binary(selector), do: selector
+
+  defp selector_template(selector) when is_list(selector) do
+    selector
+    |> Enum.map(&String.trim/1)
+    |> Enum.join(" ")
   end
 
   # The attribute selectors of every value from `index` to the end of the

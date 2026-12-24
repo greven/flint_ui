@@ -255,17 +255,23 @@ defmodule FlintUI.Registry.Header do
             overrides: %{"xl" => [{"animation", nil}]}
           },
           %{
-            selector: ~s|[{marker}]:is({values_from}) > [data-part="bar"] > :is([data-part="nav"],
-              [data-part="mobile"]) [data-element="navbar"] > [data-part="list"]|,
+            selector: [
+              ~s|[{marker}]:is({values_from}) > [data-part="bar"]|,
+              ~s|> :is([data-part="nav"], [data-part="mobile"])|,
+              ~s|[data-element="navbar"] > [data-part="list"]|
+            ],
             declarations: [
               {"flex-direction", "column"},
               {"align-items", "stretch"}
             ]
           },
           %{
-            selector: ~s|[{marker}]:is({values_from}) > [data-part="bar"] > :is([data-part="nav"],
-              [data-part="mobile"]) :is([data-element="navbar_item"] > [data-part="content"],
-              [data-element="navbar_menu"] > [data-part="trigger"])|,
+            selector: [
+              ~s|[{marker}]:is({values_from}) > [data-part="bar"]|,
+              ~s|> :is([data-part="nav"], [data-part="mobile"])|,
+              ~s|:is([data-element="navbar_item"] > [data-part="content"],|,
+              ~s|[data-element="navbar_menu"] > [data-part="trigger"])|
+            ],
             declarations: [
               {"inline-size", "100%"},
               {"justify-content", "flex-start"}
