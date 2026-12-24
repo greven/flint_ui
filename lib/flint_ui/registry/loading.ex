@@ -43,8 +43,9 @@ defmodule FlintUI.Registry.Loading do
           ],
           default: "inherit",
           allow_custom: true,
-          doc:
-            "The theme color of the indicator, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent. `inherit` follows the surrounding `currentColor`."
+          doc: "The theme color of the indicator, a palette hue such as `pink` or `cyan`,
+            or a raw CSS color such as `#1D72FE` for a one-off accent.
+            `inherit` follows the surrounding `currentColor`."
         ),
         Prop.new(
           name: :size,

@@ -30,7 +30,8 @@ defmodule FlintUI.Registry.Avatar do
           values: ["none", "xs", "sm", "md", "lg", "xl"],
           default: "none",
           doc:
-            "The corner radius, from `none` for square corners to `xl`, following the shared radius scale. Only applies to `shape=\"square\"`; the default circle stays round."
+            "The corner radius, from `none` for square corners to `xl`, following the shared radius scale.
+            Only applies to `shape=\"square\"`; the default circle stays round."
         ),
         Prop.new(
           name: :shape,
@@ -44,7 +45,9 @@ defmodule FlintUI.Registry.Avatar do
           default: "neutral",
           allow_custom: true,
           doc:
-            "The fallback fill, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent. Pass `initials` to derive a stable color from `alt`; initials keep a white label unless white falls below 3:1 on that fill."
+            "The fallback fill, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE`
+            for a one-off accent. Pass `initials` to derive a stable color from `alt`;
+            initials keep a white label unless white falls below 3:1 on that fill."
         )
       ],
       content_attrs: [
@@ -52,8 +55,8 @@ defmodule FlintUI.Registry.Avatar do
           name: :fallback_icon,
           type: :string,
           default: "fl-icon-user",
-          doc:
-            "The icon class used when neither `alt` nor `text` is available for the fallback. Defaults to the `user` semantic alias; set it to `nil` to render an empty fallback."
+          doc: "The icon class used when neither `alt` nor `text` is available for the fallback.
+            Defaults to the `user` semantic alias; set it to `nil` to render an empty fallback."
         )
       ],
       vars: [

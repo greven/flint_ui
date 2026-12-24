@@ -64,6 +64,32 @@ defmodule FlintUI.Base.ToggleGroup do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior,
+    hook: "FlintUI.ToggleGroup",
+    commands: [
+      set: [
+        doc:
+          "Sets the selected value or values. Rejects disabled groups and unknown or disabled options.",
+        payload:
+          "`value` string for single groups or `values` list of strings for multiple groups.",
+        result: "`value` scalar for single groups or list for multiple groups.",
+        helper: :set_toggle_group,
+        generate: false
+      ]
+    ],
+    events: [
+      change: [
+        name: "fl:toggle-group:change",
+        source: :client,
+        doc:
+          "Dispatched on the root after a user change. The detail is a map with `id`, `value`, and `previous`,
+          `value` is a string in single mode and a list in multiple mode."
+      ]
+    ],
+    server_callbacks: [
+      on_change: [payload: [:id, :value]]
+    ]
+
   @flint_schema [
     parts: [
       root: [
@@ -217,8 +243,8 @@ defmodule FlintUI.Base.ToggleGroup do
       },
       %Meta.Keyboard{
         keys: "Arrow keys",
-        description:
-          "Move focus to the next or previous enabled option on the orientation axis. Single mode also selects the focused option."
+        description: "Move focus to the next or previous enabled option on the orientation axis.
+          Single mode also selects the focused option."
       },
       %Meta.Keyboard{
         keys: "Home / End",
@@ -226,32 +252,6 @@ defmodule FlintUI.Base.ToggleGroup do
           "Move focus to the first or last enabled option. Single mode also selects it."
       },
       %Meta.Keyboard{keys: "Space / Enter", description: "Presses the focused option."}
-    ]
-  end
-
-  @impl true
-  def commands do
-    [
-      %Meta.Command{
-        name: "set",
-        doc:
-          "Sets the selected value or values. Rejects disabled groups and unknown or disabled options.",
-        payload:
-          "`value` string for single groups or `values` list of strings for multiple groups.",
-        result: "`value` scalar for single groups or list for multiple groups."
-      }
-    ]
-  end
-
-  @impl true
-  def events do
-    [
-      %Meta.Event{
-        name: "fl:toggle-group:change",
-        source: :client,
-        doc:
-          "Dispatched on the root after a user change. The detail is a map with `id`, `value`, and `previous`; `value` is a string in single mode and a list in multiple mode."
-      }
     ]
   end
 
@@ -268,23 +268,24 @@ defmodule FlintUI.Base.ToggleGroup do
     form = rest_attr(rest, :form)
 
     %{
-      root: %{
-        "id" => Map.get(assigns, :id) || FlintUI.API.use_id("fl-toggle-group"),
-        "phx-hook" => "FlintUI.ToggleGroup",
-        "data-element" => "toggle_group",
-        "data-part" => "root",
-        "data-multiple" => multiple,
-        "data-value" => if(not multiple, do: List.first(values)),
-        "data-values" => if(multiple, do: JSON.encode!(values)),
-        "data-orientation" => Map.get(assigns, :orientation, "horizontal"),
-        "data-loop" => to_string(Map.get(assigns, :loop, true)),
-        "data-disabled" => Map.get(assigns, :disabled, false),
-        "data-on-change" => Map.get(assigns, :on_change),
-        "data-name" => form_name,
-        "data-form" => form,
-        "role" => root_role(multiple, Map.get(assigns, :label)),
-        "aria-label" => Map.get(assigns, :label)
-      },
+      root:
+        %{
+          "id" => Map.get(assigns, :id) || FlintUI.API.use_id("fl-toggle-group"),
+          "phx-hook" => hook_name(),
+          "data-element" => "toggle_group",
+          "data-part" => "root",
+          "data-multiple" => multiple,
+          "data-value" => if(not multiple, do: List.first(values)),
+          "data-values" => if(multiple, do: JSON.encode!(values)),
+          "data-orientation" => Map.get(assigns, :orientation, "horizontal"),
+          "data-loop" => to_string(Map.get(assigns, :loop, true)),
+          "data-disabled" => Map.get(assigns, :disabled, false),
+          "data-name" => form_name,
+          "data-form" => form,
+          "role" => root_role(multiple, Map.get(assigns, :label)),
+          "aria-label" => Map.get(assigns, :label)
+        }
+        |> Map.merge(server_callback_attrs(assigns)),
       item:
         Map.new(items, fn item ->
           value = to_string(item.value)
@@ -405,8 +406,8 @@ defmodule FlintUI.Base.ToggleGroup do
         name: :name,
         type: :any,
         default: nil,
-        doc:
-          "The form parameter name. Single mode submits one value; multiple mode appends `[]` and submits a list."
+        doc: "The form parameter name. Single mode submits one value,
+          multiple mode appends `[]` and submits a list."
       },
       %{
         name: :multiple,
@@ -437,16 +438,16 @@ defmodule FlintUI.Base.ToggleGroup do
         name: :on_change,
         type: :string,
         default: nil,
-        doc:
-          "The server event pushed when the user changes the selection. It receives a map with the component's `id` and the new `value`."
+        doc: "The server event pushed when the user changes the selection.
+          It receives a map with the component's `id` and the new `value`."
       },
       %{name: :class, type: :any, default: nil, doc: "Additional classes for the group root."},
       %{
         name: :rest,
         type: :global,
         include: ~w(form),
-        doc:
-          "Additional HTML and LiveView attributes, rendered on the group root. A `form` attribute is forwarded to the hidden inputs."
+        doc: "Additional HTML and LiveView attributes, rendered on the group root. A `form`
+          attribute is forwarded to the hidden inputs."
       }
     ],
     slots: [
@@ -465,8 +466,8 @@ defmodule FlintUI.Base.ToggleGroup do
           %{
             name: :icon,
             type: :string,
-            doc:
-              "An icon name rendered before the label. The icon is decorative; use `aria_label` when the option has no text."
+            doc: "An icon name rendered before the label. The icon is decorative; use `aria_label`
+              when the option has no text."
           },
           %{
             name: :aria_label,

@@ -113,7 +113,8 @@ defmodule FlintUI.Base.Group do
         name: :rest,
         type: :global,
         doc:
-          "Additional HTML attributes. If you pass `role=\"toolbar\"`, also pass `aria-orientation` and provide the expected keyboard interaction."
+          "Additional HTML attributes. If you pass `role=\"toolbar\"`, also pass `aria-orientation`
+          and provide the expected keyboard interaction."
       }
     ],
     slots: [

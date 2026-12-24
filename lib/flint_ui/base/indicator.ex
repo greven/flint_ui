@@ -59,13 +59,15 @@ defmodule FlintUI.Base.Indicator do
           name: "[data-part]",
           value: "badge",
           doc:
-            "The positioning wrapper around the nested badge. The nested badge keeps `data-element=\"badge\"` and `data-part=\"root\"`."
+            "The positioning wrapper around the nested badge. The nested badge keeps `data-element=\"badge\"`
+            and `data-part=\"root\"`."
         },
         %{
           name: "[data-dot]",
           value: "boolean",
           doc:
-            "Present on the nested badge when `label` is empty. The theme renders it as a compact dot instead of a full badge."
+            "Present on the nested badge when `label` is empty. The theme renders it as a compact
+            dot instead of a full badge."
         }
       ]
     ]
@@ -119,7 +121,8 @@ defmodule FlintUI.Base.Indicator do
         type: :string,
         default: nil,
         doc:
-          "An accessible name for the badge. When set, the badge is exposed to assistive technology; otherwise it is decorative."
+          "An accessible name for the badge. When set, the badge is exposed to assistive technology,
+          otherwise it is decorative."
       },
       %{
         name: :status,
@@ -131,8 +134,8 @@ defmodule FlintUI.Base.Indicator do
       %{
         name: :rest,
         type: :global,
-        doc:
-          "Additional HTML attributes. The root is a passive container, so pass any accessible name to the anchor instead."
+        doc: "Additional HTML attributes. The root is a passive container, so pass any accessible
+          name to the anchor instead."
       }
     ],
     slots: [

@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetScrollLock } from "../lib/scroll-lock";
 import { dispatchCommand } from "../lib/core";
+import { contracts } from "../contracts.gen";
+import { hooks } from "../hooks";
 import { Modal } from "./modal";
 
 interface SetupOptions {
@@ -92,7 +94,6 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 function click(element: HTMLElement) {
   element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
 }
-
 
 function escape(element: HTMLElement) {
   return element.dispatchEvent(new Event("cancel", { cancelable: true, bubbles: true }));
@@ -396,5 +397,17 @@ describe("Modal hook", () => {
 
     expect(document.documentElement.style.overflow).toBe("");
     expect(el.hasAttribute("open")).toBe(false);
+  });
+});
+
+describe("behavior contract", () => {
+  it("matches the generated Elixir contract", () => {
+    const { hook } = setup();
+    const table = (hook as unknown as { commands: () => Record<string, unknown> }).commands();
+
+    expect(Modal.component).toBe(contracts.modal.component);
+    expect(Object.keys(table).sort()).toEqual([...contracts.modal.commands].sort());
+    expect(hooks).toHaveProperty(contracts.modal.hook);
+    expect(hooks[contracts.modal.hook as keyof typeof hooks]).toBe(Modal);
   });
 });

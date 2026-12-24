@@ -22,8 +22,8 @@ defmodule FlintUI.Registry.Tabs do
         Var.new(
           name: "--fl-tabs-text",
           default: "var(--fl-color-text)",
-          doc:
-            "The active label color for the segmented and minimal variants. The outlined variant always keeps the label on the foreground text color."
+          doc: "The active label color for the segmented and minimal variants.
+            The outlined variant always keeps the label on the foreground text color."
         ),
         Var.new(
           name: "--fl-tabs-surface",
@@ -33,8 +33,8 @@ defmodule FlintUI.Registry.Tabs do
         Var.new(
           name: "--fl-tabs-gap",
           default: "var(--fl-spacing-xs)",
-          doc:
-            "The distance between triggers. Raise it for composed triggers such as buttons, which bring their own padding and border. The segmented variant defaults it to `2px`."
+          doc: "The distance between triggers. Raise it for composed triggers such as buttons,
+            which bring their own padding and border. The segmented variant defaults it to `2px`."
         ),
         Var.new(
           name: "--fl-tabs-content-gap",
@@ -60,7 +60,8 @@ defmodule FlintUI.Registry.Tabs do
           default: "neutral",
           allow_custom: true,
           doc:
-            "The theme color the active state is built from, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent."
+            "The theme color the active state is built from, a palette hue such as `pink` or `cyan`,
+            or a raw CSS color such as `#1D72FE` for a one-off accent."
         ),
         Prop.new(
           name: :size,
@@ -72,15 +73,15 @@ defmodule FlintUI.Registry.Tabs do
           name: :grow,
           values: [true, false],
           default: false,
-          doc:
-            "Whether the tabs share the available width. Horizontal only. Ignored when `scrollable` or `fadable` is set."
+          doc: "Whether the tabs share the available width. Horizontal only.
+            Ignored when `scrollable` or `fadable` is set."
         ),
         Prop.new(
           name: :justify,
           values: ["start", "center", "end", "between"],
           default: "start",
-          doc:
-            "Where the tabs sit in a horizontal tab list. `between` uses space-between. Ignored when `grow` fills the row."
+          doc: "Where the tabs sit in a horizontal tab list. `between` uses space-between.
+            Ignored when `grow` fills the row."
         )
       ]
     }
@@ -107,7 +108,8 @@ defmodule FlintUI.Registry.Tabs do
           },
           %{
             selector:
-              ~s|[{marker}][data-size="{value}"] > [data-part="tablist"] > [data-part="tab"][data-tabs-tab] > :is([data-element="icon"], [data-element="loading"])|,
+              ~s|[{marker}][data-size="{value}"] > [data-part="tablist"] > [data-part="tab"][data-tabs-tab] > :is([data-element="icon"],
+              [data-element="loading"])|,
             declarations: [{"--fl-icon-size", "var(--fl-control-icon-{value})"}]
           }
         ]

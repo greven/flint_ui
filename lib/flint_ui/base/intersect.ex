@@ -92,6 +92,20 @@ defmodule FlintUI.Base.Intersect do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior,
+    hook: "FlintUI.Intersect",
+    events: [
+      change: [
+        source: :client,
+        doc:
+          "Dispatched on the root whenever the intersection state changes. Bubbles up the DOM. The event `detail`
+          is a map with `intersecting` and `ratio`."
+      ]
+    ],
+    server_callbacks: [
+      on_intersect: [payload: [:id, :intersecting, :ratio]]
+    ]
+
   @flint_schema [
     parts: [
       root: [
@@ -183,34 +197,23 @@ defmodule FlintUI.Base.Intersect do
   end
 
   @impl true
-  def events do
-    [
-      %Meta.Event{
-        name: "fl:intersect:change",
-        source: :client,
-        doc:
-          "Dispatched on the root whenever the intersection state changes. Bubbles up the DOM. The event `detail` is a map with `intersecting` and `ratio`."
-      }
-    ]
-  end
-
-  @impl true
   def build_attrs(assigns) do
     reject_viewport_bindings!(Map.get(assigns, :rest))
 
     %{
-      root: %{
-        "id" => assigns.id,
-        "phx-hook" => if(assigns.disabled, do: nil, else: "FlintUI.Intersect"),
-        "data-element" => "intersect",
-        "data-part" => "root",
-        "data-threshold" => assigns.threshold,
-        "data-root" => assigns.root,
-        "data-root-margin" => assigns.root_margin,
-        "data-once" => assigns.once,
-        "data-on-intersect" => assigns.on_intersect,
-        "data-disabled" => assigns.disabled
-      }
+      root:
+        %{
+          "id" => assigns.id,
+          "phx-hook" => if(assigns.disabled, do: nil, else: hook_name()),
+          "data-element" => "intersect",
+          "data-part" => "root",
+          "data-threshold" => assigns.threshold,
+          "data-root" => assigns.root,
+          "data-root-margin" => assigns.root_margin,
+          "data-once" => assigns.once,
+          "data-disabled" => assigns.disabled
+        }
+        |> Map.merge(server_callback_attrs(assigns))
     }
   end
 
@@ -260,8 +263,8 @@ defmodule FlintUI.Base.Intersect do
         name: :on_intersect,
         type: :string,
         default: nil,
-        doc:
-          "The server event pushed when the intersection state changes. The payload has the element `id`, `intersecting`, and `ratio`."
+        doc: "The server event pushed when the intersection state changes. The payload has the
+          element `id`, `intersecting`, and `ratio`."
       },
       %{
         name: :disabled,

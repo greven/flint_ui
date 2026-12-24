@@ -19,7 +19,8 @@ defmodule FlintUI.Registry.CloseButton do
           default: "fl-icon-close",
           fills_content: true,
           doc:
-            "The close icon class. The styled wrapper renders it unless the default slot supplies replacement content. Defaults to the `close` semantic alias."
+            "The close icon class. The styled wrapper renders it unless the default slot supplies replacement content.
+            Defaults to the `close` semantic alias."
         )
       ],
       props: [

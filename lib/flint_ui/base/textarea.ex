@@ -124,8 +124,8 @@ defmodule FlintUI.Base.Textarea do
         %{
           name: "[data-part]",
           value: "hint",
-          doc:
-            "Hint text shown inline after the label and sublabel. It stays inside the label, so it is announced with the control's name."
+          doc: "Hint text shown inline after the label and sublabel. It stays inside the label,
+            so it is announced with the control's name."
         }
       ],
       description: [
@@ -315,8 +315,8 @@ defmodule FlintUI.Base.Textarea do
         name: :errors,
         type: :list,
         default: [],
-        doc:
-          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+        doc: "Error messages, as translated strings or raw `{message, options}` tuples.
+          A field's own errors are used when `field` is given."
       },
       %{
         name: :description,
@@ -329,8 +329,8 @@ defmodule FlintUI.Base.Textarea do
         name: :hint,
         type: :string,
         default: nil,
-        doc:
-          "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the control's name."
+        doc: "Hint text shown inline after the label and sublabel, at the end of the label row.
+          It is announced with the control's name."
       },
       %{
         name: :help,

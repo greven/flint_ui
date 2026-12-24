@@ -18,8 +18,8 @@ defmodule FlintUI.Registry.ProgressGroup do
           name: :size,
           values: ["xs", "sm", "md", "lg", "xl"],
           default: "md",
-          doc:
-            "The track thickness, legend text size, and dot size. `xs` is 2px, `sm` 4px, `md` 8px, `lg` 12px, and `xl` 16px."
+          doc: "The track thickness, legend text size, and dot size. `xs` is 2px, `sm` 4px,
+            `md` 8px, `lg` 12px, and `xl` 16px."
         ),
         Prop.new(
           name: :color,
@@ -27,14 +27,15 @@ defmodule FlintUI.Registry.ProgressGroup do
           default: "primary",
           allow_custom: true,
           doc:
-            "The fallback color for segments that do not set their own, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE`. The track stays neutral."
+            "The fallback color for segments that do not set their own, a palette hue such as `pink` or `cyan`,
+            or a raw CSS color such as `#1D72FE`. The track stays neutral."
         ),
         Prop.new(
           name: :radius,
           values: ["none", "xs", "sm", "md", "lg", "xl", "full"],
           default: "full",
-          doc:
-            "The corner radius of the track, from `none` for square corners to `xl`, or `full` for rounded ends."
+          doc: "The corner radius of the track, from `none` for square corners to `xl`,
+            or `full` for rounded ends."
         )
       ],
       vars: [
@@ -51,8 +52,8 @@ defmodule FlintUI.Registry.ProgressGroup do
         Var.new(
           name: "--fl-progress-group-height",
           default: "0.5rem",
-          doc:
-            "The thickness of the track, which the `size` prop sets. A vertical group uses it as its width."
+          doc: "The thickness of the track, which the `size` prop sets.
+            A vertical group uses it as its width."
         ),
         Var.new(
           name: "--fl-progress-group-dot-size",

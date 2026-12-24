@@ -363,6 +363,121 @@ defmodule FlintUI.Base.Select do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior,
+    hook: "FlintUI.Select",
+    commands: [
+      open: [
+        doc: "Opens the select.",
+        result: "`open` boolean state.",
+        helper_doc: """
+        Opens the select with the given DOM id from a `Phoenix.LiveView.JS` command
+        or a LiveView socket.
+
+        The command targets the select root, so it works from any element:
+
+            <FlintUI.Base.button phx-click={FlintUI.Base.open_select("country")}>Choose a country</FlintUI.Base.button>
+        """
+      ],
+      close: [
+        doc: "Closes the select.",
+        result: "`open` boolean state.",
+        helper_doc: """
+        Closes the select with the given DOM id from a `Phoenix.LiveView.JS` command
+        or a LiveView socket.
+        """
+      ],
+      toggle: [
+        doc: "Toggles the select.",
+        result: "`open` boolean state.",
+        helper_doc: """
+        Toggles the select with the given DOM id from a `Phoenix.LiveView.JS` command
+        or a LiveView socket.
+        """
+      ],
+      set: [
+        doc:
+          "Sets the selected value or values. Accepts `value` for a single select or `values` for a multiple select.",
+        payload:
+          "`value` string for single selects or `values` list of strings for multiple selects.",
+        result: "`value` scalar for single selects or `values` list for multiple selects.",
+        helper: :set_select,
+        generate: false
+      ],
+      clear: [
+        doc: "Clears the selection.",
+        result: "`value` scalar for single selects or `values` list for multiple selects.",
+        helper_doc: """
+        Clears the select value from a `Phoenix.LiveView.JS` command or a LiveView
+        socket.
+        """
+      ]
+    ],
+    events: [
+      on_search: [
+        name: "on_search",
+        source: :server,
+        doc:
+          "The event configured by the `on_search` attribute, pushed with `%{id, query, values}` after debounced search input. Requires a connected LiveView."
+      ],
+      on_create: [
+        name: "on_create",
+        source: :server,
+        doc:
+          "The event configured by the `on_create` attribute, pushed with `%{id, value, values}` after a creatable value is committed. Requires a connected LiveView."
+      ],
+      on_load_more: [
+        name: "on_load_more",
+        source: :server,
+        doc:
+          "The event configured by the `on_load_more` attribute, pushed with `%{id, query, values}` when the list approaches its end or
+          the load-more row is chosen. Requires a connected LiveView."
+      ],
+      on_change: [
+        name: "on_change",
+        source: :server,
+        doc:
+          "The event configured by the `on_change` attribute, pushed with `%{id, value, values}` when the selection changes. Requires a connected LiveView."
+      ],
+      on_highlight: [
+        name: "on_highlight",
+        source: :server,
+        doc:
+          "The event configured by the `on_highlight` attribute, pushed with `%{id, value, values}` when the highlighted option changes while open.
+          `value` is `nil` when no option is highlighted. Requires a connected LiveView."
+      ],
+      on_close: [
+        name: "on_close",
+        source: :server,
+        doc:
+          "The event configured by the `on_close` attribute, pushed with `%{id, value, values}` whenever an open list closes. Requires a connected LiveView."
+      ],
+      change: [
+        source: :client,
+        doc:
+          "Dispatched on the root whenever the selection changes. Bubbles up the DOM. The event `detail` is a map with `id`, `value`, and `values`."
+      ],
+      highlight: [
+        source: :client,
+        doc:
+          "Dispatched on the root whenever the highlighted option changes while the list is open, whether or not `on_highlight` is set.
+          Bubbles up the DOM. The event `detail` is a map with `id`, `value`, and `values`; `value` is `nil` when no option is highlighted."
+      ],
+      close: [
+        source: :client,
+        doc:
+          "Dispatched on the root whenever an open list closes, whether or not `on_close` is set. Bubbles up the DOM.
+          The event `detail` is a map with `id`, `value`, and `values` for the current selection."
+      ]
+    ],
+    server_callbacks: [
+      on_search: [payload: [:id, :query, :values]],
+      on_create: [payload: [:id, :value, :values]],
+      on_load_more: [payload: [:id, :query, :values]],
+      on_change: [payload: [:id, :value, :values]],
+      on_highlight: [payload: [:id, :value, :values]],
+      on_close: [payload: [:id, :value, :values]]
+    ]
+
   @flint_schema [
     parts: [
       root: [
@@ -611,8 +726,8 @@ defmodule FlintUI.Base.Select do
         %{
           name: "[data-part]",
           value: "hint",
-          doc:
-            "Hint text shown inline after the label and sublabel. It stays inside the label, so it is announced with the control's name."
+          doc: "Hint text shown inline after the label and sublabel. It stays inside the label,
+            so it is announced with the control's name."
         }
       ],
       description: [
@@ -685,8 +800,8 @@ defmodule FlintUI.Base.Select do
         %{
           name: "[data-part]",
           value: "toggle_label_item",
-          doc:
-            "One item rendered by the `:toggle` or `:toggle_label` slot. Only the selected item is visible; the placeholder item has no `data-value`."
+          doc: "One item rendered by the `:toggle` or `:toggle_label` slot. Only the selected
+            item is visible; the placeholder item has no `data-value`."
         },
         %{
           name: "[data-value]",
@@ -812,8 +927,8 @@ defmodule FlintUI.Base.Select do
         %{
           name: "readonly",
           value: "boolean",
-          doc:
-            "Present when the select is not searchable, or when `search_mode=\"popup\"` keeps the display in the trigger."
+          doc: "Present when the select is not searchable, or when `search_mode=\"popup\"`
+            keeps the display in the trigger."
         }
       ],
       clear: [
@@ -851,7 +966,8 @@ defmodule FlintUI.Base.Select do
           name: "[data-part]",
           value: "inner_suffix",
           doc:
-            "Content inside the control border, after the trigger. It replaces the default indicator; keep it decorative or textual."
+            "Content inside the control border, after the trigger. It replaces the default indicator,
+            keep it decorative or textual."
         }
       ],
       outer_suffix: [
@@ -936,8 +1052,8 @@ defmodule FlintUI.Base.Select do
         %{
           name: "[data-part]",
           value: "popup_search",
-          doc:
-            "The search field at the top of the popup. It filters the listbox while the trigger keeps the selected state."
+          doc: "The search field at the top of the popup. It filters the listbox while the
+            trigger keeps the selected state."
         },
         %{
           name: "id",
@@ -1113,8 +1229,8 @@ defmodule FlintUI.Base.Select do
         %{
           name: "[data-part]",
           value: "create_option",
-          doc:
-            "The inline create row when `creatable` is set. It is a real option, hidden until the query has no exact match."
+          doc: "The inline create row when `creatable` is set. It is a real option,
+            hidden until the query has no exact match."
         },
         %{
           name: "id",
@@ -1166,7 +1282,8 @@ defmodule FlintUI.Base.Select do
           name: "[data-part]",
           value: "load_more",
           doc:
-            "The load-more row when `on_load_more` is set. It is a real option, shown while `has_more` or `loading_more` is true."
+            "The load-more row when `on_load_more` is set. It is a real option, shown while `has_more`
+            or `loading_more` is true."
         },
         %{
           name: "id",
@@ -1341,7 +1458,8 @@ defmodule FlintUI.Base.Select do
       %Meta.Keyboard{
         keys: "Enter",
         description:
-          "Selects the active option, creates the typed value when the creatable row is active, or loads the next page when the load-more row is active; a single select closes and a multiple select stays open."
+          "Selects the active option, creates the typed value when the creatable row is active, or loads the next
+          page when the load-more row is active; a single select closes and a multiple select stays open."
       },
       %Meta.Keyboard{
         keys: "Space",
@@ -1364,100 +1482,6 @@ defmodule FlintUI.Base.Select do
       %Meta.Keyboard{
         keys: "Printable characters",
         description: "Runs label typeahead on a non-searchable select."
-      }
-    ]
-  end
-
-  @impl true
-  def commands do
-    [
-      %Meta.Command{
-        name: "open",
-        doc: "Opens the select.",
-        result: "`open` boolean state."
-      },
-      %Meta.Command{
-        name: "close",
-        doc: "Closes the select.",
-        result: "`open` boolean state."
-      },
-      %Meta.Command{
-        name: "toggle",
-        doc: "Toggles the select.",
-        result: "`open` boolean state."
-      },
-      %Meta.Command{
-        name: "set",
-        doc:
-          "Sets the selected value or values. Accepts `value` for a single select or `values` for a multiple select.",
-        payload:
-          "`value` string for single selects or `values` list of strings for multiple selects.",
-        result: "`value` scalar for single selects or `values` list for multiple selects."
-      },
-      %Meta.Command{
-        name: "clear",
-        doc: "Clears the selection.",
-        result: "`value` scalar for single selects or `values` list for multiple selects."
-      }
-    ]
-  end
-
-  @impl true
-  def events do
-    [
-      %Meta.Event{
-        name: "on_search",
-        source: :server,
-        doc:
-          "The event configured by the `on_search` attribute, pushed with `%{id, query, values}` after debounced search input. Requires a connected LiveView."
-      },
-      %Meta.Event{
-        name: "on_create",
-        source: :server,
-        doc:
-          "The event configured by the `on_create` attribute, pushed with `%{id, value, values}` after a creatable value is committed. Requires a connected LiveView."
-      },
-      %Meta.Event{
-        name: "on_load_more",
-        source: :server,
-        doc:
-          "The event configured by the `on_load_more` attribute, pushed with `%{id, query, values}` when the list approaches its end or the load-more row is chosen. Requires a connected LiveView."
-      },
-      %Meta.Event{
-        name: "on_change",
-        source: :server,
-        doc:
-          "The event configured by the `on_change` attribute, pushed with `%{id, value, values}` when the selection changes. Requires a connected LiveView."
-      },
-      %Meta.Event{
-        name: "on_highlight",
-        source: :server,
-        doc:
-          "The event configured by the `on_highlight` attribute, pushed with `%{id, value, values}` when the highlighted option changes while open. `value` is `nil` when no option is highlighted. Requires a connected LiveView."
-      },
-      %Meta.Event{
-        name: "on_close",
-        source: :server,
-        doc:
-          "The event configured by the `on_close` attribute, pushed with `%{id, value, values}` whenever an open list closes. Requires a connected LiveView."
-      },
-      %Meta.Event{
-        name: "fl:select:change",
-        source: :client,
-        doc:
-          "Dispatched on the root whenever the selection changes. Bubbles up the DOM. The event `detail` is a map with `id`, `value`, and `values`."
-      },
-      %Meta.Event{
-        name: "fl:select:highlight",
-        source: :client,
-        doc:
-          "Dispatched on the root whenever the highlighted option changes while the list is open, whether or not `on_highlight` is set. Bubbles up the DOM. The event `detail` is a map with `id`, `value`, and `values`; `value` is `nil` when no option is highlighted."
-      },
-      %Meta.Event{
-        name: "fl:select:close",
-        source: :client,
-        doc:
-          "Dispatched on the root whenever an open list closes, whether or not `on_close` is set. Bubbles up the DOM. The event `detail` is a map with `id`, `value`, and `values` for the current selection."
       }
     ]
   end
@@ -1507,7 +1531,7 @@ defmodule FlintUI.Base.Select do
     %{
       root: %{
         "id" => id,
-        "phx-hook" => "FlintUI.Select",
+        "phx-hook" => hook_name(),
         "data-element" => "select",
         "data-part" => "root",
         "data-state" => "closed",
@@ -1831,7 +1855,8 @@ defmodule FlintUI.Base.Select do
         type: :any,
         default: nil,
         doc:
-          "The component id. Derived from `field` or `name` when possible; pass a unique id when two selects share a name,\n      and a stable id for a standalone select that is re-rendered while open."
+          "The component id. Derived from `field` or `name` when possible; pass a unique id when two selects share a
+          name, and a stable id for a standalone select that is re-rendered while open."
       },
       %{
         name: :name,
@@ -1843,7 +1868,8 @@ defmodule FlintUI.Base.Select do
         name: :value,
         type: :any,
         doc:
-          "The selected value, or a list of selected values when `multiple`. Derived from `field` when omitted."
+          "The selected value, or a list of selected values when `multiple`. Derived from `field`
+          when omitted."
       },
       %{
         name: :field,
@@ -1855,7 +1881,8 @@ defmodule FlintUI.Base.Select do
         type: :list,
         default: [],
         doc:
-          "The selectable options as maps or keyword lists with `value`, `label`, `description`, `keywords`, `group`, and `disabled` keys."
+          "The selectable options as maps or keyword lists with `value`, `label`, `description`, `keywords`,
+          `group`, and `disabled` keys."
       },
       %{
         name: :label,
@@ -1881,7 +1908,8 @@ defmodule FlintUI.Base.Select do
         type: :string,
         default: nil,
         doc:
-          "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the control's name."
+          "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the
+          control's name."
       },
       %{
         name: :help,
@@ -1894,7 +1922,8 @@ defmodule FlintUI.Base.Select do
         type: :list,
         default: [],
         doc:
-          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are
+          used when `field` is given."
       },
       %{
         name: :placeholder,
@@ -1926,7 +1955,8 @@ defmodule FlintUI.Base.Select do
         type: :string,
         default: ~s(Create "%{query}"),
         doc:
-          "The text of the inline create row. `%{query}` is replaced with the trimmed search query. Only used when `creatable` is set."
+          "The text of the inline create row. `%{query}` is replaced with the trimmed search query.
+          Only used when `creatable` is set."
       },
       %{
         name: :clear_label,
@@ -1952,14 +1982,16 @@ defmodule FlintUI.Base.Select do
         default: "text",
         values: ~w(text tags),
         doc:
-          "How selected values render when `multiple`: `text` joins labels with commas, `tags` renders removable tags. Ignored for a single select."
+          "How selected values render when `multiple`: `text` joins labels with commas, `tags` renders
+          removable tags. Ignored for a single select."
       },
       %{
         name: :max,
         type: :integer,
         default: nil,
         doc:
-          "Maximum number of values a multiple select accepts. Once reached, unselected options are unavailable until a value is removed. Ignored for a single select."
+          "Maximum number of values a multiple select accepts. Once reached, unselected options are
+          unavailable until a value is removed. Ignored for a single select."
       },
       %{
         name: :tag_overflow,
@@ -1967,7 +1999,8 @@ defmodule FlintUI.Base.Select do
         default: "wrap",
         values: ~w(wrap collapse),
         doc:
-          "How tags handle a row that runs out of room: `wrap` starts another row, `collapse` keeps one row and shows a `+n`\n      tag with the hidden count. Only affects `multiple` with `display=\"tags\"`."
+          "How tags handle a row that runs out of room: `wrap` starts another row, `collapse` keeps one row and
+          shows a `+n` tag with the hidden count. Only affects `multiple` with `display=\"tags\"`."
       },
       %{
         name: :searchable,
@@ -1980,7 +2013,8 @@ defmodule FlintUI.Base.Select do
         type: :boolean,
         default: false,
         doc:
-          "Whether a searchable select lets users create values that are not in `options`. Adds an inline create row to the listbox. Requires `searchable`."
+          "Whether a searchable select lets users create values that are not in `options`. Adds an inline create row to
+          the listbox. Requires `searchable`."
       },
       %{
         name: :search_mode,
@@ -1988,49 +2022,56 @@ defmodule FlintUI.Base.Select do
         default: "inline",
         values: ~w(inline popup),
         doc:
-          "Where the search field lives when `searchable`: `inline` edits the combobox input and `popup` keeps the selected state\n      in the trigger and filters from a field at the top of the list. Only affects `searchable`."
+          "Where the search field lives when `searchable`: `inline` edits the combobox input and `popup` keeps the
+          selected state in the trigger and filters from a field at the top of the list. Only affects `searchable`."
       },
       %{
         name: :search_threshold,
         type: :integer,
         default: 0,
         doc:
-          "Minimum query length before filtering starts. Below the threshold the full list stays visible. `0` filters immediately."
+          "Minimum query length before filtering starts. Below the threshold the full list stays visible.
+          `0` filters immediately."
       },
       %{
         name: :on_search,
         type: :string,
         default: nil,
         doc:
-          "The LiveView event pushed with `%{id, query, values}` after a debounced search. Setting it disables client-side\n      filtering and asks the server to own the option list. Requires `searchable`."
+          "The LiveView event pushed with `%{id, query, values}` after a debounced search. Setting it disables
+          client-side filtering and asks the server to own the option list. Requires `searchable`."
       },
       %{
         name: :on_create,
         type: :string,
         default: nil,
         doc:
-          "The LiveView event pushed with `%{id, value, values}` after a creatable value is committed. Requires `creatable`."
+          "The LiveView event pushed with `%{id, value, values}` after a creatable value is committed.
+          Requires `creatable`."
       },
       %{
         name: :on_load_more,
         type: :string,
         default: nil,
         doc:
-          "The LiveView event pushed with `%{id, query, values}` when the list approaches its end, or when the load-more row is chosen. Enables the load-more row."
+          "The LiveView event pushed with `%{id, query, values}` when the list approaches its end, or when
+          the load-more row is chosen. Enables the load-more row."
       },
       %{
         name: :has_more,
         type: :boolean,
         default: false,
         doc:
-          "Whether more options are available. Shows the load-more row at the end of the listbox. Only used with `on_load_more`."
+          "Whether more options are available. Shows the load-more row at the end of the listbox.
+          Only used with `on_load_more`."
       },
       %{
         name: :loading_more,
         type: :boolean,
         default: false,
         doc:
-          "Whether the next page is loading. Marks the load-more row busy and prevents another request until the server clears it. Only used with `on_load_more`."
+          "Whether the next page is loading. Marks the load-more row busy and prevents another request until
+          the server clears it. Only used with `on_load_more`."
       },
       %{
         name: :load_more_message,
@@ -2110,7 +2151,9 @@ defmodule FlintUI.Base.Select do
         type: :boolean,
         default: false,
         doc:
-          "Whether the list opens with the selected option over the control, like a native menu. Applies to single, non-searchable selects and falls back to normal positioning for touch or pen input, arrow-key opens at an edge, and lists that do not fit in the viewport."
+          "Whether the list opens with the selected option over the control, like a native menu. Applies
+          to single, non-searchable selects and falls back to normal positioning for touch or pen input,
+          arrow-key opens at an edge, and lists that do not fit in the viewport."
       },
       %{
         name: :form,
@@ -2130,14 +2173,20 @@ defmodule FlintUI.Base.Select do
         type: :string,
         default: nil,
         doc:
-          "The server event pushed when the highlighted option changes while the list is open. The payload is a map with `id`, `value`, and `values`. `value` is the highlighted option's value, or `nil` when no option is highlighted. Highlighting never changes the selection and the initial highlight when opening is not pushed. Requires a connected LiveView."
+          "The server event pushed when the highlighted option changes while the list is open. The payload is a
+          map with `id`, `value`, and `values`. `value` is the highlighted option's value, or `nil` when no
+          option is highlighted. Highlighting never changes the selection and the initial highlight when
+          opening is not pushed. Requires a connected LiveView."
       },
       %{
         name: :on_close,
         type: :string,
         default: nil,
         doc:
-          "The server event pushed whenever an open list closes, including after a selection, `Escape`, an outside click, `Tab`, or a JS command. The payload is a map with `id`, `value`, and `values` for the committed selection. `on_change` is pushed before `on_close` when selecting an option closes the list. Requires a connected LiveView."
+          "The server event pushed whenever an open list closes, including after a selection, `Escape`, an outside
+          click, `Tab`, or a JS command. The payload is a map with `id`, `value`, and `values` for the committed
+          selection. `on_change` is pushed before `on_close` when selecting an option closes the list.
+          Requires a connected LiveView."
       },
       %{
         name: :rest,
@@ -2149,27 +2198,37 @@ defmodule FlintUI.Base.Select do
       %{
         name: :option,
         doc:
-          "Replaces the label and description content of every option while keeping the selection check indicator. The block receives the normalized option map, including `selected`."
+          "Replaces the label and description content of every option while keeping the selection check indicator. The
+          block receives the normalized option map, including `selected`."
       },
       %{
         name: :tag,
         doc:
-          "Replaces the inner content of each tag when `display=\"tags\"`. The block receives the normalized option map. The base keeps the tag\n      wrapper and remove button; keep the slot presentational, because the hook clones it for newly selected values."
+          "Replaces the inner content of each tag when `display=\"tags\"`. The block receives the normalized
+          option map. The base keeps the tag wrapper and remove button; keep the slot presentational,
+          because the hook clones it for newly selected values."
       },
       %{
         name: :toggle,
         doc:
-          "Replaces the visible control. The block runs once per option plus a placeholder item and receives the option map with the default\n      clear and indicator attributes. Only the selected item is displayed; the hook moves `data-selected` on selection. The base keeps the combobox input,\n      focus, ARIA, keyboard, popup, and hidden form inputs; the slot owns the control chrome. Requires `search_mode=\"popup\"` when `searchable`."
+          "Replaces the visible control. The block runs once per option plus a placeholder item and receives the option
+          map with the default clear and indicator attributes. Only the selected item is displayed; the hook moves
+          `data-selected` on selection. The base keeps the combobox input, focus, ARIA, keyboard, popup, and hidden
+          form inputs; the slot owns the control chrome. Requires `search_mode=\"popup\"` when `searchable`."
       },
       %{
         name: :toggle_label,
         doc:
-          "Replaces only the selected-value content inside the default control chrome. The block runs once per option plus a placeholder item,\n      receives the option map and field-level values, and the hook moves `data-selected` on selection. For multiple selects without\n      `display=\"tags\"`, every selected value renders its own item. Requires `search_mode=\"popup\"` when `searchable`. Use `:tag` for chips."
+          "Replaces only the selected-value content inside the default control chrome. The block runs once per option
+          plus a placeholder item, receives the option map and field-level values, and the hook moves `data-selected`
+          on selection. For multiple selects without `display=\"tags\"`, every selected value renders its own item.
+          Requires `search_mode=\"popup\"` when `searchable`. Use `:tag` for chips."
       },
       %{
         name: :inner_prefix,
         doc:
-          "Content inside the control border, before the trigger. Keep it decorative or textual; use `:outer_prefix` for interactive content.",
+          "Content inside the control border, before the trigger. Keep it decorative or textual,
+          use `:outer_prefix` for interactive content.",
         attrs: [
           %{name: :class, type: :any, doc: "Additional classes for the inner prefix wrapper."}
         ]
@@ -2177,7 +2236,8 @@ defmodule FlintUI.Base.Select do
       %{
         name: :inner_suffix,
         doc:
-          "Content inside the control border, after the trigger. Replaces the default chevron indicator; keep it decorative or textual.",
+          "Content inside the control border, after the trigger. Replaces the default chevron indicator,
+          keep it decorative or textual.",
         attrs: [
           %{name: :class, type: :any, doc: "Additional classes for the inner suffix wrapper."}
         ]
@@ -3027,34 +3087,6 @@ defmodule FlintUI.Base.Select do
   defp rest(assigns), do: Map.get(assigns, :rest, %{})
 
   @doc """
-  Opens the select with the given DOM id from a `Phoenix.LiveView.JS` command
-  or a LiveView socket.
-
-  The command targets the select root, so it works from any element:
-
-      <FlintUI.Base.button phx-click={FlintUI.Base.open_select("country")}>Choose a country</FlintUI.Base.button>
-  """
-  def open_select(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :select, id, :open)
-  end
-
-  @doc """
-  Closes the select with the given DOM id from a `Phoenix.LiveView.JS` command
-  or a LiveView socket.
-  """
-  def close_select(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :select, id, :close)
-  end
-
-  @doc """
-  Toggles the select with the given DOM id from a `Phoenix.LiveView.JS` command
-  or a LiveView socket.
-  """
-  def toggle_select(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :select, id, :toggle)
-  end
-
-  @doc """
   Sets the select value from a `Phoenix.LiveView.JS` command or a LiveView
   socket.
 
@@ -3070,13 +3102,5 @@ defmodule FlintUI.Base.Select do
 
   def set_select(target, id, values) when is_list(values) do
     FlintUI.Command.dispatch(target, :select, id, :set, %{values: values})
-  end
-
-  @doc """
-  Clears the select value from a `Phoenix.LiveView.JS` command or a LiveView
-  socket.
-  """
-  def clear_select(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :select, id, :clear)
   end
 end

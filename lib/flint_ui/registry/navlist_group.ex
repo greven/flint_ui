@@ -21,14 +21,16 @@ defmodule FlintUI.Registry.NavlistGroup do
           values: ~w(section label nav),
           default: "section",
           doc:
-            "The header treatment. `section` is the uppercase section label used to group links, `label` is the same label in sentence case with a softer weight, and `nav` renders the header like a nav item so a collapsible branch or a favorites group reads as another row."
+            "The header treatment. `section` is the uppercase section label used to group links,
+            `label` is the same label in sentence case with a softer weight, and `nav` renders the
+            header like a nav item so a collapsible branch or a favorites group reads as another row."
         ),
         Prop.new(
           name: :divider,
           values: [true, false],
           default: false,
-          doc:
-            "Draws a top rule above the group and adds section spacing. Use it between groups in settings and account navigation."
+          doc: "Draws a top rule above the group and adds section spacing.
+            Use it between groups in settings and account navigation."
         )
       ],
       content_attrs: [
@@ -41,7 +43,8 @@ defmodule FlintUI.Registry.NavlistGroup do
           name: :trailing_icon,
           type: :string,
           doc:
-            "An icon CSS class rendered after the header label and before the disclosure indicator. The icon is decorative."
+            "An icon CSS class rendered after the header label and before the disclosure indicator.
+            The icon is decorative."
         )
       ],
       vars: [
@@ -69,7 +72,8 @@ defmodule FlintUI.Registry.NavlistGroup do
         rules: [
           %{
             selector:
-              ~s|[data-element="navlist"][data-size="{value}"] [{marker}][data-variant="nav"] > [data-part="row"] > :is([data-part="trigger"], [data-part="header"])|,
+              ~s|[data-element="navlist"][data-size="{value}"] [{marker}][data-variant="nav"] > [data-part="row"] > :is([data-part="trigger"],
+              [data-part="header"])|,
             declarations: [
               {"min-block-size", "var(--fl-control-height-sm)"},
               {"gap", "var(--fl-control-gap-xs)"},

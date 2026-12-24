@@ -20,24 +20,24 @@ defmodule FlintUI.Registry.KnownDate do
           primitive: :field,
           values: ["surface", "filled", "outlined"],
           default: "surface",
-          doc:
-            "The surface treatment. `surface` pairs the border with a fill, `outlined` keeps the border without a fill, and `filled` keeps the fill without a border."
+          doc: "The surface treatment. `surface` pairs the border with a fill, `outlined`
+            keeps the border without a fill, and `filled` keeps the fill without a border."
         ),
         Prop.new(
           name: :size,
           primitive: :field,
           values: ["xs", "sm", "md", "lg", "xl"],
           default: "md",
-          doc:
-            "The part label and input size, from the shared control scale. The field widths follow the part labels."
+          doc: "The part label and input size, from the shared control scale.
+            The field widths follow the part labels."
         ),
         Prop.new(
           name: :radius,
           primitive: :field,
           values: ["none", "xs", "sm", "md", "lg", "xl"],
           default: "md",
-          doc:
-            "The corner radius of the part inputs, from `none` for square corners to `xl`, following the shared radius scale."
+          doc: "The corner radius of the part inputs, from `none` for square corners to `xl`,
+            following the shared radius scale."
         )
       ]
     }

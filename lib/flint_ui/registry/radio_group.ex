@@ -23,8 +23,8 @@ defmodule FlintUI.Registry.RadioGroup do
           name: :variant,
           values: ["simple", "card"],
           default: "simple",
-          doc:
-            "The visual treatment forwarded to every option. `simple` is an inline radio; `card` makes each option a selectable surface."
+          doc: "The visual treatment forwarded to every option. `simple` is an inline radio;
+            `card` makes each option a selectable surface."
         ),
         Prop.new(
           name: :size,
@@ -45,8 +45,8 @@ defmodule FlintUI.Registry.RadioGroup do
           values: ["start", "end"],
           default: "start",
           forwarded_to: :radio,
-          doc:
-            "Where the circle sits relative to each option label, forwarded to every option. `end` places it at the far end of the row."
+          doc: "Where the circle sits relative to each option label, forwarded to every option.
+            `end` places it at the far end of the row."
         )
       ]
     }

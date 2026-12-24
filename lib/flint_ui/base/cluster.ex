@@ -90,7 +90,9 @@ defmodule FlintUI.Base.Cluster do
         type: :string,
         default: "div",
         doc:
-          "The HTML element to render the cluster as. Choose a block-level element that carries the grouping's meaning, such as `section` or `nav`, or `ul`/`ol` with `li` children when the items form a list; the styled layer resets the list chrome."
+          "The HTML element to render the cluster as. Choose a block-level element that carries the grouping's meaning,
+          such as `section` or `nav`, or `ul`/`ol` with `li` children when the items form a list,
+          the styled layer resets the list chrome."
       },
       %{
         name: :rest,

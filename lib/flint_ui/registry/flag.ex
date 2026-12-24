@@ -21,7 +21,8 @@ defmodule FlintUI.Registry.Flag do
           allow_custom: true,
           type: :any,
           doc:
-            "The flag width, from `xs` to `xl`, or a number of pixels converted to rem (`40` becomes `2.5rem`). Height follows the flag's aspect ratio: 4:3 for `regular`, 1:1 for `square` and `round`."
+            "The flag width, from `xs` to `xl`, or a number of pixels converted to rem (`40` becomes `2.5rem`).
+            Height follows the flag's aspect ratio: 4:3 for `regular`, 1:1 for `square` and `round`."
         ),
         Prop.new(
           name: :radius,
@@ -53,8 +54,8 @@ defmodule FlintUI.Registry.Flag do
         Var.new(
           name: "--fl-flag-size",
           default: "var(--fl-flag-size-md)",
-          doc:
-            "The flag width. Set by `size`; a numeric `size` writes this input directly. Height comes from the flag's aspect ratio."
+          doc: "The flag width. Set by `size`; a numeric `size` writes this input directly.
+            Height comes from the flag's aspect ratio."
         )
       ]
     }

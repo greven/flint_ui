@@ -200,6 +200,8 @@ defmodule FlintUI.Base.Input do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior, hook: "FlintUI.Input"
+
   @flint_schema [
     parts: [
       root: [
@@ -236,7 +238,8 @@ defmodule FlintUI.Base.Input do
           name: "phx-hook",
           value: "FlintUI.Input",
           doc:
-            "The JS hook that toggles the clear button and clears the native control. Present only when `clearable` is set."
+            "The JS hook that toggles the clear button and clears the native control. Present only when `clearable` is
+            set."
         },
         %{
           name: "[data-clearable]",
@@ -249,7 +252,8 @@ defmodule FlintUI.Base.Input do
           name: "[data-part]",
           value: "row",
           doc:
-            "The control row for text inputs, `select`, and `textarea`. It places the outer slots on either side of the control box."
+            "The control row for text inputs, `select`, and `textarea`. It places the outer slots on either side of the
+            control box."
         }
       ],
       outer_prefix: [
@@ -257,7 +261,8 @@ defmodule FlintUI.Base.Input do
           name: "[data-part]",
           value: "outer_prefix",
           doc:
-            "Content outside the control border, before the label. It sits outside the `<label>`, so it may contain an interactive control."
+            "Content outside the control border, before the label. It sits outside the `<label>`, so it may contain an
+            interactive control."
         }
       ],
       label_group: [
@@ -265,7 +270,8 @@ defmodule FlintUI.Base.Input do
           name: "[data-part]",
           value: "label_group",
           doc:
-            "The label stack. It holds the label and the description so the label and its supporting text share one rhythm."
+            "The label stack. It holds the label and the description so the label and its supporting text share one
+            rhythm."
         }
       ],
       label: [
@@ -273,7 +279,8 @@ defmodule FlintUI.Base.Input do
           name: "[data-part]",
           value: "label",
           doc:
-            "The field label and control box. It wraps the native control, so it names the control even without an `id`; a checkbox's label also wraps its indicator."
+            "The field label and control box. It wraps the native control, so it names the control even without an `id`;
+            a checkbox's label also wraps its indicator."
         },
         %{name: "for", value: "string", doc: "The control id, when one is present."}
       ],
@@ -282,7 +289,8 @@ defmodule FlintUI.Base.Input do
           name: "[data-part]",
           value: "label_text",
           doc:
-            "The label text for text inputs, `select`, and `textarea`. It spans the control row above the box, so a field with an outer prefix keeps its label aligned with the rest of the form."
+            "The label text for text inputs, `select`, and `textarea`. It spans the control row above the box, so a
+            field with an outer prefix keeps its label aligned with the rest of the form."
         }
       ],
       sublabel: [
@@ -297,7 +305,8 @@ defmodule FlintUI.Base.Input do
           name: "[data-part]",
           value: "hint",
           doc:
-            "Hint text shown inline after the label and sublabel. It stays inside the label, so it is announced with the control's name."
+            "Hint text shown inline after the label and sublabel. It stays inside the label, so it is announced with the
+            control's name."
         }
       ],
       indicator: [
@@ -305,7 +314,8 @@ defmodule FlintUI.Base.Input do
           name: "[data-part]",
           value: "indicator",
           doc:
-            "The decorative box around a checkbox's native input. The theme paints the box and check mark; the native input stays focusable above it."
+            "The decorative box around a checkbox's native input. The theme paints the box and check mark; the native
+            input stays focusable above it."
         },
         %{
           name: "aria-hidden",
@@ -318,7 +328,8 @@ defmodule FlintUI.Base.Input do
           name: "[data-part]",
           value: "check",
           doc:
-            "The inline SVG check mark shown while a checkbox is checked. The theme swaps it for a dash while the native input is indeterminate."
+            "The inline SVG check mark shown while a checkbox is checked. The theme swaps it for a dash while
+            the native input is indeterminate."
         },
         %{
           name: "aria-hidden",
@@ -331,7 +342,8 @@ defmodule FlintUI.Base.Input do
           name: "[data-part]",
           value: "box",
           doc:
-            "The bordered control surface for text inputs, `select`, and `textarea`. It holds the inner slots and the native control."
+            "The bordered control surface for text inputs, `select`, and `textarea`. It holds the inner slots
+            and the native control."
         },
         %{
           name: "[data-field-control]",
@@ -344,7 +356,8 @@ defmodule FlintUI.Base.Input do
           name: "[data-part]",
           value: "inner_prefix",
           doc:
-            "Content inside the control border, before the native control. It sits inside the `<label>`, so keep it decorative or textual."
+            "Content inside the control border, before the native control. It sits inside the `<label>`,
+            so keep it decorative or textual."
         }
       ],
       control: [
@@ -381,7 +394,8 @@ defmodule FlintUI.Base.Input do
           name: "[data-part]",
           value: "select_indicator",
           doc:
-            "The decorative chevron over a native single-value select. The theme hides the platform indicator and paints this chevron instead; the native select keeps its popup and semantics."
+            "The decorative chevron over a native single-value select. The theme hides the platform indicator
+            and paints this chevron instead; the native select keeps its popup and semantics."
         },
         %{
           name: "aria-hidden",
@@ -394,7 +408,8 @@ defmodule FlintUI.Base.Input do
           name: "[data-part]",
           value: "inner_suffix",
           doc:
-            "Content inside the control border, after the native control. It sits inside the `<label>`, so keep it decorative or textual."
+            "Content inside the control border, after the native control. It sits inside the `<label>`,
+            so keep it decorative or textual."
         }
       ],
       description: [
@@ -439,7 +454,8 @@ defmodule FlintUI.Base.Input do
           name: "[data-part]",
           value: "outer_suffix",
           doc:
-            "Content outside the control border, after the label. It sits outside the `<label>`, so it may contain an interactive control."
+            "Content outside the control border, after the label. It sits outside the `<label>`,
+            so it may contain an interactive control."
         }
       ],
       help: [
@@ -529,7 +545,7 @@ defmodule FlintUI.Base.Input do
     %{
       root: %{
         "id" => clearable? && clear_root_id(assigns),
-        "phx-hook" => clearable? && "FlintUI.Input",
+        "phx-hook" => clearable? && hook_name(),
         "data-element" => "input",
         "data-part" => "root",
         "data-type" => derived.type,
@@ -693,13 +709,14 @@ defmodule FlintUI.Base.Input do
         type: :list,
         default: [],
         doc:
-          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when
+          `field` is given."
       },
       %{
         name: :checked,
         type: :boolean,
-        doc:
-          "The checked flag for checkbox inputs. When omitted, the value is normalized like `Phoenix.HTML.Form.normalize_value/2`."
+        doc: "The checked flag for checkbox inputs. When omitted, the value is normalized like
+          `Phoenix.HTML.Form.normalize_value/2`."
       },
       %{name: :prompt, type: :string, default: nil, doc: "The prompt option for select inputs."},
       %{
@@ -718,7 +735,8 @@ defmodule FlintUI.Base.Input do
         type: :string,
         default: nil,
         doc:
-          "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the control's name."
+          "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the
+          control's name."
       },
       %{
         name: :help,
@@ -731,7 +749,8 @@ defmodule FlintUI.Base.Input do
         type: :boolean,
         default: false,
         doc:
-          "Whether to render a clear button on a text-like input while it has a value. Ignored by the `select`, `textarea`, `checkbox`, and `hidden` branches."
+          "Whether to render a clear button on a text-like input while it has a value. Ignored by the `select`,
+          `textarea`, `checkbox`, and `hidden` branches."
       },
       %{
         name: :clear_label,
@@ -765,7 +784,8 @@ defmodule FlintUI.Base.Input do
       %{
         name: :inner_prefix,
         doc:
-          "Content inside the control border, before the native control. Keep it decorative or textual; use `:outer_prefix` for interactive content.",
+          "Content inside the control border, before the native control. Keep it decorative or textual; use
+          `:outer_prefix` for interactive content.",
         attrs: [
           %{name: :class, type: :any, doc: "Additional classes for the inner prefix wrapper."}
         ]
@@ -773,7 +793,8 @@ defmodule FlintUI.Base.Input do
       %{
         name: :inner_suffix,
         doc:
-          "Content inside the control border, after the native control. Keep it decorative or textual; use `:outer_suffix` for interactive content.",
+          "Content inside the control border, after the native control. Keep it decorative or textual; use
+          `:outer_suffix` for interactive content.",
         attrs: [
           %{name: :class, type: :any, doc: "Additional classes for the inner suffix wrapper."}
         ]

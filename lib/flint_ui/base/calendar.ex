@@ -128,6 +128,27 @@ defmodule FlintUI.Base.Calendar do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior,
+    hook: "FlintUI.Calendar",
+    events: [
+      on_change: [
+        name: "on_change",
+        source: :server,
+        doc:
+          "The event configured by the `on_change` attribute, pushed with `%{id, selection, values}`
+          after the selection changes. Requires a connected LiveView."
+      ],
+      change: [
+        source: :client,
+        doc:
+          "Dispatched on the root whenever the selection changes. Bubbles up the DOM. The event `detail`
+          is a map with `id`, `selection`, and `values`."
+      ]
+    ],
+    server_callbacks: [
+      on_change: [payload: [:id, :selection, :values]]
+    ]
+
   @flint_schema [
     parts: [
       root: [
@@ -460,24 +481,6 @@ defmodule FlintUI.Base.Calendar do
   end
 
   @impl true
-  def events do
-    [
-      %Meta.Event{
-        name: "on_change",
-        source: :server,
-        doc:
-          "The event configured by the `on_change` attribute, pushed with `%{id, selection, values}` after the selection changes. Requires a connected LiveView."
-      },
-      %Meta.Event{
-        name: "fl:calendar:change",
-        source: :client,
-        doc:
-          "Dispatched on the root whenever the selection changes. Bubbles up the DOM. The event `detail` is a map with `id`, `selection`, and `values`."
-      }
-    ]
-  end
-
-  @impl true
   def build_attrs(assigns) do
     selection = Values.selection!(Map.get(assigns, :selection, "single"))
     values = Values.values(Map.get(assigns, :value), selection, :value)
@@ -493,7 +496,7 @@ defmodule FlintUI.Base.Calendar do
     root =
       %{
         "id" => derived_id(assigns),
-        "phx-hook" => "FlintUI.Calendar",
+        "phx-hook" => hook_name(),
         "data-element" => "calendar",
         "data-part" => "root",
         "data-selection" => selection,
@@ -541,7 +544,8 @@ defmodule FlintUI.Base.Calendar do
         name: :value,
         type: :any,
         doc:
-          "The selected value. A `Date` or ISO string for `single`, a list for `multiple`, and a `{start, end}` tuple for `range`."
+          "The selected value. A `Date` or ISO string for `single`, a list for `multiple`, and a `{start, end}` tuple
+          for `range`."
       },
       %{name: :min, type: :any, default: nil, doc: "The earliest selectable date."},
       %{name: :max, type: :any, default: nil, doc: "The latest selectable date."},
@@ -550,7 +554,8 @@ defmodule FlintUI.Base.Calendar do
         type: :list,
         default: [],
         doc:
-          "A union of disabled-date patterns: dates, `Date.Range`s, `:weekends`, `:weekdays`, `{:weekday, 1..7}`, and `{:month_day, month, day}`."
+          "A union of disabled-date patterns: dates, `Date.Range`s, `:weekends`, `:weekdays`, `{:weekday, 1..7}`, and
+          `{:month_day, month, day}`."
       },
       %{
         name: :locale,
@@ -564,7 +569,8 @@ defmodule FlintUI.Base.Calendar do
         type: :integer,
         default: nil,
         doc:
-          "The first day of the week, from `1` (Monday) to `7` (Sunday). Defaults to the locale's first day, then Monday."
+          "The first day of the week, from `1` (Monday) to `7` (Sunday). Defaults to the locale's first day, then
+          Monday."
       },
       %{
         name: :weekday_format,
@@ -572,7 +578,8 @@ defmodule FlintUI.Base.Calendar do
         default: "two_letter",
         values: ~w(short narrow two_letter long),
         doc:
-          "How weekday header labels are abbreviated: `two_letter` (`Su`), `short` (`Sun`), `narrow` (`S`), or `long` (`Sunday`)."
+          "How weekday header labels are abbreviated: `two_letter` (`Su`), `short` (`Sun`), `narrow` (`S`), or `long`
+          (`Sunday`)."
       },
       %{
         name: :today,
@@ -585,7 +592,8 @@ defmodule FlintUI.Base.Calendar do
         type: :any,
         default: nil,
         doc:
-          "The initial displayed month. Defaults to the month of the first selected value, then the browser's current month."
+          "The initial displayed month. Defaults to the month of the first selected value, then the browser's current
+          month."
       },
       %{
         name: :default_view,
@@ -623,7 +631,8 @@ defmodule FlintUI.Base.Calendar do
         type: :string,
         default: nil,
         doc:
-          "The server event pushed when the selection changes. The payload is a map with `id`, `selection`, and `values`."
+          "The server event pushed when the selection changes. The payload is a map with `id`, `selection`, and
+          `values`."
       },
       %{name: :class, type: :any, default: nil, doc: "Additional classes for the calendar root."},
       %{

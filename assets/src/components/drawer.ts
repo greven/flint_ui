@@ -1,4 +1,5 @@
 import { FlintHook } from "../lib/core";
+import { contracts } from "../contracts.gen";
 import { focusFirst } from "../lib/focus";
 import { lockScroll, unlockScroll } from "../lib/scroll-lock";
 import {
@@ -132,7 +133,13 @@ export class Drawer extends FlintHook {
   }
 
   private pushState(state: OverlayState, emit: boolean): void {
-    pushStateEvents(this.el, state, emit, (event, payload) => this.pushEvent(event, payload));
+    pushStateEvents(
+      this.el,
+      state,
+      emit,
+      (event, payload) => this.pushEvent(event, payload),
+      contracts.drawer.callbacks,
+    );
   }
 
   private findToggles(): HTMLElement[] {

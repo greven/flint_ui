@@ -183,13 +183,15 @@ defmodule FlintUI.Base.Card do
           name: "[data-padded]",
           value: "boolean",
           doc:
-            "Present when the section carries the card inset, from the `:section` `padded` override or the root `padded` attribute."
+            "Present when the section carries the card inset, from the `:section` `padded` override
+            or the root `padded` attribute."
         },
         %{
           name: "[data-divided]",
           value: "\"true\" | \"false\"",
           doc:
-            "Present when a `:section` overrides the card's divider treatment. `true` draws a divider before the section; `false` suppresses it."
+            "Present when a `:section` overrides the card's divider treatment. `true` draws a divider before the
+            section, `false` suppresses it."
         }
       ],
       footer: [
@@ -271,14 +273,15 @@ defmodule FlintUI.Base.Card do
         type: :string,
         default: "div",
         doc:
-          "The HTML element for the title, for example `\"h2\"` or `\"h3\"` when the card should carry heading semantics. Set `aria-labelledby` to `title_id` on the root."
+          "The HTML element for the title, for example `\"h2\"` or `\"h3\"` when the card should carry heading
+          semantics. Set `aria-labelledby` to `title_id` on the root."
       },
       %{
         name: :description_id,
         type: :string,
         default: nil,
-        doc:
-          "The DOM id for the description element. Point `aria-describedby` at it to describe the card by its supporting text."
+        doc: "The DOM id for the description element. Point `aria-describedby` at it to
+          describe the card by its supporting text."
       },
       %{
         name: :orientation,
@@ -293,14 +296,16 @@ defmodule FlintUI.Base.Card do
         default: "start",
         values: ~w(start end),
         doc:
-          "Where the title sits relative to the description. `start` renders it before the description; `end` renders it after it."
+          "Where the title sits relative to the description. `start` renders it before the description,
+          `end` renders it after it."
       },
       %{
         name: :padded,
         type: :boolean,
         default: true,
         doc:
-          "Adds the card inset to every body section by default. Set false for full-bleed content, or override individual `:section` entries."
+          "Adds the card inset to every body section by default. Set false for full-bleed content,
+          or override individual `:section` entries."
       },
       %{
         name: :rest,
@@ -321,7 +326,8 @@ defmodule FlintUI.Base.Card do
       %{
         name: :corner,
         doc:
-          "Decorative corner content, such as an external-link arrow. Rendered as the first child of the root; the styled theme positions it in the top-right corner."
+          "Decorative corner content, such as an external-link arrow. Rendered as the first child of the root,
+          the styled theme positions it in the top-right corner."
       },
       %{
         name: :header_actions,
@@ -349,7 +355,8 @@ defmodule FlintUI.Base.Card do
             name: :divided,
             type: :boolean,
             doc:
-              "Overrides the card's divider treatment for this section. Set true to draw a divider before it, false to suppress it, and omit to inherit."
+              "Overrides the card's divider treatment for this section. Set true to draw a divider before it,
+              false to suppress it, and omit to inherit."
           }
         ]
       },
@@ -357,7 +364,8 @@ defmodule FlintUI.Base.Card do
       %{
         name: :footer_actions,
         doc:
-          "Actions rendered at the end of the footer, such as buttons. May be repeated. The styled card's `footer_layout` prop can spread them across the footer or stack them on their own full-width lines, primary first."
+          "Actions rendered at the end of the footer, such as buttons. May be repeated. The styled card's `footer_layout`
+          prop can spread them across the footer or stack them on their own full-width lines, primary first."
       }
     ]
   )

@@ -3,10 +3,9 @@ import { focusFirst } from "../lib/focus";
 import { registerOverlay, rememberOpener, restoreOpener, unregisterOverlay } from "../lib/overlay";
 import { lockScroll, unlockScroll } from "../lib/scroll-lock";
 import { awaitAnimationsPromise } from "../lib/util";
+import { contracts } from "../contracts.gen";
 
-enum Events {
-  Change = "fl:modal:change",
-}
+const contract = contracts.modal;
 
 type ModalState = "open" | "closed";
 
@@ -20,7 +19,7 @@ interface HideOptions {
 
 /** Client half of a native `<dialog>` modal: server-driven state, scroll lock, backdrop dismissal. */
 export class Modal extends FlintHook {
-  static component = "modal";
+  static component = contract.component;
 
   private state: ModalState = "closed";
   private closeOnEsc = true;
@@ -84,12 +83,12 @@ export class Modal extends FlintHook {
     }
   }
 
-  private dispatch(event: Events, detail?: Record<string, unknown>): void {
+  private dispatch(event: string, detail?: Record<string, unknown>): void {
     this.el.dispatchEvent(new CustomEvent(event, { bubbles: true, detail }));
   }
 
   private emitChange(state: ModalState): void {
-    this.dispatch(Events.Change, { state });
+    this.dispatch(contract.events.change, { state });
   }
 
   private pushStateEvents(state: ModalState, emit: boolean): void {
@@ -97,7 +96,11 @@ export class Modal extends FlintHook {
 
     const isOpen = state === "open";
     const payload = { id: this.el.id, open: isOpen };
-    const { onOpen, onClose, onToggle } = this.el.dataset;
+    const dataset = this.el.dataset;
+    const callbacks = contract.callbacks;
+    const onOpen = dataset[callbacks.on_open];
+    const onClose = dataset[callbacks.on_close];
+    const onToggle = dataset[callbacks.on_toggle];
 
     if (isOpen && onOpen) this.pushEvent(onOpen, payload);
     if (!isOpen && onClose) this.pushEvent(onClose, payload);

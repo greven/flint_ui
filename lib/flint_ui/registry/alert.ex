@@ -20,7 +20,8 @@ defmodule FlintUI.Registry.Alert do
           values: ~w(solid soft outline),
           default: "soft",
           doc:
-            "The visual emphasis of the alert. `soft` is the default tinted surface with the faint matching edge, `outline` keeps the tint with the role's full-strength edge, and `solid` fills the alert with the role color."
+            "The visual emphasis of the alert. `soft` is the default tinted surface with the faint matching edge,
+            `outline` keeps the tint with the role's full-strength edge, and `solid` fills the alert with the role color."
         ),
         Prop.new(
           name: :color,
@@ -28,7 +29,8 @@ defmodule FlintUI.Registry.Alert do
           default: nil,
           allow_custom: true,
           doc:
-            "The theme color the variant is built from, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent. Defaults to the `intent` when set, otherwise `neutral`."
+            "The theme color the variant is built from, a palette hue such as `pink` or `cyan`, or a raw CSS color such as
+            `#1D72FE` for a one-off accent. Defaults to the `intent` when set, otherwise `neutral`."
         ),
         Prop.new(
           name: :spacing,
@@ -47,14 +49,16 @@ defmodule FlintUI.Registry.Alert do
           values: ~w(solid dashed none),
           default: "solid",
           doc:
-            "The edge treatment. `solid` is the default, `dashed` keeps the variant's color with a dashed stroke, and `none` removes the edge while keeping the variant's surface."
+            "The edge treatment. `solid` is the default, `dashed` keeps the variant's color with a dashed stroke,
+            and `none` removes the edge while keeping the variant's surface."
         ),
         Prop.new(
           name: :background,
           values: [true, false],
           default: true,
           doc:
-            "Whether the alert paints its surface. Set false to keep the border and elevation over a transparent background; the label falls back to the role text."
+            "Whether the alert paints its surface. Set false to keep the border and elevation over a transparent
+            background; the label falls back to the role text."
         )
       ],
       content_attrs: [
@@ -62,8 +66,8 @@ defmodule FlintUI.Registry.Alert do
           name: :show_icon,
           type: :boolean,
           default: true,
-          doc:
-            "Whether to render the default icon selected by `intent`. An explicit `:icon` slot always renders."
+          doc: "Whether to render the default icon selected by `intent`.
+            An explicit `:icon` slot always renders."
         )
       ],
       vars: [
@@ -82,26 +86,30 @@ defmodule FlintUI.Registry.Alert do
           name: "--fl-alert-text",
           default: "var(--fl-alert-color)",
           doc:
-            "The label color on tinted variants and alerts without a background; it maps to the role's `-on-soft` token. The body derives a slightly muted mix from it."
+            "The label color on tinted variants and alerts without a background, it maps to the role's `-on-soft` token.
+            The body derives a slightly muted mix from it."
         ),
         Var.new(
           name: "--fl-alert-soft",
           default: "color-mix(in oklab, var(--fl-alert-color) 10%, var(--fl-color-surface))",
-          doc:
-            "The tinted surface behind soft alerts; roles map it to the role's `-soft` token. `--fl-alert-soft-elevated` derives the next step for nested controls."
+          doc: "The tinted surface behind soft alerts; roles map it to the role's `-soft` token.
+            `--fl-alert-soft-elevated` derives the next step for nested controls."
         ),
         Var.new(
           name: "--fl-alert-soft-elevated",
           default: "color-mix(in oklab, var(--fl-alert-color) 12%, var(--fl-alert-soft))",
           doc:
-            "The tint one step above the soft surface. Nested controls read it as their elevated tone, and a surface control on a soft alert uses it as its fill so it lifts off without leaving the alert's color."
+            "The tint one step above the soft surface. Nested controls read it as their elevated tone,
+            and a surface control on a soft alert uses it as its fill so it lifts off
+            without leaving the alert's color."
         ),
         Var.new(
           name: "--fl-alert-soft-border",
           default:
             "color-mix(in oklab, var(--fl-alert-color) var(--fl-border-strength-soft), var(--fl-color-surface))",
           doc:
-            "The faint matching border for soft alerts; roles map it to the role's `-soft-border` token. Outline uses the full role edge instead. A raw color falls back to the soft border-strength mix."
+            "The faint matching border for soft alerts; roles map it to the role's `-soft-border` token.
+            Outline uses the full role edge instead. A raw color falls back to the soft border-strength mix."
         )
       ],
       color_vars: [

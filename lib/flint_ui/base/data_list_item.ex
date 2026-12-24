@@ -110,7 +110,8 @@ defmodule FlintUI.Base.DataListItem do
         default: "start",
         values: ~w(start end),
         doc:
-          "Whether the label is laid out before (`start`) or after (`end`) its value. `end` is visual only; the DOM keeps the label first for valid description-list semantics."
+          "Whether the label is laid out before (`start`) or after (`end`) its value. `end` is visual only.
+          The DOM keeps the label first for valid description-list semantics."
       },
       %{name: :rest, type: :global, doc: "Additional HTML attributes."}
     ],

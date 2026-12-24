@@ -60,7 +60,7 @@ defmodule FlintUI.MixProject do
     [
       setup: ["deps.get", "assets.setup", "assets.build"],
       "assets.setup": ["cmd npm install --prefix assets"],
-      "assets.build": ["flint.jit", "cmd npm run build --prefix assets"],
+      "assets.build": ["flint.jit", "flint.gen.contracts", "cmd npm run build --prefix assets"],
       "assets.watch": ["cmd npm start --prefix assets"],
       "docs.setup": [
         "deps.get",

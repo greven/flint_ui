@@ -21,8 +21,9 @@ defmodule FlintUI.Registry.Tooltip do
         Var.new(
           name: "--fl-tooltip-arrow-gap",
           default: "2px",
-          doc:
-            "Extra distance added to `offset` when `arrow` is set, so the arrow tip keeps a small gap instead of touching the trigger. Raise it for more air."
+          doc: "Extra distance added to `offset` when `arrow` is set,
+            so the arrow tip keeps a small gap instead of touching the trigger.
+            Raise it for more air."
         )
       ],
       props: []

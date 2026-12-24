@@ -23,8 +23,8 @@ defmodule FlintUI.Registry.ToggleGroup do
           name: :attached,
           values: [true, false],
           default: false,
-          doc:
-            "Whether the option buttons are joined into one block with a single seam. The selection behavior is unchanged."
+          doc: "Whether the option buttons are joined into one block with a single seam.
+            The selection behavior is unchanged."
         ),
         Prop.new(
           name: :surface,
@@ -32,7 +32,9 @@ defmodule FlintUI.Registry.ToggleGroup do
           default: "none",
           resolved: ["none"],
           doc:
-            "Set a surface to wrap the options in a padded, bordered shell. `solid` is the base surface, `soft` and `strong` step up the neutral ladder, and `transparent` keeps the frame without a fill. The shell follows `size` and `radius`, and its inset stays concentric with the options."
+            "Set a surface to wrap the options in a padded, bordered shell. `solid` is the base surface,
+            `soft` and `strong` step up the neutral ladder, and `transparent` keeps the frame without a fill.
+            The shell follows `size` and `radius`, and its inset stays concentric with the options."
         ),
         Prop.new(
           name: :variant,
@@ -56,8 +58,8 @@ defmodule FlintUI.Registry.ToggleGroup do
           values: @colors,
           default: "neutral",
           allow_custom: true,
-          doc:
-            "The theme color of an unselected option, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE`."
+          doc: "The theme color of an unselected option, a palette hue such as `pink` or `cyan`,
+            or a raw CSS color such as `#1D72FE`."
         ),
         Prop.new(
           name: :active_color,
@@ -67,31 +69,32 @@ defmodule FlintUI.Registry.ToggleGroup do
           allow_custom: true,
           resolved: ["inherit"],
           doc:
-            "The theme color of a selected option. `inherit` follows `color`. Accepts the same roles, palette hues, and raw colors as `color`."
+            "The theme color of a selected option. `inherit` follows `color`. Accepts the same roles,
+            palette hues, and raw colors as `color`."
         ),
         Prop.new(
           name: :size,
           primitive: :control,
           values: ["xs", "sm", "md", "lg", "xl"],
           default: "md",
-          doc:
-            "The option height, padding, and type scale. With `surface`, the shell takes this overall height and the options inset to fit."
+          doc: "The option height, padding, and type scale. With `surface`,
+            the shell takes this overall height and the options inset to fit."
         ),
         Prop.new(
           name: :radius,
           primitive: :control,
           values: ["none", "xs", "sm", "md", "lg", "xl"],
           default: "md",
-          doc:
-            "The corner radius of the group and its surface, following the shared radius scale. Use `pill` for a fully rounded segmented control."
+          doc: "The corner radius of the group and its surface, following the shared radius scale.
+            Use `pill` for a fully rounded segmented control."
         ),
         Prop.new(
           name: :pill,
           primitive: :control,
           values: [true, false],
           default: false,
-          doc:
-            "Whether the options are fully rounded pills. It composes with `attached` for a pill-shaped segmented control."
+          doc: "Whether the options are fully rounded pills.
+            It composes with `attached` for a pill-shaped segmented control."
         ),
         Prop.new(
           name: :square,

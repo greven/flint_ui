@@ -53,6 +53,54 @@ defmodule FlintUI.Base.Collapsible do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior,
+    hook: "FlintUI.Collapsible",
+    commands: [
+      open: [
+        doc: "Opens the collapsible.",
+        result: "`open` boolean state.",
+        helper_doc: """
+        Opens the collapsible with the given DOM id from a `Phoenix.LiveView.JS` command.
+
+        The command targets the collapsible root, so it works from any element:
+
+            <FlintUI.Base.button phx-click={FlintUI.Base.open_collapsible("details")}>Open</FlintUI.Base.button>
+        """
+      ],
+      close: [
+        doc: "Closes the collapsible.",
+        result: "`open` boolean state.",
+        helper_doc: """
+        Closes the collapsible with the given DOM id from a `Phoenix.LiveView.JS` command.
+        """
+      ],
+      toggle: [
+        doc: "Toggles the collapsible.",
+        result: "`open` boolean state.",
+        helper_doc: """
+        Toggles the collapsible with the given DOM id from a `Phoenix.LiveView.JS` command.
+        """
+      ]
+    ],
+    events: [
+      change: [
+        source: :client,
+        doc:
+          "Dispatched on the root whenever the state changes. Bubbles up the DOM. The event `detail` is a map with a `state` key (`\"open\"` or `\"closed\"`)."
+      ],
+      before_close: [
+        name: "fl:collapsible:before-close",
+        source: :client,
+        doc:
+          "Cancelable event dispatched on the root before a user-initiated or JS-command close. Call `preventDefault()` to keep the content open. Server-driven state changes do not dispatch it."
+      ]
+    ],
+    server_callbacks: [
+      on_open: [payload: [:id, :open]],
+      on_close: [payload: [:id, :open]],
+      on_toggle: [payload: [:id, :open]]
+    ]
+
   @flint_schema [
     parts: [
       root: [
@@ -82,7 +130,8 @@ defmodule FlintUI.Base.Collapsible do
           name: "[data-hidden-until-found]",
           value: "boolean",
           doc:
-            "Present when `hidden_until_found` is set. The JS hook uses it to apply `hidden=\"until-found\"` when closing."
+            "Present when `hidden_until_found` is set. The JS hook uses it to apply `hidden=\"until-found\"` when
+            closing."
         }
       ],
       trigger: [
@@ -174,61 +223,21 @@ defmodule FlintUI.Base.Collapsible do
   end
 
   @impl true
-  def commands do
-    [
-      %Meta.Command{
-        name: "open",
-        doc: "Opens the collapsible.",
-        result: "`open` boolean state."
-      },
-      %Meta.Command{
-        name: "close",
-        doc: "Closes the collapsible.",
-        result: "`open` boolean state."
-      },
-      %Meta.Command{
-        name: "toggle",
-        doc: "Toggles the collapsible.",
-        result: "`open` boolean state."
-      }
-    ]
-  end
-
-  @impl true
-  def events do
-    [
-      %Meta.Event{
-        name: "fl:collapsible:change",
-        source: :client,
-        doc:
-          "Dispatched on the root whenever the state changes. Bubbles up the DOM. The event `detail` is a map with a `state` key (`\"open\"` or `\"closed\"`)."
-      },
-      %Meta.Event{
-        name: "fl:collapsible:before-close",
-        source: :client,
-        doc:
-          "Cancelable event dispatched on the root before a user-initiated or JS-command close. Call `preventDefault()` to keep the content open. Server-driven state changes do not dispatch it."
-      }
-    ]
-  end
-
-  @impl true
   def build_attrs(assigns) do
     state = if(assigns.open, do: "open", else: "closed")
 
     %{
-      root: %{
-        "id" => assigns.id,
-        "phx-hook" => "FlintUI.Collapsible",
-        "data-element" => "collapsible",
-        "data-part" => "root",
-        "data-disabled" => assigns.disabled,
-        "data-state" => state,
-        "data-on-open" => assigns.on_open,
-        "data-on-close" => assigns.on_close,
-        "data-on-toggle" => assigns.on_toggle,
-        "data-hidden-until-found" => assigns.hidden_until_found
-      },
+      root:
+        %{
+          "id" => assigns.id,
+          "phx-hook" => hook_name(),
+          "data-element" => "collapsible",
+          "data-part" => "root",
+          "data-disabled" => assigns.disabled,
+          "data-state" => state,
+          "data-hidden-until-found" => assigns.hidden_until_found
+        }
+        |> Map.merge(server_callback_attrs(assigns)),
       trigger: %{
         "type" => "button",
         "disabled" => assigns.disabled,
@@ -276,28 +285,33 @@ defmodule FlintUI.Base.Collapsible do
         type: :boolean,
         default: false,
         doc:
-          "Whether the content is hidden until it is found by the browser. When true, the content is marked with `hidden=\"until-found\"`\n      when collapsed, allowing browsers to find and automatically expand it when a search is performed."
+          "Whether the content is hidden until it is found by the browser. When true, the content is marked with
+          `hidden=\"until-found\"` when collapsed, allowing browsers to find and automatically expand it when a search
+          is performed."
       },
       %{
         name: :on_open,
         type: :string,
         default: nil,
         doc:
-          "The event pushed to the server when the collapsible is opened.\n      The event will receive a map with the collapsible's `id` and `open` state."
+          "The event pushed to the server when the collapsible is opened. The event will receive a map with the
+          collapsible's `id` and `open` state."
       },
       %{
         name: :on_close,
         type: :string,
         default: nil,
         doc:
-          "The event pushed to the server when the collapsible is closed.\n      The event will receive a map with the collapsible's `id` and `open` state."
+          "The event pushed to the server when the collapsible is closed. The event will receive a map with the
+          collapsible's `id` and `open` state."
       },
       %{
         name: :on_toggle,
         type: :string,
         default: nil,
         doc:
-          "The event pushed to the server when the collapsible is toggled.\n      The event will receive a map with the collapsible's `id` and `open` state."
+          "The event pushed to the server when the collapsible is toggled. The event will receive a map with the
+          collapsible's `id` and `open` state."
       },
       %{name: :rest, type: :global, doc: "Additional HTML attributes."}
     ],
@@ -319,32 +333,5 @@ defmodule FlintUI.Base.Collapsible do
       {render_slot(@content, @flint_parts[:content])}
     </.dynamic_tag>
     """
-  end
-
-  ## JS Helpers
-
-  @doc """
-  Opens the collapsible with the given DOM id from a `Phoenix.LiveView.JS` command.
-
-  The command targets the collapsible root, so it works from any element:
-
-      <FlintUI.Base.button phx-click={FlintUI.Base.open_collapsible("details")}>Open</FlintUI.Base.button>
-  """
-  def open_collapsible(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :collapsible, id, :open)
-  end
-
-  @doc """
-  Closes the collapsible with the given DOM id from a `Phoenix.LiveView.JS` command.
-  """
-  def close_collapsible(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :collapsible, id, :close)
-  end
-
-  @doc """
-  Toggles the collapsible with the given DOM id from a `Phoenix.LiveView.JS` command.
-  """
-  def toggle_collapsible(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :collapsible, id, :toggle)
   end
 end

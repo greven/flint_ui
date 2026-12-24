@@ -1,4 +1,5 @@
 import { FlintHook } from "../lib/core";
+import { contracts } from "../contracts.gen";
 import { LocalStateOverlay } from "../lib/patch";
 import { focusFirst } from "../lib/focus";
 import { createPositioner, type Align, type Positioner, type Side } from "../lib/position";
@@ -292,7 +293,11 @@ export class Popover extends FlintHook {
 
     const isOpen = state === "open";
     const payload = { id: this.el.id, open: isOpen };
-    const { onOpen, onClose, onToggle } = this.el.dataset;
+    const dataset = this.el.dataset;
+    const callbacks = contracts.popover.callbacks;
+    const onOpen = dataset[callbacks.on_open];
+    const onClose = dataset[callbacks.on_close];
+    const onToggle = dataset[callbacks.on_toggle];
 
     if (isOpen && onOpen) this.pushEvent(onOpen, payload);
     if (!isOpen && onClose) this.pushEvent(onClose, payload);

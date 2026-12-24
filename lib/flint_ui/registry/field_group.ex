@@ -19,16 +19,17 @@ defmodule FlintUI.Registry.FieldGroup do
           name: :gap,
           values: ["0", "xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
           default: "lg",
-          doc:
-            "The space between children on the shared `--fl-spacing-*` scale. `0` joins them with no gap. `lg` is the default form rhythm; raise it for a group that separates sections."
+          doc: "The space between children on the shared `--fl-spacing-*` scale.
+            `0` joins them with no gap. `lg` is the default form rhythm;
+            raise it for a group that separates sections."
         )
       ],
       vars: [
         Var.new(
           name: "--fl-field-group-gap",
           default: "var(--fl-spacing-lg)",
-          doc:
-            "The space between fields; the `gap` prop sets it from the spacing scale. With `legend`, it is also the distance from the legend to the first field."
+          doc: "The space between fields; the `gap` prop sets it from the spacing scale.
+            With `legend`, it is also the distance from the legend to the first field."
         )
       ]
     }

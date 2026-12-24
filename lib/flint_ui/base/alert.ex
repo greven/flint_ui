@@ -244,7 +244,8 @@ defmodule FlintUI.Base.Alert do
         type: :string,
         default: nil,
         doc:
-          "The semantic meaning of the message: `neutral`, `info`, `success`, `warning`, or `danger`. It selects the default icon and is the fallback color when `color` is not set."
+          "The semantic meaning of the message: `neutral`, `info`, `success`, `warning`, or `danger`.
+          It selects the default icon and is the fallback color when `color` is not set."
       },
       %{
         name: :title,

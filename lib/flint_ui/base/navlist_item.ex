@@ -60,8 +60,8 @@ defmodule FlintUI.Base.NavlistItem do
         %{
           name: "[data-part]",
           value: "content",
-          doc:
-            "Identifies the element that holds the item content: a link when the item has a destination, otherwise plain text."
+          doc: "Identifies the element that holds the item content: a link when the item
+            has a destination, otherwise plain text."
         },
         %{
           name: "aria-current",
@@ -138,15 +138,16 @@ defmodule FlintUI.Base.NavlistItem do
         name: :active,
         type: :boolean,
         default: false,
-        doc:
-          "Whether the item links to the page currently being viewed. Sets `aria-current=\"page\"` on the item content."
+        doc: "Whether the item links to the page currently being viewed.
+          Sets `aria-current=\"page\"` on the item content."
       },
       %{
         name: :disabled,
         type: :boolean,
         default: false,
         doc:
-          "Whether the item is disabled. It renders as non-focusable text with `aria-disabled=\"true\"`, and any destination is dropped."
+          "Whether the item is disabled. It renders as non-focusable text with `aria-disabled=\"true\"`,
+          and any destination is dropped."
       },
       %{
         name: :rest,

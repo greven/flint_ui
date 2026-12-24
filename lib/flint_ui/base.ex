@@ -53,16 +53,16 @@ defmodule FlintUI.Base do
     {:checkbox_group, []},
     {:close_button, []},
     {:cluster, []},
-    {:collapsible, [:open_collapsible, :close_collapsible, :toggle_collapsible]},
+    {:collapsible, []},
     {:color_swatch, []},
     {:container, []},
     {:copy_button, []},
     {:data_list, []},
     {:data_list_item, []},
     {:date, []},
-    {:date_picker, [:open_date_picker, :close_date_picker, :toggle_date_picker]},
-    {:drawer, [:open_drawer, :close_drawer, :toggle_drawer]},
-    {:dropdown, [:open_dropdown, :close_dropdown, :toggle_dropdown]},
+    {:date_picker, []},
+    {:drawer, []},
+    {:dropdown, []},
     {:dropdown_group, []},
     {:dropdown_header, []},
     {:dropdown_item, []},
@@ -88,7 +88,7 @@ defmodule FlintUI.Base do
     {:loading, []},
     {:loading_text, []},
     {:menu_mark, []},
-    {:modal, [:open_modal, :close_modal, :toggle_modal]},
+    {:modal, []},
     {:navbar, []},
     {:navbar_item, []},
     {:navbar_menu, []},
@@ -96,22 +96,22 @@ defmodule FlintUI.Base do
     {:navlist, []},
     {:navlist_group, []},
     {:navlist_item, []},
-    {:number, [:replay_number]},
+    {:number, []},
     {:number_input, []},
     {:page_content, []},
     {:page_header, []},
     {:page_section, []},
     {:pagination, []},
     {:pin_input, []},
-    {:popover, [:open_popover, :close_popover, :toggle_popover]},
+    {:popover, []},
     {:progress, []},
     {:progress_group, []},
     {:progress_ring, []},
     {:radio, []},
     {:radio_group, []},
     {:relative_time, []},
-    {:scroll_area, [:scroll_to]},
-    {:select, [:open_select, :close_select, :toggle_select, :set_select, :clear_select]},
+    {:scroll_area, []},
+    {:select, []},
     {:separator, []},
     {:shell, []},
     {:skeleton, []},
@@ -120,15 +120,15 @@ defmodule FlintUI.Base do
     {:switch, []},
     {:switch_group, []},
     {:table, []},
-    {:tabs, [:select_tab]},
+    {:tabs, []},
     {:text, []},
     {:textarea, []},
     {:timeline, []},
     {:timeline_item, []},
     {:toast, []},
-    {:toaster, [:show_toast, :close_toast]},
+    {:toaster, []},
     {:toggle, []},
-    {:toggle_group, [:set_toggle_group]},
+    {:toggle_group, []},
     {:tooltip, []}
   ]
 
@@ -145,6 +145,8 @@ defmodule FlintUI.Base do
     if prefix do
       calls =
         for {name, aux} <- components do
+          aux = aux ++ FlintUI.Behavior.command_helpers_for(name)
+
           quote do
             FlintUI.API.component(unquote(name), other: unquote(aux), prefix: unquote(prefix))
           end
@@ -169,7 +171,11 @@ defmodule FlintUI.Base do
     else
       # Reuse the functions compiled into FlintUI.Base.
       names =
-        MapSet.new(Enum.flat_map(components, fn {name, aux} -> [name | aux] end))
+        MapSet.new(
+          Enum.flat_map(components, fn {name, aux} ->
+            [name | aux ++ FlintUI.Behavior.command_helpers_for(name)]
+          end)
+        )
 
       imports =
         for {name, arity} <- __MODULE__.__info__(:functions),
@@ -201,6 +207,8 @@ defmodule FlintUI.Base do
 
   # Define this library's own components through the same code path consumers use.
   for {name, aux} <- @components do
+    aux = aux ++ FlintUI.Behavior.command_helpers_for(name)
+
     Code.eval_quoted(
       quote do
         require FlintUI.API

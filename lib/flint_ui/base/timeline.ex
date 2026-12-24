@@ -167,7 +167,8 @@ defmodule FlintUI.Base.Timeline do
         default: "start",
         values: ~w(start end alternate),
         doc:
-          "Which side of the event content the marker sits on in a vertical timeline. `alternate` switches sides item by item so the rail runs down the middle."
+          "Which side of the event content the marker sits on in a vertical timeline. `alternate` switches
+          sides item by item so the rail runs down the middle."
       },
       %{
         name: :marker_alignment,
@@ -175,7 +176,8 @@ defmodule FlintUI.Base.Timeline do
         default: "start",
         values: ~w(start center),
         doc:
-          "Where the marker sits along a vertical item. `start` centers it on the event's first line and `center` centers it on the event's full height."
+          "Where the marker sits along a vertical item. `start` centers it on the event's first line
+          and `center` centers it on the event's full height."
       },
       %{
         name: :content_alignment,
@@ -183,7 +185,8 @@ defmodule FlintUI.Base.Timeline do
         default: "start",
         values: ~w(start center end),
         doc:
-          "How a horizontal event aligns with its marker. `start` puts the marker at the start of the content, `center` centers both, and `end` puts the marker at the end."
+          "How a horizontal event aligns with its marker. `start` puts the marker at the start of the content,
+          `center` centers both, and `end` puts the marker at the end."
       },
       %{
         name: :label,

@@ -99,6 +99,21 @@ defmodule FlintUI.Base.Tooltip do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior,
+    hook: "FlintUI.Tooltip",
+    events: [
+      open: [
+        source: :client,
+        doc: "Dispatched on the root when the tooltip becomes visible. Bubbles up the DOM.
+          Carries no payload."
+      ],
+      close: [
+        source: :client,
+        doc: "Dispatched on the root when the tooltip is hidden.
+          Bubbles up the DOM. Carries no payload."
+      ]
+    ]
+
   @flint_schema [
     parts: [
       root: [
@@ -150,13 +165,14 @@ defmodule FlintUI.Base.Tooltip do
           name: "[data-part]",
           value: "trigger",
           doc:
-            "Applied by the hook to the first element in the default slot when it has no part marker of its own. A component root keeps its own `data-part`."
+            "Applied by the hook to the first element in the default slot when it has no part marker of its own.
+            A component root keeps its own `data-part`."
         },
         %{
           name: "[data-tooltip-trigger]",
           value: "boolean",
-          doc:
-            "Applied by the hook to the first element in the default slot, identifying it as the trigger even when it keeps its own `data-part`."
+          doc: "Applied by the hook to the first element in the default slot,
+            identifying it as the trigger even when it keeps its own `data-part`."
         },
         %{
           name: "[data-tooltip-state]",
@@ -171,8 +187,8 @@ defmodule FlintUI.Base.Tooltip do
         %{
           name: "aria-describedby",
           value: "string",
-          doc:
-            "The content ID, appended by the hook to any description the trigger already has. The hook removes only its own ID when `disabled` is set."
+          doc: "The content ID, appended by the hook to any description the trigger already has.
+            The hook removes only its own ID when `disabled` is set."
         }
       ],
       content: [
@@ -188,13 +204,14 @@ defmodule FlintUI.Base.Tooltip do
           name: "[data-state]",
           value: "\"open\" | \"closed\"",
           doc:
-            "Current open/closed state, managed by the hook. The content only joins the open state after it has been positioned."
+            "Current open/closed state, managed by the hook. The content only joins the open state after it has been
+            positioned."
         },
         %{
           name: "[data-side]",
           value: "\"top\" | \"bottom\" | \"left\" | \"right\"",
-          doc:
-            "The resolved side after collision handling, published by the hook. It can differ from `placement` when the content flips."
+          doc: "The resolved side after collision handling, published by the hook.
+            It can differ from `placement` when the content flips."
         },
         %{
           name: "[data-align]",
@@ -259,24 +276,6 @@ defmodule FlintUI.Base.Tooltip do
   end
 
   @impl true
-  def events do
-    [
-      %Meta.Event{
-        name: "fl:tooltip:open",
-        source: :client,
-        doc:
-          "Dispatched on the root when the tooltip becomes visible. Bubbles up the DOM. Carries no payload."
-      },
-      %Meta.Event{
-        name: "fl:tooltip:close",
-        source: :client,
-        doc:
-          "Dispatched on the root when the tooltip is hidden. Bubbles up the DOM. Carries no payload."
-      }
-    ]
-  end
-
-  @impl true
   def build_attrs(assigns) do
     id = assigns.id || FlintUI.API.use_id("fl-tooltip")
     content_id = "#{id}-content"
@@ -284,7 +283,7 @@ defmodule FlintUI.Base.Tooltip do
     %{
       root: %{
         "id" => id,
-        "phx-hook" => "FlintUI.Tooltip",
+        "phx-hook" => hook_name(),
         "data-element" => "tooltip",
         "data-part" => "root",
         "data-state" => "closed",
@@ -326,7 +325,8 @@ defmodule FlintUI.Base.Tooltip do
         type: :string,
         default: nil,
         doc:
-          "Plain-text content for the tooltip. The short path for a one-line label; when set together with the `:content` slot, `text` wins."
+          "Plain-text content for the tooltip. The short path for a one-line label; when set together with the
+          `:content` slot, `text` wins."
       },
       %{
         name: :placement,
@@ -348,7 +348,8 @@ defmodule FlintUI.Base.Tooltip do
         type: :integer,
         default: 4,
         doc:
-          "Gap between the trigger and the content, in pixels. When `arrow` is set, `--fl-tooltip-arrow-gap` is added on top of this gap."
+          "Gap between the trigger and the content, in pixels. When `arrow` is set, `--fl-tooltip-arrow-gap`
+          is added on top of this gap."
       },
       %{
         name: :delay,
@@ -361,7 +362,8 @@ defmodule FlintUI.Base.Tooltip do
         type: :boolean,
         default: false,
         doc:
-          "Whether to render the arrow pointing at the trigger. Off by default. The arrow needs room, so `--fl-tooltip-arrow-gap` is added to `offset`."
+          "Whether to render the arrow pointing at the trigger. Off by default. The arrow needs room,
+          so `--fl-tooltip-arrow-gap` is added to `offset`."
       },
       %{
         name: :disabled,

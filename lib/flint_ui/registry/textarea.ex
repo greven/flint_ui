@@ -20,8 +20,8 @@ defmodule FlintUI.Registry.Textarea do
           primitive: :field,
           values: ["surface", "filled", "outlined"],
           default: "surface",
-          doc:
-            "The surface treatment. `surface` pairs the border with a fill, `outlined` keeps the border without a fill, and `filled` keeps the fill without a border."
+          doc: "The surface treatment. `surface` pairs the border with a fill, `outlined` keeps
+            the border without a fill, and `filled` keeps the fill without a border."
         ),
         Prop.new(
           name: :size,
@@ -35,8 +35,8 @@ defmodule FlintUI.Registry.Textarea do
           primitive: :field,
           values: ["none", "xs", "sm", "md", "lg", "xl"],
           default: "md",
-          doc:
-            "The corner radius of the control, from `none` for square corners to `xl`, following the shared radius scale."
+          doc: "The corner radius of the control, from `none` for square corners to `xl`,
+            following the shared radius scale."
         ),
         Prop.new(
           name: :resize,
@@ -49,8 +49,8 @@ defmodule FlintUI.Registry.Textarea do
           name: :autogrow,
           values: [true, false],
           default: false,
-          doc:
-            "Grows and shrinks with its content using CSS `field-sizing`. The browser keeps the size, so manual resizing is off."
+          doc: "Grows and shrinks with its content using CSS `field-sizing`.
+            The browser keeps the size, so manual resizing is off."
         )
       ],
       content_attrs: [
@@ -59,14 +59,15 @@ defmodule FlintUI.Registry.Textarea do
           type: :integer,
           default: 2,
           doc:
-            "The minimum visible rows while `autogrow` is set. Also the fallback `rows` value in browsers without `field-sizing`."
+            "The minimum visible rows while `autogrow` is set. Also the fallback `rows` value in
+            browsers without `field-sizing`."
         ),
         Attr.new(
           name: :max_rows,
           type: :integer,
           default: 8,
-          doc:
-            "The maximum visible rows while `autogrow` is set. Past it the control scrolls instead of growing."
+          doc: "The maximum visible rows while `autogrow` is set.
+            Past it the control scrolls instead of growing."
         )
       ],
       vars: [

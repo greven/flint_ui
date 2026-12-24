@@ -38,8 +38,8 @@ defmodule FlintUI.Registry.Group do
           name: :attached,
           values: [true, false],
           default: false,
-          doc:
-            "Whether the children are joined into one block, sharing a seam. The group still only arranges them; each control keeps its own behavior."
+          doc: "Whether the children are joined into one block, sharing a seam.
+            The group still only arranges them; each control keeps its own behavior."
         ),
         Prop.new(
           name: :surface,
@@ -47,21 +47,25 @@ defmodule FlintUI.Registry.Group do
           default: "none",
           resolved: ["none"],
           doc:
-            "Set a surface to wrap the group in a padded, bordered shell; `none` (the default) leaves it bare. `solid` is the base surface, `soft` and `strong` step up the neutral ladder, and `transparent` keeps the frame without a fill. The shell composes with `attached`, stays on the control height scale for `size`, and derives the inset controls' corners from `radius`."
+            "Set a surface to wrap the group in a padded, bordered shell; `none`
+            (the default) leaves it bare. `solid` is the base surface, `soft` and `strong` step up
+            the neutral ladder, and `transparent` keeps the frame without a fill. The shell composes with `attached`,
+            stays on the control height scale for `size`, and derives the inset controls' corners from `radius`."
         ),
         Prop.new(
           name: :size,
           values: ["xs", "sm", "md", "lg", "xl"],
           default: "md",
           doc:
-            "The group spacing and surface padding scale. Direct controls keep their own size; with `surface`, the shell insets each control to fit."
+            "The group spacing and surface padding scale. Direct controls keep their own size; with `surface`,
+            the shell insets each control to fit."
         ),
         Prop.new(
           name: :radius,
           values: ["none", "xs", "sm", "md", "lg", "xl"],
           default: "md",
-          doc:
-            "The corner radius of the surface shell, following the shared radius scale. Direct controls are inset and get the matching concentric radius."
+          doc: "The corner radius of the surface shell, following the shared radius scale.
+            Direct controls are inset and get the matching concentric radius."
         )
       ]
     }

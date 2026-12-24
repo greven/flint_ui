@@ -41,7 +41,8 @@ defmodule FlintUI.Registry.Pagination do
           default: "neutral",
           allow_custom: true,
           doc:
-            "The theme color the inactive controls are built from, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent."
+            "The theme color the inactive controls are built from, a palette hue such as `pink` or `cyan`,
+            or a raw CSS color such as `#1D72FE` for a one-off accent."
         ),
         Prop.new(
           name: :active_color,
@@ -49,8 +50,8 @@ defmodule FlintUI.Registry.Pagination do
           values: @colors,
           default: "primary",
           allow_custom: true,
-          doc:
-            "The theme color of the current page control. Accepts the same roles, palette hues, and raw colors as `color`."
+          doc: "The theme color of the current page control. Accepts the same roles, palette hues,
+            and raw colors as `color`."
         ),
         Prop.new(
           name: :size,
@@ -72,7 +73,8 @@ defmodule FlintUI.Registry.Pagination do
           values: ["start", "center", "end", "between"],
           default: "center",
           doc:
-            "Where the controls sit in the available width. `center` suits page-level pagination; `end` suits a table footer."
+            "Where the controls sit in the available width. `center` suits page-level pagination;
+            `end` suits a table footer."
         )
       ],
       content_attrs: [

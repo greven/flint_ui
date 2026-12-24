@@ -91,7 +91,8 @@ defmodule FlintUI.Base.Stack do
         type: :string,
         default: "div",
         doc:
-          "The HTML element to render the stack as. Choose a block-level element that carries the grouping's meaning, such as `section` or `article`."
+          "The HTML element to render the stack as. Choose a block-level element that carries the
+          grouping's meaning, such as `section` or `article`."
       },
       %{
         name: :rest,

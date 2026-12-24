@@ -19,15 +19,16 @@ defmodule FlintUI.Registry.Empty do
           name: :variant,
           values: ~w(ghost outline soft),
           default: "ghost",
-          doc:
-            "The surface treatment. `ghost` is the bare centered composition, `outline` frames it as a standalone panel, and `soft` frames it with a subtle fill and edge."
+          doc: "The surface treatment. `ghost` is the bare centered composition,
+            `outline` frames it as a standalone panel, and `soft`
+            frames it with a subtle fill and edge."
         ),
         Prop.new(
           name: :size,
           values: ~w(sm md lg),
           default: "md",
-          doc:
-            "The empty-state scale. It controls the media tile, the title and description type sizes, the gap, and the block padding."
+          doc: "The empty-state scale. It controls the media tile, the title and
+            description type sizes, the gap, and the block padding."
         )
       ],
       vars: [
@@ -44,7 +45,8 @@ defmodule FlintUI.Registry.Empty do
         Var.new(
           name: "--fl-empty-media-size",
           default: "3.5rem",
-          doc: "The inline and block size of the generated icon tile. The `size` prop sets it."
+          doc: "The inline and block size of the generated icon tile.
+          The `size` prop sets it."
         ),
         Var.new(
           name: "--fl-empty-media-surface",

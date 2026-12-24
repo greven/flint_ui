@@ -30,7 +30,9 @@ defmodule FlintUI.Registry.Text do
           allow_custom: true,
           primitive: :typography,
           doc:
-            "The text ink: a text tier such as `default` or `toned`, a semantic role such as `primary` or `danger`, or a raw CSS color such as `#1D72FE`. `dimmed` is below AA and belongs to decoration only. A link in the default tier uses the primary ink."
+            "The text ink: a text tier such as `default` or `toned`, a semantic role such as `primary` or
+            `danger`, or a raw CSS color such as `#1D72FE`. `dimmed` is below AA and belongs to decoration only.
+            A link in the default tier uses the primary ink."
         ),
         Prop.new(
           name: :weight,
@@ -51,14 +53,16 @@ defmodule FlintUI.Registry.Text do
           values: [true, false],
           default: false,
           doc:
-            "Whether the link leaves the site. Adds a trailing arrow inside the link and the `data-external` hook. It only applies to the link form and does not change where the link opens; set `target` and `rel` when it should open in a new tab."
+            "Whether the link leaves the site. Adds a trailing arrow inside the link and the `data-external` hook.
+            It only applies to the link form and does not change where the link opens; set `target`
+            and `rel` when it should open in a new tab."
         ),
         Prop.new(
           name: :truncate,
           values: [true, false],
           default: false,
-          doc:
-            "Whether the text is truncated to a single line with an ellipsis. The root becomes a block box. `line_clamp` takes precedence."
+          doc: "Whether the text is truncated to a single line with an ellipsis.
+            The root becomes a block box. `line_clamp` takes precedence."
         ),
         Prop.new(
           name: :line_clamp,
@@ -67,7 +71,8 @@ defmodule FlintUI.Registry.Text do
           allow_custom: true,
           type: :integer,
           doc:
-            "The number of lines before the text is clamped with an ellipsis. Values `1` to `6` are documented, and any positive integer works. Takes precedence over `truncate`."
+            "The number of lines before the text is clamped with an ellipsis. Values `1` to `6` are documented,
+            and any positive integer works. Takes precedence over `truncate`."
         ),
         Prop.new(
           name: :uppercase,
@@ -82,7 +87,9 @@ defmodule FlintUI.Registry.Text do
           type: :string,
           default: "fl-icon-external",
           doc:
-            "The icon class for the external-link arrow. Defaults to the `external` semantic alias. Set it to a class from your icon set, or to an empty string to keep the `data-external` hook without an arrow."
+            "The icon class for the external-link arrow. Defaults to the `external` semantic alias.
+            Set it to a class from your icon set, or to an empty string to keep
+            the `data-external` hook without an arrow."
         )
       ],
       vars: [

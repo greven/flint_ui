@@ -31,7 +31,8 @@ defmodule FlintUI.Registry.Progress do
           default: "primary",
           allow_custom: true,
           doc:
-            "The fill color, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent. The track stays neutral."
+            "The fill color, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent.
+            The track stays neutral."
         ),
         Prop.new(
           name: :radius,
@@ -59,7 +60,9 @@ defmodule FlintUI.Registry.Progress do
           values: ["carousel", "swing", "elastic"],
           default: "carousel",
           doc:
-            "The motion used while the bar is indeterminate: a bar that travels forward, swings between the ends, or stretches and shrinks. Ignored when `value` is set; whether the bar is indeterminate is decided by omitting `value`."
+            "The motion used while the bar is indeterminate: a bar that travels forward, swings between the ends,
+            or stretches and shrinks. Ignored when `value` is set; whether the bar is indeterminate is decided
+            by omitting `value`."
         )
       ],
       vars: [

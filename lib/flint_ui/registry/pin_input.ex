@@ -19,8 +19,8 @@ defmodule FlintUI.Registry.PinInput do
           primitive: :field,
           values: ["surface", "filled", "outlined"],
           default: "surface",
-          doc:
-            "The surface treatment. `surface` pairs the border with a fill, `outlined` keeps the border without a fill, and `filled` keeps the fill without a border."
+          doc: "The surface treatment. `surface` pairs the border with a fill, `outlined`
+            keeps the border without a fill, and `filled` keeps the fill without a border."
         ),
         Prop.new(
           name: :size,
@@ -42,7 +42,8 @@ defmodule FlintUI.Registry.PinInput do
           default: "primary",
           allow_custom: true,
           doc:
-            "The accent of a filled cell and the focus ring, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent."
+            "The accent of a filled cell and the focus ring, a palette hue such as `pink` or `cyan`,
+            or a raw CSS color such as `#1D72FE` for a one-off accent."
         )
       ],
       vars: [

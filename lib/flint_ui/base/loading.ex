@@ -55,8 +55,8 @@ defmodule FlintUI.Base.Loading do
         },
         %{
           name: "[data-loading-indicator]",
-          doc:
-            "Marks the element as a loading indicator so a parent can bind its visibility to its own loading state."
+          doc: "Marks the element as a loading indicator so a parent can bind its visibility
+            to its own loading state."
         },
         %{
           name: "role",
@@ -187,14 +187,16 @@ defmodule FlintUI.Base.Loading do
         type: :integer,
         default: nil,
         doc:
-          "Duration of one full animation cycle, in milliseconds. Defaults to 600, 2000 for `infinity`, or 1000 for `ring-dash`, which uses it for the dash morph and rotates over 4/3 of it."
+          "Duration of one full animation cycle, in milliseconds. Defaults to 600, 2000 for `infinity`,
+          or 1000 for `ring-dash`, which uses it for the dash morph and rotates over 4/3 of it."
       },
       %{
         name: :weight,
         type: :any,
         default: nil,
         doc:
-          "Stroke width for rings and the infinity loop, radius for dots, and bar width for bars, in SVG user units. Defaults to 2, or 2.8 for `bars-scale`."
+          "Stroke width for rings and the infinity loop, radius for dots, and bar width for bars, in SVG user units.
+          Defaults to 2, or 2.8 for `bars-scale`."
       },
       %{
         name: :class,

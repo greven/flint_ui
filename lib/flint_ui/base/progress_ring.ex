@@ -95,8 +95,8 @@ defmodule FlintUI.Base.ProgressRing do
         %{
           name: "aria-valuetext",
           value: "string",
-          doc:
-            "The current value as a rounded percentage, such as `40%`, or the active step label when `max` is a list. Omitted while the ring is indeterminate."
+          doc: "The current value as a rounded percentage, such as `40%`, or the active step label
+            when `max` is a list. Omitted while the ring is indeterminate."
         },
         %{name: "aria-label", value: "string", doc: "The accessible name, set from `label`."},
         %{
@@ -134,8 +134,8 @@ defmodule FlintUI.Base.ProgressRing do
         %{
           name: "style",
           value: "string",
-          doc:
-            "The server-rendered `stroke-dashoffset` that leaves the filled share of the circle visible. Omitted while indeterminate."
+          doc: "The server-rendered `stroke-dashoffset` that leaves the filled share of the
+            circle visible. Omitted while indeterminate."
         },
         %{
           name: "pathLength",
@@ -286,21 +286,25 @@ defmodule FlintUI.Base.ProgressRing do
         type: :any,
         default: 100,
         doc:
-          "The value that represents completion. Accepts a number, a numeric string, or a list of step labels. With a list, the last label is the maximum: the labels spread from 0% to 100%, and the active label becomes the value text. Values above the scale are clamped, and a non-positive maximum falls back to 100."
+          "The value that represents completion. Accepts a number, a numeric string, or a list of step labels.
+          With a list, the last label is the maximum: the labels spread from 0% to 100%, and the active
+          label becomes the value text. Values above the scale are clamped,
+          and a non-positive maximum falls back to 100."
       },
       %{
         name: :label,
         type: :string,
         default: nil,
-        doc:
-          "An accessible name for the ring. Use it when no visible heading names the task; when a heading already does, pass `aria-labelledby` through the rest attributes instead."
+        doc: "An accessible name for the ring. Use it when no visible heading names the task,
+          when a heading already does, pass `aria-labelledby`
+          through the rest attributes instead."
       },
       %{
         name: :show_status,
         type: :boolean,
         default: false,
-        doc:
-          "Whether to show the rounded percentage in the centre of the ring. Hidden while the ring is indeterminate."
+        doc: "Whether to show the rounded percentage in the centre of the ring.
+          Hidden while the ring is indeterminate."
       },
       %{name: :class, type: :any, default: nil, doc: "Additional classes for the ring root."},
       %{name: :rest, type: :global, doc: "Additional HTML attributes, rendered on the ring root."}

@@ -62,6 +62,18 @@ defmodule FlintUI.Base.ScrollArea do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior,
+    hook: "FlintUI.ScrollArea",
+    commands: [
+      scroll_to: [
+        doc: "Scrolls the viewport to an edge or coordinate.",
+        payload:
+          "Optional `target` (`\"top\"`, `\"bottom\"`, `\"left\"`, `\"right\"`), `x`, `y`, and `behavior` (`\"smooth\"` or `\"auto\"`).",
+        helper: :scroll_to,
+        generate: false
+      ]
+    ]
+
   @flint_schema [
     parts: [
       root: [
@@ -230,23 +242,11 @@ defmodule FlintUI.Base.ScrollArea do
   end
 
   @impl true
-  def commands do
-    [
-      %Meta.Command{
-        name: "scroll_to",
-        doc: "Scrolls the viewport to an edge or coordinate.",
-        payload:
-          "Optional `target` (`\"top\"`, `\"bottom\"`, `\"left\"`, `\"right\"`), `x`, `y`, and `behavior` (`\"smooth\"` or `\"auto\"`)."
-      }
-    ]
-  end
-
-  @impl true
   def build_attrs(assigns) do
     %{
       root: %{
         "id" => assigns.id,
-        "phx-hook" => "FlintUI.ScrollArea",
+        "phx-hook" => hook_name(),
         "data-element" => "scroll_area",
         "data-part" => "root",
         "data-orientation" => assigns.orientation,

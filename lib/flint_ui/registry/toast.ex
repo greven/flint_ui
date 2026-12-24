@@ -19,15 +19,18 @@ defmodule FlintUI.Registry.Toast do
           values: ~w(surface soft outline solid),
           default: "surface",
           doc:
-            "The surface treatment. `surface` is the raised neutral card with an intent-colored icon and edge, `soft` tints the surface with the intent color, `outline` keeps the tint with the full-strength intent edge, and `solid` fills the toast with the intent color."
+            "The surface treatment. `surface` is the raised neutral card with an intent-colored icon and edge,
+            `soft` tints the surface with the intent color, `outline` keeps the tint with the full-strength intent
+            edge, and `solid` fills the toast with the intent color."
         ),
         Prop.new(
           name: :color,
           values: ~w(neutral info success warning danger primary),
           default: nil,
           allow_custom: true,
-          doc:
-            "The theme color the variant is built from, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent. Defaults to the `intent` when set, otherwise `neutral`."
+          doc: "The theme color the variant is built from, a palette hue such as `pink` or `cyan`,
+            or a raw CSS color such as `#1D72FE` for a one-off accent.
+            Defaults to the `intent` when set, otherwise `neutral`."
         ),
         Prop.new(
           name: :spacing,
@@ -48,7 +51,10 @@ defmodule FlintUI.Registry.Toast do
           type: :boolean,
           default: nil,
           doc:
-            "Auto by default: hidden on `surface`, where the accent edge carries the intent, and shown as the compact intent icon on `soft`, `outline`, and `solid`. Pass `true` to show it (`surface` renders it as a large solid intent badge) or `false` to hide it on every variant. An explicit `:icon` slot always renders."
+            "Auto by default: hidden on `surface`, where the accent edge carries the intent,
+            and shown as the compact intent icon on `soft`, `outline`, and `solid`. Pass `true` to show it
+            (`surface` renders it as a large solid intent badge) or `false` to hide it on every variant.
+            An explicit `:icon` slot always renders."
         )
       ],
       vars: [
@@ -78,7 +84,8 @@ defmodule FlintUI.Registry.Toast do
           default:
             "color-mix(in oklab, var(--fl-toast-color) var(--fl-border-strength-soft), var(--fl-color-surface))",
           doc:
-            "The faint matching border for soft toasts; roles map it to the role's `-soft-border` token. Outline uses the full role edge instead."
+            "The faint matching border for soft toasts; roles map it to the role's `-soft-border` token.
+            Outline uses the full role edge instead."
         )
       ],
       color_vars: [

@@ -293,7 +293,8 @@ defmodule FlintUI.Base.NavbarMenu do
         type: :boolean,
         default: false,
         doc:
-          "Whether the menu may open when the pointer rests on its trigger or panel. Hover opening never moves focus; clicking the trigger pins the menu open. When `false`, it opens only on click, `Enter`, or `Space`."
+          "Whether the menu may open when the pointer rests on its trigger or panel. Hover opening never moves focus,
+          clicking the trigger pins the menu open. When `false`, it opens only on click, `Enter`, or `Space`."
       },
       %{
         name: :position,
@@ -301,7 +302,8 @@ defmodule FlintUI.Base.NavbarMenu do
         default: "center",
         values: ~w(start center end),
         doc:
-          "The horizontal alignment of the panel relative to its trigger. The panel opens below the trigger and flips or shifts when it does not fit in the viewport."
+          "The horizontal alignment of the panel relative to its trigger. The panel opens below the trigger and flips or
+          shifts when it does not fit in the viewport."
       },
       %{name: :rest, type: :global, doc: "Additional HTML attributes."}
     ],
@@ -325,7 +327,8 @@ defmodule FlintUI.Base.NavbarMenu do
         name: :indicator,
         validate_attrs: false,
         doc:
-          "A custom indicator. Omit it for the default chevron; pass an empty slot to render no indicator. Attributes are applied to the indicator wrapper. The wrapper is decorative and carries `aria-hidden`."
+          "A custom indicator. Omit it for the default chevron; pass an empty slot to render no indicator.
+          Attributes are applied to the indicator wrapper. The wrapper is decorative and carries `aria-hidden`."
       }
     ]
   )

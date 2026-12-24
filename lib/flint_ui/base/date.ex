@@ -93,8 +93,8 @@ defmodule FlintUI.Base.Date do
         %{
           name: "lang",
           value: "string",
-          doc:
-            "The locale passed to the formatter, when `locale` is set. A `lang` attribute from the global attributes is used when it is not."
+          doc: "The locale passed to the formatter, when `locale` is set. A `lang` attribute from
+            the global attributes is used when it is not."
         }
       ]
     ]
@@ -138,7 +138,8 @@ defmodule FlintUI.Base.Date do
         type: :any,
         required: true,
         doc:
-          "The date as a `Date`, `NaiveDateTime`, `DateTime`, or ISO 8601 string. Only the date part is rendered; the value's own time zone decides which date that is."
+          "The date as a `Date`, `NaiveDateTime`, `DateTime`, or ISO 8601 string. Only the date part is rendered.
+          The value's own time zone decides which date that is."
       },
       %{
         name: :format,
@@ -146,14 +147,15 @@ defmodule FlintUI.Base.Date do
         values: ~w(short medium long full),
         default: "medium",
         doc:
-          "The date style: `short` (`6/15/24`), `medium` (`Jun 15, 2024`), `long` (`June 15, 2024`), or `full` (`Saturday, June 15, 2024`)."
+          "The date style: `short` (`6/15/24`), `medium` (`Jun 15, 2024`), `long` (`June 15, 2024`),
+          or `full` (`Saturday, June 15, 2024`)."
       },
       %{
         name: :locale,
         type: :string,
         default: nil,
-        doc:
-          "The locale passed to a configured formatter and rendered as `lang`. The built-in formatter is English and ignores it."
+        doc: "The locale passed to a configured formatter and rendered as `lang`.
+          The built-in formatter is English and ignores it."
       },
       %{
         name: :class,

@@ -26,8 +26,8 @@ defmodule FlintUI.Registry.Indicator do
           values: [true, false],
           default: false,
           forwarded_to: :badge,
-          doc:
-            "Whether the nested badge's border is dashed. Composes with any variant; variants without a visible border are unaffected."
+          doc: "Whether the nested badge's border is dashed. Composes with any variant;
+            variants without a visible border are unaffected."
         ),
         Prop.new(
           name: :color,
@@ -36,7 +36,8 @@ defmodule FlintUI.Registry.Indicator do
           allow_custom: true,
           forwarded_to: :badge,
           doc:
-            "The theme color the nested badge is built from, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent."
+            "The theme color the nested badge is built from, a palette hue such as `pink` or `cyan`,
+            or a raw CSS color such as `#1D72FE` for a one-off accent."
         ),
         Prop.new(
           name: :size,
@@ -69,7 +70,9 @@ defmodule FlintUI.Registry.Indicator do
           values: ~w(none pulse ping bounce heartbeat),
           default: "none",
           doc:
-            "An optional animation that draws attention to the badge. `pulse` fades the badge, `ping` scales a filled halo behind the badge, `bounce` gives the badge a short vertical hop, and `heartbeat` gives it a double scale beat. All stop under `prefers-reduced-motion`."
+            "An optional animation that draws attention to the badge. `pulse` fades the badge, `ping`
+            scales a filled halo behind the badge, `bounce` gives the badge a short vertical hop, and `heartbeat`
+            gives it a double scale beat. All stop under `prefers-reduced-motion`."
         )
       ],
       content_attrs: [
@@ -78,7 +81,9 @@ defmodule FlintUI.Registry.Indicator do
           type: :integer,
           default: 0,
           doc:
-            "The distance in pixels to move the badge away from the anchor's corner, applied uniformly to both axes. Useful when the anchor has a large border radius, where the default placement can look detached. Positive values push the badge outward; negative values pull it inward."
+            "The distance in pixels to move the badge away from the anchor's corner, applied uniformly to both axes.
+            Useful when the anchor has a large border radius, where the default placement can look detached.
+            Positive values push the badge outward; negative values pull it inward."
         )
       ],
       slots: [],
@@ -108,8 +113,8 @@ defmodule FlintUI.Registry.Indicator do
         Var.new(
           name: "--fl-ping-color",
           default: "var(--fl-badge-color)",
-          doc:
-            "The color of the `ping` halo. Defaults to the nested badge's fill, so it follows the badge color; set it to a role or raw color to detach it."
+          doc: "The color of the `ping` halo. Defaults to the nested badge's fill, so it follows
+            the badge color; set it to a role or raw color to detach it."
         )
       ],
       color_vars: [

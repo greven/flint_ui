@@ -96,8 +96,8 @@ defmodule FlintUI.Base.Breadcrumbs do
         name: :label,
         type: :string,
         default: "Breadcrumb",
-        doc:
-          "The accessible name of the navigation landmark. Keep the default unless the page carries more than one breadcrumb trail."
+        doc: "The accessible name of the navigation landmark. Keep the default unless the
+          page carries more than one breadcrumb trail."
       },
       %{name: :rest, type: :global, doc: "Additional HTML attributes."}
     ],

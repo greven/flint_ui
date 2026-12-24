@@ -141,6 +141,31 @@ defmodule FlintUI.Base.Number do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior,
+    hook: "FlintUI.Number",
+    commands: [
+      replay: [
+        doc: "Replays a ticker animation.",
+        helper_doc: """
+        Replays a ticker with the given DOM id from a `Phoenix.LiveView.JS` command.
+
+        Only a ticker listens; a roll waits for the next value change. The command
+        targets the number root, so the element must carry an `animate="ticker"` and
+        an `id`:
+
+            <FlintUI.Base.button phx-click={FlintUI.Base.replay_number("revenue")}>Replay</FlintUI.Base.button>
+        """
+      ]
+    ],
+    events: [
+      finish: [
+        source: :client,
+        doc:
+          "Dispatched on the root when a ticker or roll finishes, and immediately when reduced motion skips the
+          animation. Bubbles. The event `detail` is a map with `value`."
+      ]
+    ]
+
   @flint_schema [
     parts: [
       root: [
@@ -159,7 +184,8 @@ defmodule FlintUI.Base.Number do
           name: "lang",
           value: "string",
           doc:
-            "The locale passed to the formatter, when `locale` is set. A `lang` attribute from the global attributes is used when it is not."
+            "The locale passed to the formatter, when `locale` is set. A `lang` attribute from the
+            global attributes is used when it is not."
         },
         %{name: "id", value: "string", doc: "The element id. Required when `animate` is set."},
         %{
@@ -236,7 +262,8 @@ defmodule FlintUI.Base.Number do
           name: "[data-part]",
           value: "value",
           doc:
-            "The server-rendered formatted value. It is the accessible text and stays in the document while the visual layer animates."
+            "The server-rendered formatted value. It is the accessible text and stays in the document
+            while the visual layer animates."
         }
       ],
       visual: [
@@ -291,28 +318,6 @@ defmodule FlintUI.Base.Number do
   end
 
   @impl true
-  def commands do
-    [
-      %Meta.Command{
-        name: "replay",
-        doc: "Replays a ticker animation."
-      }
-    ]
-  end
-
-  @impl true
-  def events do
-    [
-      %Meta.Event{
-        name: "fl:number:finish",
-        source: :client,
-        doc:
-          "Dispatched on the root when a ticker or roll finishes, and immediately when reduced motion skips the animation. Bubbles. The event `detail` is a map with `value`."
-      }
-    ]
-  end
-
-  @impl true
   def build_attrs(_assigns) do
     %{
       root: %{
@@ -344,7 +349,8 @@ defmodule FlintUI.Base.Number do
         type: :any,
         required: true,
         doc:
-          "The number to render: an integer, a float, or a numeric string. Percent values are fractions, so `0.42` is `42%`."
+          "The number to render: an integer, a float, or a numeric string. Percent values are fractions,
+          so `0.42` is `42%`."
       },
       %{
         name: :format,
@@ -359,7 +365,8 @@ defmodule FlintUI.Base.Number do
         type: :string,
         default: nil,
         doc:
-          "The ISO 4217 currency code, required when `format` is `currency`. Its minor unit decides the fraction digits."
+          "The ISO 4217 currency code, required when `format` is `currency`. Its minor unit decides the fraction
+          digits."
       },
       %{
         name: :currency_display,
@@ -367,7 +374,8 @@ defmodule FlintUI.Base.Number do
         values: ~w(symbol code name narrow_symbol),
         default: "symbol",
         doc:
-          "How the currency is labelled. The built-in formatter supports `symbol` and `code`; `name` and `narrow_symbol` fall back to the code unless a formatter is configured."
+          "How the currency is labelled. The built-in formatter supports `symbol` and `code`; `name`
+          and `narrow_symbol` fall back to the code unless a formatter is configured."
       },
       %{
         name: :minimum_fraction_digits,
@@ -395,21 +403,24 @@ defmodule FlintUI.Base.Number do
         values: ~w(auto always never except_zero),
         default: "auto",
         doc:
-          "The sign rule: `auto` shows negatives, `always` shows every value, `never` hides the sign, and `except_zero` shows every non-zero value."
+          "The sign rule: `auto` shows negatives, `always` shows every value, `never` hides the sign, and `except_zero`
+          shows every non-zero value."
       },
       %{
         name: :locale,
         type: :string,
         default: nil,
         doc:
-          "The locale passed to a configured formatter and to the ticker's browser formatter, and rendered as `lang`. The built-in formatter is English and ignores it."
+          "The locale passed to a configured formatter and to the ticker's browser formatter, and rendered as `lang`.
+          The built-in formatter is English and ignores it."
       },
       %{
         name: :animate,
         type: :string,
         default: nil,
         doc:
-          "`ticker` counts up when the number scrolls into view; `roll` animates each digit when the value changes. Omit for a static number."
+          "`ticker` counts up when the number scrolls into view; `roll` animates each digit when the value changes.
+          Omit for a static number."
       },
       %{
         name: :duration,
@@ -463,7 +474,7 @@ defmodule FlintUI.Base.Number do
     root_attrs =
       %{
         "id" => assigns.id,
-        "phx-hook" => if(animation.animate, do: "FlintUI.Number"),
+        "phx-hook" => if(animation.animate, do: hook_name()),
         "lang" => lang,
         "data-value" => Number.number_string(resolved.value),
         "data-format" => Atom.to_string(resolved.format),
@@ -499,19 +510,6 @@ defmodule FlintUI.Base.Number do
       <span :if={@animated} {@flint_parts[:visual]}></span>
     </span>
     """
-  end
-
-  @doc """
-  Replays a ticker with the given DOM id from a `Phoenix.LiveView.JS` command.
-
-  Only a ticker listens; a roll waits for the next value change. The command
-  targets the number root, so the element must carry an `animate="ticker"` and
-  an `id`:
-
-      <FlintUI.Base.button phx-click={FlintUI.Base.replay_number("revenue")}>Replay</FlintUI.Base.button>
-  """
-  def replay_number(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :number, id, :replay)
   end
 
   # Options

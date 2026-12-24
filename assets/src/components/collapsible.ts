@@ -1,4 +1,5 @@
 import { FlintHook, commandError, type CommandContext, type CommandResult } from "../lib/core";
+import { contracts } from "../contracts.gen";
 import { animatePresence } from "../lib/presence";
 
 const CSS_VAR_PREFIX = "collapsible";
@@ -164,7 +165,11 @@ export class Collapsible extends FlintHook {
   private pushStateEvents(state: CollapsibleState): void {
     const isOpen = state === "open";
     const payload = { id: this.el.id, open: isOpen };
-    const { onOpen, onClose, onToggle } = this.el.dataset;
+    const dataset = this.el.dataset;
+    const callbacks = contracts.collapsible.callbacks;
+    const onOpen = dataset[callbacks.on_open];
+    const onClose = dataset[callbacks.on_close];
+    const onToggle = dataset[callbacks.on_toggle];
 
     if (isOpen && onOpen) this.pushEvent(onOpen, payload);
     if (!isOpen && onClose) this.pushEvent(onClose, payload);

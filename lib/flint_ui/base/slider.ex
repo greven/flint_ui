@@ -117,6 +117,8 @@ defmodule FlintUI.Base.Slider do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior, hook: "FlintUI.Slider"
+
   @flint_schema [
     parts: [
       root: [
@@ -125,8 +127,8 @@ defmodule FlintUI.Base.Slider do
         %{
           name: "id",
           value: "string",
-          doc:
-            "The field root id, derived from the field or generated. The native inputs derive their own ids from it."
+          doc: "The field root id, derived from the field or generated.
+            The native inputs derive their own ids from it."
         },
         %{
           name: "phx-hook",
@@ -183,8 +185,8 @@ defmodule FlintUI.Base.Slider do
         %{
           name: "[data-part]",
           value: "label",
-          doc:
-            "The field label and sublabel row. It points at the single input with `for`; in range mode it names both thumbs through their `aria-label`s."
+          doc: "The field label and sublabel row. It points at the single input with `for`,
+            in range mode it names both thumbs through their `aria-label`s."
         },
         %{name: "for", value: "string", doc: "The single input id. Omitted in range mode."}
       ],
@@ -207,7 +209,8 @@ defmodule FlintUI.Base.Slider do
           name: "[data-part]",
           value: "hint",
           doc:
-            "Hint text shown inline after the label and sublabel. It stays inside the label, so it is announced with the control's name."
+            "Hint text shown inline after the label and sublabel. It stays inside the label, so it is announced with the
+            control's name."
         }
       ],
       description: [
@@ -224,7 +227,8 @@ defmodule FlintUI.Base.Slider do
           name: "[data-part]",
           value: "control",
           doc:
-            "The interactive area that stacks the track, the native inputs, and the tooltips. The hook publishes the thumb positions on it."
+            "The interactive area that stacks the track, the native inputs, and the tooltips. The hook publishes the
+            thumb positions on it."
         },
         %{
           name: "[data-range]",
@@ -235,7 +239,8 @@ defmodule FlintUI.Base.Slider do
           name: "style",
           value: "string",
           doc:
-            "The server-rendered thumb fractions, as the runtime `--_fl-slider-start` and `--_fl-slider-end` properties."
+            "The server-rendered thumb fractions, as the runtime `--_fl-slider-start` and `--_fl-slider-end`
+            properties."
         }
       ],
       track: [
@@ -243,7 +248,8 @@ defmodule FlintUI.Base.Slider do
           name: "[data-part]",
           value: "track",
           doc:
-            "The visual rail. It is stretched between the centres of the end thumbs and is hidden from assistive technology."
+            "The visual rail. It is stretched between the centres of the end thumbs and is hidden from assistive
+            technology."
         },
         %{
           name: "aria-hidden",
@@ -453,12 +459,14 @@ defmodule FlintUI.Base.Slider do
       %Meta.CSSVar{
         name: "--_fl-slider-start",
         description:
-          "Runtime-only start of the fill and lower tooltip position, from `0` to `1`. Rendered on the server and kept current by the hook."
+          "Runtime-only start of the fill and lower tooltip position, from `0` to `1`. Rendered on the server and kept
+          current by the hook."
       },
       %Meta.CSSVar{
         name: "--_fl-slider-end",
         description:
-          "Runtime-only end of the fill and upper tooltip position, from `0` to `1`. Rendered on the server and kept current by the hook."
+          "Runtime-only end of the fill and upper tooltip position, from `0` to `1`. Rendered on the server and kept
+          current by the hook."
       },
       %Meta.CSSVar{
         name: "--_fl-slider-offset",
@@ -476,7 +484,7 @@ defmodule FlintUI.Base.Slider do
     %{
       root: %{
         "id" => derived.id,
-        "phx-hook" => "FlintUI.Slider",
+        "phx-hook" => hook_name(),
         "data-element" => "slider",
         "data-part" => "root",
         "data-range" => derived.range,
@@ -568,13 +576,15 @@ defmodule FlintUI.Base.Slider do
         type: :any,
         default: nil,
         doc:
-          "The field root id. Derived from `field` when omitted, and generated when neither is given. The native inputs derive their ids from it."
+          "The field root id. Derived from `field` when omitted, and generated when neither is given. The native inputs
+          derive their ids from it."
       },
       %{
         name: :name,
         type: :any,
         doc:
-          "The form parameter name. Derived from `field` when omitted. In range mode the component appends `[]`, so both values arrive as a list."
+          "The form parameter name. Derived from `field` when omitted. In range mode the component appends `[]`, so both
+          values arrive as a list."
       },
       %{name: :label, type: :string, default: nil, doc: "The field label."},
       %{
@@ -587,7 +597,8 @@ defmodule FlintUI.Base.Slider do
         name: :value,
         type: :any,
         doc:
-          "The current value for a single slider, or a two-item list for a range slider. Derived from `field` when omitted. A single slider defaults to the midpoint of `min` and `max`."
+          "The current value for a single slider, or a two-item list for a range slider. Derived from `field` when
+          omitted. A single slider defaults to the midpoint of `min` and `max`."
       },
       %{
         name: :min,
@@ -658,7 +669,8 @@ defmodule FlintUI.Base.Slider do
         type: :list,
         default: [],
         doc:
-          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when
+          `field` is given."
       },
       %{
         name: :description,
@@ -672,7 +684,8 @@ defmodule FlintUI.Base.Slider do
         type: :string,
         default: nil,
         doc:
-          "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the control's name."
+          "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the
+          control's name."
       },
       %{
         name: :help,
@@ -686,7 +699,8 @@ defmodule FlintUI.Base.Slider do
         type: :boolean,
         default: false,
         doc:
-          "Whether the slider is read-only. The value stays focusable and is still submitted; the hook blocks changes and restores it."
+          "Whether the slider is read-only. The value stays focusable and is still submitted; the hook blocks changes
+          and restores it."
       },
       %{
         name: :required,

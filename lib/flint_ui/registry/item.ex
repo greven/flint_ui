@@ -19,7 +19,9 @@ defmodule FlintUI.Registry.Item do
           values: ["solid", "soft", "strong", "ghost"],
           default: "ghost",
           doc:
-            "The row surface treatment, following the card's neutral ladder. `ghost` drops the surface and edge, `solid` is the base surface with a border, `soft` steps up to the subtle surface, and `strong` to the strong step."
+            "The row surface treatment, following the card's neutral ladder. `ghost` drops the surface and edge,
+            `solid` is the base surface with a border, `soft` steps up to the subtle surface,
+            and `strong` to the strong step."
         ),
         Prop.new(
           name: :size,
@@ -31,8 +33,8 @@ defmodule FlintUI.Registry.Item do
           name: :outline,
           values: [true, false],
           default: true,
-          doc:
-            "Draws the row edge. The surface still follows `variant`; `ghost` already drops both the surface and the edge."
+          doc: "Draws the row edge. The surface still follows `variant`;
+          `ghost` already drops both the surface and the edge."
         )
       ],
       vars: [
@@ -50,7 +52,8 @@ defmodule FlintUI.Registry.Item do
           name: "--fl-item-hover",
           default: "var(--fl-color-surface-subtle)",
           doc:
-            "The fill while a linked row is hovered or focused. `soft` uses one step up and `strong` a stronger tint so the feedback stays visible on its fill."
+            "The fill while a linked row is hovered or focused. `soft` uses one step up and `strong`
+            a stronger tint so the feedback stays visible on its fill."
         ),
         Var.new(
           name: "--fl-item-padding-block",

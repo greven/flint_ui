@@ -45,7 +45,9 @@ defmodule FlintUI.Registry.ColorSwatch do
           type: :any,
           default: false,
           doc:
-            "Whether to wrap the swatch in a tooltip that shows its value on hover and focus. Set `tooltip` for the default `top` placement, or pass a side (`top`, `right`, `bottom`, `left`) to prefer one. The tooltip shows `value`, or `color` when `value` is not set; it is skipped when neither is present."
+            "Whether to wrap the swatch in a tooltip that shows its value on hover and focus. Set `tooltip`
+            for the default `top` placement, or pass a side (`top`, `right`, `bottom`, `left`) to prefer one.
+            The tooltip shows `value`, or `color` when `value` is not set; it is skipped when neither is present."
         )
       ],
       vars: [
@@ -53,13 +55,14 @@ defmodule FlintUI.Registry.ColorSwatch do
           name: "--fl-color-swatch-color",
           default: nil,
           doc:
-            "The swatch color, written inline from the `color` attribute. The background reads it, and the `bordered` border derives a darker shade from it. Override it to recolor a swatch from CSS."
+            "The swatch color, written inline from the `color` attribute. The background reads it, and the
+            `bordered` border derives a darker shade from it. Override it to recolor a swatch from CSS."
         ),
         Var.new(
           name: "--fl-color-swatch-size",
           default: "1.25rem",
-          doc:
-            "The swatch edge length. Set by `size`; a numeric `size` writes this input directly as rem, and the `xs`..`xl` steps override it from the theme."
+          doc: "The swatch edge length. Set by `size`; a numeric `size` writes this input
+            directly as rem, and the `xs`..`xl` steps override it from the theme."
         )
       ]
     }

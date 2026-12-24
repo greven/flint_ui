@@ -22,7 +22,8 @@ defmodule FlintUI.Registry.DatePicker do
           values: ["surface", "filled", "outlined"],
           default: "surface",
           doc:
-            "The surface treatment. `surface` pairs the border with a fill, `outlined` keeps the border without a fill, and `filled` keeps the fill without a border."
+            "The surface treatment. `surface` pairs the border with a fill, `outlined` keeps the border
+            without a fill, and `filled` keeps the fill without a border."
         ),
         Prop.new(
           name: :size,
@@ -54,7 +55,8 @@ defmodule FlintUI.Registry.DatePicker do
         rules: [
           %{
             selector:
-              ~s|[{marker}][data-size="{value}"] > [data-part="row"] > :is([data-part="outer_prefix"], [data-part="outer_suffix"])|,
+              ~s|[{marker}][data-size="{value}"] > [data-part="row"] > :is([data-part="outer_prefix"],
+              [data-part="outer_suffix"])|,
             declarations: [
               {"--_fl-date-picker-addon-padding", "var(--fl-field-padding-x-{value})"},
               {"min-block-size", "var(--fl-control-height-{value})"},

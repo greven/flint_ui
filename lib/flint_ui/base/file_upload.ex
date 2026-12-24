@@ -176,8 +176,8 @@ defmodule FlintUI.Base.FileUpload do
         %{
           name: "[data-part]",
           value: "hint",
-          doc:
-            "Hint text shown inline after the label and sublabel. It stays inside the label, so it is announced with the control's name."
+          doc: "Hint text shown inline after the label and sublabel. It stays inside the label,
+            so it is announced with the control's name."
         }
       ],
       description: [

@@ -211,8 +211,8 @@ defmodule FlintUI.Base.PageSection do
         type: :string,
         values: ~w(h2 h3 h4 h5 h6),
         default: "h2",
-        doc:
-          "The heading element for the title. Keep `h2` for a top-level region; use `h3` for a section nested inside another section."
+        doc: "The heading element for the title. Keep `h2` for a top-level region,
+          use `h3` for a section nested inside another section."
       },
       %{
         name: :headline,
@@ -236,8 +236,8 @@ defmodule FlintUI.Base.PageSection do
       },
       %{
         name: :actions,
-        doc:
-          "Actions in the heading row. The styled component's `justify` decides whether they sit opposite the heading or beside it.",
+        doc: "Actions in the heading row. The styled component's `justify` decides whether
+          they sit opposite the heading or beside it.",
         attrs: [%{name: :class, type: :any, doc: "Additional classes for the actions region."}]
       },
       %{

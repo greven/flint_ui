@@ -18,22 +18,26 @@ defmodule FlintUI.Registry.PageSection do
           values: ["vertical", "horizontal"],
           default: "vertical",
           doc:
-            "Where the content sits relative to the heading row. `vertical` stacks the content below the row; `horizontal` puts the text beside the content in two columns, which stacks back to one column below the `md` breakpoint."
+            "Where the content sits relative to the heading row. `vertical` stacks the content below the row;
+            `horizontal` puts the text beside the content in two columns, which stacks back to one
+            column below the `md` breakpoint."
         ),
         Prop.new(
           name: :justify,
           values: ~w(between start),
           default: "between",
           doc:
-            "Where the actions sit in the heading row. `between` puts them at the inline end, opposite the heading; `start` keeps them beside the heading, which suits a hover anchor or a single icon action that belongs to the title."
+            "Where the actions sit in the heading row. `between` puts them at the inline end, opposite the heading;
+            `start` keeps them beside the heading, which suits a hover anchor or a single icon
+            action that belongs to the title."
         )
       ],
       vars: [
         Var.new(
           name: "--fl-page-section-gap",
           default: "var(--fl-spacing-lg)",
-          doc:
-            "The space between the header row and the content. In the horizontal orientation it is also the column gap."
+          doc: "The space between the header row and the content. In the horizontal orientation
+            it is also the column gap."
         ),
         Var.new(
           name: "--fl-page-section-heading-gap",
@@ -48,8 +52,8 @@ defmodule FlintUI.Registry.PageSection do
         Var.new(
           name: "--fl-page-section-columns",
           default: "minmax(14rem, 2fr) minmax(0, 3fr)",
-          doc:
-            "The two column tracks of the horizontal orientation above the `md` breakpoint: the text column first, the content column second."
+          doc: "The two column tracks of the horizontal orientation above the `md` breakpoint:
+            the text column first, the content column second."
         )
       ]
     }

@@ -95,7 +95,8 @@ defmodule FlintUI.Base.Radio do
           name: "[data-part]",
           value: "indicator",
           doc:
-            "The decorative circle around the native input. The theme paints the circle and dot; the native input stays focusable above it."
+            "The decorative circle around the native input. The theme paints the circle and dot,
+            the native input stays focusable above it."
         },
         %{
           name: "aria-hidden",
@@ -306,8 +307,8 @@ defmodule FlintUI.Base.Radio do
         name: :errors,
         type: :list,
         default: [],
-        doc:
-          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+        doc: "Error messages, as translated strings or raw `{message, options}` tuples.
+          A field's own errors are used when `field` is given."
       },
       %{
         name: :description,

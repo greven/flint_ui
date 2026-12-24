@@ -32,8 +32,8 @@ defmodule FlintUI.Registry.Modal do
           name: :backdrop,
           values: ~w(dim blur none),
           default: "dim",
-          doc:
-            "The backdrop treatment. `dim` darkens the page, `blur` darkens it through a blur filter, and `none` leaves it visible while the browser keeps it inert."
+          doc: "The backdrop treatment. `dim` darkens the page, `blur` darkens it through a blur
+            filter, and `none` leaves it visible while the browser keeps it inert."
         ),
         Prop.new(
           name: :body,
@@ -49,7 +49,8 @@ defmodule FlintUI.Registry.Modal do
           default: "divided",
           forwarded_to: :card,
           doc:
-            "How the card surface sets its header, body, and footer apart. `divided` draws hairlines, and the `separated` values tint the bands, so `separated-footer` gives the actions a tinted footer."
+            "How the card surface sets its header, body, and footer apart. `divided` draws hairlines,
+            and the `separated` values tint the bands, so `separated-footer` gives the actions a tinted footer."
         ),
         Prop.new(
           name: :spacing,
@@ -65,7 +66,11 @@ defmodule FlintUI.Registry.Modal do
           default: "inline",
           forwarded_to: :card,
           doc:
-            "How the footer actions are laid out. `inline` keeps them at the inline end; `between` keeps them inline and spreads them across the footer, first at the start and last at the end; `stack` puts each action on its own full-width line, primary first. The last action slot stays the primary action: stacked, it renders on top."
+            "How the footer actions are laid out. `inline` keeps them at the inline end; `between`
+            keeps them inline and spreads them across the footer, first at the start and last at the end;
+            `stack` puts each action on its own full-width line, primary first.
+            The last action slot stays the primary action: stacked,
+            it renders on top."
         )
       ],
       vars: [
@@ -77,8 +82,8 @@ defmodule FlintUI.Registry.Modal do
         Var.new(
           name: "--fl-modal-gutter",
           default: "var(--fl-spacing-lg)",
-          doc:
-            "The minimum space between the dialog and the viewport edge. It also caps the dialog height."
+          doc: "The minimum space between the dialog and the viewport edge.
+            It also caps the dialog height."
         ),
         Var.new(
           name: "--fl-modal-backdrop",

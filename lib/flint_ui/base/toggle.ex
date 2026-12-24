@@ -83,13 +83,14 @@ defmodule FlintUI.Base.Toggle do
           name: "[data-loading]",
           value: "boolean",
           doc:
-            "Present when `loading` is set. The control is pending: focusable unless also hard-disabled, and non-activatable while `flint.js` is loaded."
+            "Present when `loading` is set. The control is pending: focusable unless also hard-disabled,
+            and non-activatable while `flint.js` is loaded."
         },
         %{
           name: "[data-pending-submit]",
           value: "boolean",
-          doc:
-            "Present on a pending `type=\"submit\"` toggle, which renders `type=\"button\"` and therefore does not submit the form."
+          doc: "Present on a pending `type=\"submit\"` toggle, which renders `type=\"button\"`
+            and therefore does not submit the form."
         },
         %{
           name: "aria-pressed",
@@ -99,8 +100,8 @@ defmodule FlintUI.Base.Toggle do
         %{
           name: "aria-busy",
           value: "\"true\"",
-          doc:
-            "Set to `\"true\"` while `loading` is set. Marks the control as updating; use a status region for the announcement."
+          doc: "Set to `\"true\"` while `loading` is set. Marks the control as updating,
+            use a status region for the announcement."
         },
         %{
           name: "aria-disabled",
@@ -207,7 +208,9 @@ defmodule FlintUI.Base.Toggle do
         type: :boolean,
         default: false,
         doc:
-          "Whether the control is pending. Sets `aria-busy`, `aria-disabled`, and `data-loading` while keeping it focusable unless `disabled` is also set. `flint.js` blocks activation, always guard the server event."
+          "Whether the control is pending. Sets `aria-busy`, `aria-disabled`, and `data-loading`
+          while keeping it focusable unless `disabled` is also set. `flint.js`
+          blocks activation, always guard the server event."
       },
       %{
         name: :rest,

@@ -153,8 +153,8 @@ defmodule FlintUI.Base.LoadingText do
         name: :duration,
         type: :integer,
         default: nil,
-        doc:
-          "Duration of one animation cycle, in milliseconds. Defaults to 1400 for `dots`, 2000 for `blink` and `shimmer`, and 1000 per character for `wave`."
+        doc: "Duration of one animation cycle, in milliseconds. Defaults to 1400 for `dots`,
+          2000 for `blink` and `shimmer`, and 1000 per character for `wave`."
       },
       %{
         name: :dots,

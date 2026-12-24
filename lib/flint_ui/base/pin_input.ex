@@ -114,6 +114,16 @@ defmodule FlintUI.Base.PinInput do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior,
+    hook: "FlintUI.PinInput",
+    events: [
+      complete: [
+        source: :client,
+        doc:
+          "Dispatched on the root when the code becomes complete, with the joined value in `event.detail.value`. Bubbles. It fires again after the code becomes incomplete and is filled again, not on every edit inside an already complete code."
+      ]
+    ]
+
   @flint_schema [
     parts: [
       root: [
@@ -174,7 +184,8 @@ defmodule FlintUI.Base.PinInput do
           name: "id",
           value: "string",
           doc:
-            "The group id, derived from `field` when omitted and generated when neither is given. The cells derive their ids from it."
+            "The group id, derived from `field` when omitted and generated when neither is given. The cells derive their
+            ids from it."
         },
         %{
           name: "phx-hook",
@@ -257,7 +268,8 @@ defmodule FlintUI.Base.PinInput do
           name: "autocomplete",
           value: "\"one-time-code\" | \"off\"",
           doc:
-            "`one-time-code` when `one_time_code` is set, otherwise `off` so password managers do not offer a received code for a user-chosen PIN."
+            "`one-time-code` when `one_time_code` is set, otherwise `off` so password managers do not offer a received
+            code for a user-chosen PIN."
         },
         %{name: "value", value: "string", doc: "The character in this cell, or an empty string."},
         %{name: "placeholder", value: "string", doc: "The placeholder character, when set."},
@@ -367,18 +379,6 @@ defmodule FlintUI.Base.PinInput do
   end
 
   @impl true
-  def events do
-    [
-      %Meta.Event{
-        name: "fl:pin_input:complete",
-        source: :client,
-        doc:
-          "Dispatched on the root when the code becomes complete, with the joined value in `event.detail.value`. Bubbles. It fires again after the code becomes incomplete and is filled again, not on every edit inside an already complete code."
-      }
-    ]
-  end
-
-  @impl true
   def keyboard do
     [
       %Meta.Keyboard{
@@ -436,7 +436,7 @@ defmodule FlintUI.Base.PinInput do
     %{
       root: %{
         "id" => resolved.id,
-        "phx-hook" => "FlintUI.PinInput",
+        "phx-hook" => hook_name(),
         "data-element" => "pin_input",
         "data-part" => "root",
         "role" => "group",
@@ -508,20 +508,23 @@ defmodule FlintUI.Base.PinInput do
         type: :any,
         default: nil,
         doc:
-          "The group id. Derived from `field` when omitted, and generated when neither is given. The cells derive their ids from it."
+          "The group id. Derived from `field` when omitted, and generated when neither is given. The cells derive their
+          ids from it."
       },
       %{
         name: :name,
         type: :any,
         doc:
-          "The form parameter name. Derived from `field` when omitted. The hidden input submits the joined code under it."
+          "The form parameter name. Derived from `field` when omitted. The hidden input submits the joined code under
+          it."
       },
       %{name: :label, type: :string, default: nil, doc: "The group label."},
       %{
         name: :value,
         type: :any,
         doc:
-          "The current code. Derived from `field` when omitted. Excess characters are truncated and disallowed characters are filtered."
+          "The current code. Derived from `field` when omitted. Excess characters are truncated and disallowed
+          characters are filtered."
       },
       %{name: :length, type: :integer, default: @default_length, doc: "The number of cells."},
       %{
@@ -530,14 +533,16 @@ defmodule FlintUI.Base.PinInput do
         values: @types,
         default: "alphanumeric",
         doc:
-          "The accepted characters: `alphanumeric` for ASCII letters and digits, `numeric` for digits only, or `regex` for characters matching `pattern`."
+          "The accepted characters: `alphanumeric` for ASCII letters and digits, `numeric` for digits only, or `regex`
+          for characters matching `pattern`."
       },
       %{
         name: :pattern,
         type: :string,
         default: nil,
         doc:
-          "A JavaScript-compatible regular expression source used when `type` is `regex`, such as `[0-3]` or `^[a-z]$`. Required for the `regex` type."
+          "A JavaScript-compatible regular expression source used when `type` is `regex`, such as `[0-3]` or `^[a-z]$`.
+          Required for the `regex` type."
       },
       %{
         name: :inputmode,
@@ -557,7 +562,8 @@ defmodule FlintUI.Base.PinInput do
         type: :boolean,
         default: false,
         doc:
-          "Whether the cells advertise `autocomplete=\"one-time-code\"`, so mobile keyboards, the operating system, and password managers can offer a received code."
+          "Whether the cells advertise `autocomplete=\"one-time-code\"`, so mobile keyboards, the operating system, and
+          password managers can offer a received code."
       },
       %{
         name: :placeholder,
@@ -575,7 +581,8 @@ defmodule FlintUI.Base.PinInput do
         type: :list,
         default: [],
         doc:
-          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when
+          `field` is given."
       },
       %{
         name: :description,
@@ -600,14 +607,16 @@ defmodule FlintUI.Base.PinInput do
         type: :boolean,
         default: false,
         doc:
-          "Whether the code must be complete. The first cell gets the native requirement and the hook extends it to the whole code."
+          "Whether the code must be complete. The first cell gets the native requirement and the hook extends it to the
+          whole code."
       },
       %{
         name: :required_message,
         type: :string,
         default: @default_required_message,
         doc:
-          "The custom validity message the hook shows while a required code is incomplete. The hook sets it through `setCustomValidity` on the first cell."
+          "The custom validity message the hook shows while a required code is incomplete. The hook sets it through
+          `setCustomValidity` on the first cell."
       },
       %{name: :class, type: :any, default: nil, doc: "Additional classes for the group root."},
       %{
@@ -615,7 +624,8 @@ defmodule FlintUI.Base.PinInput do
         type: :global,
         include: ~w(autofocus form tabindex),
         doc:
-          "Additional HTML and LiveView attributes, rendered on the group root. `form` is also forwarded to the cells and the hidden input, and `autofocus` focuses the first cell."
+          "Additional HTML and LiveView attributes, rendered on the group root. `form` is also forwarded to the cells
+          and the hidden input, and `autofocus` focuses the first cell."
       }
     ]
   )

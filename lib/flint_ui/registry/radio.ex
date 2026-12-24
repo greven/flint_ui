@@ -18,8 +18,8 @@ defmodule FlintUI.Registry.Radio do
           name: :variant,
           values: ["simple", "card"],
           default: "simple",
-          doc:
-            "The visual treatment. `simple` is an inline radio; `card` makes the whole field a selectable surface."
+          doc: "The visual treatment. `simple` is an inline radio; `card` makes the whole field a
+            selectable surface."
         ),
         Prop.new(
           name: :size,
@@ -32,22 +32,24 @@ defmodule FlintUI.Registry.Radio do
           values: ["none", "xs", "sm", "md", "lg", "xl"],
           default: "sm",
           doc:
-            "The corner radius of the card, following the shared radius scale; the card rounds to twice the value so it keeps the theme's card curve. The radio indicator stays circular."
+            "The corner radius of the card, following the shared radius scale; the card rounds to twice
+            the value so it keeps the theme's card curve. The radio indicator stays circular."
         ),
         Prop.new(
           name: :control_position,
           values: ["start", "end"],
           default: "start",
           doc:
-            "Where the circle sits relative to the label. `start` keeps it before the label text; `end` moves it to the far end of the row so the label and description read on the left."
+            "Where the circle sits relative to the label. `start` keeps it before the label text; `end`
+            moves it to the far end of the row so the label and description read on the left."
         ),
         Prop.new(
           name: :color,
           values: ["neutral", "info", "success", "warning", "danger", "primary"],
           default: "primary",
           allow_custom: true,
-          doc:
-            "The selected fill and border, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent."
+          doc: "The selected fill and border, a palette hue such as `pink` or `cyan`,
+            or a raw CSS color such as `#1D72FE` for a one-off accent."
         )
       ],
       vars: [

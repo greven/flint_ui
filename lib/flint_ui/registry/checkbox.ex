@@ -32,14 +32,16 @@ defmodule FlintUI.Registry.Checkbox do
           values: ["none", "xs", "sm", "md", "lg", "xl"],
           default: "sm",
           doc:
-            "The corner radius of the box, following the shared radius scale. A card surface rounds to twice the box radius so it keeps the theme's card curve."
+            "The corner radius of the box, following the shared radius scale. A card surface rounds to twice
+            the box radius so it keeps the theme's card curve."
         ),
         Prop.new(
           name: :control_position,
           values: ["start", "end"],
           default: "start",
           doc:
-            "Where the box sits relative to the label. `start` keeps it before the label text; `end` moves it to the far end of the row so the label and description read on the left."
+            "Where the box sits relative to the label. `start` keeps it before the label text; `end`
+            moves it to the far end of the row so the label and description read on the left."
         ),
         Prop.new(
           name: :color,
@@ -47,7 +49,8 @@ defmodule FlintUI.Registry.Checkbox do
           default: "primary",
           allow_custom: true,
           doc:
-            "The checked fill and border, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent. The check mark is a neutral ink that only flips on a light fill."
+            "The checked fill and border, a palette hue such as `pink` or `cyan`, or a raw CSS color such as
+            `#1D72FE` for a one-off accent. The check mark is a neutral ink that only flips on a light fill."
         )
       ],
       vars: [

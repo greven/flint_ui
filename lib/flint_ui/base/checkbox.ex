@@ -112,7 +112,8 @@ defmodule FlintUI.Base.Checkbox do
           name: "[data-part]",
           value: "indicator",
           doc:
-            "The decorative box around the native input. The theme paints the box and check mark; the native input stays focusable above it."
+            "The decorative box around the native input. The theme paints the box and check mark,
+            the native input stays focusable above it."
         },
         %{
           name: "aria-hidden",
@@ -152,7 +153,8 @@ defmodule FlintUI.Base.Checkbox do
           name: "[data-indeterminate]",
           value: "true",
           doc:
-            "Present when `indeterminate` is set. Shows the mixed/dash appearance and is mirrored onto the native DOM property by `flint.js`; it does not change the checked state or the submitted value."
+            "Present when `indeterminate` is set. Shows the mixed/dash appearance and is mirrored
+            onto the native DOM property by `flint.js`; it does not change the checked state or the submitted value."
         },
         %{name: "aria-invalid", value: "\"true\"", doc: "Set when the checkbox has errors."},
         %{
@@ -217,7 +219,8 @@ defmodule FlintUI.Base.Checkbox do
        attr: "[data-indeterminate]",
        part: :control,
        doc:
-         "The checkbox shows the mixed/dash appearance. `flint.js` also sets the native DOM property; it does not change the submitted value."}
+         "The checkbox shows the mixed/dash appearance. `flint.js` also sets the native DOM property,
+         it does not change the submitted value."}
     ]
   ]
 
@@ -342,7 +345,9 @@ defmodule FlintUI.Base.Checkbox do
         type: :boolean,
         default: false,
         doc:
-          "Shows the mixed/dash appearance and sets `data-indeterminate=\"true\"` on the native input. `flint.js` mirrors that hook onto the native `indeterminate` DOM property for assistive technology; the dash still renders without JavaScript. It does not change the checked state or the submitted value."
+          "Shows the mixed/dash appearance and sets `data-indeterminate=\"true\"` on the native input. `flint.js`
+          mirrors that hook onto the native `indeterminate` DOM property for assistive technology, the dash still
+          renders without JavaScript. It does not change the checked state or the submitted value."
       },
       %{
         name: :checked_value,
@@ -367,7 +372,8 @@ defmodule FlintUI.Base.Checkbox do
         type: :list,
         default: [],
         doc:
-          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own
+          errors are used when `field` is given."
       },
       %{
         name: :description,

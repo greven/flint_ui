@@ -263,15 +263,15 @@ defmodule FlintUI.Base.NavlistGroup do
         name: :label,
         type: :string,
         default: nil,
-        doc:
-          "The header text. Provide a label, or use the leading/trailing slots with an accessible name on the root."
+        doc: "The header text. Provide a label, or use the leading/trailing slots with an
+          accessible name on the root."
       },
       %{
         name: :collapsible,
         type: :boolean,
         default: true,
-        doc:
-          "Whether the group can be opened and closed. Set it to false for a static section header whose items are always visible."
+        doc: "Whether the group can be opened and closed. Set it to false for a static section
+          header whose items are always visible."
       },
       %{
         name: :open,
@@ -303,7 +303,9 @@ defmodule FlintUI.Base.NavlistGroup do
         name: :indicator,
         validate_attrs: false,
         doc:
-          "A custom indicator. Omit it for the default chevron; pass an empty slot to render no indicator. Only rendered on a collapsible group. Attributes are applied to the indicator wrapper. The wrapper is decorative and carries `aria-hidden`."
+          "A custom indicator. Omit it for the default chevron; pass an empty slot to render no indicator.
+          Only rendered on a collapsible group. Attributes are applied to the indicator wrapper.
+          The wrapper is decorative and carries `aria-hidden`."
       }
     ]
   )

@@ -33,8 +33,9 @@ defmodule FlintUI.Registry.Number do
           ],
           default: "inherit",
           allow_custom: true,
-          doc:
-            "The number's ink, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent. `inherit` follows the surrounding `currentColor`."
+          doc: "The number's ink, a palette hue such as `pink` or `cyan`,
+            or a raw CSS color such as `#1D72FE` for a one-off accent.
+            `inherit` follows the surrounding `currentColor`."
         )
       ],
       vars: [

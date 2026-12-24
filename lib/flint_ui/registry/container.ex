@@ -21,7 +21,11 @@ defmodule FlintUI.Registry.Container do
           allow_custom: true,
           type: :any,
           doc:
-            ~s|The maximum inline size. A container token from `xs` to `9xl`; `fluid` to drop the cap; a number of pixels converted to rem (`720` becomes `45rem`); an arbitrary CSS length such as `48rem` or `min(90ch, 60rem)`; or a map of breakpoint overrides such as `%{"2xl" => "9xl", base: "md", md: "xl"}`. Breakpoint keys are `sm`, `md`, `lg`, `xl`, and `2xl` (the last as a string key). Each breakpoint value accepts the same forms. When omitted, the container inherits `--fl-container-size` and falls back to `6xl`.|
+            ~s|The maximum inline size. A container token from `xs` to `9xl`; `fluid` to drop the cap;
+            a number of pixels converted to rem (`720` becomes `45rem`); an arbitrary CSS length such as `48rem`
+            or `min(90ch, 60rem)`; or a map of breakpoint overrides such as `%{"2xl" => "9xl", base: "md", md: "xl"}`.
+            Breakpoint keys are `sm`, `md`, `lg`, `xl`, and `2xl` (the last as a string key). Each breakpoint value
+            accepts the same forms. When omitted, the container inherits `--fl-container-size` and falls back to `6xl`.|
         )
       ],
       vars: [
@@ -29,7 +33,8 @@ defmodule FlintUI.Registry.Container do
           name: "--fl-container-size",
           default: "var(--fl-container-size, var(--fl-container-6xl))",
           doc:
-            "The maximum inline size. The `size` prop sets it from a token or an inline value; with no size it inherits the page-level `--fl-container-size` and falls back to `6xl`."
+            "The maximum inline size. The `size` prop sets it from a token or an inline value;
+            with no size it inherits the page-level `--fl-container-size` and falls back to `6xl`."
         ),
         Var.new(
           name: "--fl-container-size-sm",

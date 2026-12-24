@@ -24,21 +24,24 @@ defmodule FlintUI.Registry.DataList do
           values: ["start", "center", "end", "baseline", "stretch"],
           default: "start",
           doc:
-            "The cross-axis alignment of the items in a horizontal list. `stretch` fills the line, while `start`, `center`, `end`, and `baseline` align the items within it."
+            "The cross-axis alignment of the items in a horizontal list. `stretch` fills the line, while `start`,
+            `center`, `end`, and `baseline` align the items within it."
         ),
         Prop.new(
           name: :gap,
           values: ["0", "xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
           default: "sm",
           doc:
-            "The space between items on the shared `--fl-spacing-*` scale. It also separates wrapped lines in a horizontal list and sets the space on both sides of a divided seam. `0` joins them with no gap."
+            "The space between items on the shared `--fl-spacing-*` scale. It also separates wrapped lines in a
+            horizontal list and sets the space on both sides of a divided seam. `0` joins them with no gap."
         ),
         Prop.new(
           name: :justify,
           values: ["start", "center", "end", "between", "around", "evenly", "split"],
           default: "start",
           doc:
-            "The main-axis distribution of the items. `between` spreads them across a line. `split` keeps the last item at the inline end on every wrapped line."
+            "The main-axis distribution of the items. `between` spreads them across a line. `split` keeps
+            the last item at the inline end on every wrapped line."
         )
       ],
       vars: [
@@ -46,13 +49,15 @@ defmodule FlintUI.Registry.DataList do
           name: "--fl-data-list-gap",
           default: "var(--fl-spacing-sm)",
           doc:
-            "The space between items, between wrapped lines, and on both sides of a divided seam; the `gap` prop sets it from the spacing scale."
+            "The space between items, between wrapped lines, and on both sides of a divided seam;
+            the `gap` prop sets it from the spacing scale."
         ),
         Var.new(
           name: "--fl-data-list-justify",
           default: "flex-start",
           doc:
-            "The main-axis distribution; the `justify` prop sets it. `split` sets it to `flex-start` and pins the last item to the inline end."
+            "The main-axis distribution; the `justify` prop sets it. `split` sets it to `flex-start`
+            and pins the last item to the inline end."
         ),
         Var.new(
           name: "--fl-data-list-align",

@@ -35,7 +35,8 @@ defmodule FlintUI.Registry.LoadingText do
           default: "inherit",
           allow_custom: true,
           doc:
-            "The theme color of the text, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent. `inherit` follows the surrounding `currentColor`."
+            "The theme color of the text, a palette hue such as `pink` or `cyan`, or a raw CSS color such as
+            `#1D72FE` for a one-off accent. `inherit` follows the surrounding `currentColor`."
         )
       ]
     }

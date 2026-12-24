@@ -117,6 +117,8 @@ defmodule FlintUI.Base.NumberInput do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior, hook: "FlintUI.NumberInput"
+
   @flint_schema [
     parts: [
       root: [
@@ -150,7 +152,8 @@ defmodule FlintUI.Base.NumberInput do
           name: "[data-step]",
           value: "number",
           doc:
-            "The step, including its decimal precision, read by the hook. Defaults to the currency's minor unit when `format` is `currency`."
+            "The step, including its decimal precision, read by the hook. Defaults to the currency's
+            minor unit when `format` is `currency`."
         },
         %{
           name: "[data-large-step]",
@@ -259,8 +262,8 @@ defmodule FlintUI.Base.NumberInput do
         %{
           name: "[data-part]",
           value: "hint",
-          doc:
-            "Hint text shown inline after the label and sublabel. It stays inside the label, so it is announced with the control's name."
+          doc: "Hint text shown inline after the label and sublabel. It stays inside the label,
+            so it is announced with the control's name."
         }
       ],
       description: [
@@ -290,7 +293,8 @@ defmodule FlintUI.Base.NumberInput do
           name: "[data-part]",
           value: "start",
           doc:
-            "Content at the start of the box, before the steppers. It sits inside the control, so keep it presentational."
+            "Content at the start of the box, before the steppers. It sits inside the control, so keep it
+            presentational."
         }
       ],
       controls: [
@@ -423,7 +427,8 @@ defmodule FlintUI.Base.NumberInput do
           name: "[data-part]",
           value: "raw",
           doc:
-            "The hidden raw input rendered when a format is set. The hook moves `name` here so the form submits the plain value while the visible control shows the formatted text."
+            "The hidden raw input rendered when a format is set. The hook moves `name` here so the
+            form submits the plain value while the visible control shows the formatted text."
         },
         %{name: "type", value: "\"hidden\"", doc: "The raw value input is hidden."}
       ],
@@ -443,8 +448,8 @@ defmodule FlintUI.Base.NumberInput do
         %{
           name: "[data-part]",
           value: "end",
-          doc:
-            "Content at the end of the box, before the steppers. It sits inside the control, so keep it presentational."
+          doc: "Content at the end of the box, before the steppers. It sits inside the control,
+            so keep it presentational."
         }
       ],
       help: [
@@ -459,8 +464,8 @@ defmodule FlintUI.Base.NumberInput do
         %{
           name: "[data-part]",
           value: "error",
-          doc:
-            "One error message. Each message carries its own id and is exposed through `aria-describedby`."
+          doc: "One error message. Each message carries its own id and is exposed
+            through `aria-describedby`."
         },
         %{
           name: "id",
@@ -553,7 +558,7 @@ defmodule FlintUI.Base.NumberInput do
     %{
       root: %{
         "id" => resolved.root_id,
-        "phx-hook" => "FlintUI.NumberInput",
+        "phx-hook" => hook_name(),
         "data-element" => "number_input",
         "data-part" => "root",
         "data-controls" => settings.controls,
@@ -725,8 +730,8 @@ defmodule FlintUI.Base.NumberInput do
         name: :hint,
         type: :string,
         default: nil,
-        doc:
-          "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the control's name."
+        doc: "Hint text shown inline after the label and sublabel, at the end of the label row.
+          It is announced with the control's name."
       },
       %{
         name: :help,
@@ -738,8 +743,8 @@ defmodule FlintUI.Base.NumberInput do
         name: :errors,
         type: :list,
         default: [],
-        doc:
-          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+        doc: "Error messages, as translated strings or raw `{message, options}` tuples.
+          A field's own errors are used when `field` is given."
       },
       %{
         name: :min,
@@ -758,7 +763,8 @@ defmodule FlintUI.Base.NumberInput do
         type: :any,
         default: nil,
         doc:
-          "The amount added or removed by a step. Also sets the decimal precision used on blur. Defaults to `1`, or the currency's minor unit when `format` is `currency` and decimals are allowed."
+          "The amount added or removed by a step. Also sets the decimal precision used on blur. Defaults to `1`,
+          or the currency's minor unit when `format` is `currency` and decimals are allowed."
       },
       %{
         name: :large_step,
@@ -784,14 +790,15 @@ defmodule FlintUI.Base.NumberInput do
         type: :string,
         default: nil,
         doc:
-          "Decorative text shown immediately before the value. It is not submitted; the value stays a plain number. For money, prefer `format=\"currency\"`."
+          "Decorative text shown immediately before the value. It is not submitted; the value stays a plain number.
+          For money, prefer `format=\"currency\"`."
       },
       %{
         name: :suffix,
         type: :string,
         default: nil,
         doc:
-          "Decorative text shown immediately after the value. It is not submitted; the value stays a plain number."
+          "Decorative text shown immediately after the value. It is not submitted, the value stays a plain number."
       },
       %{
         name: :format,
@@ -799,7 +806,8 @@ defmodule FlintUI.Base.NumberInput do
         default: nil,
         values: [nil, "decimal", "currency"],
         doc:
-          "How the value is displayed when the field is not focused. `decimal` groups and localizes the number; `currency` also adds the currency label. Omit to display the raw value."
+          "How the value is displayed when the field is not focused. `decimal` groups and localizes the number,
+          `currency` also adds the currency label. Omit to display the raw value."
       },
       %{
         name: :currency,
@@ -824,8 +832,8 @@ defmodule FlintUI.Base.NumberInput do
         name: :locale,
         type: :string,
         default: nil,
-        doc:
-          "The locale passed to the formatter and used by the hook while editing. The built-in server formatter is English and ignores it."
+        doc: "The locale passed to the formatter and used by the hook while editing.
+          The built-in server formatter is English and ignores it."
       },
       %{
         name: :select_on_focus,
@@ -837,15 +845,15 @@ defmodule FlintUI.Base.NumberInput do
         name: :allow_negative,
         type: :boolean,
         default: true,
-        doc:
-          "Whether negative values are allowed. When `false`, the minus sign is rejected and the effective minimum is `0`."
+        doc: "Whether negative values are allowed. When `false`, the minus sign is rejected
+          and the effective minimum is `0`."
       },
       %{
         name: :allow_decimal,
         type: :boolean,
         default: true,
-        doc:
-          "Whether decimal values are allowed. When `false`, the decimal point is rejected and values round to integers."
+        doc: "Whether decimal values are allowed. When `false`, the decimal point is
+          rejected and values round to integers."
       },
       %{
         name: :increment_label,

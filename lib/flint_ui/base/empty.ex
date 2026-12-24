@@ -191,15 +191,15 @@ defmodule FlintUI.Base.Empty do
         name: :title_as,
         type: :string,
         default: "h2",
-        doc:
-          "The HTML element for the title, for example `\"h2\"`, `\"h3\"`, or `\"p\"`. Choose the level that fits the surrounding page."
+        doc: "The HTML element for the title, for example `\"h2\"`, `\"h3\"`, or `\"p\"`.
+          Choose the level that fits the surrounding page."
       },
       %{
         name: :title_id,
         type: :string,
         default: nil,
-        doc:
-          "The DOM id for the title element. When set, the root uses it for `aria-labelledby` unless `aria-label` is provided."
+        doc: "The DOM id for the title element. When set, the root uses it for `aria-labelledby`
+          unless `aria-label` is provided."
       },
       %{
         name: :description_id,
@@ -214,7 +214,8 @@ defmodule FlintUI.Base.Empty do
       %{
         name: :media,
         doc:
-          "Custom media such as an avatar, image, or illustration. Takes precedence over `icon`; the slot is not marked decorative."
+          "Custom media such as an avatar, image, or illustration. Takes precedence over `icon`,
+          the slot is not marked decorative."
       },
       %{name: :actions, doc: "Primary controls rendered below the body, such as buttons."},
       %{name: :footer, doc: "Secondary content rendered below the actions, such as a link."},

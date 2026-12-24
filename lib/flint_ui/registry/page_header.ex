@@ -17,15 +17,17 @@ defmodule FlintUI.Registry.PageHeader do
           name: :sticky,
           values: [true, false],
           default: true,
-          doc:
-            "Whether the header sticks to the top of its scroll container. Set `--fl-page-header-offset` when a shell header sits above it, and set this to false when the page header should scroll away."
+          doc: "Whether the header sticks to the top of its scroll container.
+            Set `--fl-page-header-offset` when a shell header sits above it,
+            and set this to false when the page header should scroll away."
         ),
         Prop.new(
           name: :surface,
           values: ~w(solid transparent),
           default: "solid",
           doc:
-            "The header fill. `solid` paints `--fl-page-header-surface` so a sticky header covers the content behind it; `transparent` lets the main surface show through."
+            "The header fill. `solid` paints `--fl-page-header-surface` so a sticky header covers the content behind it;
+            `transparent` lets the main surface show through."
         ),
         Prop.new(
           name: :outline,
@@ -38,7 +40,9 @@ defmodule FlintUI.Registry.PageHeader do
           values: ~w(center start),
           default: "center",
           doc:
-            "How the actions line up with the heading. `center` centres them against the heading column, which suits a single-line title; `start` pins them to the top of the row, so they line up with the title when the header has a description or metadata."
+            "How the actions line up with the heading. `center` centres them against the heading column,
+            which suits a single-line title; `start` pins them to the top of the row, so they line up
+            with the title when the header has a description or metadata."
         )
       ],
       vars: [
@@ -56,7 +60,8 @@ defmodule FlintUI.Registry.PageHeader do
           name: "--fl-page-header-padding-inline",
           default: "var(--fl-page-padding-inline, var(--fl-spacing-lg))",
           doc:
-            "The inline padding of the header. It reads the page-level `--fl-page-padding-inline` first, so the header stays aligned with the page content region; set this variable to override the header alone."
+            "The inline padding of the header. It reads the page-level `--fl-page-padding-inline` first, so the header stays
+            aligned with the page content region; set this variable to override the header alone."
         ),
         Var.new(
           name: "--fl-page-header-padding-block",

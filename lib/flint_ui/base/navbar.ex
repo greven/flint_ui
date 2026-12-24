@@ -56,6 +56,8 @@ defmodule FlintUI.Base.Navbar do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior, hook: "FlintUI.Navbar"
+
   @flint_schema [
     parts: [
       root: [
@@ -94,8 +96,8 @@ defmodule FlintUI.Base.Navbar do
         %{
           name: "inert",
           value: "boolean",
-          doc:
-            "Present when the navbar is disabled, removing its links and menus from interaction and the accessibility tree."
+          doc: "Present when the navbar is disabled, removing its links and menus from
+            interaction and the accessibility tree."
         },
         %{
           name: "aria-label",
@@ -176,7 +178,7 @@ defmodule FlintUI.Base.Navbar do
     %{
       root: %{
         "id" => assigns.id || FlintUI.API.use_id("fl-navbar"),
-        "phx-hook" => "FlintUI.Navbar",
+        "phx-hook" => hook_name(),
         "data-element" => "navbar",
         "data-part" => "root",
         "data-loop" => to_string(assigns.loop),
@@ -204,22 +206,24 @@ defmodule FlintUI.Base.Navbar do
         name: :label,
         type: :string,
         default: "Primary",
-        doc:
-          "The accessible name of the navigation landmark. Keep the default unless the page carries more than one navbar."
+        doc: "The accessible name of the navigation landmark. Keep the default unless the page
+          carries more than one navbar."
       },
       %{
         name: :disabled,
         type: :boolean,
         default: false,
         doc:
-          "Whether the whole navbar is disabled. A disabled navbar is inert: its links and menus cannot be focused, clicked, or reached by assistive technology."
+          "Whether the whole navbar is disabled. A disabled navbar is inert: its links and menus cannot
+          be focused, clicked, or reached by assistive technology."
       },
       %{
         name: :fadable,
         type: :boolean,
         default: false,
         doc:
-          "Whether the list fades at the edge that still has hidden items. It also makes the list scrollable, so use it with a bounded width."
+          "Whether the list fades at the edge that still has hidden items. It also makes the list
+          scrollable, so use it with a bounded width."
       },
       %{
         name: :loop,
@@ -232,8 +236,8 @@ defmodule FlintUI.Base.Navbar do
         name: :scrollable,
         type: :boolean,
         default: false,
-        doc:
-          "Whether the list scrolls horizontally when its items overflow. The hook keeps the active item in view."
+        doc: "Whether the list scrolls horizontally when its items overflow.
+          The hook keeps the active item in view."
       },
       %{name: :rest, type: :global, doc: "Additional HTML attributes."}
     ],

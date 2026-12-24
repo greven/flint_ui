@@ -65,7 +65,8 @@ defmodule FlintUI.Base.DropdownItem do
           name: "tabindex",
           value: "-1",
           doc:
-            "Set by the server and managed by the hook, which keeps the active item at `0` and the rest at `-1`. Absent on a `custom` item."
+            "Set by the server and managed by the hook, which keeps the active item at `0` and the rest at `-1`.
+            Absent on a `custom` item."
         },
         %{
           name: "[data-intent]",
@@ -179,14 +180,16 @@ defmodule FlintUI.Base.DropdownItem do
         type: :boolean,
         default: false,
         doc:
-          "Whether the item is a non-interactive content block. It renders a `div` with no menu role, tab stop, or item layout."
+          "Whether the item is a non-interactive content block. It renders a `div` with no menu role, tab stop,
+          or item layout."
       },
       %{
         name: :disabled,
         type: :boolean,
         default: false,
         doc:
-          "Whether the item is disabled. A button renders the native `disabled` attribute; a link loses its destination and stays discoverable."
+          "Whether the item is disabled. A button renders the native `disabled` attribute; a link loses
+          its destination and stays discoverable."
       },
       %{
         name: :rest,

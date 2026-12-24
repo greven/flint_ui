@@ -81,6 +81,8 @@ defmodule FlintUI.Base.KnownDate do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior, hook: "FlintUI.KnownDate"
+
   @flint_schema [
     parts: [
       root: [
@@ -96,7 +98,8 @@ defmodule FlintUI.Base.KnownDate do
           name: "id",
           value: "string",
           doc:
-            "The group id. Derived from `field` when omitted, and generated when neither is given. The parts derive their ids from it."
+            "The group id. Derived from `field` when omitted, and generated when neither is given.
+            The parts derive their ids from it."
         },
         %{
           name: "phx-hook",
@@ -260,7 +263,8 @@ defmodule FlintUI.Base.KnownDate do
           name: "[data-part]",
           value: "value",
           doc:
-            "The hidden input that submits the canonical ISO date. It is disabled while the date is incomplete or invalid."
+            "The hidden input that submits the canonical ISO date. It is disabled while the date
+            is incomplete or invalid."
         },
         %{name: "name", value: "string", doc: "The form parameter name."},
         %{
@@ -366,7 +370,7 @@ defmodule FlintUI.Base.KnownDate do
     root =
       %{
         "id" => derived.id,
-        "phx-hook" => "FlintUI.KnownDate",
+        "phx-hook" => hook_name(),
         "data-element" => "known_date",
         "data-part" => "root",
         "data-order" => derived.order_key,
@@ -421,7 +425,8 @@ defmodule FlintUI.Base.KnownDate do
         type: :any,
         default: nil,
         doc:
-          "The group id. Derived from `field` when omitted, and generated when neither is given. The part inputs derive their ids from it."
+          "The group id. Derived from `field` when omitted, and generated when neither is given.
+          The part inputs derive their ids from it."
       },
       %{
         name: :name,
@@ -455,15 +460,17 @@ defmodule FlintUI.Base.KnownDate do
         name: :errors,
         type: :list,
         default: [],
-        doc:
-          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+        doc: "Error messages, as translated strings or raw `{message, options}` tuples.
+          A field's own errors are used when `field` is given."
       },
       %{
         name: :locale,
         type: :string,
         default: nil,
         doc:
-          "A BCP-47 locale that selects the field order. `en-US` is month-first; `ja-JP`, `zh-CN`, `ko-KR`, `hu-HU`, `lt-LT`, and `sv-SE` are year-first; everything else is day-first. Defaults to a `lang` attribute from the global attributes, then day-first."
+          "A BCP-47 locale that selects the field order. `en-US` is month-first; `ja-JP`, `zh-CN`, `ko-KR`, `hu-HU`,
+          `lt-LT`, and `sv-SE` are year-first; everything else is day-first. Defaults to a `lang` attribute from the
+          global attributes, then day-first."
       },
       %{
         name: :min,
@@ -482,7 +489,8 @@ defmodule FlintUI.Base.KnownDate do
         type: :string,
         default: nil,
         doc:
-          "Browser autofill family. `bday` expands to `bday-day`, `bday-month`, and `bday-year`; `on` and `off` apply to every part; any other value is forwarded only to the year part."
+          "Browser autofill family. `bday` expands to `bday-day`, `bday-month`, and `bday-year`; `on` and `off` apply to
+          every part, any other value is forwarded only to the year part."
       },
       %{
         name: :description,
@@ -502,8 +510,8 @@ defmodule FlintUI.Base.KnownDate do
         name: :readonly,
         type: :boolean,
         default: false,
-        doc:
-          "Whether the parts are read-only. The values stay focusable and selectable, and the hidden canonical value still submits."
+        doc: "Whether the parts are read-only. The values stay focusable and selectable,
+          and the hidden canonical value still submits."
       },
       %{
         name: :required,
@@ -516,8 +524,8 @@ defmodule FlintUI.Base.KnownDate do
         name: :rest,
         type: :global,
         include: ~w(autofocus form tabindex),
-        doc:
-          "Additional HTML and LiveView attributes, rendered on every part input. A `lang` attribute also selects the field order."
+        doc: "Additional HTML and LiveView attributes, rendered on every part input.
+          A `lang` attribute also selects the field order."
       }
     ]
   )

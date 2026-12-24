@@ -701,19 +701,23 @@ defmodule FlintUI.Base.Table do
         name: "on_sort",
         source: :server,
         doc:
-          "The event configured by `on_sort`, pushed with `%{\"id\" => table_id, \"column\" => column_id, \"direction\" => \"asc\" | \"desc\"}` when a sortable header is activated."
+          "The event configured by `on_sort`, pushed with `%{\"id\" => table_id, \"column\" => column_id,
+          \"direction\" => \"asc\" | \"desc\"}` when a sortable header is activated."
       },
       %Meta.Event{
         name: "on_select",
         source: :server,
         doc:
-          "The event configured by `on_select`, pushed with `%{\"id\" => row_id, \"selected\" => boolean}` for a row checkbox, or `%{\"id\" => table_id, \"all\" => true, \"selected\" => boolean}` for the header checkbox."
+          "The event configured by `on_select`, pushed with `%{\"id\" => row_id, \"selected\" => boolean}`
+          for a row checkbox, or `%{\"id\" => table_id, \"all\" => true, \"selected\" => boolean}`
+          for the header checkbox."
       },
       %Meta.Event{
         name: "on_expand",
         source: :server,
         doc:
-          "The event configured by `on_expand`, pushed with `%{\"id\" => row_id, \"expanded\" => boolean}` when a disclosure control is activated."
+          "The event configured by `on_expand`, pushed with `%{\"id\" => row_id, \"expanded\" => boolean}`
+          when a disclosure control is activated."
       }
     ]
   end
@@ -799,8 +803,8 @@ defmodule FlintUI.Base.Table do
         name: :rows,
         type: :any,
         default: nil,
-        doc:
-          "The data rows, as a list or a `Phoenix.LiveView.LiveStream`. Setting it selects data mode; omitting it selects markup mode."
+        doc: "The data rows, as a list or a `Phoenix.LiveView.LiveStream`.
+          Setting it selects data mode, omitting it selects markup mode."
       },
       %{
         name: :row_id,
@@ -820,8 +824,8 @@ defmodule FlintUI.Base.Table do
         name: :row_click,
         type: :fun,
         default: nil,
-        doc:
-          "Receives the mapped row and returns a `JS` command applied to every body cell. Adds `data-interactive` to the row."
+        doc: "Receives the mapped row and returns a `JS` command applied to every body cell.
+          Adds `data-interactive` to the row."
       },
       %{
         name: :row_class,
@@ -833,8 +837,8 @@ defmodule FlintUI.Base.Table do
         name: :row_attrs,
         type: :fun,
         default: nil,
-        doc:
-          "Receives the mapped row and returns a map merged onto the `<tr>`, such as `phx-click` or `data-*` hooks."
+        doc: "Receives the mapped row and returns a map merged onto the `<tr>`,
+          such as `phx-click` or `data-*` hooks."
       },
       %{
         name: :caption,
@@ -865,8 +869,8 @@ defmodule FlintUI.Base.Table do
         name: :loading,
         type: :boolean,
         default: false,
-        doc:
-          "Marks the table busy, shows the loading line, and suppresses the empty row while the rows stay visible."
+        doc: "Marks the table busy, shows the loading line, and suppresses
+          the empty row while the rows stay visible."
       },
       %{
         name: :loading_label,
@@ -891,7 +895,9 @@ defmodule FlintUI.Base.Table do
         type: :string,
         default: nil,
         doc:
-          "The server event pushed when a sortable column header is activated. Required when any column sets `sortable`. The payload is `%{\"id\" => table_id, \"column\" => column_id, \"direction\" => \"asc\" | \"desc\"}`."
+          "The server event pushed when a sortable column header is activated.
+          Required when any column sets `sortable`. The payload is `%{\"id\" => table_id, \"column\" => column_id,
+          \"direction\" => \"asc\" | \"desc\"}`."
       },
       %{
         name: :selectable,
@@ -911,8 +917,9 @@ defmodule FlintUI.Base.Table do
         name: :on_select,
         type: :string,
         default: nil,
-        doc:
-          "The server event pushed when a row checkbox or the select-all checkbox changes. The row payload is `%{\"id\" => row_id, \"selected\" => boolean}`; the select-all payload adds `\"all\" => true`."
+        doc: "The server event pushed when a row checkbox or the select-all checkbox changes.
+          The row payload is `%{\"id\" => row_id, \"selected\" => boolean}`,
+          the select-all payload adds `\"all\" => true`."
       },
       %{
         name: :select_name,
@@ -925,50 +932,51 @@ defmodule FlintUI.Base.Table do
         name: :expandable,
         type: :boolean,
         default: false,
-        doc:
-          "Adds a leading disclosure column. Requires a list `rows`, `row_id`, `on_expand`, and a `:detail` slot. Not supported with streams."
+        doc: "Adds a leading disclosure column. Requires a list `rows`, `row_id`, `on_expand`,
+          and a `:detail` slot. Not supported with streams."
       },
       %{
         name: :expanded,
         type: :any,
         default: nil,
-        doc:
-          "The expanded row ids, as a list or a `MapSet`. Ids are compared as strings. Only used when `expandable` is set."
+        doc: "The expanded row ids, as a list or a `MapSet`. Ids are compared as strings.
+          Only used when `expandable` is set."
       },
       %{
         name: :on_expand,
         type: :string,
         default: nil,
-        doc:
-          "The server event pushed when a disclosure button is activated. The payload is `%{\"id\" => row_id, \"expanded\" => boolean}`."
+        doc: "The server event pushed when a disclosure button is activated.
+          The payload is `%{\"id\" => row_id, \"expanded\" => boolean}`."
       },
       %{
         name: :group_by,
         type: :fun,
         default: nil,
-        doc:
-          "Receives the mapped row and returns a group key. Renders a `:group` header before each group. Grouped rows require a list."
+        doc: "Receives the mapped row and returns a group key. Renders a `:group` header
+          before each group. Grouped rows require a list."
       },
       %{
         name: :sticky,
         type: :boolean,
         default: false,
-        doc:
-          "Keeps the header visible when the scroll container has a height constraint. Give the table's parent or root a bounded block size."
+        doc: "Keeps the header visible when the scroll container has a height constraint.
+          Give the table's parent or root a bounded block size."
       },
       %{
         name: :bleed,
         type: :boolean,
         default: false,
-        doc:
-          "Extends the row dividers through the parent's inline padding while keeping the first and last columns aligned with the content."
+        doc: "Extends the row dividers through the parent's inline padding while keeping the
+          first and last columns aligned with the content."
       },
       %{
         name: :focusable,
         type: :boolean,
         default: true,
         doc:
-          "Makes the scroll container a tab stop so a wide table can be scrolled from the keyboard. Set false when the table already contains enough focusable content."
+          "Makes the scroll container a tab stop so a wide table can be scrolled from the keyboard.
+          Set false when the table already contains enough focusable content."
       },
       %{name: :cols, type: :any, default: nil, doc: false},
       %{name: :actions, type: :any, default: nil, doc: false},
@@ -1063,14 +1071,15 @@ defmodule FlintUI.Base.Table do
       },
       %{
         name: :group,
-        doc:
-          "A group header rendered before each group when `group_by` is set. Receives `%{key: key, rows: mapped_rows}` through `:let`."
+        doc: "A group header rendered before each group when `group_by` is set.
+          Receives `%{key: key, rows: mapped_rows}` through `:let`."
       },
       %{name: :footer, doc: "Raw `<tr>` content rendered inside a `<tfoot>`."},
       %{
         name: :inner_block,
         doc:
-          "Markup mode: the native table content, including `thead`, `tbody`, `tfoot`, and rows. Ignored in data mode."
+          "Markup mode: the native table content, including `thead`, `tbody`, `tfoot`, and rows.
+          Ignored in data mode."
       }
     ]
   )

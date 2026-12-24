@@ -23,21 +23,21 @@ defmodule FlintUI.Registry.NavbarItem do
           name: :icon,
           type: :string,
           fills_content: true,
-          doc:
-            "An icon CSS class rendered before the item's content. The icon is decorative; pass `aria-label` when it is the only visible content."
+          doc: "An icon CSS class rendered before the item's content.
+            The icon is decorative; pass `aria-label` when it is the only visible content."
         ),
         Attr.new(
           name: :trailing_icon,
           type: :string,
-          doc:
-            "An icon CSS class rendered after the item's content, such as a chevron or an external-link mark. The icon is decorative."
+          doc: "An icon CSS class rendered after the item's content,
+            such as a chevron or an external-link mark. The icon is decorative."
         ),
         Attr.new(
           name: :text,
           type: :string,
           fills_content: true,
-          doc:
-            "A text label rendered when the default slot is not given. The default slot wins when both are set."
+          doc: "A text label rendered when the default slot is not given.
+            The default slot wins when both are set."
         )
       ]
     }

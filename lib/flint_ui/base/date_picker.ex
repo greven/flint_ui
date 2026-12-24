@@ -148,6 +148,48 @@ defmodule FlintUI.Base.DatePicker do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior,
+    hook: "FlintUI.DatePicker",
+    commands: [
+      open: [
+        doc: "Opens the date picker.",
+        result: "`open` boolean state.",
+        helper_doc: """
+        Opens the date picker with the given DOM id from a `Phoenix.LiveView.JS` command.
+        """
+      ],
+      close: [
+        doc: "Closes the date picker.",
+        result: "`open` boolean state.",
+        helper_doc:
+          "Closes the date picker with the given DOM id from a `Phoenix.LiveView.JS` command."
+      ],
+      toggle: [
+        doc: "Toggles the date picker.",
+        result: "`open` boolean state.",
+        helper_doc:
+          "Toggles the date picker with the given DOM id from a `Phoenix.LiveView.JS` command."
+      ]
+    ],
+    events: [
+      on_change: [
+        name: "on_change",
+        source: :server,
+        doc:
+          "The event configured by the `on_change` attribute, pushed with `%{id, selection, values}`
+          after a complete selection change. Requires a connected LiveView."
+      ],
+      change: [
+        source: :client,
+        doc:
+          "Dispatched on the root when the selection changes. Bubbles up the DOM. The event `detail`
+          is a map with `id`, `selection`, and `values`."
+      ]
+    ],
+    server_callbacks: [
+      on_change: [payload: [:id, :selection, :values]]
+    ]
+
   @flint_schema [
     parts: [
       root: [
@@ -365,8 +407,8 @@ defmodule FlintUI.Base.DatePicker do
         %{
           name: "[data-part]",
           value: "hint",
-          doc:
-            "Hint text shown inline after the label and sublabel. It stays inside the label, so it is announced with the control's name."
+          doc: "Hint text shown inline after the label and sublabel. It stays inside the label,
+            so it is announced with the control's name."
         }
       ],
       description: [
@@ -409,7 +451,8 @@ defmodule FlintUI.Base.DatePicker do
           name: "[data-part]",
           value: "inner_prefix",
           doc:
-            "Content inside the control before the text. On the icon side it sits inside the opener and replaces the calendar icon."
+            "Content inside the control before the text. On the icon side it sits inside the opener and
+            replaces the calendar icon."
         }
       ],
       trigger: [
@@ -464,8 +507,8 @@ defmodule FlintUI.Base.DatePicker do
         %{
           name: "[data-part]",
           value: "indicator",
-          doc:
-            "The calendar icon. With `typeable` it is a button that opens the popup; otherwise it is decorative inside the trigger."
+          doc: "The calendar icon. With `typeable` it is a button that opens the popup,
+            otherwise it is decorative inside the trigger."
         },
         %{
           name: "aria-hidden",
@@ -504,7 +547,8 @@ defmodule FlintUI.Base.DatePicker do
           name: "[data-part]",
           value: "inner_suffix",
           doc:
-            "Content inside the control after the text. On the icon side it sits inside the opener and replaces the calendar icon."
+            "Content inside the control after the text. On the icon side it sits inside the opener
+            and replaces the calendar icon."
         }
       ],
       clear: [
@@ -713,7 +757,8 @@ defmodule FlintUI.Base.DatePicker do
       %Meta.Keyboard{
         keys: "Typing",
         description:
-          "With `typeable`, digits fill the mask and separators are inserted automatically; Backspace removes the previous digit."
+          "With `typeable`, digits fill the mask and separators are inserted automatically.
+          Backspace removes the previous digit."
       },
       %Meta.Keyboard{
         keys: "Arrow keys",
@@ -747,52 +792,13 @@ defmodule FlintUI.Base.DatePicker do
   end
 
   @impl true
-  def commands do
-    [
-      %Meta.Command{
-        name: "open",
-        doc: "Opens the date picker.",
-        result: "`open` boolean state."
-      },
-      %Meta.Command{
-        name: "close",
-        doc: "Closes the date picker.",
-        result: "`open` boolean state."
-      },
-      %Meta.Command{
-        name: "toggle",
-        doc: "Toggles the date picker.",
-        result: "`open` boolean state."
-      }
-    ]
-  end
-
-  @impl true
-  def events do
-    [
-      %Meta.Event{
-        name: "on_change",
-        source: :server,
-        doc:
-          "The event configured by the `on_change` attribute, pushed with `%{id, selection, values}` after a complete selection change. Requires a connected LiveView."
-      },
-      %Meta.Event{
-        name: "fl:date_picker:change",
-        source: :client,
-        doc:
-          "Dispatched on the root when the selection changes. Bubbles up the DOM. The event `detail` is a map with `id`, `selection`, and `values`."
-      }
-    ]
-  end
-
-  @impl true
   def build_attrs(assigns) do
     derived = derive(assigns)
 
     root =
       %{
         "id" => derived.id,
-        "phx-hook" => "FlintUI.DatePicker",
+        "phx-hook" => hook_name(),
         "data-element" => "date_picker",
         "data-part" => "root",
         "data-state" => "closed",
@@ -919,7 +925,8 @@ defmodule FlintUI.Base.DatePicker do
         name: :end_name,
         type: :any,
         doc:
-          "The range end form parameter name. Derived from `end_field`; required for `selection=\"range\"` when there is no `end_field`."
+          "The range end form parameter name. Derived from `end_field`; required for `selection=\"range\"` when there is
+          no `end_field`."
       },
       %{
         name: :field,
@@ -935,7 +942,8 @@ defmodule FlintUI.Base.DatePicker do
         name: :value,
         type: :any,
         doc:
-          "The selected value. A `Date` or ISO string for `single`, a list for `multiple`, and a `{start, end}` tuple for `range`. Derived from the fields when omitted."
+          "The selected value. A `Date` or ISO string for `single`, a list for `multiple`, and a `{start, end}` tuple
+          for `range`. Derived from the fields when omitted."
       },
       %{
         name: :selection,
@@ -967,7 +975,8 @@ defmodule FlintUI.Base.DatePicker do
         type: :string,
         default: nil,
         doc:
-          "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the control's name."
+          "Hint text shown inline after the label and sublabel, at the end of the label row. It is announced with the
+          control's name."
       },
       %{
         name: :help,
@@ -980,7 +989,8 @@ defmodule FlintUI.Base.DatePicker do
         type: :list,
         default: [],
         doc:
-          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when
+          `field` is given."
       },
       %{
         name: :placeholder,
@@ -1017,7 +1027,8 @@ defmodule FlintUI.Base.DatePicker do
         type: :list,
         default: [],
         doc:
-          "A union of disabled-date patterns: dates, `Date.Range`s, `:weekends`, `:weekdays`, `{:weekday, 1..7}`, and `{:month_day, month, day}`."
+          "A union of disabled-date patterns: dates, `Date.Range`s, `:weekends`, `:weekdays`, `{:weekday, 1..7}`, and
+          `{:month_day, month, day}`."
       },
       %{
         name: :locale,
@@ -1031,7 +1042,8 @@ defmodule FlintUI.Base.DatePicker do
         type: :integer,
         default: nil,
         doc:
-          "The first day of the week, from `1` (Monday) to `7` (Sunday). Defaults to the locale's first day, then Monday."
+          "The first day of the week, from `1` (Monday) to `7` (Sunday). Defaults to the locale's first day, then
+          Monday."
       },
       %{
         name: :weekday_format,
@@ -1039,7 +1051,8 @@ defmodule FlintUI.Base.DatePicker do
         default: "two_letter",
         values: ~w(short narrow two_letter long),
         doc:
-          "How weekday header labels are abbreviated: `two_letter` (`Su`), `short` (`Sun`), `narrow` (`S`), or `long` (`Sunday`)."
+          "How weekday header labels are abbreviated: `two_letter` (`Su`), `short` (`Sun`), `narrow` (`S`), or `long`
+          (`Sunday`)."
       },
       %{
         name: :today,
@@ -1052,7 +1065,8 @@ defmodule FlintUI.Base.DatePicker do
         type: :any,
         default: nil,
         doc:
-          "The initial displayed month. Defaults to the month of the first selected value, then the browser's current month."
+          "The initial displayed month. Defaults to the month of the first selected value, then the browser's current
+          month."
       },
       %{
         name: :default_view,
@@ -1092,14 +1106,16 @@ defmodule FlintUI.Base.DatePicker do
         default: "left",
         values: ~w(left right),
         doc:
-          "The calendar icon side. `right` matches the select control, placing the icon at the end and the clear button before it."
+          "The calendar icon side. `right` matches the select control, placing the icon at the end and the clear button
+          before it."
       },
       %{
         name: :typeable,
         type: :boolean,
         default: false,
         doc:
-          "Whether the trigger is a text input that accepts typed dates. The calendar icon still opens the popup. Only `selection=\"single\"` is supported."
+          "Whether the trigger is a text input that accepts typed dates. The calendar icon still opens the popup. Only
+          `selection=\"single\"` is supported."
       },
       %{
         name: :input_format,
@@ -1125,7 +1141,8 @@ defmodule FlintUI.Base.DatePicker do
         type: :boolean,
         default: true,
         doc:
-          "Whether picking a date closes the popup. Multiple selection always stays open; a range closes when both endpoints are picked."
+          "Whether picking a date closes the popup. Multiple selection always stays open; a range closes when both
+          endpoints are picked."
       },
       %{
         name: :placement,
@@ -1172,7 +1189,8 @@ defmodule FlintUI.Base.DatePicker do
         type: :string,
         default: nil,
         doc:
-          "The server event pushed when a complete selection changes. The payload is a map with `id`, `selection`, and `values`."
+          "The server event pushed when a complete selection changes. The payload is a map with `id`, `selection`, and
+          `values`."
       },
       %{name: :class, type: :any, default: nil, doc: "Additional classes for the field root."},
       %{
@@ -1186,7 +1204,8 @@ defmodule FlintUI.Base.DatePicker do
       %{
         name: :inner_prefix,
         doc:
-          "Content inside the control before the text. On the calendar-icon side it replaces the icon inside the opener, so keep it non-interactive; on the other side it renders as an affix.",
+          "Content inside the control before the text. On the calendar-icon side it replaces the icon inside the
+          opener, so keep it non-interactive; on the other side it renders as an affix.",
         attrs: [
           %{name: :class, type: :any, doc: "Additional classes for the inner prefix wrapper."}
         ]
@@ -1194,7 +1213,8 @@ defmodule FlintUI.Base.DatePicker do
       %{
         name: :inner_suffix,
         doc:
-          "Content inside the control after the text. On the calendar-icon side it replaces the icon inside the opener, so keep it non-interactive; on the other side it renders as an affix.",
+          "Content inside the control after the text. On the calendar-icon side it replaces the icon inside the opener,
+          so keep it non-interactive; on the other side it renders as an affix.",
         attrs: [
           %{name: :class, type: :any, doc: "Additional classes for the inner suffix wrapper."}
         ]
@@ -1898,23 +1918,5 @@ defmodule FlintUI.Base.DatePicker do
 
   defp present?(rendered) do
     rendered |> Phoenix.HTML.Safe.to_iodata() |> IO.iodata_to_binary() |> String.trim() != ""
-  end
-
-  @doc """
-  Opens the date picker with the given DOM id from a `Phoenix.LiveView.JS`
-  command.
-  """
-  def open_date_picker(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :date_picker, id, :open)
-  end
-
-  @doc "Closes the date picker with the given DOM id from a `Phoenix.LiveView.JS` command."
-  def close_date_picker(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :date_picker, id, :close)
-  end
-
-  @doc "Toggles the date picker with the given DOM id from a `Phoenix.LiveView.JS` command."
-  def toggle_date_picker(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :date_picker, id, :toggle)
   end
 end

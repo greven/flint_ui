@@ -66,6 +66,8 @@ defmodule FlintUI.Base.Accordion do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior, hook: "FlintUI.Accordion"
+
   @flint_schema [
     parts: [
       root: [
@@ -136,7 +138,7 @@ defmodule FlintUI.Base.Accordion do
     %{
       root: %{
         "id" => assigns.id,
-        "phx-hook" => "FlintUI.Accordion",
+        "phx-hook" => hook_name(),
         "data-element" => "accordion",
         "data-part" => "root",
         "data-multiple" => assigns.multiple,
@@ -162,7 +164,8 @@ defmodule FlintUI.Base.Accordion do
         type: :boolean,
         default: false,
         doc:
-          "Whether at least one item must stay open. Closing the last open item is prevented. Render at least one item with `expanded`; server-driven state changes are not blocked."
+          "Whether at least one item must stay open. Closing the last open item is prevented. Render at least one item
+          with `expanded`; server-driven state changes are not blocked."
       },
       %{
         name: :disabled,

@@ -18,8 +18,8 @@ defmodule FlintUI.Registry.BreadcrumbsItem do
           name: :separator,
           values: ["chevron", "slash", "arrow", "dot", "none"],
           default: "chevron",
-          doc:
-            "The decorative separator drawn before the crumb. The first item in a trail never shows one, and `none` removes it entirely."
+          doc: "The decorative separator drawn before the crumb. The first item in a trail
+            never shows one, and `none` removes it entirely."
         )
       ],
       content_attrs: [
@@ -27,15 +27,15 @@ defmodule FlintUI.Registry.BreadcrumbsItem do
           name: :icon,
           type: :string,
           fills_content: true,
-          doc:
-            "An icon CSS class rendered before the crumb's content. The icon is decorative; pass `aria-label` when it is the only visible content."
+          doc: "An icon CSS class rendered before the crumb's content. The icon is decorative;
+            pass `aria-label` when it is the only visible content."
         ),
         Attr.new(
           name: :text,
           type: :string,
           fills_content: true,
-          doc:
-            "A text label rendered when the default slot is not given. The default slot wins when both are set."
+          doc: "A text label rendered when the default slot is not given.
+            The default slot wins when both are set."
         )
       ]
     }

@@ -27,7 +27,8 @@ defmodule FlintUI.Registry.Slider do
           default: "primary",
           allow_custom: true,
           doc:
-            "The filled track and the thumb ring, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent. The thumb body stays a neutral surface."
+            "The filled track and the thumb ring, a palette hue such as `pink` or `cyan`, or a raw CSS color
+            such as `#1D72FE` for a one-off accent. The thumb body stays a neutral surface."
         )
       ],
       vars: [

@@ -108,7 +108,8 @@ defmodule FlintUI.Base.Switch do
           name: "[data-part]",
           value: "indicator",
           doc:
-            "The decorative track around the native input. The theme paints the track and moves the thumb; the native input stays focusable above it."
+            "The decorative track around the native input. The theme paints the track and moves the thumb,
+            the native input stays focusable above it."
         }
       ],
       thumb: [
@@ -366,8 +367,8 @@ defmodule FlintUI.Base.Switch do
         name: :unchecked_value,
         type: :any,
         default: "false",
-        doc:
-          "The value submitted by the hidden mirror while the switch is off. Set it to `nil` to omit the mirror."
+        doc: "The value submitted by the hidden mirror while the switch is off.
+          Set it to `nil` to omit the mirror."
       },
       %{
         name: :field,
@@ -378,8 +379,8 @@ defmodule FlintUI.Base.Switch do
         name: :errors,
         type: :list,
         default: [],
-        doc:
-          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+        doc: "Error messages, as translated strings or raw `{message, options}` tuples.
+          A field's own errors are used when `field` is given."
       },
       %{
         name: :description,
@@ -401,13 +402,13 @@ defmodule FlintUI.Base.Switch do
       %{name: :inner_block, doc: "Custom label content. Takes precedence over `label`."},
       %{
         name: :on,
-        doc:
-          "Decorative text inside the track shown while the switch is on, opposite the thumb. Hidden from assistive technology; the switch already announces its state."
+        doc: "Decorative text inside the track shown while the switch is on, opposite the thumb.
+          Hidden from assistive technology; the switch already announces its state."
       },
       %{
         name: :off,
-        doc:
-          "Decorative text inside the track shown while the switch is off, opposite the thumb. Hidden from assistive technology; the switch already announces its state."
+        doc: "Decorative text inside the track shown while the switch is off, opposite the thumb.
+          Hidden from assistive technology; the switch already announces its state."
       }
     ]
   )

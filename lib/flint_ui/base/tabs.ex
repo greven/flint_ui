@@ -162,6 +162,38 @@ defmodule FlintUI.Base.Tabs do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior,
+    hook: "FlintUI.Tabs",
+    commands: [
+      select: [
+        doc:
+          "Selects a tab by value. Respects `fl:tabs:before-change` unless `force: true` is passed.",
+        payload: "`value` string.",
+        result: "`value` selected tab value.",
+        helper: :select_tab,
+        generate: false
+      ]
+    ],
+    events: [
+      before_change: [
+        name: "fl:tabs:before-change",
+        source: :client,
+        doc:
+          "Cancelable event dispatched on the trigger before a button tab changes. Call `preventDefault()`
+          to abort the local change and the server push. Continue with `FlintUI.command/6` and `force: true`.
+          Find-in-page selection bypasses this event."
+      ],
+      change: [
+        source: :client,
+        doc:
+          "Dispatched on the root after the active tab changes, including find-in-page selection.
+          The event detail is a map with `id`, `value`, and `previous`."
+      ]
+    ],
+    server_callbacks: [
+      on_change: [payload: [:id, :value]]
+    ]
+
   @flint_schema [
     parts: [
       root: [
@@ -255,13 +287,15 @@ defmodule FlintUI.Base.Tabs do
           name: "[data-tabs-trigger]",
           value: "boolean",
           doc:
-            "Present on every trigger. The hook uses it to find triggers, so a composed component still works after it takes over `data-part`."
+            "Present on every trigger. The hook uses it to find triggers, so a composed component
+            still works after it takes over `data-part`."
         },
         %{
           name: "[data-tabs-tab]",
           value: "boolean",
           doc:
-            "Present on default triggers only. The styled layer scopes its trigger visuals to this marker, so a custom trigger keeps its own component styles."
+            "Present on default triggers only. The styled layer scopes its trigger visuals to this marker,
+            so a custom trigger keeps its own component styles."
         },
         %{name: "[data-value]", value: "string", doc: "The tab value."},
         %{
@@ -358,38 +392,8 @@ defmodule FlintUI.Base.Tabs do
       %Meta.Keyboard{
         keys: "Enter / Space",
         description:
-          "Activates the focused button tab. A link trigger follows the link with `Enter`; `Space` does not activate a link."
-      }
-    ]
-  end
-
-  @impl true
-  def commands do
-    [
-      %Meta.Command{
-        name: "select",
-        doc:
-          "Selects a tab by value. Respects `fl:tabs:before-change` unless `force: true` is passed.",
-        payload: "`value` string.",
-        result: "`value` selected tab value."
-      }
-    ]
-  end
-
-  @impl true
-  def events do
-    [
-      %Meta.Event{
-        name: "fl:tabs:before-change",
-        source: :client,
-        doc:
-          "Cancelable event dispatched on the trigger before a button tab changes. Call `preventDefault()` to abort the local change and the server push. Continue with `FlintUI.command/6` and `force: true`. Find-in-page selection bypasses this event."
-      },
-      %Meta.Event{
-        name: "fl:tabs:change",
-        source: :client,
-        doc:
-          "Dispatched on the root after the active tab changes, including find-in-page selection. The event detail is a map with `id`, `value`, and `previous`."
+          "Activates the focused button tab. A link trigger follows the link with `Enter`;
+          `Space` does not activate a link."
       }
     ]
   end
@@ -402,21 +406,22 @@ defmodule FlintUI.Base.Tabs do
     panel_values = MapSet.new(panels, &to_string(&1.value))
 
     %{
-      root: %{
-        "id" => assigns.id,
-        "phx-hook" => "FlintUI.Tabs",
-        "data-element" => "tabs",
-        "data-part" => "root",
-        "data-value" => active,
-        "data-orientation" => assigns.orientation,
-        "data-activation" => assigns.activation_mode,
-        "data-loop" => to_string(assigns.loop),
-        "data-disabled" => assigns.disabled,
-        "data-on-change" => assigns.on_change,
-        "data-findable" => assigns.findable,
-        "data-scrollable" => assigns.scrollable,
-        "data-fadable" => assigns.fadable
-      },
+      root:
+        %{
+          "id" => assigns.id,
+          "phx-hook" => hook_name(),
+          "data-element" => "tabs",
+          "data-part" => "root",
+          "data-value" => active,
+          "data-orientation" => assigns.orientation,
+          "data-activation" => assigns.activation_mode,
+          "data-loop" => to_string(assigns.loop),
+          "data-disabled" => assigns.disabled,
+          "data-findable" => assigns.findable,
+          "data-scrollable" => assigns.scrollable,
+          "data-fadable" => assigns.fadable
+        }
+        |> Map.merge(server_callback_attrs(assigns)),
       tablist: %{
         "role" => "tablist",
         "data-part" => "tablist",
@@ -549,7 +554,8 @@ defmodule FlintUI.Base.Tabs do
         default: "automatic",
         values: ~w(automatic manual),
         doc:
-          "Whether arrow-key focus selects the tab (`automatic`) or only moves focus (`manual`). Use `manual` when guarding changes."
+          "Whether arrow-key focus selects the tab (`automatic`) or only moves focus (`manual`).
+          Use `manual` when guarding changes."
       },
       %{
         name: :loop,
@@ -568,7 +574,8 @@ defmodule FlintUI.Base.Tabs do
         type: :boolean,
         default: false,
         doc:
-          "Whether inactive panels use `hidden=\"until-found\"`, so browser find-in-page can reveal them and select the matching tab."
+          "Whether inactive panels use `hidden=\"until-found\"`, so browser find-in-page can reveal
+          them and select the matching tab."
       },
       %{
         name: :scrollable,
@@ -582,14 +589,16 @@ defmodule FlintUI.Base.Tabs do
         type: :boolean,
         default: false,
         doc:
-          "Whether to fade the tab list edge that has more tabs. It also makes the list scrollable, so use it with a bounded width. Horizontal orientation only."
+          "Whether to fade the tab list edge that has more tabs. It also makes the list scrollable,
+          so use it with a bounded width. Horizontal orientation only."
       },
       %{
         name: :on_change,
         type: :string,
         default: nil,
         doc:
-          "The server event pushed when a button tab changes. The event receives a map with the component's `id` and the new `value`. Link tabs rely on navigation instead."
+          "The server event pushed when a button tab changes. The event receives a map with the component's `id`
+          and the new `value`. Link tabs rely on navigation instead."
       },
       %{name: :rest, type: :global, doc: "Additional HTML attributes."}
     ],
@@ -598,7 +607,8 @@ defmodule FlintUI.Base.Tabs do
         name: :tab,
         required: true,
         doc:
-          "One tab. Render the label as the slot content, or set `custom` and render the trigger yourself with the provided attributes.",
+          "One tab. Render the label as the slot content, or set `custom` and render the trigger
+          yourself with the provided attributes.",
         attrs: [
           %{
             name: :value,
@@ -615,7 +625,8 @@ defmodule FlintUI.Base.Tabs do
             name: :custom,
             type: :boolean,
             doc:
-              "Whether the slot renders the trigger. The slot receives the trigger attributes through `:let`. Defaults to `false`. A raw custom button should set `type=\"button\"`."
+              "Whether the slot renders the trigger. The slot receives the trigger attributes through `:let`. Defaults
+              to `false`. A raw custom button should set `type=\"button\"`."
           },
           %{
             name: :aria_label,
@@ -645,7 +656,9 @@ defmodule FlintUI.Base.Tabs do
             name: :focusable,
             type: :boolean,
             doc:
-              "Whether the panel receives `tabindex=\"0\"`. Defaults to `false`; set it on a panel without focusable content so keyboard users can still reach the panel. A panel that already contains focusable elements should keep the default, so Tab moves from the tab list straight into the panel content."
+              "Whether the panel receives `tabindex=\"0\"`. Defaults to `false`; set it on a panel without focusable
+              content so keyboard users can still reach the panel. A panel that already contains focusable elements
+              should keep the default, so Tab moves from the tab list straight into the panel content."
           },
           %{name: :class, type: :any, doc: "Additional classes for the panel."}
         ]
@@ -680,8 +693,6 @@ defmodule FlintUI.Base.Tabs do
     </div>
     """
   end
-
-  ## JS Helpers
 
   @doc """
   Selects a tab from a `Phoenix.LiveView.JS` command or a LiveView socket.

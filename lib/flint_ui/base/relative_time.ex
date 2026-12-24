@@ -106,8 +106,8 @@ defmodule FlintUI.Base.RelativeTime do
         %{
           name: "lang",
           value: "string",
-          doc:
-            "The locale passed to the formatter, when `locale` is set. A `lang` attribute from the global attributes is used when it is not."
+          doc: "The locale passed to the formatter, when `locale` is set. A `lang`
+            attribute from the global attributes is used when it is not."
         }
       ]
     ]
@@ -146,15 +146,16 @@ defmodule FlintUI.Base.RelativeTime do
         name: :at,
         type: :any,
         required: true,
-        doc:
-          "The timestamp as a `DateTime`, `NaiveDateTime`, `Date`, or ISO 8601 string. Naive values are treated as UTC; a `Date` is midnight UTC."
+        doc: "The timestamp as a `DateTime`, `NaiveDateTime`, `Date`, or ISO 8601 string.
+          Naive values are treated as UTC; a `Date` is midnight UTC."
       },
       %{
         name: :now,
         type: :any,
         default: nil,
         doc:
-          "The instant the phrase is relative to, as a `DateTime`, `NaiveDateTime`, `Date`, or ISO 8601 string. Defaults to `DateTime.utc_now()`; pass it for deterministic output."
+          "The instant the phrase is relative to, as a `DateTime`, `NaiveDateTime`, `Date`, or ISO 8601 string.
+          Defaults to `DateTime.utc_now()`; pass it for deterministic output."
       },
       %{
         name: :format,

@@ -77,7 +77,8 @@ defmodule FlintUI.Base.FieldGroup do
           name: "[data-part]",
           value: "description",
           doc:
-            "Explanatory text shown between the legend and the fields and linked with `aria-describedby` when the root has an id."
+            "Explanatory text shown between the legend and the fields and linked with `aria-describedby`
+            when the root has an id."
         },
         %{name: "id", value: "string", doc: "The description id, derived from the group id."}
       ]

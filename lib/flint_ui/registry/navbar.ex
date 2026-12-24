@@ -20,14 +20,19 @@ defmodule FlintUI.Registry.Navbar do
           values: ["segmented", "outlined", "minimal"],
           default: "segmented",
           doc:
-            "The visual treatment of the navbar. `segmented` paints an inset fill behind the active item; `outlined` keeps that fill and adds a shared rule below the list with the active indicator on it; `minimal` renders plain links with no fill or rule."
+            "The visual treatment of the navbar. `segmented` paints an inset fill behind the active item;
+            `outlined` keeps that fill and adds a shared rule below the list with the active indicator on it;
+            `minimal` renders plain links with no fill or rule."
         ),
         Prop.new(
           name: :outline,
           values: [true, false],
           default: true,
           doc:
-            "Draws the shared rule below the list in the outlined variant. Set it to `false` when the navbar sits on an edge that another element already draws, such as a header's bottom border: the rule becomes transparent and the active indicator paints over the shared edge, leaving one border. The active fill and indicator are unchanged; other variants ignore it."
+            "Draws the shared rule below the list in the outlined variant. Set it to `false`
+            when the navbar sits on an edge that another element already draws, such as a header's
+            bottom border: the rule becomes transparent and the active indicator paints over the shared edge,
+            leaving one border. The active fill and indicator are unchanged; other variants ignore it."
         ),
         Prop.new(
           name: :color,
@@ -35,7 +40,8 @@ defmodule FlintUI.Registry.Navbar do
           default: "neutral",
           allow_custom: true,
           doc:
-            "The theme color the active state is built from, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent."
+            "The theme color the active state is built from, a palette hue such as `pink` or `cyan`,
+            or a raw CSS color such as `#1D72FE` for a one-off accent."
         ),
         Prop.new(
           name: :size,
@@ -47,29 +53,32 @@ defmodule FlintUI.Registry.Navbar do
           name: :gap,
           values: ["0", "xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
           default: "xs",
-          doc:
-            "The space between items on the shared `--fl-spacing-*` scale. The same gap separates wrapped lines. `0` joins the items with no gap."
+          doc: "The space between items on the shared `--fl-spacing-*` scale.
+            The same gap separates wrapped lines. `0` joins the items with no gap."
         ),
         Prop.new(
           name: :grow,
           values: [true, false],
           default: false,
-          doc:
-            "Whether the items share the available width. Ignored when `scrollable` or `fadable` is set."
+          doc: "Whether the items share the available width.
+            Ignored when `scrollable` or `fadable` is set."
         ),
         Prop.new(
           name: :justify,
           values: ["start", "center", "end", "between"],
           default: "start",
-          doc:
-            "Where the items sit in the list. `between` uses space-between. Ignored when `grow` fills the row."
+          doc: "Where the items sit in the list. `between` uses space-between.
+            Ignored when `grow` fills the row."
         ),
         Prop.new(
           name: :bleed,
           values: [true, false],
           default: false,
-          doc:
-            "Whether the item inline padding sits outside the navbar box, so the first and last items start on the content edge of the container the navbar is placed in. Use it for a section nav in a header's secondary row or under a page header, where the items should line up with the brand and the page content. The inset follows `size`; the variant, fill, and gap are unchanged."
+          doc: "Whether the item inline padding sits outside the navbar box, so the first and
+            last items start on the content edge of the container the navbar is placed in.
+            Use it for a section nav in a header's secondary row or under a page header,
+            where the items should line up with the brand and the page content.
+            The inset follows `size`; the variant, fill, and gap are unchanged."
         )
       ],
       color_vars: [
@@ -81,8 +90,8 @@ defmodule FlintUI.Registry.Navbar do
         Var.new(
           name: "--fl-navbar-gap",
           default: "var(--fl-spacing-xs)",
-          doc:
-            "The space between items; the `gap` prop sets it from the spacing scale. The same gap separates wrapped lines."
+          doc: "The space between items; the `gap` prop sets it from the spacing scale.
+            The same gap separates wrapped lines."
         ),
         Var.new(
           name: "--fl-navbar-text",
@@ -92,8 +101,8 @@ defmodule FlintUI.Registry.Navbar do
         Var.new(
           name: "--fl-navbar-text-active",
           default: "var(--fl-color-text)",
-          doc:
-            "The label color of an active item or an open menu trigger. The selected color's on-soft tone is used; neutral keeps the plain foreground text."
+          doc: "The label color of an active item or an open menu trigger.
+            The selected color's on-soft tone is used; neutral keeps the plain foreground text."
         ),
         Var.new(
           name: "--fl-navbar-highlight",
@@ -105,7 +114,9 @@ defmodule FlintUI.Registry.Navbar do
           name: "--fl-navbar-active",
           default: "var(--fl-color-surface-strong)",
           doc:
-            "The background behind an active item or open menu trigger in the segmented and outlined variants. The selected color's soft tone is used; neutral keeps `surface-strong`. The minimal variant paints no background."
+            "The background behind an active item or open menu trigger in the segmented and outlined variants.
+            The selected color's soft tone is used; neutral keeps `surface-strong`.
+            The minimal variant paints no background."
         ),
         Var.new(
           name: "--fl-navbar-color",
@@ -144,7 +155,9 @@ defmodule FlintUI.Registry.Navbar do
         rules: [
           %{
             selector:
-              ~s|[{marker}][data-size="{value}"] :is([data-element="navbar_item"] > [data-part="content"], [data-element="navbar_menu"] > [data-part="trigger"], [data-element="navbar_menu_item"] > [data-part="content"])|,
+              ~s|[{marker}][data-size="{value}"] :is([data-element="navbar_item"] > [data-part="content"],
+              [data-element="navbar_menu"] > [data-part="trigger"],
+              [data-element="navbar_menu_item"] > [data-part="content"])|,
             declarations: [
               {"min-block-size", "var(--fl-control-height-{value})"},
               {"padding-inline", "var(--__fl-navbar-item-padding-inline)"},
@@ -165,7 +178,8 @@ defmodule FlintUI.Registry.Navbar do
         rules: [
           %{
             selector:
-              ~s|[{marker}][data-size="{value}"] :is([data-element="navbar_item"] > [data-part="content"], [data-element="navbar_menu_item"] > [data-part="content"])|,
+              ~s|[{marker}][data-size="{value}"] :is([data-element="navbar_item"] > [data-part="content"],
+              [data-element="navbar_menu_item"] > [data-part="content"])|,
             declarations: [{"gap", "var(--fl-control-gap-{value})"}]
           }
         ],
@@ -191,8 +205,9 @@ defmodule FlintUI.Registry.Navbar do
         values: ~w(xs sm lg xl),
         rules: [
           %{
-            selector:
-              ~s|[{marker}][data-size="{value}"] :is([data-element="navbar_item"], [data-element="navbar_menu"], [data-element="navbar_menu_item"]) [data-element="icon"]|,
+            selector: ~s|[{marker}][data-size="{value}"] :is([data-element="navbar_item"],
+              [data-element="navbar_menu"],
+              [data-element="navbar_menu_item"]) [data-element="icon"]|,
             declarations: [{"--fl-icon-size", "var(--fl-control-icon-{value})"}]
           }
         ]

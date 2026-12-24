@@ -21,8 +21,9 @@ defmodule FlintUI.Registry.Heading do
           default: "auto",
           resolved: ["auto"],
           primitive: :typography,
-          doc:
-            "The visual scale. `auto` follows the semantic level: `h1` uses `5xl`, `h2` `4xl`, `h3` `3xl`, `h4` `2xl`, `h5` `xl`, and `h6` `lg`. Pass a step to decouple the visual size from the document outline."
+          doc: "The visual scale. `auto` follows the semantic level: `h1` uses
+            `5xl`, `h2` `4xl`, `h3` `3xl`, `h4` `2xl`, `h5` `xl`, and `h6` `lg`.
+            Pass a step to decouple the visual size from the document outline."
         ),
         Prop.new(
           name: :color,
@@ -32,7 +33,9 @@ defmodule FlintUI.Registry.Heading do
           allow_custom: true,
           primitive: :typography,
           doc:
-            "The heading ink: a text tier such as `highlighted` (the default) or `toned`, a semantic role such as `primary` or `danger`, or a raw CSS color such as `#1D72FE`. `dimmed` is below AA and belongs to decoration only."
+            "The heading ink: a text tier such as `highlighted` (the default) or `toned`, a semantic role such as
+            `primary` or `danger`, or a raw CSS color such as `#1D72FE`.
+            `dimmed` is below AA and belongs to decoration only."
         ),
         Prop.new(
           name: :weight,
@@ -52,8 +55,8 @@ defmodule FlintUI.Registry.Heading do
           name: :truncate,
           values: [true, false],
           default: false,
-          doc:
-            "Whether the heading title is truncated to a single line with an ellipsis. The kicker and subtitle stay visible. `line_clamp` takes precedence."
+          doc: "Whether the heading title is truncated to a single line with an ellipsis.
+            The kicker and subtitle stay visible. `line_clamp` takes precedence."
         ),
         Prop.new(
           name: :line_clamp,
@@ -62,7 +65,8 @@ defmodule FlintUI.Registry.Heading do
           allow_custom: true,
           type: :integer,
           doc:
-            "The number of title lines before the heading is clamped with an ellipsis. Values `1` to `6` are documented, and any positive integer works. Takes precedence over `truncate`."
+            "The number of title lines before the heading is clamped with an ellipsis. Values `1` to `6`
+            are documented, and any positive integer works. Takes precedence over `truncate`."
         )
       ],
       vars: [
@@ -84,8 +88,8 @@ defmodule FlintUI.Registry.Heading do
         Var.new(
           name: "--fl-heading-line-clamp",
           default: nil,
-          doc:
-            "The title line count used by `line_clamp`. The prop writes it inline so a custom count works."
+          doc: "The title line count used by `line_clamp`.
+            The prop writes it inline so a custom count works."
         )
       ],
       color_vars: [on_text: "--fl-typography-color"]

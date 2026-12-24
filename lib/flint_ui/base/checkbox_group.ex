@@ -219,8 +219,8 @@ defmodule FlintUI.Base.CheckboxGroup do
         name: :errors,
         type: :list,
         default: [],
-        doc:
-          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+        doc: "Error messages, as translated strings or raw `{message, options}` tuples. A field's
+          own errors are used when `field` is given."
       },
       %{
         name: :description,
@@ -246,7 +246,8 @@ defmodule FlintUI.Base.CheckboxGroup do
         type: :global,
         include: ~w(form),
         doc:
-          "Additional HTML and LiveView attributes, rendered on the group root. A `form` attribute is forwarded to the options."
+          "Additional HTML and LiveView attributes, rendered on the group root. A `form` attribute
+          is forwarded to the options."
       }
     ],
     slots: [

@@ -110,8 +110,8 @@ defmodule FlintUI.Base.Progress do
         %{
           name: "aria-valuetext",
           value: "string",
-          doc:
-            "The current value as a rounded percentage, such as `40%`, or the active step label when `max` is a list. Omitted while the bar is indeterminate."
+          doc: "The current value as a rounded percentage, such as `40%`, or the active step label
+            when `max` is a list. Omitted while the bar is indeterminate."
         },
         %{
           name: "aria-labelledby",
@@ -160,13 +160,14 @@ defmodule FlintUI.Base.Progress do
           name: "[data-part]",
           value: "status",
           doc:
-            "The rounded percentage at the inline end of the header when `show_status` is set and the value is known, or custom content from the `:status` slot."
+            "The rounded percentage at the inline end of the header when `show_status` is set and the
+            value is known, or custom content from the `:status` slot."
         },
         %{
           name: "aria-hidden",
           value: "true",
-          doc:
-            "Present when the status is the default percentage, which repeats the value the root announces. A custom status is readable."
+          doc: "Present when the status is the default percentage, which repeats
+            the value the root announces. A custom status is readable."
         }
       ],
       track: [
@@ -182,8 +183,8 @@ defmodule FlintUI.Base.Progress do
         %{
           name: "style",
           value: "string",
-          doc:
-            "The server-rendered fill size, as `inline-size` for a horizontal bar or `block-size` for a vertical bar. Omitted while indeterminate."
+          doc: "The server-rendered fill size, as `inline-size` for a horizontal bar or
+            `block-size` for a vertical bar. Omitted while indeterminate."
         },
         %{
           name: "aria-hidden",
@@ -321,22 +322,26 @@ defmodule FlintUI.Base.Progress do
       %{
         name: :value,
         type: :any,
-        doc:
-          "The current value, from `0` to `max`. Accepts a number or a numeric string. Omit it to render an indeterminate bar."
+        doc: "The current value, from `0` to `max`. Accepts a number or a numeric string.
+          Omit it to render an indeterminate bar."
       },
       %{
         name: :max,
         type: :any,
         default: 100,
         doc:
-          "The value that represents completion. Accepts a number, a numeric string, or a list of step labels. With a list, the last label is the maximum: the labels spread from 0% to 100%, and the active label becomes the value text. Values above the scale are clamped, and a non-positive maximum falls back to 100."
+          "The value that represents completion. Accepts a number, a numeric string, or a list of step labels.
+          With a list, the last label is the maximum: the labels spread from 0% to 100%, and the active
+          label becomes the value text. Values above the scale are clamped,
+          and a non-positive maximum falls back to 100."
       },
       %{
         name: :label,
         type: :string,
         default: nil,
-        doc:
-          "The visible label above the bar. It also names the bar through `aria-labelledby`. Use it when no visible heading names the task; when a heading already does, pass `aria-labelledby` through the rest attributes instead."
+        doc: "The visible label above the bar. It also names the bar through `aria-labelledby`.
+          Use it when no visible heading names the task; when a heading already does,
+          pass `aria-labelledby` through the rest attributes instead."
       },
       %{
         name: :orientation,
@@ -351,7 +356,8 @@ defmodule FlintUI.Base.Progress do
         type: :boolean,
         default: false,
         doc:
-          "Whether to show the rounded percentage in the header above the bar, aligned to the right. Hidden while the bar is indeterminate. A `:status` slot replaces the percentage."
+          "Whether to show the rounded percentage in the header above the bar, aligned to the right.
+          Hidden while the bar is indeterminate. A `:status` slot replaces the percentage."
       },
       %{name: :class, type: :any, default: nil, doc: "Additional classes for the progress root."},
       %{
@@ -363,8 +369,8 @@ defmodule FlintUI.Base.Progress do
     slots: [
       %{
         name: :status,
-        doc:
-          "Custom content for the status above the bar. Replaces the rounded percentage and renders even when `show_status` is false."
+        doc: "Custom content for the status above the bar. Replaces the rounded
+          percentage and renders even when `show_status` is false."
       }
     ]
   )

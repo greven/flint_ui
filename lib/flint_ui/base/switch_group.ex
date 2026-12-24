@@ -229,8 +229,8 @@ defmodule FlintUI.Base.SwitchGroup do
         name: :rest,
         type: :global,
         include: ~w(form),
-        doc:
-          "Additional HTML and LiveView attributes, rendered on the group root. A `form` attribute is forwarded to the options."
+        doc: "Additional HTML and LiveView attributes, rendered on the group root.
+          A `form` attribute is forwarded to the options."
       }
     ],
     slots: [

@@ -119,7 +119,8 @@ defmodule FlintUI.Base.ProgressGroup do
           name: "aria-hidden",
           value: "true",
           doc:
-            "Present when the status is the default percentage, which repeats the value the root announces. A custom status is readable."
+            "Present when the status is the default percentage, which repeats the value the root announces.
+            A custom status is readable."
         }
       ],
       track: [
@@ -146,7 +147,8 @@ defmodule FlintUI.Base.ProgressGroup do
           name: "style",
           value: "string",
           doc:
-            "The server-rendered size, as `inline-size` for a horizontal bar or `block-size` for a vertical bar, plus a raw color's CSS input."
+            "The server-rendered size, as `inline-size` for a horizontal bar or `block-size` for a vertical bar,
+            plus a raw color's CSS input."
         },
         %{
           name: "aria-hidden",
@@ -158,8 +160,8 @@ defmodule FlintUI.Base.ProgressGroup do
         %{
           name: "[data-part]",
           value: "legend",
-          doc:
-            "The list of segment labels, colors or icons, and percentages. Rendered when at least one segment has a label, icon, or inner block."
+          doc: "The list of segment labels, colors or icons, and percentages. Rendered when at
+            least one segment has a label, icon, or inner block."
         }
       ],
       item: [
@@ -296,14 +298,16 @@ defmodule FlintUI.Base.ProgressGroup do
         type: :any,
         default: 100,
         doc:
-          "The value the segments add up to. Accepts a number or a numeric string. Values above it are capped for the aria value, and a non-positive maximum falls back to 100."
+          "The value the segments add up to. Accepts a number or a numeric string. Values above it are
+          capped for the aria value, and a non-positive maximum falls back to 100."
       },
       %{
         name: :label,
         type: :string,
         default: nil,
         doc:
-          "An accessible name for the group. Use it when no visible heading names the breakdown; when a heading already does, pass `aria-labelledby` through the rest attributes instead."
+          "An accessible name for the group. Use it when no visible heading names the breakdown,
+          when a heading already does, pass `aria-labelledby` through the rest attributes instead."
       },
       %{
         name: :orientation,
@@ -311,14 +315,15 @@ defmodule FlintUI.Base.ProgressGroup do
         default: "horizontal",
         values: ~w(horizontal vertical),
         doc:
-          "The layout direction. A vertical group fills from the bottom, places the legend to the right of the bar, and defaults to ten rems tall."
+          "The layout direction. A vertical group fills from the bottom, places the legend to the right
+          of the bar, and defaults to ten rems tall."
       },
       %{
         name: :show_status,
         type: :boolean,
         default: false,
-        doc:
-          "Whether to show the summed rounded percentage above the bar, aligned with the end of the last segment. A `:status` slot replaces the percentage."
+        doc: "Whether to show the summed rounded percentage above the bar, aligned with the end of
+          the last segment. A `:status` slot replaces the percentage."
       },
       %{name: :class, type: :any, default: nil, doc: "Additional classes for the group root."},
       %{
@@ -330,14 +335,14 @@ defmodule FlintUI.Base.ProgressGroup do
     slots: [
       %{
         name: :status,
-        doc:
-          "Custom content for the status above the bar. Replaces the summed percentage and renders even when `show_status` is false."
+        doc: "Custom content for the status above the bar. Replaces the summed percentage and
+          renders even when `show_status` is false."
       },
       %{
         name: :segment,
         required: true,
-        doc:
-          "One share of the bar. May be repeated. The inner block, when present, replaces the label text in the legend.",
+        doc: "One share of the bar. May be repeated. The inner block, when present,
+          replaces the label text in the legend.",
         attrs: [
           %{
             name: :value,
@@ -349,14 +354,14 @@ defmodule FlintUI.Base.ProgressGroup do
           %{
             name: :icon,
             type: :string,
-            doc:
-              "An icon CSS class that replaces the legend dot, such as `lucide-database`. The host supplies the class."
+            doc: "An icon CSS class that replaces the legend dot, such as `lucide-database`.
+              The host supplies the class."
           },
           %{
             name: :color,
             type: :string,
-            doc:
-              "The segment's color. Overrides the group color. The generated component also accepts a raw color here."
+            doc: "The segment's color. Overrides the group color. The generated component
+              also accepts a raw color here."
           },
           %{name: :class, type: :any, doc: "Additional classes for this segment's bar slice."},
           %{

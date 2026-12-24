@@ -132,6 +132,53 @@ defmodule FlintUI.Base.Modal do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior,
+    hook: "FlintUI.Modal",
+    commands: [
+      open: [
+        doc: "Opens the modal.",
+        result: "`open` boolean state.",
+        helper_doc: """
+        Opens the modal with the given DOM id from a `Phoenix.LiveView.JS` command.
+
+        The command targets the modal root:
+
+            <FlintUI.Base.button phx-click={FlintUI.Base.open_modal("invite")}>Invite</FlintUI.Base.button>
+        """
+      ],
+      close: [
+        doc: "Closes the modal.",
+        result: "`open` boolean state.",
+        helper_doc: """
+        Closes the modal with the given DOM id from a `Phoenix.LiveView.JS` command.
+
+        The close button and any footer control can use it:
+
+            <FlintUI.Base.button phx-click={FlintUI.Base.close_modal("invite")}>Cancel</FlintUI.Base.button>
+        """
+      ],
+      toggle: [
+        doc: "Toggles the modal.",
+        result: "`open` boolean state.",
+        helper_doc: """
+        Toggles the modal with the given DOM id from a `Phoenix.LiveView.JS` command.
+        """
+      ]
+    ],
+    events: [
+      change: [
+        source: :client,
+        doc:
+          "Dispatched on the dialog whenever the open state changes. Bubbles up the DOM. The event `detail` is a map
+          with a `state` key (`\"open\"` or `\"closed\"`)."
+      ]
+    ],
+    server_callbacks: [
+      on_open: [payload: [:id, :open]],
+      on_close: [payload: [:id, :open]],
+      on_toggle: [payload: [:id, :open]]
+    ]
+
   @flint_schema [
     parts: [
       root: [
@@ -218,7 +265,8 @@ defmodule FlintUI.Base.Modal do
           name: "aria-describedby",
           value: "string",
           doc:
-            "An explicit description from `aria_describedby`, or the generated description id when a description slot is present."
+            "An explicit description from `aria_describedby`, or the generated description id when a description slot is
+            present."
         }
       ],
       content: [
@@ -226,7 +274,8 @@ defmodule FlintUI.Base.Modal do
           name: "[data-part]",
           value: "content",
           doc:
-            "Identifies the focusable layout container inside the dialog. It wraps the card surface and carries the fallback focus target."
+            "Identifies the focusable layout container inside the dialog. It wraps the card surface and carries the
+            fallback focus target."
         },
         %{
           name: "tabindex",
@@ -311,7 +360,8 @@ defmodule FlintUI.Base.Modal do
           name: "[data-part]",
           value: "close",
           doc:
-            "The modal's part on the nested close button. The close button keeps its own `data-element` and accessible name."
+            "The modal's part on the nested close button. The close button keeps its own `data-element` and accessible
+            name."
         },
         %{
           name: "phx-click",
@@ -356,39 +406,6 @@ defmodule FlintUI.Base.Modal do
   end
 
   @impl true
-  def commands do
-    [
-      %Meta.Command{
-        name: "open",
-        doc: "Opens the modal.",
-        result: "`open` boolean state."
-      },
-      %Meta.Command{
-        name: "close",
-        doc: "Closes the modal.",
-        result: "`open` boolean state."
-      },
-      %Meta.Command{
-        name: "toggle",
-        doc: "Toggles the modal.",
-        result: "`open` boolean state."
-      }
-    ]
-  end
-
-  @impl true
-  def events do
-    [
-      %Meta.Event{
-        name: "fl:modal:change",
-        source: :client,
-        doc:
-          "Dispatched on the dialog whenever the open state changes. Bubbles up the DOM. The event `detail` is a map with a `state` key (`\"open\"` or `\"closed\"`)."
-      }
-    ]
-  end
-
-  @impl true
   def build_attrs(assigns) do
     id = assigns.id
     title_id = "#{id}-title"
@@ -404,25 +421,24 @@ defmodule FlintUI.Base.Modal do
       assigns.aria_describedby || if(description?, do: description_id, else: nil)
 
     %{
-      root: %{
-        "id" => id,
-        "phx-hook" => "FlintUI.Modal",
-        "data-element" => "modal",
-        "data-part" => "root",
-        "data-state" => "closed",
-        "data-opened" => to_string(assigns.opened),
-        "data-close-on-esc" => assigns.close_on_esc,
-        "data-close-on-backdrop" => assigns.close_on_backdrop,
-        "data-lock-scroll" => assigns.lock_scroll,
-        "data-on-open" => assigns.on_open,
-        "data-on-close" => assigns.on_close,
-        "data-on-toggle" => assigns.on_toggle,
-        "role" => assigns.role,
-        "aria-modal" => "true",
-        "aria-label" => assigns.aria_label,
-        "aria-labelledby" => labelledby,
-        "aria-describedby" => describedby
-      },
+      root:
+        %{
+          "id" => id,
+          "phx-hook" => hook_name(),
+          "data-element" => "modal",
+          "data-part" => "root",
+          "data-state" => "closed",
+          "data-opened" => to_string(assigns.opened),
+          "data-close-on-esc" => assigns.close_on_esc,
+          "data-close-on-backdrop" => assigns.close_on_backdrop,
+          "data-lock-scroll" => assigns.lock_scroll,
+          "role" => assigns.role,
+          "aria-modal" => "true",
+          "aria-label" => assigns.aria_label,
+          "aria-labelledby" => labelledby,
+          "aria-describedby" => describedby
+        }
+        |> Map.merge(server_callback_attrs(assigns)),
       content: %{
         "data-part" => "content",
         "tabindex" => "-1"
@@ -446,7 +462,8 @@ defmodule FlintUI.Base.Modal do
         type: :string,
         required: true,
         doc:
-          "The stable DOM id. A modal has no trigger to derive a handle from, so it is required for `open_modal/2`, `close_modal/2`, and the server events."
+          "The stable DOM id. A modal has no trigger to derive a handle from, so it is required for
+          `open_modal/2`, `close_modal/2`, and the server events."
       },
       %{
         name: :opened,
@@ -493,7 +510,8 @@ defmodule FlintUI.Base.Modal do
         type: :boolean,
         default: true,
         doc:
-          "Whether to lock page scroll while the modal is open. Set it to `false` when the dialog lives in a scrolling region that must keep scrolling."
+          "Whether to lock page scroll while the modal is open. Set it to `false` when the dialog lives in a scrolling
+          region that must keep scrolling."
       },
       %{
         name: :on_open,
@@ -521,21 +539,23 @@ defmodule FlintUI.Base.Modal do
         type: :string,
         default: nil,
         doc:
-          "An accessible name for the dialog, applied as `aria-label`. Use it when the title slot is not a good name. It suppresses the generated title reference."
+          "An accessible name for the dialog, applied as `aria-label`. Use it when the title slot is not a good name. It
+          suppresses the generated title reference."
       },
       %{
         name: :aria_labelledby,
         type: :string,
         default: nil,
-        doc:
-          "The DOM id of an element that names the dialog, applied as `aria-labelledby`. Takes precedence over the generated title id."
+        doc: "The DOM id of an element that names the dialog, applied as `aria-labelledby`.
+          Takes precedence over the generated title id."
       },
       %{
         name: :aria_describedby,
         type: :string,
         default: nil,
         doc:
-          "The DOM id of an element that describes the dialog, applied as `aria-describedby`. Takes precedence over the generated description id."
+          "The DOM id of an element that describes the dialog, applied as `aria-describedby`. Takes precedence over the
+          generated description id."
       },
       %{name: :rest, type: :global, doc: "Additional HTML attributes."}
     ],
@@ -549,12 +569,14 @@ defmodule FlintUI.Base.Modal do
       %{
         name: :footer,
         doc:
-          "Actions rendered at the end of the card's footer. `footer_layout` spreads them across the footer or stacks them on their own full-width lines, primary first."
+          "Actions rendered at the end of the card's footer. `footer_layout` spreads them across the footer or stacks
+          them on their own full-width lines, primary first."
       },
       %{
         name: :close,
         doc:
-          "Content for the close button. The styled wrapper supplies a close icon; the unstyled base falls back to a multiplication glyph."
+          "Content for the close button. The styled wrapper supplies a close icon; the unstyled base falls back to a
+          multiplication glyph."
       }
     ]
   )
@@ -585,37 +607,6 @@ defmodule FlintUI.Base.Modal do
       </div>
     </dialog>
     """
-  end
-
-  ## JS Helpers
-
-  @doc """
-  Opens the modal with the given DOM id from a `Phoenix.LiveView.JS` command.
-
-  The command targets the modal root:
-
-      <FlintUI.Base.button phx-click={FlintUI.Base.open_modal("invite")}>Invite</FlintUI.Base.button>
-  """
-  def open_modal(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :modal, id, :open)
-  end
-
-  @doc """
-  Closes the modal with the given DOM id from a `Phoenix.LiveView.JS` command.
-
-  The close button and any footer control can use it:
-
-      <FlintUI.Base.button phx-click={FlintUI.Base.close_modal("invite")}>Cancel</FlintUI.Base.button>
-  """
-  def close_modal(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :modal, id, :close)
-  end
-
-  @doc """
-  Toggles the modal with the given DOM id from a `Phoenix.LiveView.JS` command.
-  """
-  def toggle_modal(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :modal, id, :toggle)
   end
 
   defp close_click do

@@ -19,8 +19,8 @@ defmodule FlintUI.Registry.Card do
           name: :variant,
           values: ["solid", "soft", "strong", "ghost"],
           default: "solid",
-          doc:
-            "The neutral surface treatment of the card. `ghost` drops the card's own surface, border, highlight, and elevation, leaving a bare container."
+          doc: "The neutral surface treatment of the card. `ghost` drops the card's own surface,
+            border, highlight, and elevation, leaving a bare container."
         ),
         Prop.new(
           name: :body,
@@ -41,7 +41,10 @@ defmodule FlintUI.Registry.Card do
           values: ["inline", "between", "stack"],
           default: "inline",
           doc:
-            "How the footer actions are laid out. `inline` keeps them at the inline end; `between` keeps them inline and spreads them across the footer, first at the start and last at the end; `stack` puts each action on its own full-width line, primary first. The last action slot stays the primary action: stacked, it renders on top."
+            "How the footer actions are laid out. `inline` keeps them at the inline end;
+            `between` keeps them inline and spreads them across the footer, first at the start and last at the end;
+            `stack` puts each action on its own full-width line, primary first. The last
+            action slot stays the primary action: stacked, it renders on top."
         ),
         Prop.new(
           name: :spacing,
@@ -61,14 +64,16 @@ defmodule FlintUI.Registry.Card do
           values: [true, false],
           default: true,
           doc:
-            "Draws the card's outer ring and drop shadows. Tune the drop shadows with `--fl-elevation-level` or replace them with `--fl-card-shadow`; the border and its top highlight stay independent and follow `outline`."
+            "Draws the card's outer ring and drop shadows. Tune the drop shadows with `--fl-elevation-level`
+            or replace them with `--fl-card-shadow`; the border and its top highlight stay
+            independent and follow `outline`."
         ),
         Prop.new(
           name: :depth,
           values: [true, false],
           default: true,
-          doc:
-            "Draws the top highlight and inner line that suggest depth. The border follows `outline` and the outer shadows follow `shadow`."
+          doc: "Draws the top highlight and inner line that suggest depth. The border follows
+            `outline` and the outer shadows follow `shadow`."
         ),
         Prop.new(
           name: :inverted,
@@ -80,8 +85,10 @@ defmodule FlintUI.Registry.Card do
           name: :indicator,
           values: [true, false],
           default: false,
-          doc:
-            "Marks a linked card as clickable with a dimmed arrow in the top-right corner and the `data-indicator` hook. Use it to show that the card is a link, that it leaves the site, or another purpose. It only applies to a linked card and does not change where the link opens; set `target` and `rel` when it should open in a new tab."
+          doc: "Marks a linked card as clickable with a dimmed arrow in the top-right corner
+            and the `data-indicator` hook. Use it to show that the card is a link, that it
+            leaves the site, or another purpose. It only applies to a linked card and does not
+            change where the link opens; set `target` and `rel` when it should open in a new tab."
         )
       ],
       content_attrs: [
@@ -89,8 +96,9 @@ defmodule FlintUI.Registry.Card do
           name: :indicator_icon,
           type: :string,
           default: "fl-icon-external",
-          doc:
-            "The icon class for the corner arrow. Defaults to the `external` semantic alias. Set it to a class from your icon set, or to an empty string to keep the `data-indicator` hook without an arrow."
+          doc: "The icon class for the corner arrow. Defaults to the `external` semantic alias.
+            Set it to a class from your icon set, or to an empty string to keep the
+            `data-indicator` hook without an arrow."
         )
       ],
       vars: [
@@ -112,20 +120,23 @@ defmodule FlintUI.Registry.Card do
         Var.new(
           name: "--fl-card-border",
           default: "var(--fl-color-border)",
-          doc:
-            "The integrated card border and the source for dividers and panel borders. It feeds `--fl-elevation-border`."
+          doc: "The integrated card border and the source for dividers and panel borders.
+            It feeds `--fl-elevation-border`."
         ),
         Var.new(
           name: "--fl-card-border-hover",
           default: "color-mix(in oklab, var(--fl-card-border), var(--fl-card-text) 20%)",
           doc:
-            "The outline color while a linked card is hovered or focused. It defaults to the resting border plus a share of the card ink; set it per instance with `style` for a colored edge."
+            "The outline color while a linked card is hovered or focused. It defaults to the
+            resting border plus a share of the card ink; set it per instance with `style` for a colored edge."
         ),
         Var.new(
           name: "--fl-card-shadow",
           default: "var(--fl-elevation-depth)",
           doc:
-            "The drop-shadow depth; the border and its top highlight stay independent so `outline` and `shadow` can be toggled separately. Set it to `0 0 #0000` to remove the drop shadows. The ghost variant already clears it."
+            "The drop-shadow depth; the border and its top highlight stay independent so `outline` and
+            `shadow` can be toggled separately. Set it to `0 0 #0000` to remove the drop shadows.
+            The ghost variant already clears it."
         )
       ]
     }

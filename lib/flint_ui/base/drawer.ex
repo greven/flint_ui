@@ -85,6 +85,51 @@ defmodule FlintUI.Base.Drawer do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior,
+    hook: "FlintUI.Drawer",
+    commands: [
+      open: [
+        doc: "Opens the drawer.",
+        result: "`open` boolean state.",
+        helper_doc: """
+        Opens the drawer with the given DOM id from a `Phoenix.LiveView.JS` command.
+
+            <FlintUI.Base.button phx-click={FlintUI.Base.open_drawer("filters")}>Filters</FlintUI.Base.button>
+        """
+      ],
+      close: [
+        doc: "Closes the drawer.",
+        result: "`open` boolean state.",
+        helper_doc: """
+        Closes the drawer with the given DOM id from a `Phoenix.LiveView.JS` command.
+        """
+      ],
+      toggle: [
+        doc: "Toggles the drawer.",
+        result: "`open` boolean state.",
+        helper_doc: """
+        Toggles the drawer with the given DOM id from a `Phoenix.LiveView.JS` command.
+        """
+      ]
+    ],
+    events: [
+      change: [
+        source: :client,
+        doc: "Dispatched on the drawer root whenever the open state changes. Bubbles up the DOM.
+          The event `detail` is a map with a `state` key (`\"open\"` or `\"closed\"`)."
+      ],
+      snap: [
+        source: :client,
+        doc: "Dispatched when a snapping drawer settles at a new point.
+          The event `detail` is a map with a `snapPoint` key."
+      ]
+    ],
+    server_callbacks: [
+      on_open: [payload: [:id, :open]],
+      on_close: [payload: [:id, :open]],
+      on_toggle: [payload: [:id, :open]]
+    ]
+
   @flint_schema [
     parts: [
       root: [
@@ -206,7 +251,8 @@ defmodule FlintUI.Base.Drawer do
           name: "role",
           value: "\"none\" in flow",
           doc:
-            "The native dialog supplies dialog semantics in overlay mode. In flow the root uses `role=\"none\"` because it is part of the page."
+            "The native dialog supplies dialog semantics in overlay mode. In flow the root uses `role=\"none\"`
+            because it is part of the page."
         },
         %{name: "aria-modal", value: "true", doc: "Applied while the drawer is an open modal."},
         %{
@@ -224,7 +270,8 @@ defmodule FlintUI.Base.Drawer do
           name: "aria-describedby",
           value: "string",
           doc:
-            "An explicit description from `aria_describedby`, or the generated description id when a description slot is present."
+            "An explicit description from `aria_describedby`, or the generated description id when a description slot is
+            present."
         }
       ],
       backdrop: [
@@ -298,7 +345,8 @@ defmodule FlintUI.Base.Drawer do
           name: "[data-part]",
           value: "close",
           doc:
-            "The drawer's part on the nested close button. The close button keeps its own `data-element` and accessible name."
+            "The drawer's part on the nested close button. The close button keeps its own `data-element`
+            and accessible name."
         },
         %{
           name: "phx-click",
@@ -359,45 +407,6 @@ defmodule FlintUI.Base.Drawer do
   end
 
   @impl true
-  def commands do
-    [
-      %Meta.Command{
-        name: "open",
-        doc: "Opens the drawer.",
-        result: "`open` boolean state."
-      },
-      %Meta.Command{
-        name: "close",
-        doc: "Closes the drawer.",
-        result: "`open` boolean state."
-      },
-      %Meta.Command{
-        name: "toggle",
-        doc: "Toggles the drawer.",
-        result: "`open` boolean state."
-      }
-    ]
-  end
-
-  @impl true
-  def events do
-    [
-      %Meta.Event{
-        name: "fl:drawer:change",
-        source: :client,
-        doc:
-          "Dispatched on the drawer root whenever the open state changes. Bubbles up the DOM. The event `detail` is a map with a `state` key (`\"open\"` or `\"closed\"`)."
-      },
-      %Meta.Event{
-        name: "fl:drawer:snap",
-        source: :client,
-        doc:
-          "Dispatched when a snapping drawer settles at a new point. The event `detail` is a map with a `snapPoint` key."
-      }
-    ]
-  end
-
-  @impl true
   def build_attrs(assigns) do
     id = assigns.id
     title_id = "#{id}-title"
@@ -417,7 +426,7 @@ defmodule FlintUI.Base.Drawer do
       root:
         %{
           "id" => id,
-          "phx-hook" => "FlintUI.Drawer",
+          "phx-hook" => hook_name(),
           "data-element" => "drawer",
           "data-part" => "root",
           "data-state" => if(assigns.opened, do: "open", else: "closed"),
@@ -435,15 +444,13 @@ defmodule FlintUI.Base.Drawer do
           "data-close-on-esc" => assigns.close_on_esc,
           "data-close-on-backdrop" => assigns.close_on_backdrop,
           "data-lock-scroll" => assigns.lock_scroll,
-          "data-on-open" => assigns.on_open,
-          "data-on-close" => assigns.on_close,
-          "data-on-toggle" => assigns.on_toggle,
           "role" => if(assigns.collapse == "always", do: nil, else: "none"),
           "aria-modal" => modal? && "true",
           "aria-label" => assigns.aria_label,
           "aria-labelledby" => labelledby,
           "aria-describedby" => describedby
         }
+        |> Map.merge(server_callback_attrs(assigns))
         |> drop_nil(),
       backdrop: %{"data-part" => "backdrop", "aria-hidden" => "true"},
       panel: %{
@@ -507,7 +514,8 @@ defmodule FlintUI.Base.Drawer do
         values: ~w(always sm md lg xl 2xl never),
         default: "always",
         doc:
-          "The breakpoint below which the drawer overlays the page. `always` overlays at every width; `never` stays in flow at every width."
+          "The breakpoint below which the drawer overlays the page. `always` overlays at every width; `never` stays in
+          flow at every width."
       },
       %{
         name: :backdrop,
@@ -529,14 +537,16 @@ defmodule FlintUI.Base.Drawer do
         type: :integer,
         default: 0,
         doc:
-          "The extra gap in pixels between the panel and every viewport edge. `0` adds no extra gap. `inset` supplies a token-based gutter and rounded corners; a positive `offset` overrides that gutter when both are set."
+          "The extra gap in pixels between the panel and every viewport edge. `0` adds no extra gap. `inset` supplies a
+          token-based gutter and rounded corners; a positive `offset` overrides that gutter when both are set."
       },
       %{
         name: :modal,
         type: :boolean,
         default: true,
         doc:
-          "Whether an open drawer traps focus, makes the page inert, locks scroll, and shows the scrim. Set it to `false` for a non-blocking panel with no backdrop."
+          "Whether an open drawer traps focus, makes the page inert, locks scroll, and shows the scrim. Set it to
+          `false` for a non-blocking panel with no backdrop."
       },
       %{
         name: :show_close,
@@ -574,7 +584,8 @@ defmodule FlintUI.Base.Drawer do
         type: :boolean,
         default: true,
         doc:
-          "Whether to lock scroll while the drawer is open. Set it to `false` when the drawer lives in a scrolling region that must keep scrolling."
+          "Whether to lock scroll while the drawer is open. Set it to `false` when the drawer lives in a scrolling
+          region that must keep scrolling."
       },
       %{
         name: :drag,
@@ -582,7 +593,8 @@ defmodule FlintUI.Base.Drawer do
         values: ~w(none dismiss snap),
         default: "dismiss",
         doc:
-          "The drag gesture. `dismiss` closes toward the attached edge, and `snap` adds viewport-height snap points for top and bottom drawers."
+          "The drag gesture. `dismiss` closes toward the attached edge, and `snap` adds viewport-height snap points for
+          top and bottom drawers."
       },
       %{
         name: :snap_points,
@@ -623,21 +635,24 @@ defmodule FlintUI.Base.Drawer do
         type: :string,
         default: nil,
         doc:
-          "An accessible name for the drawer dialog, applied as `aria-label`. Use it when the title slot is not a good name. It suppresses the generated title reference."
+          "An accessible name for the drawer dialog, applied as `aria-label`. Use it when the title slot is not a good
+          name. It suppresses the generated title reference."
       },
       %{
         name: :aria_labelledby,
         type: :string,
         default: nil,
         doc:
-          "The DOM id of an element that names the drawer dialog, applied as `aria-labelledby`. Takes precedence over the generated title id."
+          "The DOM id of an element that names the drawer dialog, applied as `aria-labelledby`. Takes precedence over
+          the generated title id."
       },
       %{
         name: :aria_describedby,
         type: :string,
         default: nil,
         doc:
-          "The DOM id of an element that describes the drawer dialog, applied as `aria-describedby`. Takes precedence over the generated description id."
+          "The DOM id of an element that describes the drawer dialog, applied as `aria-describedby`. Takes precedence
+          over the generated description id."
       },
       %{name: :rest, type: :global, doc: "Additional HTML attributes."}
     ],
@@ -661,7 +676,8 @@ defmodule FlintUI.Base.Drawer do
       %{
         name: :close,
         doc:
-          "Content for the close button. The styled wrapper supplies a close icon; the unstyled base falls back to a multiplication glyph."
+          "Content for the close button. The styled wrapper supplies a close icon; the unstyled base falls back to a
+          multiplication glyph."
       }
     ]
   )
@@ -699,31 +715,6 @@ defmodule FlintUI.Base.Drawer do
       </div>
     </dialog>
     """
-  end
-
-  ## JS Helpers
-
-  @doc """
-  Opens the drawer with the given DOM id from a `Phoenix.LiveView.JS` command.
-
-      <FlintUI.Base.button phx-click={FlintUI.Base.open_drawer("filters")}>Filters</FlintUI.Base.button>
-  """
-  def open_drawer(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :drawer, id, :open)
-  end
-
-  @doc """
-  Closes the drawer with the given DOM id from a `Phoenix.LiveView.JS` command.
-  """
-  def close_drawer(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :drawer, id, :close)
-  end
-
-  @doc """
-  Toggles the drawer with the given DOM id from a `Phoenix.LiveView.JS` command.
-  """
-  def toggle_drawer(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :drawer, id, :toggle)
   end
 
   defp close_click do

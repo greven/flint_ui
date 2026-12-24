@@ -21,7 +21,8 @@ defmodule FlintUI.Registry.Input do
           values: ["surface", "filled", "outlined"],
           default: "surface",
           doc:
-            "The surface treatment. `surface` pairs the border with a fill, `outlined` keeps the border without a fill, and `filled` keeps the fill without a border."
+            "The surface treatment. `surface` pairs the border with a fill, `outlined` keeps the border
+            without a fill, and `filled` keeps the fill without a border."
         ),
         Prop.new(
           name: :size,
@@ -30,16 +31,16 @@ defmodule FlintUI.Registry.Input do
           default: "md",
           allow_custom: true,
           type: :any,
-          doc:
-            "The control size, from `xs` to `xl`, or a number for the native `size` attribute (a character width on text inputs, a row count on a listbox select)."
+          doc: "The control size, from `xs` to `xl`, or a number for the native `size` attribute
+            (a character width on text inputs, a row count on a listbox select)."
         ),
         Prop.new(
           name: :radius,
           primitive: :field,
           values: ["none", "xs", "sm", "md", "lg", "xl"],
           default: "md",
-          doc:
-            "The corner radius of the control, from `none` for square corners to `xl`, following the shared radius scale."
+          doc: "The corner radius of the control, from `none` for square corners to `xl`,
+            following the shared radius scale."
         )
       ],
       vars: [
@@ -75,7 +76,8 @@ defmodule FlintUI.Registry.Input do
           },
           %{
             selector:
-              ~s|[{marker}][data-size="{value}"][data-input] > [data-part="row"] > :is([data-part="outer_prefix"], [data-part="outer_suffix"])|,
+              ~s|[{marker}][data-size="{value}"][data-input] > [data-part="row"] > :is([data-part="outer_prefix"],
+              [data-part="outer_suffix"])|,
             declarations: [
               {"--_input-addon-padding", "var(--fl-field-padding-x-{value})"},
               {"min-block-size", "var(--fl-control-height-{value})"},

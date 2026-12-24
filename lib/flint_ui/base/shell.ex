@@ -183,7 +183,8 @@ defmodule FlintUI.Base.Shell do
           name: "[data-part]",
           value: "sidebar",
           doc:
-            "The primary navigation rail. Becomes a drawer below the collapse breakpoint and stacks in flow when scripting is disabled."
+            "The primary navigation rail. Becomes a drawer below the collapse breakpoint and stacks
+            in flow when scripting is disabled."
         }
       ],
       main: [
@@ -360,8 +361,8 @@ defmodule FlintUI.Base.Shell do
         name: :open,
         type: :boolean,
         default: false,
-        doc:
-          "Whether the sidebar drawer is rendered open. Bind it to an assign to make the server the source of truth."
+        doc: "Whether the sidebar drawer is rendered open. Bind it to an assign to
+          make the server the source of truth."
       },
       %{
         name: :skip,
@@ -382,7 +383,8 @@ defmodule FlintUI.Base.Shell do
         values: ~w(start end),
         default: "start",
         doc:
-          "The side the sidebar occupies. `end` also moves the sidebar after the main content in DOM order; the aside takes the opposite side."
+          "The side the sidebar occupies. `end` also moves the sidebar after the main content in DOM order,
+          the aside takes the opposite side."
       },
       %{
         name: :collapse,
@@ -390,7 +392,8 @@ defmodule FlintUI.Base.Shell do
         values: ~w(always sm md lg xl 2xl never),
         default: "lg",
         doc:
-          "The breakpoint below which the sidebar becomes a drawer and the aside is hidden. `always` keeps the drawer at every width; `never` keeps the sidebar in flow and hides the toggle behavior."
+          "The breakpoint below which the sidebar becomes a drawer and the aside is hidden. `always` keeps
+          the drawer at every width; `never` keeps the sidebar in flow and hides the toggle behavior."
       },
       %{name: :rest, type: :global, doc: "Additional HTML attributes."}
     ],

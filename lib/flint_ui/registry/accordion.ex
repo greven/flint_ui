@@ -20,21 +20,26 @@ defmodule FlintUI.Registry.Accordion do
           values: ["simple", "contained", "separated"],
           default: "simple",
           doc:
-            "The layout treatment. `simple` uses dividers only, `contained` wraps the stack in one bordered surface, and `separated` gives every item its own bordered surface."
+            "The layout treatment. `simple` uses dividers only, `contained` wraps the stack in one bordered surface,
+            and `separated` gives every item its own bordered surface."
         ),
         Prop.new(
           name: :surface,
           values: ["solid", "soft", "strong", "transparent"],
           default: "solid",
           doc:
-            "The neutral surface and edge treatment. `contained` and `separated` paint the surface and outline; `simple` uses the same steps for the divider strength. `transparent` clears the fill only; the shadow and the simple variant's dividers stay. Pair it with `shadow={false}` for a bare contained accordion, or set `--fl-accordion-border: transparent` to drop the simple dividers."
+            "The neutral surface and edge treatment. `contained` and `separated` paint the surface and outline,
+            `simple` uses the same steps for the divider strength. `transparent` clears the fill only; the shadow and
+            the simple variant's dividers stay. Pair it with `shadow={false}` for a bare contained accordion, or set
+            `--fl-accordion-border: transparent` to drop the simple dividers."
         ),
         Prop.new(
           name: :shadow,
           values: [true, false],
           default: true,
           doc:
-            "Whether `contained` and `separated` paint the drop shadow. `transparent` only clears the fill, so set this to false for a fully bare accordion."
+            "Whether `contained` and `separated` paint the drop shadow. `transparent` only clears the fill,
+            so set this to false for a fully bare accordion."
         ),
         Prop.new(
           name: :indicator_position,
@@ -74,7 +79,8 @@ defmodule FlintUI.Registry.Accordion do
           name: "--fl-accordion-shadow",
           default: "var(--fl-shadow-base)",
           doc:
-            "The elevation for `contained` and `separated`; `shadow` toggles it. Set it to `0 0 #0000` to remove the shadow directly."
+            "The elevation for `contained` and `separated`; `shadow` toggles it. Set it to `0 0 #0000`
+            to remove the shadow directly."
         ),
         Var.new(
           name: "--fl-accordion-gap",

@@ -126,13 +126,15 @@ defmodule FlintUI.Base.Button do
           name: "[data-loading]",
           value: "boolean",
           doc:
-            "Present when `loading` is set. The control is pending: focusable unless also hard-disabled, and non-activatable while `flint.js` is loaded. Pair it with a status region,\n            `aria-busy` alone does not announce."
+            "Present when `loading` is set. The control is pending: focusable unless also hard-disabled,
+            and non-activatable while `flint.js` is loaded. Pair it with a status region, `aria-busy` alone does not announce."
         },
         %{
           name: "[data-pending-submit]",
           value: "boolean",
           doc:
-            "Present on a pending `type=\"submit\"` button, which renders `type=\"button\"` and therefore does not submit the form. Used by `flint.js` to block implicit submission."
+            "Present on a pending `type=\"submit\"` button, which renders `type=\"button\"` and therefore does not submit the form.
+            Used by `flint.js` to block implicit submission."
         },
         %{
           name: "aria-busy",
@@ -162,7 +164,8 @@ defmodule FlintUI.Base.Button do
           name: "type",
           value: "\"button\" | \"submit\" | \"reset\"",
           doc:
-            "The button type. A pending submit button renders `type=\"button\"` so it does not submit the form. Rendered only for an action button."
+            "The button type. A pending submit button renders `type=\"button\"` so it does not submit the form.
+            Rendered only for an action button."
         },
         %{
           name: "disabled",
@@ -271,36 +274,42 @@ defmodule FlintUI.Base.Button do
         default: "button",
         values: ~w(button submit reset),
         doc:
-          "The button type, defaults to `button`. A pending submit button renders `type=\"button\"` until loading clears. Rendered only for an action button."
+          "The button type, defaults to `button`. A pending submit button renders `type=\"button\"` until loading clears.
+          Rendered only for an action button."
       },
       %{
         name: :disabled,
         type: :boolean,
         default: false,
         doc:
-          "Whether the control is disabled. A button renders the native `disabled` attribute, a link loses its destination and stays focusable."
+          "Whether the control is disabled. A button renders the native `disabled` attribute, a link loses its
+          destination and stays focusable."
       },
       %{
         name: :loading,
         type: :boolean,
         default: false,
         doc:
-          "Whether the control is pending. Sets `aria-busy`, `aria-disabled`, and `data-loading` while keeping it focusable unless `disabled` is also set. `flint.js` blocks activation, always guard the server event."
+          "Whether the control is pending. Sets `aria-busy`, `aria-disabled`, and `data-loading` while keeping
+          it focusable unless `disabled` is also set. `flint.js` blocks activation, always guard the server event."
       },
       %{
         name: :trigger,
         type: :boolean,
         default: false,
         doc:
-          "Whether to render the default disclosure indicator. The controlling overlay owns the trigger state and ARIA; this only adds the decorative chevron, which rotates when the button has `aria-expanded=\"true\"`."
+          "Whether to render the default disclosure indicator. The controlling overlay owns the trigger state and ARIA.
+          This only adds the decorative chevron, which rotates when the button has `aria-expanded=\"true\"`."
       },
       %{
         name: :rest,
         type: :global,
         include:
-          ~w(href navigate patch replace method csrf_token target rel download hreflang referrerpolicy name value form formaction formenctype formmethod formnovalidate formtarget popovertarget autofocus command commandfor),
+          ~w(href navigate patch replace method csrf_token target rel download hreflang referrerpolicy name value form
+            formaction formenctype formmethod formnovalidate formtarget popovertarget autofocus command commandfor),
         doc:
-          "Additional HTML attributes. Pass `href`, `navigate`, or `patch` to render a link instead of a button. Use the link form for navigation and the button form for actions."
+          "Additional HTML attributes. Pass `href`, `navigate`, or `patch` to render a link instead of a button.
+          Use the link form for navigation and the button form for actions."
       }
     ],
     slots: [

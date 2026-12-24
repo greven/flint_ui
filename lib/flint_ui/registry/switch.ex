@@ -25,15 +25,16 @@ defmodule FlintUI.Registry.Switch do
           values: ["start", "end"],
           default: "start",
           doc:
-            "Where the track sits relative to the label. `start` keeps it before the label text; `end` moves it to the far end of the row so the label and description read on the left."
+            "Where the track sits relative to the label. `start` keeps it before the label text;
+            `end` moves it to the far end of the row so the label and description read on the left."
         ),
         Prop.new(
           name: :color,
           values: ["neutral", "info", "success", "warning", "danger", "primary"],
           default: "primary",
           allow_custom: true,
-          doc:
-            "The on track fill and border, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent."
+          doc: "The on track fill and border, a palette hue such as `pink` or `cyan`,
+            or a raw CSS color such as `#1D72FE` for a one-off accent."
         )
       ],
       vars: [

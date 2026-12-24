@@ -19,7 +19,8 @@ defmodule FlintUI.Registry.PageContent do
           values: ["0", "xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
           default: "xl",
           doc:
-            "The space between the page's top-level regions on the shared `--fl-spacing-*` scale. Use a stack inside one region when its own children need a different rhythm."
+            "The space between the page's top-level regions on the shared `--fl-spacing-*` scale.
+            Use a stack inside one region when its own children need a different rhythm."
         )
       ],
       vars: [
@@ -27,7 +28,8 @@ defmodule FlintUI.Registry.PageContent do
           name: "--fl-page-content-padding-inline",
           default: "var(--fl-page-padding-inline, var(--fl-spacing-lg))",
           doc:
-            "The inline padding, which the page header also reads through `--fl-page-padding-inline`; set the page-level variable on a common ancestor to keep the title and the content aligned."
+            "The inline padding, which the page header also reads through `--fl-page-padding-inline`;
+            set the page-level variable on a common ancestor to keep the title and the content aligned."
         ),
         Var.new(
           name: "--fl-page-content-padding-block",

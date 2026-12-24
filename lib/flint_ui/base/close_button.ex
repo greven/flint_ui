@@ -62,7 +62,8 @@ defmodule FlintUI.Base.CloseButton do
           name: "[data-part]",
           value: "close-icon",
           doc:
-            "Identifies the fallback close glyph. It renders only when the default slot is empty; the styled wrapper supplies an icon instead."
+            "Identifies the fallback close glyph. It renders only when the default slot is empty,
+            the styled wrapper supplies an icon instead."
         },
         %{name: "aria-hidden", value: "true", doc: "The fallback glyph is decorative."}
       ]
@@ -101,7 +102,8 @@ defmodule FlintUI.Base.CloseButton do
         type: :string,
         default: "Close",
         doc:
-          "The accessible name, rendered as `aria-label`. Say what closes when the surface is not obvious, for example \"Close settings\"."
+          "The accessible name, rendered as `aria-label`. Say what closes when the surface is not obvious,
+          for example \"Close settings\"."
       },
       %{
         name: :rest,
@@ -114,7 +116,8 @@ defmodule FlintUI.Base.CloseButton do
       %{
         name: :inner_block,
         doc:
-          "The visible content, normally an icon. The base falls back to a decorative multiplication glyph; the styled wrapper supplies a close icon when the slot is empty."
+          "The visible content, normally an icon. The base falls back to a decorative multiplication glyph,
+          the styled wrapper supplies a close icon when the slot is empty."
       }
     ]
   )

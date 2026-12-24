@@ -61,7 +61,8 @@ defmodule FlintUI.Base.BreadcrumbsItem do
           name: "[data-part]",
           value: "separator",
           doc:
-            "Identifies the decorative separator before the crumb. The styled layer supplies its glyph; the element is always hidden from assistive technology."
+            "Identifies the decorative separator before the crumb. The styled layer supplies its glyph; the element is
+            always hidden from assistive technology."
         },
         %{
           name: "aria-hidden",

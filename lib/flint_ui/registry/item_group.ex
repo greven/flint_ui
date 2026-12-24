@@ -19,22 +19,22 @@ defmodule FlintUI.Registry.ItemGroup do
           name: :attached,
           values: [true, false],
           default: false,
-          doc:
-            "Whether the rows are joined into one block with a single seam. The item behavior and slots are unchanged."
+          doc: "Whether the rows are joined into one block with a single seam.
+            The item behavior and slots are unchanged."
         ),
         Prop.new(
           name: :gap,
           values: ["0", "xs", "sm", "md", "lg", "xl", "2xl", "3xl"],
           default: "md",
-          doc:
-            "The space between rows on the shared `--fl-spacing-*` scale. `0` joins them with no gap. Ignored when `attached`."
+          doc: "The space between rows on the shared `--fl-spacing-*` scale.
+            `0` joins them with no gap. Ignored when `attached`."
         ),
         Prop.new(
           name: :striped,
           values: [true, false],
           default: false,
-          doc:
-            "Whether alternate rows carry a tinted overlay. It is a no-op for `ghost` items, which opt out of a surface."
+          doc: "Whether alternate rows carry a tinted overlay.
+            It is a no-op for `ghost` items, which opt out of a surface."
         )
       ],
       vars: [

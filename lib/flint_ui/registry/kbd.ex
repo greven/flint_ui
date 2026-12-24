@@ -18,15 +18,17 @@ defmodule FlintUI.Registry.Kbd do
           name: :variant,
           values: ["raised", "subtle", "outline", "inherit"],
           default: "raised",
-          doc:
-            "The key treatment. `raised` is a keycap with a heavier bottom edge, `subtle` is a soft tinted key with a faint edge, `outline` is a flat key with a full border, and `inherit` tints the key from the surrounding text color so it melds into any surface."
+          doc: "The key treatment. `raised` is a keycap with a heavier bottom edge,
+            `subtle` is a soft tinted key with a faint edge,
+            `outline` is a flat key with a full border, and `inherit` tints the key
+            from the surrounding text color so it melds into any surface."
         ),
         Prop.new(
           name: :size,
           values: ["xs", "sm", "md", "lg", "xl"],
           default: "md",
-          doc:
-            "The key size. The font and the cap scale together, so the padding stays proportional."
+          doc: "The key size. The font and the cap scale together,
+            so the padding stays proportional."
         )
       ],
       vars: []

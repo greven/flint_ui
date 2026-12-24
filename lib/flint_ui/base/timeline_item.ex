@@ -128,7 +128,8 @@ defmodule FlintUI.Base.TimelineItem do
           name: "[data-part]",
           value: "connector",
           doc:
-            "Identifies the line connecting this marker to the previous and next events. Each item has a start and an end segment, so the rail stays continuous around a marker."
+            "Identifies the line connecting this marker to the previous and next events.
+            Each item has a start and an end segment, so the rail stays continuous around a marker."
         },
         %{
           name: "[data-connector]",
@@ -153,8 +154,8 @@ defmodule FlintUI.Base.TimelineItem do
         %{
           name: "[data-part]",
           value: "time",
-          doc:
-            "Identifies the inline timestamp from the `:time` slot: a `<time>` element when `datetime` is set, otherwise a `<span>`."
+          doc: "Identifies the inline timestamp from the `:time` slot: a `<time>` element
+            when `datetime` is set, otherwise a `<span>`."
         },
         %{
           name: "datetime",
@@ -239,32 +240,34 @@ defmodule FlintUI.Base.TimelineItem do
         default: nil,
         values: [nil, "upcoming", "current", "completed"],
         doc:
-          "The event's position relative to now. `nil` is the default and leaves the event without a state, `upcoming` marks a known future event, `current` marks the event in progress, and `completed` marks an event that has already happened."
+          "The event's position relative to now. `nil` is the default and leaves the event without a state,
+          `upcoming` marks a known future event, `current` marks the event in progress, and `completed`
+          marks an event that has already happened."
       },
       %{
         name: :datetime,
         type: :string,
         default: nil,
-        doc:
-          "The machine-readable date or time for the event. When set, the `:time` slot renders inside a `<time>` element with this value."
+        doc: "The machine-readable date or time for the event. When set, the `:time` slot renders
+          inside a `<time>` element with this value."
       },
       %{name: :rest, type: :global, doc: "Additional HTML attributes on the list item."}
     ],
     slots: [
       %{
         name: :opposite,
-        doc:
-          "Content on the other side of the rail, such as a date, time, badge, or version. It renders above the rail in a horizontal timeline."
+        doc: "Content on the other side of the rail, such as a date, time, badge, or version.
+          It renders above the rail in a horizontal timeline."
       },
       %{
         name: :marker,
-        doc:
-          "A custom marker, such as an icon, avatar, or status indicator. It keeps its own semantics; the default dot is decorative."
+        doc: "A custom marker, such as an icon, avatar, or status indicator.
+          It keeps its own semantics; the default dot is decorative."
       },
       %{
         name: :time,
-        doc:
-          "An inline timestamp. It renders in a `<time>` element when `datetime` is set, otherwise in a plain text element."
+        doc: "An inline timestamp. It renders in a `<time>` element when `datetime` is set,
+        otherwise in a plain text element."
       },
       %{name: :title, doc: "The event title."},
       %{name: :description, doc: "Supporting text rendered under the title."},

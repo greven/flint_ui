@@ -21,7 +21,8 @@ defmodule FlintUI.Registry.NumberInput do
           values: ["surface", "filled", "outlined"],
           default: "surface",
           doc:
-            "The surface treatment. `surface` pairs the border with a fill, `outlined` keeps the border without a fill, and `filled` keeps the fill without a border."
+            "The surface treatment. `surface` pairs the border with a fill, `outlined` keeps the border without a fill,
+            and `filled` keeps the fill without a border."
         ),
         Prop.new(
           name: :size,
@@ -44,7 +45,8 @@ defmodule FlintUI.Registry.NumberInput do
           default: "neutral",
           allow_custom: true,
           doc:
-            "The stepper icon color, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE`. It does not tint the field border or focus ring."
+            "The stepper icon color, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE`.
+            It does not tint the field border or focus ring."
         )
       ],
       vars: [

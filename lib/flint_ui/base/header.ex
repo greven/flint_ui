@@ -97,6 +97,8 @@ defmodule FlintUI.Base.Header do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior, hook: "FlintUI.Header"
+
   @flint_schema [
     parts: [
       root: [
@@ -109,7 +111,8 @@ defmodule FlintUI.Base.Header do
           name: "phx-hook",
           value: "FlintUI.Header",
           doc:
-            "The header hook that toggles the mobile panel, swaps the toggle icon, closes it on dismiss, syncs ARIA, and publishes the measured height when `measure` is set."
+            "The header hook that toggles the mobile panel, swaps the toggle icon, closes it on dismiss, syncs ARIA, and
+            publishes the measured height when `measure` is set."
         },
         %{name: "[data-element]", value: "header", doc: "Identifies the component type."},
         %{
@@ -126,8 +129,8 @@ defmodule FlintUI.Base.Header do
         %{
           name: "[data-measure]",
           value: "boolean",
-          doc:
-            "Present when `measure` is set; the header hook publishes the rendered height as `--fl-header-measured-height`."
+          doc: "Present when `measure` is set; the header hook publishes the
+          rendered height as `--fl-header-measured-height`."
         },
         %{
           name: "[data-toggle-position]",
@@ -139,8 +142,8 @@ defmodule FlintUI.Base.Header do
         %{
           name: "[data-part]",
           value: "bar",
-          doc:
-            "The grid row that holds the brand, toggle, navigation, and actions. The mobile panel flows as an extra row under it."
+          doc: "The grid row that holds the brand, toggle, navigation, and actions.
+          The mobile panel flows as an extra row under it."
         }
       ],
       brand: [
@@ -186,7 +189,8 @@ defmodule FlintUI.Base.Header do
           name: "[data-toggle-icon]",
           value: "\"closed\" | \"open\"",
           doc:
-            "Marks custom state-specific icons inside the toggle; the hook toggles their `hidden` attribute. The built-in mark uses `data-part=\"toggle-icon\"` instead."
+            "Marks custom state-specific icons inside the toggle; the hook toggles their `hidden` attribute.
+            The built-in mark uses `data-part=\"toggle-icon\"` instead."
         },
         %{
           name: "aria-controls",
@@ -210,7 +214,8 @@ defmodule FlintUI.Base.Header do
           name: "[data-part]",
           value: "toggle-icon",
           doc:
-            "The built-in `FlintUI.Base.menu_mark` root. The styled layer morphs it into a close mark from the root `data-state`."
+            "The built-in `FlintUI.Base.menu_mark` root. The styled layer morphs it into a close
+          mark from the root `data-state`."
         },
         %{name: "[data-default]", value: "boolean", doc: "Present on the built-in mark."},
         %{name: "aria-hidden", value: "true", doc: "The mark is decorative."}
@@ -263,7 +268,8 @@ defmodule FlintUI.Base.Header do
       %Meta.Keyboard{
         keys: "Enter / Space",
         description:
-          "Toggles the mobile panel when the toggle is visible. Opening moves focus into the panel when it precedes the toggle."
+          "Toggles the mobile panel when the toggle is visible. Opening moves focus into the panel
+          when it precedes the toggle."
       },
       %Meta.Keyboard{
         keys: "Escape",
@@ -284,7 +290,7 @@ defmodule FlintUI.Base.Header do
     %{
       root: %{
         "id" => id,
-        "phx-hook" => (toggle? or measure?) && "FlintUI.Header",
+        "phx-hook" => (toggle? or measure?) && hook_name(),
         "data-element" => "header",
         "data-part" => "root",
         "data-state" => state,
@@ -354,7 +360,8 @@ defmodule FlintUI.Base.Header do
         type: :string,
         default: "header",
         doc:
-          "The HTML element to render the header as. A top-level `header` is the page's `banner` landmark; `div` renders a plain container."
+          "The HTML element to render the header as. A top-level `header` is the page's `banner` landmark; `div` renders
+          a plain container."
       },
       %{
         name: :id,
@@ -374,7 +381,8 @@ defmodule FlintUI.Base.Header do
         type: :boolean,
         default: false,
         doc:
-          "Publish the rendered height of the whole header as `--fl-header-measured-height` on the nearest shell, or the document root without a shell, using a `ResizeObserver`. Attaches the header hook even without navigation."
+          "Publish the rendered height of the whole header as `--fl-header-measured-height` on the nearest shell, or the
+          document root without a shell, using a `ResizeObserver`. Attaches the header hook even without navigation."
       },
       %{
         name: :toggle_label,
@@ -389,7 +397,8 @@ defmodule FlintUI.Base.Header do
         values: ~w(start end),
         default: "end",
         doc:
-          "Which side of the bar the mobile toggle sits on. `end` places it after the actions, `start` before the brand. The panel always flows under the bar."
+          "Which side of the bar the mobile toggle sits on. `end` places it after the actions, `start` before the brand.
+          The panel always flows under the bar."
       },
       %{name: :rest, type: :global, doc: "Additional HTML attributes."}
     ],
@@ -404,7 +413,8 @@ defmodule FlintUI.Base.Header do
       %{
         name: :nav,
         doc:
-          "The desktop navigation region, normally a `FlintUI.Base.navbar`. It becomes the mobile panel when `:mobile` is not set.",
+          "The desktop navigation region, normally a `FlintUI.Base.navbar`. It becomes the mobile panel when `:mobile`
+          is not set.",
         attrs: [
           %{
             name: :class,
@@ -423,7 +433,8 @@ defmodule FlintUI.Base.Header do
       %{
         name: :mobile,
         doc:
-          "Content for the mobile panel. When set, `:nav` stays inline on larger screens and this slot fills the panel on smaller ones.",
+          "Content for the mobile panel. When set, `:nav` stays inline on larger screens and this slot fills the panel
+          on smaller ones.",
         attrs: [
           %{name: :class, type: :any, doc: "Additional classes for the mobile panel wrapper."}
         ]
@@ -440,7 +451,9 @@ defmodule FlintUI.Base.Header do
         name: :toggle,
         validate_attrs: false,
         doc:
-          "Custom content for the mobile toggle. The default is a hamburger mark that morphs into a close mark; the button's accessible name still comes from `toggle_label`. Add `data-toggle-icon=\"closed\"` and `data-toggle-icon=\"open\"` to opt into the state swap with your own icons."
+          "Custom content for the mobile toggle. The default is a hamburger mark that morphs into a close mark; the
+          button's accessible name still comes from `toggle_label`. Add `data-toggle-icon=\"closed\"` and
+          `data-toggle-icon=\"open\"` to opt into the state swap with your own icons."
       }
     ]
   )

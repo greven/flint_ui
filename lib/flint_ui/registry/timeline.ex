@@ -21,7 +21,9 @@ defmodule FlintUI.Registry.Timeline do
           allow_custom: true,
           type: :any,
           doc:
-            "The marker diameter and the type scale. `xs` is the tightest, for a dense activity feed, and `xl` is the most prominent. A number is a pixel diameter (`32` becomes `2rem`), and the icon inside a marker scales to half of it."
+            "The marker diameter and the type scale. `xs` is the tightest, for a dense activity feed,
+            and `xl` is the most prominent. A number is a pixel diameter (`32` becomes `2rem`), and
+            the icon inside a marker scales to half of it."
         ),
         Prop.new(
           name: :color,
@@ -29,14 +31,15 @@ defmodule FlintUI.Registry.Timeline do
           default: "primary",
           allow_custom: true,
           doc:
-            "The marker color for `current` and `completed` events, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent."
+            "The marker color for `current` and `completed` events, a palette hue such as `pink` or `cyan`,
+            or a raw CSS color such as `#1D72FE` for a one-off accent."
         ),
         Prop.new(
           name: :connector_gap,
           values: ["none", "sm", "md", "lg"],
           default: "none",
-          doc:
-            "The gap between each marker and the rail. `none` runs the rail continuously behind the markers; `sm`, `md`, and `lg` break it around every marker."
+          doc: "The gap between each marker and the rail. `none` runs the rail continuously
+            behind the markers; `sm`, `md`, and `lg` break it around every marker."
         )
       ],
       vars: [
@@ -53,8 +56,8 @@ defmodule FlintUI.Registry.Timeline do
         Var.new(
           name: "--fl-timeline-marker-size",
           default: "1.5rem",
-          doc:
-            "The marker diameter, which `size` sets. A marker icon or avatar fills this box; the default dot is half of it."
+          doc: "The marker diameter, which `size` sets. A marker icon or avatar fills this box;
+            the default dot is half of it."
         ),
         Var.new(
           name: "--fl-timeline-line-width",

@@ -26,14 +26,14 @@ defmodule FlintUI.Registry.Popover do
         Var.new(
           name: "--fl-popover-surface",
           default: "var(--fl-color-surface-raised)",
-          doc:
-            "Background color of the popover content. It feeds `--fl-elevation-fill`, so the content uses the shared raised-surface trim and elevation."
+          doc: "Background color of the popover content. It feeds `--fl-elevation-fill`,
+            so the content uses the shared raised-surface trim and elevation."
         ),
         Var.new(
           name: "--fl-popover-border",
           default: "var(--fl-color-border)",
-          doc:
-            "Border color of the popover content. It feeds `--fl-elevation-border`; tune the depth with `--fl-elevation-level`."
+          doc: "Border color of the popover content. It feeds `--fl-elevation-border`;
+            tune the depth with `--fl-elevation-level`."
         ),
         Var.new(
           name: "--fl-popover-text",
@@ -43,8 +43,8 @@ defmodule FlintUI.Registry.Popover do
         Var.new(
           name: "--fl-popover-arrow-gap",
           default: "4px",
-          doc:
-            "Extra distance added to `offset` when `arrow` is set, so the arrow tip keeps a small gap instead of touching the trigger. Raise it for more air."
+          doc: "Extra distance added to `offset` when `arrow` is set, so the arrow tip keeps a
+            small gap instead of touching the trigger. Raise it for more air."
         )
       ],
       props: []

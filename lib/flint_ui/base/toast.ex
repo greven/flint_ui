@@ -41,14 +41,14 @@ defmodule FlintUI.Base.Toast do
   ## Accessibility
 
   The root is a live region. `danger` defaults to `role="alert"` (assertive);
-  the other intents default to `role="status"` (polite). Pass `role` yourself to override it. `aria-atomic="true"` makes an
-  in-place update announce the whole message rather than a fragment. The
-  `loading` intent also sets `aria-busy="true"`.
+  the other intents default to `role="status"` (polite). Pass `role` yourself to override it.
+  `aria-atomic="true"` makes an in-place update announce the whole message rather
+  than a fragment. The `loading` intent also sets `aria-busy="true"`.
 
   The intent icon is decorative and hidden by default; the text carries the
-  meaning. Keep the title and body meaningful without the icon or color. Do not move focus into a
-  toast when it appears; the close and action controls enter the normal tab
-  order only when the user reaches them.
+  meaning. Keep the title and body meaningful without the icon or color.
+  Do not move focus into a toast when it appears; the close and action
+  controls enter the normal tab order only when the user reaches them.
 
   ## Keyboard
 
@@ -104,8 +104,8 @@ defmodule FlintUI.Base.Toast do
         %{
           name: "[data-hide-on-dismiss]",
           value: "boolean",
-          doc:
-            "Present when dismissal hides the element instead of removing it. Used by the reconnect notices."
+          doc: "Present when dismissal hides the element instead of removing it.
+            Used by the reconnect notices."
         },
         %{
           name: "[data-dismissible]",
@@ -115,8 +115,8 @@ defmodule FlintUI.Base.Toast do
         %{
           name: "[data-swipe]",
           value: "boolean",
-          doc:
-            "Present when the toast can be swiped horizontally to dismiss. Requires `swipe` and `dismissible`."
+          doc: "Present when the toast can be swiped horizontally to dismiss.
+            Requires `swipe` and `dismissible`."
         },
         %{
           name: "[data-timer]",
@@ -131,14 +131,14 @@ defmodule FlintUI.Base.Toast do
         %{
           name: "[data-stack-depth]",
           value: "number",
-          doc:
-            "The toast's distance from the front of a stacked toaster, set by the toaster hook. `0` is the open front toast."
+          doc: "The toast's distance from the front of a stacked toaster, set by the toaster hook.
+            `0` is the open front toast."
         },
         %{
           name: "[data-stack-front]",
           value: "boolean",
-          doc:
-            "Present on the newest toast of a stacked toaster, the only one that stays open while the deck is idle."
+          doc: "Present on the newest toast of a stacked toaster, the only one that
+            stays open while the deck is idle."
         },
         %{
           name: "role",
@@ -232,8 +232,8 @@ defmodule FlintUI.Base.Toast do
         %{
           name: "[data-part]",
           value: "close",
-          doc:
-            "The toast's part on the nested close button. The close button keeps its own `data-element` and accessible name."
+          doc: "The toast's part on the nested close button. The close button keeps its
+            own `data-element` and accessible name."
         }
       ]
     ],
@@ -352,7 +352,8 @@ defmodule FlintUI.Base.Toast do
         values: @intents,
         default: "neutral",
         doc:
-          "The semantics of the message: `neutral`, `info`, `success`, `warning`, `danger`, or `loading`. It selects the default icon, the tone, and the live-region role."
+          "The semantics of the message: `neutral`, `info`, `success`, `warning`, `danger`, or `loading`.
+          It selects the default icon, the tone, and the live-region role."
       },
       %{
         name: :title,
@@ -365,7 +366,8 @@ defmodule FlintUI.Base.Toast do
         type: :any,
         default: nil,
         doc:
-          "Auto-dismiss time in milliseconds. `nil` keeps the toast until it is dismissed or cleared. The toaster's hook owns the timer."
+          "Auto-dismiss time in milliseconds. `nil` keeps the toast until it is dismissed or cleared.
+          The toaster's hook owns the timer."
       },
       %{
         name: :dismissible,
@@ -383,8 +385,8 @@ defmodule FlintUI.Base.Toast do
         name: :on_dismiss,
         type: :string,
         default: nil,
-        doc:
-          "The server event pushed with `%{id: id, reason: reason}` when the toast goes away. Required for hand-written toasts so the server can remove them."
+        doc: "The server event pushed with `%{id: id, reason: reason}` when the toast goes away.
+          Required for hand-written toasts so the server can remove them."
       },
       %{
         name: :dismiss_params,
@@ -397,7 +399,10 @@ defmodule FlintUI.Base.Toast do
         type: :boolean,
         default: nil,
         doc:
-          "Auto by default: hidden on the surface treatment, where the accent edge carries the intent, and shown as the compact intent icon on the other variants.\n      Pass `true` to show it (the surface renders a large solid intent badge) or `false` to hide it everywhere. An explicit `:icon` slot always renders."
+          "Auto by default: hidden on the surface treatment, where the accent edge carries the intent,
+          and shown as the compact intent icon on the other variants. Pass `true` to show it
+          (the surface renders a large solid intent badge) or `false` to hide it everywhere.
+          An explicit `:icon` slot always renders."
       },
       %{
         name: :progress,
@@ -411,14 +416,15 @@ defmodule FlintUI.Base.Toast do
         type: :boolean,
         default: true,
         doc:
-          "Renders a faint countdown band along the bottom edge for timed toasts. It is on by default, shrinks over `duration`,\n      and pauses with the stack. Ignored when `duration` is nil."
+          "Renders a faint countdown band along the bottom edge for timed toasts. It is on by default, shrinks
+          over `duration`, and pauses with the stack. Ignored when `duration` is nil."
       },
       %{
         name: :swipe,
         type: :boolean,
         default: false,
-        doc:
-          "Allows a horizontal swipe to dismiss the toast on touch and pointer devices. Requires `dismissible`. The hook keeps vertical scrolling available."
+        doc: "Allows a horizontal swipe to dismiss the toast on touch and pointer devices.
+          Requires `dismissible`. The hook keeps vertical scrolling available."
       },
       %{
         name: :role,
@@ -440,8 +446,8 @@ defmodule FlintUI.Base.Toast do
       %{name: :actions, doc: "Actions rendered below the body. May be repeated."},
       %{
         name: :inline_actions,
-        doc:
-          "Actions rendered on the title row. Use for a single primary acknowledgement; keep `dismissible` off when it replaces the close button."
+        doc: "Actions rendered on the title row. Use for a single primary acknowledgement,
+          keep `dismissible` off when it replaces the close button."
       },
       %{
         name: :close,

@@ -281,7 +281,8 @@ defmodule FlintUI.Base.Pagination do
         name: "on_change",
         source: :server,
         doc:
-          "The event configured by the `on_change` attribute, pushed with `%{\"id\" => id, \"page\" => page}` when a page control is activated. Requires a connected LiveView."
+          "The event configured by the `on_change` attribute, pushed with `%{\"id\" => id, \"page\" => page}`
+          when a page control is activated. Requires a connected LiveView."
       }
     ]
   end
@@ -346,21 +347,23 @@ defmodule FlintUI.Base.Pagination do
         default: "navigate",
         values: @navigations,
         doc:
-          "How `page_path` is applied: `navigate` for a LiveView navigation, `patch` for a patch, or `href` for a plain anchor. Ignored in event mode."
+          "How `page_path` is applied: `navigate` for a LiveView navigation, `patch` for a patch,
+          or `href` for a plain anchor. Ignored in event mode."
       },
       %{
         name: :on_change,
         type: :string,
         default: nil,
         doc:
-          "The server event pushed when a page control is activated. Mutually exclusive with `page_path`. The payload is `%{\"id\" => id, \"page\" => page}`."
+          "The server event pushed when a page control is activated. Mutually exclusive with `page_path`.
+          The payload is `%{\"id\" => id, \"page\" => page}`."
       },
       %{
         name: :id,
         type: :any,
         default: nil,
-        doc:
-          "The root id. Derived when `on_change` is set and no id is given, so multiple paginations stay distinguishable."
+        doc: "The root id. Derived when `on_change` is set and no id is given, so multiple
+          paginations stay distinguishable."
       },
       %{
         name: :prev_icon,

@@ -25,21 +25,23 @@ defmodule FlintUI.Registry.Drawer do
           values: ~w(xs sm md lg xl full),
           default: "md",
           doc:
-            "The panel size along the axis it slides on. `full` fills the viewport axis; `xs` through `xl` step through the size ladder."
+            "The panel size along the axis it slides on. `full` fills the viewport axis; `xs` through `xl`
+            step through the size ladder."
         ),
         Prop.new(
           name: :collapse,
           values: ~w(always sm md lg xl 2xl never),
           default: "always",
           doc:
-            "The breakpoint below which the drawer overlays the page. `always` overlays at every width; `never` stays in flow at every width."
+            "The breakpoint below which the drawer overlays the page. `always` overlays at every width;
+            `never` stays in flow at every width."
         ),
         Prop.new(
           name: :backdrop,
           values: ~w(dim blur none),
           default: "dim",
-          doc:
-            "The backdrop treatment. `dim` darkens the page, `blur` adds a blur filter, and `none` leaves it visible."
+          doc: "The backdrop treatment. `dim` darkens the page, `blur` adds a blur filter,
+            and `none` leaves it visible."
         ),
         Prop.new(
           name: :inset,
@@ -52,14 +54,16 @@ defmodule FlintUI.Registry.Drawer do
           values: [true, false],
           default: true,
           doc:
-            "Whether an open drawer traps focus, makes the page inert, locks scroll, and shows the scrim. Set it to `false` for a non-blocking panel with no backdrop."
+            "Whether an open drawer traps focus, makes the page inert, locks scroll, and shows the scrim.
+            Set it to `false` for a non-blocking panel with no backdrop."
         ),
         Prop.new(
           name: :drag,
           values: ~w(none dismiss snap),
           default: "dismiss",
           doc:
-            "The drag gesture. `dismiss` closes toward the attached edge; `snap` adds viewport-height snap points for top and bottom drawers."
+            "The drag gesture. `dismiss` closes toward the attached edge; `snap` adds viewport-height
+            snap points for top and bottom drawers."
         )
       ],
       content_attrs: [
@@ -68,7 +72,9 @@ defmodule FlintUI.Registry.Drawer do
           type: :integer,
           default: 0,
           doc:
-            "The extra gap in pixels between the panel and every viewport edge. `0` adds no extra gap. `inset` supplies a token-based gutter and rounded corners; a positive `offset` overrides that gutter when both are set."
+            "The extra gap in pixels between the panel and every viewport edge. `0` adds no extra gap.
+            `inset` supplies a token-based gutter and rounded corners; a positive `offset`
+            overrides that gutter when both are set."
         )
       ],
       vars: [
@@ -85,8 +91,9 @@ defmodule FlintUI.Registry.Drawer do
         Var.new(
           name: "--fl-drawer-inset",
           default: "0px",
-          doc:
-            "The gutter between the panel and the viewport edge. `inset` sets it to `var(--fl-spacing-sm)`; `offset` sets it in pixels."
+          doc: "The gutter between the panel and the viewport edge.
+            `inset` sets it to `var(--fl-spacing-sm)`;
+            `offset` sets it in pixels."
         ),
         Var.new(
           name: "--fl-drawer-surface",

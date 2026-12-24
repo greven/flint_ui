@@ -117,23 +117,24 @@ defmodule FlintUI.Base.Text do
         type: :string,
         default: "p",
         doc:
-          "The HTML element to render the text as. Use `span` for inline text. Ignored when `href`, `navigate`, or `patch` renders a link."
+          "The HTML element to render the text as. Use `span` for inline text. Ignored when `href`,
+          `navigate`, or `patch` renders a link."
       },
       %{
         name: :rest,
         type: :global,
         include: ~w(href navigate patch replace method csrf_token target rel download hreflang
          referrerpolicy),
-        doc:
-          "Additional HTML attributes. Pass `href`, `navigate`, or `patch` to render a link instead of the text element."
+        doc: "Additional HTML attributes. Pass `href`, `navigate`, or `patch` to render a link
+          instead of the text element."
       }
     ],
     slots: [
       %{name: :inner_block, required: true, doc: "The text content."},
       %{
         name: :trailing,
-        doc:
-          "Inline content rendered after the text, inside the same element. Use it for a decorative indicator such as an external-link arrow."
+        doc: "Inline content rendered after the text, inside the same element.
+          Use it for a decorative indicator such as an external-link arrow."
       }
     ]
   )

@@ -79,13 +79,14 @@ defmodule FlintUI.Base.Container do
         type: :string,
         default: "div",
         doc:
-          "The HTML element to render the container as. Choose a block-level element that carries the grouping's meaning, such as `section`, `main`, or `article`."
+          "The HTML element to render the container as. Choose a block-level element that carries the
+          grouping's meaning, such as `section`, `main`, or `article`."
       },
       %{
         name: :rest,
         type: :global,
-        doc:
-          "Additional HTML attributes. Pass `role`, `aria-labelledby`, or `aria-label` when the region needs an accessible name."
+        doc: "Additional HTML attributes. Pass `role`, `aria-labelledby`, or `aria-label`
+          when the region needs an accessible name."
       }
     ],
     slots: [

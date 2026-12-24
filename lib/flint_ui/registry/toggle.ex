@@ -22,12 +22,14 @@ defmodule FlintUI.Registry.Toggle do
         Slot.new(
           name: :on,
           doc:
-            "Content shown only while the toggle is on. Both state slots render in the DOM; the theme hides the inactive one, so a headless consumer hides them from `data-state`."
+            "Content shown only while the toggle is on. Both state slots render in the DOM;
+            the theme hides the inactive one, so a headless consumer hides them from `data-state`."
         ),
         Slot.new(
           name: :off,
           doc:
-            "Content shown only while the toggle is off. Both state slots render in the DOM; the theme hides the inactive one, so a headless consumer hides them from `data-state`."
+            "Content shown only while the toggle is off. Both state slots render in the DOM;
+            the theme hides the inactive one, so a headless consumer hides them from `data-state`."
         ),
         Slot.new(name: :trailing, doc: "Optional content rendered after the toggle's content.")
       ],
@@ -63,7 +65,8 @@ defmodule FlintUI.Registry.Toggle do
           default: "neutral",
           allow_custom: true,
           doc:
-            "The theme color the untoggled control and its variants are built from, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent."
+            "The theme color the untoggled control and its variants are built from, a palette hue such as `pink`
+            or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent."
         ),
         Prop.new(
           name: :active_color,
@@ -73,7 +76,8 @@ defmodule FlintUI.Registry.Toggle do
           allow_custom: true,
           resolved: ["inherit"],
           doc:
-            "The theme color of the toggled control. `inherit` follows `color`. Accepts the same roles, palette hues, and raw colors as `color`."
+            "The theme color of the toggled control. `inherit` follows `color`. Accepts the same roles,
+            palette hues, and raw colors as `color`."
         ),
         Prop.new(
           name: :size,
@@ -88,7 +92,8 @@ defmodule FlintUI.Registry.Toggle do
           values: ["none", "xs", "sm", "md", "lg", "xl"],
           default: "md",
           doc:
-            "The corner radius, from `none` for square corners to `xl`, following the shared radius scale. Use `pill` for a full-radius pill."
+            "The corner radius, from `none` for square corners to `xl`, following the shared radius scale.
+            Use `pill` for a full-radius pill."
         ),
         Prop.new(
           name: :pill,
@@ -96,15 +101,16 @@ defmodule FlintUI.Registry.Toggle do
           values: [true, false],
           default: false,
           doc:
-            "Whether the toggle renders as a full-radius pill. The control keeps its height and padding; combine it with `square` for a circular icon-only toggle."
+            "Whether the toggle renders as a full-radius pill. The control keeps its height and padding;
+            combine it with `square` for a circular icon-only toggle."
         ),
         Prop.new(
           name: :square,
           primitive: :control,
           values: [true, false],
           default: false,
-          doc:
-            "Whether the toggle is square. Use it for icon-only toggles; the width follows the selected size."
+          doc: "Whether the toggle is square. Use it for icon-only toggles;
+            the width follows the selected size."
         ),
         Prop.new(
           name: :wide,
@@ -118,8 +124,8 @@ defmodule FlintUI.Registry.Toggle do
           primitive: :control,
           values: ["start", "center", "end", "between"],
           default: "center",
-          doc:
-            "Where the content sits when the toggle is wider than its content. `between` pushes the leading and trailing content to the edges."
+          doc: "Where the content sits when the toggle is wider than its content.
+            `between` pushes the leading and trailing content to the edges."
         ),
         Prop.new(
           name: :depth,
@@ -127,7 +133,8 @@ defmodule FlintUI.Registry.Toggle do
           values: [true, false],
           default: true,
           doc:
-            "Whether the solid and surface treatments show their highlight/inner line. Shadows are always on for solid, subtle, and surface; remove them with `--fl-control-shadow`."
+            "Whether the solid and surface treatments show their highlight/inner line.
+            Shadows are always on for solid, subtle, and surface; remove them with `--fl-control-shadow`."
         ),
         Prop.new(
           name: :inset,
@@ -136,7 +143,10 @@ defmodule FlintUI.Registry.Toggle do
           default: false,
           multi: true,
           doc:
-            "Negates the control's padding on the selected sides so its content aligns with surrounding content. Pass `inset` for every side, or a space-separated combination of `top`, `bottom`, `left`, `right`, and `all` (for example, `inset=\"top bottom\"`). Left and right follow the writing direction. The hit area is unchanged. Most useful on ghost and link variants."
+            "Negates the control's padding on the selected sides so its content aligns with surrounding content.
+            Pass `inset` for every side, or a space-separated combination of `top`, `bottom`, `left`, `right`, and `all`
+            (for example, `inset=\"top bottom\"`). Left and right follow the writing direction.
+            The hit area is unchanged. Most useful on ghost and link variants."
         )
       ],
       content_attrs: [
@@ -144,15 +154,15 @@ defmodule FlintUI.Registry.Toggle do
           name: :icon,
           type: :string,
           fills_content: true,
-          doc:
-            "An icon CSS class rendered before the toggle's content. The icon is decorative; use `aria-label` when the toggle has no text."
+          doc: "An icon CSS class rendered before the toggle's content. The icon is decorative;
+            use `aria-label` when the toggle has no text."
         ),
         Attr.new(
           name: :text,
           type: :string,
           fills_content: true,
-          doc:
-            "A text label rendered when the default slot is not given. The default slot wins when both are set."
+          doc: "A text label rendered when the default slot is not given.
+            The default slot wins when both are set."
         )
       ],
       color_vars: [

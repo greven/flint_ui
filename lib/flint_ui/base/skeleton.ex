@@ -86,8 +86,8 @@ defmodule FlintUI.Base.Skeleton do
         name: :as,
         type: :string,
         default: "div",
-        doc:
-          "The HTML element to render the placeholder as. Use an inline element such as `span` when the skeleton sits inside text."
+        doc: "The HTML element to render the placeholder as. Use an inline element such as `span`
+          when the skeleton sits inside text."
       },
       %{
         name: :class,

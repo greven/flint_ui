@@ -183,7 +183,8 @@ defmodule FlintUI.Base.Avatar do
       %{
         name: :fallback,
         doc:
-          "Custom fallback content. Takes precedence over `text` and initials. The styled wrapper supplies a user icon when both `alt` and `text` are blank."
+          "Custom fallback content. Takes precedence over `text` and initials. The styled wrapper supplies a user
+          icon when both `alt` and `text` are blank."
       }
     ]
   )

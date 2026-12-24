@@ -122,6 +122,48 @@ defmodule FlintUI.Base.Popover do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior,
+    hook: "FlintUI.Popover",
+    commands: [
+      open: [
+        doc: "Opens the popover.",
+        result: "`open` boolean state.",
+        helper_doc: """
+        Opens the popover with the given DOM id from a `Phoenix.LiveView.JS` command.
+
+        The command targets the popover root, so it works from any element:
+
+            <FlintUI.Base.button phx-click={FlintUI.Base.open_popover("filters")}>Filters</FlintUI.Base.button>
+        """
+      ],
+      close: [
+        doc: "Closes the popover.",
+        result: "`open` boolean state.",
+        helper_doc: """
+        Closes the popover with the given DOM id from a `Phoenix.LiveView.JS` command.
+        """
+      ],
+      toggle: [
+        doc: "Toggles the popover.",
+        result: "`open` boolean state.",
+        helper_doc: """
+        Toggles the popover with the given DOM id from a `Phoenix.LiveView.JS` command.
+        """
+      ]
+    ],
+    events: [
+      change: [
+        source: :client,
+        doc:
+          "Dispatched on the root whenever the open state changes. Bubbles up the DOM. The event `detail` is a map with a `state` key (`\"open\"` or `\"closed\"`)."
+      ]
+    ],
+    server_callbacks: [
+      on_open: [payload: [:id, :open]],
+      on_close: [payload: [:id, :open]],
+      on_toggle: [payload: [:id, :open]]
+    ]
+
   @flint_schema [
     parts: [
       root: [
@@ -273,19 +315,22 @@ defmodule FlintUI.Base.Popover do
           name: "[data-elevation]",
           value: "boolean",
           doc:
-            "Presence hook that applies the shared raised-surface trim and elevation. It travels with the content through a portal."
+            "Presence hook that applies the shared raised-surface trim and elevation. It travels with the content
+            through a portal."
         },
         %{
           name: "[data-state]",
           value: "\"open\" | \"closed\"",
           doc:
-            "Current open/closed state, managed by the hook. The content only joins the open state after it has been positioned."
+            "Current open/closed state, managed by the hook. The content only joins the open state after it has been
+            positioned."
         },
         %{
           name: "[data-side]",
           value: "\"top\" | \"bottom\" | \"left\" | \"right\"",
           doc:
-            "The resolved side after collision handling, published by the hook. It can differ from `placement` when the content flips."
+            "The resolved side after collision handling, published by the hook. It can differ from `placement` when the
+            content flips."
         },
         %{
           name: "[data-align]",
@@ -358,39 +403,6 @@ defmodule FlintUI.Base.Popover do
   end
 
   @impl true
-  def commands do
-    [
-      %Meta.Command{
-        name: "open",
-        doc: "Opens the popover.",
-        result: "`open` boolean state."
-      },
-      %Meta.Command{
-        name: "close",
-        doc: "Closes the popover.",
-        result: "`open` boolean state."
-      },
-      %Meta.Command{
-        name: "toggle",
-        doc: "Toggles the popover.",
-        result: "`open` boolean state."
-      }
-    ]
-  end
-
-  @impl true
-  def events do
-    [
-      %Meta.Event{
-        name: "fl:popover:change",
-        source: :client,
-        doc:
-          "Dispatched on the root whenever the open state changes. Bubbles up the DOM. The event `detail` is a map with a `state` key (`\"open\"` or `\"closed\"`)."
-      }
-    ]
-  end
-
-  @impl true
   def build_attrs(assigns) do
     id = assigns.id || FlintUI.API.use_id("fl-popover")
     content_id = "#{id}-content"
@@ -398,25 +410,24 @@ defmodule FlintUI.Base.Popover do
     state = if assigns.opened, do: "open", else: "closed"
 
     %{
-      root: %{
-        "id" => id,
-        "phx-hook" => "FlintUI.Popover",
-        "data-element" => "popover",
-        "data-part" => "root",
-        "data-state" => state,
-        "data-opened" => opened,
-        "data-placement" => assigns.placement,
-        "data-align" => assigns.align,
-        "data-offset" => to_string(assigns.offset),
-        "data-open-delay" => to_string(assigns.open_delay),
-        "data-close-delay" => to_string(assigns.close_delay),
-        "data-open-on-hover" => assigns.open_on_hover,
-        "data-dismissible" => assigns.dismissible,
-        "data-portal" => assigns.portal,
-        "data-on-open" => assigns.on_open,
-        "data-on-close" => assigns.on_close,
-        "data-on-toggle" => assigns.on_toggle
-      },
+      root:
+        %{
+          "id" => id,
+          "phx-hook" => hook_name(),
+          "data-element" => "popover",
+          "data-part" => "root",
+          "data-state" => state,
+          "data-opened" => opened,
+          "data-placement" => assigns.placement,
+          "data-align" => assigns.align,
+          "data-offset" => to_string(assigns.offset),
+          "data-open-delay" => to_string(assigns.open_delay),
+          "data-close-delay" => to_string(assigns.close_delay),
+          "data-open-on-hover" => assigns.open_on_hover,
+          "data-dismissible" => assigns.dismissible,
+          "data-portal" => assigns.portal
+        }
+        |> Map.merge(server_callback_attrs(assigns)),
       content: %{
         "id" => content_id,
         "role" => "dialog",
@@ -447,7 +458,8 @@ defmodule FlintUI.Base.Popover do
         type: :string,
         default: nil,
         doc:
-          "The DOM id. Generated when omitted; pass one only when you need a stable handle from your own CSS or JS, such as targeting the popover with `open_popover/2`."
+          "The DOM id. Generated when omitted; pass one only when you need a stable handle from your own CSS or JS, such
+          as targeting the popover with `open_popover/2`."
       },
       %{
         name: :placement,
@@ -469,21 +481,24 @@ defmodule FlintUI.Base.Popover do
         type: :integer,
         default: 4,
         doc:
-          "Gap between the trigger and the content, in pixels. When `arrow` is set, `--fl-popover-arrow-gap` is added on top of this gap."
+          "Gap between the trigger and the content, in pixels. When `arrow` is set, `--fl-popover-arrow-gap` is added on
+          top of this gap."
       },
       %{
         name: :arrow,
         type: :boolean,
         default: false,
         doc:
-          "Whether to render the arrow pointing at the trigger. The arrow needs room, so `--fl-popover-arrow-gap` is added to `offset`."
+          "Whether to render the arrow pointing at the trigger. The arrow needs room, so `--fl-popover-arrow-gap` is
+          added to `offset`."
       },
       %{
         name: :portal,
         type: :boolean,
         default: false,
         doc:
-          "Whether to render the content through a Phoenix portal. The content leaves the root's DOM subtree, so its CSS variables no longer inherit from the root."
+          "Whether to render the content through a Phoenix portal. The content leaves the root's DOM subtree, so its CSS
+          variables no longer inherit from the root."
       },
       %{
         name: :portal_target,
@@ -504,14 +519,16 @@ defmodule FlintUI.Base.Popover do
         type: :boolean,
         default: true,
         doc:
-          "Whether clicking outside or pressing `Escape` closes the popover. Set it to `false` to require an explicit close."
+          "Whether clicking outside or pressing `Escape` closes the popover. Set it to `false` to require an explicit
+          close."
       },
       %{
         name: :open_on_hover,
         type: :boolean,
         default: false,
         doc:
-          "Whether the popover may open on hover. When `false`, it opens only on click, `Enter`, `Space`, or a JS command."
+          "Whether the popover may open on hover. When `false`, it opens only on click, `Enter`, `Space`, or a JS
+          command."
       },
       %{
         name: :open_delay,
@@ -551,14 +568,16 @@ defmodule FlintUI.Base.Popover do
         type: :string,
         default: nil,
         doc:
-          "An accessible name for the dialog content, applied as `aria-label`. Use it when the trigger's name is not a good dialog name. The hook otherwise labels the content with the trigger's name."
+          "An accessible name for the dialog content, applied as `aria-label`. Use it when the trigger's name is not a
+          good dialog name. The hook otherwise labels the content with the trigger's name."
       },
       %{
         name: :aria_labelledby,
         type: :string,
         default: nil,
         doc:
-          "The DOM id of an element inside the content that names the dialog, applied as `aria-labelledby`. Takes precedence over the hook's trigger-based label."
+          "The DOM id of an element inside the content that names the dialog, applied as `aria-labelledby`. Takes
+          precedence over the hook's trigger-based label."
       },
       %{name: :as, type: :string, default: "div", doc: "The HTML element to render the root as."},
       %{name: :rest, type: :global, doc: "Additional HTML attributes."}
@@ -597,32 +616,5 @@ defmodule FlintUI.Base.Popover do
       <% end %>
     </.dynamic_tag>
     """
-  end
-
-  ## JS Helpers
-
-  @doc """
-  Opens the popover with the given DOM id from a `Phoenix.LiveView.JS` command.
-
-  The command targets the popover root, so it works from any element:
-
-      <FlintUI.Base.button phx-click={FlintUI.Base.open_popover("filters")}>Filters</FlintUI.Base.button>
-  """
-  def open_popover(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :popover, id, :open)
-  end
-
-  @doc """
-  Closes the popover with the given DOM id from a `Phoenix.LiveView.JS` command.
-  """
-  def close_popover(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :popover, id, :close)
-  end
-
-  @doc """
-  Toggles the popover with the given DOM id from a `Phoenix.LiveView.JS` command.
-  """
-  def toggle_popover(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :popover, id, :toggle)
   end
 end

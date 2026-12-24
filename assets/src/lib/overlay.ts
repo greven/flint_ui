@@ -45,12 +45,16 @@ export function pushStateEvents(
   state: OverlayState,
   emit: boolean,
   push: (event: string, payload: Record<string, unknown>) => void,
+  callbacks: { on_open: string; on_close: string; on_toggle: string },
 ): void {
   if (!emit) return;
 
   const isOpen = state === "open";
   const payload = { id: element.id, open: isOpen };
-  const { onOpen, onClose, onToggle } = element.dataset;
+  const dataset = element.dataset;
+  const onOpen = dataset[callbacks.on_open];
+  const onClose = dataset[callbacks.on_close];
+  const onToggle = dataset[callbacks.on_toggle];
 
   if (isOpen && onOpen) push(onOpen, payload);
   if (!isOpen && onClose) push(onClose, payload);

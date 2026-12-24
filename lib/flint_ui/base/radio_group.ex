@@ -205,8 +205,8 @@ defmodule FlintUI.Base.RadioGroup do
       %{
         name: :name,
         type: :any,
-        doc:
-          "The form parameter name. Every option shares it and the group submits one value. Derived from `field` when omitted."
+        doc: "The form parameter name. Every option shares it and the group submits one value.
+          Derived from `field` when omitted."
       },
       %{
         name: :label,
@@ -229,8 +229,8 @@ defmodule FlintUI.Base.RadioGroup do
         name: :errors,
         type: :list,
         default: [],
-        doc:
-          "Error messages, as translated strings or raw `{message, options}` tuples. A field's own errors are used when `field` is given."
+        doc: "Error messages, as translated strings or raw `{message, options}` tuples.
+          A field's own errors are used when `field` is given."
       },
       %{
         name: :description,
@@ -255,8 +255,8 @@ defmodule FlintUI.Base.RadioGroup do
         name: :rest,
         type: :global,
         include: ~w(form),
-        doc:
-          "Additional HTML and LiveView attributes, rendered on the group root. A `form` attribute is forwarded to the options."
+        doc: "Additional HTML and LiveView attributes, rendered on the group root.
+          A `form` attribute is forwarded to the options."
       }
     ],
     slots: [

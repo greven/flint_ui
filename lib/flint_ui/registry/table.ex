@@ -20,14 +20,16 @@ defmodule FlintUI.Registry.Table do
           values: ["sm", "md", "lg"],
           default: "md",
           doc:
-            "The table density. `sm` tightens the cell padding for dense data, `md` is the default, and `lg` gives rows more room."
+            "The table density. `sm` tightens the cell padding for dense data, `md` is the default,
+            and `lg` gives rows more room."
         ),
         Prop.new(
           name: :variant,
           values: ["simple", "outlined", "surface", "plain"],
           default: "simple",
           doc:
-            "The border treatment. `simple` uses row dividers only, `outlined` adds a border without a fill, `surface` adds the border and a surface fill, and `plain` removes the dividers."
+            "The border treatment. `simple` uses row dividers only, `outlined` adds a border without a fill,
+            `surface` adds the border and a surface fill, and `plain` removes the dividers."
         ),
         Prop.new(
           name: :striped,
@@ -45,16 +47,16 @@ defmodule FlintUI.Registry.Table do
           name: :stack,
           values: [true, false],
           default: false,
-          doc:
-            "Stacks each row into label/value blocks below the `sm` breakpoint. Uses the string column labels; data mode only."
+          doc: "Stacks each row into label/value blocks below the `sm` breakpoint.
+            Uses the string column labels; data mode only."
         )
       ],
       vars: [
         Var.new(
           name: "--fl-table-bleed",
           default: "var(--fl-bleed, var(--fl-card-spacing, calc(var(--fl-spacing) * 6)))",
-          doc:
-            "How far a bleeding table extends past the parent's inline padding. A card supplies `--fl-card-spacing`; a custom container can set `--fl-bleed`."
+          doc: "How far a bleeding table extends past the parent's inline padding.
+            A card supplies `--fl-card-spacing`; a custom container can set `--fl-bleed`."
         ),
         Var.new(
           name: "--fl-table-padding-inline",
@@ -74,8 +76,8 @@ defmodule FlintUI.Registry.Table do
         Var.new(
           name: "--fl-table-surface",
           default: "transparent",
-          doc:
-            "The table fill, also used behind a sticky header. Set it to the surrounding surface when a sticky table sits on a tinted card."
+          doc: "The table fill, also used behind a sticky header.
+            Set it to the surrounding surface when a sticky table sits on a tinted card."
         )
       ]
     }

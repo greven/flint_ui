@@ -210,7 +210,8 @@ defmodule FlintUI.Base.PageHeader do
         type: :string,
         default: "header",
         doc:
-          "The root element. A local page header is a `header`; use `div` when the surrounding page already has a banner and this region should not add a header element."
+          "The root element. A local page header is a `header`; use `div` when the surrounding page already
+          has a banner and this region should not add a header element."
       },
       %{
         name: :id,

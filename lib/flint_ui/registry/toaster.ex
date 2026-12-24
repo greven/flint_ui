@@ -19,7 +19,8 @@ defmodule FlintUI.Registry.Toaster do
           values: ~w(top-start top-center top-end bottom-start bottom-center bottom-end),
           default: "top-end",
           doc:
-            "The viewport anchor of the stack. Positions are logical, so `start` and `end` follow writing direction. Top positions put the newest toast at the edge; bottom positions do the same at the bottom."
+            "The viewport anchor of the stack. Positions are logical, so `start` and `end` follow writing direction.
+            Top positions put the newest toast at the edge; bottom positions do the same at the bottom."
         )
       ],
       content_attrs: [
@@ -34,8 +35,8 @@ defmodule FlintUI.Registry.Toaster do
           name: :width,
           type: :string,
           default: nil,
-          doc:
-            "The stack's maximum inline size as a CSS length, such as `\"28rem\"`. Defaults to `22rem` and is always capped by the viewport."
+          doc: "The stack's maximum inline size as a CSS length, such as `\"28rem\"`.
+            Defaults to `22rem` and is always capped by the viewport."
         )
       ],
       vars: [
@@ -58,7 +59,8 @@ defmodule FlintUI.Registry.Toaster do
           name: "--fl-toaster-stack-peek",
           default: "0.75rem",
           doc:
-            "How far each older toast peeks out from behind the front one while the deck is idle. The fanned list uses `--fl-toaster-gap` instead."
+            "How far each older toast peeks out from behind the front one while the deck is idle.
+            The fanned list uses `--fl-toaster-gap` instead."
         )
       ]
     }

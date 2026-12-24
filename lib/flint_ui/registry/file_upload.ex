@@ -26,8 +26,8 @@ defmodule FlintUI.Registry.FileUpload do
           primitive: :field,
           values: ["none", "xs", "sm", "md", "lg", "xl"],
           default: "md",
-          doc:
-            "The corner radius of the dropzone and file rows, from `none` for square corners to `xl`, following the shared radius scale."
+          doc: "The corner radius of the dropzone and file rows,
+            from `none` for square corners to `xl`, following the shared radius scale."
         )
       ]
     }

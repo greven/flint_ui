@@ -127,6 +127,43 @@ defmodule FlintUI.Base.Dropdown do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior,
+    hook: "FlintUI.Dropdown",
+    commands: [
+      open: [
+        doc: "Opens the dropdown.",
+        result: "`open` boolean state.",
+        helper_doc: """
+        Opens the dropdown from a `Phoenix.LiveView.JS` command.
+
+        The command targets the dropdown root:
+
+            <button phx-click={FlintUI.Base.open_dropdown("account-menu")}>Open</button>
+        """
+      ],
+      close: [
+        doc: "Closes the dropdown.",
+        result: "`open` boolean state.",
+        helper_doc: """
+        Closes the dropdown from a `Phoenix.LiveView.JS` command.
+        """
+      ],
+      toggle: [
+        doc: "Toggles the dropdown.",
+        result: "`open` boolean state.",
+        helper_doc: """
+        Toggles the dropdown from a `Phoenix.LiveView.JS` command.
+        """
+      ]
+    ],
+    events: [
+      change: [
+        source: :client,
+        doc:
+          "Dispatched on the root whenever the open state changes. Bubbles up the DOM. The event `detail` is a map with a `state` key (`\"open\"` or `\"closed\"`)."
+      ]
+    ]
+
   @flint_schema [
     parts: [
       root: [
@@ -205,7 +242,8 @@ defmodule FlintUI.Base.Dropdown do
           name: "[data-focus-ring]",
           value: "boolean",
           doc:
-            "Present while the menu is open after a keyboard open. The trigger keeps its focus ring after focus moves into the menu."
+            "Present while the menu is open after a keyboard open. The trigger keeps its focus ring after focus moves
+            into the menu."
         },
         %{
           name: "aria-haspopup",
@@ -260,13 +298,15 @@ defmodule FlintUI.Base.Dropdown do
           name: "[data-state]",
           value: "\"open\" | \"closed\"",
           doc:
-            "Current open/closed state, managed by the hook. The menu joins the open state only after it has been positioned."
+            "Current open/closed state, managed by the hook. The menu joins the open state only after it has been
+            positioned."
         },
         %{
           name: "[data-side]",
           value: "\"top\" | \"bottom\" | \"left\" | \"right\"",
           doc:
-            "The resolved side after collision handling, published by the hook. It can differ from `placement` when the menu flips."
+            "The resolved side after collision handling, published by the hook. It can differ from `placement` when the
+            menu flips."
         },
         %{
           name: "[data-align]",
@@ -287,7 +327,8 @@ defmodule FlintUI.Base.Dropdown do
           name: "[data-part]",
           value: "list",
           doc:
-            "The scrollable list inside the menu surface. `max_height` caps its height, so the arrow stays outside the scroll area."
+            "The scrollable list inside the menu surface. `max_height` caps its height, so the arrow stays outside the
+            scroll area."
         },
         %{
           name: "style",
@@ -360,7 +401,8 @@ defmodule FlintUI.Base.Dropdown do
       %Meta.Keyboard{
         keys: "ArrowDown / ArrowUp",
         description:
-          "Opens the menu and focuses the first or last item when the trigger is focused; moves through enabled items when the menu is open."
+          "Opens the menu and focuses the first or last item when the trigger is focused; moves through enabled items
+          when the menu is open."
       },
       %Meta.Keyboard{
         keys: "Home / End",
@@ -387,39 +429,6 @@ defmodule FlintUI.Base.Dropdown do
   end
 
   @impl true
-  def commands do
-    [
-      %Meta.Command{
-        name: "open",
-        doc: "Opens the dropdown.",
-        result: "`open` boolean state."
-      },
-      %Meta.Command{
-        name: "close",
-        doc: "Closes the dropdown.",
-        result: "`open` boolean state."
-      },
-      %Meta.Command{
-        name: "toggle",
-        doc: "Toggles the dropdown.",
-        result: "`open` boolean state."
-      }
-    ]
-  end
-
-  @impl true
-  def events do
-    [
-      %Meta.Event{
-        name: "fl:dropdown:change",
-        source: :client,
-        doc:
-          "Dispatched on the root whenever the open state changes. Bubbles up the DOM. The event `detail` is a map with a `state` key (`\"open\"` or `\"closed\"`)."
-      }
-    ]
-  end
-
-  @impl true
   def build_attrs(assigns) do
     id = assigns.id || FlintUI.API.use_id("fl-dropdown")
     trigger_id = "#{id}-trigger"
@@ -428,7 +437,7 @@ defmodule FlintUI.Base.Dropdown do
     %{
       root: %{
         "id" => id,
-        "phx-hook" => "FlintUI.Dropdown",
+        "phx-hook" => hook_name(),
         "data-element" => "dropdown",
         "data-part" => "root",
         "data-state" => "closed",
@@ -493,14 +502,16 @@ defmodule FlintUI.Base.Dropdown do
         type: :string,
         default: nil,
         doc:
-          "The DOM id. Generated when omitted; pass one only when you need a stable handle from your own CSS or JS, such as targeting the dropdown with `open_dropdown/2`."
+          "The DOM id. Generated when omitted; pass one only when you need a stable handle from your own CSS or JS, such
+          as targeting the dropdown with `open_dropdown/2`."
       },
       %{
         name: :label,
         type: :string,
         default: nil,
         doc:
-          "The text of the default trigger. Ignored when the `:trigger` slot is given. Provide one of the two so the trigger has an accessible name."
+          "The text of the default trigger. Ignored when the `:trigger` slot is given. Provide one of the two so the
+          trigger has an accessible name."
       },
       %{
         name: :placement,
@@ -516,49 +527,56 @@ defmodule FlintUI.Base.Dropdown do
         default: "start",
         values: ~w(start center end),
         doc:
-          "Preferred alignment along the side. The menu shifts to stay inside the viewport. Menus default to `start` so items line up with the trigger."
+          "Preferred alignment along the side. The menu shifts to stay inside the viewport. Menus default to `start` so
+          items line up with the trigger."
       },
       %{
         name: :offset,
         type: :integer,
         default: 4,
         doc:
-          "Gap between the trigger and the menu, in pixels. When `arrow` is set, `--fl-dropdown-arrow-gap` is added on top of this gap so the arrow keeps its clearance."
+          "Gap between the trigger and the menu, in pixels. When `arrow` is set, `--fl-dropdown-arrow-gap` is added on
+          top of this gap so the arrow keeps its clearance."
       },
       %{
         name: :arrow,
         type: :boolean,
         default: false,
         doc:
-          "Whether to render the arrow pointing at the trigger. The arrow needs room, so the theme's `--fl-dropdown-arrow-gap` is added to `offset`."
+          "Whether to render the arrow pointing at the trigger. The arrow needs room, so the theme's
+          `--fl-dropdown-arrow-gap` is added to `offset`."
       },
       %{
         name: :max_height,
         type: :integer,
         default: nil,
         doc:
-          "Maximum height of the menu in pixels. The menu scrolls when its content is taller. Leave it unset to let the menu grow with its content."
+          "Maximum height of the menu in pixels. The menu scrolls when its content is taller. Leave it unset to let the
+          menu grow with its content."
       },
       %{
         name: :open_on_hover,
         type: :boolean,
         default: false,
         doc:
-          "Whether the menu may open on hover. When `false`, it opens only on click, `Enter`, `Space`, `ArrowDown`, `ArrowUp`, or a JS command."
+          "Whether the menu may open on hover. When `false`, it opens only on click, `Enter`, `Space`, `ArrowDown`,
+          `ArrowUp`, or a JS command."
       },
       %{
         name: :open_delay,
         type: :integer,
         default: 100,
         doc:
-          "Hover delay before the menu opens, in milliseconds. Requires `open_on_hover`. Submenus share it, so it is the hover intent delay for both."
+          "Hover delay before the menu opens, in milliseconds. Requires `open_on_hover`. Submenus share it, so it is the
+          hover intent delay for both."
       },
       %{
         name: :close_delay,
         type: :integer,
         default: 0,
         doc:
-          "Hover delay before the menu closes, in milliseconds. Requires `open_on_hover`. The hook always waits at least 150 ms so the pointer can cross the gap between the trigger and the menu."
+          "Hover delay before the menu closes, in milliseconds. Requires `open_on_hover`. The hook always waits at least
+          150 ms so the pointer can cross the gap between the trigger and the menu."
       },
       %{name: :rest, type: :global, doc: "Additional HTML attributes."}
     ],
@@ -627,32 +645,5 @@ defmodule FlintUI.Base.Dropdown do
       </div>
     </div>
     """
-  end
-
-  ## JS Helpers
-
-  @doc """
-  Opens the dropdown from a `Phoenix.LiveView.JS` command.
-
-  The command targets the dropdown root:
-
-      <button phx-click={FlintUI.Base.open_dropdown("account-menu")}>Open</button>
-  """
-  def open_dropdown(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :dropdown, id, :open)
-  end
-
-  @doc """
-  Closes the dropdown from a `Phoenix.LiveView.JS` command.
-  """
-  def close_dropdown(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :dropdown, id, :close)
-  end
-
-  @doc """
-  Toggles the dropdown from a `Phoenix.LiveView.JS` command.
-  """
-  def toggle_dropdown(target \\ %JS{}, id) do
-    FlintUI.Command.dispatch(target, :dropdown, id, :toggle)
   end
 end

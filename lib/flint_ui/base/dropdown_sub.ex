@@ -163,7 +163,8 @@ defmodule FlintUI.Base.DropdownSub do
         type: :boolean,
         default: true,
         doc:
-          "Whether the submenu opens when the pointer rests on its trigger. Uses the dropdown's `open_delay`. When `false`, it opens only on click, `Enter`, `Space`, or `ArrowRight`."
+          "Whether the submenu opens when the pointer rests on its trigger. Uses the dropdown's `open_delay`.
+          When `false`, it opens only on click, `Enter`, `Space`, or `ArrowRight`."
       },
       %{name: :rest, type: :global, doc: "Additional HTML attributes."}
     ],

@@ -139,7 +139,8 @@ defmodule FlintUI.Base.Separator do
       %{
         name: :inner_block,
         doc:
-          "Optional content rendered between the lines, such as a label. The styled wrapper supplies it from its default slot, `label`, or `icon`."
+          "Optional content rendered between the lines, such as a label. The styled wrapper supplies it
+          from its default slot, `label`, or `icon`."
       }
     ]
   )

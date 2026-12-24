@@ -61,14 +61,14 @@ defmodule FlintUI.Base.ColorSwatch do
         %{
           name: "style",
           value: "string",
-          doc:
-            "Publishes `--fl-color-swatch-color` and the background from `color`, merged with any caller `style`."
+          doc: "Publishes `--fl-color-swatch-color` and the background from `color`,
+            merged with any caller `style`."
         },
         %{
           name: "[data-copy]",
           value: "boolean",
-          doc:
-            "Marks the element as a copy trigger when `copy` is set. The bundled `flint.js` delegates the copy behavior to it."
+          doc: "Marks the element as a copy trigger when `copy` is set. The bundled `flint.js`
+            delegates the copy behavior to it."
         },
         %{
           name: "[data-copy-value]",
@@ -155,15 +155,16 @@ defmodule FlintUI.Base.ColorSwatch do
         name: :color,
         type: :string,
         default: nil,
-        doc:
-          "Any CSS color value, such as `#1D72FE` or `var(--fl-color-pink-500)`. Applied as an inline background and published as `--fl-color-swatch-color`."
+        doc: "Any CSS color value, such as `#1D72FE` or `var(--fl-color-pink-500)`.
+          Applied as an inline background and published as `--fl-color-swatch-color`."
       },
       %{
         name: :copy,
         type: :boolean,
         default: false,
         doc:
-          "Whether the swatch renders as a button that copies `value` (or `color`) to the clipboard. Needs the bundled `flint.js`."
+          "Whether the swatch renders as a button that copies `value` (or `color`) to the clipboard.
+          Needs the bundled `flint.js`."
       },
       %{
         name: :value,
@@ -176,7 +177,8 @@ defmodule FlintUI.Base.ColorSwatch do
         type: :string,
         default: nil,
         doc:
-          "The accessible name of the copy button, rendered as `aria-label`. Defaults to `\"Copy <value>\"`. A caller-supplied `aria-label` overrides it."
+          "The accessible name of the copy button, rendered as `aria-label`. Defaults to `\"Copy <value>\"`.
+          A caller-supplied `aria-label` overrides it."
       },
       %{
         name: :style,
@@ -189,8 +191,8 @@ defmodule FlintUI.Base.ColorSwatch do
     slots: [
       %{
         name: :inner_block,
-        doc:
-          "Content rendered inside the swatch, such as an icon or a short label. Keep it presentational when `copy` is set."
+        doc: "Content rendered inside the swatch, such as an icon or a short label.
+          Keep it presentational when `copy` is set."
       }
     ]
   )

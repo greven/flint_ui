@@ -251,8 +251,8 @@ defmodule FlintUI.Base.AccordionItem do
         type: :string,
         default: "h3",
         values: ~w(h2 h3 h4 h5 h6 none),
-        doc:
-          "The heading level wrapped around the trigger, or `none` to omit the heading wrapper. Has no visual effect."
+        doc: "The heading level wrapped around the trigger, or `none` to omit the heading wrapper.
+          Has no visual effect."
       },
       %{name: :rest, type: :global, doc: "Additional HTML attributes."}
     ],
@@ -261,13 +261,16 @@ defmodule FlintUI.Base.AccordionItem do
         name: :header,
         validate_attrs: false,
         doc:
-          "Custom header content. Overrides `label` when set. Attributes other than `class` are forwarded to the header button, so `phx-click` and `phx-value-*` work there; `class` is merged onto the button. The button's `id` and ARIA attributes are managed by the item."
+          "Custom header content. Overrides `label` when set. Attributes other than `class` are forwarded to the header button,
+          so `phx-click` and `phx-value-*` work there; `class` is merged onto the button.
+          The button's `id` and ARIA attributes are managed by the item."
       },
       %{
         name: :indicator,
         validate_attrs: false,
         doc:
-          "A custom indicator. Omit it for the default chevron; pass an empty slot to render no indicator. Attributes are applied to the indicator wrapper. The wrapper is decorative and carries `aria-hidden`."
+          "A custom indicator. Omit it for the default chevron; pass an empty slot to render no indicator.
+          Attributes are applied to the indicator wrapper. The wrapper is decorative and carries `aria-hidden`."
       },
       %{
         name: :panel,

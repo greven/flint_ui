@@ -28,14 +28,15 @@ defmodule FlintUI.Registry.Icon do
           values: ["ghost", "soft", "solid", "outline"],
           default: "ghost",
           doc:
-            "The tile behind the icon. `ghost` keeps the plain icon with no background, `soft` adds a translucent tint, `solid` fills the tile with the color, and `outline` draws a colored edge with no fill."
+            "The tile behind the icon. `ghost` keeps the plain icon with no background, `soft` adds a
+            translucent tint, `solid` fills the tile with the color, and `outline` draws a colored edge with no fill."
         ),
         Prop.new(
           name: :shape,
           values: ["square", "rounded", "circle"],
           default: "rounded",
-          doc:
-            "The tile shape. `square` has no corner radius, `rounded` uses the large radius, and `circle` is fully round. Only applies when `variant` is not `ghost`."
+          doc: "The tile shape. `square` has no corner radius, `rounded` uses the large radius,
+            and `circle` is fully round. Only applies when `variant` is not `ghost`."
         ),
         Prop.new(
           name: :color,
@@ -43,27 +44,28 @@ defmodule FlintUI.Registry.Icon do
           default: "neutral",
           allow_custom: true,
           doc:
-            "The color the tile is built from, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent. Only applies when `variant` is not `ghost`."
+            "The color the tile is built from, a palette hue such as `pink` or `cyan`,
+            or a raw CSS color such as `#1D72FE` for a one-off accent. Only applies when `variant` is not `ghost`."
         )
       ],
       vars: [
         Var.new(
           name: "--fl-icon-size",
           default: "var(--fl-control-icon-md)",
-          doc:
-            "The icon box. Icon sets that read this variable, such as the docs' Lucide plugin, follow the selected `size`; a numeric `size` writes this input directly."
+          doc: "The icon box. Icon sets that read this variable, such as the docs' Lucide plugin,
+            follow the selected `size`; a numeric `size` writes this input directly."
         ),
         Var.new(
           name: "--fl-icon-padding",
           default: "calc(var(--fl-icon-size) * 0.75)",
-          doc:
-            "The padding around the glyph in the tile. The tile grows from the icon size by this padding."
+          doc: "The padding around the glyph in the tile.
+            The tile grows from the icon size by this padding."
         ),
         Var.new(
           name: "--fl-icon-color",
           default: "var(--fl-tone, var(--fl-color-inverted))",
-          doc:
-            "The tile fill for solid and outline variants, and the tint source for the soft variant."
+          doc: "The tile fill for solid and outline variants,
+            and the tint source for the soft variant."
         ),
         Var.new(
           name: "--fl-icon-content",

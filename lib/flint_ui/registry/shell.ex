@@ -29,8 +29,8 @@ defmodule FlintUI.Registry.Shell do
           name: :sidebar_position,
           values: ~w(start end),
           default: "start",
-          doc:
-            "The side the sidebar occupies. `end` also moves the sidebar after the main content in DOM order; the aside takes the opposite side."
+          doc: "The side the sidebar occupies. `end` also moves the sidebar after the main
+            content in DOM order; the aside takes the opposite side."
         ),
         Prop.new(
           name: :sidebar_size,
@@ -75,60 +75,62 @@ defmodule FlintUI.Registry.Shell do
           values: ~w(solid transparent),
           default: "solid",
           doc:
-            "The fill of the in-flow sidebar rail, set through `--fl-shell-sidebar-surface`. `transparent` lets the shell surface show through while keeping the rail border;
-            the off-canvas drawer keeps `--fl-shell-sidebar-drawer-surface`."
+            "The fill of the in-flow sidebar rail, set through `--fl-shell-sidebar-surface`. `transparent`
+            lets the shell surface show through while keeping the rail border; the off-canvas drawer
+            keeps `--fl-shell-sidebar-drawer-surface`."
         ),
         Prop.new(
           name: :aside_surface,
           values: ~w(solid soft strong transparent),
           default: "soft",
           doc:
-            "The fill of the aside rail, set through `--fl-shell-aside-surface`. `solid` matches the shell surface, `soft` and `strong` step up the neutral tint,
-            and `transparent` lets the shell surface show through while keeping the rail border."
+            "The fill of the aside rail, set through `--fl-shell-aside-surface`. `solid` matches the shell surface,
+            `soft` and `strong` step up the neutral tint, and `transparent` lets the shell surface
+            show through while keeping the rail border."
         ),
         Prop.new(
           name: :inset,
           values: ~w(none body main),
           default: "none",
           doc:
-            "Wraps a region in a bordered, rounded panel with a gutter around it. `body` wraps the sidebar, main content, and aside plus the footer;
-            `main` wraps only the main content and leaves the rails flush. The banner and header stay outside the panel.
-            The gutter follows `--fl-shell-inset`, the border follows `--fl-shell-divider`, and `body` uses `--fl-shell-surface`
-            as the panel fill."
+            "Wraps a region in a bordered, rounded panel with a gutter around it. `body` wraps the sidebar, main content,
+            and aside plus the footer; `main` wraps only the main content and leaves the rails flush.
+            The banner and header stay outside the panel. The gutter follows `--fl-shell-inset`, the border follows
+            `--fl-shell-divider`, and `body` uses `--fl-shell-surface` as the panel fill."
         ),
         Prop.new(
           name: :dividers,
           values: [true, false],
           default: true,
           doc:
-            "Draws the hairline separators between the sidebar, main content, aside, and footer. Disable it when adjacent surfaces
-            already separate the regions; the off-canvas drawer keeps its own border."
+            "Draws the hairline separators between the sidebar, main content, aside, and footer.
+            Disable it when adjacent surfaces already separate the regions; the off-canvas drawer keeps its own border."
         ),
         Prop.new(
           name: :outline,
           values: [true, false],
           default: true,
           doc:
-            "Draws the outer border around the `inset` panel. Disable it to keep the rounded surface and gutter without a border;
-            it does not affect the rail or footer dividers."
+            "Draws the outer border around the `inset` panel. Disable it to keep the rounded surface and gutter
+            without a border; it does not affect the rail or footer dividers."
         ),
         Prop.new(
           name: :collapse,
           values: ~w(always sm md lg xl 2xl never),
           default: "lg",
           doc:
-            "The breakpoint below which the sidebar becomes a drawer and the aside is hidden. `always` keeps the drawer at every width;
-            `never` keeps the sidebar in flow and hides the toggle behavior."
+            "The breakpoint below which the sidebar becomes a drawer and the aside is hidden. `always`
+            keeps the drawer at every width; `never` keeps the sidebar in flow and hides the toggle behavior."
         ),
         Prop.new(
           name: :container,
           values: [true, false],
           default: false,
           doc:
-            "Caps and centers the main content at the inherited `--fl-container-size` (falling back to `7xl`) and trims the footer content to
-            the same measure while its surface stays full width. The header, sidebar, and aside keep their full width. Give `FlintUI.Base.header`
-            `container` as well to line up the bar content; the framework's responsive `--fl-gutter` aligns the regions, and overriding it
-            on the shell or `:root` changes both."
+            "Caps and centers the main content at the inherited `--fl-container-size` (falling back to `7xl`) and trims the
+            footer content to the same measure while its surface stays full width. The header, sidebar, and aside keep
+            their full width. Give `FlintUI.Base.header` `container` as well to line up the bar content; the framework's
+            responsive `--fl-gutter` aligns the regions, and overriding it on the shell or `:root` changes both."
         )
       ],
       content_attrs: [
@@ -175,14 +177,15 @@ defmodule FlintUI.Registry.Shell do
           name: "--fl-shell-sidebar-drawer-size",
           default: "var(--fl-shell-sidebar-size)",
           doc:
-            "The inline size of the off-canvas sidebar drawer. It defaults to the base rail size; set it when the rail is
-            fluid or responsive so the mobile panel keeps a readable width."
+            "The inline size of the off-canvas sidebar drawer. It defaults to the base rail size;
+            set it when the rail is fluid or responsive so the mobile panel keeps a readable width."
         ),
         Var.new(
           name: "--fl-shell-aside-size",
           default: "16rem",
           doc:
-            "The base inline size of the aside column. The `aside_size` prop sets it from a preset or an arbitrary CSS value."
+            "The base inline size of the aside column. The `aside_size` prop sets it from a preset or
+            an arbitrary CSS value."
         ),
         Var.new(
           name: "--fl-shell-aside-size-sm",
@@ -217,33 +220,35 @@ defmodule FlintUI.Registry.Shell do
         Var.new(
           name: "--fl-shell-padding",
           default: "var(--fl-spacing-lg)",
-          doc:
-            "The internal padding of the sidebar and aside, and the fallback inline padding of the footer. The footer reads the page-level
-            `--fl-gutter` first. Keep the shell body unpadded: the rails already pad themselves, so a gutter there applies twice
+          doc: "The internal padding of the sidebar and aside, and the fallback inline padding
+            of the footer. The footer reads the page-level `--fl-gutter` first. Keep the shell
+            body unpadded: the rails already pad themselves, so a gutter there applies twice
             and pushes the rail content out of line with the header."
         ),
         Var.new(
           name: "--fl-shell-main-padding-inline",
           default: "var(--fl-gutter, 0px)",
           doc:
-            "The inline padding of the main content. It reads the framework's responsive `--fl-gutter` first, which aligns the main
-            content with the header; overriding `--fl-gutter` on `:root` or an ancestor changes both. Set
-            `--fl-shell-main-padding-inline` on the shell to override the gutter for the main region alone."
+            "The inline padding of the main content. It reads the framework's responsive `--fl-gutter`
+            first, which aligns the main content with the header; overriding `--fl-gutter`
+            on `:root` or an ancestor changes both. Set `--fl-shell-main-padding-inline`
+            on the shell to override the gutter for the main region alone."
         ),
         Var.new(
           name: "--fl-shell-footer-padding-inline",
           default: "var(--fl-gutter, var(--fl-shell-padding))",
           doc:
-            "The inline padding of the footer content. It reads the framework's responsive `--fl-gutter` first and falls back to
-            `--fl-shell-padding`;
-            set it on the shell to override the gutter for the footer alone."
+            "The inline padding of the footer content. It reads the framework's responsive `--fl-gutter` first
+            and falls back to `--fl-shell-padding`; set it on the shell to override the gutter
+            for the footer alone."
         ),
         Var.new(
           name: "--fl-shell-container-size",
           default: "var(--fl-container-size, var(--fl-container-6xl))",
           doc:
-            "The maximum inline size of the main content and footer content when `container` is set. It reads the
-            page-level `--fl-container-size` first; the header, footer surface, and rails keep their full width."
+            "The maximum inline size of the main content and footer content when `container` is set.
+            It reads the page-level `--fl-container-size` first; the header, footer surface, and
+            rails keep their full width."
         ),
         Var.new(
           name: "--fl-shell-surface",
@@ -272,30 +277,31 @@ defmodule FlintUI.Registry.Shell do
         Var.new(
           name: "--fl-shell-footer-surface",
           default: "var(--fl-color-surface)",
-          doc:
-            "The fill of the footer. A `body` inset panel makes it follow `--fl-shell-surface` so the panel and footer share one surface."
+          doc: "The fill of the footer. A `body` inset panel makes it follow `--fl-shell-surface`
+            so the panel and footer share one surface."
         ),
         Var.new(
           name: "--fl-shell-divider",
           default: "var(--fl-color-border)",
           doc:
-            "The color of the shell's region dividers, the inset panel border, and the sidebar footer rule. Set it when a layout
-            needs a stronger or softer chrome line."
+            "The color of the shell's region dividers, the inset panel border, and the sidebar footer rule.
+            Set it when a layout needs a stronger or softer chrome line."
         ),
         Var.new(
           name: "--fl-shell-offset",
           default: "var(--fl-header-measured-height, var(--fl-header-height, 0px))",
           doc:
-            "The sticky top offset for the sidebar and aside in the `page` layout, and the scroll offset for the fixed header. When the
-            `:header` slot is sticky, the rails default to the header's measured height (when `measure` is set) or its
-            `--fl-header-height` token, and fall back to `0px`; set this directly to override both."
+            "The sticky top offset for the sidebar and aside in the `page` layout, and the scroll offset
+            for the fixed header. When the `:header` slot is sticky, the rails default to the header's
+            measured height (when `measure` is set) or its `--fl-header-height` token,
+            and fall back to `0px`; set this directly to override both."
         ),
         Var.new(
           name: "--fl-shell-inset",
           default: "0.5rem",
-          doc:
-            "The gutter between the `inset` panel and the page edges. A `body` inset shares one rounded, bordered surface between
-            the body and footer; a `main` inset panels the main region alone. The banner and header stay outside either panel."
+          doc: "The gutter between the `inset` panel and the page edges. A `body` inset shares
+            one rounded, bordered surface between the body and footer; a `main` inset panels the
+            main region alone. The banner and header stay outside either panel."
         )
       ],
       related: [:header, :navlist, :container]

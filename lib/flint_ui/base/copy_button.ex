@@ -170,8 +170,8 @@ defmodule FlintUI.Base.CopyButton do
         %{
           name: "[data-part]",
           value: "success_state",
-          doc:
-            "The content shown after a successful copy. It is decorative and `aria-hidden`; the live region announces the result."
+          doc: "The content shown after a successful copy. It is decorative and `aria-hidden`,
+            the live region announces the result."
         },
         %{
           name: "aria-hidden",
@@ -183,8 +183,8 @@ defmodule FlintUI.Base.CopyButton do
         %{
           name: "[data-part]",
           value: "error_state",
-          doc:
-            "The content shown after a failed copy. It is decorative and `aria-hidden`; the live region announces the result."
+          doc: "The content shown after a failed copy. It is decorative and `aria-hidden`,
+            the live region announces the result."
         },
         %{
           name: "aria-hidden",
@@ -289,7 +289,9 @@ defmodule FlintUI.Base.CopyButton do
         type: :string,
         default: "Copy",
         doc:
-          "The accessible name, rendered as `aria-label`. Keep it stable across states; the live region announces the result. When the button shows visible text, keep `label` equal to that text. The styled wrapper derives the name from `text` when `label` is omitted."
+          "The accessible name, rendered as `aria-label`. Keep it stable across states,
+          the live region announces the result. When the button shows visible text, keep `label` equal to that text.
+          The styled wrapper derives the name from `text` when `label` is omitted."
       },
       %{
         name: :success_label,
@@ -330,13 +332,13 @@ defmodule FlintUI.Base.CopyButton do
       },
       %{
         name: :success,
-        doc:
-          "Decorative content shown after a successful copy. Hidden from assistive technology; the live region announces the result."
+        doc: "Decorative content shown after a successful copy. Hidden from assistive technology,
+          the live region announces the result."
       },
       %{
         name: :error,
-        doc:
-          "Decorative content shown after a failed copy. Hidden from assistive technology; the live region announces the result."
+        doc: "Decorative content shown after a failed copy. Hidden from assistive technology,
+          the live region announces the result."
       }
     ]
   )

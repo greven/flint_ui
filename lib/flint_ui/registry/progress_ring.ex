@@ -21,14 +21,16 @@ defmodule FlintUI.Registry.ProgressRing do
           allow_custom: true,
           type: :any,
           doc:
-            "The outer diameter of the ring and the size of the status text. `xs` is 2.5rem, `sm` 3rem, `md` 4rem, `lg` 6rem, and `xl` 8rem, or a number of pixels converted to rem (`40` becomes `2.5rem`)."
+            "The outer diameter of the ring and the size of the status text. `xs` is 2.5rem, `sm` 3rem, `md` 4rem,
+            `lg` 6rem, and `xl` 8rem, or a number of pixels converted to rem (`40` becomes `2.5rem`)."
         ),
         Prop.new(
           name: :thickness,
           values: ["xs", "sm", "md", "lg", "xl"],
           default: "md",
           doc:
-            "The stroke width as a share of the diameter, so the ring stays proportional at every `size`. `xs` is 3%, `sm` 4%, `md` 6%, `lg` 8%, and `xl` 10%."
+            "The stroke width as a share of the diameter, so the ring stays proportional at every `size`.
+            `xs` is 3%, `sm` 4%, `md` 6%, `lg` 8%, and `xl` 10%."
         ),
         Prop.new(
           name: :color,
@@ -36,14 +38,16 @@ defmodule FlintUI.Registry.ProgressRing do
           default: "primary",
           allow_custom: true,
           doc:
-            "The arc color, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE` for a one-off accent. The track stays neutral."
+            "The arc color, a palette hue such as `pink` or `cyan`, or a raw CSS color such as `#1D72FE`
+            for a one-off accent. The track stays neutral."
         ),
         Prop.new(
           name: :indeterminate,
           values: ["spin", "sweep"],
           default: "spin",
-          doc:
-            "The motion used while the ring is indeterminate: a fixed arc that rotates, or an arc that grows and shrinks while it rotates. Ignored when `value` is set; whether the ring is indeterminate is decided by omitting `value`."
+          doc: "The motion used while the ring is indeterminate: a fixed arc that rotates,
+            or an arc that grows and shrinks while it rotates. Ignored when `value` is set;
+            whether the ring is indeterminate is decided by omitting `value`."
         )
       ],
       vars: [
@@ -67,7 +71,8 @@ defmodule FlintUI.Registry.ProgressRing do
           name: "--fl-progress-ring-thickness",
           default: "6",
           doc:
-            "The stroke width in the ring's 100-unit drawing space, which the `thickness` prop sets. The value is unitless and scales with the diameter."
+            "The stroke width in the ring's 100-unit drawing space, which the `thickness` prop sets.
+            The value is unitless and scales with the diameter."
         )
       ],
       color_vars: [

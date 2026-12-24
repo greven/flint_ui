@@ -64,6 +64,27 @@ defmodule FlintUI.Base.Toaster do
 
   use FlintUI.Component
 
+  use FlintUI.Behavior,
+    hook: "FlintUI.Toaster",
+    commands: [
+      show: [
+        doc: "Renders a toast from a named template.",
+        payload: "`template` string template id.",
+        result: "Rendered toast DOM id.",
+        helper: :show_toast,
+        generate: false
+      ],
+      dismiss: [
+        doc: "Dismisses a toast by logical or DOM id, or the newest toast when omitted.",
+        payload: "Optional `id` string and `reason` string.",
+        helper: :close_toast,
+        generate: false
+      ]
+    ],
+    server_callbacks: [
+      on_dismiss: [payload: [:id, :reason]]
+    ]
+
   @flint_schema [
     parts: [
       root: [
@@ -93,14 +114,14 @@ defmodule FlintUI.Base.Toaster do
         %{
           name: "[data-stack]",
           value: "boolean",
-          doc:
-            "Present when the idle stack is a deck that fans out on hover or focus. Absent when `stack={false}` renders the flat list."
+          doc: "Present when the idle stack is a deck that fans out on hover or focus.
+            Absent when `stack={false}` renders the flat list."
         },
         %{
           name: "[data-stack-ready]",
           value: "boolean",
-          doc:
-            "Set by the hook once the deck geometry is in place. Before it lands the server-rendered list stays flat."
+          doc: "Set by the hook once the deck geometry is in place. Before it lands
+            the server-rendered list stays flat."
         },
         %{
           name: "[data-expanded]",
@@ -143,8 +164,8 @@ defmodule FlintUI.Base.Toaster do
         %{
           name: "[data-part]",
           value: "client-toasts",
-          doc:
-            "The client-owned slot for template clones. `phx-update=\"ignore\"` keeps LiveView patches from removing them."
+          doc: "The client-owned slot for template clones. `phx-update=\"ignore\"`
+            keeps LiveView patches from removing them."
         },
         %{
           name: "phx-update",
@@ -157,8 +178,8 @@ defmodule FlintUI.Base.Toaster do
         %{
           name: "[data-toast-template]",
           value: "string",
-          doc:
-            "A named inert `<template>` holding a server-rendered toast blueprint for `FlintUI.Base.show_toast/2`."
+          doc: "A named inert `<template>` holding a server-rendered
+            toast blueprint for `FlintUI.Base.show_toast/2`."
         }
       ]
     ]
@@ -172,23 +193,6 @@ defmodule FlintUI.Base.Toaster do
       since: "0.1",
       status: :draft
     }
-  end
-
-  @impl true
-  def commands do
-    [
-      %Meta.Command{
-        name: "show",
-        doc: "Renders a toast from a named template.",
-        payload: "`template` string template id.",
-        result: "Rendered toast DOM id."
-      },
-      %Meta.Command{
-        name: "dismiss",
-        doc: "Dismisses a toast by logical or DOM id, or the newest toast when omitted.",
-        payload: "Optional `id` string and `reason` string."
-      }
-    ]
   end
 
   @impl true
@@ -213,7 +217,7 @@ defmodule FlintUI.Base.Toaster do
       "data-part" => "root",
       "data-position" => position,
       "data-max" => to_string(assigns.max),
-      "phx-hook" => "FlintUI.Toaster",
+      "phx-hook" => hook_name(),
       "role" => "region",
       "aria-label" => assigns.label
     }
@@ -247,36 +251,37 @@ defmodule FlintUI.Base.Toaster do
         name: :flash_keys,
         type: :any,
         default: [:info, :error],
-        doc:
-          "The ordinary flash keys to render, or `:all`. Defaults to `[:info, :error]` so keys such as `:email` stay out of the stack."
+        doc: "The ordinary flash keys to render, or `:all`. Defaults to `[:info, :error]`
+          so keys such as `:email` stay out of the stack."
       },
       %{
         name: :flash_durations,
         type: :map,
         default: %{},
         doc:
-          "Auto-dismiss times in milliseconds for ordinary flash keys, such as `%{info: 6_000}`. Unlisted keys stay until dismissed."
+          "Auto-dismiss times in milliseconds for ordinary flash keys, such as `%{info: 6_000}`.
+          Unlisted keys stay until dismissed."
       },
       %{
         name: :default_duration,
         type: :any,
         default: 5000,
-        doc:
-          "Auto-dismiss time in milliseconds for toasts that do not set their own `duration`. `nil` keeps them until dismissed. Ordinary flash still uses `flash_durations`."
+        doc: "Auto-dismiss time in milliseconds for toasts that do not set their own `duration`.
+          `nil` keeps them until dismissed. Ordinary flash still uses `flash_durations`."
       },
       %{
         name: :timer_bar,
         type: :boolean,
         default: true,
-        doc:
-          "Renders the faint countdown band on every timed toast in the stack. On by default; persistent toasts (`duration: nil`) never get a band."
+        doc: "Renders the faint countdown band on every timed toast in the stack. On by default,
+          persistent toasts (`duration: nil`) never get a band."
       },
       %{
         name: :swipe,
         type: :boolean,
         default: false,
-        doc:
-          "Allows a horizontal swipe to dismiss every dismissible toast in the stack. Vertical scrolling stays available."
+        doc: "Allows a horizontal swipe to dismiss every dismissible toast in the stack.
+          Vertical scrolling stays available."
       },
       %{
         name: :max,
@@ -294,8 +299,9 @@ defmodule FlintUI.Base.Toaster do
         name: :stack,
         type: :boolean,
         default: true,
-        doc:
-          "Collapses the idle stack into a deck and fans it out on hover or focus. The newest toast stays open; older ones sit behind it as slim layers. Set `false` to keep the flat list at all times."
+        doc: "Collapses the idle stack into a deck and fans it out on hover or focus.
+          The newest toast stays open; older ones sit behind it as slim layers.
+          Set `false` to keep the flat list at all times."
       },
       %{
         name: :position,
@@ -315,13 +321,13 @@ defmodule FlintUI.Base.Toaster do
     slots: [
       %{
         name: :inner_block,
-        doc:
-          "Hand-written toasts rendered after the flash entries. Pass `on_dismiss` when their state lives on the server."
+        doc: "Hand-written toasts rendered after the flash entries.
+          Pass `on_dismiss` when their state lives on the server."
       },
       %{
         name: :template,
-        doc:
-          "A named, inert toast blueprint for client-side triggering. `show_toast/2` clones it into the live stack.",
+        doc: "A named, inert toast blueprint for client-side triggering. `show_toast/2` clones
+          it into the live stack.",
         attrs: [
           %{
             name: :id,
