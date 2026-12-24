@@ -81,39 +81,7 @@
         text-transform: none;
     }
 
-    [data-element="navlist"][data-size="sm"]
-        [data-element="navlist_group"][data-variant="nav"]
-        > [data-part="row"]
-        > :is([data-part="trigger"], [data-part="header"]) {
-        min-block-size: var(--fl-control-height-sm);
-        gap: var(--fl-control-gap-xs);
-        padding: var(--fl-spacing-xs) var(--fl-spacing-sm);
-        font-size: var(--fl-control-font-size-xs);
-        line-height: var(--fl-control-line-height-xs);
-    }
-
-    [data-element="navlist"][data-size="sm"]
-        [data-element="navlist_group"][data-variant="nav"]
-        [data-element="icon"] {
-        --fl-icon-size: var(--fl-control-icon-xs);
-    }
-
-    [data-element="navlist"][data-size="lg"]
-        [data-element="navlist_group"][data-variant="nav"]
-        > [data-part="row"]
-        > :is([data-part="trigger"], [data-part="header"]) {
-        min-block-size: 2.75rem;
-        gap: var(--fl-control-gap-lg);
-        padding: var(--fl-spacing-sm) var(--fl-spacing-md);
-        font-size: var(--fl-font-size-md);
-        line-height: var(--fl-line-height-md);
-    }
-
-    [data-element="navlist"][data-size="lg"]
-        [data-element="navlist_group"][data-variant="nav"]
-        [data-element="icon"] {
-        --fl-icon-size: var(--fl-control-icon-xl);
-    }
+    /* flint:blocks */
 
     [data-element="navlist_group"][data-navlist_group] > [data-part="row"] > [data-part="trigger"] {
         cursor: pointer;

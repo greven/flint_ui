@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Switch do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Switch do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add switch",
       css: "styled/switch.css",
+      blocks: switch_blocks(),
       tokens: [:color, :radius, :font, :spacing, :control, :duration, :ease],
       related: [{:checkbox, nav: false}, {:switch_group, nav: true}],
       props: [
@@ -67,5 +68,35 @@ defmodule FlintUI.Registry.Switch do
         on_fill: "--fl-switch-color-content"
       ]
     }
+  end
+
+  # The size scale (xs, sm, lg, xl — md is the root default): root font,
+  # label-group column gap, and label gap iterate the same values.
+  defp switch_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"][data-switch]),
+            declarations: [
+              {"font-size", "var(--fl-control-font-size-{value})"},
+              {"line-height", "var(--fl-control-line-height-{value})"}
+            ]
+          },
+          %{
+            selector:
+              ~s([{marker}][data-size="{value}"][data-switch] > [data-part="label_group"]),
+            declarations: [{"column-gap", "var(--fl-control-gap-{value})"}]
+          },
+          %{
+            selector:
+              ~s([{marker}][data-size="{value}"][data-switch] > [data-part="label_group"] > [data-part="label"]),
+            declarations: [{"gap", "var(--fl-control-gap-{value})"}]
+          }
+        ]
+      )
+    ]
   end
 end

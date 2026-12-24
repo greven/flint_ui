@@ -12,69 +12,11 @@
         gap: var(--fl-stack-gap);
     }
 
-    [data-element="stack"][data-align="start"] {
-        --fl-stack-align: flex-start;
-    }
+    /* flint:blocks align */
 
-    [data-element="stack"][data-align="center"] {
-        --fl-stack-align: center;
-    }
+    /* flint:blocks gap */
 
-    [data-element="stack"][data-align="end"] {
-        --fl-stack-align: flex-end;
-    }
-
-    [data-element="stack"][data-align="baseline"] {
-        --fl-stack-align: baseline;
-    }
-
-    [data-element="stack"][data-gap="0"] {
-        --fl-stack-gap: 0;
-    }
-
-    [data-element="stack"][data-gap="xs"] {
-        --fl-stack-gap: var(--fl-spacing-xs);
-    }
-
-    [data-element="stack"][data-gap="sm"] {
-        --fl-stack-gap: var(--fl-spacing-sm);
-    }
-
-    [data-element="stack"][data-gap="lg"] {
-        --fl-stack-gap: var(--fl-spacing-lg);
-    }
-
-    [data-element="stack"][data-gap="xl"] {
-        --fl-stack-gap: var(--fl-spacing-xl);
-    }
-
-    [data-element="stack"][data-gap="2xl"] {
-        --fl-stack-gap: var(--fl-spacing-2xl);
-    }
-
-    [data-element="stack"][data-gap="3xl"] {
-        --fl-stack-gap: var(--fl-spacing-3xl);
-    }
-
-    [data-element="stack"][data-justify="center"] {
-        --fl-stack-justify: center;
-    }
-
-    [data-element="stack"][data-justify="end"] {
-        --fl-stack-justify: flex-end;
-    }
-
-    [data-element="stack"][data-justify="between"] {
-        --fl-stack-justify: space-between;
-    }
-
-    [data-element="stack"][data-justify="around"] {
-        --fl-stack-justify: space-around;
-    }
-
-    [data-element="stack"][data-justify="evenly"] {
-        --fl-stack-justify: space-evenly;
-    }
+    /* flint:blocks justify */
 
     /* Pile mode. */
     [data-element="stack"][data-pile][data-stack] {
@@ -90,17 +32,7 @@
         --fl-stack-pile-offset: var(--fl-stack-gap);
     }
 
-    [data-element="stack"][data-shrink="none"][data-pile] {
-        --fl-stack-pile-shrink: 0;
-    }
-
-    [data-element="stack"][data-shrink="md"][data-pile] {
-        --fl-stack-pile-shrink: 0.05;
-    }
-
-    [data-element="stack"][data-shrink="lg"][data-pile] {
-        --fl-stack-pile-shrink: 0.08;
-    }
+    /* flint:blocks shrink */
 
     [data-element="stack"][data-pile][data-stack] > * {
         grid-area: 1 / 1;
@@ -110,92 +42,14 @@
         z-index: 1;
     }
 
-    [data-element="stack"][data-pile][data-stack] > :nth-last-child(2) {
-        translate: 0 var(--fl-stack-pile-offset);
-        scale: calc(1 - var(--fl-stack-pile-shrink)) 1;
-    }
-
-    [data-element="stack"][data-pile][data-stack] > :nth-last-child(3) {
-        translate: 0 calc(var(--fl-stack-pile-offset) * 2);
-        scale: calc(1 - var(--fl-stack-pile-shrink) * 2) 1;
-    }
-
-    [data-element="stack"][data-pile][data-stack] > :nth-last-child(4) {
-        translate: 0 calc(var(--fl-stack-pile-offset) * 3);
-        scale: calc(1 - var(--fl-stack-pile-shrink) * 3) 1;
-    }
-
-    [data-element="stack"][data-pile][data-stack] > :nth-last-child(5) {
-        translate: 0 calc(var(--fl-stack-pile-offset) * 4);
-        scale: calc(1 - var(--fl-stack-pile-shrink) * 4) 1;
-    }
+    /* flint:blocks pile */
 
     /* Recession shading. */
-    [data-element="stack"][data-depth="soft"][data-pile] > :nth-last-child(2) {
-        filter: brightness(0.96);
-    }
-
-    [data-element="stack"][data-depth="soft"][data-pile] > :nth-last-child(3) {
-        filter: brightness(0.93);
-    }
-
-    [data-element="stack"][data-depth="soft"][data-pile] > :nth-last-child(4) {
-        filter: brightness(0.9);
-    }
-
-    [data-element="stack"][data-depth="soft"][data-pile] > :nth-last-child(5) {
-        filter: brightness(0.87);
-    }
-
-    [data-element="stack"][data-depth="strong"][data-pile] > :nth-last-child(2) {
-        filter: brightness(0.94);
-    }
-
-    [data-element="stack"][data-depth="strong"][data-pile] > :nth-last-child(3) {
-        filter: brightness(0.88);
-    }
-
-    [data-element="stack"][data-depth="strong"][data-pile] > :nth-last-child(4) {
-        filter: brightness(0.82);
-    }
-
-    [data-element="stack"][data-depth="strong"][data-pile] > :nth-last-child(5) {
-        filter: brightness(0.76);
-    }
+    /* flint:blocks depth */
 
     [data-element="stack"][data-depth="none"][data-pile] > * {
         filter: none;
     }
 
-    [data-element="stack"][data-limit="2"][data-pile] {
-        padding-block: max(0px, calc(var(--fl-stack-pile-offset) * -1)) max(0px, var(--fl-stack-pile-offset));
-    }
-
-    [data-element="stack"][data-limit="2"][data-pile] > :nth-last-child(n + 3) {
-        display: none;
-    }
-
-    [data-element="stack"][data-limit="3"][data-pile] {
-        padding-block: max(0px, calc(var(--fl-stack-pile-offset) * -2)) max(0px, calc(var(--fl-stack-pile-offset) * 2));
-    }
-
-    [data-element="stack"][data-limit="3"][data-pile] > :nth-last-child(n + 4) {
-        display: none;
-    }
-
-    [data-element="stack"][data-limit="4"][data-pile] {
-        padding-block: max(0px, calc(var(--fl-stack-pile-offset) * -3)) max(0px, calc(var(--fl-stack-pile-offset) * 3));
-    }
-
-    [data-element="stack"][data-limit="4"][data-pile] > :nth-last-child(n + 5) {
-        display: none;
-    }
-
-    [data-element="stack"][data-limit="5"][data-pile] {
-        padding-block: max(0px, calc(var(--fl-stack-pile-offset) * -4)) max(0px, calc(var(--fl-stack-pile-offset) * 4));
-    }
-
-    [data-element="stack"][data-limit="5"][data-pile] > :nth-last-child(n + 6) {
-        display: none;
-    }
+    /* flint:blocks limit */
 }

@@ -9,17 +9,7 @@
         resize: vertical;
     }
 
-    [data-element="textarea"][data-resize="none"][data-textarea] > [data-part="control"] {
-        resize: none;
-    }
-
-    [data-element="textarea"][data-resize="horizontal"][data-textarea] > [data-part="control"] {
-        resize: horizontal;
-    }
-
-    [data-element="textarea"][data-resize="both"][data-textarea] > [data-part="control"] {
-        resize: both;
-    }
+    /* flint:blocks */
 
     /* `field-sizing` follows content; the row limits clamp it, and browsers without it keep the native rows height. */
     [data-element="textarea"][data-autogrow][data-textarea] > [data-part="control"] {

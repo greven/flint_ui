@@ -206,64 +206,7 @@
         animation-play-state: var(--fl-motion-loop, running);
     }
 
-    [data-element="progress"][data-size="xs"][data-progress] {
-        --fl-progress-height: 0.125rem;
-        font-size: var(--fl-font-size-xs);
-        line-height: var(--fl-line-height-xs);
-    }
-
-    [data-element="progress"][data-size="sm"][data-progress] {
-        --fl-progress-height: 0.25rem;
-        font-size: var(--fl-font-size-xs);
-        line-height: var(--fl-line-height-xs);
-    }
-
-    [data-element="progress"][data-size="md"][data-progress] {
-        --fl-progress-height: 0.5rem;
-        font-size: var(--fl-font-size-sm);
-        line-height: var(--fl-line-height-sm);
-    }
-
-    [data-element="progress"][data-size="lg"][data-progress] {
-        --fl-progress-height: 0.75rem;
-        font-size: var(--fl-font-size-sm);
-        line-height: var(--fl-line-height-sm);
-    }
-
-    [data-element="progress"][data-size="xl"][data-progress] {
-        --fl-progress-height: 1rem;
-        font-size: var(--fl-font-size-md);
-        line-height: var(--fl-line-height-md);
-    }
-
-    /* The track clips the segment, so the fill follows the track corners. */
-    [data-element="progress"][data-radius="none"][data-progress] > [data-part="track"] {
-        border-radius: 0;
-    }
-
-    [data-element="progress"][data-radius="xs"][data-progress] > [data-part="track"] {
-        border-radius: var(--fl-radius-xs);
-    }
-
-    [data-element="progress"][data-radius="sm"][data-progress] > [data-part="track"] {
-        border-radius: var(--fl-radius-sm);
-    }
-
-    [data-element="progress"][data-radius="md"][data-progress] > [data-part="track"] {
-        border-radius: var(--fl-radius-md);
-    }
-
-    [data-element="progress"][data-radius="lg"][data-progress] > [data-part="track"] {
-        border-radius: var(--fl-radius-lg);
-    }
-
-    [data-element="progress"][data-radius="xl"][data-progress] > [data-part="track"] {
-        border-radius: var(--fl-radius-xl);
-    }
-
-    [data-element="progress"][data-radius="full"][data-progress] > [data-part="track"] {
-        border-radius: var(--fl-radius-full);
-    }
+    /* flint:blocks */
 
     /* Indeterminate keyframes use logical properties, so RTL and both orientations share them. */
     [data-element="progress"][data-progress][data-state="indeterminate"][data-orientation="horizontal"]

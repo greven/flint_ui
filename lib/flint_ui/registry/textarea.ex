@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Textarea do
   @moduledoc false
 
-  alias FlintUI.Registry.{Attr, Entry, Prop, Var}
+  alias FlintUI.Registry.{Attr, Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Textarea do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add textarea",
       css: "styled/textarea.css",
+      blocks: textarea_blocks(),
       primitives: [:field],
       tokens: [:color, :radius, :font, :spacing, :control, :field, :duration, :ease],
       related: [:input, :label],
@@ -81,5 +82,23 @@ defmodule FlintUI.Registry.Textarea do
         )
       ]
     }
+  end
+
+  # The resize scale maps each value to the literal keyword; `vertical` is
+  # the root default, so it needs no rule.
+  defp textarea_blocks do
+    [
+      Block.new(
+        prop: :resize,
+        values: ~w(none horizontal both),
+        rules: [
+          %{
+            selector:
+              ~s([{marker}][data-resize="{value}"][data-textarea] > [data-part="control"]),
+            declarations: [{"resize", "{value}"}]
+          }
+        ]
+      )
+    ]
   end
 end

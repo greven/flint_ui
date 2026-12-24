@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.CloseButton do
   @moduledoc false
 
-  alias FlintUI.Registry.{Attr, Entry, Prop, Var}
+  alias FlintUI.Registry.{Attr, Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.CloseButton do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add close_button",
       css: "styled/close_button.css",
+      blocks: close_button_blocks(),
       tokens: [:color, :radius, :control, :duration, :ease],
       content_attrs: [
         Attr.new(
@@ -43,5 +44,24 @@ defmodule FlintUI.Registry.CloseButton do
         )
       ]
     }
+  end
+
+  # The size scale; there is no xs step.
+  defp close_button_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(sm md lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"]),
+            declarations: [
+              {"--fl-close-button-size", "var(--fl-control-height-{value})"},
+              {"--fl-close-button-icon-size", "var(--fl-control-icon-{value})"}
+            ]
+          }
+        ]
+      )
+    ]
   end
 end

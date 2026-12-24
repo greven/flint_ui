@@ -43,25 +43,7 @@
     }
 
     /* Size cascades to direct avatars; an inline numeric size still wins. */
-    [data-element="avatar_group"][data-size="xs"] > [data-element="avatar"] {
-        --fl-avatar-size: var(--fl-avatar-size-xs);
-    }
-
-    [data-element="avatar_group"][data-size="sm"] > [data-element="avatar"] {
-        --fl-avatar-size: var(--fl-avatar-size-sm);
-    }
-
-    [data-element="avatar_group"][data-size="md"] > [data-element="avatar"] {
-        --fl-avatar-size: var(--fl-avatar-size-md);
-    }
-
-    [data-element="avatar_group"][data-size="lg"] > [data-element="avatar"] {
-        --fl-avatar-size: var(--fl-avatar-size-lg);
-    }
-
-    [data-element="avatar_group"][data-size="xl"] > [data-element="avatar"] {
-        --fl-avatar-size: var(--fl-avatar-size-xl);
-    }
+    /* flint:blocks */
 
     /* Ring follows each avatar's radius; a later sibling paints over the seam. */
     [data-element="avatar_group"][data-ring] > [data-element="avatar"] {

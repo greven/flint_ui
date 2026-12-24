@@ -35,19 +35,5 @@
         white-space: nowrap;
     }
 
-    [data-element="known_date"][data-size="xs"][data-known_date] {
-        --_known-date-padding: var(--fl-field-padding-x-xs);
-    }
-
-    [data-element="known_date"][data-size="sm"][data-known_date] {
-        --_known-date-padding: var(--fl-field-padding-x-sm);
-    }
-
-    [data-element="known_date"][data-size="lg"][data-known_date] {
-        --_known-date-padding: var(--fl-field-padding-x-lg);
-    }
-
-    [data-element="known_date"][data-size="xl"][data-known_date] {
-        --_known-date-padding: var(--fl-field-padding-x-xl);
-    }
+    /* flint:blocks */
 }

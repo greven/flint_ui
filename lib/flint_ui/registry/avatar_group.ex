@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.AvatarGroup do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.AvatarGroup do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add avatar_group",
       css: "styled/avatar_group.css",
+      blocks: avatar_group_blocks(),
       tokens: [:avatar, :color],
       related: [:avatar],
       slots: [],
@@ -53,5 +54,21 @@ defmodule FlintUI.Registry.AvatarGroup do
         )
       ]
     }
+  end
+
+  # The size scale cascades to the direct avatars.
+  defp avatar_group_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm md lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"] > [data-element="avatar"]),
+            declarations: [{"--fl-avatar-size", "var(--fl-avatar-size-{value})"}]
+          }
+        ]
+      )
+    ]
   end
 end

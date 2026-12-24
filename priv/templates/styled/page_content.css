@@ -20,31 +20,5 @@
         font-family: var(--fl-font-sans);
     }
 
-    [data-element="page_content"][data-gap="0"] {
-        --fl-page-content-gap: 0;
-    }
-
-    [data-element="page_content"][data-gap="xs"] {
-        --fl-page-content-gap: var(--fl-spacing-xs);
-    }
-
-    [data-element="page_content"][data-gap="sm"] {
-        --fl-page-content-gap: var(--fl-spacing-sm);
-    }
-
-    [data-element="page_content"][data-gap="md"] {
-        --fl-page-content-gap: var(--fl-spacing-md);
-    }
-
-    [data-element="page_content"][data-gap="lg"] {
-        --fl-page-content-gap: var(--fl-spacing-lg);
-    }
-
-    [data-element="page_content"][data-gap="2xl"] {
-        --fl-page-content-gap: var(--fl-spacing-2xl);
-    }
-
-    [data-element="page_content"][data-gap="3xl"] {
-        --fl-page-content-gap: var(--fl-spacing-3xl);
-    }
+    /* flint:blocks */
 }

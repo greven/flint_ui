@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Badge do
   @moduledoc false
 
-  alias FlintUI.Registry.{Attr, Entry, Prop, Slot, Var}
+  alias FlintUI.Registry.{Attr, Block, Entry, Prop, Slot, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Badge do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add badge",
       css: "styled/badge.css",
+      blocks: badge_blocks(),
       tokens: [:color, :radius, :font, :spacing, :control, :badge],
       dependencies: [:icon],
       slots: [
@@ -138,5 +139,64 @@ defmodule FlintUI.Registry.Badge do
         on_text: "--fl-badge-text"
       ]
     }
+  end
+
+  # The badge size scale is a literal scale: height follows the badge height
+  # tokens, but padding, gap, font size, and icon size are per-value literals.
+  # The radius scale covers all six steps (the root default is md, but every
+  # step still gets an explicit rule).
+  defp badge_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm md lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"]),
+            declarations: [
+              {"--_badge-size", "var(--fl-badge-height-{value})"},
+              {"--_badge-padding", "calc(var(--fl-spacing) * 1.5)"},
+              {"height", "var(--_badge-size)"},
+              {"padding-inline", "var(--_badge-padding)"},
+              {"gap", "var(--fl-spacing-xs)"},
+              {"font-size", "var(--fl-control-font-size-sm)"}
+            ]
+          },
+          %{
+            selector: ~s([{marker}][data-size="{value}"] > [data-element="icon"]),
+            declarations: [{"--fl-icon-size", "1rem"}]
+          }
+        ],
+        overrides: %{
+          "xs" => [
+            {"--_badge-padding", "calc(var(--fl-spacing) * 1)"},
+            {"gap", "calc(var(--fl-spacing) * 0.75)"},
+            {"font-size", "0.625rem"},
+            {"--fl-icon-size", "0.625rem"}
+          ],
+          "sm" => [
+            {"--_badge-padding", "calc(var(--fl-spacing) * 1.25)"},
+            {"font-size", "var(--fl-control-font-size-xs)"},
+            {"--fl-icon-size", "0.75rem"}
+          ],
+          "md" => [
+            {"--_badge-padding", "calc(var(--fl-spacing) * 1.5)"},
+            {"--fl-icon-size", "0.875rem"}
+          ],
+          "lg" => [
+            {"--_badge-padding", "calc(var(--fl-spacing) * 2)"},
+            {"gap", "calc(var(--fl-spacing) * 1.25)"},
+            {"font-size", "var(--fl-control-font-size-md)"}
+          ],
+          "xl" => [
+            {"--_badge-padding", "calc(var(--fl-spacing) * 2.5)"},
+            {"gap", "calc(var(--fl-spacing) * 1.5)"},
+            {"font-size", "var(--fl-control-font-size-xl)"},
+            {"--fl-icon-size", "1.125rem"}
+          ]
+        }
+      ),
+      Block.radius("--fl-control-radius", ~w(none xs sm md lg xl))
+    ]
   end
 end

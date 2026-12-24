@@ -1,6 +1,20 @@
 @layer components {
-    /* Control primitive. Inputs: `--fl-control-color`, `-color-content`,
-     * `-text`, `-soft-text`, `-soft`, `-soft-border`, plus `--fl-control-active-*`. */
+    /* Control primitive.
+     *
+     * Architecture: variant, size, and modifier rules never set visual
+     * properties directly. Each rule assigns the `--_*` composition vars below,
+     * and the anatomy rules ([data-control], ::before, ::after) read them once.
+     * Combinations therefore compose through the custom-property cascade
+     * instead of hand-written selector chains: a rule only declares the vars
+     * it changes, and equal-specificity conflicts are avoided by construction.
+     *
+     * Public inputs (set by themes, presets, or callers):
+     *   `--fl-control-color`, `-color-content`, `-text`, `-soft-text`, `-soft`,
+     *   `-soft-border`, plus `--fl-control-active-*`, `--fl-control-surface*`,
+     *   `--fl-control-tinted*`, `--fl-control-shadow`, `--fl-control-depth`,
+     *   `--fl-control-hover-opacity`, `--fl-control-active-opacity`,
+     *   `--fl-control-press`, `--fl-tint-opacity`.
+     * Internal composition vars (`--_*` below) are private to this file. */
     [data-control] {
         --fl-control-color: var(--fl-tone, var(--fl-color-inverted));
         --fl-control-color-content: var(--fl-tone-on, var(--fl-color-text-inverted));
@@ -25,21 +39,25 @@
         position: relative;
         isolation: isolate;
         align-items: center;
-        justify-content: center;
-        gap: var(--fl-spacing-sm);
-        border: 1px solid transparent;
+        justify-content: var(--_justify, center);
+        gap: var(--_gap, var(--fl-spacing-sm));
+        border: 1px solid var(--_border, transparent);
         border-radius: var(--fl-control-radius);
-        background: transparent;
-        color: var(--fl-color-text);
+        background: var(--_fill, transparent);
+        color: var(--_fg, var(--fl-color-text));
         font-family: var(--fl-font-sans);
-        font-size: var(--fl-control-font-size-md);
+        font-size: var(--_font-size, var(--fl-control-font-size-md));
         font-weight: var(--fl-font-weight-medium);
-        line-height: var(--fl-control-line-height-md);
+        line-height: var(--_line-height, var(--fl-control-line-height-md));
+        height: var(--_height, revert);
+        padding-inline: var(--_padding-inline, revert);
+        padding-block: var(--_padding-block, revert);
+        overflow: var(--_overflow, visible);
         white-space: nowrap;
         text-decoration: none;
         touch-action: manipulation;
         cursor: pointer;
-        box-shadow: 0 0 #0000;
+        box-shadow: var(--_shadow, 0 0 #0000);
         transition:
             background-color var(--fl-duration-fast) var(--fl-ease-out),
             color var(--fl-duration-fast) var(--fl-ease-out),
@@ -64,13 +82,14 @@
         color: currentColor;
     }
 
-    /* Top-edge rim: a border masked to fade downward. */
+    /* Top-edge rim: a border masked to fade downward. Solid variants publish
+     * `--_rim`; the press rule below flattens it while active. */
     [data-control]::before {
         content: "";
         position: absolute;
         inset: 0;
         z-index: -1;
-        border: 1px solid transparent;
+        border: 1px solid var(--_rim, transparent);
         border-radius: calc(var(--fl-control-radius) - 1px);
         pointer-events: none;
         -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
@@ -80,32 +99,20 @@
             opacity var(--fl-duration-fast) var(--fl-ease-out);
     }
 
-    /* Hover/active are a `currentColor` overlay inside the border, not a fill swap. */
-    [data-control]:not(:is([data-variant="link"]:not([data-state="on"]), [data-state="on"][data-active-variant="link"]))::after {
+    /* Hover/active are a `currentColor` overlay inside the border, not a fill
+     * swap. Variants publish `--_overlay-bg` and `--_overlay-display`; link
+     * publishes `--_overlay-display: none`. */
+    [data-control]::after {
         content: "";
         position: absolute;
         inset: -1px;
         z-index: -1;
         border-radius: inherit;
-        background: currentColor;
+        display: var(--_overlay-display, block);
+        background: var(--_overlay-bg, currentColor);
         opacity: 0;
         pointer-events: none;
         transition: opacity var(--fl-duration-fast) var(--fl-ease-out);
-    }
-
-    /* Bordered variants stay clipped, in either state. */
-    [data-control]:is(
-        [data-variant="solid"]:not([data-state="on"]),
-        [data-variant="subtle"]:not([data-state="on"]),
-        [data-variant="surface"]:not([data-state="on"]),
-        [data-variant="outline"]:not([data-state="on"]),
-        [data-state="on"][data-active-variant="solid"],
-        [data-state="on"][data-active-variant="subtle"],
-        [data-state="on"][data-active-variant="surface"],
-        [data-state="on"][data-active-variant="outline"]
-    ) {
-        overflow: hidden;
-        overflow: clip;
     }
 
     [data-control]:not([data-disabled]):not([data-loading]):hover::after {
@@ -116,93 +123,26 @@
         opacity: var(--fl-control-active-opacity, 0.07);
     }
 
-    [data-control]:is([data-variant="solid"]:not([data-state="on"]), [data-state="on"][data-active-variant="solid"]) {
-        --fl-control-hover-opacity: 0.15;
-        --fl-control-active-opacity: 0.22;
-    }
-
-    [data-control]:is(
-        [data-variant="surface"]:not([data-state="on"]),
-        [data-variant="outline"]:not([data-state="on"]),
-        [data-state="on"][data-active-variant="surface"],
-        [data-state="on"][data-active-variant="outline"]
-    ) {
-        --fl-control-hover-opacity: 0.07;
-        --fl-control-active-opacity: 0.11;
-    }
-
-    [data-control]:is(
-        [data-variant="ghost"]:not([data-state="on"]),
-        [data-variant="soft"]:not([data-state="on"]),
-        [data-variant="subtle"]:not([data-state="on"]),
-        [data-state="on"][data-active-variant="ghost"],
-        [data-state="on"][data-active-variant="soft"],
-        [data-state="on"][data-active-variant="subtle"]
-    ) {
-        --fl-control-hover-opacity: 0.5;
-        --fl-control-active-opacity: 0.6;
-    }
-
-    [data-control][data-variant="ghost"]:not([data-state="on"])::after {
-        background: var(--fl-control-soft);
-    }
-
-    [data-control][data-variant="soft"]:not([data-state="on"])::after,
-    [data-control][data-variant="subtle"]:not([data-state="on"])::after {
-        background: light-dark(
-            color-mix(in oklab, var(--fl-control-soft), var(--fl-control-color) 10%),
-            color-mix(in oklab, var(--fl-control-soft), var(--fl-control-color) 25%)
-        );
-    }
-
-    [data-control][data-state="on"][data-active-variant="ghost"]::after {
-        background: var(--fl-control-active-soft);
-    }
-
-    [data-control][data-state="on"][data-active-variant="soft"]::after,
-    [data-control][data-state="on"][data-active-variant="subtle"]::after {
-        background: light-dark(
-            color-mix(in oklab, var(--fl-control-active-soft), var(--fl-control-active-color) 10%),
-            color-mix(in oklab, var(--fl-control-active-soft), var(--fl-control-active-color) 25%)
-        );
-    }
-
-    [data-control]:is([data-variant="link"]:not([data-state="on"]), [data-state="on"][data-active-variant="link"])::after {
-        display: none;
+    /* Link variants publish `--_fg-hover`; for every other variant this reads
+     * back the composed color, so hover leaves it unchanged. */
+    [data-control]:not([data-disabled]):not([data-loading]):hover {
+        color: var(--_fg-hover, var(--_fg, var(--fl-color-text)));
+        text-decoration-thickness: var(--_decoration-thickness-hover, auto);
     }
 
     [data-control]:not([data-disabled]):not([data-loading]):active {
-        transform: var(--fl-control-press, none);
+        transform: var(--_press-override, var(--fl-control-press, none));
         box-shadow: 0 0 0 0 #0000;
     }
 
-    [data-control]:is([data-variant="solid"]:not([data-state="on"]), [data-state="on"][data-active-variant="solid"]):not([data-disabled]):not(
-            [data-loading]
-        ):active::before {
-        opacity: 0;
-    }
-
-    [data-control]:is([data-variant="link"]:not([data-state="on"]), [data-state="on"][data-active-variant="link"]):active {
-        transform: none;
+    [data-control]:not([data-disabled]):not([data-loading]):active::before {
+        opacity: var(--_rim-press, 1);
     }
 
     @media (prefers-reduced-motion: reduce) {
         [data-control] {
             --fl-control-press: none;
         }
-    }
-
-    [data-control]:is([data-variant="solid"]:not([data-state="on"]), [data-state="on"][data-active-variant="solid"])::before {
-        border-color: rgb(255 255 255 / calc(16% * var(--fl-control-depth, 1)));
-    }
-
-    [data-control]:is(
-        [data-variant="solid"]:not([data-state="on"]),
-        [data-variant="subtle"]:not([data-state="on"]),
-        [data-state="on"][data-active-variant="solid"],
-        [data-state="on"][data-active-variant="subtle"]
-    ) {
-        box-shadow: var(--fl-control-shadow, 0 0 #0000);
     }
 
     /* Raised and tinted surfaces publish inherited `--fl-control-*` inputs that descendants read. */
@@ -216,23 +156,10 @@
         --fl-control-shadow: var(--fl-shadow-sm);
     }
 
-    [data-control]:is([data-variant="surface"]:not([data-state="on"]), [data-state="on"][data-active-variant="surface"]) {
-        box-shadow:
-            inset 0 -1px 0 rgb(0 0 0 / calc(7% * var(--fl-control-depth, 1))),
-            var(--fl-control-shadow, 0 0 #0000);
-    }
-
     /* Absent or explicit false `data-depth` flattens the rim and inner line only; shadows are independent. */
     [data-control]:not([data-depth]),
     [data-control][data-depth="false"] {
         --fl-control-depth: 0;
-    }
-
-    [data-control]:is([data-variant="surface"]:not([data-state="on"]), [data-state="on"][data-active-variant="surface"]):is(
-            :not([data-depth]),
-            [data-depth="false"]
-        ) {
-        box-shadow: var(--fl-control-shadow, 0 0 #0000);
     }
 
     [data-control][data-disabled] {
@@ -259,115 +186,182 @@
         --fl-control-active-text: var(--fl-color-text-highlighted);
     }
 
+    /* Variant rules, resting state. Each assigns only the composition vars it
+     * changes; the anatomy rules above render the result. */
     [data-control][data-variant="solid"]:not([data-state="on"]) {
-        background: var(--fl-control-color);
-        border-color: color-mix(in oklab, var(--fl-control-color), oklch(0% 0 0) var(--fl-border-strength-solid));
-        color: var(--fl-control-color-content);
+        --_fill: var(--fl-control-color);
+        --_border: color-mix(in oklab, var(--fl-control-color), oklch(0% 0 0) var(--fl-border-strength-solid));
+        --_fg: var(--fl-control-color-content);
+        --_shadow: var(--fl-control-shadow, 0 0 #0000);
+        --_rim: rgb(255 255 255 / calc(16% * var(--fl-control-depth, 1)));
+        --_rim-press: 0;
+        --_overflow: clip;
+        --fl-control-hover-opacity: 0.15;
+        --fl-control-active-opacity: 0.22;
     }
 
     [data-control][data-variant="soft"]:not([data-state="on"]) {
-        background: light-dark(
+        --_fill: light-dark(
             color-mix(in oklab, var(--fl-control-tinted, var(--fl-control-soft)) 70%, transparent),
             color-mix(in oklab, var(--fl-control-tinted, var(--fl-control-soft)) 60%, transparent)
         );
-        border-color: transparent;
-        color: var(--fl-control-tinted-text, var(--fl-control-soft-text));
+        --_border: transparent;
+        --_fg: var(--fl-control-tinted-text, var(--fl-control-soft-text));
+        --_overlay-bg: light-dark(
+            color-mix(in oklab, var(--fl-control-soft), var(--fl-control-color) 10%),
+            color-mix(in oklab, var(--fl-control-soft), var(--fl-control-color) 25%)
+        );
+        --fl-control-hover-opacity: 0.5;
+        --fl-control-active-opacity: 0.6;
     }
 
     [data-control][data-variant="subtle"]:not([data-state="on"]) {
-        background: color-mix(in oklab, var(--fl-control-tinted, var(--fl-control-soft)) calc(var(--fl-tint-opacity, 0.9) * 100%), transparent);
-        border-color: var(--fl-control-tinted-border, var(--fl-control-soft-border));
-        color: var(--fl-control-tinted-text, var(--fl-control-soft-text));
+        --_fill: color-mix(in oklab, var(--fl-control-tinted, var(--fl-control-soft)) calc(var(--fl-tint-opacity, 0.9) * 100%), transparent);
+        --_border: var(--fl-control-tinted-border, var(--fl-control-soft-border));
+        --_fg: var(--fl-control-tinted-text, var(--fl-control-soft-text));
+        --_shadow: var(--fl-control-shadow, 0 0 #0000);
+        --_overflow: clip;
+        --_overlay-bg: light-dark(
+            color-mix(in oklab, var(--fl-control-soft), var(--fl-control-color) 10%),
+            color-mix(in oklab, var(--fl-control-soft), var(--fl-control-color) 25%)
+        );
+        --fl-control-hover-opacity: 0.5;
+        --fl-control-active-opacity: 0.6;
     }
 
     [data-control][data-variant="surface"]:not([data-state="on"]) {
-        border-color: var(--fl-control-tinted-border, var(--fl-control-surface-border, var(--fl-control-soft-border)));
-        background: var(--fl-control-tinted, var(--fl-control-surface, color-mix(in oklab, var(--fl-color-surface) 50%, transparent)));
-        color: var(--fl-control-tinted-text, var(--fl-control-surface-text, var(--fl-control-text)));
+        --_border: var(--fl-control-tinted-border, var(--fl-control-surface-border, var(--fl-control-soft-border)));
+        --_fill: var(--fl-control-tinted, var(--fl-control-surface, color-mix(in oklab, var(--fl-color-surface) 50%, transparent)));
+        --_fg: var(--fl-control-tinted-text, var(--fl-control-surface-text, var(--fl-control-text)));
+        --_shadow:
+            inset 0 -1px 0 rgb(0 0 0 / calc(7% * var(--fl-control-depth, 1))),
+            var(--fl-control-shadow, 0 0 #0000);
+        --_overflow: clip;
+        --fl-control-hover-opacity: 0.07;
+        --fl-control-active-opacity: 0.11;
     }
 
     [data-control][data-variant="outline"]:not([data-state="on"]) {
-        border-color: var(--fl-control-color);
-        background: transparent;
-        color: var(--fl-control-text);
+        --_border: var(--fl-control-color);
+        --_fill: transparent;
+        --_fg: var(--fl-control-text);
+        --_overflow: clip;
+        --fl-control-hover-opacity: 0.07;
+        --fl-control-active-opacity: 0.11;
     }
 
     [data-control][data-variant="ghost"]:not([data-state="on"]) {
-        border-color: transparent;
-        background: transparent;
-        color: var(--fl-control-text);
+        --_border: transparent;
+        --_fill: transparent;
+        --_fg: var(--fl-control-text);
+        --_overlay-bg: var(--fl-control-soft);
+        --fl-control-hover-opacity: 0.5;
+        --fl-control-active-opacity: 0.6;
     }
 
+    /* Link is text only; sizes still set the font, but the box and block
+     * padding are dropped. */
     [data-control][data-variant="link"]:not([data-state="on"]) {
-        height: auto;
-        padding-block: 0;
-        border-color: transparent;
-        background: transparent;
-        color: var(--fl-control-text);
+        --_height: auto;
+        --_padding-block: 0;
+        --_border: transparent;
+        --_fill: transparent;
+        --_fg: var(--fl-control-text);
+        --_inset-block: 0;
+        --_overlay-display: none;
+        --_press-override: none;
+        --_fg-hover: color-mix(in oklab, var(--fl-control-text) 75%, transparent);
+        --_decoration-thickness-hover: 2px;
         text-decoration: underline;
         text-underline-offset: 4px;
-        --_inset-block: 0;
     }
 
-    [data-control][data-variant="link"]:not([data-state="on"]):not([data-disabled]):not([data-loading]):hover {
-        color: color-mix(in oklab, var(--fl-control-text) 75%, transparent);
-        text-decoration-thickness: 2px;
-    }
-
-    /* Toggled variants read the active inputs, which follow the base unless `active-color` sets them. */
+    /* Variant rules, toggled on. They read the `--fl-control-active-*` inputs,
+     * which follow the base unless `active-color` sets them. */
     [data-control][data-state="on"][data-active-variant="solid"] {
-        background: var(--fl-control-active-color, var(--fl-control-color));
-        border-color: color-mix(in oklab, var(--fl-control-active-color, var(--fl-control-color)), oklch(0% 0 0) var(--fl-border-strength-solid));
-        color: var(--fl-control-active-color-content, var(--fl-control-color-content));
+        --_fill: var(--fl-control-active-color, var(--fl-control-color));
+        --_border: color-mix(in oklab, var(--fl-control-active-color, var(--fl-control-color)), oklch(0% 0 0) var(--fl-border-strength-solid));
+        --_fg: var(--fl-control-active-color-content, var(--fl-control-color-content));
+        --_shadow: var(--fl-control-shadow, 0 0 #0000);
+        --_rim: rgb(255 255 255 / calc(16% * var(--fl-control-depth, 1)));
+        --_rim-press: 0;
+        --_overflow: clip;
+        --fl-control-hover-opacity: 0.15;
+        --fl-control-active-opacity: 0.22;
     }
 
     [data-control][data-state="on"][data-active-variant="soft"] {
-        background: light-dark(
+        --_fill: light-dark(
             color-mix(in oklab, var(--fl-control-active-soft, var(--fl-control-soft)) 70%, transparent),
             color-mix(in oklab, var(--fl-control-active-soft, var(--fl-control-soft)) 60%, transparent)
         );
-        border-color: transparent;
-        color: var(--fl-control-active-soft-text, var(--fl-control-soft-text));
+        --_border: transparent;
+        --_fg: var(--fl-control-active-soft-text, var(--fl-control-soft-text));
+        --_overlay-bg: light-dark(
+            color-mix(in oklab, var(--fl-control-active-soft), var(--fl-control-active-color) 10%),
+            color-mix(in oklab, var(--fl-control-active-soft), var(--fl-control-active-color) 25%)
+        );
+        --fl-control-hover-opacity: 0.5;
+        --fl-control-active-opacity: 0.6;
     }
 
     [data-control][data-state="on"][data-active-variant="subtle"] {
-        background: color-mix(in oklab, var(--fl-control-active-soft, var(--fl-control-soft)) calc(var(--fl-tint-opacity, 0.9) * 100%), transparent);
-        border-color: var(--fl-control-active-soft-border, var(--fl-control-soft-border));
-        color: var(--fl-control-active-soft-text, var(--fl-control-soft-text));
+        --_fill: color-mix(in oklab, var(--fl-control-active-soft, var(--fl-control-soft)) calc(var(--fl-tint-opacity, 0.9) * 100%), transparent);
+        --_border: var(--fl-control-active-soft-border, var(--fl-control-soft-border));
+        --_fg: var(--fl-control-active-soft-text, var(--fl-control-soft-text));
+        --_shadow: var(--fl-control-shadow, 0 0 #0000);
+        --_overflow: clip;
+        --_overlay-bg: light-dark(
+            color-mix(in oklab, var(--fl-control-active-soft), var(--fl-control-active-color) 10%),
+            color-mix(in oklab, var(--fl-control-active-soft), var(--fl-control-active-color) 25%)
+        );
+        --fl-control-hover-opacity: 0.5;
+        --fl-control-active-opacity: 0.6;
     }
 
     [data-control][data-state="on"][data-active-variant="surface"] {
-        border-color: var(--fl-control-active-soft-border, var(--fl-control-soft-border));
-        background: var(--fl-color-surface);
-        color: var(--fl-control-active-text, var(--fl-control-text));
+        --_border: var(--fl-control-active-soft-border, var(--fl-control-soft-border));
+        --_fill: var(--fl-color-surface);
+        --_fg: var(--fl-control-active-text, var(--fl-control-text));
+        --_shadow:
+            inset 0 -1px 0 rgb(0 0 0 / calc(7% * var(--fl-control-depth, 1))),
+            var(--fl-control-shadow, 0 0 #0000);
+        --_overflow: clip;
+        --fl-control-hover-opacity: 0.07;
+        --fl-control-active-opacity: 0.11;
     }
 
     [data-control][data-state="on"][data-active-variant="outline"] {
-        border-color: var(--fl-control-active-color, var(--fl-control-color));
-        background: transparent;
-        color: var(--fl-control-active-text, var(--fl-control-text));
+        --_border: var(--fl-control-active-color, var(--fl-control-color));
+        --_fill: transparent;
+        --_fg: var(--fl-control-active-text, var(--fl-control-text));
+        --_overflow: clip;
+        --fl-control-hover-opacity: 0.07;
+        --fl-control-active-opacity: 0.11;
     }
 
     [data-control][data-state="on"][data-active-variant="ghost"] {
-        border-color: transparent;
-        background: transparent;
-        color: var(--fl-control-active-text, var(--fl-control-text));
+        --_border: transparent;
+        --_fill: transparent;
+        --_fg: var(--fl-control-active-text, var(--fl-control-text));
+        --_overlay-bg: var(--fl-control-active-soft);
+        --fl-control-hover-opacity: 0.5;
+        --fl-control-active-opacity: 0.6;
     }
 
     [data-control][data-state="on"][data-active-variant="link"] {
-        height: auto;
-        padding-block: 0;
-        border-color: transparent;
-        background: transparent;
-        color: var(--fl-control-active-text, var(--fl-control-text));
+        --_height: auto;
+        --_padding-block: 0;
+        --_border: transparent;
+        --_fill: transparent;
+        --_fg: var(--fl-control-active-text, var(--fl-control-text));
+        --_inset-block: 0;
+        --_overlay-display: none;
+        --_press-override: none;
+        --_fg-hover: color-mix(in oklab, var(--fl-control-active-text, var(--fl-control-text)) 75%, transparent);
+        --_decoration-thickness-hover: 2px;
         text-decoration: underline;
         text-underline-offset: 4px;
-        --_inset-block: 0;
-    }
-
-    [data-control][data-state="on"][data-active-variant="link"]:not([data-disabled]):not([data-loading]):hover {
-        color: color-mix(in oklab, var(--fl-control-active-text, var(--fl-control-text)) 75%, transparent);
-        text-decoration-thickness: 2px;
     }
 
     /* A neutral active surface keeps its fill, so the border carries the state change. */
@@ -381,87 +375,14 @@
     }
 
     [data-control][data-variant="outline"]:not([data-state="on"])[data-dashed] {
-        border-color: color-mix(in oklab, var(--fl-control-color) 50%, transparent);
+        --_border: color-mix(in oklab, var(--fl-control-color) 50%, transparent);
     }
 
     [data-control][data-state="on"][data-active-variant="outline"][data-dashed] {
-        border-color: color-mix(in oklab, var(--fl-control-active-color, var(--fl-control-color)) 50%, transparent);
+        --_border: color-mix(in oklab, var(--fl-control-active-color, var(--fl-control-color)) 50%, transparent);
     }
 
-    [data-control][data-size="xs"] {
-        --fl-icon-size: var(--fl-control-icon-xs);
-        height: var(--fl-control-height-xs);
-        padding-inline: var(--fl-control-padding-x-xs);
-        gap: var(--fl-control-gap-xs);
-        font-size: var(--fl-control-font-size-xs);
-        line-height: var(--fl-control-line-height-xs);
-        --_inset-inline: calc(-1 * (var(--fl-control-padding-x-xs) + 1px));
-        --_inset-block: calc(-1 * ((var(--fl-control-height-xs) - var(--fl-control-line-height-xs)) / 2));
-    }
-
-    [data-control][data-size="sm"] {
-        --fl-icon-size: var(--fl-control-icon-sm);
-        height: var(--fl-control-height-sm);
-        padding-inline: var(--fl-control-padding-x-sm);
-        gap: var(--fl-control-gap-sm);
-        font-size: var(--fl-control-font-size-sm);
-        line-height: var(--fl-control-line-height-sm);
-        --_inset-inline: calc(-1 * (var(--fl-control-padding-x-sm) + 1px));
-        --_inset-block: calc(-1 * ((var(--fl-control-height-sm) - var(--fl-control-line-height-sm)) / 2));
-    }
-
-    [data-control][data-size="md"] {
-        --fl-icon-size: var(--fl-control-icon-md);
-        height: var(--fl-control-height-md);
-        padding-inline: var(--fl-control-padding-x-md);
-        gap: var(--fl-control-gap-md);
-        font-size: var(--fl-control-font-size-md);
-        line-height: var(--fl-control-line-height-md);
-        --_inset-inline: calc(-1 * (var(--fl-control-padding-x-md) + 1px));
-        --_inset-block: calc(-1 * ((var(--fl-control-height-md) - var(--fl-control-line-height-md)) / 2));
-    }
-
-    [data-control][data-size="lg"] {
-        --fl-icon-size: var(--fl-control-icon-lg);
-        height: var(--fl-control-height-lg);
-        padding-inline: var(--fl-control-padding-x-lg);
-        gap: var(--fl-control-gap-lg);
-        font-size: var(--fl-control-font-size-lg);
-        line-height: var(--fl-control-line-height-lg);
-        --_inset-inline: calc(-1 * (var(--fl-control-padding-x-lg) + 1px));
-        --_inset-block: calc(-1 * ((var(--fl-control-height-lg) - var(--fl-control-line-height-lg)) / 2));
-    }
-
-    [data-control][data-size="xl"] {
-        --fl-icon-size: var(--fl-control-icon-xl);
-        height: var(--fl-control-height-xl);
-        padding-inline: var(--fl-control-padding-x-xl);
-        gap: var(--fl-control-gap-xl);
-        font-size: var(--fl-control-font-size-xl);
-        line-height: var(--fl-control-line-height-xl);
-        --_inset-inline: calc(-1 * (var(--fl-control-padding-x-xl) + 1px));
-        --_inset-block: calc(-1 * ((var(--fl-control-height-xl) - var(--fl-control-line-height-xl)) / 2));
-    }
-
-    [data-control][data-radius="none"] {
-        --fl-control-radius: 0;
-    }
-
-    [data-control][data-radius="xs"] {
-        --fl-control-radius: var(--fl-radius-xs);
-    }
-
-    [data-control][data-radius="sm"] {
-        --fl-control-radius: var(--fl-radius-sm);
-    }
-
-    [data-control][data-radius="lg"] {
-        --fl-control-radius: var(--fl-radius-lg);
-    }
-
-    [data-control][data-radius="xl"] {
-        --fl-control-radius: var(--fl-radius-xl);
-    }
+    /* flint:blocks */
 
     /* Pill: full radius; the control keeps its height and padding. */
     [data-control][data-pill] {
@@ -476,20 +397,22 @@
 
     /* `justify` only shows when the control is wider than its content. */
     [data-control][data-justify="start"] {
-        justify-content: flex-start;
+        --_justify: flex-start;
     }
 
     [data-control][data-justify="end"] {
-        justify-content: flex-end;
+        --_justify: flex-end;
     }
 
     [data-control][data-justify="between"] {
-        justify-content: space-between;
+        --_justify: space-between;
     }
 
-    [data-control][data-square]:not(:is([data-variant="link"]:not([data-state="on"]), [data-state="on"][data-active-variant="link"])) {
+    [data-control][data-square]:not(
+            :is([data-variant="link"]:not([data-state="on"]), [data-state="on"][data-active-variant="link"])
+        ) {
         aspect-ratio: 1;
-        padding-inline: 0;
+        --_padding-inline: 0;
     }
 
     /* Inset pulls the box over its hit-area padding so content lines up. */
@@ -524,50 +447,12 @@
         margin-inline-end: var(--_inset-inline);
     }
 
-    /* Square controls inset by the free space around the icon instead of the inline padding. */
+    /* Square controls inset by the free space around the icon instead of the
+     * inline padding; the per-size formula lives in the size rules above. */
     [data-control][data-inset][data-square]:not(
             :is([data-variant="link"]:not([data-state="on"]), [data-state="on"][data-active-variant="link"])
-        )[data-size="xs"] {
-        --_inset-inline: calc(-1 * ((var(--fl-control-height-xs) - var(--fl-control-icon-xs)) / 2));
+        ) {
+        --_inset-inline: var(--_inset-square-inline, 0px);
         --_inset-block: var(--_inset-inline);
-    }
-
-    [data-control][data-inset][data-square]:not(
-            :is([data-variant="link"]:not([data-state="on"]), [data-state="on"][data-active-variant="link"])
-        )[data-size="sm"] {
-        --_inset-inline: calc(-1 * ((var(--fl-control-height-sm) - var(--fl-control-icon-sm)) / 2));
-        --_inset-block: var(--_inset-inline);
-    }
-
-    [data-control][data-inset][data-square]:not(
-            :is([data-variant="link"]:not([data-state="on"]), [data-state="on"][data-active-variant="link"])
-        )[data-size="md"] {
-        --_inset-inline: calc(-1 * ((var(--fl-control-height-md) - var(--fl-control-icon-md)) / 2));
-        --_inset-block: var(--_inset-inline);
-    }
-
-    [data-control][data-inset][data-square]:not(
-            :is([data-variant="link"]:not([data-state="on"]), [data-state="on"][data-active-variant="link"])
-        )[data-size="lg"] {
-        --_inset-inline: calc(-1 * ((var(--fl-control-height-lg) - var(--fl-control-icon-lg)) / 2));
-        --_inset-block: var(--_inset-inline);
-    }
-
-    [data-control][data-inset][data-square]:not(
-            :is([data-variant="link"]:not([data-state="on"]), [data-state="on"][data-active-variant="link"])
-        )[data-size="xl"] {
-        --_inset-inline: calc(-1 * ((var(--fl-control-height-xl) - var(--fl-control-icon-xl)) / 2));
-        --_inset-block: var(--_inset-inline);
-    }
-
-    /* Link is text only; sizes still set the font, but the box and block padding are dropped. */
-    [data-control]:is([data-variant="link"]:not([data-state="on"]), [data-state="on"][data-active-variant="link"]) {
-        height: auto;
-        padding-block: 0;
-        border-color: transparent;
-        background: transparent;
-        text-decoration: underline;
-        text-underline-offset: 4px;
-        --_inset-block: 0;
     }
 }

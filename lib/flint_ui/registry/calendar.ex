@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Calendar do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop}
+  alias FlintUI.Registry.{Block, Entry, Prop}
 
   def entry do
     %Entry{
@@ -10,6 +10,10 @@ defmodule FlintUI.Registry.Calendar do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add calendar",
       css: "styled/calendar.css",
+      blocks: [
+        Block.calendar_size(),
+        Block.radius("--_fl-calendar-cell-radius", ~w(none xs sm md lg xl))
+      ],
       tokens: [:color, :radius, :font, :spacing, :control, :duration, :ease],
       related: [:date_picker],
       props: [

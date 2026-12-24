@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Stack do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Stack do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add stack",
       css: "styled/stack.css",
+      blocks: stack_blocks(),
       tokens: [:spacing],
       slots: [],
       props: [
@@ -107,5 +108,140 @@ defmodule FlintUI.Registry.Stack do
         )
       ]
     }
+  end
+
+  # The align, gap, justify, and pile-shrink scales; each literal mapping
+  # keeps its first value as the template row.
+  defp stack_blocks do
+    [
+      Block.new(
+        prop: :align,
+        values: ~w(start center end baseline),
+        label: "align",
+        rules: [
+          %{
+            selector: ~s([{marker}][data-align="{value}"]),
+            declarations: [{"--fl-stack-align", "flex-start"}]
+          }
+        ],
+        overrides: %{
+          "center" => [{"--fl-stack-align", "center"}],
+          "end" => [{"--fl-stack-align", "flex-end"}],
+          "baseline" => [{"--fl-stack-align", "baseline"}]
+        }
+      ),
+      Block.gap_scale("--fl-stack-gap", ~w(0 xs sm lg xl 2xl 3xl), label: "gap"),
+      Block.new(
+        prop: :justify,
+        values: ~w(center end between around evenly),
+        label: "justify",
+        rules: [
+          %{
+            selector: ~s([{marker}][data-justify="{value}"]),
+            declarations: [{"--fl-stack-justify", "center"}]
+          }
+        ],
+        overrides: %{
+          "end" => [{"--fl-stack-justify", "flex-end"}],
+          "between" => [{"--fl-stack-justify", "space-between"}],
+          "around" => [{"--fl-stack-justify", "space-around"}],
+          "evenly" => [{"--fl-stack-justify", "space-evenly"}]
+        }
+      ),
+      Block.new(
+        prop: :shrink,
+        values: ~w(none md lg),
+        label: "shrink",
+        rules: [
+          %{
+            selector: ~s([{marker}][data-shrink="{value}"][data-pile]),
+            declarations: [{"--fl-stack-pile-shrink", "0"}]
+          }
+        ],
+        overrides: %{
+          "md" => [{"--fl-stack-pile-shrink", "0.05"}],
+          "lg" => [{"--fl-stack-pile-shrink", "0.08"}]
+        }
+      ),
+      # The pile position scale steps the translate and scale multipliers;
+      # the first position uses the bare forms instead of a * 1 calc.
+      Block.new(
+        prop: :position,
+        values: ~w(2 3 4 5),
+        label: "pile",
+        rules: [
+          %{
+            selector: ~s|[{marker}][data-pile][data-stack] > :nth-last-child({value})|,
+            declarations: [
+              {"translate", "0 calc(var(--fl-stack-pile-offset) * {value-1})"},
+              {"scale", "calc(1 - var(--fl-stack-pile-shrink) * {value-1}) 1"}
+            ]
+          }
+        ],
+        overrides: %{
+          "2" => [
+            {"translate", "0 var(--fl-stack-pile-offset)"},
+            {"scale", "calc(1 - var(--fl-stack-pile-shrink)) 1"}
+          ]
+        }
+      ),
+      # The depth scale shades each position per depth; the template row is
+      # soft and strong overrides each position. The `none` rule stays
+      # hand-written below the marker.
+      Block.new(
+        prop: :depth,
+        values: ~w(soft strong),
+        label: "depth",
+        rules: [
+          %{
+            selector: ~s|[{marker}][data-depth="{value}"][data-pile] > :nth-last-child(2)|,
+            declarations: [{"filter", "brightness(0.96)"}],
+            overrides: %{"strong" => [{"filter", "brightness(0.94)"}]}
+          },
+          %{
+            selector: ~s|[{marker}][data-depth="{value}"][data-pile] > :nth-last-child(3)|,
+            declarations: [{"filter", "brightness(0.93)"}],
+            overrides: %{"strong" => [{"filter", "brightness(0.88)"}]}
+          },
+          %{
+            selector: ~s|[{marker}][data-depth="{value}"][data-pile] > :nth-last-child(4)|,
+            declarations: [{"filter", "brightness(0.9)"}],
+            overrides: %{"strong" => [{"filter", "brightness(0.82)"}]}
+          },
+          %{
+            selector: ~s|[{marker}][data-depth="{value}"][data-pile] > :nth-last-child(5)|,
+            declarations: [{"filter", "brightness(0.87)"}],
+            overrides: %{"strong" => [{"filter", "brightness(0.76)"}]}
+          }
+        ]
+      ),
+      # The limit scale clamps the pile with arithmetic on the limit value;
+      # the first step uses the bare offset instead of a * 1 calc.
+      Block.new(
+        prop: :limit,
+        values: ~w(2 3 4 5),
+        label: "limit",
+        rules: [
+          %{
+            selector: ~s([{marker}][data-limit="{value}"][data-pile]),
+            declarations: [
+              {"padding-block",
+               "max(0px, calc(var(--fl-stack-pile-offset) * -{value-1})) max(0px, calc(var(--fl-stack-pile-offset) * {value-1}))"}
+            ]
+          },
+          %{
+            selector:
+              ~s|[{marker}][data-limit="{value}"][data-pile] > :nth-last-child(n + {value+1})|,
+            declarations: [{"display", "none"}]
+          }
+        ],
+        overrides: %{
+          "2" => [
+            {"padding-block",
+             "max(0px, calc(var(--fl-stack-pile-offset) * -1)) max(0px, var(--fl-stack-pile-offset))"}
+          ]
+        }
+      )
+    ]
   end
 end

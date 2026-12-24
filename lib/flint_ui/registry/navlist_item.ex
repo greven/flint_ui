@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.NavlistItem do
   @moduledoc false
 
-  alias FlintUI.Registry.{Attr, Entry, Slot}
+  alias FlintUI.Registry.{Attr, Block, Entry, Slot}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.NavlistItem do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add navlist_item",
       css: "styled/navlist_item.css",
+      blocks: navlist_item_blocks(),
       tokens: [:color, :font, :spacing, :radius, :duration, :ease, :control],
       related: [:navlist],
       dependencies: [:icon],
@@ -47,5 +48,44 @@ defmodule FlintUI.Registry.NavlistItem do
         )
       ]
     }
+  end
+
+  # The row scale keys off the parent navlist's size; the sm row is the
+  # template and lg overrides every declaration.
+  defp navlist_item_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(sm lg),
+        rules: [
+          %{
+            selector:
+              ~s([data-element="navlist"][data-size="{value}"] [{marker}][data-navlist_item] > [data-part="content"]),
+            declarations: [
+              {"min-block-size", "var(--fl-control-height-sm)"},
+              {"gap", "var(--fl-control-gap-xs)"},
+              {"padding", "var(--fl-spacing-xs) var(--fl-spacing-sm)"},
+              {"font-size", "var(--fl-control-font-size-xs)"},
+              {"line-height", "var(--fl-control-line-height-xs)"}
+            ]
+          },
+          %{
+            selector:
+              ~s([data-element="navlist"][data-size="{value}"] [{marker}][data-navlist_item] [data-element="icon"]),
+            declarations: [{"--fl-icon-size", "var(--fl-control-icon-xs)"}]
+          }
+        ],
+        overrides: %{
+          "lg" => [
+            {"min-block-size", "2.75rem"},
+            {"gap", "var(--fl-control-gap-lg)"},
+            {"padding", "var(--fl-spacing-sm) var(--fl-spacing-md)"},
+            {"font-size", "var(--fl-font-size-md)"},
+            {"line-height", "var(--fl-line-height-md)"},
+            {"--fl-icon-size", "var(--fl-control-icon-xl)"}
+          ]
+        }
+      )
+    ]
   end
 end

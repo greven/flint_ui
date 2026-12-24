@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Card do
   @moduledoc false
 
-  alias FlintUI.Registry.{Attr, Entry, Prop, Var}
+  alias FlintUI.Registry.{Attr, Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Card do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add card",
       css: "styled/card.css",
+      blocks: card_blocks(),
       tokens: [:color, :radius, :font, :shadow, :elevation, :spacing],
       primitives: [:elevation],
       slots: [],
@@ -128,5 +129,27 @@ defmodule FlintUI.Registry.Card do
         )
       ]
     }
+  end
+
+  # The spacing scale is a literal multiplier of the base spacing unit.
+  defp card_blocks do
+    [
+      Block.new(
+        prop: :spacing,
+        values: ~w(xs sm md lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-spacing="{value}"]),
+            declarations: [{"--fl-card-spacing", "calc(var(--fl-spacing) * 6)"}]
+          }
+        ],
+        overrides: %{
+          "xs" => [{"--fl-card-spacing", "calc(var(--fl-spacing) * 3.5)"}],
+          "sm" => [{"--fl-card-spacing", "calc(var(--fl-spacing) * 5)"}],
+          "lg" => [{"--fl-card-spacing", "calc(var(--fl-spacing) * 7)"}],
+          "xl" => [{"--fl-card-spacing", "calc(var(--fl-spacing) * 8)"}]
+        }
+      )
+    ]
   end
 end

@@ -14,7 +14,7 @@ defmodule FlintUI.Registry do
   and the docs read from here too — the styled API has a single source of truth.
   """
 
-  alias FlintUI.Registry.{Entry, Primitive, Var}
+  alias FlintUI.Registry.{Block, Entry, Primitive, Var}
 
   @primitives [
     %Primitive{
@@ -38,6 +38,7 @@ defmodule FlintUI.Registry do
         :active_variant,
         :active_color
       ],
+      blocks: [Block.control_size(), Block.radius()],
       vars: [
         Var.new(
           name: "--fl-control-color",
@@ -148,6 +149,7 @@ defmodule FlintUI.Registry do
       doc:
         "Shared box chrome, variants, sizing, states, label layout, and supporting typography for text-entry fields.",
       props: [:variant, :size, :radius],
+      blocks: [Block.field_size(), Block.radius()],
       vars: [
         Var.new(
           name: "--fl-field-surface",
@@ -185,6 +187,68 @@ defmodule FlintUI.Registry do
       marker: "data-typography",
       doc: "Shared type scale, ink tiers, weight, and alignment for text components.",
       props: [:size, :color, :weight, :align],
+      blocks: [
+        Block.new(
+          prop: :size,
+          values: ~w(xs sm md lg xl 2xl 3xl 4xl 5xl 6xl),
+          label: "size",
+          rules: [
+            %{
+              selector: ~s([{marker}][data-size="{value}"]),
+              declarations: [
+                {"font-size", "var(--fl-font-size-{value})"},
+                {"line-height", "var(--fl-line-height-{value})"},
+                {"letter-spacing", "var(--fl-font-tracking-tight)"}
+              ]
+            }
+          ],
+          overrides: %{
+            "xs" => [{"letter-spacing", nil}],
+            "sm" => [{"letter-spacing", nil}],
+            "md" => [{"letter-spacing", nil}],
+            "lg" => [{"letter-spacing", nil}],
+            "xl" => [{"letter-spacing", nil}],
+            "2xl" => [{"letter-spacing", nil}],
+            "3xl" => [{"letter-spacing", nil}],
+            "5xl" => [{"letter-spacing", "var(--fl-font-tracking-tighter)"}],
+            "6xl" => [{"letter-spacing", "var(--fl-font-tracking-tighter)"}]
+          }
+        ),
+        Block.new(
+          prop: :color,
+          values: ~w(default highlighted toned muted dimmed inverted),
+          label: "color",
+          rules: [
+            %{
+              selector: ~s([{marker}][data-color="{value}"]),
+              declarations: [{"--fl-typography-color", "var(--fl-color-text-{value})"}]
+            }
+          ],
+          overrides: %{"default" => [{"--fl-typography-color", "var(--fl-color-text)"}]}
+        ),
+        Block.new(
+          prop: :weight,
+          values: ~w(thin extralight light normal medium semibold bold extrabold black),
+          label: "weight",
+          rules: [
+            %{
+              selector: ~s([{marker}][data-weight="{value}"]),
+              declarations: [{"font-weight", "var(--fl-font-weight-{value})"}]
+            }
+          ]
+        ),
+        Block.new(
+          prop: :align,
+          values: ~w(start center end justify),
+          label: "align",
+          rules: [
+            %{
+              selector: ~s([{marker}][data-align="{value}"]),
+              declarations: [{"text-align", "{value}"}]
+            }
+          ]
+        )
+      ],
       vars: [
         Var.new(
           name: "--fl-typography-color",

@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Indicator do
   @moduledoc false
 
-  alias FlintUI.Registry.{Attr, Entry, Prop, Var}
+  alias FlintUI.Registry.{Attr, Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Indicator do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add indicator",
       css: "styled/indicator.css",
+      blocks: indicator_blocks(),
       tokens: [:color],
       dependencies: [:badge],
       props: [
@@ -117,5 +118,27 @@ defmodule FlintUI.Registry.Indicator do
         on_text: "--fl-badge-text"
       ]
     }
+  end
+
+  # The dot scale is a literal pixel scale on the nested badge.
+  defp indicator_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm md lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}] [data-element="badge"][data-dot][data-size="{value}"]),
+            declarations: [{"--_indicator-dot-scale", "12px"}]
+          }
+        ],
+        overrides: %{
+          "xs" => [{"--_indicator-dot-scale", "6px"}],
+          "sm" => [{"--_indicator-dot-scale", "8px"}],
+          "lg" => [{"--_indicator-dot-scale", "16px"}],
+          "xl" => [{"--_indicator-dot-scale", "18px"}]
+        }
+      )
+    ]
   end
 end

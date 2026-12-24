@@ -77,37 +77,7 @@
         --fl-focus-border-color: var(--fl-focus-color-danger);
     }
 
-    [data-element="date_picker"][data-size="xs"] > [data-part="row"] > :is([data-part="outer_prefix"], [data-part="outer_suffix"]) {
-        --_fl-date-picker-addon-padding: var(--fl-field-padding-x-xs);
-
-        min-block-size: var(--fl-control-height-xs);
-        font-size: var(--fl-control-font-size-xs);
-        line-height: var(--fl-control-line-height-xs);
-    }
-
-    [data-element="date_picker"][data-size="sm"] > [data-part="row"] > :is([data-part="outer_prefix"], [data-part="outer_suffix"]) {
-        --_fl-date-picker-addon-padding: var(--fl-field-padding-x-sm);
-
-        min-block-size: var(--fl-control-height-sm);
-        font-size: var(--fl-control-font-size-sm);
-        line-height: var(--fl-control-line-height-sm);
-    }
-
-    [data-element="date_picker"][data-size="lg"] > [data-part="row"] > :is([data-part="outer_prefix"], [data-part="outer_suffix"]) {
-        --_fl-date-picker-addon-padding: var(--fl-field-padding-x-lg);
-
-        min-block-size: var(--fl-control-height-lg);
-        font-size: var(--fl-control-font-size-lg);
-        line-height: var(--fl-control-line-height-lg);
-    }
-
-    [data-element="date_picker"][data-size="xl"] > [data-part="row"] > :is([data-part="outer_prefix"], [data-part="outer_suffix"]) {
-        --_fl-date-picker-addon-padding: var(--fl-field-padding-x-xl);
-
-        min-block-size: var(--fl-control-height-xl);
-        font-size: var(--fl-control-font-size-xl);
-        line-height: var(--fl-control-line-height-xl);
-    }
+    /* flint:blocks addons */
 
     [data-element="date_picker"] > [data-part="row"] > [data-part="control"] > [data-part="trigger"] {
         box-sizing: border-box;
@@ -376,38 +346,7 @@
 
     /* Scale the nested grid with the field size. The field primitive owns the
      * trigger scale; these variables are the bridge into the calendar. */
-    [data-element="date_picker"][data-size="xs"] [data-element="calendar"] {
-        --_fl-calendar-cell: var(--fl-control-height-xs);
-        --_fl-calendar-font-size: var(--fl-font-size-xs);
-        --_fl-calendar-line-height: var(--fl-line-height-xs);
-        --_fl-calendar-weekday-size: calc(var(--fl-font-size-xs) * 0.9);
-    }
-
-    [data-element="date_picker"][data-size="sm"] [data-element="calendar"] {
-        --_fl-calendar-cell: var(--fl-control-height-sm);
-        --_fl-calendar-font-size: var(--fl-font-size-sm);
-        --_fl-calendar-line-height: var(--fl-line-height-sm);
-    }
-
-    [data-element="date_picker"][data-size="md"] [data-element="calendar"] {
-        --_fl-calendar-cell: var(--fl-control-height-md);
-        --_fl-calendar-font-size: var(--fl-font-size-sm);
-        --_fl-calendar-line-height: var(--fl-line-height-sm);
-    }
-
-    [data-element="date_picker"][data-size="lg"] [data-element="calendar"] {
-        --_fl-calendar-cell: var(--fl-control-height-lg);
-        --_fl-calendar-font-size: var(--fl-font-size-md);
-        --_fl-calendar-line-height: var(--fl-line-height-md);
-        --_fl-calendar-weekday-size: var(--fl-font-size-sm);
-    }
-
-    [data-element="date_picker"][data-size="xl"] [data-element="calendar"] {
-        --_fl-calendar-cell: var(--fl-control-height-xl);
-        --_fl-calendar-font-size: var(--fl-font-size-lg);
-        --_fl-calendar-line-height: var(--fl-line-height-lg);
-        --_fl-calendar-weekday-size: var(--fl-font-size-sm);
-    }
+    /* flint:blocks calendar */
 
     [data-element="date_picker"][data-disabled] > [data-part="row"] > [data-part="control"],
     [data-element="date_picker"][data-disabled] > [data-part="row"] > [data-part="control"] > [data-part="trigger"] {

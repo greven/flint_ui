@@ -97,56 +97,10 @@
         color: var(--fl-color-text-muted);
     }
 
-    [data-element="progress_ring"][data-size="xs"][data-progress_ring] {
-        --fl-progress-ring-size: 2.5rem;
-        font-size: var(--fl-font-size-xs);
-        line-height: var(--fl-line-height-xs);
-    }
-
-    [data-element="progress_ring"][data-size="sm"][data-progress_ring] {
-        --fl-progress-ring-size: 3rem;
-        font-size: var(--fl-font-size-xs);
-        line-height: var(--fl-line-height-xs);
-    }
-
-    [data-element="progress_ring"][data-size="md"][data-progress_ring] {
-        --fl-progress-ring-size: 4rem;
-        font-size: var(--fl-font-size-sm);
-        line-height: var(--fl-line-height-sm);
-    }
-
-    [data-element="progress_ring"][data-size="lg"][data-progress_ring] {
-        --fl-progress-ring-size: 6rem;
-        font-size: var(--fl-font-size-md);
-        line-height: var(--fl-line-height-md);
-    }
-
-    [data-element="progress_ring"][data-size="xl"][data-progress_ring] {
-        --fl-progress-ring-size: 8rem;
-        font-size: var(--fl-font-size-xl);
-        line-height: var(--fl-line-height-xl);
-    }
+    /* flint:blocks size */
 
     /* Thickness is a share of the 100-unit drawing space, so it scales with the diameter. */
-    [data-element="progress_ring"][data-thickness="xs"][data-progress_ring] {
-        --fl-progress-ring-thickness: 3;
-    }
-
-    [data-element="progress_ring"][data-thickness="sm"][data-progress_ring] {
-        --fl-progress-ring-thickness: 4;
-    }
-
-    [data-element="progress_ring"][data-thickness="md"][data-progress_ring] {
-        --fl-progress-ring-thickness: 6;
-    }
-
-    [data-element="progress_ring"][data-thickness="lg"][data-progress_ring] {
-        --fl-progress-ring-thickness: 8;
-    }
-
-    [data-element="progress_ring"][data-thickness="xl"][data-progress_ring] {
-        --fl-progress-ring-thickness: 10;
-    }
+    /* flint:blocks thickness */
 
     /* `spin` keeps a fixed arc; `sweep` morphs the dash as it turns. */
     [data-element="progress_ring"][data-progress_ring][data-state="indeterminate"]

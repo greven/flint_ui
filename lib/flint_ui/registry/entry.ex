@@ -92,7 +92,8 @@ defmodule FlintUI.Registry.Entry do
             active_color: nil,
             related: [],
             dependencies: [],
-            primitives: []
+            primitives: [],
+            blocks: []
 
   @doc """
   Returns the extra attribute with the given name, or `nil`.

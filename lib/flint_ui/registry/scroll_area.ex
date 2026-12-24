@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.ScrollArea do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.ScrollArea do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add scroll_area",
       css: "styled/scroll_area.css",
+      blocks: scroll_area_blocks(),
       tokens: [:color, :radius, :spacing, :duration, :ease],
       dependencies: [],
       slots: [],
@@ -75,5 +76,27 @@ defmodule FlintUI.Registry.ScrollArea do
       ],
       color_vars: [fill: "--fl-scroll-area-thumb"]
     }
+  end
+
+  # The size scale is a literal pixel scale, not token-composed.
+  defp scroll_area_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm md lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"]),
+            declarations: [{"--fl-scroll-area-size", "8px"}]
+          }
+        ],
+        overrides: %{
+          "xs" => [{"--fl-scroll-area-size", "4px"}],
+          "sm" => [{"--fl-scroll-area-size", "6px"}],
+          "lg" => [{"--fl-scroll-area-size", "10px"}],
+          "xl" => [{"--fl-scroll-area-size", "12px"}]
+        }
+      )
+    ]
   end
 end

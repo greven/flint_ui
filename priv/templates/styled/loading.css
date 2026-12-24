@@ -5,20 +5,7 @@
         color: currentColor;
     }
 
-    [data-element="loading"][data-size="sm"] {
-        width: 1rem;
-        height: 1rem;
-    }
-
-    [data-element="loading"][data-size="md"] {
-        width: 1.5rem;
-        height: 1.5rem;
-    }
-
-    [data-element="loading"][data-size="lg"] {
-        width: 2rem;
-        height: 2rem;
-    }
+    /* flint:blocks */
 
     /* A color hook resolves the fill; without it the loader follows `currentColor`. */
     [data-element="loading"][data-color] {

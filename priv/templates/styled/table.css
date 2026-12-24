@@ -507,23 +507,7 @@
         border-radius: var(--fl-radius-sm);
     }
 
-    [data-element="table"][data-size="sm"] {
-        --fl-table-padding-inline: var(--fl-spacing-sm);
-        --fl-table-padding-block: var(--fl-spacing-xs);
-        font-size: var(--fl-font-size-xs);
-    }
-
-    [data-element="table"][data-size="md"] {
-        --fl-table-padding-inline: var(--fl-spacing-md);
-        --fl-table-padding-block: var(--fl-spacing-sm);
-        font-size: var(--fl-font-size-sm);
-    }
-
-    [data-element="table"][data-size="lg"] {
-        --fl-table-padding-inline: var(--fl-spacing-lg);
-        --fl-table-padding-block: var(--fl-spacing-md);
-        font-size: var(--fl-font-size-md);
-    }
+    /* flint:blocks */
 
     /* Stacked mode: a container query keyed to the table root's own width. */
     [data-element="table"][data-stack] {

@@ -16,29 +16,7 @@
         color: var(--fl-tone-text, var(--fl-tone-text));
     }
 
-    [data-element="number"][data-size="sm"] {
-        --fl-number-font-size: var(--fl-font-size-sm);
-    }
-
-    [data-element="number"][data-size="lg"] {
-        --fl-number-font-size: var(--fl-font-size-lg);
-    }
-
-    [data-element="number"][data-size="xl"] {
-        --fl-number-font-size: var(--fl-font-size-xl);
-    }
-
-    [data-element="number"][data-size="2xl"] {
-        --fl-number-font-size: var(--fl-font-size-2xl);
-    }
-
-    [data-element="number"][data-size="3xl"] {
-        --fl-number-font-size: var(--fl-font-size-3xl);
-    }
-
-    [data-element="number"][data-size="4xl"] {
-        --fl-number-font-size: var(--fl-font-size-4xl);
-    }
+    /* flint:blocks */
 
     /* The visual layer only appears once the hook marks the root `data-animated`. */
     [data-element="number"] > [data-part="visual"] {

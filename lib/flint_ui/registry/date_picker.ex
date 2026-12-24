@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.DatePicker do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop}
+  alias FlintUI.Registry.{Block, Entry, Prop}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.DatePicker do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add date_picker",
       css: "styled/date_picker.css",
+      blocks: date_picker_blocks(),
       primitives: [:field],
       tokens: [:color, :radius, :font, :spacing, :control, :field, :duration, :ease],
       related: [:calendar, :known_date],
@@ -40,5 +41,33 @@ defmodule FlintUI.Registry.DatePicker do
         )
       ]
     }
+  end
+
+  # The addon scale composes the field and control tokens; the calendar
+  # bridge reuses the shared calendar size scale against the nested grid.
+  defp date_picker_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm lg xl),
+        label: "addons",
+        rules: [
+          %{
+            selector:
+              ~s|[{marker}][data-size="{value}"] > [data-part="row"] > :is([data-part="outer_prefix"], [data-part="outer_suffix"])|,
+            declarations: [
+              {"--_fl-date-picker-addon-padding", "var(--fl-field-padding-x-{value})"},
+              {"min-block-size", "var(--fl-control-height-{value})"},
+              {"font-size", "var(--fl-control-font-size-{value})"},
+              {"line-height", "var(--fl-control-line-height-{value})"}
+            ]
+          }
+        ]
+      ),
+      Block.calendar_size(
+        selector: ~s([{marker}][data-size="{value}"] [data-element="calendar"]),
+        label: "calendar"
+      )
+    ]
   end
 end

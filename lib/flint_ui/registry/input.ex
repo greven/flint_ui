@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Input do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Input do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add input",
       css: "styled/input.css",
+      blocks: input_blocks(),
       primitives: [:field],
       tokens: [:color, :radius, :font, :spacing, :control, :field, :duration, :ease],
       related: [:textarea],
@@ -54,5 +55,44 @@ defmodule FlintUI.Registry.Input do
         )
       ]
     }
+  end
+
+  # The size scale (xs, sm, lg, xl — md is the root default): the root field
+  # padding and clear-button size, the outer addon chrome, and the checkbox-type
+  # indicator all iterate the same values.
+  defp input_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"][data-input]),
+            declarations: [
+              {"--_input-field-padding", "var(--fl-field-padding-x-{value})"},
+              {"--_input-clear-size", "var(--fl-control-icon-{value})"}
+            ]
+          },
+          %{
+            selector:
+              ~s|[{marker}][data-size="{value}"][data-input] > [data-part="row"] > :is([data-part="outer_prefix"], [data-part="outer_suffix"])|,
+            declarations: [
+              {"--_input-addon-padding", "var(--fl-field-padding-x-{value})"},
+              {"min-block-size", "var(--fl-control-height-{value})"},
+              {"font-size", "var(--fl-control-font-size-{value})"},
+              {"line-height", "var(--fl-control-line-height-{value})"}
+            ]
+          },
+          %{
+            selector:
+              ~s([{marker}][data-size="{value}"][data-input][data-type="checkbox"] [data-part="indicator"]),
+            declarations: [
+              {"inline-size", "var(--fl-control-icon-{value})"},
+              {"block-size", "var(--fl-control-icon-{value})"}
+            ]
+          }
+        ]
+      )
+    ]
   end
 end

@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Alert do
   @moduledoc false
 
-  alias FlintUI.Registry.{Attr, Entry, Prop, Var}
+  alias FlintUI.Registry.{Attr, Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Alert do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add alert",
       css: "styled/alert.css",
+      blocks: alert_blocks(),
       tokens: [:color, :radius, :font, :shadow, :spacing, :duration, :ease],
       dependencies: [:icon],
       slots: [],
@@ -109,5 +110,36 @@ defmodule FlintUI.Registry.Alert do
         on_text: "--fl-alert-text"
       ]
     }
+  end
+
+  # The spacing scale: block padding follows the size token, inline padding
+  # adds one base step (except xs), and the gap steps by half steps.
+  defp alert_blocks do
+    [
+      Block.new(
+        prop: :spacing,
+        values: ~w(xs sm md lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-spacing="{value}"]),
+            declarations: [
+              {"--fl-alert-padding-block", "var(--fl-spacing-{value})"},
+              {"--fl-alert-padding-inline",
+               "calc(var(--fl-spacing-{value}) + var(--fl-spacing))"},
+              {"--fl-alert-gap", "calc(var(--fl-spacing) * 2)"}
+            ]
+          }
+        ],
+        overrides: %{
+          "xs" => [
+            {"--fl-alert-padding-inline", "calc(var(--fl-spacing-xs))"},
+            {"--fl-alert-gap", "calc(var(--fl-spacing) * 1)"}
+          ],
+          "sm" => [{"--fl-alert-gap", "calc(var(--fl-spacing) * 1.5)"}],
+          "lg" => [{"--fl-alert-gap", "calc(var(--fl-spacing) * 2.5)"}],
+          "xl" => [{"--fl-alert-gap", "calc(var(--fl-spacing) * 3)"}]
+        }
+      )
+    ]
   end
 end

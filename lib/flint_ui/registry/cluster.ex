@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Cluster do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Cluster do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add cluster",
       css: "styled/cluster.css",
+      blocks: cluster_blocks(),
       tokens: [:spacing],
       slots: [],
       related: [:stack, :container, :group],
@@ -56,5 +57,47 @@ defmodule FlintUI.Registry.Cluster do
         )
       ]
     }
+  end
+
+  # The align, gap, and justify scales; `split` keeps its extra last-child
+  # rule hand-written below the marker.
+  defp cluster_blocks do
+    [
+      Block.new(
+        prop: :align,
+        values: ~w(start end baseline stretch),
+        label: "align",
+        rules: [
+          %{
+            selector: ~s([{marker}][data-align="{value}"]),
+            declarations: [{"--fl-cluster-align", "flex-start"}]
+          }
+        ],
+        overrides: %{
+          "end" => [{"--fl-cluster-align", "flex-end"}],
+          "baseline" => [{"--fl-cluster-align", "baseline"}],
+          "stretch" => [{"--fl-cluster-align", "stretch"}]
+        }
+      ),
+      Block.gap_scale("--fl-cluster-gap", ~w(0 xs sm lg xl 2xl 3xl), label: "gap"),
+      Block.new(
+        prop: :justify,
+        values: ~w(center end between around evenly split),
+        label: "justify",
+        rules: [
+          %{
+            selector: ~s([{marker}][data-justify="{value}"]),
+            declarations: [{"--fl-cluster-justify", "center"}]
+          }
+        ],
+        overrides: %{
+          "end" => [{"--fl-cluster-justify", "flex-end"}],
+          "between" => [{"--fl-cluster-justify", "space-between"}],
+          "around" => [{"--fl-cluster-justify", "space-around"}],
+          "evenly" => [{"--fl-cluster-justify", "space-evenly"}],
+          "split" => [{"--fl-cluster-justify", "flex-start"}]
+        }
+      )
+    ]
   end
 end

@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Table do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Table do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add table",
       css: "styled/table.css",
+      blocks: table_blocks(),
       tokens: [:color, :radius, :spacing, :font, :duration, :ease],
       related: [:pagination],
       slots: [],
@@ -78,5 +79,36 @@ defmodule FlintUI.Registry.Table do
         )
       ]
     }
+  end
+
+  # The size scale steps the block padding and font one token below the
+  # size name; the inline padding follows the name directly.
+  defp table_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(sm md lg),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"]),
+            declarations: [
+              {"--fl-table-padding-inline", "var(--fl-spacing-{value})"},
+              {"--fl-table-padding-block", "var(--fl-spacing-xs)"},
+              {"font-size", "var(--fl-font-size-xs)"}
+            ]
+          }
+        ],
+        overrides: %{
+          "md" => [
+            {"--fl-table-padding-block", "var(--fl-spacing-sm)"},
+            {"font-size", "var(--fl-font-size-sm)"}
+          ],
+          "lg" => [
+            {"--fl-table-padding-block", "var(--fl-spacing-md)"},
+            {"font-size", "var(--fl-font-size-md)"}
+          ]
+        }
+      )
+    ]
   end
 end

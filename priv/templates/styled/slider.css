@@ -314,33 +314,7 @@
         margin-block-start: calc((var(--fl-line-height-sm) - 1em) / 2);
     }
 
-    [data-element="slider"][data-size="xs"][data-slider] {
-        --_fl-slider-thumb-size: 0.875rem;
-        --_fl-slider-track-size: 0.25rem;
-        font-size: var(--fl-control-font-size-xs);
-        line-height: var(--fl-control-line-height-xs);
-    }
-
-    [data-element="slider"][data-size="sm"][data-slider] {
-        --_fl-slider-thumb-size: 1rem;
-        --_fl-slider-track-size: 0.25rem;
-        font-size: var(--fl-control-font-size-sm);
-        line-height: var(--fl-control-line-height-sm);
-    }
-
-    [data-element="slider"][data-size="lg"][data-slider] {
-        --_fl-slider-thumb-size: 1.25rem;
-        --_fl-slider-track-size: 0.375rem;
-        font-size: var(--fl-control-font-size-lg);
-        line-height: var(--fl-control-line-height-lg);
-    }
-
-    [data-element="slider"][data-size="xl"][data-slider] {
-        --_fl-slider-thumb-size: 1.5rem;
-        --_fl-slider-track-size: 0.5rem;
-        font-size: var(--fl-control-font-size-xl);
-        line-height: var(--fl-control-line-height-xl);
-    }
+    /* flint:blocks */
 
     /* Validation wins over the color role; keep this after the color selectors. */
     [data-element="slider"][data-slider][data-invalid] {

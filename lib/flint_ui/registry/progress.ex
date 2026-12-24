@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Progress do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Progress do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add progress",
       css: "styled/progress.css",
+      blocks: progress_blocks(),
       tokens: [:color, :radius, :font, :spacing, :duration, :ease],
       related: [
         {:loading, nav: false},
@@ -83,5 +84,60 @@ defmodule FlintUI.Registry.Progress do
         fill: "--fl-progress-color"
       ]
     }
+  end
+
+  # Progress scales: the bar height is a literal scale, the label font steps
+  # (xs/sm share the xs tokens, lg reuses sm, xl steps to md), and the track
+  # radius covers all seven steps including full.
+  defp progress_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm md lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"][data-progress]),
+            declarations: [
+              {"--fl-progress-height", "0.5rem"},
+              {"font-size", "var(--fl-font-size-sm)"},
+              {"line-height", "var(--fl-line-height-sm)"}
+            ]
+          }
+        ],
+        overrides: %{
+          "xs" => [
+            {"--fl-progress-height", "0.125rem"},
+            {"font-size", "var(--fl-font-size-xs)"},
+            {"line-height", "var(--fl-line-height-xs)"}
+          ],
+          "sm" => [
+            {"--fl-progress-height", "0.25rem"},
+            {"font-size", "var(--fl-font-size-xs)"},
+            {"line-height", "var(--fl-line-height-xs)"}
+          ],
+          "lg" => [
+            {"--fl-progress-height", "0.75rem"},
+            {"font-size", "var(--fl-font-size-sm)"},
+            {"line-height", "var(--fl-line-height-sm)"}
+          ],
+          "xl" => [
+            {"--fl-progress-height", "1rem"},
+            {"font-size", "var(--fl-font-size-md)"},
+            {"line-height", "var(--fl-line-height-md)"}
+          ]
+        }
+      ),
+      Block.new(
+        prop: :radius,
+        values: ~w(none xs sm md lg xl full),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-radius="{value}"][data-progress] > [data-part="track"]),
+            declarations: [{"border-radius", "var(--fl-radius-{value})"}]
+          }
+        ],
+        overrides: %{"none" => [{"border-radius", "0"}]}
+      )
+    ]
   end
 end

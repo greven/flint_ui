@@ -99,25 +99,7 @@
         --_separator-style: dotted;
     }
 
-    [data-element="separator"][data-size="xs"][data-separator] {
-        --fl-separator-size: 1px;
-    }
-
-    [data-element="separator"][data-size="sm"][data-separator] {
-        --fl-separator-size: 2px;
-    }
-
-    [data-element="separator"][data-size="md"][data-separator] {
-        --fl-separator-size: 3px;
-    }
-
-    [data-element="separator"][data-size="lg"][data-separator] {
-        --fl-separator-size: 4px;
-    }
-
-    [data-element="separator"][data-size="xl"][data-separator] {
-        --fl-separator-size: 5px;
-    }
+    /* flint:blocks */
 
     [data-element="separator"][data-variant="subtle"]:not([data-color])[data-separator] {
         --_separator-line: color-mix(

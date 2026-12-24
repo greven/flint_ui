@@ -15,6 +15,7 @@ defmodule FlintUI.Generator do
   it from the package instead of owning a copy.
   """
 
+  alias FlintUI.CSSBlocks
   alias FlintUI.Palette
   alias FlintUI.Registry
   alias FlintUI.Theme
@@ -137,7 +138,7 @@ defmodule FlintUI.Generator do
     body =
       theme_parts(opts)
       |> Enum.map(fn
-        {:file, path} -> File.read!(path)
+        {:file, path} -> render_file_part(path)
         {:generated, _name, content} -> content
       end)
       |> Enum.join("\n")
@@ -151,6 +152,48 @@ defmodule FlintUI.Generator do
     #{body}
     """
   end
+
+  # File parts whose stylesheet carries a flint:blocks marker get the registry's
+  # generated block families spliced in at the marker, keeping the exact cascade
+  # position of the hand-written rules they replace.
+  defp render_file_part(path) do
+    source = File.read!(path)
+
+    if CSSBlocks.marked?(source) do
+      case block_owners()[Path.relative_to(path, templates_dir())] do
+        nil -> source
+        owner -> CSSBlocks.splice(source, owner)
+      end
+    else
+      source
+    end
+  end
+
+  defp block_owners do
+    primitives =
+      Registry.primitives()
+      |> Enum.filter(&(&1.blocks != []))
+      |> Map.new(fn primitive ->
+        {primitive.css,
+         %{blocks: primitive.blocks, marker: primitive.marker, path: primitive.css}}
+      end)
+
+    entries =
+      Registry.entries()
+      |> Enum.filter(&(&1.blocks != [] and is_binary(&1.css)))
+      |> Map.new(fn entry ->
+        {entry.css,
+         %{
+           blocks: entry.blocks,
+           marker: ~s(data-element="#{entry.name}"),
+           path: entry.css
+         }}
+      end)
+
+    Map.merge(primitives, entries)
+  end
+
+  defp templates_dir, do: Path.join(:code.priv_dir(:flint_ui), "templates")
 
   @doc """
   Path of the assembled stylesheet in the library source tree.

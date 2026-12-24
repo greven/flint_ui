@@ -163,25 +163,7 @@
         overflow: auto;
     }
 
-    [data-element="scroll_area"][data-size="xs"] {
-        --fl-scroll-area-size: 4px;
-    }
-
-    [data-element="scroll_area"][data-size="sm"] {
-        --fl-scroll-area-size: 6px;
-    }
-
-    [data-element="scroll_area"][data-size="md"] {
-        --fl-scroll-area-size: 8px;
-    }
-
-    [data-element="scroll_area"][data-size="lg"] {
-        --fl-scroll-area-size: 10px;
-    }
-
-    [data-element="scroll_area"][data-size="xl"] {
-        --fl-scroll-area-size: 12px;
-    }
+    /* flint:blocks */
 
     [data-element="scroll_area"][data-color="neutral"] {
         --fl-scroll-area-thumb: var(--fl-color-border-strong);

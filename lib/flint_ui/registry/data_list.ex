@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.DataList do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.DataList do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add data_list",
       css: "styled/data_list.css",
+      blocks: data_list_blocks(),
       tokens: [:color, :font, :spacing],
       related: [
         {:data_list_item, nav: true},
@@ -60,5 +61,24 @@ defmodule FlintUI.Registry.DataList do
         )
       ]
     }
+  end
+
+  # The size scale follows the font tokens; md is the root default.
+  defp data_list_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-data_list][data-size="{value}"]),
+            declarations: [
+              {"font-size", "var(--fl-font-size-{value})"},
+              {"line-height", "var(--fl-line-height-{value})"}
+            ]
+          }
+        ]
+      )
+    ]
   end
 end

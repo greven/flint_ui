@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Avatar do
   @moduledoc false
 
-  alias FlintUI.Registry.{Attr, Entry, Prop, Var}
+  alias FlintUI.Registry.{Attr, Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Avatar do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add avatar",
       css: "styled/avatar.css",
+      blocks: avatar_blocks(),
       tokens: [:avatar, :color, :font, :radius],
       related: [{:avatar_group, nav: true}],
       dependencies: [:icon],
@@ -77,5 +78,23 @@ defmodule FlintUI.Registry.Avatar do
         on_fill: "--fl-avatar-color-content"
       ]
     }
+  end
+
+  # The avatar size scale and the radius scale (all six steps; the root
+  # default is none, but every step still gets an explicit rule).
+  defp avatar_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm md lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"]),
+            declarations: [{"--fl-avatar-size", "var(--fl-avatar-size-{value})"}]
+          }
+        ]
+      ),
+      Block.radius("--_avatar-radius", ~w(none xs sm md lg xl))
+    ]
   end
 end

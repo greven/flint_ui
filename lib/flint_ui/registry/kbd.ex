@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Kbd do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop}
+  alias FlintUI.Registry.{Block, Entry, Prop}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Kbd do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add kbd",
       css: "styled/kbd.css",
+      blocks: kbd_blocks(),
       tokens: [:color, :radius, :font, :shadow, :control],
       slots: [],
       props: [
@@ -30,5 +31,28 @@ defmodule FlintUI.Registry.Kbd do
       ],
       vars: []
     }
+  end
+
+  # The kbd size scale is a literal scale: font sizes are per-value values,
+  # with md as the template default.
+  defp kbd_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm md lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"]),
+            declarations: [{"font-size", "var(--fl-control-font-size-md)"}]
+          }
+        ],
+        overrides: %{
+          "xs" => [{"font-size", "0.625rem"}],
+          "sm" => [{"font-size", "var(--fl-font-size-xs)"}],
+          "lg" => [{"font-size", "var(--fl-font-size-md)"}],
+          "xl" => [{"font-size", "var(--fl-font-size-xl)"}]
+        }
+      )
+    ]
   end
 end

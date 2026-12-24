@@ -49,35 +49,7 @@
         color: var(--fl-dropdown-item-text, var(--fl-color-text));
     }
 
-    [data-element="dropdown_item"][data-dropdown_item][data-intent="info"] {
-        --fl-dropdown-item-text: var(--fl-color-info-text);
-        --fl-dropdown-item-accent: var(--fl-color-info-text);
-    }
-
-    [data-element="dropdown_item"][data-dropdown_item][data-intent="success"] {
-        --fl-dropdown-item-text: var(--fl-color-success-text);
-        --fl-dropdown-item-accent: var(--fl-color-success-text);
-    }
-
-    [data-element="dropdown_item"][data-dropdown_item][data-intent="warning"] {
-        --fl-dropdown-item-text: var(--fl-color-warning-text);
-        --fl-dropdown-item-accent: var(--fl-color-warning-text);
-    }
-
-    [data-element="dropdown_item"][data-dropdown_item][data-intent="danger"] {
-        --fl-dropdown-item-text: var(--fl-color-danger-text);
-        --fl-dropdown-item-accent: var(--fl-color-danger-text);
-    }
-
-    [data-element="dropdown_item"][data-dropdown_item][data-intent="primary"] {
-        --fl-dropdown-item-text: var(--fl-color-primary-text);
-        --fl-dropdown-item-accent: var(--fl-color-primary-text);
-    }
-
-    [data-element="dropdown_item"][data-dropdown_item][data-intent="secondary"] {
-        --fl-dropdown-item-text: var(--fl-color-gray-text);
-        --fl-dropdown-item-accent: var(--fl-color-gray-text);
-    }
+    /* flint:blocks */
 
     [data-element="dropdown_item"][data-dropdown_item][data-custom] {
         display: block;

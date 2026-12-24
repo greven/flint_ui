@@ -33,25 +33,7 @@
         block-size: var(--fl-icon-size);
     }
 
-    [data-element="close_button"][data-size="sm"] {
-        --fl-close-button-size: var(--fl-control-height-sm);
-        --fl-close-button-icon-size: var(--fl-control-icon-sm);
-    }
-
-    [data-element="close_button"][data-size="md"] {
-        --fl-close-button-size: var(--fl-control-height-md);
-        --fl-close-button-icon-size: var(--fl-control-icon-md);
-    }
-
-    [data-element="close_button"][data-size="lg"] {
-        --fl-close-button-size: var(--fl-control-height-lg);
-        --fl-close-button-icon-size: var(--fl-control-icon-lg);
-    }
-
-    [data-element="close_button"][data-size="xl"] {
-        --fl-close-button-size: var(--fl-control-height-xl);
-        --fl-close-button-icon-size: var(--fl-control-icon-xl);
-    }
+    /* flint:blocks */
 
     @media (prefers-reduced-motion: reduce) {
         [data-element="close_button"] {

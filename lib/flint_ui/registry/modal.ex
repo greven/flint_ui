@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Modal do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Modal do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add modal",
       css: "styled/modal.css",
+      blocks: modal_blocks(),
       tokens: [:color, :radius, :spacing, :duration, :ease],
       slots: [],
       props: [
@@ -88,5 +89,27 @@ defmodule FlintUI.Registry.Modal do
       dependencies: [:card, :icon],
       related: [:alert, :popover]
     }
+  end
+
+  # The size scale is a literal max-width scale.
+  defp modal_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(sm md lg xl full),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"]),
+            declarations: [{"--fl-modal-max-width", "32rem"}]
+          }
+        ],
+        overrides: %{
+          "sm" => [{"--fl-modal-max-width", "24rem"}],
+          "lg" => [{"--fl-modal-max-width", "42rem"}],
+          "xl" => [{"--fl-modal-max-width", "56rem"}],
+          "full" => [{"--fl-modal-max-width", "100%"}]
+        }
+      )
+    ]
   end
 end

@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Select do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Select do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add select",
       css: "styled/select.css",
+      blocks: select_blocks(),
       primitives: [:field],
       tokens: [:color, :radius, :font, :spacing, :control, :field, :duration, :ease, :elevation],
       related: [:input],
@@ -47,5 +48,25 @@ defmodule FlintUI.Registry.Select do
         )
       ]
     }
+  end
+
+  # The size scale; md is the root default, so it needs no rule.
+  defp select_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-select][data-size="{value}"]),
+            declarations: [
+              {"--_select-control-height", "var(--fl-control-height-{value})"},
+              {"--_select-icon-size", "var(--fl-control-icon-{value})"},
+              {"--_select-field-padding", "var(--fl-field-padding-x-{value})"}
+            ]
+          }
+        ]
+      )
+    ]
   end
 end

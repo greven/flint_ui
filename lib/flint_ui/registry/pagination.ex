@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Pagination do
   @moduledoc false
 
-  alias FlintUI.Registry.{Attr, Entry, Prop, Var}
+  alias FlintUI.Registry.{Attr, Block, Entry, Prop, Var}
 
   @colors ["neutral", "info", "success", "warning", "danger", "primary"]
   @variants ["solid", "soft", "subtle", "surface", "outline", "ghost", "link"]
@@ -13,6 +13,7 @@ defmodule FlintUI.Registry.Pagination do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add pagination",
       css: "styled/pagination.css",
+      blocks: pagination_blocks(),
       primitives: [:control],
       tokens: [:color, :radius, :font, :spacing, :control, :duration, :ease],
       dependencies: [:icon],
@@ -122,5 +123,26 @@ defmodule FlintUI.Registry.Pagination do
         ]
       }
     }
+  end
+
+  # The size scale sizes the ellipsis like the page controls.
+  defp pagination_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"] [data-part="ellipsis"]),
+            declarations: [
+              {"min-inline-size", "var(--fl-control-height-{value})"},
+              {"block-size", "var(--fl-control-height-{value})"},
+              {"font-size", "var(--fl-control-font-size-{value})"},
+              {"line-height", "var(--fl-control-line-height-{value})"}
+            ]
+          }
+        ]
+      )
+    ]
   end
 end

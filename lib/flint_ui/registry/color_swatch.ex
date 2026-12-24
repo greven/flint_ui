@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.ColorSwatch do
   @moduledoc false
 
-  alias FlintUI.Registry.{Attr, Entry, Prop, Var}
+  alias FlintUI.Registry.{Attr, Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.ColorSwatch do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add color_swatch",
       css: "styled/color_swatch.css",
+      blocks: color_swatch_blocks(),
       tokens: [:color, :radius],
       related: [:copy_button],
       dependencies: [:tooltip],
@@ -62,5 +63,29 @@ defmodule FlintUI.Registry.ColorSwatch do
         )
       ]
     }
+  end
+
+  # Color swatch scales: the swatch size is a literal scale, and the radius
+  # covers seven steps including full.
+  defp color_swatch_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm md lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"]),
+            declarations: [{"--fl-color-swatch-size", "1.25rem"}]
+          }
+        ],
+        overrides: %{
+          "xs" => [{"--fl-color-swatch-size", "0.75rem"}],
+          "sm" => [{"--fl-color-swatch-size", "1rem"}],
+          "lg" => [{"--fl-color-swatch-size", "1.5rem"}],
+          "xl" => [{"--fl-color-swatch-size", "2rem"}]
+        }
+      ),
+      Block.radius("--_swatch-radius", ~w(none xs sm md lg xl full))
+    ]
   end
 end

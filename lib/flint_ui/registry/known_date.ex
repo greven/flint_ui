@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.KnownDate do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop}
+  alias FlintUI.Registry.{Block, Entry, Prop}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.KnownDate do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add known_date",
       css: "styled/known_date.css",
+      blocks: known_date_blocks(),
       primitives: [:field],
       tokens: [:color, :radius, :font, :spacing, :control, :field, :duration, :ease],
       related: [:input, :textarea],
@@ -40,5 +41,21 @@ defmodule FlintUI.Registry.KnownDate do
         )
       ]
     }
+  end
+
+  # The size scale sets the field padding; md is the root default.
+  defp known_date_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"][data-known_date]),
+            declarations: [{"--_known-date-padding", "var(--fl-field-padding-x-{value})"}]
+          }
+        ]
+      )
+    ]
   end
 end

@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Number do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Number do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add number",
       css: "styled/number.css",
+      blocks: number_blocks(),
       tokens: [:color, :font, :duration, :ease],
       related: [:text],
       props: [
@@ -45,5 +46,22 @@ defmodule FlintUI.Registry.Number do
       ],
       color_vars: [on_text: :color]
     }
+  end
+
+  # The number size scale follows the font size tokens (sm, lg, xl, 2xl, 3xl,
+  # 4xl — xs and md are not part of the display scale).
+  defp number_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(sm lg xl 2xl 3xl 4xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"]),
+            declarations: [{"--fl-number-font-size", "var(--fl-font-size-{value})"}]
+          }
+        ]
+      )
+    ]
   end
 end

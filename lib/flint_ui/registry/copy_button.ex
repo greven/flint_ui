@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.CopyButton do
   @moduledoc false
 
-  alias FlintUI.Registry.{Attr, Entry, Prop}
+  alias FlintUI.Registry.{Attr, Block, Entry, Prop}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.CopyButton do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add copy_button",
       css: "styled/copy_button.css",
+      blocks: copy_button_blocks(),
       tokens: [:color, :radius, :font, :spacing, :shadow, :control, :duration, :ease],
       primitives: [:control],
       related: [:button],
@@ -157,5 +158,22 @@ defmodule FlintUI.Registry.CopyButton do
         on_text: "--fl-control-text"
       ]
     }
+  end
+
+  # The size scale sets the gap between the state icon and its label.
+  defp copy_button_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm md lg xl),
+        rules: [
+          %{
+            selector:
+              ~s|[{marker}][data-copy_button][data-size="{value}"] > [data-part="states"] > :is([data-part="copy_state"], [data-part="success_state"], [data-part="error_state"])|,
+            declarations: [{"gap", "var(--fl-control-gap-{value})"}]
+          }
+        ]
+      )
+    ]
   end
 end

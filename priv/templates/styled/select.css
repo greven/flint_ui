@@ -15,29 +15,7 @@
         position: relative;
     }
 
-    [data-element="select"][data-select][data-size="xs"] {
-        --_select-control-height: var(--fl-control-height-xs);
-        --_select-icon-size: var(--fl-control-icon-xs);
-        --_select-field-padding: var(--fl-field-padding-x-xs);
-    }
-
-    [data-element="select"][data-select][data-size="sm"] {
-        --_select-control-height: var(--fl-control-height-sm);
-        --_select-icon-size: var(--fl-control-icon-sm);
-        --_select-field-padding: var(--fl-field-padding-x-sm);
-    }
-
-    [data-element="select"][data-select][data-size="lg"] {
-        --_select-control-height: var(--fl-control-height-lg);
-        --_select-icon-size: var(--fl-control-icon-lg);
-        --_select-field-padding: var(--fl-field-padding-x-lg);
-    }
-
-    [data-element="select"][data-select][data-size="xl"] {
-        --_select-control-height: var(--fl-control-height-xl);
-        --_select-icon-size: var(--fl-control-icon-xl);
-        --_select-field-padding: var(--fl-field-padding-x-xl);
-    }
+    /* flint:blocks */
 
     /* The row places outer affixes beside the control, like an input group. */
     [data-element="select"][data-select] > [data-part="row"] {

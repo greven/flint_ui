@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Header do
   @moduledoc false
 
-  alias FlintUI.Registry.{Attr, Entry, Prop, Var}
+  alias FlintUI.Registry.{Attr, Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Header do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add header",
       css: "styled/header.css",
+      blocks: header_blocks(),
       tokens: [:color, :font, :spacing, :radius, :control, :duration, :ease],
       slots: [],
       props: [
@@ -162,5 +163,105 @@ defmodule FlintUI.Registry.Header do
       dependencies: [:icon],
       related: [:container, :navbar]
     }
+  end
+
+  # The collapse scale wraps each breakpoint's rules in its max-width media
+  # condition and targets a cumulative range of values, largest breakpoint
+  # first. The bar rule repeats its selector per value; the open-panel rules
+  # drop their entrance animation at the `xl` step only.
+  defp header_blocks do
+    [
+      Block.new(
+        prop: :collapse,
+        values: ~w(sm md lg xl 2xl),
+        label: "collapse",
+        reverse: true,
+        media: %{
+          "sm" => "max-width: 39.999rem",
+          "md" => "max-width: 47.999rem",
+          "lg" => "max-width: 63.999rem",
+          "xl" => "max-width: 79.999rem",
+          "2xl" => "max-width: 95.999rem"
+        },
+        rules: [
+          %{
+            selector: ~s([{marker}][data-collapse="{value}"] > [data-part="bar"]),
+            cumulative: true,
+            declarations: [
+              {"grid-template-columns", "1fr auto auto"},
+              {"grid-template-areas", ~s("brand actions toggle")}
+            ]
+          },
+          %{
+            selector:
+              ~s|[{marker}][data-toggle-position="start"]:is({values_from}) > [data-part="bar"]|,
+            declarations: [
+              {"grid-template-columns", "auto 1fr auto"},
+              {"grid-template-areas", ~s("toggle brand actions")}
+            ]
+          },
+          %{
+            selector: ~s|[{marker}]:is({values_from}) > [data-part="bar"] > [data-part="toggle"]|,
+            declarations: [{"display", "inline-flex"}]
+          },
+          %{
+            selector:
+              ~s|[{marker}]:is({values_from}) > [data-part="bar"] > :is([data-part="nav"], [data-part="mobile"])|,
+            declarations: [
+              {"grid-row", "2"},
+              {"grid-column", "1 / -1"},
+              {"display", "none"},
+              {"animation", "fl-fade-out var(--fl-duration-base) var(--fl-ease-in-out) forwards"},
+              {"transition", "display var(--fl-duration-base) allow-discrete"},
+              {"align-self", "stretch"},
+              {"justify-self", "stretch"},
+              {"flex-direction", "column"},
+              {"align-items", "stretch"},
+              {"gap", "var(--fl-spacing-sm)"},
+              {"max-block-size", "calc(100dvh - 4rem)"},
+              {"overflow-y", "auto"},
+              {"overscroll-behavior", "contain"},
+              {"margin-inline", "calc(-1 * var(--fl-header-padding-inline))"},
+              {"padding", "var(--fl-spacing-md) var(--fl-header-padding-inline)"},
+              {"border-block-start", "1px solid var(--fl-header-border)"}
+            ]
+          },
+          %{
+            selector:
+              ~s|[{marker}]:is({values_from})[data-state="open"]:not([data-mobile]) > [data-part="bar"] > [data-part="nav"]|,
+            declarations: [
+              {"display", "flex"},
+              {"animation", "fl-fade-in var(--fl-duration-base) var(--fl-ease-out)"}
+            ],
+            overrides: %{"xl" => [{"animation", nil}]}
+          },
+          %{
+            selector:
+              ~s|[{marker}]:is({values_from})[data-state="open"] > [data-part="bar"] > [data-part="mobile"]|,
+            declarations: [
+              {"display", "flex"},
+              {"animation", "fl-fade-in var(--fl-duration-base) var(--fl-ease-out)"}
+            ],
+            overrides: %{"xl" => [{"animation", nil}]}
+          },
+          %{
+            selector:
+              ~s|[{marker}]:is({values_from}) > [data-part="bar"] > :is([data-part="nav"], [data-part="mobile"]) [data-element="navbar"] > [data-part="list"]|,
+            declarations: [
+              {"flex-direction", "column"},
+              {"align-items", "stretch"}
+            ]
+          },
+          %{
+            selector:
+              ~s|[{marker}]:is({values_from}) > [data-part="bar"] > :is([data-part="nav"], [data-part="mobile"]) :is([data-element="navbar_item"] > [data-part="content"], [data-element="navbar_menu"] > [data-part="trigger"])|,
+            declarations: [
+              {"inline-size", "100%"},
+              {"justify-content", "flex-start"}
+            ]
+          }
+        ]
+      )
+    ]
   end
 end

@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.DropdownItem do
   @moduledoc false
 
-  alias FlintUI.Registry.{Attr, Entry, Var}
+  alias FlintUI.Registry.{Attr, Block, Entry, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.DropdownItem do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add dropdown_item",
       css: "styled/dropdown_item.css",
+      blocks: dropdown_item_blocks(),
       tokens: [:color, :radius, :spacing, :font, :duration, :ease],
       related: [:dropdown],
       dependencies: [:icon],
@@ -52,5 +53,31 @@ defmodule FlintUI.Registry.DropdownItem do
         )
       ]
     }
+  end
+
+  # The intent scale resolves both ink vars from the role's text token;
+  # `secondary` reads the gray token instead.
+  defp dropdown_item_blocks do
+    [
+      Block.new(
+        prop: :intent,
+        values: ~w(info success warning danger primary secondary),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-dropdown_item][data-intent="{value}"]),
+            declarations: [
+              {"--fl-dropdown-item-text", "var(--fl-color-{value}-text)"},
+              {"--fl-dropdown-item-accent", "var(--fl-color-{value}-text)"}
+            ]
+          }
+        ],
+        overrides: %{
+          "secondary" => [
+            {"--fl-dropdown-item-text", "var(--fl-color-gray-text)"},
+            {"--fl-dropdown-item-accent", "var(--fl-color-gray-text)"}
+          ]
+        }
+      )
+    ]
   end
 end

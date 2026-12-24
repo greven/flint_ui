@@ -8,25 +8,7 @@
         height: var(--fl-icon-size);
     }
 
-    [data-element="icon"][data-size="xs"] {
-        --fl-icon-size: var(--fl-control-icon-xs);
-    }
-
-    [data-element="icon"][data-size="sm"] {
-        --fl-icon-size: var(--fl-control-icon-sm);
-    }
-
-    [data-element="icon"][data-size="md"] {
-        --fl-icon-size: var(--fl-control-icon-md);
-    }
-
-    [data-element="icon"][data-size="lg"] {
-        --fl-icon-size: var(--fl-control-icon-lg);
-    }
-
-    [data-element="icon"][data-size="xl"] {
-        --fl-icon-size: var(--fl-control-icon-xl);
-    }
+    /* flint:blocks */
 
     /* Optional tile. The glyph sits inside the wrapper so the icon class keeps
      * its own mask; the wrapper owns the tinted surface, edge, and shape. */

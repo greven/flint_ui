@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Tabs do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Tabs do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add tabs",
       css: "styled/tabs.css",
+      blocks: tabs_blocks(),
       tokens: [:color, :radius, :font, :spacing, :control, :shadow, :duration, :ease],
       slots: [],
       vars: [
@@ -83,5 +84,34 @@ defmodule FlintUI.Registry.Tabs do
         )
       ]
     }
+  end
+
+  # The tabs size scale (xs, sm, lg, xl — md is the root default): tab metrics
+  # follow the control tokens, and the tab icon size follows the icon tokens.
+  defp tabs_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm lg xl),
+        rules: [
+          %{
+            selector:
+              ~s([{marker}][data-size="{value}"] > [data-part="tablist"] > [data-part="tab"][data-tabs-tab]),
+            declarations: [
+              {"height", "var(--fl-control-height-{value})"},
+              {"padding-inline", "var(--fl-control-padding-x-{value})"},
+              {"gap", "var(--fl-control-gap-{value})"},
+              {"font-size", "var(--fl-control-font-size-{value})"},
+              {"line-height", "var(--fl-control-line-height-{value})"}
+            ]
+          },
+          %{
+            selector:
+              ~s|[{marker}][data-size="{value}"] > [data-part="tablist"] > [data-part="tab"][data-tabs-tab] > :is([data-element="icon"], [data-element="loading"])|,
+            declarations: [{"--fl-icon-size", "var(--fl-control-icon-{value})"}]
+          }
+        ]
+      )
+    ]
   end
 end

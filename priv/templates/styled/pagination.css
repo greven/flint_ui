@@ -44,33 +44,7 @@
         line-height: var(--fl-control-line-height-md);
     }
 
-    [data-element="pagination"][data-size="xs"] [data-part="ellipsis"] {
-        min-inline-size: var(--fl-control-height-xs);
-        block-size: var(--fl-control-height-xs);
-        font-size: var(--fl-control-font-size-xs);
-        line-height: var(--fl-control-line-height-xs);
-    }
-
-    [data-element="pagination"][data-size="sm"] [data-part="ellipsis"] {
-        min-inline-size: var(--fl-control-height-sm);
-        block-size: var(--fl-control-height-sm);
-        font-size: var(--fl-control-font-size-sm);
-        line-height: var(--fl-control-line-height-sm);
-    }
-
-    [data-element="pagination"][data-size="lg"] [data-part="ellipsis"] {
-        min-inline-size: var(--fl-control-height-lg);
-        block-size: var(--fl-control-height-lg);
-        font-size: var(--fl-control-font-size-lg);
-        line-height: var(--fl-control-line-height-lg);
-    }
-
-    [data-element="pagination"][data-size="xl"] [data-part="ellipsis"] {
-        min-inline-size: var(--fl-control-height-xl);
-        block-size: var(--fl-control-height-xl);
-        font-size: var(--fl-control-font-size-xl);
-        line-height: var(--fl-control-line-height-xl);
-    }
+    /* flint:blocks */
 
     /* Chevrons point outward in the writing direction. */
     [dir="rtl"] [data-element="pagination"] [data-part="prev"] [data-element="icon"],

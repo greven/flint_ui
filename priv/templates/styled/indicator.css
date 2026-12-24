@@ -73,25 +73,7 @@
         border: 0;
     }
 
-    [data-element="indicator"] [data-element="badge"][data-dot][data-size="xs"] {
-        --_indicator-dot-scale: 6px;
-    }
-
-    [data-element="indicator"] [data-element="badge"][data-dot][data-size="sm"] {
-        --_indicator-dot-scale: 8px;
-    }
-
-    [data-element="indicator"] [data-element="badge"][data-dot][data-size="md"] {
-        --_indicator-dot-scale: 12px;
-    }
-
-    [data-element="indicator"] [data-element="badge"][data-dot][data-size="lg"] {
-        --_indicator-dot-scale: 16px;
-    }
-
-    [data-element="indicator"] [data-element="badge"][data-dot][data-size="xl"] {
-        --_indicator-dot-scale: 18px;
-    }
+    /* flint:blocks */
 
     [data-element="indicator"][data-ring] > [data-part="badge"] > [data-element="badge"] {
         box-shadow: 0 0 0 var(--fl-indicator-ring-width, 2px) var(--fl-indicator-ring-color, var(--fl-color-surface));

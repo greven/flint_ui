@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Shell do
   @moduledoc false
 
-  alias FlintUI.Registry.{Attr, Entry, Prop, Var}
+  alias FlintUI.Registry.{Attr, Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Shell do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add shell",
       css: "styled/shell.css",
+      blocks: shell_blocks(),
       tokens: [:color, :font, :spacing, :radius, :control, :duration, :ease],
       slots: [],
       props: [
@@ -299,5 +300,108 @@ defmodule FlintUI.Registry.Shell do
       ],
       related: [:header, :navlist, :container]
     }
+  end
+
+  # The gap scale; `none` maps to a literal zero.
+  # The gap scale, the responsive column ladder steps the sidebar and aside columns at each
+  # breakpoint. The collapse scales wrap each breakpoint's rules in its media
+  # condition; the max-width scale targets a cumulative range of values and
+  # lists the largest breakpoint first, so it renders in reverse.
+  defp shell_blocks do
+    [
+      Block.gap_scale("--fl-shell-gap", ~w(none sm md lg), zero_value: "none", zero: "0px"),
+      Block.new(
+        prop: :breakpoint,
+        values: ~w(sm md lg xl 2xl),
+        label: "columns",
+        media: %{
+          "sm" => "min-width: 40rem",
+          "md" => "min-width: 48rem",
+          "lg" => "min-width: 64rem",
+          "xl" => "min-width: 80rem",
+          "2xl" => "min-width: 96rem"
+        },
+        rules: [
+          %{
+            selector: ~s([{marker}]),
+            declarations: [
+              {"--_fl-shell-sidebar-column", "var(--fl-shell-sidebar-size-{value})"},
+              {"--_fl-shell-aside-column", "var(--fl-shell-aside-size-{value})"}
+            ]
+          }
+        ]
+      ),
+      Block.new(
+        prop: :collapse,
+        values: ~w(sm md lg xl 2xl),
+        label: "collapse_min",
+        media: %{
+          "sm" => "min-width: 40rem",
+          "md" => "min-width: 48rem",
+          "lg" => "min-width: 64rem",
+          "xl" => "min-width: 80rem",
+          "2xl" => "min-width: 96rem"
+        },
+        rules: [
+          %{
+            selector:
+              ~s|[{marker}][data-collapse="{value}"][data-layout="page"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"]|,
+            declarations: [
+              {"position", "sticky"},
+              {"inset-block-start", "var(--fl-shell-offset)"},
+              {"min-block-size", "calc(100dvh - var(--fl-shell-offset))"},
+              {"max-block-size", "calc(100dvh - var(--fl-shell-offset))"},
+              {"overflow-y", "auto"}
+            ]
+          },
+          %{
+            selector:
+              ~s([{marker}][data-collapse="{value}"] > [data-part="body"] > [data-part="sidebar"]),
+            declarations: [{"--fl-drawer-surface", "var(--fl-shell-sidebar-surface)"}]
+          },
+          %{
+            selector:
+              ~s|[{marker}][data-collapse="{value}"]:not([data-dividers]) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"]|,
+            declarations: [{"border-inline", "0"}]
+          }
+        ]
+      ),
+      Block.new(
+        prop: :collapse,
+        values: ~w(sm md lg xl 2xl),
+        label: "collapse_max",
+        reverse: true,
+        media: %{
+          "sm" => "max-width: 39.999rem",
+          "md" => "max-width: 47.999rem",
+          "lg" => "max-width: 63.999rem",
+          "xl" => "max-width: 79.999rem",
+          "2xl" => "max-width: 95.999rem"
+        },
+        rules: [
+          %{
+            selector: ~s|[{marker}]:is({values_from})|,
+            declarations: [{"--fl-shell-offset", "0px"}]
+          },
+          %{
+            selector: ~s|[{marker}]:is({values_from}) > [data-part="body"]|,
+            declarations: [{"grid-template-columns", "minmax(0, 1fr)"}]
+          },
+          %{
+            selector: ~s|[{marker}]:is({values_from}) > [data-part="body"] > [data-part="aside"]|,
+            declarations: [{"display", "none"}]
+          },
+          %{
+            selector: ~s|[{marker}][data-layout="app"]:is({values_from}) > [data-part="body"]|,
+            declarations: [{"overflow-y", "auto"}]
+          },
+          %{
+            selector:
+              ~s|[{marker}][data-layout="app"]:is({values_from}) > [data-part="body"] > [data-part="main"]|,
+            declarations: [{"overflow", "visible"}]
+          }
+        ]
+      )
+    ]
   end
 end

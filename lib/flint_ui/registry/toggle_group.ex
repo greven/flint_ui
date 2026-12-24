@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.ToggleGroup do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop}
+  alias FlintUI.Registry.{Block, Entry, Prop}
 
   @colors ["neutral", "info", "success", "warning", "danger", "primary"]
   @variants ["solid", "soft", "subtle", "surface", "outline", "ghost", "link"]
@@ -13,6 +13,7 @@ defmodule FlintUI.Registry.ToggleGroup do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add toggle_group",
       css: "styled/toggle_group.css",
+      blocks: toggle_group_blocks(),
       primitives: [:control],
       tokens: [:color, :radius, :font, :spacing, :control, :duration, :ease],
       related: [:group, :toggle, :radio_group, :tabs],
@@ -117,5 +118,38 @@ defmodule FlintUI.Registry.ToggleGroup do
         ]
       }
     }
+  end
+
+  # Toggle group scales: the surface shell radius (none, xs, sm, lg, xl — md is
+  # the root default; pill overrides it later in the file) and the surface item
+  # block-size per size.
+  defp toggle_group_blocks do
+    [
+      Block.new(
+        prop: :radius,
+        values: ~w(none xs sm lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-toggle_group][data-surface][data-radius="{value}"]),
+            declarations: [{"--_toggle-group-shell-radius", "var(--fl-radius-{value})"}]
+          }
+        ],
+        overrides: %{"none" => [{"--_toggle-group-shell-radius", "0px"}]}
+      ),
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm md lg xl),
+        rules: [
+          %{
+            selector:
+              ~s([{marker}][data-toggle_group][data-surface] > [data-part="item"][data-size="{value}"]),
+            declarations: [
+              {"block-size",
+               "calc(var(--fl-control-height-{value}) - var(--_toggle-group-surface-inset) * 2 - 2px)"}
+            ]
+          }
+        ]
+      )
+    ]
   end
 end

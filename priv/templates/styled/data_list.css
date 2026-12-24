@@ -101,25 +101,7 @@
         margin-inline-start: auto;
     }
 
-    [data-element="data_list"][data-data_list][data-size="xs"] {
-        font-size: var(--fl-font-size-xs);
-        line-height: var(--fl-line-height-xs);
-    }
-
-    [data-element="data_list"][data-data_list][data-size="sm"] {
-        font-size: var(--fl-font-size-sm);
-        line-height: var(--fl-line-height-sm);
-    }
-
-    [data-element="data_list"][data-data_list][data-size="lg"] {
-        font-size: var(--fl-font-size-lg);
-        line-height: var(--fl-line-height-lg);
-    }
-
-    [data-element="data_list"][data-data_list][data-size="xl"] {
-        font-size: var(--fl-font-size-xl);
-        line-height: var(--fl-line-height-xl);
-    }
+    /* flint:blocks */
 
     /* Divided: adjacent items draw one seam in place of the gap, on the stacked axis. */
     [data-element="data_list"][data-data_list][data-orientation="vertical"][data-divided] {

@@ -31,31 +31,5 @@
         margin-block-start: var(--fl-spacing-xs);
     }
 
-    [data-element="field_group"][data-field_group][data-gap="0"] {
-        --fl-field-group-gap: 0;
-    }
-
-    [data-element="field_group"][data-field_group][data-gap="xs"] {
-        --fl-field-group-gap: var(--fl-spacing-xs);
-    }
-
-    [data-element="field_group"][data-field_group][data-gap="sm"] {
-        --fl-field-group-gap: var(--fl-spacing-sm);
-    }
-
-    [data-element="field_group"][data-field_group][data-gap="md"] {
-        --fl-field-group-gap: var(--fl-spacing-md);
-    }
-
-    [data-element="field_group"][data-field_group][data-gap="xl"] {
-        --fl-field-group-gap: var(--fl-spacing-xl);
-    }
-
-    [data-element="field_group"][data-field_group][data-gap="2xl"] {
-        --fl-field-group-gap: var(--fl-spacing-2xl);
-    }
-
-    [data-element="field_group"][data-field_group][data-gap="3xl"] {
-        --fl-field-group-gap: var(--fl-spacing-3xl);
-    }
+    /* flint:blocks */
 }

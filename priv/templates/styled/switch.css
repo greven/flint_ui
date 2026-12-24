@@ -212,57 +212,7 @@
         --fl-focus-border-color: var(--fl-focus-color-danger);
     }
 
-    [data-element="switch"][data-size="xs"][data-switch] {
-        font-size: var(--fl-control-font-size-xs);
-        line-height: var(--fl-control-line-height-xs);
-    }
-
-    [data-element="switch"][data-size="xs"][data-switch] > [data-part="label_group"] {
-        column-gap: var(--fl-control-gap-xs);
-    }
-
-    [data-element="switch"][data-size="xs"][data-switch] > [data-part="label_group"] > [data-part="label"] {
-        gap: var(--fl-control-gap-xs);
-    }
-
-    [data-element="switch"][data-size="sm"][data-switch] {
-        font-size: var(--fl-control-font-size-sm);
-        line-height: var(--fl-control-line-height-sm);
-    }
-
-    [data-element="switch"][data-size="sm"][data-switch] > [data-part="label_group"] {
-        column-gap: var(--fl-control-gap-sm);
-    }
-
-    [data-element="switch"][data-size="sm"][data-switch] > [data-part="label_group"] > [data-part="label"] {
-        gap: var(--fl-control-gap-sm);
-    }
-
-    [data-element="switch"][data-size="lg"][data-switch] {
-        font-size: var(--fl-control-font-size-lg);
-        line-height: var(--fl-control-line-height-lg);
-    }
-
-    [data-element="switch"][data-size="lg"][data-switch] > [data-part="label_group"] {
-        column-gap: var(--fl-control-gap-lg);
-    }
-
-    [data-element="switch"][data-size="lg"][data-switch] > [data-part="label_group"] > [data-part="label"] {
-        gap: var(--fl-control-gap-lg);
-    }
-
-    [data-element="switch"][data-size="xl"][data-switch] {
-        font-size: var(--fl-control-font-size-xl);
-        line-height: var(--fl-control-line-height-xl);
-    }
-
-    [data-element="switch"][data-size="xl"][data-switch] > [data-part="label_group"] {
-        column-gap: var(--fl-control-gap-xl);
-    }
-
-    [data-element="switch"][data-size="xl"][data-switch] > [data-part="label_group"] > [data-part="label"] {
-        gap: var(--fl-control-gap-xl);
-    }
+    /* flint:blocks */
 
     @media (prefers-reduced-motion: reduce) {
         [data-element="switch"][data-switch] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"],

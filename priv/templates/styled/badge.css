@@ -125,70 +125,7 @@
         color: var(--fl-badge-text, var(--fl-badge-color, var(--fl-color-inverted)));
     }
 
-    [data-element="badge"][data-size="xs"] {
-        --_badge-size: var(--fl-badge-height-xs);
-        --_badge-padding: calc(var(--fl-spacing) * 1);
-        height: var(--_badge-size);
-        padding-inline: var(--_badge-padding);
-        gap: calc(var(--fl-spacing) * 0.75);
-        font-size: 0.625rem;
-    }
-
-    [data-element="badge"][data-size="sm"] {
-        --_badge-size: var(--fl-badge-height-sm);
-        --_badge-padding: calc(var(--fl-spacing) * 1.25);
-        height: var(--_badge-size);
-        padding-inline: var(--_badge-padding);
-        gap: var(--fl-spacing-xs);
-        font-size: var(--fl-control-font-size-xs);
-    }
-
-    [data-element="badge"][data-size="md"] {
-        --_badge-size: var(--fl-badge-height-md);
-        --_badge-padding: calc(var(--fl-spacing) * 1.5);
-        height: var(--_badge-size);
-        padding-inline: var(--_badge-padding);
-        gap: var(--fl-spacing-xs);
-        font-size: var(--fl-control-font-size-sm);
-    }
-
-    [data-element="badge"][data-size="lg"] {
-        --_badge-size: var(--fl-badge-height-lg);
-        --_badge-padding: calc(var(--fl-spacing) * 2);
-        height: var(--_badge-size);
-        padding-inline: var(--_badge-padding);
-        gap: calc(var(--fl-spacing) * 1.25);
-        font-size: var(--fl-control-font-size-md);
-    }
-
-    [data-element="badge"][data-size="xl"] {
-        --_badge-size: var(--fl-badge-height-xl);
-        --_badge-padding: calc(var(--fl-spacing) * 2.5);
-        height: var(--_badge-size);
-        padding-inline: var(--_badge-padding);
-        gap: calc(var(--fl-spacing) * 1.5);
-        font-size: var(--fl-control-font-size-xl);
-    }
-
-    [data-element="badge"][data-size="xs"] > [data-element="icon"] {
-        --fl-icon-size: 0.625rem;
-    }
-
-    [data-element="badge"][data-size="sm"] > [data-element="icon"] {
-        --fl-icon-size: 0.75rem;
-    }
-
-    [data-element="badge"][data-size="md"] > [data-element="icon"] {
-        --fl-icon-size: 0.875rem;
-    }
-
-    [data-element="badge"][data-size="lg"] > [data-element="icon"] {
-        --fl-icon-size: 1rem;
-    }
-
-    [data-element="badge"][data-size="xl"] > [data-element="icon"] {
-        --fl-icon-size: 1.125rem;
-    }
+    /* flint:blocks */
 
     [data-element="badge"][data-variant] > :is([data-element="button"], [data-element="toggle"])[data-size] {
         box-sizing: border-box;
@@ -203,30 +140,6 @@
 
     [data-element="badge"][data-variant][data-trailing]:has(> :is([data-element="button"], [data-element="toggle"])) {
         padding-inline-end: var(--_badge-control-inset);
-    }
-
-    [data-element="badge"][data-radius="none"] {
-        --fl-control-radius: 0;
-    }
-
-    [data-element="badge"][data-radius="xs"] {
-        --fl-control-radius: var(--fl-radius-xs);
-    }
-
-    [data-element="badge"][data-radius="sm"] {
-        --fl-control-radius: var(--fl-radius-sm);
-    }
-
-    [data-element="badge"][data-radius="md"] {
-        --fl-control-radius: var(--fl-radius-md);
-    }
-
-    [data-element="badge"][data-radius="lg"] {
-        --fl-control-radius: var(--fl-radius-lg);
-    }
-
-    [data-element="badge"][data-radius="xl"] {
-        --fl-control-radius: var(--fl-radius-xl);
     }
 
     /* Pill: full radius plus extra inline padding so a short label clears the curve. */

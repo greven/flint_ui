@@ -469,23 +469,5 @@
         margin-block-start: auto;
     }
 
-    [data-element="card"][data-spacing="xs"] {
-        --fl-card-spacing: calc(var(--fl-spacing) * 3.5);
-    }
-
-    [data-element="card"][data-spacing="sm"] {
-        --fl-card-spacing: calc(var(--fl-spacing) * 5);
-    }
-
-    [data-element="card"][data-spacing="md"] {
-        --fl-card-spacing: calc(var(--fl-spacing) * 6);
-    }
-
-    [data-element="card"][data-spacing="lg"] {
-        --fl-card-spacing: calc(var(--fl-spacing) * 7);
-    }
-
-    [data-element="card"][data-spacing="xl"] {
-        --fl-card-spacing: calc(var(--fl-spacing) * 8);
-    }
+    /* flint:blocks */
 }

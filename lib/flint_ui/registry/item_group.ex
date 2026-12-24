@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.ItemGroup do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.ItemGroup do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add item_group",
       css: "styled/item_group.css",
+      blocks: item_group_blocks(),
       tokens: [:color, :spacing],
       related: [:item],
       slots: [],
@@ -49,5 +50,10 @@ defmodule FlintUI.Registry.ItemGroup do
         )
       ]
     }
+  end
+
+  # The gap scale; md is the root default, so it needs no rule.
+  defp item_group_blocks do
+    [Block.gap_scale("--fl-item-group-gap", ~w(0 xs sm lg xl 2xl 3xl))]
   end
 end

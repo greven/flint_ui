@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.PinInput do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.PinInput do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add pin_input",
       css: "styled/pin_input.css",
+      blocks: pin_input_blocks(),
       primitives: [:field],
       tokens: [:color, :radius, :font, :spacing, :control, :focus, :duration, :ease],
       props: [
@@ -55,5 +56,38 @@ defmodule FlintUI.Registry.PinInput do
         fill: "--fl-pin-input-color"
       ]
     }
+  end
+
+  # The size scale pairs a literal cell size with a stepped font size.
+  defp pin_input_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-pin_input][data-size="{value}"]),
+            declarations: [
+              {"--_pin-cell-size", "1.875rem"},
+              {"--_pin-font-size", "var(--fl-font-size-lg)"}
+            ]
+          }
+        ],
+        overrides: %{
+          "xs" => [
+            {"--_pin-cell-size", "1.625rem"},
+            {"--_pin-font-size", "var(--fl-font-size-md)"}
+          ],
+          "lg" => [
+            {"--_pin-cell-size", "2.75rem"},
+            {"--_pin-font-size", "var(--fl-font-size-2xl)"}
+          ],
+          "xl" => [
+            {"--_pin-cell-size", "3rem"},
+            {"--_pin-font-size", "var(--fl-font-size-3xl)"}
+          ]
+        }
+      )
+    ]
   end
 end

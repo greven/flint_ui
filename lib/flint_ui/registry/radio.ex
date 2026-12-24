@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Radio do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Radio do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add radio",
       css: "styled/radio.css",
+      blocks: radio_blocks(),
       tokens: [:color, :radius, :font, :spacing, :control, :duration, :ease],
       related: [{:radio_group, nav: true}],
       props: [
@@ -76,5 +77,58 @@ defmodule FlintUI.Registry.Radio do
         on_fill: "--fl-radio-color-content"
       ]
     }
+  end
+
+  # The size scale (xs, sm, lg, xl — md is the root default) and the radius
+  # scale (none, xs, md, lg, xl — sm is the root default). The end-placement
+  # grid rule iterates the same values as the size scale.
+  defp radio_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"][data-radio]),
+            declarations: [
+              {"font-size", "var(--fl-control-font-size-{value})"},
+              {"line-height", "var(--fl-control-line-height-{value})"}
+            ]
+          },
+          %{
+            selector:
+              ~s([{marker}][data-size="{value}"][data-radio] > [data-part="label_group"] > [data-part="label"]),
+            declarations: [{"gap", "var(--fl-control-gap-{value})"}]
+          },
+          %{
+            selector:
+              ~s([{marker}][data-size="{value}"][data-radio] > [data-part="label_group"] > [data-part="label"] > [data-part="indicator"]),
+            declarations: [
+              {"inline-size", "var(--fl-control-icon-{value})"},
+              {"block-size", "var(--fl-control-icon-{value})"}
+            ]
+          },
+          %{
+            selector:
+              ~s([{marker}][data-size="{value}"][data-radio] > [data-part="label_group"] > [data-part="description"]),
+            declarations: [
+              {"padding-inline-start",
+               "calc(var(--fl-control-icon-{value}) + var(--fl-control-gap-{value}))"}
+            ]
+          },
+          %{
+            selector:
+              ~s([{marker}][data-size="{value}"][data-variant][data-control-position="end"] > [data-part="label_group"]),
+            declarations: [
+              {"grid-template-columns", "minmax(0, 1fr) var(--fl-control-icon-{value})"},
+              {"column-gap", "var(--fl-control-gap-{value})"}
+            ]
+          }
+        ]
+      ),
+      Block.radius("--fl-control-radius", ~w(none xs md lg xl),
+        selector: ~s([{marker}][data-radius="{value}"][data-radio])
+      )
+    ]
   end
 end

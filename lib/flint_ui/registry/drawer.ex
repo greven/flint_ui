@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Drawer do
   @moduledoc false
 
-  alias FlintUI.Registry.{Attr, Entry, Prop, Var}
+  alias FlintUI.Registry.{Attr, Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Drawer do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add drawer",
       css: "styled/drawer.css",
+      blocks: drawer_blocks(),
       tokens: [:color, :font, :spacing, :radius, :control, :duration, :ease],
       slots: [],
       props: [
@@ -112,5 +113,28 @@ defmodule FlintUI.Registry.Drawer do
       dependencies: [:icon],
       related: [:modal, :shell]
     }
+  end
+
+  # The drawer size scale is a literal scale; full spans the viewport.
+  defp drawer_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm md lg xl full),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"]),
+            declarations: [{"--fl-drawer-size", "24rem"}]
+          }
+        ],
+        overrides: %{
+          "xs" => [{"--fl-drawer-size", "16rem"}],
+          "sm" => [{"--fl-drawer-size", "20rem"}],
+          "lg" => [{"--fl-drawer-size", "28rem"}],
+          "xl" => [{"--fl-drawer-size", "32rem"}],
+          "full" => [{"--fl-drawer-size", "100%"}]
+        }
+      )
+    ]
   end
 end

@@ -56,23 +56,5 @@
         line-height: var(--fl-line-height-sm);
     }
 
-    [data-element="label"][data-size="xs"][data-label] {
-        font-size: var(--fl-control-font-size-xs);
-        line-height: var(--fl-control-line-height-xs);
-    }
-
-    [data-element="label"][data-size="sm"][data-label] {
-        font-size: var(--fl-control-font-size-sm);
-        line-height: var(--fl-control-line-height-sm);
-    }
-
-    [data-element="label"][data-size="lg"][data-label] {
-        font-size: var(--fl-control-font-size-lg);
-        line-height: var(--fl-control-line-height-lg);
-    }
-
-    [data-element="label"][data-size="xl"][data-label] {
-        font-size: var(--fl-control-font-size-xl);
-        line-height: var(--fl-control-line-height-xl);
-    }
+    /* flint:blocks */
 }

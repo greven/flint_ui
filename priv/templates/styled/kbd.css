@@ -56,23 +56,5 @@
         color: inherit;
     }
 
-    [data-element="kbd"][data-size="xs"] {
-        font-size: 0.625rem;
-    }
-
-    [data-element="kbd"][data-size="sm"] {
-        font-size: var(--fl-font-size-xs);
-    }
-
-    [data-element="kbd"][data-size="md"] {
-        font-size: var(--fl-control-font-size-md);
-    }
-
-    [data-element="kbd"][data-size="lg"] {
-        font-size: var(--fl-font-size-md);
-    }
-
-    [data-element="kbd"][data-size="xl"] {
-        font-size: var(--fl-font-size-xl);
-    }
+    /* flint:blocks */
 }

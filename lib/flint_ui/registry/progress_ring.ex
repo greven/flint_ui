@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.ProgressRing do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.ProgressRing do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add progress_ring",
       css: "styled/progress_ring.css",
+      blocks: progress_ring_blocks(),
       tokens: [:color, :font, :spacing, :duration, :ease],
       related: [{:progress, nav: false}],
       props: [
@@ -73,5 +74,62 @@ defmodule FlintUI.Registry.ProgressRing do
         fill: "--fl-progress-ring-color"
       ]
     }
+  end
+
+  # The size scale pairs a literal diameter with stepped font tokens; the
+  # thickness scale is a literal share of the drawing space.
+  defp progress_ring_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm md lg xl),
+        label: "size",
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"][data-progress_ring]),
+            declarations: [
+              {"--fl-progress-ring-size", "4rem"},
+              {"font-size", "var(--fl-font-size-{value})"},
+              {"line-height", "var(--fl-line-height-{value})"}
+            ]
+          }
+        ],
+        overrides: %{
+          "xs" => [{"--fl-progress-ring-size", "2.5rem"}],
+          "sm" => [
+            {"--fl-progress-ring-size", "3rem"},
+            {"font-size", "var(--fl-font-size-xs)"},
+            {"line-height", "var(--fl-line-height-xs)"}
+          ],
+          "lg" => [
+            {"--fl-progress-ring-size", "6rem"},
+            {"font-size", "var(--fl-font-size-md)"},
+            {"line-height", "var(--fl-line-height-md)"}
+          ],
+          "md" => [
+            {"font-size", "var(--fl-font-size-sm)"},
+            {"line-height", "var(--fl-line-height-sm)"}
+          ],
+          "xl" => [{"--fl-progress-ring-size", "8rem"}]
+        }
+      ),
+      Block.new(
+        prop: :thickness,
+        values: ~w(xs sm md lg xl),
+        label: "thickness",
+        rules: [
+          %{
+            selector: ~s([{marker}][data-thickness="{value}"][data-progress_ring]),
+            declarations: [{"--fl-progress-ring-thickness", "6"}]
+          }
+        ],
+        overrides: %{
+          "xs" => [{"--fl-progress-ring-thickness", "3"}],
+          "sm" => [{"--fl-progress-ring-thickness", "4"}],
+          "lg" => [{"--fl-progress-ring-thickness", "8"}],
+          "xl" => [{"--fl-progress-ring-thickness", "10"}]
+        }
+      )
+    ]
   end
 end

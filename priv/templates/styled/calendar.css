@@ -430,62 +430,7 @@
         inline-size: 1rem;
     }
 
-    [data-element="calendar"][data-size="xs"] {
-        --_fl-calendar-cell: var(--fl-control-height-xs);
-        --_fl-calendar-font-size: var(--fl-font-size-xs);
-        --_fl-calendar-line-height: var(--fl-line-height-xs);
-        --_fl-calendar-weekday-size: calc(var(--fl-font-size-xs) * 0.9);
-    }
-
-    [data-element="calendar"][data-size="sm"] {
-        --_fl-calendar-cell: var(--fl-control-height-sm);
-        --_fl-calendar-font-size: var(--fl-font-size-sm);
-        --_fl-calendar-line-height: var(--fl-line-height-sm);
-    }
-
-    [data-element="calendar"][data-size="md"] {
-        --_fl-calendar-cell: var(--fl-control-height-md);
-        --_fl-calendar-font-size: var(--fl-font-size-sm);
-        --_fl-calendar-line-height: var(--fl-line-height-sm);
-    }
-
-    [data-element="calendar"][data-size="lg"] {
-        --_fl-calendar-cell: var(--fl-control-height-lg);
-        --_fl-calendar-font-size: var(--fl-font-size-md);
-        --_fl-calendar-line-height: var(--fl-line-height-md);
-        --_fl-calendar-weekday-size: var(--fl-font-size-sm);
-    }
-
-    [data-element="calendar"][data-size="xl"] {
-        --_fl-calendar-cell: var(--fl-control-height-xl);
-        --_fl-calendar-font-size: var(--fl-font-size-lg);
-        --_fl-calendar-line-height: var(--fl-line-height-lg);
-        --_fl-calendar-weekday-size: var(--fl-font-size-sm);
-    }
-
-    [data-element="calendar"][data-radius="none"] {
-        --_fl-calendar-cell-radius: 0;
-    }
-
-    [data-element="calendar"][data-radius="xs"] {
-        --_fl-calendar-cell-radius: var(--fl-radius-xs);
-    }
-
-    [data-element="calendar"][data-radius="sm"] {
-        --_fl-calendar-cell-radius: var(--fl-radius-sm);
-    }
-
-    [data-element="calendar"][data-radius="md"] {
-        --_fl-calendar-cell-radius: var(--fl-radius-md);
-    }
-
-    [data-element="calendar"][data-radius="lg"] {
-        --_fl-calendar-cell-radius: var(--fl-radius-lg);
-    }
-
-    [data-element="calendar"][data-radius="xl"] {
-        --_fl-calendar-cell-radius: var(--fl-radius-xl);
-    }
+    /* flint:blocks */
 
     /* Fluid: fill the available inline width with square day cells. The root
      * is the query container; the view derives the cell from its inline size so

@@ -173,33 +173,5 @@
         color: currentColor;
     }
 
-    [data-element="alert"][data-spacing="xs"] {
-        --fl-alert-padding-block: var(--fl-spacing-xs);
-        --fl-alert-padding-inline: calc(var(--fl-spacing-xs));
-        --fl-alert-gap: calc(var(--fl-spacing) * 1);
-    }
-
-    [data-element="alert"][data-spacing="sm"] {
-        --fl-alert-padding-block: var(--fl-spacing-sm);
-        --fl-alert-padding-inline: calc(var(--fl-spacing-sm) + var(--fl-spacing));
-        --fl-alert-gap: calc(var(--fl-spacing) * 1.5);
-    }
-
-    [data-element="alert"][data-spacing="md"] {
-        --fl-alert-padding-block: var(--fl-spacing-md);
-        --fl-alert-padding-inline: calc(var(--fl-spacing-md) + var(--fl-spacing));
-        --fl-alert-gap: calc(var(--fl-spacing) * 2);
-    }
-
-    [data-element="alert"][data-spacing="lg"] {
-        --fl-alert-padding-block: var(--fl-spacing-lg);
-        --fl-alert-padding-inline: calc(var(--fl-spacing-lg) + var(--fl-spacing));
-        --fl-alert-gap: calc(var(--fl-spacing) * 2.5);
-    }
-
-    [data-element="alert"][data-spacing="xl"] {
-        --fl-alert-padding-block: var(--fl-spacing-xl);
-        --fl-alert-padding-inline: calc(var(--fl-spacing-xl) + var(--fl-spacing));
-        --fl-alert-gap: calc(var(--fl-spacing) * 3);
-    }
+    /* flint:blocks */
 }

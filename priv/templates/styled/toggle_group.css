@@ -32,25 +32,7 @@
         background-color: transparent;
     }
 
-    [data-element="toggle_group"][data-toggle_group][data-surface][data-radius="none"] {
-        --_toggle-group-shell-radius: 0px;
-    }
-
-    [data-element="toggle_group"][data-toggle_group][data-surface][data-radius="xs"] {
-        --_toggle-group-shell-radius: var(--fl-radius-xs);
-    }
-
-    [data-element="toggle_group"][data-toggle_group][data-surface][data-radius="sm"] {
-        --_toggle-group-shell-radius: var(--fl-radius-sm);
-    }
-
-    [data-element="toggle_group"][data-toggle_group][data-surface][data-radius="lg"] {
-        --_toggle-group-shell-radius: var(--fl-radius-lg);
-    }
-
-    [data-element="toggle_group"][data-toggle_group][data-surface][data-radius="xl"] {
-        --_toggle-group-shell-radius: var(--fl-radius-xl);
-    }
+    /* flint:blocks */
 
     [data-element="toggle_group"][data-toggle_group][data-surface][data-pill] {
         --_toggle-group-shell-radius: var(--fl-radius-full);
@@ -58,26 +40,6 @@
 
     [data-element="toggle_group"][data-toggle_group][data-surface] > [data-part="item"] {
         border-radius: max(0px, calc(var(--_toggle-group-shell-radius) - var(--_toggle-group-surface-inset) - 1px));
-    }
-
-    [data-element="toggle_group"][data-toggle_group][data-surface] > [data-part="item"][data-size="xs"] {
-        block-size: calc(var(--fl-control-height-xs) - var(--_toggle-group-surface-inset) * 2 - 2px);
-    }
-
-    [data-element="toggle_group"][data-toggle_group][data-surface] > [data-part="item"][data-size="sm"] {
-        block-size: calc(var(--fl-control-height-sm) - var(--_toggle-group-surface-inset) * 2 - 2px);
-    }
-
-    [data-element="toggle_group"][data-toggle_group][data-surface] > [data-part="item"][data-size="md"] {
-        block-size: calc(var(--fl-control-height-md) - var(--_toggle-group-surface-inset) * 2 - 2px);
-    }
-
-    [data-element="toggle_group"][data-toggle_group][data-surface] > [data-part="item"][data-size="lg"] {
-        block-size: calc(var(--fl-control-height-lg) - var(--_toggle-group-surface-inset) * 2 - 2px);
-    }
-
-    [data-element="toggle_group"][data-toggle_group][data-surface] > [data-part="item"][data-size="xl"] {
-        block-size: calc(var(--fl-control-height-xl) - var(--_toggle-group-surface-inset) * 2 - 2px);
     }
 
     [data-element="toggle_group"][data-toggle_group][data-orientation="horizontal"] {

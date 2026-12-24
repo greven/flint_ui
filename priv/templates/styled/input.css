@@ -23,25 +23,7 @@
         --_input-clear-size: var(--fl-control-icon-md);
     }
 
-    [data-element="input"][data-size="xs"][data-input] {
-        --_input-field-padding: var(--fl-field-padding-x-xs);
-        --_input-clear-size: var(--fl-control-icon-xs);
-    }
-
-    [data-element="input"][data-size="sm"][data-input] {
-        --_input-field-padding: var(--fl-field-padding-x-sm);
-        --_input-clear-size: var(--fl-control-icon-sm);
-    }
-
-    [data-element="input"][data-size="lg"][data-input] {
-        --_input-field-padding: var(--fl-field-padding-x-lg);
-        --_input-clear-size: var(--fl-control-icon-lg);
-    }
-
-    [data-element="input"][data-size="xl"][data-input] {
-        --_input-field-padding: var(--fl-field-padding-x-xl);
-        --_input-clear-size: var(--fl-control-icon-xl);
-    }
+    /* flint:blocks */
 
     [data-element="input"][data-input] > [data-part="row"] > [data-part="label_group"] > [data-part="label"] > [data-part="label_text"] {
         grid-column: 1 / -1;
@@ -511,51 +493,6 @@
         --fl-focus-ring-color: var(--fl-focus-color-danger);
         --fl-focus-border-color: var(--fl-focus-color-danger);
     }
-    [data-element="input"][data-size="xs"][data-input] > [data-part="row"] > :is([data-part="outer_prefix"], [data-part="outer_suffix"]) {
-        --_input-addon-padding: var(--fl-field-padding-x-xs);
-        min-block-size: var(--fl-control-height-xs);
-        font-size: var(--fl-control-font-size-xs);
-        line-height: var(--fl-control-line-height-xs);
-    }
-
-    [data-element="input"][data-size="xs"][data-input][data-type="checkbox"] [data-part="indicator"] {
-        inline-size: var(--fl-control-icon-xs);
-        block-size: var(--fl-control-icon-xs);
-    }
-    [data-element="input"][data-size="sm"][data-input] > [data-part="row"] > :is([data-part="outer_prefix"], [data-part="outer_suffix"]) {
-        --_input-addon-padding: var(--fl-field-padding-x-sm);
-        min-block-size: var(--fl-control-height-sm);
-        font-size: var(--fl-control-font-size-sm);
-        line-height: var(--fl-control-line-height-sm);
-    }
-
-    [data-element="input"][data-size="sm"][data-input][data-type="checkbox"] [data-part="indicator"] {
-        inline-size: var(--fl-control-icon-sm);
-        block-size: var(--fl-control-icon-sm);
-    }
-    [data-element="input"][data-size="lg"][data-input] > [data-part="row"] > :is([data-part="outer_prefix"], [data-part="outer_suffix"]) {
-        --_input-addon-padding: var(--fl-field-padding-x-lg);
-        min-block-size: var(--fl-control-height-lg);
-        font-size: var(--fl-control-font-size-lg);
-        line-height: var(--fl-control-line-height-lg);
-    }
-
-    [data-element="input"][data-size="lg"][data-input][data-type="checkbox"] [data-part="indicator"] {
-        inline-size: var(--fl-control-icon-lg);
-        block-size: var(--fl-control-icon-lg);
-    }
-    [data-element="input"][data-size="xl"][data-input] > [data-part="row"] > :is([data-part="outer_prefix"], [data-part="outer_suffix"]) {
-        --_input-addon-padding: var(--fl-field-padding-x-xl);
-        min-block-size: var(--fl-control-height-xl);
-        font-size: var(--fl-control-font-size-xl);
-        line-height: var(--fl-control-line-height-xl);
-    }
-
-    [data-element="input"][data-size="xl"][data-input][data-type="checkbox"] [data-part="indicator"] {
-        inline-size: var(--fl-control-icon-xl);
-        block-size: var(--fl-control-icon-xl);
-    }
-
     [data-element="input"][data-input][data-type="textarea"] > [data-part="row"] > [data-part="label_group"] > [data-part="label"] > [data-part="box"] {
         block-size: auto;
         min-block-size: calc(var(--fl-control-height-lg) * 2);

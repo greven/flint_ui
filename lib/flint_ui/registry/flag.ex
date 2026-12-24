@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Flag do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Flag do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add flag",
       css: "styled/flag.css",
+      blocks: flag_blocks(),
       tokens: [:color, :flag, :radius, :shadow],
       slots: [],
       props: [
@@ -57,5 +58,39 @@ defmodule FlintUI.Registry.Flag do
         )
       ]
     }
+  end
+
+  # The flag size scale follows the flag size tokens. The radius scale is a
+  # literal scale on the border-radius property directly (xs is the root
+  # default and needs no rule).
+  defp flag_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm md lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"]),
+            declarations: [{"--fl-flag-size", "var(--fl-flag-size-{value})"}]
+          }
+        ]
+      ),
+      Block.new(
+        prop: :radius,
+        values: ~w(none sm md lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-radius="{value}"]),
+            declarations: [{"border-radius", "0.375rem"}]
+          }
+        ],
+        overrides: %{
+          "none" => [{"border-radius", "0"}],
+          "sm" => [{"border-radius", "0.25rem"}],
+          "lg" => [{"border-radius", "0.5rem"}],
+          "xl" => [{"border-radius", "0.75rem"}]
+        }
+      )
+    ]
   end
 end

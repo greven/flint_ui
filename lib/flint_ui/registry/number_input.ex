@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.NumberInput do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.NumberInput do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add number_input",
       css: "styled/number_input.css",
+      blocks: number_input_blocks(),
       primitives: [:field],
       tokens: [:color, :radius, :font, :spacing, :control, :field, :duration, :ease],
       related: [{:input, nav: false}],
@@ -67,5 +68,25 @@ defmodule FlintUI.Registry.NumberInput do
         fill: "--fl-number-input-control"
       ]
     }
+  end
+
+  # The size scale composes the control height, icon, and field padding tokens.
+  defp number_input_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm md lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-number_input][data-size="{value}"]),
+            declarations: [
+              {"--_fl-number-input-control-width", "var(--fl-control-height-{value})"},
+              {"--_fl-number-input-icon-size", "var(--fl-control-icon-{value})"},
+              {"--_fl-number-input-padding", "var(--fl-field-padding-x-{value})"}
+            ]
+          }
+        ]
+      )
+    ]
   end
 end

@@ -30,54 +30,7 @@
         font: inherit;
     }
 
-    [data-element="color_swatch"][data-size="xs"] {
-        --fl-color-swatch-size: 0.75rem;
-    }
-
-    [data-element="color_swatch"][data-size="sm"] {
-        --fl-color-swatch-size: 1rem;
-    }
-
-    [data-element="color_swatch"][data-size="md"] {
-        --fl-color-swatch-size: 1.25rem;
-    }
-
-    [data-element="color_swatch"][data-size="lg"] {
-        --fl-color-swatch-size: 1.5rem;
-    }
-
-    [data-element="color_swatch"][data-size="xl"] {
-        --fl-color-swatch-size: 2rem;
-    }
-
-    /* Radius selectors stay separate so the theme contract can discover them. */
-    [data-element="color_swatch"][data-radius="none"] {
-        --_swatch-radius: 0;
-    }
-
-    [data-element="color_swatch"][data-radius="xs"] {
-        --_swatch-radius: var(--fl-radius-xs);
-    }
-
-    [data-element="color_swatch"][data-radius="sm"] {
-        --_swatch-radius: var(--fl-radius-sm);
-    }
-
-    [data-element="color_swatch"][data-radius="md"] {
-        --_swatch-radius: var(--fl-radius-md);
-    }
-
-    [data-element="color_swatch"][data-radius="lg"] {
-        --_swatch-radius: var(--fl-radius-lg);
-    }
-
-    [data-element="color_swatch"][data-radius="xl"] {
-        --_swatch-radius: var(--fl-radius-xl);
-    }
-
-    [data-element="color_swatch"][data-radius="full"] {
-        --_swatch-radius: var(--fl-radius-full);
-    }
+    /* flint:blocks */
 
     /* A hairline in a darker shade of the fill, so light colors keep an edge. */
     [data-element="color_swatch"][data-bordered] {

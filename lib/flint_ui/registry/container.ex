@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Container do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Container do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add container",
       css: "styled/container.css",
+      blocks: container_blocks(),
       tokens: [:container, :spacing],
       slots: [],
       props: [
@@ -62,5 +63,23 @@ defmodule FlintUI.Registry.Container do
         )
       ]
     }
+  end
+
+  # The container size scale follows the container tokens; 6xl is the default
+  # and needs no rule, and fluid clears the size.
+  defp container_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm md lg xl 2xl 3xl 4xl 5xl 7xl 8xl 9xl fluid),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"]),
+            declarations: [{"--fl-container-size", "var(--fl-container-{value})"}]
+          }
+        ],
+        overrides: %{"fluid" => [{"--fl-container-size", "none"}]}
+      )
+    ]
   end
 end

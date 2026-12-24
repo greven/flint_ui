@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Icon do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Icon do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add icon",
       css: "styled/icon.css",
+      blocks: icon_blocks(),
       tokens: [:color, :control],
       slots: [],
       props: [
@@ -81,5 +82,21 @@ defmodule FlintUI.Registry.Icon do
         on_text: "--fl-icon-text"
       ]
     }
+  end
+
+  # The icon size scale follows the control icon tokens.
+  defp icon_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm md lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"]),
+            declarations: [{"--fl-icon-size", "var(--fl-control-icon-{value})"}]
+          }
+        ]
+      )
+    ]
   end
 end

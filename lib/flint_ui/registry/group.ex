@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Group do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Group do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add group",
       css: "styled/group.css",
+      blocks: group_blocks(),
       tokens: [:color, :radius, :spacing, :control],
       related: [:button, :toggle],
       slots: [],
@@ -64,5 +65,69 @@ defmodule FlintUI.Registry.Group do
         )
       ]
     }
+  end
+
+  # Group scales: the gap/padding literals per size, the surface control
+  # block-size per size, and the surface shell radius (none, xs, sm, lg, xl —
+  # md is the surface default).
+  defp group_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm md lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"]),
+            declarations: [
+              {"--fl-group-gap", "calc(var(--fl-spacing) * 0.75)"},
+              {"--fl-group-padding", "calc(var(--fl-spacing) * 0.75)"}
+            ]
+          }
+        ],
+        overrides: %{
+          "xs" => [
+            {"--fl-group-gap", "calc(var(--fl-spacing) * 0.5)"},
+            {"--fl-group-padding", "calc(var(--fl-spacing) * 0.5)"}
+          ],
+          "sm" => [
+            {"--fl-group-gap", "calc(var(--fl-spacing) * 0.5)"},
+            {"--fl-group-padding", "calc(var(--fl-spacing) * 0.5)"}
+          ],
+          "lg" => [
+            {"--fl-group-gap", "calc(var(--fl-spacing) * 1)"},
+            {"--fl-group-padding", "calc(var(--fl-spacing) * 1)"}
+          ],
+          "xl" => [
+            {"--fl-group-gap", "calc(var(--fl-spacing) * 1)"},
+            {"--fl-group-padding", "calc(var(--fl-spacing) * 1)"}
+          ]
+        }
+      ),
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm md lg xl),
+        rules: [
+          %{
+            selector:
+              ~s([{marker}][data-group][data-surface] > [data-control][data-size="{value}"]),
+            declarations: [
+              {"block-size",
+               "calc(var(--fl-control-height-{value}) - var(--_group-shell-inset) * 2)"}
+            ]
+          }
+        ]
+      ),
+      Block.new(
+        prop: :radius,
+        values: ~w(none xs sm lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-group][data-surface][data-radius="{value}"]),
+            declarations: [{"--_group-shell-radius", "var(--fl-radius-{value})"}]
+          }
+        ],
+        overrides: %{"none" => [{"--_group-shell-radius", "0px"}]}
+      )
+    ]
   end
 end

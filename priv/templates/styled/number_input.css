@@ -17,35 +17,7 @@
         --fl-number-input-control: var(--fl-tone-text, var(--fl-tone, var(--fl-color-text-toned)));
     }
 
-    [data-element="number_input"][data-number_input][data-size="xs"] {
-        --_fl-number-input-control-width: var(--fl-control-height-xs);
-        --_fl-number-input-icon-size: var(--fl-control-icon-xs);
-        --_fl-number-input-padding: var(--fl-field-padding-x-xs);
-    }
-
-    [data-element="number_input"][data-number_input][data-size="sm"] {
-        --_fl-number-input-control-width: var(--fl-control-height-sm);
-        --_fl-number-input-icon-size: var(--fl-control-icon-sm);
-        --_fl-number-input-padding: var(--fl-field-padding-x-sm);
-    }
-
-    [data-element="number_input"][data-number_input][data-size="md"] {
-        --_fl-number-input-control-width: var(--fl-control-height-md);
-        --_fl-number-input-icon-size: var(--fl-control-icon-md);
-        --_fl-number-input-padding: var(--fl-field-padding-x-md);
-    }
-
-    [data-element="number_input"][data-number_input][data-size="lg"] {
-        --_fl-number-input-control-width: var(--fl-control-height-lg);
-        --_fl-number-input-icon-size: var(--fl-control-icon-lg);
-        --_fl-number-input-padding: var(--fl-field-padding-x-lg);
-    }
-
-    [data-element="number_input"][data-number_input][data-size="xl"] {
-        --_fl-number-input-control-width: var(--fl-control-height-xl);
-        --_fl-number-input-icon-size: var(--fl-control-icon-xl);
-        --_fl-number-input-padding: var(--fl-field-padding-x-xl);
-    }
+    /* flint:blocks */
 
     /* The box is the bordered control; the input and steppers share it. */
     [data-element="number_input"][data-number_input] [data-part="box"] {

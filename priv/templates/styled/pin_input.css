@@ -71,23 +71,5 @@
         border-color: var(--fl-color-danger);
     }
 
-    [data-element="pin_input"][data-pin_input][data-size="xs"] {
-        --_pin-cell-size: 1.625rem;
-        --_pin-font-size: var(--fl-font-size-md);
-    }
-
-    [data-element="pin_input"][data-pin_input][data-size="sm"] {
-        --_pin-cell-size: 1.875rem;
-        --_pin-font-size: var(--fl-font-size-lg);
-    }
-
-    [data-element="pin_input"][data-pin_input][data-size="lg"] {
-        --_pin-cell-size: 2.75rem;
-        --_pin-font-size: var(--fl-font-size-2xl);
-    }
-
-    [data-element="pin_input"][data-pin_input][data-size="xl"] {
-        --_pin-cell-size: 3rem;
-        --_pin-font-size: var(--fl-font-size-3xl);
-    }
+    /* flint:blocks */
 }

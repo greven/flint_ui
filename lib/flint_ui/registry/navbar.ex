@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Navbar do
   @moduledoc false
 
-  alias FlintUI.Registry.{Entry, Prop, Var}
+  alias FlintUI.Registry.{Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Navbar do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add navbar navbar_item navbar_menu navbar_menu_item",
       css: "styled/navbar.css",
+      blocks: navbar_blocks(),
       tokens: [:color, :font, :spacing, :radius, :duration, :ease, :control],
       related: [{:navbar_item, nav: true}, {:navbar_menu, nav: true}],
       slots: [],
@@ -113,5 +114,103 @@ defmodule FlintUI.Registry.Navbar do
         )
       ]
     }
+  end
+
+  # Navbar size scales (xs, sm, lg, xl — md is the root default). Several
+  # families iterate the same values with stepped mappings: the root item
+  # padding, item content metrics, item gap, menu trigger gap (xs/sm only),
+  # icon size, and menu indicator size.
+  defp navbar_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-navbar][data-size="{value}"]),
+            declarations: [
+              {"--__fl-navbar-item-padding-inline", "var(--fl-control-padding-x-{value})"}
+            ]
+          }
+        ],
+        overrides: %{
+          "lg" => [{"--__fl-navbar-item-padding-inline", "var(--fl-control-padding-x-md)"}],
+          "xl" => [{"--__fl-navbar-item-padding-inline", "var(--fl-control-padding-x-lg)"}]
+        }
+      ),
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm lg xl),
+        rules: [
+          %{
+            selector:
+              ~s|[{marker}][data-size="{value}"] :is([data-element="navbar_item"] > [data-part="content"], [data-element="navbar_menu"] > [data-part="trigger"], [data-element="navbar_menu_item"] > [data-part="content"])|,
+            declarations: [
+              {"min-block-size", "var(--fl-control-height-{value})"},
+              {"padding-inline", "var(--__fl-navbar-item-padding-inline)"},
+              {"font-size", "var(--fl-control-font-size-{value})"},
+              {"line-height", "var(--fl-control-line-height-{value})"}
+            ]
+          }
+        ],
+        overrides: %{
+          "sm" => [{"font-size", "var(--fl-control-font-size-xs)"}],
+          "lg" => [{"font-size", "var(--fl-control-font-size-md)"}],
+          "xl" => [{"font-size", "var(--fl-control-font-size-lg)"}]
+        }
+      ),
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm lg xl),
+        rules: [
+          %{
+            selector:
+              ~s|[{marker}][data-size="{value}"] :is([data-element="navbar_item"] > [data-part="content"], [data-element="navbar_menu_item"] > [data-part="content"])|,
+            declarations: [{"gap", "var(--fl-control-gap-{value})"}]
+          }
+        ],
+        overrides: %{
+          "sm" => [{"gap", "var(--fl-control-gap-xs)"}],
+          "lg" => [{"gap", "var(--fl-control-gap-md)"}],
+          "xl" => [{"gap", "var(--fl-control-gap-lg)"}]
+        }
+      ),
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm),
+        rules: [
+          %{
+            selector:
+              ~s([{marker}][data-size="{value}"] [data-element="navbar_menu"] > [data-part="trigger"]),
+            declarations: [{"gap", "var(--fl-control-gap-{value})"}]
+          }
+        ]
+      ),
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm lg xl),
+        rules: [
+          %{
+            selector:
+              ~s|[{marker}][data-size="{value}"] :is([data-element="navbar_item"], [data-element="navbar_menu"], [data-element="navbar_menu_item"]) [data-element="icon"]|,
+            declarations: [{"--fl-icon-size", "var(--fl-control-icon-{value})"}]
+          }
+        ]
+      ),
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm lg xl),
+        rules: [
+          %{
+            selector:
+              ~s([{marker}][data-size="{value}"] [data-element="navbar_menu"] > [data-part="trigger"] > [data-part="indicator"]),
+            declarations: [
+              {"inline-size", "var(--fl-control-icon-{value})"},
+              {"block-size", "var(--fl-control-icon-{value})"}
+            ]
+          }
+        ]
+      )
+    ]
   end
 end

@@ -10,9 +10,13 @@ defmodule FlintUI.Registry.Primitive do
   `:vars` names the primitive's public CSS inputs. The docs merge them with the
   component's own variables, and the theme contract checks them against the
   primitive stylesheet rather than each component's part.
+
+  `:blocks` lists repetitive block families (`FlintUI.Registry.Block`) that
+  `FlintUI.CSSBlocks` generates into the stylesheet at its `flint:blocks`
+  marker, instead of hand-writing one rule per prop value.
   """
 
-  alias FlintUI.Registry.Var
+  alias FlintUI.Registry.{Block, Var}
 
   @type t :: %__MODULE__{
           name: atom(),
@@ -20,9 +24,10 @@ defmodule FlintUI.Registry.Primitive do
           marker: String.t(),
           doc: String.t(),
           vars: [Var.t()],
-          props: [atom()]
+          props: [atom()],
+          blocks: [Block.t()]
         }
 
   @enforce_keys [:name, :css, :marker]
-  defstruct [:name, :css, :marker, :doc, vars: [], props: []]
+  defstruct [:name, :css, :marker, :doc, vars: [], props: [], blocks: []]
 end

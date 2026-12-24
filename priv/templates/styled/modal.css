@@ -102,25 +102,7 @@
         padding-inline-end: calc(var(--fl-card-spacing, calc(var(--fl-spacing) * 5)) + 2rem);
     }
 
-    [data-element="modal"][data-size="sm"] {
-        --fl-modal-max-width: 24rem;
-    }
-
-    [data-element="modal"][data-size="md"] {
-        --fl-modal-max-width: 32rem;
-    }
-
-    [data-element="modal"][data-size="lg"] {
-        --fl-modal-max-width: 42rem;
-    }
-
-    [data-element="modal"][data-size="xl"] {
-        --fl-modal-max-width: 56rem;
-    }
-
-    [data-element="modal"][data-size="full"] {
-        --fl-modal-max-width: 100%;
-    }
+    /* flint:blocks */
 
     [data-element="modal"][data-placement="top"] {
         margin-block-start: var(--fl-modal-gutter);

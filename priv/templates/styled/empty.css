@@ -126,21 +126,5 @@
         background: var(--fl-color-surface-subtle);
     }
 
-    [data-element="empty"][data-size="sm"] {
-        --fl-empty-gap: var(--fl-spacing-md);
-        --fl-empty-media-size: 2.5rem;
-        --_fl-empty-icon-size: 1.125rem;
-        --_fl-empty-title-size: var(--fl-font-size-lg);
-        --_fl-empty-description-size: var(--fl-font-size-sm);
-        --_fl-empty-padding-block: var(--fl-spacing-xl);
-    }
-
-    [data-element="empty"][data-size="lg"] {
-        --fl-empty-gap: var(--fl-spacing-xl);
-        --fl-empty-media-size: 4.5rem;
-        --_fl-empty-icon-size: 2rem;
-        --_fl-empty-title-size: var(--fl-font-size-3xl);
-        --_fl-empty-description-size: var(--fl-font-size-xl);
-        --_fl-empty-padding-block: var(--fl-spacing-3xl);
-    }
+    /* flint:blocks */
 }

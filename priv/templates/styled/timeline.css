@@ -57,21 +57,7 @@
         min-inline-size: 0;
     }
 
-    [data-element="timeline"][data-size="xs"] {
-        --fl-timeline-marker-size: 1.25rem;
-    }
-
-    [data-element="timeline"][data-size="sm"] {
-        --fl-timeline-marker-size: 1.5rem;
-    }
-
-    [data-element="timeline"][data-size="lg"] {
-        --fl-timeline-marker-size: 2rem;
-    }
-
-    [data-element="timeline"][data-size="xl"] {
-        --fl-timeline-marker-size: 2.5rem;
-    }
+    /* flint:blocks */
 
     /* Horizontal: a row of equal-width events, with the rail between the
      * opposite row above and the content row below. */

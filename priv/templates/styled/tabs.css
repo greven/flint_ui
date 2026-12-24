@@ -201,53 +201,7 @@
         color: var(--fl-tabs-text);
     }
 
-    [data-element="tabs"][data-size="xs"] > [data-part="tablist"] > [data-part="tab"][data-tabs-tab] {
-        height: var(--fl-control-height-xs);
-        padding-inline: var(--fl-control-padding-x-xs);
-        gap: var(--fl-control-gap-xs);
-        font-size: var(--fl-control-font-size-xs);
-        line-height: var(--fl-control-line-height-xs);
-    }
-
-    [data-element="tabs"][data-size="xs"] > [data-part="tablist"] > [data-part="tab"][data-tabs-tab] > :is([data-element="icon"], [data-element="loading"]) {
-        --fl-icon-size: var(--fl-control-icon-xs);
-    }
-
-    [data-element="tabs"][data-size="sm"] > [data-part="tablist"] > [data-part="tab"][data-tabs-tab] {
-        height: var(--fl-control-height-sm);
-        padding-inline: var(--fl-control-padding-x-sm);
-        gap: var(--fl-control-gap-sm);
-        font-size: var(--fl-control-font-size-sm);
-        line-height: var(--fl-control-line-height-sm);
-    }
-
-    [data-element="tabs"][data-size="sm"] > [data-part="tablist"] > [data-part="tab"][data-tabs-tab] > :is([data-element="icon"], [data-element="loading"]) {
-        --fl-icon-size: var(--fl-control-icon-sm);
-    }
-
-    [data-element="tabs"][data-size="lg"] > [data-part="tablist"] > [data-part="tab"][data-tabs-tab] {
-        height: var(--fl-control-height-lg);
-        padding-inline: var(--fl-control-padding-x-lg);
-        gap: var(--fl-control-gap-lg);
-        font-size: var(--fl-control-font-size-lg);
-        line-height: var(--fl-control-line-height-lg);
-    }
-
-    [data-element="tabs"][data-size="lg"] > [data-part="tablist"] > [data-part="tab"][data-tabs-tab] > :is([data-element="icon"], [data-element="loading"]) {
-        --fl-icon-size: var(--fl-control-icon-lg);
-    }
-
-    [data-element="tabs"][data-size="xl"] > [data-part="tablist"] > [data-part="tab"][data-tabs-tab] {
-        height: var(--fl-control-height-xl);
-        padding-inline: var(--fl-control-padding-x-xl);
-        gap: var(--fl-control-gap-xl);
-        font-size: var(--fl-control-font-size-xl);
-        line-height: var(--fl-control-line-height-xl);
-    }
-
-    [data-element="tabs"][data-size="xl"] > [data-part="tablist"] > [data-part="tab"][data-tabs-tab] > :is([data-element="icon"], [data-element="loading"]) {
-        --fl-icon-size: var(--fl-control-icon-xl);
-    }
+    /* flint:blocks */
 
     /* Overflow: scrollable and fadable tab lists. */
     [data-element="tabs"][data-tabs][data-scrollable][data-orientation="horizontal"] > [data-part="tablist"],

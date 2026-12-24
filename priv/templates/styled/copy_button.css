@@ -93,33 +93,5 @@
         display: inline;
     }
 
-    [data-element="copy_button"][data-copy_button][data-size="xs"]
-        > [data-part="states"]
-        > :is([data-part="copy_state"], [data-part="success_state"], [data-part="error_state"]) {
-        gap: var(--fl-control-gap-xs);
-    }
-
-    [data-element="copy_button"][data-copy_button][data-size="sm"]
-        > [data-part="states"]
-        > :is([data-part="copy_state"], [data-part="success_state"], [data-part="error_state"]) {
-        gap: var(--fl-control-gap-sm);
-    }
-
-    [data-element="copy_button"][data-copy_button][data-size="md"]
-        > [data-part="states"]
-        > :is([data-part="copy_state"], [data-part="success_state"], [data-part="error_state"]) {
-        gap: var(--fl-control-gap-md);
-    }
-
-    [data-element="copy_button"][data-copy_button][data-size="lg"]
-        > [data-part="states"]
-        > :is([data-part="copy_state"], [data-part="success_state"], [data-part="error_state"]) {
-        gap: var(--fl-control-gap-lg);
-    }
-
-    [data-element="copy_button"][data-copy_button][data-size="xl"]
-        > [data-part="states"]
-        > :is([data-part="copy_state"], [data-part="success_state"], [data-part="error_state"]) {
-        gap: var(--fl-control-gap-xl);
-    }
+    /* flint:blocks */
 }

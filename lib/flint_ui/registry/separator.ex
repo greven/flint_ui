@@ -1,7 +1,7 @@
 defmodule FlintUI.Registry.Separator do
   @moduledoc false
 
-  alias FlintUI.Registry.{Attr, Entry, Prop, Var}
+  alias FlintUI.Registry.{Attr, Block, Entry, Prop, Var}
 
   def entry do
     %Entry{
@@ -10,6 +10,7 @@ defmodule FlintUI.Registry.Separator do
       target: "lib/my_app_web/components.ex",
       install: "mix flint.add separator",
       css: "styled/separator.css",
+      blocks: separator_blocks(),
       tokens: [:color, :font, :spacing],
       dependencies: [:icon],
       slots: [],
@@ -97,5 +98,27 @@ defmodule FlintUI.Registry.Separator do
       ],
       color_vars: [fill: "--fl-separator-color"]
     }
+  end
+
+  # The size scale is a literal pixel scale, not token-composed.
+  defp separator_blocks do
+    [
+      Block.new(
+        prop: :size,
+        values: ~w(xs sm md lg xl),
+        rules: [
+          %{
+            selector: ~s([{marker}][data-size="{value}"][data-separator]),
+            declarations: [{"--fl-separator-size", "3px"}]
+          }
+        ],
+        overrides: %{
+          "xs" => [{"--fl-separator-size", "1px"}],
+          "sm" => [{"--fl-separator-size", "2px"}],
+          "lg" => [{"--fl-separator-size", "4px"}],
+          "xl" => [{"--fl-separator-size", "5px"}]
+        }
+      )
+    ]
   end
 end

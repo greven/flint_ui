@@ -11,33 +11,7 @@
         min-inline-size: 0;
     }
 
-    [data-element="item_group"][data-gap="0"] {
-        --fl-item-group-gap: 0;
-    }
-
-    [data-element="item_group"][data-gap="xs"] {
-        --fl-item-group-gap: var(--fl-spacing-xs);
-    }
-
-    [data-element="item_group"][data-gap="sm"] {
-        --fl-item-group-gap: var(--fl-spacing-sm);
-    }
-
-    [data-element="item_group"][data-gap="lg"] {
-        --fl-item-group-gap: var(--fl-spacing-lg);
-    }
-
-    [data-element="item_group"][data-gap="xl"] {
-        --fl-item-group-gap: var(--fl-spacing-xl);
-    }
-
-    [data-element="item_group"][data-gap="2xl"] {
-        --fl-item-group-gap: var(--fl-spacing-2xl);
-    }
-
-    [data-element="item_group"][data-gap="3xl"] {
-        --fl-item-group-gap: var(--fl-spacing-3xl);
-    }
+    /* flint:blocks */
 
     /* Attached: rows overlap by 1px so one opaque border seam shows. The gap is ignored. */
     [data-element="item_group"][data-attached] {

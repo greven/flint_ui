@@ -81,53 +81,11 @@
         height: var(--fl-icon-size);
     }
 
-    [data-element="avatar"][data-size="xs"] {
-        --fl-avatar-size: var(--fl-avatar-size-xs);
-    }
-
-    [data-element="avatar"][data-size="sm"] {
-        --fl-avatar-size: var(--fl-avatar-size-sm);
-    }
-
-    [data-element="avatar"][data-size="md"] {
-        --fl-avatar-size: var(--fl-avatar-size-md);
-    }
-
-    [data-element="avatar"][data-size="lg"] {
-        --fl-avatar-size: var(--fl-avatar-size-lg);
-    }
-
-    [data-element="avatar"][data-size="xl"] {
-        --fl-avatar-size: var(--fl-avatar-size-xl);
-    }
+    /* flint:blocks */
 
     /* Radius selectors stay separate so the theme contract can discover them. */
     [data-element="avatar"][data-shape="circle"] {
         border-radius: var(--fl-radius-full);
-    }
-
-    [data-element="avatar"][data-radius="none"] {
-        --_avatar-radius: 0;
-    }
-
-    [data-element="avatar"][data-radius="xs"] {
-        --_avatar-radius: var(--fl-radius-xs);
-    }
-
-    [data-element="avatar"][data-radius="sm"] {
-        --_avatar-radius: var(--fl-radius-sm);
-    }
-
-    [data-element="avatar"][data-radius="md"] {
-        --_avatar-radius: var(--fl-radius-md);
-    }
-
-    [data-element="avatar"][data-radius="lg"] {
-        --_avatar-radius: var(--fl-radius-lg);
-    }
-
-    [data-element="avatar"][data-radius="xl"] {
-        --_avatar-radius: var(--fl-radius-xl);
     }
 
     [data-element="avatar"][data-shape="square"] {

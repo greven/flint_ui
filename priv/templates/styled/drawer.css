@@ -274,29 +274,7 @@
         touch-action: none;
     }
 
-    [data-element="drawer"][data-size="xs"] {
-        --fl-drawer-size: 16rem;
-    }
-
-    [data-element="drawer"][data-size="sm"] {
-        --fl-drawer-size: 20rem;
-    }
-
-    [data-element="drawer"][data-size="md"] {
-        --fl-drawer-size: 24rem;
-    }
-
-    [data-element="drawer"][data-size="lg"] {
-        --fl-drawer-size: 28rem;
-    }
-
-    [data-element="drawer"][data-size="xl"] {
-        --fl-drawer-size: 32rem;
-    }
-
-    [data-element="drawer"][data-size="full"] {
-        --fl-drawer-size: 100%;
-    }
+    /* flint:blocks */
 
     [data-element="drawer"][data-inset] > [data-part="panel"] {
         border-radius: var(--fl-radius-lg);
