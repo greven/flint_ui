@@ -5,12 +5,12 @@ defmodule FlintUI.Docs.GuidesTest do
 
   test "the manifest defines the approved navigation in order" do
     assert Enum.map(Guides.all(), &{&1.id, &1.group, &1.order, &1.route}) == [
-             {"introduction", "Getting Started", 1, "/getting-started/introduction"},
-             {"installation", "Getting Started", 2, "/getting-started/installation"},
-             {"quickstart", "Getting Started", 3, "/getting-started/quickstart"},
-             {"theming", "Guides", 4, "/guides/theming"},
-             {"forms", "Guides", 5, "/guides/forms"},
-             {"customization", "Guides", 6, "/guides/customization"}
+             {"introduction", "Getting Started", 1, "/docs/getting-started/introduction"},
+             {"installation", "Getting Started", 2, "/docs/getting-started/installation"},
+             {"quickstart", "Getting Started", 3, "/docs/getting-started/quickstart"},
+             {"theming", "Guides", 4, "/docs/guides/theming"},
+             {"forms", "Guides", 5, "/docs/guides/forms"},
+             {"customization", "Guides", 6, "/docs/guides/customization"}
            ]
 
     assert Guides.groups() == [
@@ -22,6 +22,7 @@ defmodule FlintUI.Docs.GuidesTest do
   test "guide IDs and routes are unique and every source exists" do
     guides = Guides.all()
 
+    assert Enum.all?(guides, &String.starts_with?(&1.route, "/docs/"))
     assert guides |> Enum.map(& &1.id) |> Enum.uniq() |> length() == length(guides)
     assert guides |> Enum.map(& &1.route) |> Enum.uniq() |> length() == length(guides)
 
@@ -57,13 +58,13 @@ defmodule FlintUI.Docs.GuidesTest do
     assert Links.resolve("installation.md", :ex_doc) == {:ok, "installation.html"}
 
     assert Links.resolve("guides/installation.md#verify", :docs_app) ==
-             {:ok, "/getting-started/installation#verify"}
+             {:ok, "/docs/getting-started/installation#verify"}
 
     assert Links.resolve("`FlintUI.Base.CheckboxGroup`", :ex_doc) ==
              {:ok, "FlintUI.Base.CheckboxGroup.html"}
 
     assert Links.resolve("FlintUI.Base.CheckboxGroup", :docs_app) ==
-             {:ok, "/components/checkbox_group"}
+             {:ok, "/docs/components/checkbox_group"}
   end
 
   test "unknown and renderer-specific links are left alone" do
@@ -71,7 +72,7 @@ defmodule FlintUI.Docs.GuidesTest do
     assert Links.resolve("#section", :docs_app) == :error
     assert Links.resolve("missing.md", :ex_doc) == :error
     assert Links.resolve("FlintUI.Base.NotAComponent", :docs_app) == :error
-    assert Links.resolve("/components/checkbox", :ex_doc) == :error
+    assert Links.resolve("/docs/components/checkbox", :ex_doc) == :error
     assert Links.resolve("installation.md", :unknown) == :error
   end
 end

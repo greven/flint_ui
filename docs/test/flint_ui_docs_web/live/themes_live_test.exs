@@ -85,7 +85,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
   end
 
   test "renders the theme controls with the shipped presets", %{conn: conn} do
-    {:ok, view, html} = live(conn, ~p"/themes")
+    {:ok, view, html} = live(conn, ~p"/docs/themes")
 
     assert html =~ ~s(id="theme-preview")
     assert has_element?(view, "#theme-preview-bar")
@@ -325,7 +325,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
   end
 
   test "toolbar tooltips hint the builder keyboard shortcuts", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/themes")
+    {:ok, view, _html} = live(conn, ~p"/docs/themes")
 
     # Undo and redo carry the platform modifier key, redo also the shift
     # key, and randomize and reset their single keys. The hook swaps the
@@ -337,7 +337,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
   end
 
   test "renders and updates typography fonts", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/themes")
+    {:ok, view, _html} = live(conn, ~p"/docs/themes")
 
     assert has_element?(
              view,
@@ -397,7 +397,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
   end
 
   test "renders the treatment section and toggles the fluid switch", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/themes")
+    {:ok, view, _html} = live(conn, ~p"/docs/themes")
 
     # Two sections — Fonts and Treatment — divided by one bleed separator.
     assert has_element?(view, ~s(#themes-typography-content span), "Fonts")
@@ -446,7 +446,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
   end
 
   test "selecting a theme applies its settings but preserves scheme and icon set", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/themes")
+    {:ok, view, _html} = live(conn, ~p"/docs/themes")
 
     # Set a non-default scheme and icon set first — these must survive theme switches.
     expected = set_setting(view, @defaults, "themes-scheme", :scheme, "dark")
@@ -484,7 +484,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
   end
 
   test "clicking the active preset resets customized settings", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/themes")
+    {:ok, view, _html} = live(conn, ~p"/docs/themes")
 
     expected = set_setting(view, @defaults, "themes-theme", :theme, "mono")
     mono_radius = expected.radius
@@ -501,7 +501,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
   end
 
   test "theme dropdown lists every shipped preset", %{conn: conn} do
-    {:ok, _view, html} = live(conn, ~p"/themes")
+    {:ok, _view, html} = live(conn, ~p"/docs/themes")
 
     theme_text =
       html
@@ -516,7 +516,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
   end
 
   test "palette dropdown lists every shipped palette", %{conn: conn} do
-    {:ok, _view, html} = live(conn, ~p"/themes")
+    {:ok, _view, html} = live(conn, ~p"/docs/themes")
 
     palette_text =
       html
@@ -531,7 +531,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
   end
 
   test "generates a share URL with a short preset code", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/themes")
+    {:ok, view, _html} = live(conn, ~p"/docs/themes")
 
     default_preset = FlintUI.Preset.encode(@defaults)
 
@@ -548,7 +548,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     preset = uri.query |> URI.decode_query() |> Map.fetch!("preset")
 
     assert uri.scheme in ["http", "https"]
-    assert uri.path == "/themes"
+    assert uri.path == "/docs/themes"
     assert preset == FlintUI.Preset.encode(expected)
     assert String.length(preset) <= 15
   end
@@ -566,7 +566,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
     }
 
     {:ok, view, _html} =
-      live(conn, "/themes?preset=" <> FlintUI.Preset.encode(settings))
+      live(conn, "/docs/themes?preset=" <> FlintUI.Preset.encode(settings))
 
     assert has_element?(view, ~s(#themes-theme input[type="hidden"][value="custom"]))
     assert has_element?(view, ~s(#themes-scheme input[type="hidden"][value="dark"]))
@@ -583,14 +583,14 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
   end
 
   test "ignores an invalid preset", %{conn: conn} do
-    {:ok, view, _html} = live(conn, "/themes?preset=not-a-preset")
+    {:ok, view, _html} = live(conn, "/docs/themes?preset=not-a-preset")
 
     assert has_element?(view, ~s(#themes-theme input[type="hidden"][value="default"]))
     assert has_element?(view, ~s(#themes-size input[type="hidden"][value="md"]))
   end
 
   test "refresh restores the selected preset from sparse stored settings", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/themes")
+    {:ok, view, _html} = live(conn, ~p"/docs/themes")
 
     # The client persists only fields that deviate from the active preset;
     # the rest round-trip through the preset itself on restore.
@@ -614,7 +614,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
   end
 
   test "refresh keeps locally customized fields as custom", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/themes")
+    {:ok, view, _html} = live(conn, ~p"/docs/themes")
 
     render_hook(view, "themes_restore", %{
       "theme" => "mono",
@@ -627,7 +627,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
   end
 
   test "updates each setting from its picker", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/themes")
+    {:ok, view, _html} = live(conn, ~p"/docs/themes")
 
     expected = @defaults
     expected = set_setting(view, expected, "themes-theme", :theme, "mono")
@@ -656,7 +656,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
   end
 
   test "applies component defaults to the preview", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/themes")
+    {:ok, view, _html} = live(conn, ~p"/docs/themes")
 
     expected = @defaults
     expected = set_setting(view, expected, "themes-size", :size, "lg")
@@ -686,7 +686,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
   end
 
   test "previews component defaults without committing them", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/themes")
+    {:ok, view, _html} = live(conn, ~p"/docs/themes")
 
     stringify = fn settings ->
       Map.new(settings, fn {field, value} -> {Atom.to_string(field), value} end)
@@ -733,7 +733,7 @@ defmodule FlintUIDocsWeb.ThemesLiveTest do
   end
 
   test "restores, undoes, redoes, resets, and randomizes settings", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/themes")
+    {:ok, view, _html} = live(conn, ~p"/docs/themes")
 
     # Mirrors the localStorage state a real browser produces: theme-init.js
     # persists every field on commit, including the server-rendered ones

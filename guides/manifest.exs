@@ -5,7 +5,7 @@
     source: "guides/introduction.md",
     group: "Getting Started",
     order: 1,
-    route: "/getting-started/introduction"
+    route: "/docs/getting-started/introduction"
   },
   %{
     id: "installation",
@@ -13,7 +13,7 @@
     source: "guides/installation.md",
     group: "Getting Started",
     order: 2,
-    route: "/getting-started/installation"
+    route: "/docs/getting-started/installation"
   },
   %{
     id: "quickstart",
@@ -21,7 +21,7 @@
     source: "guides/quickstart.md",
     group: "Getting Started",
     order: 3,
-    route: "/getting-started/quickstart"
+    route: "/docs/getting-started/quickstart"
   },
   %{
     id: "theming",
@@ -29,22 +29,22 @@
     source: "guides/theming.md",
     group: "Guides",
     order: 4,
-    route: "/guides/theming"
-  },
-  %{
-    id: "forms",
-    title: "Forms",
-    source: "guides/forms.md",
-    group: "Guides",
-    order: 5,
-    route: "/guides/forms"
+    route: "/docs/guides/theming"
   },
   %{
     id: "customization",
     title: "Customization",
     source: "guides/customization.md",
     group: "Guides",
+    order: 5,
+    route: "/docs/guides/customization"
+  },
+  %{
+    id: "forms",
+    title: "Forms",
+    source: "guides/forms.md",
+    group: "Guides",
     order: 6,
-    route: "/guides/customization"
+    route: "/docs/guides/forms"
   }
 ]

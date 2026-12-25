@@ -23,8 +23,14 @@ defmodule FlintUIDocsWeb.Router do
     pipe_through(:browser)
 
     get("/", PageController, :home)
+    get("/docs", PageController, :getting_started)
+    get("/docs/getting-started", PageController, :getting_started)
 
-    live("/themes", ThemesLive, :index)
+    for guide <- FlintUI.Docs.Guides.all() do
+      live(guide.route, GuideLive, :show)
+    end
+
+    live("/docs/themes", ThemesLive, :index)
   end
 
   # Other scopes may use custom stacks.

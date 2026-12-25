@@ -367,10 +367,10 @@ defmodule FlintUIDocsWeb.ThemesLive do
   end
 
   defp share_base(%URI{} = host_uri) do
-    URI.to_string(%{host_uri | path: "/themes", query: nil, fragment: nil})
+    URI.to_string(%{host_uri | path: "/docs/themes", query: nil, fragment: nil})
   end
 
-  defp share_base(_host_uri), do: url(~p"/themes")
+  defp share_base(_host_uri), do: url(~p"/docs/themes")
 
   defp share_url(settings, share_base) do
     "#{share_base}?preset=#{FlintUI.Preset.encode(settings)}"

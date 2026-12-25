@@ -22,3 +22,130 @@
 html[data-theme-previewing] #theme-preview-bar [data-part="content"][data-state="open"] {
     animation: none;
 }
+
+@layer components {
+    .docs-content {
+        width: min(100%, 80ch);
+        margin-inline: auto;
+        padding: var(--fl-spacing-xl) var(--fl-gutter) var(--fl-spacing-3xl);
+    }
+
+    .docs-page-header {
+        margin-bottom: var(--fl-spacing-lg);
+    }
+
+    .docs-page-header h1 {
+        color: var(--fl-color-text-highlighted);
+        font-size: var(--fl-font-size-4xl);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+    }
+
+    .docs-markdown {
+        color: var(--fl-color-text);
+        line-height: 1.7;
+    }
+
+    .docs-markdown h2,
+    .docs-markdown h3 {
+        color: var(--fl-color-text-highlighted);
+        font-weight: 650;
+        line-height: 1.25;
+        scroll-margin-top: var(--fl-spacing-3xl);
+    }
+
+    .docs-markdown h2 {
+        margin-top: var(--fl-spacing-xl);
+        margin-bottom: var(--fl-spacing-sm);
+        font-size: var(--fl-font-size-2xl);
+    }
+
+    .docs-markdown h3 {
+        margin-top: var(--fl-spacing-lg);
+        margin-bottom: var(--fl-spacing-sm);
+        font-size: var(--fl-font-size-xl);
+    }
+
+    .docs-markdown p,
+    .docs-markdown ul,
+    .docs-markdown ol,
+    .docs-markdown pre {
+        margin-top: var(--fl-spacing-sm);
+        margin-bottom: var(--fl-spacing-sm);
+    }
+
+    .docs-markdown ul,
+    .docs-markdown ol {
+        padding-left: var(--fl-spacing-lg);
+    }
+
+    .docs-markdown ul {
+        list-style: disc;
+    }
+
+    .docs-markdown ol {
+        list-style: decimal;
+    }
+
+    .docs-markdown li + li {
+        margin-top: var(--fl-spacing-xs);
+    }
+
+    .docs-markdown a {
+        color: var(--fl-color-primary-text);
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
+    }
+
+    .docs-markdown code {
+        font-family: var(--fl-font-mono);
+        font-size: 0.9em;
+    }
+
+    .docs-markdown :not(pre) > code {
+        padding: 0.12em 0.35em;
+        border-radius: var(--fl-radius-sm);
+        background: var(--fl-color-surface-subtle);
+    }
+
+    .docs-markdown pre {
+        max-width: 100%;
+        padding: var(--fl-spacing-md);
+        overflow-x: auto;
+        border: 1px solid var(--fl-color-border-subtle);
+        border-radius: var(--fl-radius-md);
+        background: var(--fl-color-surface-subtle);
+        line-height: 1.6;
+    }
+
+    .docs-live-example {
+        margin-top: var(--fl-spacing-md);
+        padding: var(--fl-spacing-md);
+        border: 1px solid var(--fl-color-border);
+        border-radius: var(--fl-radius-md);
+        background: var(--fl-color-surface);
+    }
+
+    .docs-live-example p {
+        margin: 0;
+        font-weight: 600;
+    }
+
+    .docs-nav-link {
+        color: var(--fl-color-text-toned);
+        text-decoration: none;
+        transition: background-color 120ms ease, color 120ms ease;
+    }
+
+    .docs-nav-link:hover {
+        color: var(--fl-color-text-highlighted);
+        background: var(--fl-color-surface-subtle);
+    }
+
+    .docs-nav-link.active {
+        color: var(--fl-color-text-highlighted);
+        background: var(--fl-color-surface-strong);
+        font-weight: 600;
+    }
+}

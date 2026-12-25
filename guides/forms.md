@@ -46,6 +46,5 @@ Use `file_upload` with LiveView uploads, not a plain file input:
 </.form>
 ```
 
-Configure the upload in `mount` and consume its entries on save. See the
-[file upload component](`FlintUI.Base.FileUpload`) for storage callbacks,
-progress, and validation.
+Configure the upload in `mount` and consume its entries on save. FlintUI
+renders selection, progress, and validation.

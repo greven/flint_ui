@@ -171,22 +171,24 @@ three Guides**. Components and Themes are separate top-level destinations.
 
 | Section | Page | Route | Purpose |
 | --- | --- | --- | --- |
-| Getting Started | Introduction | `/getting-started/introduction` | What FlintUI provides, styled versus headless, and when to use each layer. |
-| Getting Started | Installation | `/getting-started/installation` | Hex/npm dependencies, setup, CoreComponents/flash migration, and verification. |
-| Getting Started | Quickstart | `/getting-started/quickstart` | The first styled render and the first real LiveView interaction. |
-| Guides | Theming | `/guides/theming` | Tokens, palettes, light/dark behavior, and a link to the theme playground. |
-| Guides | Forms | `/guides/forms` | Fields, labels, validation, errors, uploads, and form-focused LiveView patterns. |
-| Guides | Customization | `/guides/customization` | Tokens → `data-*` hooks → ejection → headless components, plus ownership and upgrades. |
-| Components | Catalog | `/components` and `/components/:name` | Generated component reference, not a hand-written guide. |
-| Playground | Themes | `/themes` | The existing interactive theme editor, linked from Theming. |
+| Getting Started | Introduction | `/docs/getting-started/introduction` | What FlintUI provides, styled versus headless, and when to use each layer. |
+| Getting Started | Installation | `/docs/getting-started/installation` | Hex/npm dependencies, setup, CoreComponents/flash migration, and verification. |
+| Getting Started | Quickstart | `/docs/getting-started/quickstart` | The first styled render and the first real LiveView interaction. |
+| Guides | Theming | `/docs/guides/theming` | Tokens, palettes, light/dark behavior, and a link to the theme playground. |
+| Guides | Forms | `/docs/guides/forms` | Fields, labels, validation, errors, uploads, and form-focused LiveView patterns. |
+| Guides | Customization | `/docs/guides/customization` | Tokens → `data-*` hooks → ejection → headless components, plus ownership and upgrades. |
+| Components | Catalog | `/docs/components` and `/docs/components/:name` | Generated component reference, not a hand-written guide. |
+| Playground | Themes | `/docs/themes` | The existing interactive theme editor, linked from Theming. |
 
 The third Getting Started page is named **Quickstart**, rather than the broader
 **Usage**, so it has a focused outcome. Installation contains the migration step
 initially; it can become a standalone guide when that material grows.
 
-Initially, `/` and `/getting-started` redirect to Introduction. This avoids a
-separate home-page prose source. A custom landing page can be added later without
-changing the canonical guides.
+All documentation pages live under `/docs/*`. `/`, `/docs`, and
+`/docs/getting-started` redirect to Introduction. No legacy URL redirects or
+compatibility routes are retained. This avoids a separate home-page prose
+source. A custom landing page can be added later without changing the canonical
+guides.
 
 Keep the canonical source files flat initially; the manifest supplies navigation
 groups and routes, so the URL hierarchy does not require a parallel directory
@@ -268,7 +270,7 @@ should be discarded.
 ## Links and anchors
 
 Shared sources need a portable link policy. Raw docs-app paths such as
-`/components/checkbox` are not portable ExDoc links.
+`/docs/components/checkbox` are not portable ExDoc links.
 
 Use source-oriented links in canonical content:
 
@@ -340,8 +342,9 @@ has a stable ID, route mapping, and working links.
 - Add the docs-app source loader and MDEx renderer.
 - Add generic guide routes and manifest-driven navigation for the decided
   three-plus-three structure.
-- Redirect `/` and `/getting-started` to Introduction; render Quickstart at its
-  own route with one live example.
+- Keep every documentation page under `/docs/*`, with only the intentional
+  entry-index redirects. Do not add legacy compatibility routes. Render
+  Quickstart at its own route with one live example.
 - Add tests proving that a guide edit changes both the ExDoc input and the
   docs-app output, and that section anchors match.
 
@@ -383,7 +386,8 @@ prose, and every enhanced example has a valid static fallback.
 
 - Migrate guides and components in small batches; do not import the old catalog
   wholesale.
-- Add redirects for any public URLs retained from the previous docs app.
+- Do not add legacy redirects or compatibility routes; pre-release URL changes
+  update all consumers directly.
 - Remove obsolete docs modules and duplicated setup prose after route parity is
   verified.
 - Update the root and docs `AGENTS.md` contributor guidance in the same change

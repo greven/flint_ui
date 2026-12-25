@@ -48,7 +48,7 @@ defmodule FlintUI.Docs.Links do
          true <- component_registered?(component) do
       case renderer do
         :ex_doc -> "FlintUI.Base.#{name}.html"
-        :docs_app -> "/components/#{component}"
+        :docs_app -> "/docs/components/#{component}"
       end
     else
       _ -> nil

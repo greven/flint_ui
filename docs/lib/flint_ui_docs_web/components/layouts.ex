@@ -31,24 +31,89 @@ defmodule FlintUIDocsWeb.Layouts do
     default: nil,
     doc: "the current [scope](https://phoenix.hexdocs.pm/scopes.html)"
 
+  attr :current_path, :string, default: nil
   attr :show_sidebar, :boolean, default: true
 
   slot :inner_block, required: true
 
   def app(assigns) do
     ~H"""
-    <.shell id="docs-shell" layout="app" surface="transparent" container>
+    <.shell
+      id="docs-shell"
+      layout="app"
+      surface="transparent"
+      sidebar_label="Documentation"
+      container
+    >
       <:header class="fl-sticky fl-top-0 fl-z-20">
-        <.site_header />
+        <.site_header>
+          <:actions>
+            <.link navigate={~p"/docs/themes"} class="fl-text-sm fl-font-medium fl-text-toned">
+              Themes
+            </.link>
+          </:actions>
+        </.site_header>
       </:header>
 
-      <main>
-        {render_slot(@inner_block)}
-      </main>
+      <:sidebar :if={@show_sidebar}>
+        <.guide_nav current_path={@current_path} />
+      </:sidebar>
+
+      {render_slot(@inner_block)}
     </.shell>
 
     <.flash_group flash={@flash} />
     """
+  end
+
+  attr :current_path, :string, default: nil
+
+  defp guide_nav(assigns) do
+    assigns = assign(assigns, :groups, navigation_groups())
+
+    ~H"""
+    <nav id="guide-navigation" aria-label="Documentation" class="fl-stack fl-gap-lg fl-p-lg">
+      <%= for {group, guides} <- @groups do %>
+        <section data-nav-group={group} class="fl-stack fl-gap-sm">
+          <h2 class="fl-text-xs fl-font-semibold fl-text-muted">{group}</h2>
+          <ul class="fl-stack fl-gap-xs">
+            <%= for guide <- guides do %>
+              <li>
+                <.link
+                  navigate={guide.route}
+                  class={nav_link_class(@current_path == guide.route)}
+                  aria-current={if(@current_path == guide.route, do: "page")}
+                >
+                  {guide.title}
+                </.link>
+              </li>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
+    </nav>
+    """
+  end
+
+  defp navigation_groups do
+    guides = FlintUI.Docs.Guides.all()
+    groups = guides |> Enum.map(& &1.group) |> Enum.uniq()
+
+    Enum.map(groups, fn group ->
+      {group, Enum.filter(guides, &(&1.group == group))}
+    end)
+  end
+
+  defp nav_link_class(active?) do
+    [
+      "docs-nav-link",
+      "fl-block",
+      "fl-rounded-md",
+      "fl-px-sm",
+      "fl-py-sm",
+      "fl-text-sm",
+      active? && "active"
+    ]
   end
 
   @doc false
