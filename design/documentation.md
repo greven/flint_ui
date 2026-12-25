@@ -2,9 +2,12 @@
 
 ## Status
 
-Proposal for a fresh documentation system. The previous implementation in
-`../flint_ui_arch` is a reference for extraction and preview techniques, not a
-migration source. Do not copy its component pages or setup prose wholesale.
+Phases 1 and 2 are implemented. Phase 3 is piloted with Button: the generic
+pipeline and `/docs/components/button` are enabled, while other component routes
+remain unpublished. Phases 4–6 remain: enhancements, documentation design
+refinement, then full rollout with per-component API correction. The previous
+implementation in `../flint_ui_arch` is a reference for extraction and preview
+techniques, not a migration source.
 
 ## Problem
 
@@ -55,7 +58,7 @@ Docs-app enhancement modules ──────────────> Docs ap
 | Content | Canonical source | ExDoc | Docs app |
 | --- | --- | --- | --- |
 | Getting started and task guides | `guides/*.md` | ExDoc extras | Same files, rendered as routes |
-| Component overview, usage, accessibility, keyboard prose | `lib/flint_ui/base/<name>.ex` `@moduledoc` | Native module documentation | `FlintUI.Docs.doc_sections/1` |
+| Component overview, usage, accessibility, keyboard prose | `lib/flint_ui/base/<name>.ex` `@moduledoc` | Native module documentation | `FlintUI.Docs.Component` normalized prose |
 | Attributes and slots | `schema_attrs` declarations | Native function docs or generated reference output | Generated tables |
 | Parts, states, and DOM hooks | `@flint_schema` | Generated reference output if needed | Generated tables and interactive anatomy |
 | Commands, events, and server callbacks | `use FlintUI.Behavior` | Generated reference output if needed | Generated tables and event inspectors |
@@ -247,8 +250,9 @@ hand-write a parallel table.
 
 ### Generic page with optional enhancements
 
-Every registered component gets a useful default page containing its canonical
-prose and generated reference sections. An optional enhancement registry can
+Every enabled component gets a useful default page containing its canonical
+prose and generated reference sections. Enable components explicitly during
+rollout; disabled component routes stay unpublished. An optional enhancement registry can
 add, for example:
 
 - a live button variant playground;
@@ -355,26 +359,33 @@ with no docs-app prose copy.
 
 - Build a normalized component document from `FlintUI.Docs`, schemas, behavior,
   and registry entries.
-- Add a generic component route and default page for every registered component.
-  During the transition, generated modules may implement the existing
-  `FlintUIDocsWeb.Docs.Page` behaviour rather than requiring hand-written pages.
+- Add generic component routes and a default page, with an explicit enabled list
+  during rollout. The Button pilot publishes only `/docs/components/button`;
+  relations to disabled components render as plain text.
 - Generate API, parts, states, commands, events, keyboard, and relations sections.
 - Add contract tests for missing docs, invalid relations, unavailable docs
   chunks, and metadata/reader mismatches.
 - Resolve the styled-template `@doc` duplication in favor of the canonical base
   prose plus generated styled delta.
 
-**Exit condition:** every component has a complete default page without a
-hand-written custom docs module, and the catalog is generated from current
-declarations.
+**Pilot status:** the normalized document validates base identity, prose,
+relations, compiled styled attrs/slots, behavior names, and part order. Button
+has a generic catalog/detail page and generated reference tables; its styled
+`@doc` is the base summary plus registry delta and canonical link. Full rollout
+remains gated on reviewing this pilot and checking a behavior-heavy component.
+
+**Pilot exit condition:** Button has a complete default page without a
+hand-written custom docs module, the generic pipeline validates its current
+declarations, and every other component route remains unpublished.
 
 ### Phase 4 — Add enhancements incrementally
 
 - Use the verified hidden-in-HTML marker policy and extract metadata before MDEx
   sanitization; do not enable unsafe HTML globally.
 - Add the enhancement registry and static fallback rendering.
-- Pilot with `button`, `input`, `modal`, and `select`, plus one task-oriented
-  guide.
+- Pilot with `button` and one task-oriented guide. Use `input`, `modal`, and
+  `select` as complexity cases without publishing their component routes before
+  Phase 6.
 - Reuse suitable preview/anatomy/source-toggle ideas from `flint_ui_arch`, but
   write fresh examples against the current API.
 - Test both the enhanced app route and the static ExDoc representation.
@@ -382,10 +393,30 @@ declarations.
 **Exit condition:** enhancements add interactivity without changing the canonical
 prose, and every enhanced example has a valid static fallback.
 
-### Phase 5 — Roll out and govern
+### Phase 5 — Refine the documentation design
 
-- Migrate guides and components in small batches; do not import the old catalog
-  wholesale.
+- Review the Button pilot and tune the component-page hierarchy, example
+  presentation, reference disclosure, typography, spacing, and responsive tables.
+- Refine the docs shell: header, sidebar, catalog, navigation, and consistent
+  styling across guides, components, and Themes.
+- Keep this pass in the docs-app presentation layer; do not create a second prose
+  tree or change canonical APIs for visual purposes.
+- Check keyboard and screen-reader semantics, focus, contrast, and narrow
+  viewports alongside the visual review.
+
+**Exit condition:** the Button page and representative guide, catalog, and Themes
+pages have an approved responsive design without source-pipeline or route
+regressions.
+
+### Phase 6 — Roll out, correct, and govern
+
+- Roll out the remaining guides and components in small batches; do not import
+  the old catalog wholesale.
+- Before enabling each component, audit and correct its canonical base
+  `@moduledoc`, examples, accessibility and keyboard prose, and styled-template
+  `@doc` against the current base API, styled API, registry, and behavior.
+  Remove stale props and examples, keep the prose concise, and enable the route
+  only after the normalized document validates and the page is reviewed.
 - Do not add legacy redirects or compatibility routes; pre-release URL changes
   update all consumers directly.
 - Remove obsolete docs modules and duplicated setup prose after route parity is
@@ -397,6 +428,9 @@ prose, and every enhanced example has a valid static fallback.
   enhancement IDs, working links, metadata coverage, and docs-app route rendering.
 - Run the docs app's `mix precommit` and the root documentation/build checks after
   each batch.
+
+**Exit condition:** every published guide and component reflects its current API,
+every component has a generated default page, and all documentation checks pass.
 
 ## Acceptance criteria
 
@@ -419,11 +453,9 @@ prose, and every enhanced example has a valid static fallback.
 
 1. Whether native ExDoc module pages are sufficient for component reference, or
    whether generated reference extras are needed for parity with the app.
-2. How styled wrapper `@doc` text should be generated from the base prose and
-   registry delta without duplicating either.
-3. How production docs-app URLs and HexDocs URLs should cross-link while keeping
+2. How production docs-app URLs and HexDocs URLs should cross-link while keeping
    canonical source links renderer-neutral.
-4. Whether docs chunks are guaranteed in every docs-app build; CI must fail
+3. Whether docs chunks are guaranteed in every docs-app build; CI must fail
    clearly if `Code.fetch_docs/1` cannot retrieve them.
 
 Marker compatibility is no longer an open design question under the decided

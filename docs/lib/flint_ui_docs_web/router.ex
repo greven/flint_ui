@@ -30,6 +30,12 @@ defmodule FlintUIDocsWeb.Router do
       live(guide.route, GuideLive, :show)
     end
 
+    live("/docs/components", ComponentsLive, :index)
+
+    for component <- FlintUIDocs.Components.enabled() do
+      live("/docs/components/#{component}", ComponentLive, :show)
+    end
+
     live("/docs/themes", ThemesLive, :index)
   end
 

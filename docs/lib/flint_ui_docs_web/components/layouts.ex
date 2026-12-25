@@ -48,6 +48,9 @@ defmodule FlintUIDocsWeb.Layouts do
       <:header class="fl-sticky fl-top-0 fl-z-20">
         <.site_header>
           <:actions>
+            <.link navigate={~p"/docs/components"} class="fl-text-sm fl-font-medium fl-text-toned">
+              Components
+            </.link>
             <.link navigate={~p"/docs/themes"} class="fl-text-sm fl-font-medium fl-text-toned">
               Themes
             </.link>
@@ -99,9 +102,18 @@ defmodule FlintUIDocsWeb.Layouts do
     guides = FlintUI.Docs.Guides.all()
     groups = guides |> Enum.map(& &1.group) |> Enum.uniq()
 
-    Enum.map(groups, fn group ->
-      {group, Enum.filter(guides, &(&1.group == group))}
-    end)
+    guide_groups =
+      Enum.map(groups, fn group ->
+        {group, Enum.filter(guides, &(&1.group == group))}
+      end)
+
+    component_links =
+      [%{title: "Overview", route: "/docs/components"}] ++
+        Enum.map(FlintUIDocs.Components.all(), fn component ->
+          %{title: component.title, route: FlintUIDocs.Components.route(component.id)}
+        end)
+
+    guide_groups ++ [{"Components", component_links}]
   end
 
   defp nav_link_class(active?) do

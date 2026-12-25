@@ -33,6 +33,7 @@ defmodule FlintUI.Generator do
     EEx.eval_file(template_path("#{entry.name}.ex.eex"),
       assigns: [
         name: to_string(entry.name),
+        doc: inspect(FlintUI.Docs.styled_doc(entry)),
         attrs: attr_block(entry),
         slots: slot_block(entry),
         color: color_block(entry)

@@ -4,97 +4,36 @@ defmodule FlintUI.Base.Button do
 
   ## Examples
 
-      <.button>Save</.button>
-      <.button type="submit">Save</.button>
-      <.button phx-click="delete" disabled>Delete</.button>
-
-  `loading` is a pending state, not a second disabled state. The control keeps
-  `aria-busy`, `aria-disabled`, and `data-loading`, stays focusable unless
-  `disabled` is also set, and keeps its accessible name, but activation is
-  ignored while `flint.js` is loaded. FlintUI is unstyled, so add an indicator
-  yourself when you want one:
-
-      <.button loading={@saving}>
-        <.icon :if={@saving} name="lucide-loader-circle" class="size-4 animate-spin" />
-        Save
-      </.button>
-
-  Announce progress in a status region outside the control. `aria-busy` marks
-  the control as updating and can defer announcements inside it, but it does not
-  announce the change itself:
-
-      <.button loading={@saving} phx-click="save">Save</.button>
+      <.button phx-click="save">Save</.button>
+      <.button navigate={~p"/settings"}>Settings</.button>
+      <.button loading={@saving}>Save</.button>
       <span role="status">{if @saving, do: "Saving…", else: ""}</span>
 
-  Pass `href`, `navigate`, or `patch` to render a link instead of a button:
+  Use the button form for actions and `href`, `navigate`, or `patch` for links.
+  `loading` keeps the control focusable and sets `aria-busy`, `aria-disabled`,
+  and `data-loading`. Announce progress in a separate status region.
 
-      <.button navigate={~p"/settings"}>Settings</.button>
-      <.button patch={~p"/settings?tab=profile"}>Profile</.button>
-      <.button href="https://example.com" target="_blank" rel="noopener">
-        Visit
-      </.button>
-
-  Use `trigger` to add a decorative disclosure indicator. The controlling
-  overlay supplies the trigger state and ARIA; the indicator only reflects
-  that state and rotates when the trigger has `aria-expanded="true"`:
+  Add a decorative disclosure chevron with `trigger`, or replace it through the
+  `:indicator` slot. The controlling overlay owns the trigger state and ARIA.
 
       <.button trigger>Filters</.button>
 
-  Replace the default chevron with the `:indicator` slot. Leading and trailing
-  slots remain available for other content:
-
-      <.button trigger>
-        Filters
-        <:indicator><.icon name="lucide-funnel" /></:indicator>
-      </.button>
-
   ## Accessibility
 
-  Always provide an accessible name. The content is the name in most cases, so
-  prefix an icon-only button with `aria-label` or `aria-labelledby`.
+  Always provide an accessible name. Use `aria-label` or `aria-labelledby` for
+  an icon-only button. Action buttons are native `<button>` elements and activate
+  with `Enter` and `Space`; links are native `<a>` elements and activate with
+  `Enter` only.
 
-  Use the button form for actions and the link form for navigation. A link
-  styled as a button keeps link semantics: `Enter` activates it and `Space`
-  does not. If the control changes state, render a button instead.
+  A disabled action button leaves the tab order. A disabled link loses its
+  destination, renders `aria-disabled="true"`, and stays focusable so its state
+  can be discovered.
 
-  Action buttons render a native `<button>`, which browsers expose with an
-  implicit `button` role and activate with both `Enter` and `Space`. Links
-  render a native `<a>`, are exposed with an implicit `link` role, and are
-  activated with `Enter` only.
-
-  When `disabled` is set on a link, the `href`, `navigate`, or `patch`
-  destination is removed, the link is marked with `aria-disabled="true"`, and it
-  stays in the tab order so its state can be discovered. `flint.js` also blocks
-  clicks on it. Without the bundle, keyboard activation still fires click
-  handlers, so guard them server-side. An action button uses the native
-  `disabled` attribute and leaves the tab order. A link has no native equivalent,
-  so this difference is deliberate.
-
-  `loading` is the pending state. It sets `aria-busy="true"`,
-  `aria-disabled="true"`, and `data-loading`, but leaves the native `disabled`
-  attribute off. The control stays focusable unless `disabled` is also set, and
-  keeps its accessible name, so keyboard and screen-reader users do not lose
-  their place.
-
-  The bundled `flint.js` blocks clicks and form submits while the control is
-  pending; always guard the handler too, because the server is the authority and
-  requests can bypass the control. Without `flint.js`, pending is advisory: the
-  control still activates, so the server guard is required.
-
-  Do not pass `disabled={@loading}`: that removes the control from the focus
-  order. Do not combine it with `phx-disable-with` either: LiveView renders the
-  native `disabled` attribute and replaces the button's content for the request,
-  so focus and the pending indicator are lost until the reply. LiveView also
-  disables every button in a form during `phx-submit` while it waits for the
-  reply, so a focused submit button loses focus for that window even without
-  `phx-disable-with`. Use `phx-click` with a server guard when focus
-  preservation matters.
-
-  A pending link drops its `href`, `navigate`, or `patch` destination and stays
-  in the tab order, like a disabled link. A pending submit button renders
-  `type="button"`, so it does not submit the form, it returns to `type="submit"`
-  when the operation finishes. The guard still blocks submits while the
-  operation is pending.
+  `loading` is not `disabled`: it preserves focus and the accessible name. The
+  bundled `flint.js` blocks activation, but always guard the server handler too.
+  Without the bundle, pending is advisory. Do not use `disabled={@loading}` or
+  `phx-disable-with`; both remove focus or replace the pending content. A pending
+  submit button temporarily renders `type="button"` to prevent submission.
 
   ## Keyboard
 

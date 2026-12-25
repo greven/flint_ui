@@ -1,0 +1,39 @@
+defmodule FlintUIDocs.Components do
+  @moduledoc false
+
+  alias FlintUI.Docs.Component
+
+  @enabled [:button]
+
+  def enabled, do: @enabled
+
+  def enabled?(component) when is_atom(component), do: component in @enabled
+
+  def all, do: Enum.map(@enabled, &Component.fetch!/1)
+
+  def fetch(component) when is_atom(component) do
+    if enabled?(component) do
+      Component.fetch(component)
+    else
+      {:error, {:unknown_component, component}}
+    end
+  end
+
+  def fetch_by_route(path) when is_binary(path) do
+    Enum.find_value(@enabled, {:error, {:unknown_component_route, path}}, fn component ->
+      if path == route(component), do: fetch(component)
+    end)
+  end
+
+  def fetch_by_route!(path) when is_binary(path) do
+    case fetch_by_route(path) do
+      {:ok, document} ->
+        document
+
+      {:error, reason} ->
+        raise ArgumentError, "component documentation route failed: #{inspect(reason)}"
+    end
+  end
+
+  def route(component) when is_atom(component), do: "/docs/components/#{component}"
+end

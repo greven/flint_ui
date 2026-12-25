@@ -32,19 +32,19 @@
     route: "/docs/guides/theming"
   },
   %{
-    id: "customization",
-    title: "Customization",
-    source: "guides/customization.md",
-    group: "Guides",
-    order: 5,
-    route: "/docs/guides/customization"
-  },
-  %{
     id: "forms",
     title: "Forms",
     source: "guides/forms.md",
     group: "Guides",
-    order: 6,
+    order: 5,
     route: "/docs/guides/forms"
+  },
+  %{
+    id: "customization",
+    title: "Customization",
+    source: "guides/customization.md",
+    group: "Guides",
+    order: 6,
+    route: "/docs/guides/customization"
   }
 ]

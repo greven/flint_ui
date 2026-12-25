@@ -72,6 +72,7 @@
   .fl-text-xs { font-size: var(--fl-font-size-xs); line-height: var(--fl-line-height-xs) }
   .fl-text-sm { font-size: var(--fl-font-size-sm); line-height: var(--fl-line-height-sm) }
   .fl-text-md { font-size: var(--fl-font-size-md); line-height: var(--fl-line-height-md) }
+  .fl-text-xl { font-size: var(--fl-font-size-xl); line-height: var(--fl-line-height-xl) }
   .fl-font-medium { font-weight: var(--fl-font-weight-medium) }
   .fl-font-semibold { font-weight: var(--fl-font-weight-semibold) }
   .fl-tracking-tight { letter-spacing: var(--fl-font-tracking-tight) }

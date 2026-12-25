@@ -75,6 +75,15 @@ defmodule FlintUIDocs.GuideRendererTest do
     assert code =~ ~s(<.button phx-click="increment">Increment</.button>)
   end
 
+  test "component prose can preserve ExDoc module anchors" do
+    html =
+      "## Examples\n\nBody\n"
+      |> GuideRenderer.render(header_id_prefix: "module-")
+      |> Enum.map_join(& &1.html)
+
+    assert html =~ ~s(<h2 id="module-examples">)
+  end
+
   test "raw HTML is omitted while Markdown remains rendered" do
     html =
       render_markdown("""

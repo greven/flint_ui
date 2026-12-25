@@ -50,8 +50,8 @@ defmodule FlintUI.Docs do
   dropped.
   """
   def description(component) when is_atom(component) do
-    case Code.fetch_docs(component_module(component)) do
-      {:docs_v1, _, _, _, %{"en" => doc}, _, _} ->
+    case moduledoc(component_module(component)) do
+      doc when is_binary(doc) ->
         doc
         |> String.split("\n")
         |> Enum.map(&String.trim/1)
@@ -62,6 +62,49 @@ defmodule FlintUI.Docs do
 
       _ ->
         nil
+    end
+  end
+
+  @doc """
+  Returns a human-readable component title derived from its registry name.
+  """
+  def title(component) when is_atom(component) do
+    component
+    |> Atom.to_string()
+    |> String.split("_")
+    |> Enum.map_join(" ", &String.capitalize/1)
+  end
+
+  @doc """
+  Builds short styled-function documentation from the base summary and the
+  registry delta, without duplicating the canonical component guide.
+  """
+  def styled_doc(%FlintUI.Registry.Entry{} = entry) do
+    base_module = component_module(entry.name)
+    Code.ensure_compiled!(base_module)
+    summary = description(entry.name) || "Renders the #{title(entry.name)} component."
+
+    """
+    #{summary}
+
+    #{styled_delta(entry)}
+
+    See `#{inspect(base_module)}` for canonical usage, accessibility, and keyboard documentation.
+    """
+  end
+
+  defp styled_delta(entry) do
+    additions = [
+      if(entry.props != [], do: "presentational props"),
+      if(entry.content_attrs != [], do: "content shortcuts"),
+      if(entry.slots != [], do: "slots")
+    ]
+
+    case Enum.reject(additions, &is_nil/1) do
+      [] -> "Uses the base component with the packaged theme."
+      [addition] -> "Adds #{addition} from the registry."
+      [first, second] -> "Adds #{first} and #{second} from the registry."
+      [first, second, third] -> "Adds #{first}, #{second}, and #{third} from the registry."
     end
   end
 
@@ -85,8 +128,8 @@ defmodule FlintUI.Docs do
   Returns `%{intro: nil | String.t(), sections: [map()]}`.
   """
   def doc_sections(component) when is_atom(component) do
-    case Code.fetch_docs(component_module(component)) do
-      {:docs_v1, _, _, _, %{"en" => doc}, _, _} -> parse_doc(doc)
+    case moduledoc(component_module(component)) do
+      doc when is_binary(doc) -> parse_doc(doc)
       _ -> %{intro: nil, sections: []}
     end
   end
@@ -104,8 +147,34 @@ defmodule FlintUI.Docs do
   treat an undocumented section as optional.
   """
   def section(component, title) when is_atom(component) and is_binary(title) do
-    case Code.fetch_docs(component_module(component)) do
-      {:docs_v1, _, _, _, %{"en" => doc}, _, _} -> extract_section(doc, title)
+    case moduledoc(component_module(component)) do
+      doc when is_binary(doc) -> extract_section(doc, title)
+      _ -> nil
+    end
+  end
+
+  defp moduledoc(module) do
+    case Code.fetch_docs(module) do
+      {:docs_v1, _, _, _, %{"en" => doc}, _, _} -> doc
+      {:error, :module_not_found} -> source_moduledoc(module)
+      _ -> nil
+    end
+  end
+
+  # Parallel compilation can load a base module before its BEAM docs chunk is written.
+  defp source_moduledoc(module) do
+    with {:module, ^module} <- Code.ensure_compiled(module),
+         source when not is_nil(source) <- module.__info__(:compile)[:source],
+         {:ok, source} <- source |> to_string() |> File.read(),
+         {:ok, ast} <- Code.string_to_quoted(source) do
+      {_, doc} =
+        Macro.prewalk(ast, nil, fn
+          {:@, _, [{:moduledoc, _, [value]}]} = node, nil when is_binary(value) -> {node, value}
+          node, acc -> {node, acc}
+        end)
+
+      doc
+    else
       _ -> nil
     end
   end

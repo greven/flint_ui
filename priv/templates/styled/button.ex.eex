@@ -1,14 +1,4 @@
-@doc """
-Renders a styled button.
-
-Part of `FlintUI.Styled` — import with `use FlintUI`. Theming lives in the packaged theme stylesheet; this wrapper
-maps the `variant`, `dashed`, `color`, `size`, `radius`, `pill`, `square`,
-`wide`, `justify`, `depth`, `inset`, and `uppercase` attributes onto the matching `data-*`
-hooks the theme targets. `icon` and `text` are
-content shortcuts; the default slot wins over `text`. `trigger` adds the
-default disclosure indicator, and the `:indicator` slot replaces it. Headless
-behavior comes from `FlintUI.Base.button`.
-"""
+@doc <%= @doc %>
 <%= @attrs %>
 <%= @slots %>
 

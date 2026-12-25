@@ -6,14 +6,15 @@ defmodule FlintUIDocs.GuideRenderer do
   @marker ~r/\A\s*<!--\s*flint:example\s+id="([^"]+)"\s*-->\s*\z/
   @marker_id ~r/^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-  def render(markdown) when is_binary(markdown) do
+  def render(markdown, opts \\ []) when is_binary(markdown) do
     document = MDEx.parse_document!(markdown)
     document = MDEx.traverse_and_update(document, &resolve_link/1)
+    header_id_prefix = Keyword.get(opts, :header_id_prefix, "")
 
     document.nodes
     |> Enum.reject(&match?(%MDEx.Heading{level: 1}, &1))
     |> chunk_nodes()
-    |> Enum.map(&render_chunk/1)
+    |> Enum.map(&render_chunk(&1, header_id_prefix))
   end
 
   defp resolve_link(%MDEx.Link{url: url} = node) do
@@ -85,17 +86,17 @@ defmodule FlintUIDocs.GuideRenderer do
     [%{type: :markdown, nodes: Enum.reverse(nodes)} | acc]
   end
 
-  defp render_chunk(%{type: :markdown, nodes: nodes}) do
-    %{type: :markdown, html: render_nodes(nodes)}
+  defp render_chunk(%{type: :markdown, nodes: nodes}, header_id_prefix) do
+    %{type: :markdown, html: render_nodes(nodes, header_id_prefix)}
   end
 
-  defp render_chunk(%{type: :example, id: id, nodes: nodes}) do
-    %{type: :example, id: id, html: render_nodes(nodes)}
+  defp render_chunk(%{type: :example, id: id, nodes: nodes}, header_id_prefix) do
+    %{type: :example, id: id, html: render_nodes(nodes, header_id_prefix)}
   end
 
-  defp render_nodes(nodes) do
+  defp render_nodes(nodes, header_id_prefix) do
     MDEx.to_html!(%MDEx.Document{nodes: nodes},
-      extension: [header_id_prefix: ""],
+      extension: [header_id_prefix: header_id_prefix],
       render: [unsafe: false],
       sanitize: sanitize_options()
     )

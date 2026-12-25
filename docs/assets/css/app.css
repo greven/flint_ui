@@ -148,4 +148,112 @@ html[data-theme-previewing] #theme-preview-bar [data-part="content"][data-state=
         background: var(--fl-color-surface-strong);
         font-weight: 600;
     }
+
+    .docs-component-card {
+        border: 1px solid var(--fl-color-border-subtle);
+        background: var(--fl-color-surface);
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .docs-component-card:hover {
+        border-color: var(--fl-color-border-strong);
+        background: var(--fl-color-surface-raised);
+    }
+
+    .docs-component-card p {
+        margin-top: var(--fl-spacing-xs);
+    }
+
+    .docs-relations {
+        margin-bottom: var(--fl-spacing-lg);
+        color: var(--fl-color-text-toned);
+    }
+
+    .docs-relations ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .docs-reference {
+        margin-top: var(--fl-spacing-xl);
+    }
+
+    .docs-reference-title,
+    .docs-reference-body h3 {
+        color: var(--fl-color-text-highlighted);
+        font-weight: 650;
+    }
+
+    .docs-reference-title {
+        margin-bottom: var(--fl-spacing-sm);
+        font-size: var(--fl-font-size-2xl);
+    }
+
+    .docs-reference-body h3 {
+        margin-bottom: var(--fl-spacing-sm);
+        font-size: var(--fl-font-size-lg);
+    }
+
+    .docs-reference-section {
+        overflow: hidden;
+        border: 1px solid var(--fl-color-border-subtle);
+        border-radius: var(--fl-radius-md);
+        background: var(--fl-color-surface);
+    }
+
+    .docs-reference-section > summary {
+        padding: var(--fl-spacing-md);
+        cursor: pointer;
+        color: var(--fl-color-text-highlighted);
+        font-weight: 600;
+    }
+
+    .docs-reference-body {
+        padding: var(--fl-spacing-md);
+        border-top: 1px solid var(--fl-color-border-subtle);
+    }
+
+    .docs-table-wrapper {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .docs-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: var(--fl-font-size-sm);
+        line-height: 1.5;
+        text-align: left;
+    }
+
+    .docs-table th,
+    .docs-table td {
+        padding: var(--fl-spacing-sm);
+        border-bottom: 1px solid var(--fl-color-border-subtle);
+        vertical-align: top;
+    }
+
+    .docs-table th {
+        color: var(--fl-color-text-muted);
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .docs-table td code {
+        overflow-wrap: anywhere;
+        font-family: var(--fl-font-mono);
+    }
+
+    .docs-required {
+        display: block;
+        color: var(--fl-color-text-muted);
+        font-size: var(--fl-font-size-xs);
+    }
+
+    .docs-inline-item {
+        margin-left: var(--fl-spacing-sm);
+        font-family: var(--fl-font-mono);
+    }
 }
