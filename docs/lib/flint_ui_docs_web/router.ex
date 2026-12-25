@@ -2,12 +2,12 @@ defmodule FlintUIDocsWeb.Router do
   use FlintUIDocsWeb, :router
 
   pipeline :browser do
-    plug(:accepts, ["html"])
-    plug(:fetch_session)
-    plug(:fetch_live_flash)
-    plug(:put_root_layout, html: {FlintUIDocsWeb.Layouts, :root})
-    plug(:protect_from_forgery)
-    plug(:put_secure_browser_headers)
+    plug :accepts, ["html"]
+    plug :fetch_session
+    plug :fetch_live_flash
+    plug :put_root_layout, html: {FlintUIDocsWeb.Layouts, :root}
+    plug :protect_from_forgery
+    plug :put_secure_browser_headers
   end
 
   pipeline :api do
@@ -15,28 +15,28 @@ defmodule FlintUIDocsWeb.Router do
   end
 
   scope "/" do
-    get("/flint/jit.css", FlintUI.JIT.Plug, [])
+    get "/flint/jit.css", FlintUI.JIT.Plug, []
   end
 
   # Public
   scope "/", FlintUIDocsWeb do
     pipe_through(:browser)
 
-    get("/", PageController, :home)
-    get("/docs", PageController, :getting_started)
-    get("/docs/getting-started", PageController, :getting_started)
+    get "/", PageController, :home
+    get "/docs", PageController, :getting_started
+    get "/docs/getting-started", PageController, :getting_started
 
     for guide <- FlintUI.Docs.Guides.all() do
-      live(guide.route, GuideLive, :show)
+      live guide.route, GuideLive, :show
     end
 
-    live("/docs/components", ComponentsLive, :index)
+    live "/docs/components", ComponentsLive, :index
 
     for component <- FlintUIDocs.Components.enabled() do
-      live("/docs/components/#{component}", ComponentLive, :show)
+      live "/docs/components/#{component}", ComponentLive, :show
     end
 
-    live("/docs/themes", ThemesLive, :index)
+    live "/docs/themes", ThemesLive, :index
   end
 
   # Other scopes may use custom stacks.
@@ -49,7 +49,7 @@ defmodule FlintUIDocsWeb.Router do
     scope "/dev" do
       pipe_through(:browser)
 
-      forward("/mailbox", Plug.Swoosh.MailboxPreview)
+      forward "/mailbox", Plug.Swoosh.MailboxPreview
     end
   end
 end

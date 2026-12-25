@@ -10,6 +10,14 @@ defmodule FlintUIDocs.ComponentsTest do
     refute Components.enabled?(:modal)
   end
 
+  test "builds tab and layer query strings without converting route input to atoms" do
+    assert Components.route(:button) == "/docs/components/button"
+    assert Components.route(:button, tab: "api") == "/docs/components/button?tab=api"
+
+    assert Components.route(:button, tab: "api", layer: "base") ==
+             "/docs/components/button?tab=api&layer=base"
+  end
+
   test "fetches enabled documents by identity and exact route" do
     assert {:ok, %{id: :button}} = Components.fetch(:button)
     assert {:ok, %{id: :button}} = Components.fetch_by_route("/docs/components/button")

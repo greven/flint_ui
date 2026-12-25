@@ -6,6 +6,8 @@
 accessible field. Pass a form field so its ID, name, value, and errors come
 from your form.
 
+<!-- flint:example id="form-validation-basic" -->
+
 ```heex
 <.form for={@form} phx-change="validate" phx-submit="save">
   <.field_group>

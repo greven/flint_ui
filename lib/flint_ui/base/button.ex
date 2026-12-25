@@ -2,21 +2,93 @@ defmodule FlintUI.Base.Button do
   @moduledoc """
   Renders a button that performs an action, or a link styled as a button.
 
-  ## Examples
+  ## Usage
 
-      <.button phx-click="save">Save</.button>
-      <.button navigate={~p"/settings"}>Settings</.button>
-      <.button loading={@saving}>Save</.button>
-      <span role="status">{if @saving, do: "Saving…", else: ""}</span>
+  ### Basic
+
+  Use the default slot for the label. The styled layer also provides `text` and
+  `icon` shortcuts for simple content.
+
+  <!-- flint:example id="button-basic" -->
+
+  ```heex
+  <.button>Save</.button>
+  <.button icon="lucide-plus">New item</.button>
+  ```
+
+  ### Actions and Links
 
   Use the button form for actions and `href`, `navigate`, or `patch` for links.
-  `loading` keeps the control focusable and sets `aria-busy`, `aria-disabled`,
-  and `data-loading`. Announce progress in a separate status region.
 
-  Add a decorative disclosure chevron with `trigger`, or replace it through the
-  `:indicator` slot. The controlling overlay owns the trigger state and ARIA.
+  <!-- flint:example id="button-actions-and-links" -->
 
-      <.button trigger>Filters</.button>
+  ```heex
+  <.button phx-click="save">Save</.button>
+  <.button navigate={~p"/settings"}>Settings</.button>
+  ```
+
+  ### Loading and Disabled
+
+  `loading` marks pending work while preserving focus and the accessible name.
+  Announce progress in a separate status region. Use `disabled` for an
+  unavailable action, not as a substitute for `loading`.
+
+  <!-- flint:example id="button-pending-save" -->
+
+  ```heex
+  <.button loading={@saving} phx-click="save">Save</.button>
+  <span role="status">{if @saving, do: "Saving…", else: ""}</span>
+  ```
+
+  ### Slots and Triggers
+
+  Use `:leading` and `:trailing` to compose content around the label. Add a
+  disclosure chevron with `trigger`, or replace it through `:indicator`.
+
+  <!-- flint:example id="button-slots-and-triggers" -->
+
+  ```heex
+  <.button>
+    <:leading><.icon name="lucide-plus" /></:leading>
+    New item
+  </.button>
+  <.button trigger>Filters</.button>
+  ```
+
+  ## Examples
+
+  ### Icon-only
+
+  Combine `square` with an accessible name.
+
+  <!-- flint:example id="button-icon-only" -->
+
+  ```heex
+  <.button icon="lucide-plus" square aria-label="Add item" />
+  ```
+
+  ### Button Group
+
+  Use a labelled group when the actions belong together.
+
+  <!-- flint:example id="button-group" -->
+
+  ```heex
+  <.group label="Save options" attached>
+    <.button variant="solid">Save</.button>
+    <.button variant="outline">Cancel</.button>
+  </.group>
+  ```
+
+  ### Custom Color
+
+  Pass a palette hue or a raw CSS color to `color`.
+
+  <!-- flint:example id="button-custom-color" -->
+
+  ```heex
+  <.button variant="solid" color="#1D72FE">Save</.button>
+  ```
 
   ## Accessibility
 

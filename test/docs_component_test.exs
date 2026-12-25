@@ -17,7 +17,7 @@ defmodule FlintUI.Docs.ComponentTest do
     assert document.meta == FlintUI.Base.Button.meta()
     assert document.behavior == nil
 
-    assert Enum.map(document.prose.sections, & &1.key) == [:examples, :accessibility]
+    assert Enum.map(document.prose.sections, & &1.key) == [:usage, :examples, :accessibility]
     assert Enum.map(document.keyboard, & &1.keys) == ["Tab", "Enter", "Space"]
 
     assert Enum.map(document.base_api.attrs, & &1.name) == [

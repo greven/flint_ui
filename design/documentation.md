@@ -2,12 +2,15 @@
 
 ## Status
 
-Phases 1 and 2 are implemented. Phase 3 is piloted with Button: the generic
-pipeline and `/docs/components/button` are enabled, while other component routes
-remain unpublished. Phases 4–6 remain: enhancements, documentation design
-refinement, then full rollout with per-component API correction. The previous
-implementation in `../flint_ui_arch` is a reference for extraction and preview
-techniques, not a migration source.
+Phases 1 through 4 are implemented. The Phase 3 Button pilot and
+`/docs/components/button` are enabled, while other component routes remain
+unpublished. Button has task-oriented tabs, a curated canonical outline, marked
+examples, convention-based component enhancements, and metadata-driven controls.
+Quickstart and Forms have convention-based guide enhancements, including live
+validation with accessible errors. Phases 5 and 6 cover design refinement, then
+full rollout with per-component API correction. The previous implementation in
+`../flint_ui_arch` is a reference for extraction and preview techniques, not a
+migration source.
 
 ## Problem
 
@@ -250,10 +253,21 @@ hand-write a parallel table.
 
 ### Generic page with optional enhancements
 
-Every enabled component gets a useful default page containing its canonical
-prose and generated reference sections. Enable components explicitly during
-rollout; disabled component routes stay unpublished. An optional enhancement registry can
-add, for example:
+Every enabled component gets a useful default page with three task-oriented
+tabs:
+
+- **Docs** contains the canonical intro, curated Usage, advanced Examples,
+  Accessibility, Keyboard, and relations. Usage groups essential tasks rather
+  than devoting a section to every prop.
+- **API** combines styled props, forwarded base attrs, and all slots in one
+  consumer view. A **Base only** switch shows the exact headless attrs, slots,
+  and requiredness. Commands and events also live here.
+- **CSS** contains parts, DOM and property hooks, state selectors, CSS variables,
+  tokens, and primitives.
+
+Tab and layer state is deep-linkable, and only the active panel renders. Enable
+components explicitly during rollout; disabled component routes stay
+unpublished. An optional enhancement registry can add, for example:
 
 - a live button variant playground;
 - an input validation demo;
@@ -262,9 +276,102 @@ add, for example:
 - a select server-search demo;
 - links into the existing theme playground.
 
-Enhancements are keyed by component ID and canonical section/example ID. An
-unknown key is a CI error. A missing enhancement is not an error and never
-removes the static documentation.
+Enhancements are keyed by component ID and canonical example ID. An unknown key
+is a CI error. A missing enhancement is not an error and never removes the static
+documentation.
+
+#### Enhancement module convention
+
+Registration follows component module names rather than a central n×m list:
+
+```text
+docs/lib/flint_ui_docs_web/enhancement/components.ex
+docs/lib/flint_ui_docs_web/enhancement/components/button.ex
+docs/lib/flint_ui_docs_web/enhancement/controls.ex
+```
+
+The facade in `enhancement/components.ex` derives
+`FlintUIDocsWeb.Enhancement.Components.Button` from the normalized component ID
+and loads it on demand. `FlintUIDocsWeb.Enhancement.Controls` owns metadata-derived
+control rendering and coercion. Mix already compiles the files, so do not maintain
+a wildcard-generated registry that can become stale. Never derive atoms from raw
+route input.
+
+The component module declares and implements its examples in the same file:
+
+```elixir
+defmodule FlintUIDocsWeb.Enhancement.Components.Button do
+  use FlintUIDocsWeb, :html
+  use FlintUIDocsWeb.Enhancement.Components, component: :button
+
+  example "button-basic", :basic,
+    controls: [:variant, :color, :size]
+
+  example "button-pending-save", :pending_save
+  example "button-slots-and-triggers", :slots_and_triggers,
+    controls: [:trigger],
+    initial: %{trigger: true}
+
+  def init(:basic), do: %{}
+  def init(:pending_save), do: %{loading: false}
+
+  # render/2 and optional handle_event/4 clauses
+end
+```
+
+The `example` declarations generate `component/0` and `examples/0`. The module
+callbacks are:
+
+- `init(key)` — pure custom state for one example; control props are resolved
+  from API defaults plus `initial`, then merged with this state;
+- `render(key, assigns)` — the example demo;
+- `handle_event(key, action, params, state)` — optional custom interactions;
+- `code(key, props)` — optional dynamic snippet for an interactive example.
+
+The parent LiveView owns state by canonical example ID, preserves it across tab
+patches, and resets it on remount. Validation covers naming agreement, unique
+example IDs and local keys, canonical marker existence, default init/render, and
+module contracts. Keep each component's examples in one file; do not add
+per-example subfolders or nested example modules.
+
+#### Guide enhancement convention
+
+Guides use a parallel convention, without controls or dynamic snippets:
+
+```text
+docs/lib/flint_ui_docs_web/enhancement/guides.ex
+docs/lib/flint_ui_docs_web/enhancement/guides/quickstart.ex
+docs/lib/flint_ui_docs_web/enhancement/guides/forms.ex
+```
+
+`FlintUIDocsWeb.Enhancement.Guides` derives each module from the manifest guide
+ID. Modules declare `examples/0` and implement `init/1`, `render/2`, and
+`handle_event/4`. `GuideLive` owns state by canonical example ID, preserves it
+while patching the same guide, and resets it when the guide changes. Validation
+checks module naming, unique canonical IDs, and default init/render callbacks.
+The static fence always remains beside the demo. Quickstart demonstrates event
+state; Forms demonstrates field-used validation, accessible errors, and submit
+outcomes using `Phoenix.Component.to_form/2`, with no Ecto dependency.
+
+#### Playground controls
+
+Control schema comes from the normalized component document. Each example only
+selects controls and supplies example-specific initial props; it does not repeat
+attribute values, defaults, types, or documentation.
+
+- Values derive select options, booleans derive checkboxes, and scalar types
+  derive text or number inputs. Labels come from attribute names unless
+  overridden. `allow_custom` and `multi` use composite controls as special cases.
+- API defaults used for snippet omission and reset are distinct from example
+  initial props. Initial props must reproduce the canonical example.
+- A generic control event validates the selected key, coerces its value using
+  metadata, updates props, and rerenders the demo and snippet. Standard attrs do
+  not need custom event handlers; custom behavior still uses `handle_event`.
+- Interactive examples may implement one `code(key, props)` callback. Do not
+  start with a HEEx parse/modify/format round-trip. Test that the default snippet
+  matches the canonical fence after normalizing formatting.
+- Control selection and initial props stay in the docs-app enhancement module,
+  not in canonical markers or moduledocs.
 
 The old `flint_ui_arch` preview, snippet, source-toggle, and parts-demo techniques
 can be reused selectively after they are adapted to the current `FlintUI.Registry`
@@ -380,9 +487,13 @@ declarations, and every other component route remains unpublished.
 
 ### Phase 4 — Add enhancements incrementally
 
+- Pilot the Docs/API/CSS structure with Button: curated canonical Usage and
+  Examples, a unified consumer API with a Base only switch, and separate CSS
+  references. The first Button pass deliberately excludes the playground.
 - Use the verified hidden-in-HTML marker policy and extract metadata before MDEx
   sanitization; do not enable unsafe HTML globally.
-- Add the enhancement registry and static fallback rendering.
+- Use convention-based component modules and metadata-derived controls for
+  Button playgrounds, with snippet parity tests and preserved static fallbacks.
 - Pilot with `button` and one task-oriented guide. Use `input`, `modal`, and
   `select` as complexity cases without publishing their component routes before
   Phase 6.
@@ -392,6 +503,12 @@ declarations, and every other component route remains unpublished.
 
 **Exit condition:** enhancements add interactivity without changing the canonical
 prose, and every enhanced example has a valid static fallback.
+
+**Pilot status:** `button-basic`, `button-actions-and-links`,
+`button-pending-save`, and `button-slots-and-triggers` are enhanced. Icon-only,
+Button Group, and Custom Color remain static because the basic playground
+already covers their visual props. Quickstart and Forms satisfy the guide pilot;
+no additional component routes are published.
 
 ### Phase 5 — Refine the documentation design
 

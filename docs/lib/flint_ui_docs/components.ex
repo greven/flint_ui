@@ -35,5 +35,12 @@ defmodule FlintUIDocs.Components do
     end
   end
 
-  def route(component) when is_atom(component), do: "/docs/components/#{component}"
+  def route(component, params \\ []) when is_atom(component) and is_list(params) do
+    path = "/docs/components/#{component}"
+
+    case URI.encode_query(params) do
+      "" -> path
+      query -> path <> "?" <> query
+    end
+  end
 end

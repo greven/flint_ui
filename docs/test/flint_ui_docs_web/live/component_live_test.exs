@@ -3,6 +3,8 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
 
   import Phoenix.LiveViewTest
 
+  alias FlintUIDocs.ComponentExamples
+
   test "the catalog publishes only Button and its navigation", %{conn: conn} do
     {:ok, view, html} = live(conn, "/docs/components")
 
@@ -19,14 +21,37 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
     assert has_element?(view, ~s(#guide-navigation a[href="/docs/components/button"]))
   end
 
-  test "the Button page renders canonical prose and generic reference tables", %{conn: conn} do
+  test "Docs renders the curated canonical outline without reference tables", %{conn: conn} do
     {:ok, view, html} = live(conn, "/docs/components/button")
 
     assert has_element?(view, "main h1", "Button")
     assert has_element?(view, "[data-component-document=\"button\"]")
-    assert has_element?(view, "h2#module-examples", "Examples")
-    assert has_element?(view, "h2#module-accessibility", "Accessibility")
-    assert has_element?(view, "h2#module-keyboard", "Keyboard")
+    assert has_element?(view, ~s(a[data-tab="docs"][aria-current="page"]))
+
+    for selector <- [
+          "h2#module-usage",
+          "h3#module-basic",
+          "h3#module-actions-and-links",
+          "h3#module-loading-and-disabled",
+          "h3#module-slots-and-triggers",
+          "h2#module-examples",
+          "h3#module-icon-only",
+          "h3#module-button-group",
+          "h3#module-custom-color",
+          "h2#module-accessibility",
+          "h2#module-keyboard"
+        ] do
+      assert has_element?(view, selector)
+    end
+
+    for prop <- ~w(variant color size radius pill square wide justify depth inset uppercase) do
+      refute has_element?(view, "h3#module-#{prop}")
+    end
+
+    assert has_element?(view, ~s(table[data-reference="keyboard"]))
+    refute html =~ "flint:example"
+    refute has_element?(view, ~s(table[data-reference="attrs"]))
+    refute has_element?(view, ~s(table[data-reference="parts"]))
 
     keyboard_ids =
       html
@@ -36,25 +61,6 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
 
     assert keyboard_ids == ["module-keyboard"]
 
-    for reference <- [
-          "keyboard",
-          "styled-attrs",
-          "styled-slots",
-          "base-attrs",
-          "base-slots",
-          "parts",
-          "part-attrs",
-          "states",
-          "styled-css-vars"
-        ] do
-      assert has_element?(view, ~s(table[data-reference="#{reference}"]))
-    end
-
-    assert has_element?(view, "[data-reference-section=\"theme\"]")
-    assert has_element?(view, "[data-theme-primitives]", "control")
-    assert html =~ "data-variant"
-    assert html =~ "--fl-control-color"
-
     code =
       html
       |> LazyHTML.from_document()
@@ -62,6 +68,325 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
       |> LazyHTML.text()
 
     assert code =~ ~s(<.button phx-click="save">Save</.button>)
+    assert code =~ ~s(<.group label="Save options" attached>)
+    assert code =~ ~s(color="#1D72FE")
+  end
+
+  test "unregistered marked examples keep only their static fence", %{conn: conn} do
+    {:ok, view, html} = live(conn, "/docs/components/button")
+
+    assert has_element?(
+             view,
+             "#example-button-icon-only[data-example-id=\"button-icon-only\"]"
+           )
+
+    assert has_element?(view, "#example-button-icon-only pre code")
+    refute has_element?(view, "[data-enhancement=\"button-icon-only\"]")
+    refute html =~ "flint:example"
+  end
+
+  test "basic playground derives controls and matches the canonical default", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/docs/components/button")
+
+    assert has_element?(view, "#example-button-basic [data-enhancement=\"button-basic\"]")
+
+    for control <- ~w(variant color size radius pill) do
+      assert has_element?(view, "#button-basic-controls [data-control=\"#{control}\"]")
+    end
+
+    assert has_element?(
+             view,
+             "#button-basic-demo[data-variant=\"surface\"][data-color=\"neutral\"][data-size=\"md\"][data-radius=\"md\"]"
+           )
+
+    refute has_element?(view, "#button-basic-demo[data-pill]")
+
+    assert element_text(view, "#example-button-basic .docs-dynamic-code code") ==
+             canonical_code("button-basic")
+  end
+
+  test "basic playground updates the demo and snippet and preserves props", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/docs/components/button")
+
+    render_basic_change(view, %{"variant" => "solid", "pill" => "true"})
+
+    assert has_element?(view, "#button-basic-demo[data-variant=\"solid\"][data-pill]")
+    assert has_element?(view, "#button-basic-icon-demo[data-variant=\"solid\"][data-pill]")
+
+    expected =
+      """
+      <.button variant="solid" pill>Save</.button>
+      <.button icon="lucide-plus" variant="solid" pill>New item</.button>
+      """
+      |> String.trim()
+
+    assert element_text(view, "#example-button-basic .docs-dynamic-code code") == expected
+
+    view |> element(~s(a[data-tab="api"])) |> render_click()
+    assert_patch(view, "/docs/components/button?tab=api")
+
+    view |> element(~s(a[data-tab="docs"])) |> render_click()
+    assert_patch(view, "/docs/components/button")
+
+    assert has_element?(view, "#button-basic-demo[data-variant=\"solid\"][data-pill]")
+    assert element_text(view, "#example-button-basic .docs-dynamic-code code") == expected
+  end
+
+  test "basic playground supports validated custom colors", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/docs/components/button")
+
+    render_basic_change(view, %{
+      "variant" => "solid",
+      "color_preset" => "custom",
+      "color_custom" => "#1D72FE"
+    })
+
+    assert has_element?(view, ~s(#button-basic-demo[style*="#1D72FE"]))
+
+    code = element_text(view, "#example-button-basic .docs-dynamic-code code")
+    assert code =~ ~s(variant="solid" color="#1D72FE")
+
+    render_basic_change(view, %{
+      "variant" => "solid",
+      "color_preset" => "custom",
+      "color_custom" => "not-a-color"
+    })
+
+    assert element_text(view, "#example-button-basic .docs-dynamic-code code") == code
+  end
+
+  test "actions and links demonstrate disabled semantics and keep the static fence", %{
+    conn: conn
+  } do
+    {:ok, view, _html} = live(conn, "/docs/components/button")
+
+    assert has_element?(view, "#example-button-actions-and-links pre code")
+    refute has_element?(view, "#button-actions-save-demo[disabled]")
+    assert has_element?(view, "#button-actions-link-demo[href]")
+
+    view
+    |> form("#button-actions-and-links-controls", %{
+      "example_id" => "button-actions-and-links",
+      "disabled" => "true"
+    })
+    |> render_change()
+
+    assert has_element?(view, "#button-actions-save-demo[disabled]")
+
+    assert has_element?(
+             view,
+             "#button-actions-link-demo[aria-disabled=\"true\"][tabindex=\"0\"][role=\"link\"]"
+           )
+
+    refute has_element?(view, "#button-actions-link-demo[href]")
+
+    view
+    |> form("#button-actions-and-links-controls", %{
+      "example_id" => "button-actions-and-links",
+      "disabled" => "false"
+    })
+    |> render_change()
+
+    refute has_element?(view, "#button-actions-save-demo[disabled]")
+    assert has_element?(view, "#button-actions-link-demo[href]")
+    refute has_element?(view, "#button-actions-link-demo[aria-disabled]")
+
+    code = element_text(view, "#example-button-actions-and-links pre code")
+    assert code =~ ~s(<.button navigate={~p"/settings"}>Settings</.button>)
+  end
+
+  test "slots and triggers use their canonical initial prop and update the snippet", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/docs/components/button")
+
+    assert has_element?(view, "#button-slots-trigger-demo [data-part=\"indicator\"]")
+
+    assert element_text(view, "#example-button-slots-and-triggers .docs-dynamic-code code") ==
+             canonical_code("button-slots-and-triggers")
+
+    view
+    |> form("#button-slots-and-triggers-controls", %{
+      "example_id" => "button-slots-and-triggers",
+      "trigger" => "false"
+    })
+    |> render_change()
+
+    refute has_element?(view, "#button-slots-trigger-demo [data-part=\"indicator\"]")
+
+    code = element_text(view, "#example-button-slots-and-triggers .docs-dynamic-code code")
+    assert code =~ "<.button>Filters</.button>"
+    refute code =~ "<.button trigger>Filters</.button>"
+    assert has_element?(view, "#button-slots-leading-demo", "New item")
+  end
+
+  test "pending save enhances its marker and preserves state and static fallback", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/docs/components/button")
+
+    assert has_element?(view, "#example-button-pending-save pre code")
+
+    assert has_element?(
+             view,
+             "#example-button-pending-save [data-enhancement=\"button-pending-save\"]"
+           )
+
+    refute has_element?(view, "#button-pending-save-demo[data-loading]")
+    assert element_text(view, "#button-pending-save-status") == ""
+
+    view |> element("#button-pending-save-demo") |> render_click()
+
+    assert has_element?(view, "#button-pending-save-demo[data-loading]")
+    assert element_text(view, "#button-pending-save-status") == "Saving…"
+    assert has_element?(view, "#button-pending-save-toggle", "Mark complete")
+
+    # The server guards activation too; the browser is not the only authority.
+    view |> element("#button-pending-save-demo") |> render_click()
+    assert has_element?(view, "#button-pending-save-demo[data-loading]")
+
+    view |> element(~s(a[data-tab="api"])) |> render_click()
+    assert_patch(view, "/docs/components/button?tab=api")
+
+    view |> element(~s(a[data-tab="docs"])) |> render_click()
+    assert_patch(view, "/docs/components/button")
+    assert has_element?(view, "#button-pending-save-demo[data-loading]")
+
+    view |> element("#button-pending-save-toggle") |> render_click()
+
+    refute has_element?(view, "#button-pending-save-demo[data-loading]")
+    assert element_text(view, "#button-pending-save-status") == ""
+    assert has_element?(view, "#button-pending-save-toggle", "Simulate saving")
+
+    html = render(view)
+    refute html =~ "flint:example"
+
+    code =
+      html
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("#example-button-pending-save pre code")
+      |> LazyHTML.text()
+
+    assert code =~ ~s(<.button loading={@saving} phx-click="save">Save</.button>)
+  end
+
+  test "API combines styled props, forwarded base attrs, and all slots", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/docs/components/button?tab=api")
+
+    assert has_element?(view, ~s(a[data-tab="api"][aria-current="page"]))
+    assert has_element?(view, ~s(#api-panel[data-layer="component"]))
+    assert has_element?(view, "#base-api-toggle[aria-pressed=\"false\"]", "Base only")
+
+    assert has_element?(
+             view,
+             ~s(table[data-reference="attrs"][data-layer="component"] tr[data-attr="variant"][data-origin="styled"])
+           )
+
+    assert has_element?(
+             view,
+             ~s(table[data-reference="attrs"][data-layer="component"] tr[data-attr="disabled"][data-origin="base"])
+           )
+
+    assert has_element?(
+             view,
+             ~s(table[data-reference="attrs"][data-layer="component"] tr[data-attr="loading"][data-origin="base"])
+           )
+
+    assert has_element?(
+             view,
+             ~s(table[data-reference="slots"][data-layer="component"] tr[data-slot="inner_block"][data-required="false"][data-origin="base"])
+           )
+
+    assert has_element?(
+             view,
+             ~s(table[data-reference="slots"][data-layer="component"] tr[data-slot="leading"][data-origin="styled"])
+           )
+
+    assert has_element?(
+             view,
+             ~s(table[data-reference="slots"][data-layer="component"] tr[data-slot="indicator"][data-origin="base"])
+           )
+  end
+
+  test "Base only switches to the exact headless API and back", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/docs/components/button?tab=api")
+
+    view |> element("#base-api-toggle") |> render_click()
+    assert_patch(view, "/docs/components/button?tab=api&layer=base")
+
+    assert has_element?(view, ~s(#api-panel[data-layer="base"]))
+    assert has_element?(view, "#base-api-toggle[aria-pressed=\"true\"]", "Show component API")
+
+    for attr <- ~w(disabled loading rest trigger type) do
+      assert has_element?(
+               view,
+               ~s(table[data-reference="attrs"][data-layer="base"] tr[data-attr="#{attr}"][data-origin="base"])
+             )
+    end
+
+    for attr <- ~w(variant icon text) do
+      refute has_element?(view, ~s(table[data-reference="attrs"] tr[data-attr="#{attr}"]))
+    end
+
+    assert has_element?(
+             view,
+             ~s(table[data-reference="slots"][data-layer="base"] tr[data-slot="inner_block"][data-required="true"])
+           )
+
+    assert has_element?(view, ~s(table[data-reference="slots"] tr[data-slot="indicator"]))
+    refute has_element?(view, ~s(table[data-reference="slots"] tr[data-slot="leading"]))
+    refute has_element?(view, ~s(table[data-reference="slots"] tr[data-slot="trailing"]))
+
+    view |> element("#base-api-toggle") |> render_click()
+    assert_patch(view, "/docs/components/button?tab=api")
+
+    assert has_element?(view, ~s(#api-panel[data-layer="component"]))
+    assert has_element?(view, ~s(tr[data-attr="variant"]))
+
+    assert has_element?(
+             view,
+             ~s(tr[data-slot="inner_block"][data-required="false"])
+           )
+  end
+
+  test "CSS keeps parts, hooks, states, variables, and theme metadata together", %{conn: conn} do
+    {:ok, view, html} = live(conn, "/docs/components/button?tab=css")
+
+    assert has_element?(view, ~s(a[data-tab="css"][aria-current="page"]))
+
+    for reference <- ["parts", "part-attrs", "prop-hooks", "states", "styled-css-vars"] do
+      assert has_element?(view, ~s(table[data-reference="#{reference}"]))
+    end
+
+    assert has_element?(view, ~s(tr[data-prop="variant"]))
+    assert has_element?(view, "[data-reference-section=\"theme\"]")
+    assert has_element?(view, "[data-theme-primitives]", "control")
+    assert html =~ "data-variant"
+    assert html =~ "--fl-control-color"
+
+    refute has_element?(view, ~s(table[data-reference="attrs"]))
+    refute has_element?(view, ~s(table[data-reference="slots"]))
+    refute has_element?(view, ~s(table[data-reference="keyboard"]))
+  end
+
+  test "tab links patch between panels and preserve deep links", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/docs/components/button")
+
+    view |> element(~s(a[data-tab="api"])) |> render_click()
+    assert_patch(view, "/docs/components/button?tab=api")
+    assert has_element?(view, "#api-panel")
+
+    view |> element(~s(a[data-tab="css"])) |> render_click()
+    assert_patch(view, "/docs/components/button?tab=css")
+    assert has_element?(view, "#css-panel")
+
+    view |> element(~s(a[data-tab="docs"])) |> render_click()
+    assert_patch(view, "/docs/components/button")
+    assert has_element?(view, "#docs-panel")
+  end
+
+  test "unknown tab and layer params fall back to Docs and the component API", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/docs/components/button?tab=unknown&layer=unknown")
+
+    assert has_element?(view, "#docs-panel")
+    refute has_element?(view, "#api-panel")
+    refute has_element?(view, "#css-panel")
   end
 
   test "relations to components outside the pilot are plain text", %{conn: conn} do
@@ -83,6 +408,7 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
       |> follow_redirect(conn, "/docs/components/button")
 
     assert has_element?(destination, "main h1", "Button")
+    assert has_element?(destination, "#docs-panel")
   end
 
   test "component routes outside the pilot and legacy URLs are not published", %{conn: conn} do
@@ -94,5 +420,49 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
         ] do
       assert %{status: 404} = get(conn, path)
     end
+  end
+
+  defp render_basic_change(view, overrides) do
+    params =
+      Map.merge(
+        %{
+          "example_id" => "button-basic",
+          "variant" => "surface",
+          "color_preset" => "neutral",
+          "color_custom" => "",
+          "size" => "md",
+          "radius" => "md",
+          "pill" => "false"
+        },
+        overrides
+      )
+
+    view
+    |> form("#button-basic-controls", params)
+    |> render_change()
+  end
+
+  defp canonical_code(example_id) do
+    {:ok, document} = FlintUI.Docs.Component.fetch(:button)
+
+    block =
+      Enum.find(ComponentExamples.blocks(document), fn block ->
+        block.type == :example and block.id == example_id
+      end)
+
+    block.html
+    |> LazyHTML.from_fragment()
+    |> LazyHTML.query("pre code")
+    |> LazyHTML.text()
+    |> String.trim()
+  end
+
+  defp element_text(view, selector) do
+    view
+    |> render()
+    |> LazyHTML.from_fragment()
+    |> LazyHTML.query(selector)
+    |> LazyHTML.text()
+    |> String.trim()
   end
 end
