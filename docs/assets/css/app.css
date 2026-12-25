@@ -4,6 +4,7 @@
 /* FlintUI */
 @import "./flint.css";
 @import "./flint-icons.css";
+@import "./syntax.css";
 
 /* Make LiveView wrapper divs transparent for layout */
 [data-phx-session],

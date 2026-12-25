@@ -7,6 +7,8 @@
 # General application configuration
 import Config
 
+config :mdex_native, syntax_highlighter: :lumis
+
 config :flint_ui_docs,
   namespace: FlintUIDocs,
   generators: [timestamp_type: :utc_datetime]

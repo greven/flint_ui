@@ -9,8 +9,10 @@ examples, convention-based component enhancements, and metadata-driven controls.
 Quickstart and Forms have convention-based guide enhancements, including live
 validation with accessible errors. The Phase 5 dogfooding audit is recorded below;
 the library-level prose wrapper pilot is complete on Button and Quickstart,
-including light, dark, and narrow visual checks, while other restyling has not
-started. Phase 6 remains full rollout with per-component API correction. The
+including light, dark, and narrow visual checks. Docs-only Lumis highlighting
+covers static and dynamic code, while ExDoc remains independent. Code panels and
+other restyling have not started. Phase 6 remains full rollout with per-component
+API correction. The
 previous implementation in `../flint_ui_arch` is a reference for extraction and
 preview techniques, not a migration source.
 
@@ -582,9 +584,9 @@ Previous repo `../flint_ui_arch/docs` used as refrence.
 1. **Prose flow:** `heading` and `text` are per-element; nothing owns Markdown
    rhythm, lists, inline code, links, and blockquotes. The approved wrapper-first
    library pilot below addresses this gap before further docs styling.
-2. **Code panels:** there is no code-block component. Compose the chrome from
-   existing primitives; syntax highlighting remains a docs feature and does not
-   justify a new dependency by itself.
+2. **Code panels:** there is no code-block component. Docs-only Lumis
+   highlighting is approved below; compose the panel chrome from existing
+   primitives without adding another dependency.
 3. **TOC/scrollspy:** no turnkey component exists. Compose `navlist` and
    `collapsible`; keep any active-heading coordinator in the docs app unless a
    reusable need emerges.
@@ -628,15 +630,40 @@ prose, preserve heading IDs and escaped code, and leave canonical Markdown and
 ExDoc output unchanged. Component details belong in its base `@moduledoc` and
 registry entry; its docs route remains gated by the normal Phase 6 rollout.
 
+#### Approved syntax highlighting
+
+Use MDEx's server-side Lumis engine in the docs app for both static canonical
+fences and dynamic enhancement fallbacks. ExDoc intentionally keeps its own
+Makeup pipeline. MDEx is already a docs dependency; the separate `lumis` Elixir
+package is unnecessary. Add only the `lumis_wasm_*` parsers for languages actually
+used, currently HEEx, Elixir, Bash, and CSS, and configure `:mdex_native` before
+it compiles.
+
+`FlintUIDocs.MarkdownRenderer` owns the shared sanitizer and highlighting options.
+Dynamic snippets enter as code-block nodes, never interpolated Markdown or
+`MDEx.Raw`; `unsafe: false` and sanitization remain in force. Unknown languages become escaped
+plaintext. Lumis's linked formatter emits token classes without imposing a
+palette or background, and `docs/assets/css/syntax.css` maps the current groups
+to FlintUI's light/dark-aware text tokens. Prose and future code panels retain
+surface ownership. Parser loading happens on first use; add warming only if
+production measurements justify it.
+
+LiveViewTest's `TreeDOM` serialization drops whitespace between highlighted
+inline spans even though the actual HTTP response and browser preserve it. Keep
+exact source-fidelity tests at the renderer level, compare leaf token sequences
+for LiveView updates, and use a real browser for integration checks.
+
 #### Sequence and exit condition
 
 1. Implement and test the base/styled `prose` component and its token-driven CSS.
-2. Pilot prose on Button and Quickstart, then fix the shell layout and mobile
+2. Add docs-only Lumis highlighting for static and dynamic code before building
+   code panels.
+3. Pilot prose on Button and Quickstart, then fix the shell layout and mobile
    drawer opener and replace sidebar, page-header, catalog-card, and API-toggle
    custom UI.
-3. Continue the Button page with link tabs, markup-mode tables, composed
+4. Continue the Button page with link tabs, markup-mode tables, composed
    enhancement controls, and code frames while preserving semantic test hooks.
-4. Review Button, a representative guide, the catalog, and Themes at narrow and
+5. Review Button, a representative guide, the catalog, and Themes at narrow and
    wide sizes for keyboard, screen-reader semantics, focus, contrast, and
    reduced motion. Record any remaining gap instead of growing docs CSS.
 

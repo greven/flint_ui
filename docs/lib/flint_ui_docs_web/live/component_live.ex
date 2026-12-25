@@ -3,7 +3,7 @@ defmodule FlintUIDocsWeb.ComponentLive do
 
   use FlintUIDocsWeb, :live_view
 
-  alias FlintUIDocs.{ComponentExamples, Components}
+  alias FlintUIDocs.{ComponentExamples, Components, MarkdownRenderer}
 
   alias FlintUIDocsWeb.ComponentReference
   alias FlintUIDocsWeb.Enhancement.Components, as: ComponentEnhancements
@@ -162,7 +162,7 @@ defmodule FlintUIDocsWeb.ComponentLive do
         spec: spec,
         entry: entry,
         controls: controls,
-        code: code
+        code_html: code && MarkdownRenderer.render_code(code, "heex")
       )
 
     ~H"""
@@ -184,8 +184,8 @@ defmodule FlintUIDocsWeb.ComponentLive do
             })}
           </div>
         <% end %>
-        <%= if @code do %>
-          <.prose class="docs-markdown docs-dynamic-code"><pre><code>{@code}</code></pre></.prose>
+        <%= if @code_html do %>
+          <.prose class="docs-markdown docs-dynamic-code">{raw(@code_html)}</.prose>
         <% else %>
           <.prose class="docs-markdown">{raw(@block.html)}</.prose>
         <% end %>

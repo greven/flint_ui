@@ -2,6 +2,7 @@ defmodule FlintUIDocs.GuideRenderer do
   @moduledoc false
 
   alias FlintUI.Docs.Links
+  alias FlintUIDocs.MarkdownRenderer
 
   @marker ~r/\A\s*<!--\s*flint:example\s+id="([^"]+)"\s*-->\s*\z/
   @marker_id ~r/^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -95,21 +96,6 @@ defmodule FlintUIDocs.GuideRenderer do
   end
 
   defp render_nodes(nodes, header_id_prefix) do
-    MDEx.to_html!(%MDEx.Document{nodes: nodes},
-      extension: [header_id_prefix: header_id_prefix],
-      render: [unsafe: false],
-      sanitize: sanitize_options()
-    )
-  end
-
-  defp sanitize_options do
-    options = MDEx.Document.default_sanitize_options()
-
-    tag_attributes =
-      Enum.reduce(~w(h1 h2 h3 h4 h5 h6), options[:tag_attributes], fn tag, attributes ->
-        Map.update(attributes, tag, ["id"], &Enum.uniq(["id" | &1]))
-      end)
-
-    Keyword.put(options, :tag_attributes, tag_attributes)
+    MarkdownRenderer.render(nodes, header_id_prefix: header_id_prefix)
   end
 end

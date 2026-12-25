@@ -3,7 +3,7 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
 
   import Phoenix.LiveViewTest
 
-  alias FlintUIDocs.ComponentExamples
+  alias FlintUIDocs.{ComponentExamples, MarkdownRenderer}
 
   test "the catalog publishes only Button and its navigation", %{conn: conn} do
     {:ok, view, html} = live(conn, "/docs/components")
@@ -73,9 +73,14 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
       |> LazyHTML.query("pre code")
       |> LazyHTML.text()
 
-    assert code =~ ~s(<.button phx-click="save">Save</.button>)
-    assert code =~ ~s(<.group label="Save options" attached>)
-    assert code =~ ~s(color="#1D72FE")
+    assert code =~ "phx-click"
+    assert code =~ "Save options"
+    assert code =~ "#1D72FE"
+
+    assert has_element?(
+             view,
+             "#example-button-actions-and-links pre.lumis code.language-heex span.l-line"
+           )
   end
 
   test "unregistered marked examples keep only their static fence", %{conn: conn} do
@@ -114,8 +119,8 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
 
     refute has_element?(view, "#button-basic-demo[data-pill]")
 
-    assert element_text(view, "#example-button-basic .docs-dynamic-code code") ==
-             canonical_code("button-basic")
+    assert element_tokens(view, "#example-button-basic .docs-dynamic-code code") ==
+             canonical_tokens("button-basic")
   end
 
   test "basic playground updates the demo and snippet and preserves props", %{conn: conn} do
@@ -133,7 +138,8 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
       """
       |> String.trim()
 
-    assert element_text(view, "#example-button-basic .docs-dynamic-code code") == expected
+    assert element_tokens(view, "#example-button-basic .docs-dynamic-code code") ==
+             rendered_code_tokens(expected)
 
     view |> element(~s(a[data-tab="api"])) |> render_click()
     assert_patch(view, "/docs/components/button?tab=api")
@@ -142,7 +148,9 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
     assert_patch(view, "/docs/components/button")
 
     assert has_element?(view, "#button-basic-demo[data-variant=\"solid\"][data-pill]")
-    assert element_text(view, "#example-button-basic .docs-dynamic-code code") == expected
+
+    assert element_tokens(view, "#example-button-basic .docs-dynamic-code code") ==
+             rendered_code_tokens(expected)
   end
 
   test "basic playground supports validated custom colors", %{conn: conn} do
@@ -156,8 +164,9 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
 
     assert has_element?(view, ~s(#button-basic-demo[style*="#1D72FE"]))
 
-    code = element_text(view, "#example-button-basic .docs-dynamic-code code")
-    assert code =~ ~s(variant="solid" color="#1D72FE")
+    tokens = element_tokens(view, "#example-button-basic .docs-dynamic-code code")
+    assert Enum.any?(tokens, fn {_class, text} -> text == "variant" end)
+    assert Enum.any?(tokens, fn {_class, text} -> text == "#1D72FE" end)
 
     render_basic_change(view, %{
       "variant" => "solid",
@@ -165,7 +174,7 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
       "color_custom" => "not-a-color"
     })
 
-    assert element_text(view, "#example-button-basic .docs-dynamic-code code") == code
+    assert element_tokens(view, "#example-button-basic .docs-dynamic-code code") == tokens
   end
 
   test "actions and links demonstrate disabled semantics and keep the static fence", %{
@@ -205,7 +214,9 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
     refute has_element?(view, "#button-actions-link-demo[aria-disabled]")
 
     code = element_text(view, "#example-button-actions-and-links pre code")
-    assert code =~ ~s(<.button navigate={~p"/settings"}>Settings</.button>)
+    assert code =~ "navigate"
+    assert code =~ ~s(~p"/settings")
+    assert code =~ "Settings"
   end
 
   test "slots and triggers use their canonical initial prop and update the snippet", %{conn: conn} do
@@ -213,8 +224,8 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
 
     assert has_element?(view, "#button-slots-trigger-demo [data-part=\"indicator\"]")
 
-    assert element_text(view, "#example-button-slots-and-triggers .docs-dynamic-code code") ==
-             canonical_code("button-slots-and-triggers")
+    assert element_tokens(view, "#example-button-slots-and-triggers .docs-dynamic-code code") ==
+             canonical_tokens("button-slots-and-triggers")
 
     view
     |> form("#button-slots-and-triggers-controls", %{
@@ -225,9 +236,12 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
 
     refute has_element?(view, "#button-slots-trigger-demo [data-part=\"indicator\"]")
 
-    code = element_text(view, "#example-button-slots-and-triggers .docs-dynamic-code code")
-    assert code =~ "<.button>Filters</.button>"
-    refute code =~ "<.button trigger>Filters</.button>"
+    tokens = element_tokens(view, "#example-button-slots-and-triggers .docs-dynamic-code code")
+
+    assert element_text(view, "#example-button-slots-and-triggers .docs-dynamic-code code") =~
+             "Filters"
+
+    refute Enum.any?(tokens, fn {_class, text} -> text == "trigger" end)
     assert has_element?(view, "#button-slots-leading-demo", "New item")
   end
 
@@ -276,7 +290,10 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
       |> LazyHTML.query("#example-button-pending-save pre code")
       |> LazyHTML.text()
 
-    assert code =~ ~s(<.button loading={@saving} phx-click="save">Save</.button>)
+    assert code =~ "loading"
+    assert code =~ "@saving"
+    assert code =~ "phx-click"
+    assert code =~ "Save"
   end
 
   test "API combines styled props, forwarded base attrs, and all slots", %{conn: conn} do
@@ -455,7 +472,7 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
     |> render_change()
   end
 
-  defp canonical_code(example_id) do
+  defp canonical_tokens(example_id) do
     {:ok, document} = FlintUI.Docs.Component.fetch(:button)
 
     block =
@@ -463,11 +480,32 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
         block.type == :example and block.id == example_id
       end)
 
-    block.html
-    |> LazyHTML.from_fragment()
-    |> LazyHTML.query("pre code")
-    |> LazyHTML.text()
-    |> String.trim()
+    code_tokens(block.html, "pre code")
+  end
+
+  defp rendered_code_tokens(code) do
+    code
+    |> MarkdownRenderer.render_code("heex")
+    |> code_tokens("pre code")
+  end
+
+  defp element_tokens(view, selector) do
+    view
+    |> render()
+    |> code_tokens(selector)
+  end
+
+  defp code_tokens(html, selector) do
+    tokens =
+      html
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query(selector)
+      |> LazyHTML.query("span")
+      |> Enum.reject(fn span -> LazyHTML.query(span, "span") |> Enum.count() > 1 end)
+      |> Enum.map(fn span -> {LazyHTML.attribute(span, "class"), LazyHTML.text(span)} end)
+
+    assert tokens != []
+    tokens
   end
 
   defp element_text(view, selector) do

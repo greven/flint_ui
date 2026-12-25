@@ -1,0 +1,68 @@
+/* Docs-only syntax colors; prose and future code panels own the surface. */
+@layer components {
+    .lumis {
+        --docs-syntax-comment: var(--fl-color-text-muted);
+        --docs-syntax-keyword: var(--fl-color-danger-text);
+        --docs-syntax-function: var(--fl-color-violet-text);
+        --docs-syntax-string: var(--fl-color-info-text);
+        --docs-syntax-constant: var(--fl-color-primary-text);
+        --docs-syntax-tag: var(--fl-color-success-text);
+        --docs-syntax-punctuation: var(--fl-color-text-toned);
+
+        color: var(--fl-color-text);
+    }
+
+    .lumis .l-comment {
+        color: var(--docs-syntax-comment);
+    }
+
+    .lumis :is(.l-keyword, .l-keyword-function, .l-keyword-import, .l-module) {
+        color: var(--docs-syntax-keyword);
+    }
+
+    .lumis :is(.l-function, .l-function-call, .l-function-builtin) {
+        color: var(--docs-syntax-function);
+    }
+
+    .lumis .l-string {
+        color: var(--docs-syntax-string);
+    }
+
+    .lumis :is(
+            .l-constant,
+            .l-number,
+            .l-number-float,
+            .l-string-special-symbol,
+            .l-tag-attribute,
+            .l-property,
+            .l-attribute,
+            .l-operator
+        ) {
+        color: var(--docs-syntax-constant);
+    }
+
+    .lumis .l-tag {
+        color: var(--docs-syntax-tag);
+    }
+
+    .lumis :is(.l-punctuation-bracket, .l-punctuation-delimiter, .l-punctuation-special) {
+        color: var(--docs-syntax-punctuation);
+    }
+
+    .lumis :is(.l-variable, .l-variable-parameter, .l-string-special) {
+        color: var(--fl-color-text);
+    }
+
+    pre.lumis > code {
+        display: block;
+        width: fit-content;
+        min-width: 100%;
+    }
+
+    pre.lumis > code > span.l-line {
+        display: inline-block;
+        width: 100%;
+        min-height: 1lh;
+        vertical-align: top;
+    }
+}

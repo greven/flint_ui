@@ -66,9 +66,13 @@ defmodule FlintUIDocs.GuideRendererTest do
     assert example.id == "counter-basic"
     refute Enum.any?(blocks, &(&1.html =~ "flint:example"))
 
+    document = LazyHTML.from_fragment(example.html)
+
+    assert LazyHTML.query(document, "pre.lumis code.language-heex span.l-line")
+           |> Enum.count() > 0
+
     code =
-      example.html
-      |> LazyHTML.from_fragment()
+      document
       |> LazyHTML.query("pre code")
       |> LazyHTML.text()
 
