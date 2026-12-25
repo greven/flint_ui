@@ -21,7 +21,7 @@ defmodule FlintUI.Base.SwitchGroup do
   and current value.
 
   For one field that collects several values into a list, use a
-  [checkbox group](/components/checkbox_group); switches are independent on/off
+  [checkbox group](`FlintUI.Base.CheckboxGroup`); switches are independent on/off
   settings, not a multi-select.
 
   ## Accessibility

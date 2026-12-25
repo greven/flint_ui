@@ -70,7 +70,7 @@ defmodule FlintUI.Base.Table do
 
   ## Rows and streams
 
-  `rows` accepts a list or a `Phoenix.LiveView.LiveStream`. A list row is passed
+  `rows` accepts a list or a LiveView stream. A list row is passed
   to `row_item` (identity by default), then to `row_id`, the column slots, and
   the row functions below.
 
@@ -803,7 +803,7 @@ defmodule FlintUI.Base.Table do
         name: :rows,
         type: :any,
         default: nil,
-        doc: "The data rows, as a list or a `Phoenix.LiveView.LiveStream`.
+        doc: "The data rows, as a list or a LiveView stream.
           Setting it selects data mode, omitting it selects markup mode."
       },
       %{

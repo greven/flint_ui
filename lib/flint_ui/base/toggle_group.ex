@@ -10,7 +10,7 @@ defmodule FlintUI.Base.ToggleGroup do
 
   A toggle group is a selection control: the options share one `value`, one
   tab stop, and one form field. Use it for a compact segmented row. It is not a
-  generic layout container; [group](/components/group) remains the structural
+  generic layout container; [group](`FlintUI.Base.Group`) remains the structural
   component for mixed or unrelated controls.
 
   Set `multiple` to press several options independently. Single mode
@@ -20,7 +20,7 @@ defmodule FlintUI.Base.ToggleGroup do
 
   The group is not a toolbar. It can sit inside a toolbar, or a toolbar made
   only of toggles can use it, but it does not own a toolbar role. Add
-  [separator](/components/separator) between distinct control groups, never
+  [separator](`FlintUI.Base.Separator`) between distinct control groups, never
   between the options of one group.
 
   With a `name`, the group submits its selection with the form. Single mode
@@ -47,8 +47,8 @@ defmodule FlintUI.Base.ToggleGroup do
   disabled group disables every option and leaves the tab order. A disabled
   option alone is skipped by the arrow keys.
 
-  Use [radio_group](/components/radio_group) when each choice needs a native
-  label, description, or field errors. Use [tabs](/components/tabs) when the
+  Use [radio_group](`FlintUI.Base.RadioGroup`) when each choice needs a native
+  label, description, or field errors. Use [tabs](`FlintUI.Base.Tabs`) when the
   control switches panels or views.
 
   ## Keyboard

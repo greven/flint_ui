@@ -62,7 +62,7 @@ defmodule FlintUI.Base.Switch do
   `aria-label`/`aria-labelledby` when the surrounding markup supplies one.
 
   Prefer a switch for a setting that applies immediately, and a
-  [checkbox](/components/checkbox) for consent or for selecting items from a
+  [checkbox](`FlintUI.Base.Checkbox`) for consent or for selecting items from a
   set. A switch is not a group control; use a checkbox group when one field
   collects several choices.
 

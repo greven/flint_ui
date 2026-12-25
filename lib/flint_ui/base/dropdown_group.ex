@@ -12,7 +12,7 @@ defmodule FlintUI.Base.DropdownGroup do
 
   Use a group when the items share a name that helps a screen-reader user
   understand the collection. For a purely visual split, use a
-  `FlintUI.Base.dropdown_separator/1` instead.
+  [separator](`FlintUI.Base.DropdownSeparator`) instead.
 
   ## Accessibility
 

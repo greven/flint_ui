@@ -18,7 +18,7 @@ defmodule FlintUI.Docs do
   @doc """
   Whether a component is hidden from the component catalog and its docs.
 
-  A hidden component remains part of `FlintUI.components/0` and can be
+  A hidden component remains part of `FlintUI.Base.components/0` and can be
   ejected with `mix flint.add`; it is only withheld from the docs surface.
   """
   def hidden?(component) when is_atom(component), do: component in @hidden

@@ -4,7 +4,7 @@ defmodule FlintUI.Base do
 
   Each component is implemented as a `FlintUI.Base.<Name>` module implementing
   the `FlintUI.Component` behaviour; this module compiles the public component
-  functions (`FlintUI.Base.button/1` and friends) from those implementations,
+  functions ([button](`FlintUI.Base.Button`) and friends) from those implementations,
   the same code path consumers use.
 
   ## Usage

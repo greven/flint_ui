@@ -6,6 +6,7 @@
   plugins: [Phoenix.LiveView.HTMLFormatter],
   inputs: [
     "{mix,.formatter}.exs",
+    "guides/*.exs",
     "{config,lib,test}/**/*.{ex,exs,heex}",
     "integration_test/mix.exs",
     "integration_test/.formatter.exs",

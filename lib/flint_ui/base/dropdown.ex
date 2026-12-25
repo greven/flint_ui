@@ -22,7 +22,7 @@ defmodule FlintUI.Base.Dropdown do
       </FlintUI.Base.dropdown>
 
   Pass a `:trigger` slot for a custom trigger. The slot receives the attributes
-  to spread onto the element, like `FlintUI.Base.collapsible/1`:
+  to spread onto the element, like [collapsible](`FlintUI.Base.Collapsible`):
 
       <FlintUI.Base.dropdown>
         <:trigger :let={attrs}>

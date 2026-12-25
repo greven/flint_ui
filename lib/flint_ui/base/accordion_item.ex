@@ -2,10 +2,10 @@ defmodule FlintUI.Base.AccordionItem do
   @moduledoc """
   A single collapsible section inside an accordion.
 
-  Use it inside `FlintUI.Base.accordion/1`; the accordion coordinates single mode,
-  keyboard focus, and the "at least one open" guard. The item reuses the
-  collapsible behavior, so its open state, animation, and ARIA wiring match
-  `FlintUI.Base.collapsible/1`.
+  Use it inside an [accordion](`FlintUI.Base.Accordion`); the accordion coordinates
+  single mode, keyboard focus, and the "at least one open" guard. The item reuses
+  the [collapsible](`FlintUI.Base.Collapsible`) behavior, so its open state,
+  animation, and ARIA wiring match.
 
       <FlintUI.Base.accordion id="faq">
         <FlintUI.Base.accordion_item id="faq-shipping" label="Shipping" expanded>

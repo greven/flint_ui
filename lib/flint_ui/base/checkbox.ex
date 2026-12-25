@@ -25,7 +25,7 @@ defmodule FlintUI.Base.Checkbox do
   `unchecked_value`. The defaults are `"true"` and `"false"`, and the component
   renders a hidden input with the unchecked value so an unchecked box still
   submits a field. Set `unchecked_value={nil}` to omit the hidden mirror, such
-  as inside a [checkbox group](/components/checkbox_group).
+  as inside a [checkbox group](`FlintUI.Base.CheckboxGroup`).
 
   `value` is the current value the checkbox compares with `checked_value`. Pass
   `checked` to set the state directly; it wins over `value`.

@@ -80,7 +80,7 @@ defmodule FlintUI do
   Use `flash_group/1` for the standard layout mount. This function keeps the
   CoreComponents `flash/1` contract for callers that render an individual
   message, such as a custom connection notice. It must sit inside a
-  `FlintUI.Base.toaster/1` (or the group) to be positioned and dismissed; outside
+  [toaster](`FlintUI.Base.Toaster`) (or the group) to be positioned and dismissed; outside
   one it renders as an inline toast card.
 
   The default slot wins over the value in `flash`, matching CoreComponents.

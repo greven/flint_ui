@@ -3,7 +3,7 @@ defmodule FlintUI.Meta do
   FlintUI component metadata.
 
   `name` is the component's atom identifier (e.g. `:button`), matching the names
-  returned by `FlintUI.components/0` and accepted by `FlintUI.API.component_module/1`.
+  returned by `FlintUI.Base.components/0` and accepted by `FlintUI.API.component_module/1`.
   The nested `Event`, `PartAttr`, `CSSVar`, `Keyboard`, `State`, and `Command`
   structs use strings, since they name HTML attributes, events, CSS properties,
   state hooks, and commands.

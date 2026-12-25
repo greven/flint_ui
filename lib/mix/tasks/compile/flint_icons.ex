@@ -22,7 +22,7 @@ defmodule Mix.Tasks.Compile.FlintIcons do
         icon_source_globs: ["lib/**/*.{ex,heex,eex,leex}"],
         icon_safelist: ["lucide-wifi"]
 
-  The defaults are `FlintUI.Icons.Scanner.default_globs/0` and `[]`.
+  The defaults are the scanner's standard source globs and an empty safelist.
   """
 
   use Mix.Task.Compiler

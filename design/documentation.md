@@ -1,0 +1,427 @@
+# Documentation architecture: one source, two renderers
+
+## Status
+
+Proposal for a fresh documentation system. The previous implementation in
+`../flint_ui_arch` is a reference for extraction and preview techniques, not a
+migration source. Do not copy its component pages or setup prose wholesale.
+
+## Problem
+
+FlintUI currently has several documentation surfaces with different amounts of
+accuracy and detail:
+
+- `README.md` describes the packaged styled components and optional ejection.
+- `guides/introduction.md` still describes the older generate-into-the-app model.
+- The Phoenix docs app has a theme playground but no complete guided journey or
+  component catalog in the current checkout.
+- Base component `@moduledoc` files contain substantial component prose, while
+  styled templates have their own shorter `@doc` text.
+- `FlintUI.Docs` already extracts component moduledocs and metadata, but the
+  current docs app does not use that extraction to render a catalog.
+- A fresh `mix docs` build does not emit `guides/introduction.md` as a page and
+  reports links intended for the docs app, such as `/components/checkbox`, as
+  missing ExDoc references.
+
+The goal is not to choose between ExDoc and the Phoenix app. The goal is to make
+them two presentations of the same documentation model.
+
+## Decision
+
+Use **canonical source documents plus structured metadata, with renderer-specific
+enhancements**:
+
+1. **Task-oriented prose** lives in Markdown files under `guides/`.
+2. **Component prose** lives in the base component's `@moduledoc`.
+3. **Structured reference data** comes from `schema_attrs`, `@flint_schema`,
+   `FlintUI.Behavior`, and `FlintUI.Registry` entries.
+4. **Docs-app enhancements** live in separate optional modules. They add live
+   previews, controls, interactive anatomy, and playground behavior; they do not
+   become a second copy of the prose.
+5. **ExDoc is a static renderer** of the same sources. Every enhanced block must
+   have a useful static Markdown fallback.
+
+In short:
+
+```text
+Canonical Markdown / @moduledoc ──> ExDoc static pages
+                         └──────> Docs app Markdown renderer
+Structured schemas / registry / behavior ──> both reference renderers
+Docs-app enhancement modules ──────────────> Docs app only
+```
+
+## Source-of-truth boundaries
+
+| Content | Canonical source | ExDoc | Docs app |
+| --- | --- | --- | --- |
+| Getting started and task guides | `guides/*.md` | ExDoc extras | Same files, rendered as routes |
+| Component overview, usage, accessibility, keyboard prose | `lib/flint_ui/base/<name>.ex` `@moduledoc` | Native module documentation | `FlintUI.Docs.doc_sections/1` |
+| Attributes and slots | `schema_attrs` declarations | Native function docs or generated reference output | Generated tables |
+| Parts, states, and DOM hooks | `@flint_schema` | Generated reference output if needed | Generated tables and interactive anatomy |
+| Commands, events, and server callbacks | `use FlintUI.Behavior` | Generated reference output if needed | Generated tables and event inspectors |
+| Styled props, tokens, and relations | `FlintUI.Registry` entries | Generated reference output if needed | Generated tables and playground controls |
+| Live demos and preview controls | Docs-app enhancement modules | Not applicable; static example remains | Optional enhancement of a canonical example |
+| Navigation and route mapping | Shared guide/component manifest | ExDoc extras/groups | Docs router and sidebar |
+
+The styled template's `@doc` must not become a second full component guide. It
+should be a short generated description of the styled wrapper's delta, with a
+link to the canonical component documentation. The base moduledoc remains the
+prose source; registry metadata describes the styled props.
+
+## Why not the alternatives
+
+- **Do not scrape generated ExDoc HTML.** It couples the app to ExDoc's markup,
+  loses source structure, and makes live enhancements difficult.
+- **Do not maintain a second Markdown tree under `docs/`.** That recreates the
+  current drift in a different directory.
+- **Do not put HEEx or LiveView components in `@moduledoc`.** ExDoc cannot render
+  them and the library would acquire a dependency on the docs app.
+- **Do not make the old per-component page modules the canonical source.** Their
+  `render_section/1` clauses are useful enhancement examples, but copying their
+  prose would preserve the outdated architecture and setup instructions.
+- **Do not require hand-written per-component docs pages.** A generic or
+  generated page must cover the whole catalog on day one.
+
+## Shared guide pipeline
+
+### Canonical files and manifest
+
+Keep guide prose in `guides/`. Add a small shared manifest for guide ID, title,
+source path, navigation group, and order. The manifest contains navigation
+metadata, not duplicate prose. Both ExDoc's `extras`/`groups_for_extras` and the
+docs app's router/sidebar consume it.
+
+Add explicit root ExDoc configuration in `mix.exs`; do not rely on the current
+default output to discover guides. The configuration should include the README,
+the guide manifest's Markdown files, and the desired guide groups.
+
+### Docs-app loading
+
+The docs app reads the same files, with `@external_resource` declarations so
+editing a guide triggers recompilation. MDEx is already a docs-app dependency;
+the root library should not acquire an MDEx dependency just for documentation.
+
+A docs-app source adapter should:
+
+1. Load a guide by its manifest ID.
+2. Parse its Markdown into headings, prose, links, and code blocks.
+3. Preserve stable section anchors and example IDs.
+4. Render ordinary blocks as Markdown.
+5. Replace or wrap an enhanced block only when an enhancement is registered.
+6. Fall back to the ordinary static block when no enhancement exists.
+
+The app should support generic guide routes and use the same manifest for
+navigation. Initially, `/` and `/getting-started` redirect to Introduction;
+Quickstart renders at its own route with a live example rather than maintaining
+separate home-page prose.
+
+### Portable enhancement markers
+
+Enhancements need stable identities that do not depend on code-block order.
+Use a portable marker attached to a normal fenced code block, for example an
+HTML comment immediately before the fence:
+
+````markdown
+<!-- flint:example id="email-basic" -->
+
+```heex
+<.input field={@form[:email]} type="email" label="Email" />
+```
+````
+
+The fence is the canonical example and remains visible in ExDoc. The docs-app
+parser uses the marker to find an enhancement such as:
+
+```elixir
+%{
+  guide: "forms",
+  example: "email-basic",
+  preview: FlintUIDocsWeb.Examples.EmailField,
+  controls: [:variant, :size]
+}
+```
+
+The enhancement module supplies the live component and control schema. It must
+not supply a second explanation of the field or a second copy of the example.
+
+**Decision: hidden in rendered HTML only.** The current-checkout probe showed:
+
+- ExDoc's Earmark adapter produces a comment node. Normal HTML rendering preserves
+  it as an HTML comment, so it is not visible as page text but remains in
+  view-source. `skip_comments: true` removes it; EPUB rendering already uses that
+  option.
+- ExDoc's Markdown formatter writes the original source, so the marker can appear
+  in `.md` and other source-derived outputs.
+- MDEx parses the marker as an HTML block. Safe rendering (`unsafe: false`)
+  emits `<!-- raw HTML omitted -->`; unsafe rendering preserves the comment. The
+  docs app must extract enhancement metadata from the source/AST before
+  sanitization and must not enable unsafe HTML globally.
+
+Direct shared Markdown is therefore acceptable under this policy; a shared
+compiler is not required. Re-run the compatibility probe when ExDoc or MDEx is
+upgraded. If the policy later changes to **strip markers everywhere**, introduce a
+shared source compiler that removes markers from ExDoc outputs while the docs app
+continues to read the same canonical source. Generated output would be a build
+artifact, not a second authoring source.
+
+## Docs-app information architecture
+
+The initial navigation is deliberately small: **three Getting Started pages and
+three Guides**. Components and Themes are separate top-level destinations.
+
+| Section | Page | Route | Purpose |
+| --- | --- | --- | --- |
+| Getting Started | Introduction | `/getting-started/introduction` | What FlintUI provides, styled versus headless, and when to use each layer. |
+| Getting Started | Installation | `/getting-started/installation` | Hex/npm dependencies, setup, CoreComponents/flash migration, and verification. |
+| Getting Started | Quickstart | `/getting-started/quickstart` | The first styled render and the first real LiveView interaction. |
+| Guides | Theming | `/guides/theming` | Tokens, palettes, light/dark behavior, and a link to the theme playground. |
+| Guides | Forms | `/guides/forms` | Fields, labels, validation, errors, uploads, and form-focused LiveView patterns. |
+| Guides | Customization | `/guides/customization` | Tokens → `data-*` hooks → ejection → headless components, plus ownership and upgrades. |
+| Components | Catalog | `/components` and `/components/:name` | Generated component reference, not a hand-written guide. |
+| Playground | Themes | `/themes` | The existing interactive theme editor, linked from Theming. |
+
+The third Getting Started page is named **Quickstart**, rather than the broader
+**Usage**, so it has a focused outcome. Installation contains the migration step
+initially; it can become a standalone guide when that material grows.
+
+Initially, `/` and `/getting-started` redirect to Introduction. This avoids a
+separate home-page prose source. A custom landing page can be added later without
+changing the canonical guides.
+
+Keep the canonical source files flat initially; the manifest supplies navigation
+groups and routes, so the URL hierarchy does not require a parallel directory
+hierarchy:
+
+```text
+guides/
+  introduction.md
+  installation.md
+  quickstart.md
+  theming.md
+  forms.md
+  customization.md
+```
+
+Later candidates include Core concepts, LiveView patterns, Overlays and
+navigation, Data display, Icons and utilities, and a standalone Migration guide.
+Do not publish empty routes for these pages; add them to the manifest when their
+canonical content is ready.
+
+## Shared component pipeline
+
+### Canonical component document
+
+Reuse and extend the existing `FlintUI.Docs` extraction rather than creating a
+new parser in the docs app. The current implementation already provides:
+
+- `description/1` and `doc_sections/1` for intro and `##` sections;
+- attribute, slot, part, state, event, keyboard, command, and CSS-variable
+  readers;
+- registry-aware part selectors and relations.
+
+A normalized component document should combine:
+
+```text
+%{
+  id: :button,
+  title: ...,
+  summary: ...,
+  prose: %{intro: ..., sections: [...]},
+  base_api: ...,
+  styled_api: ...,
+  parts: ...,
+  states: ...,
+  commands: ...,
+  events: ...,
+  keyboard: ...,
+  relations: ...
+}
+```
+
+The docs app renders this document generically. ExDoc continues to render the
+base module's native documentation. If identical reference tables are required
+in ExDoc, generate them from the same normalized document at build time; never
+hand-write a parallel table.
+
+### Generic page with optional enhancements
+
+Every registered component gets a useful default page containing its canonical
+prose and generated reference sections. An optional enhancement registry can
+add, for example:
+
+- a live button variant playground;
+- an input validation demo;
+- a modal focus demo;
+- an interactive parts/anatomy highlighter;
+- a select server-search demo;
+- links into the existing theme playground.
+
+Enhancements are keyed by component ID and canonical section/example ID. An
+unknown key is a CI error. A missing enhancement is not an error and never
+removes the static documentation.
+
+The old `flint_ui_arch` preview, snippet, source-toggle, and parts-demo techniques
+can be reused selectively after they are adapted to the current `FlintUI.Registry`
+and `FlintUI.Base` APIs. Their page-specific prose and old installation sections
+should be discarded.
+
+## Links and anchors
+
+Shared sources need a portable link policy. Raw docs-app paths such as
+`/components/checkbox` are not portable ExDoc links.
+
+Use source-oriented links in canonical content:
+
+- guide-to-guide links use the shared guide ID or source-relative Markdown path;
+- component references use a stable component ID or an ExDoc-autolinked module
+  reference;
+- section links use stable, explicit slugs;
+- external URLs remain absolute.
+
+A shared link resolver maps those references to the appropriate ExDoc URL and
+docs-app route. Renderer-specific URLs may be generated by the resolver, but are
+not authored independently in two places. Migration must rewrite existing
+moduledoc links and make `mix docs --warnings-as-errors` pass for the shared
+sources.
+
+Anchors must be stable across both renderers. Enhancement IDs and section IDs
+should be strings or otherwise deliberately managed identifiers, not values
+derived from changing prose or block position.
+
+## Authoring rules
+
+1. **Keep documentation short, concise, and clear.** Write for scanning: lead
+   with the user's goal or outcome, use descriptive headings, short sentences,
+   and short paragraphs, and cover one idea per section. Put the essential step
+   or example first, remove repetition, and move exhaustive detail into
+   generated reference tables or linked sections rather than expanding prose.
+2. Write explanatory prose once, in the canonical Markdown or base moduledoc.
+3. Keep examples as ordinary fenced code blocks with stable IDs.
+4. Add a docs-app enhancement only when interaction improves understanding.
+5. Keep the static example useful without JavaScript and without the docs app.
+6. Generate API tables from declarations, never from copied documentation.
+7. Use `fl-*` utilities in copyable examples, following `docs/AGENTS.md`; do not
+   make copied examples depend on the docs app's Tailwind build.
+8. Treat setup commands and ownership instructions as canonical guide content,
+   and keep task notices linked to the same sections.
+9. Do not add substantial prose to an enhancement module. Move it to the source
+   document so ExDoc receives it too.
+
+## Related design constraint
+
+The postponed theming-contract audit in `design/pending.md` remains relevant.
+The customization guide should document the currently supported token and
+`data-*` override paths without promising that every visual decision is already
+available as a token. Revisit that guide when the audit ships; do not delete or
+close the pending note as part of this documentation design.
+
+## Implementation phases
+
+### Phase 1 — Establish the canonical guides
+
+- Inventory the current README, guide, moduledoc, styled `@doc`, and task-notice
+  content; mark what is current and what is obsolete.
+- Choose the first canonical journey: install, first styled render, first
+  LiveView interaction, customization, and ownership.
+- Add the shared guide manifest and explicit ExDoc `docs` configuration.
+- Rewrite `guides/introduction.md` and add the initial flat guide files from
+  scratch: `installation.md`, `quickstart.md`, `theming.md`, `forms.md`, and
+  `customization.md`. Include the actual CoreComponents/flash migration step
+  currently performed by the integration test, or update setup and document the
+  new behavior.
+- Add portable link resolution and make the ExDoc build emit the guides without
+  shared-source warnings.
+
+**Exit condition:** `mix docs` contains the quickstart and guides, and each guide
+has a stable ID, route mapping, and working links.
+
+### Phase 2 — Render the same guides in the docs app
+
+- Add the docs-app source loader and MDEx renderer.
+- Add generic guide routes and manifest-driven navigation for the decided
+  three-plus-three structure.
+- Redirect `/` and `/getting-started` to Introduction; render Quickstart at its
+  own route with one live example.
+- Add tests proving that a guide edit changes both the ExDoc input and the
+  docs-app output, and that section anchors match.
+
+**Exit condition:** a guide has one authored file and two working presentations,
+with no docs-app prose copy.
+
+### Phase 3 — Generate the component catalog
+
+- Build a normalized component document from `FlintUI.Docs`, schemas, behavior,
+  and registry entries.
+- Add a generic component route and default page for every registered component.
+  During the transition, generated modules may implement the existing
+  `FlintUIDocsWeb.Docs.Page` behaviour rather than requiring hand-written pages.
+- Generate API, parts, states, commands, events, keyboard, and relations sections.
+- Add contract tests for missing docs, invalid relations, unavailable docs
+  chunks, and metadata/reader mismatches.
+- Resolve the styled-template `@doc` duplication in favor of the canonical base
+  prose plus generated styled delta.
+
+**Exit condition:** every component has a complete default page without a
+hand-written custom docs module, and the catalog is generated from current
+declarations.
+
+### Phase 4 — Add enhancements incrementally
+
+- Use the verified hidden-in-HTML marker policy and extract metadata before MDEx
+  sanitization; do not enable unsafe HTML globally.
+- Add the enhancement registry and static fallback rendering.
+- Pilot with `button`, `input`, `modal`, and `select`, plus one task-oriented
+  guide.
+- Reuse suitable preview/anatomy/source-toggle ideas from `flint_ui_arch`, but
+  write fresh examples against the current API.
+- Test both the enhanced app route and the static ExDoc representation.
+
+**Exit condition:** enhancements add interactivity without changing the canonical
+prose, and every enhanced example has a valid static fallback.
+
+### Phase 5 — Roll out and govern
+
+- Migrate guides and components in small batches; do not import the old catalog
+  wholesale.
+- Add redirects for any public URLs retained from the previous docs app.
+- Remove obsolete docs modules and duplicated setup prose after route parity is
+  verified.
+- Update the root and docs `AGENTS.md` contributor guidance in the same change
+  that introduces generic/generated pages; the current guidance still describes
+  hand-written per-component `Docs.Page` modules.
+- Add CI checks for ExDoc warnings, guide/component manifest integrity, valid
+  enhancement IDs, working links, metadata coverage, and docs-app route rendering.
+- Run the docs app's `mix precommit` and the root documentation/build checks after
+  each batch.
+
+## Acceptance criteria
+
+- Editing one canonical guide or base moduledoc changes both presentations.
+- Guides and component prose are concise and task-focused, with clear headings,
+  short paragraphs, and examples before exhaustive explanation.
+- No docs-app module contains a second copy of canonical explanatory prose.
+- Every component has a generated default page, even with zero enhancements.
+- Every enhancement references an existing canonical section/example ID.
+- Every enhanced example remains understandable in ExDoc without the docs app.
+- Guide and component links resolve in both renderers, with stable anchors.
+- The initial navigation matches the decided three Getting Started pages plus
+  three Guides, with Components and Themes separate.
+- Enhancement markers are not visible as rendered page text; their possible
+  presence in view-source and Markdown outputs is documented and accepted.
+- The root library gains no documentation-only runtime dependency.
+- The old `flint_ui_arch` pages are not treated as the new source of truth.
+
+## Open spikes to settle before full rollout
+
+1. Whether native ExDoc module pages are sufficient for component reference, or
+   whether generated reference extras are needed for parity with the app.
+2. How styled wrapper `@doc` text should be generated from the base prose and
+   registry delta without duplicating either.
+3. How production docs-app URLs and HexDocs URLs should cross-link while keeping
+   canonical source links renderer-neutral.
+4. Whether docs chunks are guaranteed in every docs-app build; CI must fail
+   clearly if `Code.fetch_docs/1` cannot retrieve them.
+
+Marker compatibility is no longer an open design question under the decided
+hidden-in-HTML policy, but it remains a compatibility check on ExDoc/MDEx
+upgrades.

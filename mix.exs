@@ -12,7 +12,27 @@ defmodule FlintUI.MixProject do
       deps: deps(),
       aliases: aliases(),
       package: package(),
-      description: "Phoenix LiveView UI Components"
+      description: "Phoenix LiveView UI Components",
+      docs: docs()
+    ]
+  end
+
+  defp docs do
+    {guides, _binding} = Code.eval_file(Path.join(__DIR__, "guides/manifest.exs"))
+    groups = guides |> Enum.map(& &1.group) |> Enum.uniq()
+
+    [
+      main: "readme",
+      extras: [
+        {"README.md", [title: "FlintUI", filename: "readme"]}
+        | Enum.map(guides, fn guide ->
+            {guide.source, [title: guide.title, filename: guide.id, source: guide.source]}
+          end)
+      ],
+      groups_for_extras:
+        for group <- groups do
+          {group, for(guide <- guides, guide.group == group, do: guide.source)}
+        end
     ]
   end
 
@@ -29,6 +49,7 @@ defmodule FlintUI.MixProject do
         package.json
         .formatter.exs
         README.md
+        guides
         LICENSE.md
         NOTICE.md
       )

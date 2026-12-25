@@ -3,7 +3,7 @@ defmodule FlintUI.Base.DropdownSub do
   A menu item that opens a submenu.
 
   Point `menu` at the `id` of a `:submenu` slot declared on the surrounding
-  `FlintUI.Base.dropdown/1`:
+  [dropdown](`FlintUI.Base.Dropdown`):
 
       <FlintUI.Base.dropdown label="Actions">
         <FlintUI.Base.dropdown_item>Settings</FlintUI.Base.dropdown_item>

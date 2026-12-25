@@ -9,7 +9,7 @@ defmodule FlintUI.Base.DropdownSeparator do
       <FlintUI.Base.dropdown_item intent="danger">Log out</FlintUI.Base.dropdown_item>
 
   Use a separator for a visual break between unrelated actions. Use a
-  `FlintUI.Base.dropdown_group/1` when the items share an accessible name.
+  [group](`FlintUI.Base.DropdownGroup`) when the items share an accessible name.
 
   ## Accessibility
 
