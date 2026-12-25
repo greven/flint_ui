@@ -185,13 +185,13 @@ defmodule FlintUIDocsWeb.ComponentLive do
           </div>
         <% end %>
         <%= if @code do %>
-          <div class="docs-markdown docs-dynamic-code"><pre><code>{@code}</code></pre></div>
+          <.prose class="docs-markdown docs-dynamic-code"><pre><code>{@code}</code></pre></.prose>
         <% else %>
-          <div class="docs-markdown">{raw(@block.html)}</div>
+          <.prose class="docs-markdown">{raw(@block.html)}</.prose>
         <% end %>
       </div>
     <% else %>
-      <div class="docs-markdown">{raw(@block.html)}</div>
+      <.prose class="docs-markdown">{raw(@block.html)}</.prose>
     <% end %>
     """
   end

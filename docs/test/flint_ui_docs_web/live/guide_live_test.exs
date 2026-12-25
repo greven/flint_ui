@@ -50,7 +50,12 @@ defmodule FlintUIDocsWeb.GuideLiveTest do
   test "Quickstart keeps the static example and increments the live counter", %{conn: conn} do
     {:ok, view, _html} = live(conn, "/docs/getting-started/quickstart")
 
-    assert has_element?(view, "#example-counter-basic pre code")
+    assert has_element?(
+             view,
+             "#example-counter-basic [data-element=\"prose\"][data-prose] pre code"
+           )
+
+    refute has_element?(view, "[data-element=\"prose\"] [data-live-example=\"counter-basic\"]")
 
     assert has_element?(
              view,

@@ -377,6 +377,7 @@ defmodule FlintUI.Registry do
     FlintUI.Registry.Progress,
     FlintUI.Registry.ProgressGroup,
     FlintUI.Registry.ProgressRing,
+    FlintUI.Registry.Prose,
     FlintUI.Registry.Radio,
     FlintUI.Registry.RadioGroup,
     FlintUI.Registry.RelativeTime,

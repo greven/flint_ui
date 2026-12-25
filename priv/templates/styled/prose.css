@@ -1,0 +1,333 @@
+@layer components {
+    [data-element="prose"][data-prose] {
+        --fl-prose-line-height: calc(1.7 * var(--fl-line-height-factor));
+        --fl-prose-flow: var(--fl-spacing-lg);
+        --fl-prose-flow-nested: var(--fl-spacing-sm);
+        --fl-prose-anchor-offset: var(--fl-shell-offset, var(--fl-spacing-3xl));
+
+        min-inline-size: 0;
+        line-height: var(--fl-prose-line-height);
+        text-wrap: pretty;
+    }
+
+    /* flint:blocks spacing */
+
+    /* Bare semantic content only: component subtrees and explicit ignore roots stay owned by their callers. */
+    [data-prose] :where(h1, h2, h3, h4, h5, h6, p, ul, ol, li, blockquote, pre, hr):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        margin-block: 0;
+    }
+
+    [data-prose] > :where(* + *):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        margin-block-start: var(--fl-prose-flow);
+    }
+
+    [data-prose] > :where(h1, h2, h3, h4, h5, h6):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        color: var(--fl-color-text-highlighted);
+        font-family: var(--fl-font-heading);
+        font-weight: var(--fl-font-weight-semibold);
+        line-height: 1.25;
+        scroll-margin-block-start: var(--fl-prose-anchor-offset);
+        text-wrap: balance;
+    }
+
+    [data-prose] > :where(h1, h2, h3, h4, h5, h6):where(:not(:first-child)):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        margin-block-start: calc(var(--fl-prose-flow) * 1.5);
+    }
+
+    [data-prose] > :where(h1):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        font-size: 2em;
+        letter-spacing: var(--fl-font-tracking-tight);
+    }
+
+    [data-prose] > :where(h2):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        font-size: 1.5em;
+        letter-spacing: var(--fl-font-tracking-tight);
+    }
+
+    [data-prose] > :where(h3):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        font-size: 1.25em;
+    }
+
+    [data-prose] > :where(h4):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        font-size: 1.125em;
+    }
+
+    [data-prose] > :where(h5, h6):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        font-size: 1em;
+    }
+
+    [data-prose] :where(strong, b):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        font-weight: var(--fl-font-weight-semibold);
+    }
+
+    [data-prose] :where(a):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        border-radius: var(--fl-radius-xs);
+        color: var(--fl-color-primary-text);
+        text-decoration-line: underline;
+        text-decoration-color: color-mix(in oklab, currentColor, transparent 65%);
+        text-decoration-thickness: from-font;
+        text-underline-offset: 0.15em;
+    }
+
+    [data-prose] :where(a):is(:hover, :focus-visible):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        text-decoration-color: currentColor;
+    }
+
+    [data-prose] :where(a):focus-visible:where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        outline: var(--fl-focus-ring-width) var(--fl-focus-ring-style)
+            color-mix(in oklab, var(--fl-focus-ring-color) var(--fl-focus-ring-alpha), transparent);
+        outline-offset: var(--fl-focus-ring-offset);
+    }
+
+    [data-prose] :where(ul, ol):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        padding-inline-start: var(--fl-spacing-xl);
+    }
+
+    [data-prose] :where(ul):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        list-style-type: disc;
+    }
+
+    [data-prose] :where(ol):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        list-style-type: decimal;
+    }
+
+    [data-prose] :where(li):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        padding-inline-start: var(--fl-spacing-xs);
+    }
+
+    [data-prose] :where(li):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        )::marker {
+        color: var(--fl-color-text-muted);
+    }
+
+    [data-prose] :where(li + li):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        margin-block-start: var(--fl-prose-flow-nested);
+    }
+
+    [data-prose] :where(li) > :where(ul, ol, blockquote):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        margin-block-start: var(--fl-prose-flow-nested);
+    }
+
+    [data-prose] :where(blockquote):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        padding-inline-start: var(--fl-spacing-md);
+        border-inline-start: 2px solid var(--fl-color-border);
+        color: var(--fl-color-text-toned);
+    }
+
+    [data-prose] :where(blockquote) > :where(* + *):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        margin-block-start: var(--fl-prose-flow-nested);
+    }
+
+    [data-prose] :where(hr):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        border: 0;
+        border-block-start: 1px solid var(--fl-color-border-subtle);
+    }
+
+    [data-prose] :where(code):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        padding: 0.12em 0.35em;
+        border-radius: var(--fl-radius-sm);
+        background: var(--fl-color-surface-subtle);
+        font-family: var(--fl-font-mono);
+        font-size: 0.875em;
+        overflow-wrap: anywhere;
+    }
+
+    [data-prose] :where(pre):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        max-width: 100%;
+        padding: var(--fl-spacing-md);
+        overflow-x: auto;
+        border: 1px solid var(--fl-color-border-subtle);
+        border-radius: var(--fl-radius-md);
+        background: var(--fl-color-surface-subtle);
+        line-height: 1.6;
+        tab-size: 2;
+    }
+
+    [data-prose] :where(pre) :where(code):where(
+            :not(
+                [data-element]:not([data-prose]),
+                [data-prose] [data-element]:not([data-prose]) *,
+                [data-prose-ignore],
+                [data-prose-ignore] *
+            )
+        ) {
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+        overflow-wrap: normal;
+    }
+}

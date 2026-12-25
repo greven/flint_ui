@@ -69,10 +69,10 @@ defmodule FlintUIDocsWeb.GuideLive do
         <div
           :for={block <- @blocks}
           id={if(block.type == :example, do: "example-#{block.id}")}
-          class="docs-markdown"
+          class={if(block.type == :example, do: "docs-example")}
           data-example-id={if(block.type == :example, do: block.id)}
         >
-          {raw(block.html)}
+          <.prose class="docs-markdown">{raw(block.html)}</.prose>
           <%= if block.type == :example do %>
             {Guides.render(
               @guide.id,

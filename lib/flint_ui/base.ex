@@ -107,6 +107,7 @@ defmodule FlintUI.Base do
     {:progress, []},
     {:progress_group, []},
     {:progress_ring, []},
+    {:prose, []},
     {:radio, []},
     {:radio_group, []},
     {:relative_time, []},

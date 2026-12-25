@@ -7,10 +7,12 @@ Phases 1 through 4 are implemented. The Phase 3 Button pilot and
 unpublished. Button has task-oriented tabs, a curated canonical outline, marked
 examples, convention-based component enhancements, and metadata-driven controls.
 Quickstart and Forms have convention-based guide enhancements, including live
-validation with accessible errors. Phases 5 and 6 cover design refinement, then
-full rollout with per-component API correction. The previous implementation in
-`../flint_ui_arch` is a reference for extraction and preview techniques, not a
-migration source.
+validation with accessible errors. The Phase 5 dogfooding audit is recorded below;
+the library-level prose wrapper pilot is complete on Button and Quickstart,
+including light, dark, and narrow visual checks, while other restyling has not
+started. Phase 6 remains full rollout with per-component API correction. The
+previous implementation in `../flint_ui_arch` is a reference for extraction and
+preview techniques, not a migration source.
 
 ## Problem
 
@@ -58,16 +60,16 @@ Docs-app enhancement modules ──────────────> Docs ap
 
 ## Source-of-truth boundaries
 
-| Content | Canonical source | ExDoc | Docs app |
-| --- | --- | --- | --- |
-| Getting started and task guides | `guides/*.md` | ExDoc extras | Same files, rendered as routes |
-| Component overview, usage, accessibility, keyboard prose | `lib/flint_ui/base/<name>.ex` `@moduledoc` | Native module documentation | `FlintUI.Docs.Component` normalized prose |
-| Attributes and slots | `schema_attrs` declarations | Native function docs or generated reference output | Generated tables |
-| Parts, states, and DOM hooks | `@flint_schema` | Generated reference output if needed | Generated tables and interactive anatomy |
-| Commands, events, and server callbacks | `use FlintUI.Behavior` | Generated reference output if needed | Generated tables and event inspectors |
-| Styled props, tokens, and relations | `FlintUI.Registry` entries | Generated reference output if needed | Generated tables and playground controls |
-| Live demos and preview controls | Docs-app enhancement modules | Not applicable; static example remains | Optional enhancement of a canonical example |
-| Navigation and route mapping | Shared guide/component manifest | ExDoc extras/groups | Docs router and sidebar |
+| Content                                                  | Canonical source                           | ExDoc                                              | Docs app                                    |
+| -------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------- | ------------------------------------------- |
+| Getting started and task guides                          | `guides/*.md`                              | ExDoc extras                                       | Same files, rendered as routes              |
+| Component overview, usage, accessibility, keyboard prose | `lib/flint_ui/base/<name>.ex` `@moduledoc` | Native module documentation                        | `FlintUI.Docs.Component` normalized prose   |
+| Attributes and slots                                     | `schema_attrs` declarations                | Native function docs or generated reference output | Generated tables                            |
+| Parts, states, and DOM hooks                             | `@flint_schema`                            | Generated reference output if needed               | Generated tables and interactive anatomy    |
+| Commands, events, and server callbacks                   | `use FlintUI.Behavior`                     | Generated reference output if needed               | Generated tables and event inspectors       |
+| Styled props, tokens, and relations                      | `FlintUI.Registry` entries                 | Generated reference output if needed               | Generated tables and playground controls    |
+| Live demos and preview controls                          | Docs-app enhancement modules               | Not applicable; static example remains             | Optional enhancement of a canonical example |
+| Navigation and route mapping                             | Shared guide/component manifest            | ExDoc extras/groups                                | Docs router and sidebar                     |
 
 The styled template's `@doc` must not become a second full component guide. It
 should be a short generated description of the styled wrapper's delta, with a
@@ -175,16 +177,16 @@ artifact, not a second authoring source.
 The initial navigation is deliberately small: **three Getting Started pages and
 three Guides**. Components and Themes are separate top-level destinations.
 
-| Section | Page | Route | Purpose |
-| --- | --- | --- | --- |
-| Getting Started | Introduction | `/docs/getting-started/introduction` | What FlintUI provides, styled versus headless, and when to use each layer. |
-| Getting Started | Installation | `/docs/getting-started/installation` | Hex/npm dependencies, setup, CoreComponents/flash migration, and verification. |
-| Getting Started | Quickstart | `/docs/getting-started/quickstart` | The first styled render and the first real LiveView interaction. |
-| Guides | Theming | `/docs/guides/theming` | Tokens, palettes, light/dark behavior, and a link to the theme playground. |
-| Guides | Forms | `/docs/guides/forms` | Fields, labels, validation, errors, uploads, and form-focused LiveView patterns. |
-| Guides | Customization | `/docs/guides/customization` | Tokens → `data-*` hooks → ejection → headless components, plus ownership and upgrades. |
-| Components | Catalog | `/docs/components` and `/docs/components/:name` | Generated component reference, not a hand-written guide. |
-| Playground | Themes | `/docs/themes` | The existing interactive theme editor, linked from Theming. |
+| Section         | Page          | Route                                           | Purpose                                                                                |
+| --------------- | ------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Getting Started | Introduction  | `/docs/getting-started/introduction`            | What FlintUI provides, styled versus headless, and when to use each layer.             |
+| Getting Started | Installation  | `/docs/getting-started/installation`            | Hex/npm dependencies, setup, CoreComponents/flash migration, and verification.         |
+| Getting Started | Quickstart    | `/docs/getting-started/quickstart`              | The first styled render and the first real LiveView interaction.                       |
+| Guides          | Theming       | `/docs/guides/theming`                          | Tokens, palettes, light/dark behavior, and a link to the theme playground.             |
+| Guides          | Forms         | `/docs/guides/forms`                            | Fields, labels, validation, errors, uploads, and form-focused LiveView patterns.       |
+| Guides          | Customization | `/docs/guides/customization`                    | Tokens → `data-*` hooks → ejection → headless components, plus ownership and upgrades. |
+| Components      | Catalog       | `/docs/components` and `/docs/components/:name` | Generated component reference, not a hand-written guide.                               |
+| Playground      | Themes        | `/docs/themes`                                  | The existing interactive theme editor, linked from Theming.                            |
 
 The third Getting Started page is named **Quickstart**, rather than the broader
 **Usage**, so it has a focused outcome. Installation contains the migration step
@@ -512,18 +514,135 @@ no additional component routes are published.
 
 ### Phase 5 — Refine the documentation design
 
-- Review the Button pilot and tune the component-page hierarchy, example
-  presentation, reference disclosure, typography, spacing, and responsive tables.
-- Refine the docs shell: header, sidebar, catalog, navigation, and consistent
-  styling across guides, components, and Themes.
-- Keep this pass in the docs-app presentation layer; do not create a second prose
-  tree or change canonical APIs for visual purposes.
-- Check keyboard and screen-reader semantics, focus, contrast, and narrow
-  viewports alongside the visual review.
+**Dogfooding rule:** use FlintUI components and `fl-*` utilities wherever they
+fit. Custom CSS is allowed only for composition or a demonstrated component gap.
+Every rule that remains must have a written justification; do not add library
+APIs or dependencies just to make the docs easier to style.
 
-**Exit condition:** the Button page and representative guide, catalog, and Themes
-pages have an approved responsive design without source-pipeline or route
-regressions.
+#### Current audit
+
+Most custom UI is a usage gap, not a missing component:
+
+| Current docs UI                                          | Phase 5 direction                                                                                                                                      |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `layout="app"` and no sidebar opener below `lg`          | Use `layout="page"` for long-form docs and add a `button` with `data-drawer-toggle="docs-shell-sidebar"`. These are current usage defects.             |
+| Custom sidebar links and group headings                  | Compose `navlist`, `navlist_group`, and `navlist_item`; derive breadcrumbs and active state from the existing manifest/registry data.                  |
+| Custom page headers, section titles, and content measure | Use `page_header`, `page_content`, `page_section`, `heading`, `text`, and `container` with non-sticky/transparent props where appropriate.             |
+| Hand-styled catalog cards                                | Use linked `card` with title/description slots, `badge` metadata, and grid utilities.                                                                  |
+| Hand-styled Docs/API/CSS links                           | Use `tabs` with custom link triggers. Select the composed button variant from the server-active tab; no inline shadow or selected-state CSS is needed. |
+| Native API toggle button                                 | Use `button` with `aria-pressed` and `cluster` for the toolbar.                                                                                        |
+| Eleven raw reference tables plus wrappers                | Use `table` markup mode to preserve semantic rows and test hooks. It already owns horizontal overflow; use `kbd` and `badge` where they fit.           |
+| Raw playground inputs, selects, and checkboxes           | Keep metadata resolution/coercion, but render through `input`, `select`, `checkbox`, `field_group`, and layout utilities.                              |
+| Custom enhancement and code frames                       | Compose `card`, `collapsible`, `copy_button`, `tabs`, and `scroll_area` before adding any frame CSS.                                                   |
+| Raw Markdown flow                                        | Treat as a real gap below; do not preserve the current prose CSS block by default.                                                                     |
+
+`themes_live.ex` already dogfoods much of the catalog and is the reference for
+composition. Its inline styles should be reviewed individually; fixed dimensions
+and one-off grid placement are acceptable only when no prop or utility covers them.
+
+#### Previous repo: lift, adapt, avoid
+
+Previous repo `../flint_ui_arch/docs` used as refrence.
+
+**Lift the patterns, not the implementations:**
+
+- Shell-as-scaffold: page layout, header, sidebar, breadcrumbs, mobile navigation,
+  and an on-this-page outline.
+- Derived navigation chrome and grouped catalog cards with status metadata.
+- Heading anchors and `data-toc` regions so the outline comes from rendered
+  sections rather than a second structure.
+- Preview anatomy: one composed demo/controls/code unit, code flavors, copy and
+  collapse actions, and optional source display.
+- Reference information design: required/runtime/source badges and concise
+  default/value presentation, rendered through the current `table`.
+
+**Adapt selectively:**
+
+- Keep the current Docs/API/CSS information architecture and canonical prose;
+  use the old custom-link tab technique only as a behavioral reference.
+- Start with a small preview frame. Defer resize, fullscreen, inert links, source
+  toggles, and interactive parts highlighting until a concrete example needs them.
+- Derive navigation from the current manifest and registry, not the old manual
+  `Nav.ex` tree. Evaluate `intersect` before writing scroll-spy behavior; it may
+  still need a small docs-owned coordinator for one active TOC entry.
+
+**Do not copy:**
+
+- The old 1,046-line CSS/Tailwind theme mapping, raw reference tables, deep
+  `[data-part]` selectors, breakpoint hacks, or inline tab overrides.
+- The 1,088-line preview or 344-line code panel wholesale, especially inline
+  colocated hooks at that volume.
+- Per-component page modules, duplicated setup/prose, old examples, or the old
+  information architecture.
+- `MDEx.Raw` rendering plugins for links or highlighting. Preserve the current
+  safe rendering and marker-extraction policy.
+
+#### Confirmed gaps to expose
+
+1. **Prose flow:** `heading` and `text` are per-element; nothing owns Markdown
+   rhythm, lists, inline code, links, and blockquotes. The approved wrapper-first
+   library pilot below addresses this gap before further docs styling.
+2. **Code panels:** there is no code-block component. Compose the chrome from
+   existing primitives; syntax highlighting remains a docs feature and does not
+   justify a new dependency by itself.
+3. **TOC/scrollspy:** no turnkey component exists. Compose `navlist` and
+   `collapsible`; keep any active-heading coordinator in the docs app unless a
+   reusable need emerges.
+4. **Advanced previews:** resize separators, fullscreen focus/inert management,
+   and anatomy highlighting have no current primitive. Basic previews are
+   composition; file these as gaps only if Phase 5 actually needs them.
+
+Custom tab selected styling is not a gap for these server-rendered link tabs:
+the active variant can be selected from `@tab` through component props.
+
+#### Approved prose pilot
+
+Build a library-level `prose` component rather than moving `.docs-markdown` into
+another docs stylesheet. The public shape is:
+
+```heex
+<.prose as="article" size="md" spacing="md">
+  {raw(sanitized_html)}
+</.prose>
+```
+
+The base component renders only the semantic wrapper. The styled layer adds
+`data-prose`, reuses `data-typography` and its existing `size` prop, and adds
+`spacing` for outer and nested rhythm. Initial values are `sm`, `md`, and `lg`.
+Prose-specific variables are limited to line-height, outer flow, nested flow, and
+anchor offset; colors, radii, surfaces, and focus reuse existing tokens.
+
+Initial coverage is headings, paragraphs, nested lists, links, blockquotes, `hr`,
+inline code, and `pre`/`code`. Nested FlintUI component subtrees are excluded,
+and `data-prose-ignore` opts raw embedded UI out. Component exclusion must be
+scoped below the prose root (`[data-prose] [data-element]:not([data-prose]) *`);
+an unscoped ancestor selector also matches outer layout components such as
+`shell` and disables every prose descendant rule. The Button screenshot caught
+this cascade defect, which semantic DOM tests cannot detect. The component does
+not parse or sanitize Markdown, generate IDs, or highlight syntax. Nuxt-style
+node mapping is deferred until a concrete need appears; it would reuse existing
+primitives rather than create a large parallel `prose_*` family.
+
+Pilot the component on Button and Quickstart. Keep enhancement demos outside
+prose, preserve heading IDs and escaped code, and leave canonical Markdown and
+ExDoc output unchanged. Component details belong in its base `@moduledoc` and
+registry entry; its docs route remains gated by the normal Phase 6 rollout.
+
+#### Sequence and exit condition
+
+1. Implement and test the base/styled `prose` component and its token-driven CSS.
+2. Pilot prose on Button and Quickstart, then fix the shell layout and mobile
+   drawer opener and replace sidebar, page-header, catalog-card, and API-toggle
+   custom UI.
+3. Continue the Button page with link tabs, markup-mode tables, composed
+   enhancement controls, and code frames while preserving semantic test hooks.
+4. Review Button, a representative guide, the catalog, and Themes at narrow and
+   wide sizes for keyboard, screen-reader semantics, focus, contrast, and
+   reduced motion. Record any remaining gap instead of growing docs CSS.
+
+**Exit condition:** those pages have an approved responsive design without
+source-pipeline or route regressions, and every remaining custom rule is tied to
+composition or a documented gap.
 
 ### Phase 6 — Roll out, correct, and govern
 

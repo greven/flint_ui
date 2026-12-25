@@ -26,6 +26,12 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
 
     assert has_element?(view, "main h1", "Button")
     assert has_element?(view, "[data-component-document=\"button\"]")
+
+    assert has_element?(
+             view,
+             "[data-component-document=\"button\"] [data-element=\"prose\"][data-prose] h2#module-usage"
+           )
+
     assert has_element?(view, ~s(a[data-tab="docs"][aria-current="page"]))
 
     for selector <- [
@@ -80,7 +86,7 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
              "#example-button-icon-only[data-example-id=\"button-icon-only\"]"
            )
 
-    assert has_element?(view, "#example-button-icon-only pre code")
+    assert has_element?(view, "#example-button-icon-only [data-element=\"prose\"] pre code")
     refute has_element?(view, "[data-enhancement=\"button-icon-only\"]")
     refute html =~ "flint:example"
   end
@@ -89,6 +95,13 @@ defmodule FlintUIDocsWeb.ComponentLiveTest do
     {:ok, view, _html} = live(conn, "/docs/components/button")
 
     assert has_element?(view, "#example-button-basic [data-enhancement=\"button-basic\"]")
+
+    assert has_element?(
+             view,
+             "#example-button-basic [data-element=\"prose\"].docs-dynamic-code code"
+           )
+
+    refute has_element?(view, "[data-element=\"prose\"] [data-demo=\"button-basic\"]")
 
     for control <- ~w(variant color size radius pill) do
       assert has_element?(view, "#button-basic-controls [data-control=\"#{control}\"]")

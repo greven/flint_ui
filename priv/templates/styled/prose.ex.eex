@@ -1,0 +1,24 @@
+@doc """
+Renders styled prose for semantic HTML from Markdown, a CMS, or direct HEEx.
+
+Part of `FlintUI.Styled` — import with `use FlintUI`. Theming lives in the packaged theme stylesheet; this wrapper
+maps `size` and `spacing` onto the hooks the theme targets and opts into the shared typography primitive.
+Use `data-prose-ignore` on a raw subtree root to exclude embedded UI. Headless structure comes from `FlintUI.Base.prose`.
+"""
+<%= @attrs %>
+<%= @slots %>
+
+def <%= @name %>(assigns) do
+  ~H"""
+  <FlintUI.Base.prose
+    data-prose
+    data-typography
+    data-size={@size}
+    data-spacing={@spacing}
+    class={@class}
+    {@rest}
+  >
+    {render_slot(@inner_block)}
+  </FlintUI.Base.prose>
+  """
+end
