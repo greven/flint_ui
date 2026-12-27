@@ -17,9 +17,7 @@
         background: var(--fl-card-surface, var(--fl-color-surface));
         color: var(--fl-card-text, var(--fl-color-text));
         font-family: var(--fl-font-sans);
-        box-shadow:
-            var(--fl-elevation-ring-layer), var(--fl-card-shadow, var(--fl-elevation-depth)),
-            var(--fl-elevation-inner-layer);
+        box-shadow: var(--fl-elevation-ring-layer), var(--fl-card-shadow, var(--fl-elevation-depth)), var(--fl-elevation-inner-layer);
         overflow: hidden;
     }
 
@@ -318,7 +316,9 @@
     }
 
     /* Divided draws a line between every region, never before the first. */
-    [data-element="card"][data-orientation="vertical"][data-body="divided"] > [data-part="body"] > [data-part="section"]:not(:first-child):not([data-divided="false"]),
+    [data-element="card"][data-orientation="vertical"][data-body="divided"]
+        > [data-part="body"]
+        > [data-part="section"]:not(:first-child):not([data-divided="false"]),
     [data-element="card"][data-orientation="vertical"][data-body="divided"]
         > [data-part="body"]:not(:first-child)
         > [data-part="section"]:first-child:not([data-divided="false"]),
@@ -326,7 +326,9 @@
         border-block-start: 1px solid var(--fl-card-border, var(--fl-color-border));
     }
 
-    [data-element="card"][data-orientation="vertical"][data-body="divided"] > [data-part="body"] > [data-part="section"][data-padded]:not(:first-child):not([data-divided="false"]),
+    [data-element="card"][data-orientation="vertical"][data-body="divided"]
+        > [data-part="body"]
+        > [data-part="section"][data-padded]:not(:first-child):not([data-divided="false"]),
     [data-element="card"][data-orientation="vertical"][data-body="divided"]
         > [data-part="body"]:not(:first-child)
         > [data-part="section"][data-padded]:first-child:not([data-divided="false"]) {
@@ -335,9 +337,7 @@
 
     /* Section-level divided overrides can add a line outside the divided body treatment. */
     [data-element="card"][data-orientation="vertical"] > [data-part="body"] > [data-part="section"][data-divided="true"]:not(:first-child),
-    [data-element="card"][data-orientation="vertical"]
-        > [data-part="body"]:not(:first-child)
-        > [data-part="section"][data-divided="true"]:first-child {
+    [data-element="card"][data-orientation="vertical"] > [data-part="body"]:not(:first-child) > [data-part="section"][data-divided="true"]:first-child {
         border-block-start: 1px solid var(--fl-card-border, var(--fl-color-border));
     }
 
@@ -365,7 +365,9 @@
         margin-block-end: calc(var(--fl-card-spacing, calc(var(--fl-spacing) * 5)) * -1);
     }
 
-    [data-element="card"][data-orientation="horizontal"][data-body="divided"] > [data-part="body"] > [data-part="section"]:not(:first-child):not([data-divided="false"]),
+    [data-element="card"][data-orientation="horizontal"][data-body="divided"]
+        > [data-part="body"]
+        > [data-part="section"]:not(:first-child):not([data-divided="false"]),
     [data-element="card"][data-orientation="horizontal"][data-body="divided"]
         > [data-part="body"]:not(:first-child)
         > [data-part="section"]:first-child:not([data-divided="false"]),
@@ -374,9 +376,7 @@
     }
 
     [data-element="card"][data-orientation="horizontal"] > [data-part="body"] > [data-part="section"][data-divided="true"]:not(:first-child),
-    [data-element="card"][data-orientation="horizontal"]
-        > [data-part="body"]:not(:first-child)
-        > [data-part="section"][data-divided="true"]:first-child {
+    [data-element="card"][data-orientation="horizontal"] > [data-part="body"]:not(:first-child) > [data-part="section"][data-divided="true"]:first-child {
         border-inline-start: 1px solid var(--fl-card-border, var(--fl-color-border));
     }
 

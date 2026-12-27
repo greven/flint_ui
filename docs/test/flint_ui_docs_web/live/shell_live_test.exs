@@ -5,9 +5,23 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
 
   alias FlintUIDocs.ShellPlayground
 
+  # Fields rendered as native radio groups push through their form: `_target`
+  # arrives as the keyspace list `[field]`. The rest are selects with hook payloads.
+  @radio_fields ~w(layout sidebar_position sidebar_surface dividers outline banner header external_bar footer sticky_header)
+
   defp set_setting(view, id, value) do
-    render_hook(view, "shell_setting", %{"id" => id, "value" => value})
+    render_hook(view, "shell_setting", setting_params(id, value))
     patch_params(assert_patch(view))
+  end
+
+  defp setting_params(id, value) do
+    field = id |> String.replace_prefix("shell-", "") |> String.replace("-", "_")
+
+    if field in @radio_fields do
+      %{"_target" => [field], field => value}
+    else
+      %{"id" => id, "value" => value}
+    end
   end
 
   defp patch_params(path) do
@@ -82,16 +96,22 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     assert has_element?(view, ~s(#playground-shell [data-element="page_content"]))
 
     # The controls carry the default config.
-    assert has_element?(view, ~s(#shell-layout input[type="hidden"][value="page"]))
+    assert has_element?(view, ~s(input[name="layout"][value="page"][checked]))
     assert has_element?(view, ~s(#shell-measure input[type="hidden"][value="fluid"]))
     assert has_element?(view, ~s(#shell-rails input[type="hidden"][value="none"]))
     assert has_element?(view, ~s(#shell-gap input[type="hidden"][value="none"]))
     assert has_element?(view, ~s(#shell-collapse input[type="hidden"][value="lg"]))
-    assert has_element?(view, ~s(#shell-header input[type="hidden"][value="true"]))
+    assert has_element?(view, ~s(input[name="header"][value="true"][checked]))
 
     for field <- ShellPlayground.fields() do
-      id = "shell-#{field |> Atom.to_string() |> String.replace("_", "-")}"
-      assert has_element?(view, "##{id}"), "missing control for #{field}"
+      name = Atom.to_string(field)
+      id = "shell-#{String.replace(name, "_", "-")}"
+
+      if name in @radio_fields do
+        assert has_element?(view, "##{id}-0"), "missing control for #{field}"
+      else
+        assert has_element?(view, "##{id}"), "missing control for #{field}"
+      end
     end
 
     assert has_element?(view, ~s(#shell-settings[data-element="drawer"]))
@@ -150,8 +170,8 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
              ~s([data-drawer-toggle="playground-shell-sidebar"])
            )
 
-    # Invalid values are ignored.
-    render_hook(view, "shell_setting", %{"id" => "shell-layout", "value" => "grid"})
+    # Invalid values and unknown fields are ignored.
+    render_hook(view, "shell_setting", %{"_target" => ["layout"], "layout" => "grid"})
     refute_patched(view)
     assert has_element?(view, ~s(#playground-shell[data-layout="app"]))
 
@@ -201,7 +221,7 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
            )
   end
 
-  test "the drawer select switches between Default and Custom", %{conn: conn} do
+  test "the preset select switches between Default and Custom", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/playground/shell")
 
     # Editing a control turns the select to Custom and enables reset.
@@ -297,7 +317,7 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     {:ok, view, _html} = live(conn, ~p"/playground/shell")
 
     snippet = snippet_text(view)
-    assert snippet =~ ~s(<.shell id="app-shell">)
+    assert snippet =~ ~s(<.shell id="app-shell" surface="transparent">)
     assert snippet =~ "<.page_header"
     refute snippet =~ ~s(data-drawer-toggle)
 

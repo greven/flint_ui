@@ -25,11 +25,11 @@ defmodule FlintUIDocs.ShellPlayground do
     dividers: ~w(true false),
     outline: ~w(true false),
     collapse: ~w(always sm md lg xl 2xl never),
-    banner: ~w(false true),
+    banner: ~w(true false),
     header: ~w(true false),
-    external_bar: ~w(false true),
-    footer: ~w(false true),
-    sticky_header: ~w(false true)
+    external_bar: ~w(true false),
+    footer: ~w(true false),
+    sticky_header: ~w(true false)
   ]
 
   @field_keys Keyword.keys(@fields)
@@ -43,7 +43,7 @@ defmodule FlintUIDocs.ShellPlayground do
     sidebar_size: "md",
     aside_size: "md",
     gap: "none",
-    surface: "solid",
+    surface: "transparent",
     sidebar_surface: "solid",
     aside_surface: "soft",
     dividers: "true",

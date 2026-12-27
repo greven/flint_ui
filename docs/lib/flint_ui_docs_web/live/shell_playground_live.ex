@@ -29,6 +29,16 @@ defmodule FlintUIDocsWeb.ShellLive do
     end
   end
 
+  # Radio rows push through their form; the channel decodes `_target` into the
+  # keyspace list, so a flat field name arrives as `[name]`.
+  def handle_event("shell_setting", %{"_target" => [name]} = params, socket)
+      when is_binary(name) do
+    case field_for_name(name) do
+      nil -> {:noreply, socket}
+      field -> {:noreply, put_setting(socket, field, Map.get(params, name))}
+    end
+  end
+
   def handle_event("shell_setting", _params, socket), do: {:noreply, socket}
 
   def handle_event("shell_preset", %{"value" => "default"}, socket),
@@ -56,6 +66,10 @@ defmodule FlintUIDocsWeb.ShellLive do
   end
 
   defp field_for_id(_id), do: nil
+
+  defp field_for_name(name) when is_binary(name) do
+    Enum.find(ShellPlayground.fields(), &(Atom.to_string(&1) == name))
+  end
 
   defp put_setting(socket, field, value) do
     config = socket.assigns.config
@@ -105,25 +119,6 @@ defmodule FlintUIDocsWeb.ShellLive do
 
   defp icon_alias(key), do: FlintUI.Icons.icon_name(key)
 
-  attr :field, :string, required: true
-  attr :label, :string, required: true
-  attr :label_for, :string, default: nil
-  slot :inner_block, required: true
-
-  defp setting_row(assigns) do
-    ~H"""
-    <div
-      class="fl-grid fl-items-center fl-gap-sm"
-      style="grid-template-columns: 4.5rem minmax(0, 1fr);"
-    >
-      <.label for={@label_for || "#{@field}-combobox"} size="sm" class="fl-text-toned">
-        {@label}
-      </.label>
-      {render_slot(@inner_block)}
-    </div>
-    """
-  end
-
   @impl true
   def render(assigns) do
     config = assigns.config
@@ -151,8 +146,12 @@ defmodule FlintUIDocsWeb.ShellLive do
               outline={@props.shell.outline}
             >
               <:brand>
-                <span class="fl-font-semibold">Acme Inc</span>
+                <span class="fl-cluster fl-items-center fl-gap-sm fl-font-semibold">
+                  <.icon name="ph-cube-duotone" class="fl-text-toned fl-size-5" />
+                  <span>BoxInc<span class="fl-text-primary">.</span></span>
+                </span>
               </:brand>
+
               <:actions>
                 <.button size="sm" variant="surface">Share</.button>
               </:actions>
@@ -199,7 +198,10 @@ defmodule FlintUIDocsWeb.ShellLive do
                     class={@props.toggle_class}
                     data-drawer-toggle="playground-shell-sidebar"
                   />
-                  <span class="fl-font-semibold">Acme Inc</span>
+                  <span class="fl-cluster fl-items-center fl-gap-sm fl-font-semibold">
+                    <.icon name="ph-cube-duotone" class="fl-text-toned fl-size-5" />
+                    <span>BoxInc<span class="fl-text-primary">.</span></span>
+                  </span>
                 </:brand>
                 <:actions>
                   <.button size="sm" variant="surface">Share</.button>
@@ -292,14 +294,14 @@ defmodule FlintUIDocsWeb.ShellLive do
         drag="none"
         close_label="Close Settings"
       >
-        <:title>Shell settings</:title>
-        <:description>Compose the preview shell from props alone.</:description>
+        <:title>Shell Playground Settings</:title>
+        <:description>Compose the preview shell from attributes.</:description>
 
-        <div class="fl-flex fl-flex-col fl-gap-md">
-          <div class="fl-flex fl-flex-col fl-gap-sm">
+        <div class="fl-flex fl-flex-col fl-gap-lg">
+          <div class="fl-flex fl-flex-col fl-gap-lg">
             <span class="fl-text-xs fl-font-medium fl-text-default">Preset</span>
 
-            <.setting_row field="shell-preset" label="Preset">
+            <.setting_row field="shell-preset" label="Preset" label_for="shell-preset-combobox">
               <.select
                 id="shell-preset"
                 name="preset"
@@ -314,23 +316,18 @@ defmodule FlintUIDocsWeb.ShellLive do
 
           <.separator bleed />
 
-          <div class="fl-flex fl-flex-col fl-gap-sm">
+          <div class="fl-flex fl-flex-col fl-gap-lg">
             <span class="fl-text-xs fl-font-medium fl-text-default">Layout</span>
 
-            <.setting_row field="shell-layout" label="Layout" label_for="shell-layout">
-              <.toggle_group
-                id="shell-layout"
-                name="layout"
-                label="Layout"
-                value={@config.layout}
-                on_change="shell_setting"
-                size="sm"
-              >
-                <:toggle :for={option <- @opts.layout} value={option.value} label={option.label} />
-              </.toggle_group>
-            </.setting_row>
+            <.setting_radio
+              field="shell-layout"
+              label="Layout"
+              name="layout"
+              value={@config.layout}
+              options={@opts.layout}
+            />
 
-            <.setting_row field="shell-measure" label="Measure">
+            <.setting_row field="shell-measure" label="Measure" label_for="shell-measure-combobox">
               <.select
                 id="shell-measure"
                 name="measure"
@@ -342,7 +339,7 @@ defmodule FlintUIDocsWeb.ShellLive do
               />
             </.setting_row>
 
-            <.setting_row field="shell-gap" label="Gap">
+            <.setting_row field="shell-gap" label="Gap" label_for="shell-gap-combobox">
               <.select
                 id="shell-gap"
                 name="gap"
@@ -357,10 +354,10 @@ defmodule FlintUIDocsWeb.ShellLive do
 
           <.separator bleed />
 
-          <div class="fl-flex fl-flex-col fl-gap-sm">
+          <div class="fl-flex fl-flex-col fl-gap-lg">
             <span class="fl-text-xs fl-font-medium fl-text-default">Rails</span>
 
-            <.setting_row field="shell-rails" label="Rails">
+            <.setting_row field="shell-rails" label="Rails" label_for="shell-rails-combobox">
               <.select
                 id="shell-rails"
                 name="rails"
@@ -372,19 +369,19 @@ defmodule FlintUIDocsWeb.ShellLive do
               />
             </.setting_row>
 
-            <.setting_row field="shell-sidebar-position" label="Position">
-              <.select
-                id="shell-sidebar-position"
-                name="sidebar_position"
-                aria-label="Sidebar position"
-                size="sm"
-                value={@config.sidebar_position}
-                options={@opts.sidebar_position}
-                on_change="shell_setting"
-              />
-            </.setting_row>
+            <.setting_radio
+              field="shell-sidebar-position"
+              label="Position"
+              name="sidebar_position"
+              value={@config.sidebar_position}
+              options={@opts.sidebar_position}
+            />
 
-            <.setting_row field="shell-sidebar-size" label="Sidebar">
+            <.setting_row
+              field="shell-sidebar-size"
+              label="Sidebar"
+              label_for="shell-sidebar-size-combobox"
+            >
               <.select
                 id="shell-sidebar-size"
                 name="sidebar_size"
@@ -396,7 +393,7 @@ defmodule FlintUIDocsWeb.ShellLive do
               />
             </.setting_row>
 
-            <.setting_row field="shell-aside-size" label="Aside">
+            <.setting_row field="shell-aside-size" label="Aside" label_for="shell-aside-size-combobox">
               <.select
                 id="shell-aside-size"
                 name="aside_size"
@@ -408,7 +405,7 @@ defmodule FlintUIDocsWeb.ShellLive do
               />
             </.setting_row>
 
-            <.setting_row field="shell-collapse" label="Collapse">
+            <.setting_row field="shell-collapse" label="Collapse" label_for="shell-collapse-combobox">
               <.select
                 id="shell-collapse"
                 name="collapse"
@@ -423,10 +420,10 @@ defmodule FlintUIDocsWeb.ShellLive do
 
           <.separator bleed />
 
-          <div class="fl-flex fl-flex-col fl-gap-sm">
+          <div class="fl-flex fl-flex-col fl-gap-lg">
             <span class="fl-text-xs fl-font-medium fl-text-default">Surfaces</span>
 
-            <.setting_row field="shell-surface" label="Surface">
+            <.setting_row field="shell-surface" label="Surface" label_for="shell-surface-combobox">
               <.select
                 id="shell-surface"
                 name="surface"
@@ -438,19 +435,19 @@ defmodule FlintUIDocsWeb.ShellLive do
               />
             </.setting_row>
 
-            <.setting_row field="shell-sidebar-surface" label="Sidebar">
-              <.select
-                id="shell-sidebar-surface"
-                name="sidebar_surface"
-                aria-label="Sidebar surface"
-                size="sm"
-                value={@config.sidebar_surface}
-                options={@opts.sidebar_surface}
-                on_change="shell_setting"
-              />
-            </.setting_row>
+            <.setting_radio
+              field="shell-sidebar-surface"
+              label="Sidebar"
+              name="sidebar_surface"
+              value={@config.sidebar_surface}
+              options={@opts.sidebar_surface}
+            />
 
-            <.setting_row field="shell-aside-surface" label="Aside">
+            <.setting_row
+              field="shell-aside-surface"
+              label="Aside"
+              label_for="shell-aside-surface-combobox"
+            >
               <.select
                 id="shell-aside-surface"
                 name="aside_surface"
@@ -462,95 +459,67 @@ defmodule FlintUIDocsWeb.ShellLive do
               />
             </.setting_row>
 
-            <.setting_row field="shell-dividers" label="Dividers">
-              <.select
-                id="shell-dividers"
-                name="dividers"
-                aria-label="Dividers"
-                size="sm"
-                value={@config.dividers}
-                options={@opts.dividers}
-                on_change="shell_setting"
-              />
-            </.setting_row>
+            <.setting_radio
+              field="shell-dividers"
+              label="Dividers"
+              name="dividers"
+              value={@config.dividers}
+              options={@opts.dividers}
+            />
 
-            <.setting_row field="shell-outline" label="Outline">
-              <.select
-                id="shell-outline"
-                name="outline"
-                aria-label="Outline"
-                size="sm"
-                value={@config.outline}
-                options={@opts.outline}
-                on_change="shell_setting"
-              />
-            </.setting_row>
+            <.setting_radio
+              field="shell-outline"
+              label="Outline"
+              name="outline"
+              value={@config.outline}
+              options={@opts.outline}
+            />
           </div>
 
           <.separator bleed />
 
-          <div class="fl-flex fl-flex-col fl-gap-sm">
+          <div class="fl-flex fl-flex-col fl-gap-lg">
             <span class="fl-text-xs fl-font-medium fl-text-default">Chrome</span>
 
-            <.setting_row field="shell-banner" label="Banner">
-              <.select
-                id="shell-banner"
-                name="banner"
-                aria-label="Banner"
-                size="sm"
-                value={@config.banner}
-                options={@opts.banner}
-                on_change="shell_setting"
-              />
-            </.setting_row>
+            <.setting_radio
+              field="shell-banner"
+              label="Banner"
+              name="banner"
+              value={@config.banner}
+              options={@opts.banner}
+            />
 
-            <.setting_row field="shell-header" label="Header">
-              <.select
-                id="shell-header"
-                name="header"
-                aria-label="Header slot"
-                size="sm"
-                value={@config.header}
-                options={@opts.header}
-                on_change="shell_setting"
-              />
-            </.setting_row>
+            <.setting_radio
+              field="shell-header"
+              label="Header"
+              name="header"
+              value={@config.header}
+              options={@opts.header}
+            />
 
-            <.setting_row field="shell-external-bar" label="Ext. bar">
-              <.select
-                id="shell-external-bar"
-                name="external_bar"
-                aria-label="External bar above the shell"
-                size="sm"
-                value={@config.external_bar}
-                options={@opts.external_bar}
-                on_change="shell_setting"
-              />
-            </.setting_row>
+            <.setting_radio
+              field="shell-external-bar"
+              label="Ext. bar"
+              name="external_bar"
+              value={@config.external_bar}
+              options={@opts.external_bar}
+            />
 
-            <.setting_row field="shell-footer" label="Footer">
-              <.select
-                id="shell-footer"
-                name="footer"
-                aria-label="Footer"
-                size="sm"
-                value={@config.footer}
-                options={@opts.footer}
-                on_change="shell_setting"
-              />
-            </.setting_row>
+            <.setting_radio
+              field="shell-footer"
+              label="Footer"
+              name="footer"
+              value={@config.footer}
+              options={@opts.footer}
+            />
 
-            <.setting_row field="shell-sticky-header" label="Sticky">
-              <.select
-                id="shell-sticky-header"
-                name="sticky_header"
-                aria-label="Sticky header"
-                size="sm"
-                value={@config.sticky_header}
-                options={@opts.sticky_header}
-                on_change="shell_setting"
-              />
-            </.setting_row>
+            <.setting_radio
+              field="shell-sticky-header"
+              label="Sticky"
+              name="sticky_header"
+              value={@config.sticky_header}
+              options={@opts.sticky_header}
+            />
           </div>
         </div>
 
@@ -620,6 +589,52 @@ defmodule FlintUIDocsWeb.ShellLive do
         </:footer>
       </.modal>
     </div>
+    """
+  end
+
+  attr :field, :string, required: true
+  attr :label, :string, required: true
+  attr :label_for, :string, default: nil
+  slot :inner_block, required: true
+
+  defp setting_row(assigns) do
+    ~H"""
+    <div
+      class="fl-grid fl-items-center fl-gap-lg"
+      style="grid-template-columns: 5rem minmax(0, 1fr);"
+    >
+      <.label for={@label_for} size="sm" class="fl-text-toned">
+        {@label}
+      </.label>
+      {render_slot(@inner_block)}
+    </div>
+    """
+  end
+
+  attr :field, :string, required: true
+  attr :label, :string, required: true
+  attr :name, :string, required: true
+  attr :value, :string, required: true
+  attr :options, :list, required: true
+  attr :event, :string, default: "shell_setting"
+
+  # Native radios only push phx-change through their form
+  defp setting_radio(assigns) do
+    ~H"""
+    <.setting_row field={@field} label={@label}>
+      <form id={"#{@field}-form"} phx-change={@event}>
+        <.radio_group
+          id={@field}
+          name={@name}
+          value={@value}
+          orientation="horizontal"
+          size="sm"
+          aria-label={@label}
+        >
+          <:radio :for={option <- @options} value={option.value} label={option.label} />
+        </.radio_group>
+      </form>
+    </.setting_row>
     """
   end
 end

@@ -21,6 +21,19 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
       end
     end
 
+    test "on/off fields always list On before Off, regardless of the default" do
+      on_off =
+        Enum.filter(ShellPlayground.fields(), fn field ->
+          ShellPlayground.values(field) |> Enum.sort() == ~w(false true)
+        end)
+
+      assert on_off != []
+
+      for field <- on_off do
+        assert ShellPlayground.values(field) == ~w(true false)
+      end
+    end
+
     test "rejects invalid values" do
       refute ShellPlayground.valid_value?(:layout, "grid")
       refute ShellPlayground.valid_value?(:layout, nil)
@@ -233,10 +246,11 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
   end
 
   describe "snippet/1" do
-    test "renders only non-default shell props" do
+    test "renders only props that differ from the styled defaults" do
       snippet = ShellPlayground.snippet(ShellPlayground.defaults())
 
-      assert snippet =~ ~s(<.shell id="app-shell">)
+      # The playground default surface is transparent, unlike the styled default.
+      assert snippet =~ ~s(<.shell id="app-shell" surface="transparent">)
       refute snippet =~ "layout="
       refute snippet =~ "gap="
       refute snippet =~ "collapse="
