@@ -2,10 +2,9 @@ defmodule FlintUI.Base.PageHeader do
   @moduledoc """
   A local page header for the top of a main region.
 
-  A page header belongs to a page, not to the site: it carries the page title,
-  an optional description, breadcrumbs, actions, tabs, and metadata. It renders
-  a `header` element, so when it sits inside `main` it is not the document's
-  banner landmark.
+  A page header belongs to a page (not the site): it carries the page title,
+  an optional description, headline, actions, tabs, and metadata. It renders
+  a `header` element by default.
 
       <FlintUI.Base.page_header
         title="Dashboard"
@@ -16,13 +15,9 @@ defmodule FlintUI.Base.PageHeader do
         </:actions>
       </FlintUI.Base.page_header>
 
-  Use the site `FlintUI.Base.header` for the global brand, navigation, and account
-  bar. A page header is a different region: it sits inside the page body and
-  names the page.
+  ## Content Regions
 
-  ## Content regions
-
-  `:breadcrumbs` renders above the title, `:leading` sits before the heading in
+  `:headline` renders above the title, `:leading` sits before the heading in
   the title row (for a mobile menu button or a back control), `:actions` sits at
   the inline end of the title row, `:meta` renders under the description, and
   `:tabs` spans the full width below the row. Each slot is optional. A
@@ -32,16 +27,16 @@ defmodule FlintUI.Base.PageHeader do
 
   ## Page padding
 
-  The inline padding follows `--fl-page-padding-inline`, which the page content
-  region also reads. Set that variable once on an ancestor of both, such as the
-  shell, and the title and the content stay aligned across breakpoints.
-  `--fl-page-header-padding-inline` overrides it for the header alone.
+  The header owns block rhythm only: `--fl-page-header-padding-block` pads
+  above and below the title row. Inline padding comes from the ancestor, so
+  render the header as a sibling of `page_content` inside the shell's `main`
+  and the title stays flush with the content without either component padding
+  inline. Inside a shell the `main` region pads with the responsive
+  `--fl-gutter`; set `--fl-shell-main-padding-inline: 0` on the shell when a
+  `container` inside `main` supplies the inline padding instead, so the gutter
+  is not applied twice.
 
-  Inside a shell, the main region also pads with the framework's responsive
-  `--fl-gutter`; set `--fl-shell-main-padding-inline: 0` on the shell when the
-  page header and content own the page padding.
-
-  ## Title level
+  ## Title Level
 
   `title_as` chooses the heading element. It defaults to `h1`, which is right
   for a page. Set `h2` when the page header is nested under another `h1`, or
@@ -55,14 +50,14 @@ defmodule FlintUI.Base.PageHeader do
   real heading element, so it joins the document outline; choose `title_as` to
   keep that outline correct.
 
-  Each slot is a plain region. Put a `breadcrumbs` landmark or a `tabs` widget
+  Each slot is a plain region. Put a `headline` landmark or a `tabs` widget
   inside the matching slot; the page header does not add roles or labels to its
   children.
 
   ## Theming
 
   The theme styles the parts through their `data-part` hooks. Reach for a
-  component variable first, such as `--fl-page-header-padding-inline`; when the
+  component variable first, such as `--fl-page-header-padding-block`; when the
   theme does not expose a value, target the part in the app stylesheet. The
   title's type scale is the usual case, because it belongs to the app:
 
@@ -95,11 +90,11 @@ defmodule FlintUI.Base.PageHeader do
           doc: "An optional accessible name for the header landmark."
         }
       ],
-      breadcrumbs: [
+      headline: [
         %{
           name: "[data-part]",
-          value: "breadcrumbs",
-          doc: "The region above the title that holds the breadcrumb trail."
+          value: "headline",
+          doc: "The region above the title that holds the headline."
         }
       ],
       row: [
@@ -182,7 +177,7 @@ defmodule FlintUI.Base.PageHeader do
         "data-part" => "root",
         "aria-label" => assigns.aria_label
       },
-      breadcrumbs: %{"data-part" => "breadcrumbs"},
+      headline: %{"data-part" => "headline"},
       row: %{"data-part" => "row"},
       leading: %{"data-part" => "leading"},
       heading: %{"data-part" => "heading"},
@@ -245,10 +240,10 @@ defmodule FlintUI.Base.PageHeader do
     ],
     slots: [
       %{
-        name: :breadcrumbs,
-        doc: "The region above the title, normally a breadcrumbs component.",
+        name: :headline,
+        doc: "The region above the title, normally a sentance or a breadcrumbs component.",
         attrs: [
-          %{name: :class, type: :any, doc: "Additional classes for the breadcrumbs region."}
+          %{name: :class, type: :any, doc: "Additional classes for the headline region."}
         ]
       },
       %{
@@ -278,8 +273,8 @@ defmodule FlintUI.Base.PageHeader do
   def render(assigns) do
     ~H"""
     <.dynamic_tag tag_name={@as} {@rest} {@flint_parts[:root]}>
-      <div :if={@breadcrumbs != []} {@flint_parts[:breadcrumbs]} class={slot_class(@breadcrumbs)}>
-        {render_slot(@breadcrumbs)}
+      <div :if={@headline != []} {@flint_parts[:headline]} class={slot_class(@headline)}>
+        {render_slot(@headline)}
       </div>
 
       <div {@flint_parts[:row]}>

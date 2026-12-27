@@ -29,7 +29,7 @@
         --fl-shell-sidebar-drawer-surface: var(--fl-color-surface);
         --fl-shell-aside-surface: var(--fl-color-surface-subtle);
         --fl-shell-footer-surface: var(--fl-color-surface);
-        --fl-shell-offset: var(--fl-header-measured-height, var(--fl-header-height, 0px));
+        --fl-shell-offset: 0px;
         --fl-shell-inset: 0.5rem;
         --fl-shell-divider: var(--fl-color-border);
 
@@ -122,10 +122,24 @@
     [data-element="shell"] > [data-part="body"] {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
         flex: 1 1 auto;
         gap: var(--fl-shell-gap);
         min-block-size: 0;
         min-inline-size: 0;
+    }
+
+    /* The content column holds the header region and main in the flexible grid
+     * column, so a capped measure aligns the bar content with the page content. */
+    [data-element="shell"] > [data-part="body"] > [data-part="column"] {
+        display: flex;
+        flex-direction: column;
+        min-block-size: 0;
+        min-inline-size: 0;
+    }
+
+    [data-element="shell"] > [data-part="body"] > [data-part="column"] > [data-part="header"] {
+        flex: none;
     }
 
     [data-element="shell"][data-layout="app"] > [data-part="body"] {
@@ -221,26 +235,28 @@
         border-inline: 0;
     }
 
-    [data-element="shell"] > [data-part="body"] > [data-part="main"] {
+    [data-element="shell"] > [data-part="body"] > [data-part="column"] > [data-part="main"] {
         box-sizing: border-box;
+        flex: 1 1 auto;
         min-block-size: 0;
         min-inline-size: 0;
         padding-inline: var(--fl-shell-main-padding-inline);
     }
 
-    /* `container` caps and centers main; the header, footer surface, and rails stay full width. */
-    [data-element="shell"][data-container] > [data-part="body"] > [data-part="main"] {
+    /* `container` caps and centers main within the content column; the header
+     * shares the column, so pairing `container` on the header aligns both. */
+    [data-element="shell"][data-container] > [data-part="body"] > [data-part="column"] > [data-part="main"] {
         inline-size: 100%;
         max-inline-size: var(--fl-shell-container-size);
         margin-inline: auto;
     }
 
-    [data-element="shell"][data-layout="app"] > [data-part="body"] > [data-part="main"] {
+    [data-element="shell"][data-layout="app"] > [data-part="body"] > [data-part="column"] > [data-part="main"] {
         overflow-y: auto;
     }
 
     /* `main` panels main only; `body` panels the body plus footer. */
-    [data-element="shell"][data-inset="main"] > [data-part="body"] > [data-part="main"] {
+    [data-element="shell"][data-inset="main"] > [data-part="body"] > [data-part="column"] > [data-part="main"] {
         box-sizing: border-box;
         margin: var(--fl-shell-inset);
         border: 1px solid var(--fl-shell-divider);
@@ -248,7 +264,7 @@
         background: var(--fl-color-surface);
     }
 
-    [data-element="shell"]:not([data-outline])[data-inset="main"] > [data-part="body"] > [data-part="main"] {
+    [data-element="shell"]:not([data-outline])[data-inset="main"] > [data-part="body"] > [data-part="column"] > [data-part="main"] {
         border-color: transparent;
     }
 
@@ -340,7 +356,7 @@
     }
 
     /* A modal drawer in app layout stops main from scrolling behind it. */
-    [data-element="shell"]:has(> [data-part="body"] > [data-element="drawer"][data-state="open"][data-modal]) > [data-part="body"] > [data-part="main"] {
+    [data-element="shell"]:has(> [data-part="body"] > [data-element="drawer"][data-state="open"][data-modal]) > [data-part="body"] > [data-part="column"] > [data-part="main"] {
         overflow: hidden;
     }
 

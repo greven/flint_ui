@@ -188,7 +188,7 @@ three Guides**. Components and Themes are separate top-level destinations.
 | Guides          | Forms         | `/docs/guides/forms`                            | Fields, labels, validation, errors, uploads, and form-focused LiveView patterns.       |
 | Guides          | Customization | `/docs/guides/customization`                    | Tokens → `data-*` hooks → ejection → headless components, plus ownership and upgrades. |
 | Components      | Catalog       | `/docs/components` and `/docs/components/:name` | Generated component reference, not a hand-written guide.                               |
-| Playground      | Themes        | `/docs/themes`                                  | The existing interactive theme editor, linked from Theming.                            |
+| Playground      | Themes        | `/themes`                                       | The existing interactive theme editor, linked from Theming.                            |
 
 The third Getting Started page is named **Quickstart**, rather than the broader
 **Usage**, so it has a focused outcome. Installation contains the migration step

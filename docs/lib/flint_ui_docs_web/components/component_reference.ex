@@ -5,6 +5,8 @@ defmodule FlintUIDocsWeb.ComponentReference do
 
   alias FlintUIDocs.Components
 
+  @doc false
+
   attr :rows, :list, required: true
 
   def keyboard(assigns) do
@@ -29,6 +31,8 @@ defmodule FlintUIDocsWeb.ComponentReference do
     </section>
     """
   end
+
+  @doc false
 
   attr :document, :map, required: true
   attr :layer, :atom, required: true
@@ -134,6 +138,8 @@ defmodule FlintUIDocsWeb.ComponentReference do
     </section>
     """
   end
+
+  @doc false
 
   attr :document, :map, required: true
 
@@ -305,6 +311,8 @@ defmodule FlintUIDocsWeb.ComponentReference do
     """
   end
 
+  @doc false
+
   attr :relations, :map, required: true
 
   def relations(assigns) do
@@ -334,6 +342,8 @@ defmodule FlintUIDocsWeb.ComponentReference do
     </nav>
     """
   end
+
+  @doc false
 
   attr :rows, :list, required: true
   attr :reference, :string, required: true
@@ -372,6 +382,8 @@ defmodule FlintUIDocsWeb.ComponentReference do
     """
   end
 
+  @doc false
+
   attr :rows, :list, required: true
   attr :reference, :string, required: true
   attr :layer, :atom, required: true
@@ -407,6 +419,8 @@ defmodule FlintUIDocsWeb.ComponentReference do
     """
   end
 
+  @doc false
+
   defp api_rows(document, :base) do
     %{
       attrs: Enum.map(document.base_api.attrs, &Map.put(&1, :origin, :base)),
@@ -436,6 +450,38 @@ defmodule FlintUIDocsWeb.ComponentReference do
       slots: slots
     }
   end
+
+  @doc false
+
+  attr :status, :atom, required: true
+  attr :class, :any, default: nil
+
+  def status_badge(assigns) do
+    assigns =
+      assigns
+      |> assign(:color, status_badge_color(assigns.status))
+      |> assign(:icon, status_icon(assigns.status))
+
+    ~H"""
+    <.badge
+      class={["capitalize", @class]}
+      variant="subtle"
+      color={@color}
+      size="sm"
+      icon={@icon}
+    >
+      {to_string(@status)}
+    </.badge>
+    """
+  end
+
+  defp status_badge_color(:stable), do: "info"
+  defp status_badge_color(:draft), do: "warning"
+  defp status_badge_color(_status), do: "neutral"
+
+  defp status_icon(:stable), do: "lucide-badge-check"
+  defp status_icon(:draft), do: "lucide-pencil-ruler"
+  defp status_icon(:deprecated), do: "lucide-archive"
 
   defp origin_label(:styled), do: "Styled"
   defp origin_label(:base), do: "Base"

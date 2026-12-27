@@ -25,21 +25,21 @@ defmodule FlintUI.Registry.PageContent do
       ],
       vars: [
         Var.new(
-          name: "--fl-page-content-padding-inline",
-          default: "var(--fl-page-padding-inline, var(--fl-spacing-lg))",
-          doc:
-            "The inline padding, which the page header also reads through `--fl-page-padding-inline`;
-            set the page-level variable on a common ancestor to keep the title and the content aligned."
-        ),
-        Var.new(
           name: "--fl-page-content-padding-block",
           default: "var(--fl-spacing-lg)",
-          doc: "The block padding above the first and below the last region."
+          doc:
+            "The block padding above the first and below the last region. Inline padding comes from the ancestor: the shell's main gutter or a container."
         ),
         Var.new(
           name: "--fl-page-content-gap",
           default: "var(--fl-spacing-xl)",
           doc: "The space between the page's top-level regions; the `gap` prop sets it."
+        ),
+        Var.new(
+          name: "--fl-flow",
+          default: "var(--fl-page-content-gap)",
+          doc:
+            "The region's rhythm shared with descendants: prose inside the region follows this gap by default instead of its own scale."
         )
       ]
     }

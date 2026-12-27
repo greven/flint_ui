@@ -37,11 +37,11 @@ defmodule FlintUIDocsWeb.ComponentLive do
        component_id: document.id,
        enhancement_state: enhancement_state,
        prose: ComponentExamples.blocks(document),
+       current_path: Components.route(document.id),
+       page_title: document.title,
        tabs: tab_defs(document.id),
        tab: tab,
-       layer: layer,
-       current_path: Components.route(document.id),
-       page_title: document.title
+       layer: layer
      )}
   end
 
@@ -107,12 +107,33 @@ defmodule FlintUIDocsWeb.ComponentLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_path={@current_path}>
-      <article class="docs-content" data-component-document={@document.id}>
-        <header class="docs-page-header">
-          <h1>{@document.title}</h1>
-          <p class="fl-text-toned">{@document.summary}</p>
-        </header>
+      <.page_header title={@document.title} description={@document.summary}>
+        <:headline>Component</:headline>
 
+        <:meta>
+          <ComponentReference.status_badge status={@document.meta.status} />
+          <.badge
+            variant="subtle"
+            color="neutral"
+            size="sm"
+            class="capitalize"
+            icon={Components.type_icon(@document.meta.type)}
+          >
+            {to_string(@document.meta.type)}
+          </.badge>
+
+          <.badge
+            variant="subtle"
+            color="neutral"
+            size="sm"
+            icon="lucide-calendar-days"
+          >
+            Since {@document.meta.since}
+          </.badge>
+        </:meta>
+      </.page_header>
+
+      <.page_content data-component-document={@document.id}>
         <nav class="docs-tabs" aria-label="Component sections">
           <ul>
             <li :for={tab <- @tabs}>
@@ -143,7 +164,7 @@ defmodule FlintUIDocsWeb.ComponentLive do
 
         <ComponentReference.api :if={@tab == :api} document={@document} layer={@layer} />
         <ComponentReference.css :if={@tab == :css} document={@document} />
-      </article>
+      </.page_content>
     </Layouts.app>
     """
   end

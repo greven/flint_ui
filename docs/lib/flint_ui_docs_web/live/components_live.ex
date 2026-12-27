@@ -19,12 +19,12 @@ defmodule FlintUIDocsWeb.ComponentsLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_path={@current_path}>
-      <article class="docs-content">
-        <header class="docs-page-header">
-          <h1>Components</h1>
-          <p class="fl-text-toned">Accessible behavior, styled APIs, and theme contracts.</p>
-        </header>
+      <.page_header
+        title="Components"
+        description="Accessible behavior, styled APIs, and theme contracts."
+      />
 
+      <.page_content as="article">
         <ul id="component-catalog" class="fl-stack fl-gap-md">
           <li
             :for={component <- @components}
@@ -40,7 +40,7 @@ defmodule FlintUIDocsWeb.ComponentsLive do
             </.link>
           </li>
         </ul>
-      </article>
+      </.page_content>
     </Layouts.app>
     """
   end

@@ -25,6 +25,9 @@ defmodule FlintUI.Base.Prose do
 
   Outer blocks use the spacing rhythm; nested lists and blockquotes use a
   tighter rhythm. The first and last children do not add outside margins.
+  The default `md` spacing follows an ancestor's `--fl-flow` when a rhythm
+  region such as `page_content` publishes its gap there, so prose inside the
+  region keeps one scale; `sm` and `lg` pin the spacing scale instead.
   Heading offsets follow `--fl-shell-offset` when present, then the prose
   anchor-offset variable.
 

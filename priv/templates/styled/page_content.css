@@ -1,10 +1,11 @@
 @layer components {
-    /* Page content. Inputs: `--fl-page-content-padding-inline`, `-padding-block`,
-     * `-gap`; inline padding falls back to `--fl-page-padding-inline`. */
+    /* Page content. Inputs: `--fl-page-content-padding-block`, `-gap`;
+     * `--fl-flow` shares the region's gap with rhythm-following descendants such as prose.
+     * Inline padding comes from the ancestor: the shell's main gutter or a container. */
     [data-element="page_content"][data-page_content] {
-        --fl-page-content-padding-inline: var(--fl-page-padding-inline, var(--fl-spacing-lg));
         --fl-page-content-padding-block: var(--fl-spacing-lg);
         --fl-page-content-gap: var(--fl-spacing-xl);
+        --fl-flow: var(--fl-page-content-gap);
 
         box-sizing: border-box;
         display: flex;
@@ -15,7 +16,6 @@
         min-block-size: 0;
         min-inline-size: 0;
         padding-block: var(--fl-page-content-padding-block);
-        padding-inline: var(--fl-page-content-padding-inline);
         color: var(--fl-color-text);
         font-family: var(--fl-font-sans);
     }

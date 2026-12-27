@@ -12,6 +12,9 @@ config :flint_ui_docs, FlintUIDocsWeb.Endpoint,
   http: [ip: {0, 0, 0, 0}],
   check_origin: false,
   code_reloader: true,
+  # The library is a path dep outside this project, so it must be listed
+  # explicitly or the code reloader will not recompile it on request.
+  reloadable_apps: [:flint_ui_docs, :flint_ui],
   debug_errors: true,
   secret_key_base: "1FCwcix0xJYEIO2ZD8BetxhK0YzV3/NxSRV6U8MyEqCaAA8JQmVBo8ZOhuNcd+K6",
   watchers: [
@@ -21,6 +24,13 @@ config :flint_ui_docs, FlintUIDocsWeb.Endpoint,
   ]
 
 # Reload browser tabs when matching files change.
+# The live-reload watcher defaults to the cwd (docs/), which does not include
+# the library, so watch both the docs app and the library's source tree.
+config :phoenix_live_reload, :dirs, [
+  Path.expand("..", __DIR__),
+  Path.expand("../../lib", __DIR__)
+]
+
 config :flint_ui_docs, FlintUIDocsWeb.Endpoint,
   live_reload: [
     web_console_logger: true,

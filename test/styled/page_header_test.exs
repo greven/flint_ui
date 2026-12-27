@@ -11,7 +11,7 @@ defmodule FlintUI.Styled.PageHeaderTest do
           title="Dashboard"
           description="Everything happening in your workspace."
         >
-          <:breadcrumbs><span>Home / Dashboard</span></:breadcrumbs>
+          <:headline><span>Home / Dashboard</span></:headline>
           <:actions><button type="button">New</button></:actions>
         </.page_header>
         """
@@ -43,9 +43,9 @@ defmodule FlintUI.Styled.PageHeaderTest do
     document = render(wrapper, :defaults)
 
     assert attr(document, :page_header, "data-page_header") == [""]
-    assert attr(document, :page_header, "data-sticky") == [""]
-    assert attr(document, :page_header, "data-surface") == ["solid"]
-    assert attr(document, :page_header, "data-outline") == [""]
+    assert attr(document, :page_header, "data-sticky") == []
+    assert attr(document, :page_header, "data-surface") == ["transparent"]
+    assert attr(document, :page_header, "data-outline") == []
     assert attr(document, :page_header, "data-align") == ["center"]
   end
 
@@ -70,7 +70,7 @@ defmodule FlintUI.Styled.PageHeaderTest do
   test "renders slot content", %{wrapper: wrapper} do
     document = render(wrapper, :defaults)
 
-    assert LazyHTML.text(part(document, "breadcrumbs")) |> String.trim() == "Home / Dashboard"
+    assert LazyHTML.text(part(document, "headline")) |> String.trim() == "Home / Dashboard"
     assert LazyHTML.text(part(document, "actions")) |> String.trim() == "New"
   end
 end

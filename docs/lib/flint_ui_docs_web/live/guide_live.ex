@@ -61,11 +61,9 @@ defmodule FlintUIDocsWeb.GuideLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_path={@current_path}>
-      <article class="docs-content">
-        <header class="docs-page-header">
-          <h1>{@guide.title}</h1>
-        </header>
+      <.page_header title={@guide.title} />
 
+      <.page_content as="article">
         <div
           :for={block <- @blocks}
           id={if(block.type == :example, do: "example-#{block.id}")}
@@ -81,7 +79,7 @@ defmodule FlintUIDocsWeb.GuideLive do
             )}
           <% end %>
         </div>
-      </article>
+      </.page_content>
     </Layouts.app>
     """
   end

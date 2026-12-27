@@ -20,7 +20,8 @@ defmodule FlintUI.Registry.Shell do
           default: "page",
           doc:
             "How the shell relates to the page. `page` keeps the document flow, so the page scrollbar moves everything and the
-            rails stick under `--fl-shell-offset`; use it for docs and long-form pages, and leave the shell free to grow in block size.
+            rails run full height beside the header and stick at the top; use it for docs and long-form pages, and leave the
+            shell free to grow in block size.
             `app` fills the viewport (`100dvh`), keeps the header and footer in place, and lets the main region and rails scroll
             independently; use it for dashboards and tools, and give it a bounded height when it is embedded in normal flow.
             This is the usual document-flow versus viewport-frame split used by app shells."
@@ -93,9 +94,9 @@ defmodule FlintUI.Registry.Shell do
           values: ~w(none body main),
           default: "none",
           doc:
-            "Wraps a region in a bordered, rounded panel with a gutter around it. `body` wraps the sidebar, main content,
-            and aside plus the footer; `main` wraps only the main content and leaves the rails flush.
-            The banner and header stay outside the panel. The gutter follows `--fl-shell-inset`, the border follows
+            "Wraps a region in a bordered, rounded panel with a gutter around it. `body` wraps the rails, the content
+            column (header and main), and the footer; `main` wraps only the main content and leaves the rails and the
+            header flush. The banner stays outside the panel. The gutter follows `--fl-shell-inset`, the border follows
             `--fl-shell-divider`, and `body` uses `--fl-shell-surface` as the panel fill."
         ),
         Prop.new(
@@ -127,10 +128,11 @@ defmodule FlintUI.Registry.Shell do
           values: [true, false],
           default: false,
           doc:
-            "Caps and centers the main content at the inherited `--fl-container-size` (falling back to `7xl`) and trims the
-            footer content to the same measure while its surface stays full width. The header, sidebar, and aside keep
-            their full width. Give `FlintUI.Base.header` `container` as well to line up the bar content; the framework's
-            responsive `--fl-gutter` aligns the regions, and overriding it on the shell or `:root` changes both."
+            "Caps and centers the main content within the content column at the inherited `--fl-container-size` (falling
+            back to `6xl`) and trims the footer content to the same measure while its surface stays full width. Pair it
+            with `container` on `FlintUI.Base.header`: the bar and main share the content column, so both cap at one
+            measure and their content aligns at every breakpoint. The framework's responsive `--fl-gutter` aligns the
+            regions, and overriding it on the shell or `:root` changes both."
         )
       ],
       content_attrs: [
@@ -247,8 +249,8 @@ defmodule FlintUI.Registry.Shell do
           default: "var(--fl-container-size, var(--fl-container-6xl))",
           doc:
             "The maximum inline size of the main content and footer content when `container` is set.
-            It reads the page-level `--fl-container-size` first; the header, footer surface, and
-            rails keep their full width."
+            It reads the page-level `--fl-container-size` first; the footer surface and the rails
+            keep their full width, and the header shares the content column."
         ),
         Var.new(
           name: "--fl-shell-surface",
@@ -289,19 +291,20 @@ defmodule FlintUI.Registry.Shell do
         ),
         Var.new(
           name: "--fl-shell-offset",
-          default: "var(--fl-header-measured-height, var(--fl-header-height, 0px))",
+          default: "0px",
           doc:
-            "The sticky top offset for the sidebar and aside in the `page` layout, and the scroll offset
-            for the fixed header. When the `:header` slot is sticky, the rails default to the header's
-            measured height (when `measure` is set) or its `--fl-header-height` token,
-            and fall back to `0px`; set this directly to override both."
+            "The sticky top offset for the rails in the `page` layout. The rails run full height beside
+            the header in the content column, so the default is `0px`; set it when fixed chrome outside
+            the shell should clear the rails."
         ),
         Var.new(
           name: "--fl-shell-inset",
           default: "0.5rem",
-          doc: "The gutter between the `inset` panel and the page edges. A `body` inset shares
+          doc:
+            "The gutter between the `inset` panel and the page edges. A `body` inset shares
             one rounded, bordered surface between the body and footer; a `main` inset panels the
-            main region alone. The banner and header stay outside either panel."
+            main region alone. The banner stays outside either panel; the header sits in the content
+            column, so a `body` inset panels it too."
         )
       ],
       related: [:header, :navlist, :container]
@@ -403,7 +406,7 @@ defmodule FlintUI.Registry.Shell do
           },
           %{
             selector:
-              ~s|[{marker}][data-layout="app"]:is({values_from}) > [data-part="body"] > [data-part="main"]|,
+              ~s|[{marker}][data-layout="app"]:is({values_from}) > [data-part="body"] > [data-part="column"] > [data-part="main"]|,
             declarations: [{"overflow", "visible"}]
           }
         ]

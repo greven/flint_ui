@@ -538,6 +538,22 @@ defmodule FlintUI.CSSBlocksTest do
     refute css =~ "flint:blocks"
   end
 
+  test "the assembled theme shares the page content gap with prose through --fl-flow" do
+    css = FlintUI.Generator.theme_source()
+
+    assert css =~ "--fl-flow: var(--fl-page-content-gap);"
+    assert css =~ "--fl-prose-flow: var(--fl-flow, var(--fl-spacing-lg));"
+
+    assert css =~
+             ~s|[data-element="prose"][data-spacing="md"] {\n        --fl-prose-flow: var(--fl-flow, var(--fl-spacing-lg));|
+
+    assert css =~
+             ~s|[data-element="prose"][data-spacing="sm"] {\n        --fl-prose-flow: var(--fl-spacing-md);|
+
+    assert css =~
+             ~s|[data-element="prose"][data-spacing="lg"] {\n        --fl-prose-flow: var(--fl-spacing-xl);|
+  end
+
   test "the shared gap scale renders spacing tokens with a literal zero" do
     css =
       CSSBlocks.render(%{

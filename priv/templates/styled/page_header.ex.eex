@@ -20,9 +20,9 @@ def <%= @name %>(assigns) do
     class={@class}
     {@rest}
   >
-    <:breadcrumbs :if={@breadcrumbs != []} class={page_header_slot_class(@breadcrumbs)}>
-      {render_slot(@breadcrumbs)}
-    </:breadcrumbs>
+    <:headline :if={@headline != []} class={page_header_slot_class(@headline)}>
+      {render_slot(@headline)}
+    </:headline>
     <:leading :if={@leading != []} class={page_header_slot_class(@leading)}>
       {render_slot(@leading)}
     </:leading>

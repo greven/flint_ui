@@ -3,8 +3,8 @@ defmodule FlintUI.Base.PageContent do
   The block region under a page header.
 
   A page content region holds everything below a page header: sections, cards,
-  lists, and the forms or tables they contain. It carries the page's block and
-  inline padding, spaces its top-level regions with a consistent gap, and fills
+  lists, and the forms or tables they contain. It carries the page's block
+  padding, spaces its top-level regions with a consistent gap, and fills
   the shell's main region in app layout. It adds no landmark of its own, so it
   normally sits inside the `main` element that `FlintUI.Base.shell` renders.
 
@@ -25,34 +25,23 @@ defmodule FlintUI.Base.PageContent do
 
   ## Page padding
 
-  The inline padding follows `--fl-page-padding-inline`, which the page header
-  also reads. Set that variable once on an ancestor of both, such as the shell
-  or the element that wraps the header and the content, and the title and the
-  content stay aligned across breakpoints. Each component keeps its own
-  override for the cases that need one:
-
-      <div style="--fl-page-padding-inline: 2.5rem">
-        <FlintUI.Base.page_header title="Reports" />
-        <FlintUI.Base.page_content>...</FlintUI.Base.page_content>
-      </div>
-
-  `--fl-page-content-padding-inline` and `--fl-page-content-padding-block` set
-  the content's padding directly. Set them on the region itself, through
-  `style` or a class: the region declares them, so a value inherited from an
-  ancestor does not reach it. Set the inline one to `0` when a container inside
-  the region should supply the inline padding instead, so the page does not
-  double it.
-
-  Inside a shell, the main region already pads with the framework's responsive
-  `--fl-gutter`; set `--fl-shell-main-padding-inline: 0` on the shell, or
-  `--fl-page-content-padding-inline: 0` here, so the gutter is not applied
-  twice.
+  The region owns block rhythm only: `--fl-page-content-padding-block` pads
+  above the first and below the last region. Inline padding comes from the
+  ancestor, so render the region as a sibling of `page_header` inside the
+  shell's `main` and the content stays flush with the title without either
+  component padding inline. Inside a shell the `main` region pads with the
+  responsive `--fl-gutter`; set `--fl-shell-main-padding-inline: 0` on the
+  shell when a `container` inside `main` supplies the inline padding instead,
+  so the gutter is not applied twice.
 
   ## Rhythm
 
   The region is a column with `gap`, which defaults to `xl`. Use `gap` for the
   space between top-level regions, and a stack inside one region when its own
   children need a different rhythm.
+
+  The region also publishes its gap as `--fl-flow`, so a `prose` region inside
+  it follows the same rhythm by default instead of its own spacing scale.
 
   ## App layout
 

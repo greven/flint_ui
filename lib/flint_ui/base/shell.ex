@@ -8,6 +8,11 @@ defmodule FlintUI.Base.Shell do
   header and sidebar wrappers stay plain `div`s because those components supply
   their own landmarks.
 
+  The header region and the main region share one content column beside the
+  rails, so a capped measure aligns the bar content with the page content by
+  construction. To span a bar across the rails instead, render it above the
+  shell and omit the `:header` slot.
+
       <FlintUI.Base.shell>
         <:header>
           <FlintUI.Base.header>...</FlintUI.Base.header>
@@ -26,7 +31,8 @@ defmodule FlintUI.Base.Shell do
   that should scroll away. It adds no padding, so put a container or an alert
   inside it.
 
-  `:header` holds the page bar. `:sidebar` is the primary navigation rail, and
+  `:header` holds the page bar inside the content column, beside the rails
+  rather than above them. `:sidebar` is the primary navigation rail, and
   `:aside` is a supplementary rail on the opposite side. With
   `sidebar_position="start"` the aside sits at the end; with `"end"` it sits at
   the start. Without a sidebar the aside sits at the end.
@@ -49,10 +55,18 @@ defmodule FlintUI.Base.Shell do
   `container` option also reads `--fl-container-size`, so one pair of variables
   on `:root` lines up the header content with a container or the page content.
 
-  `container` on the shell caps and centers the main content and trims the
-  footer content to the same `--fl-container-size` while the header, footer
-  surface, sidebar, and aside stay full width. Pair it with `container` on the
-  header so the bar content and main content share one measure.
+  `container` on the shell caps and centers the main content within the content
+  column and trims the footer content to the same `--fl-container-size`. Pair it
+  with `container` on the header: the bar and the main region share the column,
+  so both cap at one measure and their content aligns at every breakpoint.
+
+  Three measures compose from these pieces. The default leaves every region
+  full width, so the header bar and the main content align at the gutter. The
+  bleed layout sets `container` on the shell and on the header together: both
+  read `--fl-container-size` and center within the same content column, so the
+  bar content and the page content cap at one measure while the surfaces stay
+  full width. The restrained layout adds `inset` to panel the body or main
+  region in a bordered, rounded surface.
 
   The `inset` option wraps either the whole body plus footer (`"body"`) or the
   main region alone (`"main"`) in a bordered, rounded panel. The surface,
@@ -63,9 +77,9 @@ defmodule FlintUI.Base.Shell do
 
   The base shell is a structural scaffold. The styled layer adds `layout`:
   `page` keeps the document flow, so the page scrollbar moves everything and
-  the rails stick under the configured offset. `app` fills the viewport, keeps
-  the header and footer in place, and lets the main region and rails scroll
-  independently.
+  the rails run full height beside the header and stick at the top. `app` fills
+  the viewport, keeps the header and footer in place, and lets the main region
+  and rails scroll independently.
 
   Rails chain scroll gestures into the page in `page` layout, so reaching the
   end of a rail continues into the content. In `app` layout each region
@@ -153,14 +167,6 @@ defmodule FlintUI.Base.Shell do
       banner: [
         %{name: "[data-part]", value: "banner", doc: "The full-width region above the header."}
       ],
-      header: [
-        %{
-          name: "[data-part]",
-          value: "header",
-          doc:
-            "The header region wrapper. A plain element; a nested `FlintUI.Base.header` supplies the banner landmark."
-        }
-      ],
       body: [
         %{
           name: "[data-part]",
@@ -185,6 +191,22 @@ defmodule FlintUI.Base.Shell do
           doc:
             "The primary navigation rail. Becomes a drawer below the collapse breakpoint and stacks
             in flow when scripting is disabled."
+        }
+      ],
+      column: [
+        %{
+          name: "[data-part]",
+          value: "column",
+          doc:
+            "The content column holding the header region and the main region. It occupies the flexible grid column beside the rails, so the header and the main content share one measure."
+        }
+      ],
+      header: [
+        %{
+          name: "[data-part]",
+          value: "header",
+          doc:
+            "The header region wrapper inside the content column. A plain element; a nested `FlintUI.Base.header` supplies the banner landmark."
         }
       ],
       main: [
@@ -282,6 +304,7 @@ defmodule FlintUI.Base.Shell do
       banner: slot_class(%{"data-part" => "banner"}, assigns, :banner),
       header: slot_class(%{"data-part" => "header"}, assigns, :header),
       body: %{"data-part" => "body"},
+      column: %{"data-part" => "column"},
       sidebar:
         slot_class(
           %{
@@ -449,7 +472,6 @@ defmodule FlintUI.Base.Shell do
       <a :if={@skip} {@flint_parts[:skip]}>{@skip_label}</a>
 
       <div :if={@banner != []} {@flint_parts[:banner]}>{render_slot(@banner)}</div>
-      <div :if={@header != []} {@flint_parts[:header]}>{render_slot(@header)}</div>
 
       <div {@flint_parts[:body]}>
         <.dynamic_tag
@@ -479,9 +501,13 @@ defmodule FlintUI.Base.Shell do
           </:sidebar_footer>
         </.sidebar>
 
-        <.dynamic_tag tag_name={@main_as} {@flint_parts[:main]}>
-          {render_slot(@inner_block)}
-        </.dynamic_tag>
+        <div {@flint_parts[:column]}>
+          <div :if={@header != []} {@flint_parts[:header]}>{render_slot(@header)}</div>
+
+          <.dynamic_tag tag_name={@main_as} {@flint_parts[:main]}>
+            {render_slot(@inner_block)}
+          </.dynamic_tag>
+        </div>
 
         <.dynamic_tag
           :if={@aside != [] and (@sidebar == [] or @sidebar_position == "start")}

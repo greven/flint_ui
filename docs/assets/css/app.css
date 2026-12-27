@@ -16,6 +16,7 @@
 
 :root {
     --fl-container-size: var(--fl-container-8xl);
+    --fl-font-heading: var(--fl-font-sans);
 }
 
 /* Previewing theme tokens on <html> can replay the open menu's enter animation.
@@ -25,25 +26,8 @@ html[data-theme-previewing] #theme-preview-bar [data-part="content"][data-state=
 }
 
 @layer components {
-    .docs-content {
-        width: min(100%, 80ch);
-        margin-inline: auto;
-        padding: var(--fl-spacing-xl) var(--fl-gutter) var(--fl-spacing-3xl);
-    }
-
-    .docs-page-header {
-        margin-bottom: var(--fl-spacing-lg);
-    }
-
-    .docs-page-header h1 {
-        color: var(--fl-color-text-highlighted);
-        font-size: var(--fl-font-size-4xl);
-        font-weight: 700;
-        letter-spacing: -0.03em;
-        line-height: 1.15;
-    }
-
-    .docs-live-example {
+    /* TODO: Explore what custom CSS we actually need only after setting up lib components. */
+    /*.docs-live-example {
         margin-top: var(--fl-spacing-md);
         padding: var(--fl-spacing-md);
         border: 1px solid var(--fl-color-border);
@@ -311,5 +295,5 @@ html[data-theme-previewing] #theme-preview-bar [data-part="content"][data-state=
     .docs-inline-item {
         margin-left: var(--fl-spacing-sm);
         font-family: var(--fl-font-mono);
-    }
+    }*/
 }

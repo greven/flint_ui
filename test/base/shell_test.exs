@@ -93,7 +93,7 @@ defmodule FlintUI.Base.ShellTest do
     assert TestDOM.attr(document, ~s([data-part="main"]), "tabindex") == "-1"
 
     assert TestDOM.text(document, ~s([data-element="shell"] > [data-part="banner"])) == "Banner"
-    assert TestDOM.text(document, ~s([data-element="shell"] > [data-part="header"])) == "Header"
+    assert TestDOM.text(document, ~s([data-part="column"] > [data-part="header"])) == "Header"
     assert TestDOM.text(document, ~s([data-element="shell"] > [data-part="footer"])) == "Footer"
 
     aside = ~s([data-part="aside"])
@@ -113,8 +113,19 @@ defmodule FlintUI.Base.ShellTest do
   end
 
   test "keeps DOM order in step with the sidebar position" do
-    assert render(&TestComponent.full/1) |> body_parts() == ["sidebar", "main", "aside"]
-    assert render(&TestComponent.sidebar_end/1) |> body_parts() == ["aside", "main", "sidebar"]
+    assert render(&TestComponent.full/1) |> body_parts() == ["sidebar", "column", "aside"]
+    assert render(&TestComponent.sidebar_end/1) |> body_parts() == ["aside", "column", "sidebar"]
+  end
+
+  test "renders the header and main inside the content column" do
+    document = render(&TestComponent.full/1)
+
+    column_parts =
+      document
+      |> TestDOM.query(~s([data-part="column"] > [data-part]))
+      |> LazyHTML.attribute("data-part")
+
+    assert column_parts == ["header", "main"]
   end
 
   test "omits the drawer when there is no sidebar" do
@@ -124,7 +135,7 @@ defmodule FlintUI.Base.ShellTest do
     assert TestDOM.attr(document, root, "data-sidebar") == nil
     assert TestDOM.attr(document, root, "data-aside") == ""
     assert TestDOM.empty?(document, ~s([data-element="drawer"]))
-    assert body_parts(document) == ["main", "aside"]
+    assert body_parts(document) == ["column", "aside"]
   end
 
   test "omits the skip link when skip is false" do

@@ -31,27 +31,32 @@ defmodule FlintUIDocsWeb.Layouts do
     default: nil,
     doc: "the current [scope](https://phoenix.hexdocs.pm/scopes.html)"
 
+  attr :container, :boolean, default: true
   attr :current_path, :string, default: nil
   attr :show_sidebar, :boolean, default: true
 
   slot :inner_block, required: true
 
   def app(assigns) do
+    assigns =
+      assigns
+      |> assign(:breadcrumbs, breadcrumb_trail(assigns))
+
     ~H"""
     <.shell
       id="docs-shell"
-      layout="app"
+      layout="page"
       surface="transparent"
-      sidebar_label="Documentation"
-      container
+      sidebar_label="Navigation"
+      container={@container}
     >
       <:header class="fl-sticky fl-top-0 fl-z-20">
-        <.site_header>
+        <.site_header container={@container} nav_toggle="docs-shell-sidebar">
           <:actions>
             <.link navigate={~p"/docs/components"} class="fl-text-sm fl-font-medium fl-text-toned">
               Components
             </.link>
-            <.link navigate={~p"/docs/themes"} class="fl-text-sm fl-font-medium fl-text-toned">
+            <.link navigate={~p"/themes"} class="fl-text-sm fl-font-medium fl-text-toned">
               Themes
             </.link>
           </:actions>
@@ -98,6 +103,7 @@ defmodule FlintUIDocsWeb.Layouts do
     """
   end
 
+  # TODO: Replace with our FlintUIDocsWeb.Nav logic
   defp navigation_groups do
     guides = FlintUI.Docs.Guides.all()
     groups = guides |> Enum.map(& &1.group) |> Enum.uniq()
@@ -132,7 +138,12 @@ defmodule FlintUIDocsWeb.Layouts do
 
   attr :surface, :string, values: ~w(solid soft strong transparent), default: "solid"
   attr :outline, :boolean, default: true
-  attr :container, :boolean, default: true
+  attr :container, :boolean, default: false
+
+  attr :nav_toggle, :string,
+    default: nil,
+    doc:
+      "The shell sidebar drawer id to open from a menu button shown below the collapse breakpoint."
 
   slot :actions, doc: "Content for the end of the header, such as primary actions." do
     attr :class, :any, doc: "Additional classes for the actions region wrapper."
@@ -147,6 +158,15 @@ defmodule FlintUIDocsWeb.Layouts do
       container={@container}
     >
       <:brand>
+        <.button
+          :if={@nav_toggle}
+          icon={FlintUI.Icons.icon_name(:menu)}
+          aria-label="Open navigation"
+          square
+          size="sm"
+          class="lg:fl-hidden"
+          data-drawer-toggle={@nav_toggle}
+        />
         <.link navigate={~p"/"} class="fl-flex fl-items-center fl-gap-2">
           <span class="fl-font-semibold fl-tracking-tight">FlintUI</span>
         </.link>
@@ -160,4 +180,17 @@ defmodule FlintUIDocsWeb.Layouts do
 
   defp site_header_slot_class([slot | _]), do: Map.get(slot, :class)
   defp site_header_slot_class(_), do: nil
+
+  defp breadcrumb_trail(%{section: nil}), do: []
+  defp breadcrumb_trail(%{section: :components, active: nil}), do: []
+
+  defp breadcrumb_trail(%{section: :components, active: active}) do
+    FlintUIDocsWeb.Nav.breadcrumbs(:components, active)
+  end
+
+  defp breadcrumb_trail(%{section: section, page: page}) do
+    FlintUIDocsWeb.Nav.breadcrumbs(section, page)
+  end
+
+  defp breadcrumb_trail(_), do: []
 end

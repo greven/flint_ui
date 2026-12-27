@@ -43,4 +43,26 @@ defmodule FlintUIDocs.Components do
       query -> path <> "?" <> query
     end
   end
+
+  @doc """
+  Returns the Lucide icon for a `FlintUI.Meta` component type.
+
+  Adding a type to `FlintUI.Meta` means adding its icon here; `NavTest` asserts
+  every type is covered.
+  """
+  def type_icon(type) do
+    %{
+      element: "lucide-blocks",
+      typography: "lucide-type",
+      layout: "lucide-panel-left",
+      action: "lucide-mouse-pointer-click",
+      form: "lucide-square-pen",
+      data: "lucide-chart-no-axes-column",
+      feedback: "lucide-messages-square",
+      navigation: "lucide-compass",
+      overlay: "lucide-app-window",
+      helper: "lucide-wrench"
+    }
+    |> Map.fetch!(type)
+  end
 end

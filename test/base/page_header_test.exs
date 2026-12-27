@@ -17,7 +17,7 @@ defmodule FlintUI.Base.PageHeaderTest do
         description="Everything happening in your workspace."
         aria_label="Dashboard page"
       >
-        <:breadcrumbs class="crumbs">Home / Dashboard</:breadcrumbs>
+        <:headline class="crumbs">Home / Dashboard</:headline>
         <:leading class="lead"><button type="button">Menu</button></:leading>
         <:meta class="meta">Live</:meta>
         <:actions class="actions"><button type="button">New</button></:actions>
@@ -58,7 +58,7 @@ defmodule FlintUI.Base.PageHeaderTest do
     assert TestDOM.text(document, ~s([data-part="description"])) ==
              "Everything happening in your workspace."
 
-    assert TestDOM.text(document, ~s([data-part="breadcrumbs"])) == "Home / Dashboard"
+    assert TestDOM.text(document, ~s([data-part="headline"])) == "Home / Dashboard"
     assert TestDOM.text(document, ~s([data-part="meta"])) == "Live"
     assert TestDOM.text(document, ~s([data-part="leading"])) == "Menu"
     assert TestDOM.text(document, ~s([data-part="actions"])) == "New"
@@ -68,7 +68,7 @@ defmodule FlintUI.Base.PageHeaderTest do
   test "merges slot classes onto their regions" do
     document = render(&TestComponent.full/1)
 
-    assert TestDOM.attr(document, ~s([data-part="breadcrumbs"]), "class") == "crumbs"
+    assert TestDOM.attr(document, ~s([data-part="headline"]), "class") == "crumbs"
     assert TestDOM.attr(document, ~s([data-part="leading"]), "class") == "lead"
     assert TestDOM.attr(document, ~s([data-part="meta"]), "class") == "meta"
     assert TestDOM.attr(document, ~s([data-part="actions"]), "class") == "actions"
@@ -84,7 +84,7 @@ defmodule FlintUI.Base.PageHeaderTest do
     assert LazyHTML.tag(TestDOM.part(document, "title")) == ["h2"]
     assert TestDOM.text(document, ~s([data-part="title"])) == "Reports"
     assert TestDOM.empty?(document, ~s([data-part="description"]))
-    assert TestDOM.empty?(document, ~s([data-part="breadcrumbs"]))
+    assert TestDOM.empty?(document, ~s([data-part="headline"]))
   end
 
   test "every rendered part attribute is declared in the schema" do

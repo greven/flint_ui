@@ -23,6 +23,8 @@ defmodule FlintUIDocsWeb.Router do
     pipe_through(:browser)
 
     get "/", PageController, :home
+    live "/themes", ThemesLive, :index
+
     get "/docs", PageController, :getting_started
     get "/docs/getting-started", PageController, :getting_started
 
@@ -35,8 +37,6 @@ defmodule FlintUIDocsWeb.Router do
     for component <- FlintUIDocs.Components.enabled() do
       live "/docs/components/#{component}", ComponentLive, :show
     end
-
-    live "/docs/themes", ThemesLive, :index
   end
 
   # Other scopes may use custom stacks.

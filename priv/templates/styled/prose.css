@@ -1,7 +1,7 @@
 @layer components {
     [data-element="prose"][data-prose] {
         --fl-prose-line-height: calc(1.7 * var(--fl-line-height-factor));
-        --fl-prose-flow: var(--fl-spacing-lg);
+        --fl-prose-flow: var(--fl-flow, var(--fl-spacing-lg));
         --fl-prose-flow-nested: var(--fl-spacing-sm);
         --fl-prose-anchor-offset: var(--fl-shell-offset, var(--fl-spacing-3xl));
 

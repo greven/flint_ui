@@ -44,7 +44,7 @@ defmodule FlintUIDocsWeb.GuideLiveTest do
       end
     end
 
-    assert has_element?(view, ~s(a[href="/docs/themes"]))
+    assert has_element?(view, ~s(a[href="/themes"]))
   end
 
   test "Quickstart keeps the static example and increments the live counter", %{conn: conn} do
@@ -155,7 +155,7 @@ defmodule FlintUIDocsWeb.GuideLiveTest do
       legacy_routes ++
         [
           "/getting-started",
-          "/themes?preset=abc",
+          "/docs/themes",
           "/docs/guides/not-a-guide",
           "/guides/not-a-guide"
         ]
