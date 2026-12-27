@@ -59,6 +59,9 @@ defmodule FlintUIDocsWeb.Layouts do
             <.link navigate={~p"/themes"} class="fl-text-sm fl-font-medium fl-text-toned">
               Themes
             </.link>
+            <.link navigate={~p"/playground/shell"} class="fl-text-sm fl-font-medium fl-text-toned">
+              Playground
+            </.link>
           </:actions>
         </.site_header>
       </:header>

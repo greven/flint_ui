@@ -23,6 +23,7 @@ defmodule FlintUI.Styled.ToggleGroupTest do
           radius="lg"
           pill
           attached
+          fit
         >
           <:toggle value="light" aria_label="Light" />
           <:toggle value="dark" aria_label="Dark" />
@@ -60,9 +61,12 @@ defmodule FlintUI.Styled.ToggleGroupTest do
     assert attr(document, :toggle_group, "data-size") == ["md"]
     assert attr(document, :toggle_group, "data-radius") == ["md"]
     assert attr(document, :toggle_group, "data-pill") == []
+    assert attr(document, :toggle_group, "data-fit") == []
   end
 
-  test "maps surface, size, radius, pill, and attached onto the group root", %{wrapper: wrapper} do
+  test "maps surface, size, radius, pill, attached, and fit onto the group root", %{
+    wrapper: wrapper
+  } do
     document = render(wrapper, :surface)
 
     assert attr(document, :toggle_group, "data-surface") == ["soft"]
@@ -70,6 +74,7 @@ defmodule FlintUI.Styled.ToggleGroupTest do
     assert attr(document, :toggle_group, "data-radius") == ["lg"]
     assert attr(document, :toggle_group, "data-pill") == [""]
     assert attr(document, :toggle_group, "data-attached") == [""]
+    assert attr(document, :toggle_group, "data-fit") == [""]
   end
 
   test "forwards variant, color, and square to every option", %{wrapper: wrapper} do

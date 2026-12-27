@@ -20,6 +20,12 @@ defmodule FlintUI.Utilities do
   with a custom property or add a class in your own `@layer utilities` when the
   catalogue is not enough.
 
+  Radius utilities (`fl-rounded-*`) target plain elements, not controls. A
+  control's corner radius comes from its `radius` or `pill` prop: the control's
+  top rim, hover overlay, and focus ring read `--fl-control-radius`, which only
+  those props set. A radius utility on a control root rounds the root alone and
+  desyncs those effects — set the prop instead.
+
   The `dark:` and `light:` scheme variants (e.g. `dark:fl-hidden`,
   `light:fl-block`) target the active color scheme via `data-color-scheme` and
   `prefers-color-scheme`. They are standalone and do not compose with

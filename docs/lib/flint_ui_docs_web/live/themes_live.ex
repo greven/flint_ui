@@ -1435,6 +1435,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                   surface="transparent"
                   square
                   size="sm"
+                  fit
                 >
                   <:toggle
                     :for={option <- @scheme_options}

@@ -34,7 +34,8 @@ defmodule FlintUI.Registry.ToggleGroup do
           doc:
             "Set a surface to wrap the options in a padded, bordered shell. `solid` is the base surface,
             `soft` and `strong` step up the neutral ladder, and `transparent` keeps the frame without a fill.
-            The shell follows `size` and `radius`, and its inset stays concentric with the options."
+            The shell follows `size` and `radius`, wraps options at their natural size unless `fit`
+            constrains them, and its inset stays concentric with the options."
         ),
         Prop.new(
           name: :variant,
@@ -77,7 +78,7 @@ defmodule FlintUI.Registry.ToggleGroup do
           primitive: :control,
           values: ["xs", "sm", "md", "lg", "xl"],
           default: "md",
-          doc: "The option height, padding, and type scale. With `surface`,
+          doc: "The option height, padding, and type scale. With `surface` and `fit`,
             the shell takes this overall height and the options inset to fit."
         ),
         Prop.new(
@@ -102,6 +103,14 @@ defmodule FlintUI.Registry.ToggleGroup do
           values: [true, false],
           default: false,
           doc: "Whether every option is square. Use it for icon-only toggle groups."
+        ),
+        Prop.new(
+          name: :fit,
+          values: [true, false],
+          default: false,
+          doc: "Whether the shell constrains the options to the control height scale, so the
+            group matches a standalone control's height in a row. Without it, options keep their
+            natural size inside the shell padding."
         )
       ],
       color_vars: [
@@ -145,7 +154,7 @@ defmodule FlintUI.Registry.ToggleGroup do
         rules: [
           %{
             selector:
-              ~s([{marker}][data-toggle_group][data-surface] > [data-part="item"][data-size="{value}"]),
+              ~s([{marker}][data-toggle_group][data-surface][data-fit] > [data-part="item"][data-size="{value}"]),
             declarations: [
               {"block-size",
                "calc(var(--fl-control-height-{value}) - var(--_toggle-group-surface-inset) * 2 - 2px)"}

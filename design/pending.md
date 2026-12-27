@@ -36,3 +36,44 @@ variable surface, so users rarely need to touch `data-*` selectors at all.
 **Why postponed:** it is a multi-session design task across the whole catalog,
 and the current escape hatch (data-* rules after the import) already covers
 every customization, so nothing is blocked on it.
+
+## Shell playground findings (shipped)
+
+The shell playground (`/playground/shell`, `FlintUIDocs.ShellPlayground` +
+`ShellPlaygroundLive`) shipped with every row of the variation matrix
+expressible with props alone — no custom CSS was needed. Verified working:
+the external full-width bar (rendered above the shell with the `:header` slot
+omitted) needs no wrapper; the `container` shell+header pairing aligns by
+construction; rail sizes accept presets, pixel numbers, and CSS lengths; the
+sticky in-slot header composes as slot-wrapper utilities plus `sticky={false}`
+on the header, as the registry documents.
+
+Decisions on the note's open questions: route is top-level
+`/playground/shell` linked next to Themes; presets are Docs, Dashboard,
+Marketing, Inbox; the snippet is styled-only; the share URL encodes
+`?preset=<id>` on an exact preset match and the full field params otherwise.
+
+Remaining gaps, not fixed:
+
+1. **Collapse breakpoints are viewport media queries.** A narrow preview pane
+   cannot demonstrate the sidebar drawer — the collapse rules are
+   `@media (max-width: …)` on the viewport, so only resizing the browser
+   window triggers the drawer. Either the shell adopts container queries or
+   playground-style demos document window resizing as the demo path.
+2. **Bounding `layout="app"` in an embedded pane is consumer knowledge.** It
+   works via `fl-flex-1 fl-min-h-0` on the shell root inside a definite-height
+   flex column, but the registry doc only says "give it a bounded height".
+   Document the exact recipe in the shell docs.
+3. **The mobile drawer toggle's visibility class is derived by hand.**
+   Consumers map `collapse` to `lg:fl-hidden` & friends themselves (the
+   playground does it in `ShellPlayground.toggle_class/1`). A documented
+   pattern or a convenience would remove the derivation.
+4. **`Layouts.app` double-stickies the docs header.** The registry tells
+   in-slot headers to stay static (`sticky={false}`) while the slot wrapper
+   carries the sticky utilities; `Layouts.app` puts the utilities on the slot
+   but leaves the header's own `sticky` at its `true` default. Fix by passing
+   `sticky={false}` to the slotted `site_header` (verify visually first).
+5. **Not yet verified visually:** `app` layout below the collapse breakpoint
+   (body scrolls, main overflow visible) and a sticky `page_header` under a
+   sticky site header (`--fl-page-header-offset`). The server-rendered hooks
+   are tested; a human browser pass at narrow widths is still owed.

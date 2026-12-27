@@ -38,8 +38,11 @@
         --_toggle-group-shell-radius: var(--fl-radius-full);
     }
 
+    /* A surface insets each item and publishes the concentric radius as the
+     * item's own control radius, so its rim, overlay, and focus ring follow
+     * the shell. */
     [data-element="toggle_group"][data-toggle_group][data-surface] > [data-part="item"] {
-        border-radius: max(0px, calc(var(--_toggle-group-shell-radius) - var(--_toggle-group-surface-inset) - 1px));
+        --fl-control-radius: max(0px, calc(var(--_toggle-group-shell-radius) - var(--_toggle-group-surface-inset) - 1px));
     }
 
     [data-element="toggle_group"][data-toggle_group][data-orientation="horizontal"] {

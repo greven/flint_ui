@@ -24,6 +24,7 @@ defmodule FlintUIDocsWeb.Router do
 
     get "/", PageController, :home
     live "/themes", ThemesLive, :index
+    live "/playground/shell", ShellPlaygroundLive, :index
 
     get "/docs", PageController, :getting_started
     get "/docs/getting-started", PageController, :getting_started

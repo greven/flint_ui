@@ -244,7 +244,7 @@ defmodule FlintUI.CSSBlocksTest do
     assert css =~
              ~s([data-element="navbar"][data-size="xl"] [data-element="navbar_menu"] > [data-part="trigger"] > [data-part="indicator"] {)
 
-    assert css =~ ~s([data-element="group"][data-size="md"] {)
+    assert css =~ ~s([data-element="group"][data-spacing="md"] {)
     assert css =~ "--fl-group-gap: calc(var(--fl-spacing) * 0.75);"
     assert css =~ ~s([data-element="group"][data-group][data-surface][data-radius="none"] {)
     assert css =~ "--_group-shell-radius: 0px;"
@@ -260,7 +260,7 @@ defmodule FlintUI.CSSBlocksTest do
              ~s([data-element="toggle_group"][data-toggle_group][data-surface][data-radius="xl"] {)
 
     assert css =~
-             ~s([data-element="toggle_group"][data-toggle_group][data-surface] > [data-part="item"][data-size="md"] {)
+             ~s([data-element="toggle_group"][data-toggle_group][data-surface][data-fit] > [data-part="item"][data-size="md"] {)
 
     refute css =~ "flint:blocks"
   end

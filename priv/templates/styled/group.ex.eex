@@ -2,8 +2,8 @@
 Renders a styled group.
 
 Part of `FlintUI.Styled` — import with `use FlintUI`. Theming lives in the packaged theme stylesheet; this wrapper
-maps the `attached`, `surface`, `size`, and `radius` attributes onto the
-`data-attached`, `data-surface`, `data-size`, and `data-radius` hooks the theme
+maps the `attached`, `surface`, `spacing`, `radius`, `pill`, and `fit` attributes onto the
+`data-attached`, `data-surface`, `data-spacing`, `data-radius`, `data-pill`, and `data-fit` hooks the theme
 targets. `surface` is omitted for the default `none`, so the theme reads any
 surface hook as a shell. Headless structure comes from `FlintUI.Base.group`.
 """
@@ -16,8 +16,10 @@ def <%= @name %>(assigns) do
     data-group
     data-attached={@attached}
     data-surface={if @surface == "none", do: nil, else: @surface}
-    data-size={@size}
+    data-spacing={@spacing}
     data-radius={@radius}
+    data-pill={@pill}
+    data-fit={@fit}
     class={@class}
     {@rest}
   >
