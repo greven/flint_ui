@@ -88,6 +88,8 @@
     }
 
     [data-element="drawer"] > [data-part="panel"] {
+        /* Publish the region inset so bleeding children span the full panel width. */
+        --fl-bleed: var(--fl-drawer-padding);
         position: absolute;
         z-index: 1;
         display: flex;

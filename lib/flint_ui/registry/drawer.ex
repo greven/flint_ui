@@ -86,7 +86,8 @@ defmodule FlintUI.Registry.Drawer do
         Var.new(
           name: "--fl-drawer-padding",
           default: "var(--fl-spacing-lg)",
-          doc: "The inset of the header, body, and footer regions."
+          doc: "The inset of the header, body, and footer regions. The panel publishes it as
+            `--fl-bleed` so bleeding children such as separators span the full panel width."
         ),
         Var.new(
           name: "--fl-drawer-inset",

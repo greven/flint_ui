@@ -28,7 +28,7 @@ defmodule FlintUI.Registry.PageContent do
           name: "--fl-page-content-padding-block",
           default: "var(--fl-spacing-lg)",
           doc:
-            "The block padding above the first and below the last region. Inline padding comes from the ancestor: the shell's main gutter or a container."
+            "The block padding above the first and below the last region, as a fallback when\n            no ancestor pads: a direct region of a shell main defers to main, which owns\n            the content padding on all four sides. Inline padding always comes from the\n            ancestor: the shell's main gutter or a container."
         ),
         Var.new(
           name: "--fl-page-content-gap",

@@ -1,4 +1,4 @@
-defmodule FlintUIDocsWeb.ShellPlaygroundLiveTest do
+defmodule FlintUIDocsWeb.ShellLiveTest do
   use FlintUIDocsWeb.ConnCase
 
   import Phoenix.LiveViewTest
@@ -7,8 +7,14 @@ defmodule FlintUIDocsWeb.ShellPlaygroundLiveTest do
 
   defp set_setting(view, id, value) do
     render_hook(view, "shell_setting", %{"id" => id, "value" => value})
-    assert_push_event(view, "shell_apply", payload)
-    payload
+    patch_params(assert_patch(view))
+  end
+
+  defp patch_params(path) do
+    case URI.parse(path).query do
+      nil -> %{}
+      query -> URI.decode_query(query)
+    end
   end
 
   defp share_uri(view) do
@@ -33,8 +39,6 @@ defmodule FlintUIDocsWeb.ShellPlaygroundLiveTest do
     {:ok, view, html} = live(conn, ~p"/playground/shell")
 
     assert html =~ ~s(id="shell-playground")
-    assert has_element?(view, ~s(#shell-playground[data-shell-from-url="false"]))
-    assert has_element?(view, "#shell-playground[data-shell-fields]")
 
     # The controls float over the preview instead of disrupting it.
     assert has_element?(view, "#shell-floating-bar")
@@ -44,14 +48,12 @@ defmodule FlintUIDocsWeb.ShellPlaygroundLiveTest do
 
     assert has_element?(view, "#shell-reset[disabled]")
 
-    # The preset select sits at the top of the settings drawer; the default
-    # config matches no preset, so it shows Custom.
+    # The select at the top of the settings drawer offers Default and Custom;
+    # the default config shows Default.
     assert has_element?(view, "#shell-preset")
-    assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="custom"]))
-
-    for %{id: id, label: label} <- ShellPlayground.presets() do
-      assert has_element?(view, ~s(#shell-preset [data-part="option"][data-value="#{id}"])), label
-    end
+    assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="default"]))
+    assert has_element?(view, ~s(#shell-preset [data-part="option"][data-value="default"]))
+    assert has_element?(view, ~s(#shell-preset [data-part="option"][data-value="custom"]))
 
     # The default config: page layout, no rails, fluid measure, header slot.
     assert has_element?(
@@ -93,8 +95,6 @@ defmodule FlintUIDocsWeb.ShellPlaygroundLiveTest do
     end
 
     assert has_element?(view, ~s(#shell-settings[data-element="drawer"]))
-
-    refute has_element?(view, ~s(#shell-settings[data-modal]))
     assert has_element?(view, "#shell-code-modal")
     assert has_element?(view, "#shell-code-url")
     assert has_element?(view, "#shell-snippet")
@@ -152,11 +152,11 @@ defmodule FlintUIDocsWeb.ShellPlaygroundLiveTest do
 
     # Invalid values are ignored.
     render_hook(view, "shell_setting", %{"id" => "shell-layout", "value" => "grid"})
-    refute_push_event(view, "shell_apply", _)
+    refute_patched(view)
     assert has_element?(view, ~s(#playground-shell[data-layout="app"]))
 
     render_hook(view, "shell_setting", %{"id" => "shell-nope", "value" => "app"})
-    refute_push_event(view, "shell_apply", _)
+    refute_patched(view)
   end
 
   test "a sticky header puts the sticky utilities on the header slot wrapper", %{conn: conn} do
@@ -201,51 +201,44 @@ defmodule FlintUIDocsWeb.ShellPlaygroundLiveTest do
            )
   end
 
-  test "applies a preset from the drawer select", %{conn: conn} do
+  test "the drawer select switches between Default and Custom", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/playground/shell")
 
-    render_hook(view, "shell_preset", %{"id" => "shell-preset", "value" => "inbox"})
-
-    assert_push_event(view, "shell_apply", payload)
-    assert payload["layout"] == "app"
-    assert payload["rails"] == "sidebar"
-    assert payload["sidebar_position"] == "end"
-    assert payload["collapse"] == "always"
-
-    assert has_element?(
-             view,
-             ~s(#playground-shell[data-layout="app"][data-sidebar-position="end"][data-collapse="always"][data-sidebar])
-           )
-
-    assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="inbox"]))
-    refute has_element?(view, ~s(#shell-reset[disabled]))
-
-    render_hook(view, "shell_preset", %{"id" => "shell-preset", "value" => "marketing"})
-    assert_push_event(view, "shell_apply", _)
-
-    assert has_element?(view, "#playground-bar")
-    refute has_element?(view, ~s(#playground-shell[data-sidebar]))
-    assert has_element?(view, ~s(#playground-shell[data-inset="main"]))
-
-    # Editing a control after a preset turns the select to Custom.
-    set_setting(view, "shell-gap", "lg")
+    # Editing a control turns the select to Custom and enables reset.
+    set_setting(view, "shell-layout", "app")
+    assert has_element?(view, ~s(#playground-shell[data-layout="app"]))
     assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="custom"]))
+    refute has_element?(view, ~s(#shell-reset[disabled]))
 
     # Selecting Custom itself is a no-op.
     render_hook(view, "shell_preset", %{"id" => "shell-preset", "value" => "custom"})
-    refute_push_event(view, "shell_apply", _)
+    refute_patched(view)
 
-    view |> element("#shell-reset") |> render_click()
+    # Selecting Default restores the defaults and patches a clean URL.
+    render_hook(view, "shell_preset", %{"id" => "shell-preset", "value" => "default"})
+    assert assert_patch(view) == "/playground/shell"
+
     assert has_element?(view, ~s(#playground-shell[data-layout="page"]))
-    refute has_element?(view, ~s(#playground-shell[data-sidebar]))
+    assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="default"]))
     assert has_element?(view, ~s(#shell-reset[disabled]))
-    assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="custom"]))
+
+    # Selecting Default again is a no-op.
+    render_hook(view, "shell_preset", %{"id" => "shell-preset", "value" => "default"})
+    refute_patched(view)
+
+    # The reset button does the same.
+    set_setting(view, "shell-gap", "lg")
+    view |> element("#shell-reset") |> render_click()
+    assert assert_patch(view) == "/playground/shell"
+    assert has_element?(view, ~s(#playground-shell[data-layout="page"]))
+    assert has_element?(view, ~s(#shell-reset[disabled]))
+    assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="default"]))
   end
 
   test "restores the config from URL params", %{conn: conn} do
-    {:ok, view, _html} = live(conn, "/playground/shell?preset=docs")
+    {:ok, view, _html} =
+      live(conn, "/playground/shell?measure=bleed&rails=sidebar&sticky_header=true")
 
-    assert has_element?(view, ~s(#shell-playground[data-shell-from-url="true"]))
     assert has_element?(view, ~s(#playground-shell[data-container][data-sidebar]))
 
     assert has_element?(
@@ -253,7 +246,7 @@ defmodule FlintUIDocsWeb.ShellPlaygroundLiveTest do
              ~s(#playground-shell [data-part="header"][class~="fl-sticky"])
            )
 
-    assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="docs"]))
+    assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="custom"]))
 
     {:ok, view, _html} =
       live(conn, "/playground/shell?layout=app&gap=lg&footer=true&rails=aside")
@@ -267,61 +260,34 @@ defmodule FlintUIDocsWeb.ShellPlaygroundLiveTest do
     refute has_element?(view, ~s(#playground-shell[data-sidebar]))
   end
 
-  test "restores stored settings pushed by the client hook", %{conn: conn} do
+  test "patches the URL so the address bar links to the current config", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/playground/shell")
 
-    render_hook(view, "shell_restore", %{
-      "layout" => "app",
-      "rails" => "both",
-      "gap" => "sm",
-      "bogus" => "ignored"
-    })
+    render_hook(view, "shell_setting", %{"id" => "shell-layout", "value" => "app"})
+    path = assert_patch(view)
+    assert patch_params(path) == %{"layout" => "app"}
 
-    assert_push_event(view, "shell_apply", payload)
-    assert payload["layout"] == "app"
-    assert payload["rails"] == "both"
-
-    assert has_element?(
-             view,
-             ~s(#playground-shell[data-layout="app"][data-sidebar][data-aside][data-gap="sm"])
-           )
+    # The patched URL restores the config on a fresh visit.
+    {:ok, view, _html} = live(conn, path)
+    assert has_element?(view, ~s(#playground-shell[data-layout="app"]))
   end
 
   test "generates a share URL that round-trips the config", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/playground/shell")
 
-    # The defaults are not a preset, so every field is encoded.
+    # The default config is a clean URL.
     uri = share_uri(view)
     assert uri.path == "/playground/shell"
-    params = URI.decode_query(uri.query)
-    assert params["layout"] == "page"
-    assert params["measure"] == "fluid"
-    refute Map.has_key?(params, "preset")
+    assert uri.query == nil
 
-    {:ok, view, _html} = live(conn, "/playground/shell?" <> uri.query)
+    {:ok, view, _html} = live(conn, "/playground/shell")
     assert has_element?(view, ~s(#playground-shell[data-layout="page"]))
 
-    # An exact preset match encodes as just the preset param.
-    {:ok, view, _html} = live(conn, ~p"/playground/shell")
-    render_hook(view, "shell_preset", %{"id" => "shell-preset", "value" => "dashboard"})
-    assert_push_event(view, "shell_apply", _)
-
-    uri = share_uri(view)
-    assert URI.decode_query(uri.query) == %{"preset" => "dashboard"}
-
-    {:ok, view, _html} = live(conn, "/playground/shell?" <> uri.query)
-
-    assert has_element?(
-             view,
-             ~s(#playground-shell[data-layout="app"][data-sidebar][data-aside][data-gap="sm"])
-           )
-
-    # A customized preset encodes the full config and still round-trips.
+    # A customized config encodes only the differing fields and round-trips.
+    set_setting(view, "shell-layout", "app")
     set_setting(view, "shell-gap", "lg")
     uri = share_uri(view)
-    params = URI.decode_query(uri.query)
-    assert params["gap"] == "lg"
-    refute Map.has_key?(params, "preset")
+    assert URI.decode_query(uri.query) == %{"layout" => "app", "gap" => "lg"}
 
     {:ok, view, _html} = live(conn, "/playground/shell?" <> uri.query)
     assert has_element?(view, ~s(#playground-shell[data-layout="app"][data-gap="lg"]))

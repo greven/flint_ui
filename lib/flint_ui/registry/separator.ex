@@ -63,7 +63,8 @@ defmodule FlintUI.Registry.Separator do
           default: false,
           doc:
             "Whether a horizontal separator extends through the parent's inline padding on both sides.
-            The padded container publishes that inset as `--fl-bleed`; popover content and cards set it for you.
+            The padded container publishes that inset as `--fl-bleed`; popover content, cards,
+            and drawers set it for you.
             Leave it off inside content that sits directly on the surface edge."
         )
       ],

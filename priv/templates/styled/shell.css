@@ -1,7 +1,8 @@
 @layer components {
     /* Shell. Inputs: `--fl-shell-sidebar-size` (`-sm`..`-2xl`), `-aside-size` (`-sm`..`-2xl`),
      * `-gap`, `-padding`, `-offset`, `-surface`, `-sidebar-surface`, `-sidebar-drawer-surface`,
-     * `-aside-surface`, `-footer-surface`, `-divider`, `-inset`, `-container-size`.
+     * `-aside-surface`, `-footer-surface`, `-divider`, `-inset`, `-container-size`,
+     * `-main-padding-inline`, `-main-padding-block`.
      * Media queries cannot read custom properties, so the widths are literal. */
     [data-element="shell"] {
         --fl-shell-sidebar-size: 16rem;
@@ -22,6 +23,7 @@
         --fl-shell-gap: var(--fl-spacing-md);
         --fl-shell-padding: var(--fl-spacing-lg);
         --fl-shell-main-padding-inline: var(--fl-gutter, 0px);
+        --fl-shell-main-padding-block: var(--fl-gutter, 0px);
         --fl-shell-footer-padding-inline: var(--fl-gutter, var(--fl-shell-padding));
         --fl-shell-container-size: var(--fl-container-size, var(--fl-container-6xl));
         --fl-shell-surface: var(--fl-color-surface);
@@ -241,6 +243,7 @@
         min-block-size: 0;
         min-inline-size: 0;
         padding-inline: var(--fl-shell-main-padding-inline);
+        padding-block: var(--fl-shell-main-padding-block);
     }
 
     /* `container` caps and centers main within the content column; the header

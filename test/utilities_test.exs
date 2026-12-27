@@ -34,6 +34,36 @@ defmodule FlintUI.UtilitiesTest do
     end
   end
 
+  test "exposes viewport unit sizing keywords" do
+    declarations = Map.new(Utilities.classes(), &{&1.class, &1.declaration})
+
+    width_keywords = [
+      {"screen", "100vw"},
+      {"dvw", "100dvw"},
+      {"svw", "100svw"},
+      {"lvw", "100lvw"}
+    ]
+
+    height_keywords = [
+      {"screen", "100vh"},
+      {"dvh", "100dvh"},
+      {"svh", "100svh"},
+      {"lvh", "100lvh"}
+    ]
+
+    for {prefix, property, keywords} <- [
+          {"w", "inline-size", width_keywords},
+          {"min-w", "min-inline-size", width_keywords},
+          {"max-w", "max-inline-size", width_keywords},
+          {"h", "block-size", height_keywords},
+          {"min-h", "min-block-size", height_keywords},
+          {"max-h", "max-block-size", height_keywords}
+        ],
+        {keyword, unit} <- keywords do
+      assert declarations["fl-#{prefix}-#{keyword}"] == "#{property}: #{unit}"
+    end
+  end
+
   test "exposes the animation direction modifier" do
     declarations = Map.new(Utilities.classes(), &{&1.class, &1.declaration})
 

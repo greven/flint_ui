@@ -49,9 +49,10 @@ defmodule FlintUI.Base.Shell do
   ## Page gutter
 
   The framework ships a responsive `--fl-gutter` (`1rem`, `1.5rem` from the
-  `sm` breakpoint, and `2rem` from `lg`) that pads the main content, footer
-  content, header bar, and containers. Override it on `:root` or an ancestor to
-  change it, or set it to `0px` on the shell to remove it. The header's
+  `sm` breakpoint, and `2rem` from `lg`) that pads the main content on all four
+  sides, and the footer content, header bar, and containers inline. Override it
+  on `:root` or an ancestor to change it, or set it to `0px` on the shell to
+  remove it. The header's
   `container` option also reads `--fl-container-size`, so one pair of variables
   on `:root` lines up the header content with a container or the page content.
 

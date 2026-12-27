@@ -25,14 +25,16 @@ defmodule FlintUI.Base.PageContent do
 
   ## Page padding
 
-  The region owns block rhythm only: `--fl-page-content-padding-block` pads
-  above the first and below the last region. Inline padding comes from the
-  ancestor, so render the region as a sibling of `page_header` inside the
-  shell's `main` and the content stays flush with the title without either
-  component padding inline. Inside a shell the `main` region pads with the
-  responsive `--fl-gutter`; set `--fl-shell-main-padding-inline: 0` on the
-  shell when a `container` inside `main` supplies the inline padding instead,
-  so the gutter is not applied twice.
+  Padding comes from the ancestor. Inside a shell, `main` pads the content
+  region on all four sides with the responsive `--fl-gutter`, and a direct
+  page content region defers its block padding to it; standalone, the region
+  falls back to `--fl-page-content-padding-block` (default `lg`) for block
+  padding. Inline padding always comes from the ancestor, so render the region
+  as a sibling of `page_header` inside the shell's `main` and the content
+  stays flush with the title without either component padding inline. Set
+  `--fl-shell-main-padding-inline: 0` on the shell when a `container` inside
+  `main` supplies the inline padding instead, so the gutter is not applied
+  twice.
 
   ## Rhythm
 

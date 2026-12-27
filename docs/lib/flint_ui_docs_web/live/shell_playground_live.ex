@@ -1,4 +1,4 @@
-defmodule FlintUIDocsWeb.ShellPlaygroundLive do
+defmodule FlintUIDocsWeb.ShellLive do
   @moduledoc false
 
   use FlintUIDocsWeb, :live_view
@@ -6,24 +6,19 @@ defmodule FlintUIDocsWeb.ShellPlaygroundLive do
   alias FlintUIDocs.ShellPlayground
 
   @impl true
-  def mount(params, _session, socket) do
-    # URL state wins over the stored settings; the client hook only restores
-    # from localStorage when the URL carried no shell config.
-    from_url? =
-      Map.has_key?(params, "preset") or
-        Enum.any?(ShellPlayground.fields(), &Map.has_key?(params, Atom.to_string(&1)))
+  def mount(_params, _session, socket) do
+    {:ok,
+     assign(socket,
+       page_title: "Shell Playground",
+       share_base: share_base(socket.host_uri),
+       preset_options: preset_options(),
+       opts: options()
+     )}
+  end
 
-    socket =
-      assign(socket,
-        page_title: "Shell Playground",
-        config: ShellPlayground.from_params(params),
-        from_url?: from_url?,
-        share_base: share_base(socket.host_uri),
-        preset_options: preset_options(),
-        opts: options()
-      )
-
-    {:ok, socket}
+  @impl true
+  def handle_params(params, _uri, socket) do
+    {:noreply, assign(socket, :config, ShellPlayground.from_params(params))}
   end
 
   @impl true
@@ -36,29 +31,13 @@ defmodule FlintUIDocsWeb.ShellPlaygroundLive do
 
   def handle_event("shell_setting", _params, socket), do: {:noreply, socket}
 
-  def handle_event("shell_preset", %{"value" => id}, socket) do
-    case ShellPlayground.preset(id) do
-      nil -> {:noreply, socket}
-      config -> {:noreply, socket |> assign(:config, config) |> push_apply()}
-    end
-  end
+  def handle_event("shell_preset", %{"value" => "default"}, socket),
+    do: {:noreply, reset_config(socket)}
 
   def handle_event("shell_preset", _params, socket), do: {:noreply, socket}
 
-  def handle_event("shell_reset", _params, socket) do
-    if socket.assigns.config == ShellPlayground.defaults() do
-      {:noreply, socket}
-    else
-      {:noreply, socket |> assign(:config, ShellPlayground.defaults()) |> push_apply()}
-    end
-  end
-
-  def handle_event("shell_restore", params, socket) when is_map(params) do
-    config = ShellPlayground.from_params(params)
-    {:noreply, socket |> assign(:config, config) |> push_apply()}
-  end
-
-  def handle_event("shell_restore", _params, socket), do: {:noreply, socket}
+  def handle_event("shell_reset", _params, socket),
+    do: {:noreply, reset_config(socket)}
 
   defp options do
     Map.new(ShellPlayground.fields(), fn field ->
@@ -66,13 +45,8 @@ defmodule FlintUIDocsWeb.ShellPlaygroundLive do
     end)
   end
 
-  # The preset select also offers "Custom", shown when the config deviates
-  # from every preset. Selecting it is a no-op; the config only becomes
-  # custom by editing the controls below.
   defp preset_options do
-    ShellPlayground.presets()
-    |> Enum.map(fn %{id: id, label: label} -> %{value: id, label: label} end)
-    |> Kernel.++([%{value: "custom", label: "Custom"}])
+    [%{value: "default", label: "Default"}, %{value: "custom", label: "Custom"}]
   end
 
   defp field_for_id(id) when is_binary(id) do
@@ -89,20 +63,19 @@ defmodule FlintUIDocsWeb.ShellPlaygroundLive do
     if ShellPlayground.valid_value?(field, value) and Map.get(config, field) != value do
       socket
       |> assign(:config, Map.put(config, field, value))
-      |> push_apply()
+      |> patch_url()
     else
       socket
     end
   end
 
-  defp push_apply(socket) do
-    config = socket.assigns.config
-
-    push_event(
-      socket,
-      "shell_apply",
-      Map.new(config, fn {field, value} -> {Atom.to_string(field), value} end)
-    )
+  # The address bar always links to the current config; replace keeps the
+  # history clean while tweaking controls.
+  defp patch_url(socket) do
+    case socket.assigns.config |> ShellPlayground.to_params() |> URI.encode_query() do
+      "" -> push_patch(socket, to: ~p"/playground/shell", replace: true)
+      query -> push_patch(socket, to: "/playground/shell?#{query}", replace: true)
+    end
   end
 
   defp share_base(%URI{} = host_uri) do
@@ -119,9 +92,15 @@ defmodule FlintUIDocsWeb.ShellPlaygroundLive do
   end
 
   defp active_preset(config) do
-    Enum.find_value(ShellPlayground.presets(), fn %{id: id} ->
-      if ShellPlayground.preset(id) == config, do: id
-    end)
+    if config == ShellPlayground.defaults(), do: "default", else: "custom"
+  end
+
+  defp reset_config(socket) do
+    if socket.assigns.config == ShellPlayground.defaults() do
+      socket
+    else
+      socket |> assign(:config, ShellPlayground.defaults()) |> patch_url()
+    end
   end
 
   defp icon_alias(key), do: FlintUI.Icons.icon_name(key)
@@ -157,38 +136,7 @@ defmodule FlintUIDocsWeb.ShellPlaygroundLive do
       |> assign(:active_preset, active_preset(config))
 
     ~H"""
-    <script :type={Phoenix.LiveView.ColocatedHook} name=".ShellPlayground">
-      export default {
-        mounted() {
-          this.handleEvent("shell_apply", (config) => {
-            for (const [field, value] of Object.entries(config)) {
-              localStorage.setItem("phx:shell-" + field.replaceAll("_", "-"), value)
-            }
-          })
-
-          // URL state wins: only restore the stored settings when the URL
-          // carried no shell config of its own.
-          if (this.el.dataset.shellFromUrl === "true") return
-
-          const fields = JSON.parse(this.el.dataset.shellFields)
-          const stored = {}
-          for (const field of fields) {
-            const value = localStorage.getItem("phx:shell-" + field.replaceAll("_", "-"))
-            if (value !== null) stored[field] = value
-          }
-          if (Object.keys(stored).length > 0) this.pushEvent("shell_restore", stored)
-        }
-      }
-    </script>
-
-    <div
-      id="shell-playground"
-      phx-hook=".ShellPlayground"
-      data-shell-from-url={to_string(@from_url?)}
-      data-shell-fields={JSON.encode!(Enum.map(ShellPlayground.fields(), &Atom.to_string/1))}
-      class="fl-flex fl-flex-col"
-      style="block-size: 100dvh;"
-    >
+    <div id="shell-playground" class="fl-flex fl-flex-col fl-h-dvh">
       <div
         id="shell-preview"
         class="fl-flex-1 fl-min-h-0 fl-overflow-auto fl-bg-subtle"
@@ -341,10 +289,8 @@ defmodule FlintUIDocsWeb.ShellPlaygroundLive do
         id="shell-settings"
         side="end"
         size="lg"
-        modal={false}
         drag="none"
-        lock_scroll={false}
-        close_label="Close shell settings"
+        close_label="Close Settings"
       >
         <:title>Shell settings</:title>
         <:description>Compose the preview shell from props alone.</:description>
@@ -359,7 +305,7 @@ defmodule FlintUIDocsWeb.ShellPlaygroundLive do
                 name="preset"
                 aria-label="Layout preset"
                 size="sm"
-                value={@active_preset || "custom"}
+                value={@active_preset}
                 options={@preset_options}
                 on_change="shell_preset"
               />

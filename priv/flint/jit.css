@@ -167,7 +167,10 @@
   .fl-gap-sm { gap: var(--fl-spacing-sm) }
   .fl-w-4 { inline-size: calc(var(--fl-spacing) * 4) }
   .fl-w-full { inline-size: 100% }
-  .fl-max-w-screen { max-inline-size: 100vw }
+  .fl-w-svw { inline-size: 100svw }
+  .fl-h-screen { block-size: 100vh }
+  .fl-h-dvh { block-size: 100dvh }
+  .fl-max-w-lvw { max-inline-size: 100lvw }
   .fl-max-w-sm { max-inline-size: var(--fl-container-sm) }
   .fl-min-h-0 { min-block-size: 0 }
   .fl-size-sm { inline-size: var(--fl-spacing-sm); block-size: var(--fl-spacing-sm) }

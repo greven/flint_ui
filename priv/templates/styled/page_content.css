@@ -1,9 +1,11 @@
 @layer components {
     /* Page content. Inputs: `--fl-page-content-padding-block`, `-gap`;
      * `--fl-flow` shares the region's gap with rhythm-following descendants such as prose.
-     * Inline padding comes from the ancestor: the shell's main gutter or a container. */
+     * Padding comes from the ancestor: a shell main pads the content region on all
+     * four sides and direct page regions defer to it; standalone, the block padding
+     * falls back to `--fl-spacing-lg` and inline padding to the shell's main gutter
+     * or a container. */
     [data-element="page_content"][data-page_content] {
-        --fl-page-content-padding-block: var(--fl-spacing-lg);
         --fl-page-content-gap: var(--fl-spacing-xl);
         --fl-flow: var(--fl-page-content-gap);
 
@@ -15,9 +17,16 @@
         inline-size: 100%;
         min-block-size: 0;
         min-inline-size: 0;
-        padding-block: var(--fl-page-content-padding-block);
+        padding-block: var(--fl-page-content-padding-block, var(--fl-spacing-lg));
         color: var(--fl-color-text);
         font-family: var(--fl-font-sans);
+    }
+
+    /* A direct region of a shell main defers its block padding: main owns the
+     * content padding on all four sides. Nested or standalone regions keep the
+     * fallback. */
+    [data-part="main"] > [data-element="page_content"][data-page_content] {
+        --fl-page-content-padding-block: 0px;
     }
 
     /* flint:blocks */

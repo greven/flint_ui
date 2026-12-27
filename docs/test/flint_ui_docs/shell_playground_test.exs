@@ -28,86 +28,30 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
     end
   end
 
-  describe "presets" do
-    test "every preset is a complete, valid config" do
-      for %{id: id} <- ShellPlayground.presets() do
-        config = ShellPlayground.preset(id)
-
-        assert Map.keys(config) |> Enum.sort() == Enum.sort(ShellPlayground.fields())
-
-        for field <- ShellPlayground.fields() do
-          assert ShellPlayground.valid_value?(field, Map.fetch!(config, field))
-        end
-      end
-    end
-
-    test "unknown preset returns nil" do
-      assert ShellPlayground.preset("nope") == nil
-      assert ShellPlayground.preset(nil) == nil
-    end
-
-    test "the named presets cover the matrix rows they advertise" do
-      docs = ShellPlayground.preset("docs")
-      assert docs.layout == "page"
-      assert docs.rails == "sidebar"
-      assert docs.sidebar_position == "start"
-      assert docs.measure == "bleed"
-      assert docs.sticky_header == "true"
-
-      dashboard = ShellPlayground.preset("dashboard")
-      assert dashboard.layout == "app"
-      assert dashboard.rails == "both"
-      assert dashboard.measure == "fluid"
-
-      marketing = ShellPlayground.preset("marketing")
-      assert marketing.rails == "none"
-      assert marketing.external_bar == "true"
-      assert marketing.measure == "inset-main"
-
-      inbox = ShellPlayground.preset("inbox")
-      assert inbox.layout == "app"
-      assert inbox.rails == "sidebar"
-      assert inbox.sidebar_position == "end"
-      assert inbox.collapse == "always"
-    end
-  end
-
   describe "from_params and to_params" do
-    test "round-trips the defaults" do
+    test "round-trips the defaults through a clean param set" do
       config = ShellPlayground.defaults()
+      assert ShellPlayground.to_params(config) == %{}
       assert config |> ShellPlayground.to_params() |> ShellPlayground.from_params() == config
     end
 
-    test "round-trips every preset through its preset param" do
-      for %{id: id} <- ShellPlayground.presets() do
-        config = ShellPlayground.preset(id)
-        assert ShellPlayground.to_params(config) == %{"preset" => id}
-        assert ShellPlayground.from_params(%{"preset" => id}) == config
-      end
-    end
-
-    test "round-trips a customized config through full field params" do
+    test "encodes only the fields that differ from the defaults" do
       config = %{ShellPlayground.defaults() | layout: "app", gap: "lg", footer: "true"}
       params = ShellPlayground.to_params(config)
 
-      refute Map.has_key?(params, "preset")
+      assert params == %{"layout" => "app", "gap" => "lg", "footer" => "true"}
       assert ShellPlayground.from_params(params) == config
     end
 
-    test "applies field overrides over a preset base" do
-      config =
-        ShellPlayground.from_params(%{
-          "preset" => "docs",
-          "gap" => "lg",
-          "collapse" => "never"
-        })
+    test "applies field params over the defaults" do
+      config = ShellPlayground.from_params(%{"gap" => "lg", "collapse" => "never"})
 
-      assert config.measure == "bleed"
       assert config.gap == "lg"
       assert config.collapse == "never"
+      assert config.layout == "page"
     end
 
-    test "ignores invalid values and unknown presets" do
+    test "ignores invalid values and unknown keys" do
       assert ShellPlayground.from_params(%{"preset" => "nope", "layout" => "grid"}) ==
                ShellPlayground.defaults()
 
@@ -385,14 +329,12 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
       assert snippet =~ "<:footer>"
     end
 
-    test "every preset produces a snippet" do
-      for %{id: id} <- ShellPlayground.presets() do
-        snippet = ShellPlayground.snippet(ShellPlayground.preset(id))
-        assert snippet =~ "<.shell"
-        assert snippet =~ "</.shell>"
-        assert snippet =~ "<.page_header"
-        assert snippet =~ "<.page_content>"
-      end
+    test "the default config produces a snippet" do
+      snippet = ShellPlayground.snippet(ShellPlayground.defaults())
+      assert snippet =~ "<.shell"
+      assert snippet =~ "</.shell>"
+      assert snippet =~ "<.page_header"
+      assert snippet =~ "<.page_content>"
     end
   end
 end

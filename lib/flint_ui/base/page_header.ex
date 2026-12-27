@@ -27,14 +27,16 @@ defmodule FlintUI.Base.PageHeader do
 
   ## Page padding
 
-  The header owns block rhythm only: `--fl-page-header-padding-block` pads
-  above and below the title row. Inline padding comes from the ancestor, so
-  render the header as a sibling of `page_content` inside the shell's `main`
-  and the title stays flush with the content without either component padding
-  inline. Inside a shell the `main` region pads with the responsive
-  `--fl-gutter`; set `--fl-shell-main-padding-inline: 0` on the shell when a
-  `container` inside `main` supplies the inline padding instead, so the gutter
-  is not applied twice.
+  The header owns its block rhythm: `--fl-page-header-padding-block` pads
+  above and below the title row as part of the bar's own anatomy, inside the
+  padding `main` gives the content region. Inline padding comes from the
+  ancestor, so render the header as a sibling of `page_content` inside the
+  shell's `main` and the title stays flush with the content without either
+  component padding inline. Inside a shell the `main` region pads all four
+  sides with the responsive `--fl-gutter`; set
+  `--fl-shell-main-padding-inline: 0` on the shell when a `container` inside
+  `main` supplies the inline padding instead, so the gutter is not applied
+  twice.
 
   ## Title Level
 

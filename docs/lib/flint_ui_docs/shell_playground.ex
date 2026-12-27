@@ -3,15 +3,14 @@ defmodule FlintUIDocs.ShellPlayground do
   The pure composition layer behind the shell playground.
 
   Maps a playground config (a flat map of string values, so it round-trips
-  through query params and localStorage) to the props of the styled `shell`,
-  `header`, and the chrome around them, and renders the config back as a
-  copy-pasteable HEEx snippet. Every row of the variation matrix in
-  `design/shell-playground.md` must be expressible here with props alone; a
-  row that cannot be expressed is a component gap.
+  through query params) to the props of the styled `shell`, `header`, and the
+  chrome around them, and renders the config back as a copy-pasteable HEEx
+  snippet. Every row of the variation matrix must be expressible here with
+  props alone; a row that cannot be expressed is a component gap.
   """
 
   # The config fields, in display and encoding order. Values are strings so a
-  # config survives query params and localStorage unchanged.
+  # config survives query params unchanged.
   @fields [
     layout: ~w(page app),
     measure: ~w(fluid bleed inset-body inset-main),
@@ -120,52 +119,9 @@ defmodule FlintUIDocs.ShellPlayground do
     sticky_header: @on_off
   }
 
-  @presets [
-    %{id: "docs", label: "Docs"},
-    %{id: "dashboard", label: "Dashboard"},
-    %{id: "marketing", label: "Marketing"},
-    %{id: "inbox", label: "Inbox"}
-  ]
-
-  @preset_overrides %{
-    "docs" => %{
-      measure: "bleed",
-      rails: "sidebar",
-      sidebar_position: "start",
-      sticky_header: "true"
-    },
-    "dashboard" => %{
-      layout: "app",
-      rails: "both",
-      sidebar_position: "start",
-      gap: "sm"
-    },
-    "marketing" => %{
-      rails: "none",
-      header: "false",
-      external_bar: "true",
-      measure: "inset-main",
-      sticky_header: "true"
-    },
-    "inbox" => %{
-      layout: "app",
-      rails: "sidebar",
-      sidebar_position: "end",
-      collapse: "always"
-    }
-  }
-
-  @preset_configs Map.new(@preset_overrides, fn {id, overrides} ->
-                    {id, Map.merge(@defaults, overrides)}
-                  end)
-
   def defaults, do: @defaults
   def fields, do: @field_keys
   def values(field), do: Map.get(@values, field)
-  def presets, do: @presets
-
-  def preset(id) when is_binary(id), do: Map.get(@preset_configs, id)
-  def preset(_id), do: nil
 
   def valid_value?(field, value) when is_atom(field) and is_binary(value),
     do: value in Map.get(@values, field, [])
@@ -180,15 +136,13 @@ defmodule FlintUIDocs.ShellPlayground do
   end
 
   @doc """
-  Builds a config from query params or stored settings.
+  Builds a config from query params.
 
-  A `preset` param selects the base config; any other valid field params
-  override it. Invalid values are ignored.
+  Valid field params override the defaults; invalid values and unknown keys
+  are ignored.
   """
-  def from_params(params, base \\ nil) when is_map(params) do
-    base = base || preset(params["preset"]) || @defaults
-
-    Enum.reduce(@field_keys, base, fn field, acc ->
+  def from_params(params) when is_map(params) do
+    Enum.reduce(@field_keys, @defaults, fn field, acc ->
       value = Map.get(params, Atom.to_string(field))
       if valid_value?(field, value), do: Map.put(acc, field, value), else: acc
     end)
@@ -197,14 +151,13 @@ defmodule FlintUIDocs.ShellPlayground do
   @doc """
   Encodes a config as query params.
 
-  An exact preset match encodes as just `preset=<id>`; anything else encodes
-  every field, so the URL always round-trips through `from_params/2`.
+  Only the fields that differ from the defaults are encoded, so the default
+  config is a clean URL and every URL round-trips through `from_params/1`.
   """
   def to_params(config) do
-    case Enum.find(@presets, fn %{id: id} -> @preset_configs[id] == config end) do
-      nil -> Map.new(@field_keys, &{Atom.to_string(&1), Map.fetch!(config, &1)})
-      %{id: id} -> %{"preset" => id}
-    end
+    @field_keys
+    |> Enum.reject(&(Map.fetch!(config, &1) == Map.fetch!(@defaults, &1)))
+    |> Map.new(&{Atom.to_string(&1), Map.fetch!(config, &1)})
   end
 
   @doc """

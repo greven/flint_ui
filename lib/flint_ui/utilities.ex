@@ -15,8 +15,9 @@ defmodule FlintUI.Utilities do
 
   Utilities support breakpoint and state variants such as `md:fl-flex`,
   `hover:fl-bg-primary`, and `data-collapsed:fl-hidden`. Sizing utilities also
-  accept fixed fractions (`fl-w-1/2`) and the `screen` values
-  (`fl-max-w-screen`). Arbitrary values are not supported; override a token
+  accept fixed fractions (`fl-w-1/2`) and viewport values (`fl-h-screen`,
+  `fl-h-dvh`, `fl-w-svw`, `fl-max-w-lvw`, etc.). Arbitrary values are not
+  supported; override a token
   with a custom property or add a class in your own `@layer utilities` when the
   catalogue is not enough.
 
@@ -828,6 +829,8 @@ defmodule FlintUI.Utilities do
     Widths, heights, min/max constraints, square sizes, and aspect ratios.
     Sizing accepts keywords, fixed fractions, the container width scale, and a
     numeric scale where `fl-w-4` means four times `--fl-spacing`.
+    Viewport keywords: `screen` (100vw/vh), `dvw`/`dvh` (dynamic),
+    `svw`/`svh` (small), `lvw`/`lvh` (large).
     """)
   end
 
@@ -836,6 +839,9 @@ defmodule FlintUI.Utilities do
       {"auto", "auto"},
       {"full", "100%"},
       {"screen", "100vw"},
+      {"dvw", "100dvw"},
+      {"svw", "100svw"},
+      {"lvw", "100lvw"},
       {"min", "min-content"},
       {"max", "max-content"},
       {"fit", "fit-content"}
@@ -845,6 +851,9 @@ defmodule FlintUI.Utilities do
       {"auto", "auto"},
       {"full", "100%"},
       {"screen", "100vh"},
+      {"dvh", "100dvh"},
+      {"svh", "100svh"},
+      {"lvh", "100lvh"},
       {"min", "min-content"},
       {"max", "max-content"},
       {"fit", "fit-content"}
@@ -868,6 +877,9 @@ defmodule FlintUI.Utilities do
           [
             {"full", "100%"},
             {"screen", "100vw"},
+            {"dvw", "100dvw"},
+            {"svw", "100svw"},
+            {"lvw", "100lvw"},
             {"min", "min-content"},
             {"max", "max-content"},
             {"fit", "fit-content"}
@@ -882,6 +894,9 @@ defmodule FlintUI.Utilities do
             {"none", "none"},
             {"full", "100%"},
             {"screen", "100vw"},
+            {"dvw", "100dvw"},
+            {"svw", "100svw"},
+            {"lvw", "100lvw"},
             {"min", "min-content"},
             {"max", "max-content"},
             {"fit", "fit-content"},
@@ -916,6 +931,9 @@ defmodule FlintUI.Utilities do
           [
             {"full", "100%"},
             {"screen", "100vh"},
+            {"dvh", "100dvh"},
+            {"svh", "100svh"},
+            {"lvh", "100lvh"},
             {"min", "min-content"},
             {"max", "max-content"},
             {"fit", "fit-content"}
@@ -930,6 +948,9 @@ defmodule FlintUI.Utilities do
             {"none", "none"},
             {"full", "100%"},
             {"screen", "100vh"},
+            {"dvh", "100dvh"},
+            {"svh", "100svh"},
+            {"lvh", "100lvh"},
             {"min", "min-content"},
             {"max", "max-content"},
             {"fit", "fit-content"}

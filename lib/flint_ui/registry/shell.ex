@@ -237,6 +237,15 @@ defmodule FlintUI.Registry.Shell do
             on the shell to override the gutter for the main region alone."
         ),
         Var.new(
+          name: "--fl-shell-main-padding-block",
+          default: "var(--fl-gutter, 0px)",
+          doc: "The block padding of the main content, so the content region is padded on all
+            four sides and raw content in main is inset too. It reads the same responsive
+            `--fl-gutter` as the inline padding, keeping all sides consistent at every
+            breakpoint. A direct `page_content` region defers its own block padding to
+            main; set this to `0px` to take the block padding back from main."
+        ),
+        Var.new(
           name: "--fl-shell-footer-padding-inline",
           default: "var(--fl-gutter, var(--fl-shell-padding))",
           doc:
