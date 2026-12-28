@@ -31,7 +31,6 @@
     [data-element="known_date"][data-known_date] [data-part="field_label"] {
         font-size: var(--fl-field-text-size, var(--fl-font-size-sm));
         font-weight: var(--fl-font-weight-medium);
-        line-height: 1;
         white-space: nowrap;
     }
 

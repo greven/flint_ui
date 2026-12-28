@@ -143,10 +143,11 @@ defmodule FlintUI.Base.HeaderTest do
     assert List.first(parts) == "toggle"
   end
 
-  test "omits the toggle and hook when there is no nav or mobile panel" do
+  test "omits the toggle, nav region, and hook when there is no nav or mobile panel" do
     document = render(&TestComponent.bare/1)
 
     assert TestDOM.empty?(document, ~s([data-part="toggle"]))
+    assert TestDOM.empty?(document, ~s([data-part="nav"]))
     assert TestDOM.attr(document, ~s([data-element="header"]), "phx-hook") == nil
   end
 

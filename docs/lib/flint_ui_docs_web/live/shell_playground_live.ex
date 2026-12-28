@@ -30,6 +30,12 @@ defmodule FlintUIDocsWeb.ShellLive do
     end
   end
 
+  # The rails checkbox group submits both rail selections as one list, plus
+  # the empty entry from its hidden mirror input.
+  def handle_event("shell_setting", %{"rails" => values}, socket) when is_list(values) do
+    {:noreply, put_setting(socket, :rails, ShellPlayground.rails_from_selection(values))}
+  end
+
   # Radio rows and switch rows push through their form; the channel decodes
   # `_target` into the keyspace list, so a flat field name arrives as `[name]`.
   def handle_event("shell_setting", %{"_target" => [name]} = params, socket)
@@ -106,8 +112,12 @@ defmodule FlintUIDocsWeb.ShellLive do
     end
   end
 
+  # The theme and scheme only re-skin the preview, so they never turn the preset Custom.
   defp active_preset(config) do
-    if config == ShellPlayground.defaults(), do: "default", else: "custom"
+    if Map.drop(config, [:theme, :scheme]) ==
+         Map.drop(ShellPlayground.defaults(), [:theme, :scheme]),
+       do: "default",
+       else: "custom"
   end
 
   defp reset_config(socket) do
@@ -128,30 +138,148 @@ defmodule FlintUIDocsWeb.ShellLive do
       assigns
       |> assign(:props, ShellPlayground.shell_props(config))
       |> assign(:snippet, ShellPlayground.snippet(config))
+      |> assign(:stats, ShellPlayground.stats())
+      |> assign(:theme_props, ShellPlayground.theme_props(config))
       |> assign(:share_url, share_url(config, assigns.share_base))
       |> assign(:active_preset, active_preset(config))
 
     ~H"""
-    <div id="shell-playground" class="fl-flex fl-flex-col fl-h-dvh">
+    <script :type={Phoenix.LiveView.ColocatedHook} name=".ShellPlayground">
+      export default {
+        mounted() {
+          this.controller = new AbortController()
+          const root = document.documentElement
+          this.previousInline = root.style.cssText
+
+          const defaults = this.themeData().defaults
+          const storedAttr = (key, fallback) => {
+            const stored = localStorage.getItem(key)
+            return stored && stored !== fallback ? stored : null
+          }
+          this.previousAttrs = [
+            ["data-theme", storedAttr("phx:preset", defaults.theme)],
+            ["data-color-scheme", storedAttr("phx:scheme", defaults.scheme)],
+            ["data-palette", storedAttr("phx:palette", defaults.palette)],
+            ["data-icon-set", storedAttr("phx:icon-set", defaults.icon_set)],
+          ]
+          this.applyTheme()
+
+          window.addEventListener(
+            "keydown",
+            (event) => {
+              const target = event.target
+              if (
+                target instanceof HTMLElement &&
+                (target.isContentEditable ||
+                  ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+              ) {
+                return
+              }
+
+              if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.repeat) {
+                return
+              }
+
+              const key = event.key.toLowerCase()
+
+              if (key === "d") {
+                event.preventDefault()
+                const current =
+                  document.querySelector("#shell-playground")?.getAttribute("data-color-scheme") ||
+                  "system"
+                const resolved =
+                  current === "system"
+                    ? window.matchMedia("(prefers-color-scheme: dark)").matches
+                      ? "dark"
+                      : "light"
+                    : current
+                this.pushEvent("shell_setting", {
+                  id: "shell-scheme",
+                  value: resolved === "dark" ? "light" : "dark",
+                })
+              } else if (key === "s") {
+                event.preventDefault()
+                document.querySelector("#shell-settings-trigger")?.click()
+              }
+            },
+            { signal: this.controller.signal },
+          )
+        },
+        updated() {
+          this.applyTheme()
+        },
+        destroyed() {
+          this.controller.abort()
+          const root = document.documentElement
+          root.style.cssText = this.previousInline
+          for (const [attr, value] of this.previousAttrs) {
+            if (value === null) {
+              root.removeAttribute(attr)
+            } else {
+              root.setAttribute(attr, value)
+            }
+          }
+        },
+        applyTheme() {
+          const theme = this.el.getAttribute("data-playground-theme") || "default"
+          if (theme === this.appliedTheme) return
+          this.appliedTheme = theme
+          const data = this.themeData()
+          const settings = { ...(data.themePresets[theme] || data.themePresets.default) }
+          // The playground scopes its own scheme control to its root element,
+          // so leave the page's scheme and icon set untouched.
+          const root = document.documentElement
+          settings.scheme = root.getAttribute("data-color-scheme") || settings.scheme
+          settings.icon_set = root.getAttribute("data-icon-set") || settings.icon_set
+          window.dispatchEvent(new CustomEvent("phx:preview-theme", { detail: settings }))
+        },
+        themeData() {
+          return JSON.parse(document.getElementById("flint-theme-data").textContent)
+        },
+      }
+    </script>
+    <div
+      id="shell-playground"
+      phx-hook=".ShellPlayground"
+      class="fl-flex fl-flex-col fl-h-dvh"
+      data-playground-theme={if @config.theme == "default", do: nil, else: @config.theme}
+      data-color-scheme={@config.scheme}
+    >
       <div
         id="shell-preview"
-        class="fl-flex-1 fl-min-h-0 fl-overflow-auto fl-bg-subtle"
+        class="fl-flex-1 fl-min-h-0 fl-overflow-auto fl-bg-default"
       >
         <div class="fl-flex fl-flex-col fl-min-h-full">
+          <%!-- With an external bar the banner stays the topmost chrome. --%>
+          <%= if @props.banner_above? do %>
+            <.playground_banner />
+          <% end %>
+
           <%= if @props.external_bar? do %>
             <.header
               id="playground-bar"
               sticky={@props.header.sticky?}
               container={@props.header.container}
-              surface="solid"
+              surface={@props.header.surface}
               outline={@props.shell.outline}
+              style={
+                @props.header.bar_padding_inline &&
+                  "--fl-header-padding-inline: #{@props.header.bar_padding_inline}"
+              }
             >
               <:brand>
                 <DocsComponents.brand_mock />
               </:brand>
 
               <:actions>
-                <.button size="sm" variant="surface">Share</.button>
+                <.button
+                  size="sm"
+                  variant="surface"
+                  depth={@theme_props.button_depth}
+                  uppercase={@theme_props.button_uppercase}
+                >
+                  Share
+                </.button>
               </:actions>
             </.header>
           <% end %>
@@ -166,6 +294,12 @@ defmodule FlintUIDocsWeb.ShellLive do
             surface={@props.shell.surface}
             sidebar_surface={@props.shell.sidebar_surface}
             aside_surface={@props.shell.aside_surface}
+            footer_surface={@props.shell.footer_surface}
+            footer_position={@props.shell.footer_position}
+            style={
+              @props.shell.footer_padding_inline &&
+                "--fl-shell-footer-padding-inline: #{@props.shell.footer_padding_inline}"
+            }
             inset={@props.shell.inset}
             dividers={@props.shell.dividers}
             outline={@props.shell.outline}
@@ -174,16 +308,14 @@ defmodule FlintUIDocsWeb.ShellLive do
             class={@props.shell_class}
           >
             <:banner :if={@props.slots.banner?}>
-              <.alert intent="info" title="Scheduled maintenance">
-                The playground is read-only on Sunday.
-              </.alert>
+              <.playground_banner />
             </:banner>
 
             <:header :if={@props.slots.header?} class={@props.header_slot_class}>
               <.header
                 sticky={false}
                 container={@props.header.container}
-                surface="solid"
+                surface={@props.header.surface}
                 outline={@props.shell.outline}
               >
                 <:brand>
@@ -193,19 +325,28 @@ defmodule FlintUIDocsWeb.ShellLive do
                     aria-label="Open navigation"
                     square
                     size="sm"
+                    variant={@theme_props.button_variant}
+                    depth={@theme_props.button_depth}
                     class={@props.toggle_class}
                     data-drawer-toggle="playground-shell-sidebar"
                   />
                   <DocsComponents.brand_mock />
                 </:brand>
                 <:actions>
-                  <.button size="sm" variant="surface">Share</.button>
+                  <.button
+                    size="sm"
+                    variant="surface"
+                    depth={@theme_props.button_depth}
+                    uppercase={@theme_props.button_uppercase}
+                  >
+                    Share
+                  </.button>
                 </:actions>
               </.header>
             </:header>
 
             <:sidebar :if={@props.slots.sidebar?}>
-              <.navlist label="Main" class="fl-p-md">
+              <.navlist label="Main">
                 <.navlist_item active>Overview</.navlist_item>
                 <.navlist_item>Reports</.navlist_item>
                 <.navlist_item>Settings</.navlist_item>
@@ -213,8 +354,8 @@ defmodule FlintUIDocsWeb.ShellLive do
             </:sidebar>
 
             <:aside :if={@props.slots.aside?}>
-              <.stack gap="md" class="fl-p-md">
-                <.card>
+              <.stack gap="md">
+                <.card variant={@theme_props.card_variant} depth={@theme_props.card_depth}>
                   <:title>Details</:title>
                   <:description>Supplementary content.</:description>
                 </.card>
@@ -222,7 +363,7 @@ defmodule FlintUIDocsWeb.ShellLive do
             </:aside>
 
             <:footer :if={@props.slots.footer?}>
-              <.text size="sm" color="muted" class="fl-p-md">© 2025 Acme Inc</.text>
+              <.text size="sm" color="muted">© 2025 Box Inc.</.text>
             </:footer>
 
             <.page_header
@@ -231,15 +372,43 @@ defmodule FlintUIDocsWeb.ShellLive do
               description_class="-fl-mt-xs fl-text-sm"
             >
               <:actions>
-                <.button size="sm" variant="solid" color="primary">New report</.button>
+                <.button
+                  size="sm"
+                  variant="solid"
+                  icon="lucide-plus"
+                  depth={@theme_props.button_depth}
+                  uppercase={@theme_props.button_uppercase}
+                >
+                  New Order
+                </.button>
               </:actions>
             </.page_header>
 
-            <.page_content>
+            <.page_content class="fl-mt-md">
               <div class="fl-grid">
-                <.card :for={i <- 1..3}>
-                  <:title>Card {i}</:title>
-                  <:description>Demo content for the main region.</:description>
+                <.card
+                  :for={stat <- @stats}
+                  variant={@theme_props.card_variant}
+                  depth={@theme_props.card_depth}
+                >
+                  <div class="fl-stack fl-gap-md">
+                    <.icon
+                      name={stat.icon}
+                      variant="subtle"
+                      shape="circle"
+                      color="primary"
+                      size="lg"
+                    />
+                    <div class="fl-stack fl-gap-xs">
+                      <span class="fl-text-xs fl-font-medium fl-text-muted fl-uppercase">
+                        {stat.label}
+                      </span>
+                      <div class="fl-cluster fl-items-center fl-gap-sm">
+                        <span class="fl-text-2xl fl-font-medium">{stat.value}</span>
+                        <.badge color={stat.color} size="sm">{stat.delta}</.badge>
+                      </div>
+                    </div>
+                  </div>
                 </.card>
               </div>
             </.page_content>
@@ -248,7 +417,10 @@ defmodule FlintUIDocsWeb.ShellLive do
       </div>
 
       <%!-- Floating Controls --%>
-      <div class="fl-fixed fl-bottom-0 fl-inset-x-0 fl-z-30 fl-flex fl-justify-center fl-p-md fl-pointer-events-none">
+      <div
+        class="fl-fixed fl-inset-x-0 fl-z-30 fl-flex fl-justify-center fl-p-md fl-pointer-events-none"
+        style="bottom: 12px;"
+      >
         <.group
           id="shell-floating-bar"
           surface="solid"
@@ -289,14 +461,14 @@ defmodule FlintUIDocsWeb.ShellLive do
       <.drawer
         id="shell-settings"
         side="end"
-        size="lg"
+        size="md"
         drag="none"
         close_label="Close Settings"
       >
         <:title>Shell Playground Settings</:title>
         <:description>Compose the preview shell from attributes.</:description>
 
-        <div class="fl-flex fl-flex-col fl-gap-lg">
+        <div class="fl-flex fl-flex-col fl-gap-xl">
           <div class="fl-flex fl-flex-col fl-gap-lg">
             <span class="fl-text-xs fl-font-medium fl-text-default">Preset</span>
 
@@ -309,6 +481,30 @@ defmodule FlintUIDocsWeb.ShellLive do
                 value={@active_preset}
                 options={@preset_options}
                 on_change="shell_preset"
+              />
+            </.setting_row>
+
+            <.setting_row field="shell-theme" label="Theme" label_for="shell-theme-combobox">
+              <.select
+                id="shell-theme"
+                name="theme"
+                aria-label="Theme"
+                size="sm"
+                value={@config.theme}
+                options={@opts.theme}
+                on_change="shell_setting"
+              />
+            </.setting_row>
+
+            <.setting_row field="shell-scheme" label="Scheme" label_for="shell-scheme-combobox">
+              <.select
+                id="shell-scheme"
+                name="scheme"
+                aria-label="Color scheme"
+                size="sm"
+                value={@config.scheme}
+                options={@opts.scheme}
+                on_change="shell_setting"
               />
             </.setting_row>
           </div>
@@ -356,16 +552,20 @@ defmodule FlintUIDocsWeb.ShellLive do
           <div class="fl-flex fl-flex-col fl-gap-lg">
             <span class="fl-text-xs fl-font-medium fl-text-default">Regions</span>
 
-            <.setting_row field="shell-rails" label="Rails" label_for="shell-rails-combobox">
-              <.select
-                id="shell-rails"
-                name="rails"
-                aria-label="Rails"
-                size="sm"
-                value={@config.rails}
-                options={@opts.rails}
-                on_change="shell_setting"
-              />
+            <.setting_row field="shell-rails" label="Rails">
+              <form id="shell-rails-form" phx-change="shell_setting">
+                <.checkbox_group
+                  id="shell-rails"
+                  name="rails"
+                  value={ShellPlayground.rails_selection(@config)}
+                  orientation="horizontal"
+                  size="sm"
+                  aria-label="Rails"
+                >
+                  <:checkbox value="sidebar" label="Sidebar" />
+                  <:checkbox value="aside" label="Aside" />
+                </.checkbox_group>
+              </form>
             </.setting_row>
 
             <.setting_radio
@@ -422,7 +622,7 @@ defmodule FlintUIDocsWeb.ShellLive do
           <div class="fl-flex fl-flex-col fl-gap-lg">
             <span class="fl-text-xs fl-font-medium fl-text-default">Surfaces</span>
 
-            <.setting_row field="shell-surface" label="Surface" label_for="shell-surface-combobox">
+            <.setting_row field="shell-surface" label="Background" label_for="shell-surface-combobox">
               <.select
                 id="shell-surface"
                 name="surface"
@@ -434,13 +634,37 @@ defmodule FlintUIDocsWeb.ShellLive do
               />
             </.setting_row>
 
-            <.setting_radio
+            <.setting_row
+              field="shell-header-surface"
+              label="Header"
+              label_for="shell-header-surface-combobox"
+            >
+              <.select
+                id="shell-header-surface"
+                name="header_surface"
+                aria-label="Header surface"
+                size="sm"
+                value={@config.header_surface}
+                options={@opts.header_surface}
+                on_change="shell_setting"
+              />
+            </.setting_row>
+
+            <.setting_row
               field="shell-sidebar-surface"
               label="Sidebar"
-              name="sidebar_surface"
-              value={@config.sidebar_surface}
-              options={@opts.sidebar_surface}
-            />
+              label_for="shell-sidebar-surface-combobox"
+            >
+              <.select
+                id="shell-sidebar-surface"
+                name="sidebar_surface"
+                aria-label="Sidebar surface"
+                size="sm"
+                value={@config.sidebar_surface}
+                options={@opts.sidebar_surface}
+                on_change="shell_setting"
+              />
+            </.setting_row>
 
             <.setting_row
               field="shell-aside-surface"
@@ -454,6 +678,22 @@ defmodule FlintUIDocsWeb.ShellLive do
                 size="sm"
                 value={@config.aside_surface}
                 options={@opts.aside_surface}
+                on_change="shell_setting"
+              />
+            </.setting_row>
+
+            <.setting_row
+              field="shell-footer-surface"
+              label="Footer"
+              label_for="shell-footer-surface-combobox"
+            >
+              <.select
+                id="shell-footer-surface"
+                name="footer_surface"
+                aria-label="Footer surface"
+                size="sm"
+                value={@config.footer_surface}
+                options={@opts.footer_surface}
                 on_change="shell_setting"
               />
             </.setting_row>
@@ -478,37 +718,40 @@ defmodule FlintUIDocsWeb.ShellLive do
           <div class="fl-flex fl-flex-col fl-gap-lg">
             <span class="fl-text-xs fl-font-medium fl-text-default">Chrome</span>
 
-            <.setting_switch
-              field="shell-banner"
-              label="Banner"
-              name="banner"
-              checked={@config.banner == "true"}
-            />
+            <.setting_row field="shell-header" label="Header">
+              <form id="shell-header-form" phx-change="shell_setting">
+                <.radio_group
+                  id="shell-header"
+                  name="header"
+                  value={@config.header}
+                  orientation="horizontal"
+                  size="sm"
+                  aria-label="Header"
+                >
+                  <:radio :for={option <- @opts.header} value={option.value} label={option.label} />
+                </.radio_group>
+              </form>
+            </.setting_row>
 
-            <.setting_switch
-              field="shell-header"
-              label="Header"
-              name="header"
-              checked={@config.header == "true"}
-            />
-
-            <.setting_switch
-              field="shell-external-bar"
-              label="Ext. bar"
-              name="external_bar"
-              checked={@config.external_bar == "true"}
-            />
-
-            <.setting_switch
+            <.setting_radio
               field="shell-footer"
               label="Footer"
               name="footer"
-              checked={@config.footer == "true"}
+              value={@config.footer}
+              options={@opts.footer}
+            />
+
+            <.setting_radio
+              field="shell-banner"
+              label="Banner"
+              name="banner"
+              value={@config.banner}
+              options={@opts.banner}
             />
 
             <.setting_switch
               field="shell-sticky-header"
-              label="Sticky"
+              label="Sticky Header"
               name="sticky_header"
               checked={@config.sticky_header == "true"}
             />
@@ -555,9 +798,10 @@ defmodule FlintUIDocsWeb.ShellLive do
         />
 
         <div class="fl-stack fl-gap-sm fl-mt-md">
-          <.label for="shell-snippet" size="sm" class="fl-text-toned">HEEx</.label>
+          <span id="shell-snippet-label" class="fl-text-xs fl-font-medium fl-text-toned">HEEx</span>
           <pre
             id="shell-snippet"
+            aria-labelledby="shell-snippet-label"
             class="fl-text-xs fl-font-mono fl-overflow-auto fl-rounded-md fl-border fl-border-default fl-bg-subtle fl-p-md"
           >{@snippet}</pre>
         </div>
@@ -583,6 +827,25 @@ defmodule FlintUIDocsWeb.ShellLive do
     """
   end
 
+  # The announcement banner
+  defp playground_banner(assigns) do
+    ~H"""
+    <.alert
+      intent="info"
+      show_icon={false}
+      color="teal"
+      spacing="sm"
+      shadow={false}
+      class="fl-rounded-none"
+    >
+      <div class="fl-flex fl-items-center fl-gap-md">
+        <.icon name="lucide-megaphone" />
+        <span>The playground is read-only next Sunday on the 1st of April.</span>
+      </div>
+    </.alert>
+    """
+  end
+
   attr :field, :string, required: true
   attr :label, :string, required: true
   attr :label_for, :string, default: nil
@@ -592,11 +855,15 @@ defmodule FlintUIDocsWeb.ShellLive do
     ~H"""
     <div
       class="fl-grid fl-items-center fl-gap-lg"
-      style="grid-template-columns: 5rem minmax(0, 1fr);"
+      style="grid-template-columns: 7rem minmax(0, 1fr);"
     >
-      <.label for={@label_for} size="sm" class="fl-text-toned">
-        {@label}
-      </.label>
+      <%= if @label_for do %>
+        <.label for={@label_for} size="sm" class="fl-text-toned">
+          {@label}
+        </.label>
+      <% else %>
+        <span class="fl-text-xs fl-font-medium fl-text-toned">{@label}</span>
+      <% end %>
       {render_slot(@inner_block)}
     </div>
     """
@@ -639,7 +906,7 @@ defmodule FlintUIDocsWeb.ShellLive do
   defp setting_switch(assigns) do
     ~H"""
     <.setting_row field={@field} label={@label} label_for={@field}>
-      <form id={"#{@field}-form"} phx-change={@event} class="fl-flex fl-justify-end">
+      <form id={"#{@field}-form"} phx-change={@event} class="fl-flex fl-justify-start">
         <.switch id={@field} name={@name} checked={@checked} size="sm" />
       </form>
     </.setting_row>

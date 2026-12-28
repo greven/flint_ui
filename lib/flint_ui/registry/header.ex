@@ -194,8 +194,13 @@ defmodule FlintUI.Registry.Header do
           "2xl" => "max-width: 95.999rem"
         },
         rules: [
+          # Only a header with a panel reserves the toggle track; without one
+          # the base template keeps the actions flush with the end edge.
           %{
-            selector: ~s([{marker}][data-collapse="{value}"] > [data-part="bar"]),
+            selector: [
+              ~s|[{marker}][data-collapse="{value}"]:has(> [data-part="bar"] > :is([data-part="nav"], [data-part="mobile"]))|,
+              ~s(> [data-part="bar"])
+            ],
             cumulative: true,
             declarations: [
               {"grid-template-columns", "1fr auto auto"},
@@ -203,8 +208,10 @@ defmodule FlintUI.Registry.Header do
             ]
           },
           %{
-            selector:
-              ~s|[{marker}][data-toggle-position="start"]:is({values_from}) > [data-part="bar"]|,
+            selector: [
+              ~s|[{marker}][data-toggle-position="start"]:has(> [data-part="bar"] > :is([data-part="nav"], [data-part="mobile"]))|,
+              ~s|:is({values_from}) > [data-part="bar"]|
+            ],
             declarations: [
               {"grid-template-columns", "auto 1fr auto"},
               {"grid-template-areas", ~s("toggle brand actions")}

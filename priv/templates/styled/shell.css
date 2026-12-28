@@ -2,38 +2,42 @@
     /* Shell. Inputs: `--fl-shell-sidebar-size` (`-sm`..`-2xl`), `-aside-size` (`-sm`..`-2xl`),
      * `-gap`, `-padding`, `-offset`, `-surface`, `-sidebar-surface`, `-sidebar-drawer-surface`,
      * `-aside-surface`, `-footer-surface`, `-divider`, `-inset`, `-container-size`,
-     * `-main-padding-inline`, `-main-padding-block`.
-     * Media queries cannot read custom properties, so the widths are literal. */
+     * `-main-padding-inline`, `-main-padding-block`. */
     [data-element="shell"] {
+        --fl-shell-gap: var(--fl-spacing-md);
+        --fl-shell-padding: var(--fl-spacing-lg);
+        --fl-shell-surface: var(--fl-color-surface);
+        --fl-shell-divider: var(--fl-color-border);
+        --fl-shell-offset: 0px;
+        --fl-shell-inset: 0.5rem;
+
+        --fl-shell-container-size: var(--fl-container-size, var(--fl-container-6xl));
+
+        --fl-shell-main-padding-block: var(--fl-gutter, 0px);
+        --fl-shell-main-padding-inline: var(--fl-gutter, 0px);
+
         --fl-shell-sidebar-size: 16rem;
         --fl-shell-sidebar-size-sm: var(--fl-shell-sidebar-size);
         --fl-shell-sidebar-size-md: var(--fl-shell-sidebar-size-sm);
         --fl-shell-sidebar-size-lg: var(--fl-shell-sidebar-size-md);
         --fl-shell-sidebar-size-xl: var(--fl-shell-sidebar-size-lg);
         --fl-shell-sidebar-size-2xl: var(--fl-shell-sidebar-size-xl);
+        --fl-shell-sidebar-surface: var(--fl-color-surface);
+        --_fl-shell-sidebar-column: var(--fl-shell-sidebar-size);
         --fl-shell-sidebar-drawer-size: var(--fl-shell-sidebar-size);
+        --fl-shell-sidebar-drawer-surface: var(--fl-color-surface);
+
         --fl-shell-aside-size: 16rem;
         --fl-shell-aside-size-sm: var(--fl-shell-aside-size);
         --fl-shell-aside-size-md: var(--fl-shell-aside-size-sm);
         --fl-shell-aside-size-lg: var(--fl-shell-aside-size-md);
         --fl-shell-aside-size-xl: var(--fl-shell-aside-size-lg);
         --fl-shell-aside-size-2xl: var(--fl-shell-aside-size-xl);
-        --_fl-shell-sidebar-column: var(--fl-shell-sidebar-size);
-        --_fl-shell-aside-column: var(--fl-shell-aside-size);
-        --fl-shell-gap: var(--fl-spacing-md);
-        --fl-shell-padding: var(--fl-spacing-lg);
-        --fl-shell-main-padding-inline: var(--fl-gutter, 0px);
-        --fl-shell-main-padding-block: var(--fl-gutter, 0px);
-        --fl-shell-footer-padding-inline: var(--fl-gutter, var(--fl-shell-padding));
-        --fl-shell-container-size: var(--fl-container-size, var(--fl-container-6xl));
-        --fl-shell-surface: var(--fl-color-surface);
-        --fl-shell-sidebar-surface: var(--fl-color-surface);
-        --fl-shell-sidebar-drawer-surface: var(--fl-color-surface);
         --fl-shell-aside-surface: var(--fl-color-surface-subtle);
+        --_fl-shell-aside-column: var(--fl-shell-aside-size);
+
         --fl-shell-footer-surface: var(--fl-color-surface);
-        --fl-shell-offset: 0px;
-        --fl-shell-inset: 0.5rem;
-        --fl-shell-divider: var(--fl-color-border);
+        --fl-shell-footer-padding-inline: var(--fl-gutter, var(--fl-shell-padding));
 
         position: relative;
         display: flex;
@@ -56,6 +60,14 @@
         --fl-shell-surface: transparent;
     }
 
+    [data-element="shell"][data-sidebar-surface="soft"] {
+        --fl-shell-sidebar-surface: var(--fl-color-surface-subtle);
+    }
+
+    [data-element="shell"][data-sidebar-surface="strong"] {
+        --fl-shell-sidebar-surface: var(--fl-color-surface-strong);
+    }
+
     [data-element="shell"][data-sidebar-surface="transparent"] {
         --fl-shell-sidebar-surface: transparent;
     }
@@ -70,6 +82,18 @@
 
     [data-element="shell"][data-aside-surface="transparent"] {
         --fl-shell-aside-surface: transparent;
+    }
+
+    [data-element="shell"][data-footer-surface="soft"] {
+        --fl-shell-footer-surface: var(--fl-color-surface-subtle);
+    }
+
+    [data-element="shell"][data-footer-surface="strong"] {
+        --fl-shell-footer-surface: var(--fl-color-surface-strong);
+    }
+
+    [data-element="shell"][data-footer-surface="transparent"] {
+        --fl-shell-footer-surface: transparent;
     }
 
     [data-element="shell"][data-layout="app"] {
@@ -251,6 +275,13 @@ from painting over content rendered above the shell, such as an external bar. */
         padding-block: var(--fl-shell-main-padding-block);
     }
 
+    /* Main is the skip link's focus target (tabindex="-1"), so clicks inside
+     * it focus the whole region and the next keypress would paint the native
+     * ring around it. Keep the focus move, drop the ring. */
+    [data-element="shell"] > [data-part="body"] > [data-part="column"] > [data-part="main"]:focus {
+        outline: none;
+    }
+
     /* `container` caps and centers main within the content column; the header
      * shares the column, so pairing `container` on the header aligns both. */
     [data-element="shell"][data-container] > [data-part="body"] > [data-part="column"] > [data-part="main"] {
@@ -307,6 +338,11 @@ from painting over content rendered above the shell, such as an external bar. */
     /* A body inset makes the body the only surface; `overflow: clip` rounds it without scrolling. */
     [data-element="shell"][data-inset="body"] {
         background: transparent;
+    }
+
+    /* The footer follows the panel surface unless a footer surface is chosen. */
+    [data-element="shell"][data-inset="body"]:not([data-footer-surface]),
+    [data-element="shell"][data-inset="body"][data-footer-surface="solid"] {
         --fl-shell-footer-surface: var(--fl-shell-surface);
     }
 
@@ -320,19 +356,37 @@ from painting over content rendered above the shell, such as an external bar. */
         overflow: clip;
     }
 
-    [data-element="shell"] > [data-part="footer"] {
+    /* The footer chrome in either position: full-width below the body, or
+     * inside the content column after main (`footer_position="column"`). */
+    [data-element="shell"] > [data-part="footer"],
+    [data-element="shell"] > [data-part="body"] > [data-part="column"] > [data-part="footer"] {
         box-sizing: border-box;
         padding: var(--fl-spacing-md) var(--fl-shell-footer-padding-inline);
         border-block-start: 1px solid var(--fl-shell-divider);
         background: var(--fl-shell-footer-surface);
     }
 
-    /* Trim only the footer content; its surface and hairline remain full width. */
-    [data-element="shell"][data-container] > [data-part="footer"] {
-        padding-inline: max(var(--fl-shell-footer-padding-inline), calc((100% - var(--fl-shell-container-size)) / 2 + var(--fl-shell-footer-padding-inline)));
+    [data-element="shell"] > [data-part="body"] > [data-part="column"] > [data-part="footer"] {
+        flex: none;
     }
 
-    [data-element="shell"]:not([data-dividers]) > [data-part="footer"] {
+    /* `container` caps and centers the footer content like main: a full-width
+     * footer centers within the shell, a column footer within the column. */
+    [data-element="shell"][data-container] > [data-part="footer"] {
+        padding-inline: max(
+            var(--fl-shell-footer-padding-inline),
+            calc((100% - var(--fl-shell-container-size)) / 2 + var(--fl-shell-footer-padding-inline))
+        );
+    }
+
+    [data-element="shell"][data-container] > [data-part="body"] > [data-part="column"] > [data-part="footer"] {
+        inline-size: 100%;
+        max-inline-size: var(--fl-shell-container-size);
+        margin-inline: auto;
+    }
+
+    [data-element="shell"]:not([data-dividers]) > [data-part="footer"],
+    [data-element="shell"]:not([data-dividers]) > [data-part="body"] > [data-part="column"] > [data-part="footer"] {
         border-block-start: 0;
     }
 
@@ -364,7 +418,10 @@ from painting over content rendered above the shell, such as an external bar. */
     }
 
     /* A modal drawer in app layout stops main from scrolling behind it. */
-    [data-element="shell"]:has(> [data-part="body"] > [data-element="drawer"][data-state="open"][data-modal]) > [data-part="body"] > [data-part="column"] > [data-part="main"] {
+    [data-element="shell"]:has(> [data-part="body"] > [data-element="drawer"][data-state="open"][data-modal])
+        > [data-part="body"]
+        > [data-part="column"]
+        > [data-part="main"] {
         overflow: hidden;
     }
 

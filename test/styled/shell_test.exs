@@ -24,8 +24,10 @@ defmodule FlintUI.Styled.ShellTest do
           aside_size="lg"
           gap="md"
           surface="soft"
-          sidebar_surface="transparent"
+          sidebar_surface="soft"
           aside_surface="strong"
+          footer_surface="transparent"
+          footer_position="column"
           inset="body"
           dividers={false}
           outline={false}
@@ -72,6 +74,8 @@ defmodule FlintUI.Styled.ShellTest do
     assert attr(document, :shell, "data-surface") == ["solid"]
     assert attr(document, :shell, "data-sidebar-surface") == ["solid"]
     assert attr(document, :shell, "data-aside-surface") == ["soft"]
+    assert attr(document, :shell, "data-footer-surface") == ["solid"]
+    assert attr(document, :shell, "data-footer-position") == ["full"]
     assert attr(document, :shell, "data-dividers") == [""]
     assert attr(document, :shell, "data-outline") == [""]
     assert attr(document, :shell, "data-inset") == []
@@ -91,8 +95,10 @@ defmodule FlintUI.Styled.ShellTest do
     assert attr(document, :shell, "data-aside-size") == ["lg"]
     assert attr(document, :shell, "data-gap") == ["md"]
     assert attr(document, :shell, "data-surface") == ["soft"]
-    assert attr(document, :shell, "data-sidebar-surface") == ["transparent"]
+    assert attr(document, :shell, "data-sidebar-surface") == ["soft"]
     assert attr(document, :shell, "data-aside-surface") == ["strong"]
+    assert attr(document, :shell, "data-footer-surface") == ["transparent"]
+    assert attr(document, :shell, "data-footer-position") == ["column"]
     assert attr(document, :shell, "data-inset") == ["body"]
     assert attr(document, :shell, "data-dividers") == []
     assert attr(document, :shell, "data-outline") == []

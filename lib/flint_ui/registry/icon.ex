@@ -25,11 +25,13 @@ defmodule FlintUI.Registry.Icon do
         ),
         Prop.new(
           name: :variant,
-          values: ["ghost", "soft", "solid", "outline"],
+          values: ["ghost", "soft", "subtle", "solid", "outline"],
           default: "ghost",
           doc:
             "The tile behind the icon. `ghost` keeps the plain icon with no background, `soft` adds a
-            translucent tint, `solid` fills the tile with the color, and `outline` draws a colored edge with no fill."
+            translucent tint, `subtle` adds a tinted fill with a matching border like the badge's
+            subtle variant, `solid` fills the tile with the color, and `outline` draws a colored edge
+            with no fill."
         ),
         Prop.new(
           name: :shape,

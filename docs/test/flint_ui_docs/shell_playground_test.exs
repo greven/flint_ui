@@ -49,10 +49,10 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
     end
 
     test "encodes only the fields that differ from the defaults" do
-      config = %{ShellPlayground.defaults() | layout: "app", gap: "lg", footer: "true"}
+      config = %{ShellPlayground.defaults() | layout: "app", gap: "lg", footer: "internal"}
       params = ShellPlayground.to_params(config)
 
-      assert params == %{"layout" => "app", "gap" => "lg", "footer" => "true"}
+      assert params == %{"layout" => "app", "gap" => "lg", "footer" => "internal"}
       assert ShellPlayground.from_params(params) == config
     end
 
@@ -70,6 +70,47 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
 
       assert ShellPlayground.from_params(%{"layout" => "app", "gap" => "huge"}) ==
                %{ShellPlayground.defaults() | layout: "app"}
+
+      # Old boolean chrome params no longer decode.
+      assert ShellPlayground.from_params(%{"header" => "true", "external_bar" => "true"}).header ==
+               "internal"
+
+      assert ShellPlayground.from_params(%{"footer" => "true"}).footer == "off"
+    end
+
+    test "round-trips the preview theme and scheme params" do
+      config = ShellPlayground.from_params(%{"theme" => "mono", "scheme" => "dark"})
+
+      assert config.theme == "mono"
+      assert config.scheme == "dark"
+      assert ShellPlayground.to_params(config) == %{"theme" => "mono", "scheme" => "dark"}
+      assert ShellPlayground.from_params(%{"theme" => "nope"}).theme == "default"
+      assert ShellPlayground.from_params(%{"scheme" => "nope"}).scheme == "system"
+    end
+  end
+
+  describe "rails checkbox group" do
+    test "rails_selection maps each config state to the checked values" do
+      assert ShellPlayground.rails_selection(%{rails: "none"}) == []
+      assert ShellPlayground.rails_selection(%{rails: "sidebar"}) == ["sidebar"]
+      assert ShellPlayground.rails_selection(%{rails: "aside"}) == ["aside"]
+      assert ShellPlayground.rails_selection(%{rails: "both"}) == ["sidebar", "aside"]
+    end
+
+    test "rails_from_selection maps a submission back to the config value" do
+      assert ShellPlayground.rails_from_selection([""]) == "none"
+      assert ShellPlayground.rails_from_selection(["", "sidebar"]) == "sidebar"
+      assert ShellPlayground.rails_from_selection(["aside"]) == "aside"
+      assert ShellPlayground.rails_from_selection(["sidebar", "", "aside"]) == "both"
+      assert ShellPlayground.rails_from_selection(["bogus"]) == nil
+    end
+
+    test "the two mappings round-trip every rails state" do
+      for rails <- ~w(none sidebar aside both) do
+        selection = ShellPlayground.rails_selection(%{rails: rails})
+        assert ShellPlayground.rails_from_selection(selection) == rails
+        assert ShellPlayground.rails_from_selection(["" | selection]) == rails
+      end
     end
   end
 
@@ -159,8 +200,10 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
           ShellPlayground.defaults()
           | gap: "lg",
             surface: "soft",
-            sidebar_surface: "transparent",
+            sidebar_surface: "soft",
             aside_surface: "strong",
+            header_surface: "strong",
+            footer_surface: "soft",
             dividers: "false",
             outline: "false",
             collapse: "xl"
@@ -168,8 +211,10 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
 
       assert props.shell.gap == "lg"
       assert props.shell.surface == "soft"
-      assert props.shell.sidebar_surface == "transparent"
+      assert props.shell.sidebar_surface == "soft"
       assert props.shell.aside_surface == "strong"
+      assert props.shell.footer_surface == "soft"
+      assert props.header.surface == "strong"
       assert props.shell.dividers == false
       assert props.shell.outline == false
       assert props.shell.collapse == "xl"
@@ -184,30 +229,143 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
       end
     end
 
-    test "chrome flags map to slots" do
+    test "chrome settings map to slots" do
       props =
         ShellPlayground.shell_props(%{
           ShellPlayground.defaults()
           | banner: "true",
-            footer: "true",
-            header: "false"
+            footer: "internal",
+            header: "off"
         })
 
       assert props.slots.banner?
       assert props.slots.footer?
       refute props.slots.header?
+      refute props.external_bar?
     end
 
-    test "an external bar replaces the header slot" do
+    test "header external renders the bar above the shell and omits the slot" do
       props =
         ShellPlayground.shell_props(%{
           ShellPlayground.defaults()
-          | external_bar: "true",
-            header: "true"
+          | header: "external"
         })
 
       assert props.external_bar?
       refute props.slots.header?
+    end
+
+    test "an external bar hoists the banner above it" do
+      hoisted =
+        ShellPlayground.shell_props(%{
+          ShellPlayground.defaults()
+          | header: "external",
+            banner: "true"
+        })
+
+      assert hoisted.banner_above?
+      refute hoisted.slots.banner?
+
+      # Without the bar the banner stays in the shell slot.
+      in_shell = ShellPlayground.shell_props(%{ShellPlayground.defaults() | banner: "true"})
+      refute in_shell.banner_above?
+      assert in_shell.slots.banner?
+
+      # No banner, no hoist.
+      bare =
+        ShellPlayground.shell_props(%{ShellPlayground.defaults() | header: "external"})
+
+      refute bare.banner_above?
+    end
+
+    test "the external bar matches the rail inline padding only when rails are present" do
+      with_rails =
+        ShellPlayground.shell_props(%{
+          ShellPlayground.defaults()
+          | header: "external",
+            rails: "both"
+        })
+
+      assert with_rails.header.bar_padding_inline ==
+               "var(--fl-shell-padding, var(--fl-spacing-lg))"
+
+      without_rails =
+        ShellPlayground.shell_props(%{ShellPlayground.defaults() | header: "external"})
+
+      assert without_rails.header.bar_padding_inline == nil
+
+      # The in-column header keeps the content gutter.
+      in_column = ShellPlayground.shell_props(%{ShellPlayground.defaults() | rails: "both"})
+      assert in_column.header.bar_padding_inline == nil
+    end
+
+    test "the footer's own setting drives its position, independent of the header" do
+      # Footer external stays full-width below the body and mirrors the bar's
+      # padding when rails are present.
+      external =
+        ShellPlayground.shell_props(%{
+          ShellPlayground.defaults()
+          | footer: "external",
+            rails: "both"
+        })
+
+      assert external.shell.footer_position == "full"
+
+      assert external.shell.footer_padding_inline ==
+               "var(--fl-shell-padding, var(--fl-spacing-lg))"
+
+      # Without rails the gutter needs no override.
+      without_rails =
+        ShellPlayground.shell_props(%{
+          ShellPlayground.defaults()
+          | footer: "external"
+        })
+
+      assert without_rails.shell.footer_position == "full"
+      assert without_rails.shell.footer_padding_inline == nil
+
+      # Footer internal renders in the content column with the plain gutter.
+      internal =
+        ShellPlayground.shell_props(%{
+          ShellPlayground.defaults()
+          | footer: "internal",
+            rails: "both"
+        })
+
+      assert internal.shell.footer_position == "column"
+      assert internal.shell.footer_padding_inline == nil
+      assert internal.slots.footer?
+
+      # Footer off renders no footer.
+      off = ShellPlayground.shell_props(%{ShellPlayground.defaults() | footer: "off"})
+      refute off.slots.footer?
+
+      # The footer never follows the header: an external header with an
+      # internal footer still renders in the column...
+      external_header =
+        ShellPlayground.shell_props(%{
+          ShellPlayground.defaults()
+          | header: "external",
+            footer: "internal",
+            rails: "sidebar"
+        })
+
+      assert external_header.shell.footer_position == "column"
+      assert external_header.shell.footer_padding_inline == nil
+
+      # ...and an internal header with an external footer still mimics the bar.
+      internal_header =
+        ShellPlayground.shell_props(%{
+          ShellPlayground.defaults()
+          | header: "internal",
+            footer: "external",
+            rails: "sidebar"
+        })
+
+      assert internal_header.shell.footer_position == "full"
+
+      assert internal_header.shell.footer_padding_inline ==
+               "var(--fl-shell-padding, var(--fl-spacing-lg))"
     end
 
     test "a sticky header puts the sticky utilities on the slot wrapper" do
@@ -245,6 +403,35 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
     end
   end
 
+  describe "theme_props/1" do
+    test "the default theme yields the preset defaults" do
+      props = ShellPlayground.theme_props(ShellPlayground.defaults())
+
+      assert props.card_variant == "solid"
+      assert props.card_depth == true
+      assert props.button_variant == "surface"
+      assert props.button_depth == true
+      assert props.button_uppercase == false
+    end
+
+    test "a preset's component props apply, with booleans decoded" do
+      paper = ShellPlayground.theme_props(%{ShellPlayground.defaults() | theme: "paper"})
+      assert paper.card_variant == "soft"
+
+      modern = ShellPlayground.theme_props(%{ShellPlayground.defaults() | theme: "modern"})
+      assert modern.button_variant == "solid"
+      assert modern.button_uppercase == true
+      assert modern.button_depth == false
+      assert modern.card_depth == false
+    end
+
+    test "fields a preset does not mention fall back to the defaults" do
+      tide = ShellPlayground.theme_props(%{ShellPlayground.defaults() | theme: "tide"})
+      assert tide.card_variant == "solid"
+      assert tide.button_variant == "surface"
+    end
+  end
+
   describe "snippet/1" do
     test "renders only props that differ from the styled defaults" do
       snippet = ShellPlayground.snippet(ShellPlayground.defaults())
@@ -254,6 +441,20 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
       refute snippet =~ "layout="
       refute snippet =~ "gap="
       refute snippet =~ "collapse="
+    end
+
+    test "ignores the preview theme and scheme" do
+      themed =
+        ShellPlayground.snippet(%{
+          ShellPlayground.defaults()
+          | theme: "mono",
+            scheme: "dark",
+            layout: "app"
+        })
+
+      plain = ShellPlayground.snippet(%{ShellPlayground.defaults() | layout: "app"})
+
+      assert themed == plain
     end
 
     test "renders changed props with their HEEx value syntax" do
@@ -316,16 +517,88 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
       snippet =
         ShellPlayground.snippet(%{
           ShellPlayground.defaults()
-          | external_bar: "true",
-            header: "false",
+          | header: "external",
             measure: "bleed",
             sticky_header: "true"
         })
 
       assert snippet =~ ~s(<.header id="app-bar" container>)
       refute snippet =~ "<:header>"
+      refute snippet =~ "--fl-header-padding-inline"
       # The bar renders before the shell so it spans over the rails.
       assert String.split(snippet, "<.shell") |> hd() =~ ~s(<.header id="app-bar")
+    end
+
+    test "the banner renders above the external bar" do
+      snippet =
+        ShellPlayground.snippet(%{
+          ShellPlayground.defaults()
+          | header: "external",
+            banner: "true"
+        })
+
+      refute snippet =~ "<:banner>"
+
+      # The alert precedes the bar, which precedes the shell.
+      alert_at = :binary.match(snippet, "<.alert") |> elem(0)
+      bar_at = :binary.match(snippet, ~s(<.header id="app-bar")) |> elem(0)
+      shell_at = :binary.match(snippet, "<.shell") |> elem(0)
+      assert alert_at < bar_at and bar_at < shell_at
+
+      # Without the bar the banner keeps its slot inside the shell.
+      in_shell = ShellPlayground.snippet(%{ShellPlayground.defaults() | banner: "true"})
+      assert in_shell =~ "<:banner>"
+    end
+
+    test "the external bar snippet carries the rail inline padding when rails are present" do
+      snippet =
+        ShellPlayground.snippet(%{
+          ShellPlayground.defaults()
+          | header: "external",
+            rails: "sidebar"
+        })
+
+      assert snippet =~
+               ~s{style="--fl-header-padding-inline: var(--fl-shell-padding, var(--fl-spacing-lg))"}
+    end
+
+    test "the footer snippet follows its own setting, not the header's" do
+      # Footer external stays full-width (the default position, so no attr)
+      # and carries the bar's padding override, even with an internal header.
+      snippet =
+        ShellPlayground.snippet(%{
+          ShellPlayground.defaults()
+          | footer: "external",
+            rails: "sidebar"
+        })
+
+      refute snippet =~ "footer_position"
+
+      assert snippet =~
+               ~s{style="--fl-shell-footer-padding-inline: var(--fl-shell-padding, var(--fl-spacing-lg))"}
+
+      # Footer internal renders in the column even with an external header.
+      internal =
+        ShellPlayground.snippet(%{
+          ShellPlayground.defaults()
+          | header: "external",
+            footer: "internal",
+            rails: "sidebar"
+        })
+
+      assert internal =~ ~s(footer_position="column")
+      refute internal =~ "--fl-shell-footer-padding-inline"
+
+      # The footer off means neither appears.
+      no_footer =
+        ShellPlayground.snippet(%{
+          ShellPlayground.defaults()
+          | rails: "sidebar"
+        })
+
+      refute no_footer =~ "footer_position"
+      refute no_footer =~ "--fl-shell-footer-padding-inline"
+      refute no_footer =~ "<:footer>"
     end
 
     test "renders banner, aside, and footer slots when enabled" do
@@ -334,13 +607,43 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
           ShellPlayground.defaults()
           | banner: "true",
             rails: "aside",
-            footer: "true"
+            footer: "internal"
         })
 
       assert snippet =~ "<:banner>"
       assert snippet =~ "<.alert"
       assert snippet =~ "<:aside>"
       assert snippet =~ "<:footer>"
+    end
+
+    test "renders region surfaces only when the region is present" do
+      # The footer surface is omitted while the footer slot is off.
+      snippet = ShellPlayground.snippet(%{ShellPlayground.defaults() | footer_surface: "soft"})
+      refute snippet =~ "footer_surface"
+
+      snippet =
+        ShellPlayground.snippet(%{
+          ShellPlayground.defaults()
+          | rails: "sidebar",
+            sidebar_surface: "soft",
+            footer: "internal",
+            footer_surface: "soft",
+            header_surface: "strong"
+        })
+
+      assert snippet =~ ~s(sidebar_surface="soft")
+      assert snippet =~ ~s(footer_surface="soft")
+      assert snippet =~ ~s(<.header sticky={false} surface="strong">)
+
+      # The external bar carries the same header surface.
+      snippet =
+        ShellPlayground.snippet(%{
+          ShellPlayground.defaults()
+          | header: "external",
+            header_surface: "strong"
+        })
+
+      assert snippet =~ ~s(<.header id="app-bar" sticky={false} surface="strong">)
     end
 
     test "the default config produces a snippet" do

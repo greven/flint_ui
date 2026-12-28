@@ -19,7 +19,6 @@
     [data-element="radio"][data-variant] > [data-part="label_group"] {
         display: grid;
         gap: var(--fl-spacing-xs);
-        line-height: 1;
         min-inline-size: 0;
     }
 
@@ -212,5 +211,4 @@
         grid-column: 1;
         padding-inline-start: 0;
     }
-
 }

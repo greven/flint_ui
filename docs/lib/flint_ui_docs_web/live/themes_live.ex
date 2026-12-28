@@ -1508,7 +1508,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                   >
                     <.field_group legend="Payment Method" description="Post-Quantum secured!">
                       <.input
-                        name="name"
+                        name="cardholder"
                         label="Name"
                         placeholder="Jack Shephard"
                         variant={@active_settings.input_variant}
@@ -1964,7 +1964,7 @@ defmodule FlintUIDocsWeb.ThemesLive do
                     </.progress_group>
                   </.card>
 
-                  <.card variant={@active_settings.card_variant}>
+                  <.card variant={@active_settings.card_variant} depth={@card_depth}>
                     <:title>DHARMA Team Enrollment</:title>
                     <:description>Defense Pack Selection</:description>
 

@@ -30,11 +30,13 @@ defmodule FlintUI.Base.Icon do
 
       <.icon name="lucide-bell" variant="soft" shape="circle" color="primary" />
 
-  `variant="ghost"` is the default plain icon. `soft`, `solid`, and `outline`
-  wrap the glyph in a shaped tile; `shape` selects `square`, `rounded`, or
-  `circle`, and `color` follows the shared color roles and palette hues. The
-  tile padding and colors are exposed as CSS variables. `class` targets the
-  glyph, so motion classes animate the icon without rotating its tile.
+  `variant="ghost"` is the default plain icon. `soft`, `subtle`, `solid`, and
+  `outline` wrap the glyph in a shaped tile; `shape` selects `square`, `rounded`,
+  or `circle`, and `color` follows the shared color roles and palette hues.
+  `subtle` mirrors the badge's subtle variant: a tinted fill with a matching
+  border and the role-colored glyph. The tile padding and colors are exposed as
+  CSS variables. `class` targets the glyph, so motion classes animate the icon
+  without rotating its tile.
 
   ## Accessibility
 

@@ -89,6 +89,7 @@
   .fl-inline-block { display: inline-block }
   .fl-inline { display: inline }
   .fl-flex { display: flex }
+  .fl-flex\! { display: flex !important }
   .fl-inline-flex { display: inline-flex }
   .fl-inline-grid { display: inline-grid }
   .fl-hidden { display: none }
@@ -186,6 +187,7 @@
   .fl-aspect-video { aspect-ratio: 16 / 9 }
   .fl-aspect-portrait { aspect-ratio: 9 / 16 }
   .fl-text-xs { font-size: var(--fl-font-size-xs); line-height: var(--fl-line-height-xs) }
+  .fl-text-2xl { font-size: var(--fl-font-size-2xl); line-height: var(--fl-line-height-2xl) }
   .fl-leading-none { line-height: 1 }
   .fl-font-sans { font-family: var(--fl-font-sans) }
   .fl-font-mono { font-family: var(--fl-font-mono) }
@@ -350,6 +352,9 @@
   }
   @media (min-width: 48rem) {
     .md\:fl-flex { display: flex }
+  }
+  @media (min-width: 48rem) {
+    .md\:fl-flex\! { display: flex !important }
   }
   @media (min-width: 48rem) {
     .md\:-fl-mx-sm { margin-inline: calc(var(--fl-spacing-sm) * -1) }

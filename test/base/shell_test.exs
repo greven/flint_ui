@@ -59,6 +59,18 @@ defmodule FlintUI.Base.ShellTest do
       </.shell>
       """
     end
+
+    def footer_column(assigns) do
+      ~H"""
+      <.shell id="app-shell" footer_position="column">
+        <:header>Header</:header>
+        <:sidebar>Sidebar</:sidebar>
+        <:aside>Aside</:aside>
+        <p>Main</p>
+        <:footer>Footer</:footer>
+      </.shell>
+      """
+    end
   end
 
   defp render(fun) do
@@ -83,6 +95,7 @@ defmodule FlintUI.Base.ShellTest do
     assert TestDOM.attr(document, root, "data-aside") == ""
     assert TestDOM.attr(document, root, "data-sidebar-position") == "start"
     assert TestDOM.attr(document, root, "data-collapse") == "lg"
+    assert TestDOM.attr(document, root, "data-footer-position") == "full"
   end
 
   test "renders the skip link targeting main and all regions" do
@@ -128,6 +141,21 @@ defmodule FlintUI.Base.ShellTest do
     assert column_parts == ["header", "main"]
   end
 
+  test "footer_position column renders the footer inside the column after main" do
+    document = render(&TestComponent.footer_column/1)
+
+    assert TestDOM.attr(document, ~s([data-element="shell"]), "data-footer-position") == "column"
+    assert TestDOM.text(document, ~s([data-part="column"] > [data-part="footer"])) == "Footer"
+    assert TestDOM.count(document, ~s([data-element="shell"] > [data-part="footer"])) == 0
+
+    column_parts =
+      document
+      |> TestDOM.query(~s([data-part="column"] > [data-part]))
+      |> LazyHTML.attribute("data-part")
+
+    assert column_parts == ["header", "main", "footer"]
+  end
+
   test "omits the drawer when there is no sidebar" do
     document = render(&TestComponent.no_sidebar/1)
     root = ~s([data-element="shell"])
@@ -159,7 +187,8 @@ defmodule FlintUI.Base.ShellTest do
       {&TestComponent.sidebar_end/1, drawer_attrs},
       {&TestComponent.no_sidebar/1, []},
       {&TestComponent.minimal/1, []},
-      {&TestComponent.open/1, drawer_attrs}
+      {&TestComponent.open/1, drawer_attrs},
+      {&TestComponent.footer_column/1, drawer_attrs}
     ]
 
     for {fun, ignore} <- scenarios do

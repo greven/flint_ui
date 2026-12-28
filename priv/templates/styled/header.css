@@ -185,13 +185,15 @@
         display: none;
     }
 
-    /* Collapsed layout: the nav panel flows below the bar as a second row. */
-    [data-element="header"][data-collapse="always"] > [data-part="bar"] {
+    /* Collapsed layout: the nav panel flows below the bar as a second row.
+     * Only a header with a panel reserves the toggle track; without one the
+     * base template keeps the actions flush with the end padding edge. */
+    [data-element="header"][data-collapse="always"]:has(> [data-part="bar"] > :is([data-part="nav"], [data-part="mobile"])) > [data-part="bar"] {
         grid-template-columns: 1fr auto auto;
         grid-template-areas: "brand actions toggle";
     }
 
-    [data-element="header"][data-collapse="always"][data-toggle-position="start"] > [data-part="bar"] {
+    [data-element="header"][data-collapse="always"][data-toggle-position="start"]:has(> [data-part="bar"] > :is([data-part="nav"], [data-part="mobile"])) > [data-part="bar"] {
         grid-template-columns: auto 1fr auto;
         grid-template-areas: "toggle brand actions";
     }

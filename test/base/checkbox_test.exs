@@ -102,7 +102,10 @@ defmodule FlintUI.Base.CheckboxTest do
     assert TestDOM.attr(document, root, "data-part") == "root"
     assert TestDOM.attr(document, ~s([data-part="label"]), "for") == "terms"
     assert TestDOM.text(document, ~s([data-part="label"])) =~ "I accept the terms"
-    assert TestDOM.attr(document, ~s([data-part="indicator"]), "aria-hidden") == "true"
+    # The indicator wraps the focusable native input, so it must not be
+    # aria-hidden; the decorative check mark inside keeps its own.
+    assert TestDOM.attr(document, ~s([data-part="indicator"]), "aria-hidden") == nil
+    assert TestDOM.attr(document, ~s([data-part="check"]), "aria-hidden") == "true"
     assert TestDOM.attr(document, control, "type") == "checkbox"
     assert TestDOM.attr(document, control, "id") == "terms"
     assert TestDOM.attr(document, control, "name") == "terms"

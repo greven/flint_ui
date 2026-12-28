@@ -14,6 +14,10 @@
       (() => {
         const root = document.documentElement;
         const defaults = <%= raw(JSON.encode!(Map.take(FlintUI.Preset.defaults(), [:scheme, :theme, :palette, :icon_set]))) %>;
+        // The shell playground's theme comes from the URL, not localStorage:
+        // painting the stored preset first would flash it before the hook mounts.
+        const isPlayground = location.pathname.startsWith("/playground");
+        const urlTheme = isPlayground ? new URLSearchParams(location.search).get("theme") : null;
         const attrs = [
           ["phx:scheme", "data-color-scheme", defaults.scheme],
           ["phx:preset", "data-theme", defaults.theme],
@@ -22,6 +26,10 @@
         ];
         for (const [key, attr, fallback] of attrs) {
           if (root.hasAttribute(attr)) continue;
+          if (attr === "data-theme" && isPlayground) {
+            if (urlTheme && urlTheme !== fallback) root.setAttribute(attr, urlTheme);
+            continue;
+          }
           const stored = localStorage.getItem(key);
           if (stored && stored !== fallback) {
             root.setAttribute(attr, stored);

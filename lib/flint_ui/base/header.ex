@@ -471,7 +471,7 @@ defmodule FlintUI.Base.Header do
           content={@toggle}
         />
         <div {@flint_parts[:brand]}>{render_slot(@brand)}</div>
-        <div {@flint_parts[:nav]}>{render_slot(@nav)}</div>
+        <div :if={@nav != []} {@flint_parts[:nav]}>{render_slot(@nav)}</div>
         <div {@flint_parts[:actions]}>{render_slot(@actions)}</div>
         <.toggle_button
           :if={@toggle_position == "end"}

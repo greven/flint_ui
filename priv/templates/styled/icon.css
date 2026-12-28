@@ -42,6 +42,26 @@
         background: var(--fl-color-surface-subtle);
     }
 
+    /* Subtle mirrors the badge: a tinted fill at `--fl-tint-opacity` with a
+     * matching soft border and the role-colored glyph. */
+    [data-element="icon"][data-icon][data-variant="subtle"] {
+        background: color-mix(
+            in oklab,
+            var(--fl-tone-soft, color-mix(in oklab, var(--fl-icon-color) 10%, var(--fl-color-surface)))
+                calc(var(--fl-tint-opacity, 0.9) * 100%),
+            transparent
+        );
+        border-color: var(
+            --fl-tone-soft-border,
+            color-mix(in oklab, var(--fl-icon-color) var(--fl-border-strength-soft), var(--fl-color-surface))
+        );
+        color: var(--fl-tone-text, var(--fl-icon-color));
+    }
+
+    [data-element="icon"][data-icon][data-variant="subtle"][data-color="neutral"] {
+        color: var(--fl-color-text-toned);
+    }
+
     [data-element="icon"][data-icon][data-variant="solid"] {
         background: var(--fl-icon-color);
         border-color: color-mix(in oklab, var(--fl-icon-color), oklch(0% 0 0) var(--fl-border-strength-solid));

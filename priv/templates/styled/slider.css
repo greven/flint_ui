@@ -21,7 +21,6 @@
     [data-element="slider"][data-slider] > [data-part="label_group"] {
         display: grid;
         gap: var(--fl-spacing-xs);
-        line-height: 1;
         min-inline-size: 0;
     }
 

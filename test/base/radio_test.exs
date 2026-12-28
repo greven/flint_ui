@@ -128,8 +128,9 @@ defmodule FlintUI.Base.RadioTest do
     assert TestDOM.attr(document, ~s([data-part="label"]), "for") == "plan-pro"
     assert TestDOM.count(document, ~s([data-part="label"] #{@control})) == 1
 
-    # The decorative indicator hides from assistive technology.
-    assert TestDOM.attr(document, ~s([data-part="indicator"]), "aria-hidden") == "true"
+    # The indicator wraps the focusable native input, so it must not hide
+    # from assistive technology with aria-hidden.
+    assert TestDOM.attr(document, ~s([data-part="indicator"]), "aria-hidden") == nil
 
     assert TestDOM.attr(document, @control, "type") == "radio"
     assert TestDOM.attr(document, @control, "id") == "plan-pro"

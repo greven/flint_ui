@@ -12,6 +12,8 @@ defmodule FlintUIDocs.ShellPlayground do
   # The config fields, in display and encoding order. Values are strings so a
   # config survives query params unchanged.
   @fields [
+    theme: Enum.map(FlintUI.Theme.presets(), &Atom.to_string/1),
+    scheme: ~w(system light dark),
     layout: ~w(page app),
     measure: ~w(fluid bleed inset-body inset-main),
     rails: ~w(none sidebar aside both),
@@ -20,15 +22,16 @@ defmodule FlintUIDocs.ShellPlayground do
     aside_size: ~w(sm md lg 320 20rem),
     gap: ~w(none sm md lg),
     surface: ~w(solid soft strong transparent),
-    sidebar_surface: ~w(solid transparent),
+    sidebar_surface: ~w(solid soft strong transparent),
     aside_surface: ~w(solid soft strong transparent),
+    header_surface: ~w(solid soft strong transparent),
+    footer_surface: ~w(solid soft strong transparent),
     dividers: ~w(true false),
     outline: ~w(true false),
     collapse: ~w(always sm md lg xl 2xl never),
     banner: ~w(true false),
-    header: ~w(true false),
-    external_bar: ~w(true false),
-    footer: ~w(true false),
+    header: ~w(off external internal),
+    footer: ~w(off external internal),
     sticky_header: ~w(true false)
   ]
 
@@ -36,6 +39,8 @@ defmodule FlintUIDocs.ShellPlayground do
   @values Map.new(@fields)
 
   @defaults %{
+    theme: "default",
+    scheme: "system",
     layout: "page",
     measure: "fluid",
     rails: "none",
@@ -46,19 +51,54 @@ defmodule FlintUIDocs.ShellPlayground do
     surface: "transparent",
     sidebar_surface: "solid",
     aside_surface: "soft",
+    header_surface: "solid",
+    footer_surface: "solid",
     dividers: "true",
     outline: "true",
     collapse: "lg",
     banner: "false",
-    header: "true",
-    external_bar: "false",
-    footer: "false",
+    header: "internal",
+    footer: "off",
     sticky_header: "false"
   }
 
   @on_off %{"true" => "On", "false" => "Off"}
 
+  # The demo KPI cards for the main region
+  @stats [
+    %{
+      icon: "lucide-circle-dollar-sign",
+      label: "Revenue",
+      value: "$4,815",
+      delta: "+16%",
+      trend: :up
+    },
+    %{
+      icon: "lucide-shopping-cart",
+      label: "Orders",
+      value: "1623",
+      delta: "+8%",
+      trend: :up
+    },
+    %{icon: "lucide-users", label: "Customers", value: "815", delta: "+23%", trend: :up},
+    %{icon: "lucide-chart-pie", label: "Refunds", value: "16", delta: "-8%", trend: :down}
+  ]
+
+  # The surface ladder, shared by every region surface field.
+  @surface_labels %{
+    "solid" => "Solid",
+    "soft" => "Soft",
+    "strong" => "Strong",
+    "transparent" => "Transparent"
+  }
+
   @labels %{
+    scheme: %{"system" => "System", "light" => "Light", "dark" => "Dark"},
+    theme:
+      Map.new(FlintUI.Theme.presets(), fn name ->
+        label = name |> Atom.to_string() |> String.replace("_", " ") |> String.capitalize()
+        {Atom.to_string(name), label}
+      end),
     layout: %{"page" => "Page", "app" => "App"},
     measure: %{
       "fluid" => "Fluid",
@@ -88,19 +128,11 @@ defmodule FlintUIDocs.ShellPlayground do
       "20rem" => "20 rem"
     },
     gap: %{"none" => "None", "sm" => "SM", "md" => "MD", "lg" => "LG"},
-    surface: %{
-      "solid" => "Solid",
-      "soft" => "Soft",
-      "strong" => "Strong",
-      "transparent" => "Transparent"
-    },
-    sidebar_surface: %{"solid" => "Solid", "transparent" => "Transparent"},
-    aside_surface: %{
-      "solid" => "Solid",
-      "soft" => "Soft",
-      "strong" => "Strong",
-      "transparent" => "Transparent"
-    },
+    surface: @surface_labels,
+    sidebar_surface: @surface_labels,
+    aside_surface: @surface_labels,
+    header_surface: @surface_labels,
+    footer_surface: @surface_labels,
     dividers: @on_off,
     outline: @on_off,
     collapse: %{
@@ -113,15 +145,21 @@ defmodule FlintUIDocs.ShellPlayground do
       "never" => "Never"
     },
     banner: @on_off,
-    header: @on_off,
-    external_bar: @on_off,
-    footer: @on_off,
+    header: %{"off" => "Off", "external" => "External", "internal" => "Internal"},
+    footer: %{"off" => "Off", "external" => "External", "internal" => "Internal"},
     sticky_header: @on_off
   }
 
   def defaults, do: @defaults
   def fields, do: @field_keys
   def values(field), do: Map.get(@values, field)
+
+  @doc "The demo KPI stats, each with its trend badge color."
+  def stats do
+    Enum.map(@stats, fn stat ->
+      Map.put(stat, :color, if(stat.trend == :up, do: "success", else: "danger"))
+    end)
+  end
 
   def valid_value?(field, value) when is_atom(field) and is_binary(value),
     do: value in Map.get(@values, field, [])
@@ -133,6 +171,33 @@ defmodule FlintUIDocs.ShellPlayground do
     Enum.map(Map.get(@values, field, []), fn value ->
       %{value: value, label: Map.get(@labels, field, %{})[value] || value}
     end)
+  end
+
+  @doc """
+  The rail values checked in the rails checkbox group for a config.
+
+  Two checkboxes cover the four `rails` states: each rail is checked when the
+  config names it alone or paired (`both`).
+  """
+  def rails_selection(%{rails: rails}) do
+    Enum.filter(~w(sidebar aside), &(rails == &1 or rails == "both"))
+  end
+
+  @doc """
+  The `rails` config value for a checkbox group submission.
+
+  The group submits the checked values as a list, plus an empty entry from its
+  hidden mirror input. Unrecognized values map to `nil` so the caller rejects
+  them.
+  """
+  def rails_from_selection(values) when is_list(values) do
+    case values |> Enum.reject(&(&1 == "")) |> Enum.sort() do
+      [] -> "none"
+      ["aside"] -> "aside"
+      ["sidebar"] -> "sidebar"
+      ["aside", "sidebar"] -> "both"
+      _ -> nil
+    end
   end
 
   @doc """
@@ -170,11 +235,28 @@ defmodule FlintUIDocs.ShellPlayground do
   bound for the `app` layout).
   """
   def shell_props(config) do
-    external_bar? = config.external_bar == "true"
+    external_bar? = config.header == "external"
+    footer? = config.footer != "off"
+    footer_external? = config.footer == "external"
     sidebar? = config.rails in ~w(sidebar both)
     aside? = config.rails in ~w(aside both)
     {container?, inset} = measure_props(config.measure)
     sticky? = config.sticky_header == "true"
+
+    # The external bar spans the rails, so its inline padding matches theirs
+    # (--fl-shell-padding) on both sides instead of the gutter.
+    bar_padding_inline =
+      if(external_bar? and (sidebar? or aside?),
+        do: "var(--fl-shell-padding, var(--fl-spacing-lg))"
+      )
+
+    # The footer's External setting mirrors the bar independently of the
+    # header: no rail insets, and the bar's inline padding when rails are
+    # present. Internal keeps the column alignment.
+    footer_padding_inline =
+      if(footer_external? and (sidebar? or aside?),
+        do: "var(--fl-shell-padding, var(--fl-spacing-lg))"
+      )
 
     %{
       shell: %{
@@ -186,6 +268,11 @@ defmodule FlintUIDocs.ShellPlayground do
         surface: config.surface,
         sidebar_surface: config.sidebar_surface,
         aside_surface: config.aside_surface,
+        footer_surface: config.footer_surface,
+        # Internal renders the footer in the content column between the rails;
+        # external keeps it full-width below the body, mimicking the bar.
+        footer_position: if(config.footer == "internal", do: "column", else: "full"),
+        footer_padding_inline: footer_padding_inline,
         inset: inset,
         dividers: config.dividers == "true",
         outline: config.outline == "true",
@@ -193,28 +280,57 @@ defmodule FlintUIDocs.ShellPlayground do
         container: container?
       },
       slots: %{
-        banner?: config.banner == "true",
+        # With an external bar the banner renders above the bar, outside the
+        # shell; the slot covers the in-shell composition.
+        banner?: config.banner == "true" and not external_bar?,
         # A full-width bar above the shell replaces the header slot; rendering
         # both would put two bars in the content column.
-        header?: config.header == "true" and not external_bar?,
+        header?: config.header == "internal",
         sidebar?: sidebar?,
         aside?: aside?,
-        footer?: config.footer == "true"
+        footer?: footer?
       },
       external_bar?: external_bar?,
+      # The banner stays the topmost chrome: with an external bar it renders
+      # above the bar instead of inside the shell.
+      banner_above?: external_bar? and config.banner == "true",
       header: %{
         container: container?,
-        sticky?: sticky?
+        sticky?: sticky?,
+        surface: config.header_surface,
+        bar_padding_inline: bar_padding_inline
       },
       # Inside a shell the `:header` slot is a plain wrapper, so the sticky
       # positioning goes on the slot and the header itself stays static.
-      header_slot_class: if(sticky? and not external_bar?, do: "fl-sticky fl-top-0 fl-z-20"),
+      header_slot_class:
+        if(sticky? and not external_bar? and config.header == "internal",
+          do: "fl-sticky fl-top-0 fl-z-20"
+        ),
       # The mobile drawer toggle shows below the collapse breakpoint.
       toggle_class: toggle_class(config.collapse),
       # `app` fills the viewport, so the preview bounds it to its pane; `page`
       # grows with its content and lets the pane scroll.
       shell_class: if(config.layout == "app", do: "fl-flex-1 fl-min-h-0", else: "fl-flex-1")
     }
+  end
+
+  # Prop fields whose preset values encode booleans as strings.
+  @boolean_props [:button_depth, :button_uppercase, :card_depth]
+
+  @doc """
+  The active theme preset's component props. Demo components that omit a prop
+  receive these, mirroring `config :flint_ui, defaults: ...` in a consumer app
+  (`mix flint.preset.import`); explicit props still win. Component props have
+  no CSS representation, so a runtime `data-theme` attribute alone never
+  applies them.
+  """
+  def theme_props(config) do
+    settings = Map.merge(FlintUI.Preset.defaults(), FlintUI.Theme.settings_for(config.theme))
+
+    Map.new(FlintUI.Preset.prop_fields(), fn field ->
+      value = Map.fetch!(settings, field)
+      {field, if(field in @boolean_props, do: value == "true", else: value)}
+    end)
   end
 
   @doc "Renders the config as a copy-pasteable HEEx snippet (styled layer)."
@@ -268,14 +384,24 @@ defmodule FlintUIDocs.ShellPlayground do
       attr("surface", shell.surface, "solid"),
       attr("sidebar_surface", shell.sidebar_surface, "solid", sidebar?),
       attr("aside_surface", shell.aside_surface, "soft", aside?),
+      attr("footer_surface", shell.footer_surface, "solid", props.slots.footer?),
+      attr("footer_position", shell.footer_position, "full", props.slots.footer?),
       attr("inset", shell.inset, "none"),
       attr("dividers", shell.dividers, true),
       attr("outline", shell.outline, true),
       attr("collapse", shell.collapse, "lg"),
-      attr("container", shell.container, false)
+      attr("container", shell.container, false),
+      footer_style(props)
     ]
     |> Enum.reject(&is_nil/1)
     |> Enum.join()
+  end
+
+  # With an external bar the footer mimics the bar's inline padding.
+  defp footer_style(props) do
+    if props.slots.footer? && props.shell.footer_padding_inline do
+      " style=\"--fl-shell-footer-padding-inline: #{props.shell.footer_padding_inline}\""
+    end
   end
 
   # One leading-space-prefixed attribute fragment, or nil when the value is
@@ -292,12 +418,18 @@ defmodule FlintUIDocs.ShellPlayground do
     if props.external_bar? do
       sticky = attr("sticky", props.header.sticky?, true)
       container = attr("container", props.header.container, false)
+      surface = attr("surface", props.header.surface, "solid")
+      style = bar_style(props.header.bar_padding_inline)
+
+      # The banner stays above the bar, outside the shell.
+      banner = if props.banner_above?, do: banner_alert("") ++ [""], else: []
 
       lines ++
+        banner ++
         [
-          "<.header id=\"app-bar\"#{sticky}#{container}>",
+          "<.header id=\"app-bar\"#{sticky}#{container}#{surface}#{style}>",
           "  <:brand>",
-          "    <span class=\"fl-font-semibold\">Acme Inc</span>",
+          "    <span class=\"fl-font-semibold\">Box Inc.</span>",
           "  </:brand>",
           "  <:actions>",
           "    <.button size=\"sm\" variant=\"surface\">Share</.button>",
@@ -310,17 +442,23 @@ defmodule FlintUIDocs.ShellPlayground do
     end
   end
 
+  # The bar spans the rails, so its inline padding matches theirs on both sides.
+  defp bar_style(nil), do: ""
+  defp bar_style(value), do: " style=\"--fl-header-padding-inline: #{value}\""
+
+  # The announcement alert at a given indentation; the banner slot wraps it
+  # in-shell, an external bar hoists it above the bar.
+  defp banner_alert(indent) do
+    [
+      "#{indent}<.alert intent=\"info\" title=\"Scheduled maintenance\">",
+      "#{indent}  The playground is read-only on Sunday.",
+      "#{indent}</.alert>"
+    ]
+  end
+
   defp maybe_banner(lines, props) do
     if props.slots.banner? do
-      lines ++
-        [
-          "  <:banner>",
-          "    <.alert intent=\"info\" title=\"Scheduled maintenance\">",
-          "      The playground is read-only on Sunday.",
-          "    </.alert>",
-          "  </:banner>",
-          ""
-        ]
+      lines ++ ["  <:banner>"] ++ banner_alert("    ") ++ ["  </:banner>", ""]
     else
       lines
     end
@@ -335,6 +473,7 @@ defmodule FlintUIDocs.ShellPlayground do
         end
 
       container = attr("container", props.header.container, false)
+      surface = attr("surface", props.header.surface, "solid")
 
       brand =
         if props.slots.sidebar? do
@@ -346,16 +485,16 @@ defmodule FlintUIDocs.ShellPlayground do
 
           [
             "        <.button icon=\"fl-icon-menu\" aria-label=\"Open navigation\" square size=\"sm\"#{toggle_class} data-drawer-toggle=\"app-shell-sidebar\" />",
-            "        <span class=\"fl-font-semibold\">Acme Inc</span>"
+            "        <span class=\"fl-font-semibold\">Box Inc.</span>"
           ]
         else
-          ["        <span class=\"fl-font-semibold\">Acme Inc</span>"]
+          ["        <span class=\"fl-font-semibold\">Box Inc.</span>"]
         end
 
       lines ++
         [
           "  <:header#{slot_class}>",
-          "    <.header sticky={false}#{container}>",
+          "    <.header sticky={false}#{container}#{surface}>",
           "      <:brand>"
         ] ++
         brand ++
@@ -415,7 +554,7 @@ defmodule FlintUIDocs.ShellPlayground do
       lines ++
         [
           "  <:footer>",
-          "    <.text size=\"sm\" color=\"muted\" class=\"fl-p-md\">© 2025 Acme Inc</.text>",
+          "    <.text size=\"sm\" color=\"muted\" class=\"fl-p-md\">© 2025 Box Inc.</.text>",
           "  </:footer>",
           ""
         ]
@@ -433,11 +572,30 @@ defmodule FlintUIDocs.ShellPlayground do
       "  </.page_header>",
       "",
       "  <.page_content>",
-      "    <.card>",
-      "      <:title>Welcome</:title>",
-      "      <:description>Replace this content with your own.</:description>",
-      "    </.card>",
-      "  </.page_content>"
+      "    <div class=\"fl-grid\">"
+    ] ++
+      Enum.flat_map(stats(), &stat_card_snippet/1) ++
+      [
+        "    </div>",
+        "  </.page_content>"
+      ]
+  end
+
+  # The demo KPI cards, inlined per card so the snippet pastes as-is.
+  defp stat_card_snippet(stat) do
+    [
+      "      <.card>",
+      "        <div class=\"fl-stack fl-gap-md\">",
+      "          <.icon name=\"#{stat.icon}\" variant=\"soft\" shape=\"circle\" color=\"success\" size=\"lg\" />",
+      "          <div class=\"fl-stack fl-gap-xs\">",
+      "            <span class=\"fl-text-xs fl-font-medium fl-text-muted fl-uppercase\">#{stat.label}</span>",
+      "            <div class=\"fl-cluster fl-items-center fl-gap-sm\">",
+      "              <span class=\"fl-text-2xl fl-font-bold\">#{stat.value}</span>",
+      "              <.badge color=\"#{stat.color}\" size=\"sm\" pill>#{stat.delta}</.badge>",
+      "            </div>",
+      "          </div>",
+      "        </div>",
+      "      </.card>"
     ]
   end
 end

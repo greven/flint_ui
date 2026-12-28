@@ -69,16 +69,16 @@ defmodule FlintUI.Registry.Shell do
           doc:
             "The neutral surface behind the shell's content, set through `--fl-shell-surface`. `solid` is the page surface,
             `soft` and `strong` step up the neutral tint, and `transparent` lets the page show through.
-            The sidebar and aside can override it with their own surface props."
+            The sidebar, aside, and footer can override it with their own surface props."
         ),
         Prop.new(
           name: :sidebar_surface,
-          values: ~w(solid transparent),
+          values: ~w(solid soft strong transparent),
           default: "solid",
           doc:
-            "The fill of the in-flow sidebar rail, set through `--fl-shell-sidebar-surface`. `transparent`
-            lets the shell surface show through while keeping the rail border; the off-canvas drawer
-            keeps `--fl-shell-sidebar-drawer-surface`."
+            "The fill of the in-flow sidebar rail, set through `--fl-shell-sidebar-surface`. `solid` matches the shell
+            surface, `soft` and `strong` step up the neutral tint, and `transparent` lets the shell surface show
+            through while keeping the rail border; the off-canvas drawer keeps `--fl-shell-sidebar-drawer-surface`."
         ),
         Prop.new(
           name: :aside_surface,
@@ -88,6 +88,23 @@ defmodule FlintUI.Registry.Shell do
             "The fill of the aside rail, set through `--fl-shell-aside-surface`. `solid` matches the shell surface,
             `soft` and `strong` step up the neutral tint, and `transparent` lets the shell surface
             show through while keeping the rail border."
+        ),
+        Prop.new(
+          name: :footer_surface,
+          values: ~w(solid soft strong transparent),
+          default: "solid",
+          doc:
+            "The fill of the footer, set through `--fl-shell-footer-surface`. `solid` is the page surface,
+            `soft` and `strong` step up the neutral tint, and `transparent` lets the shell surface show
+            through. A `body` inset panel keeps the footer on the panel surface unless a non-solid
+            footer surface is chosen."
+        ),
+        Prop.new(
+          name: :footer_position,
+          values: ~w(column full),
+          default: "full",
+          doc:
+            "Where the footer renders. `full` spans the full width below the body; `column` renders it\n            inside the content column after main, between the rails like the header slot, so its\n            content aligns with the header and main by construction. With `column`, keep the default\n            `--fl-shell-footer-padding-inline` (the gutter) to line the footer content up with the\n            page content; `full` footers center within the shell under `container`."
         ),
         Prop.new(
           name: :inset,
@@ -251,7 +268,9 @@ defmodule FlintUI.Registry.Shell do
           doc:
             "The inline padding of the footer content. It reads the framework's responsive `--fl-gutter` first
             and falls back to `--fl-shell-padding`; set it on the shell to override the gutter
-            for the footer alone."
+            for the footer alone. With `footer_position=\"column\"` the footer renders inside the
+            content column, so the default gutter lines its content up with the header and main;
+            a `full` footer spans the shell width and centers its content under `container`."
         ),
         Var.new(
           name: "--fl-shell-container-size",
@@ -288,8 +307,10 @@ defmodule FlintUI.Registry.Shell do
         Var.new(
           name: "--fl-shell-footer-surface",
           default: "var(--fl-color-surface)",
-          doc: "The fill of the footer. A `body` inset panel makes it follow `--fl-shell-surface`
-            so the panel and footer share one surface."
+          doc:
+            "The fill of the footer. The `footer_surface` prop sets it. A `body` inset panel makes it
+            follow `--fl-shell-surface` so the panel and footer share one surface, unless a non-solid
+            footer surface is chosen."
         ),
         Var.new(
           name: "--fl-shell-divider",

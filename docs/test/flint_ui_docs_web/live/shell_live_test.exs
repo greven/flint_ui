@@ -5,11 +5,13 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
 
   alias FlintUIDocs.ShellPlayground
 
-  # Choice fields render as native radio groups and boolean fields as switches;
-  # both push through their form, so `_target` arrives as the keyspace list
-  # `[field]`. The rest are selects with hook payloads.
-  @radio_fields ~w(layout sidebar_position sidebar_surface)
-  @switch_fields ~w(dividers outline banner header external_bar footer sticky_header)
+  # Choice fields render as native radio groups and push through their form, so
+  # `_target` arrives as the keyspace list `[field]`. The sticky checkbox does
+  # the same through its own form. Rails is a checkbox group that submits its
+  # checked values as a list. Dividers and outline are switches. The rest are
+  # selects with hook payloads.
+  @radio_fields ~w(layout sidebar_position header footer banner)
+  @switch_fields ~w(dividers outline)
 
   defp set_setting(view, id, value) do
     render_hook(view, "shell_setting", setting_params(id, value))
@@ -19,10 +21,20 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
   defp setting_params(id, value) do
     field = id |> String.replace_prefix("shell-", "") |> String.replace("-", "_")
 
-    if field in @radio_fields or field in @switch_fields do
-      %{"_target" => [field], field => value}
-    else
-      %{"id" => id, "value" => value}
+    cond do
+      field == "rails" ->
+        # The group submits the checked values plus the empty entry from its
+        # hidden mirror input.
+        %{
+          "_target" => ["rails"],
+          "rails" => ["" | ShellPlayground.rails_selection(%{rails: value})]
+        }
+
+      field in @radio_fields or field in @switch_fields or field == "sticky_header" ->
+        %{"_target" => [field], field => value}
+
+      true ->
+        %{"id" => id, "value" => value}
     end
   end
 
@@ -100,26 +112,29 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     # The controls carry the default config.
     assert has_element?(view, ~s(input[name="layout"][value="page"][checked]))
     assert has_element?(view, ~s(#shell-measure input[type="hidden"][value="fluid"]))
-    assert has_element?(view, ~s(#shell-rails input[type="hidden"][value="none"]))
+    # The rails checkboxes: neither rail is checked in the default config.
+    assert has_element?(view, ~s{input[name="rails[]"][value="sidebar"]:not([checked])})
+    assert has_element?(view, ~s{input[name="rails[]"][value="aside"]:not([checked])})
     assert has_element?(view, ~s(#shell-gap input[type="hidden"][value="none"]))
     assert has_element?(view, ~s(#shell-collapse input[type="hidden"][value="lg"]))
 
-    # Boolean fields are switches: the checkbox carries the on value and a
-    # hidden mirror carries the off value, so the form always submits a value.
-    assert has_element?(
-             view,
-             ~s([data-element="switch"] input[name="header"][value="true"][checked])
-           )
+    # Chrome controls carry the default config: header internal, footer off,
+    # banner off, sticky unchecked.
+    assert has_element?(view, ~s(input[name="header"][value="internal"][checked]))
+    assert has_element?(view, ~s(input[name="footer"][value="off"][checked]))
+    assert has_element?(view, ~s(input[name="banner"][value="false"][checked]))
+    refute has_element?(view, ~s(#shell-sticky-header[checked]))
 
-    assert has_element?(view, ~s{[data-element="switch"] input[name="banner"]:not([checked])})
-    assert has_element?(view, ~s(input[type="hidden"][name="banner"][value="false"]))
+    # Dividers and outline remain switches: the checkbox carries the on value
+    # and a hidden mirror carries the off value, so the form always submits.
+    assert has_element?(view, ~s([data-element="switch"] input[name="dividers"][checked]))
 
     for field <- ShellPlayground.fields() do
       name = Atom.to_string(field)
       id = "shell-#{String.replace(name, "_", "-")}"
 
       cond do
-        name in @radio_fields ->
+        name in @radio_fields or name == "rails" ->
           assert has_element?(view, "##{id}-0"), "missing control for #{field}"
 
         name in @switch_fields ->
@@ -161,6 +176,16 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     set_setting(view, "shell-gap", "lg")
     assert has_element?(view, ~s(#playground-shell[data-gap="lg"]))
 
+    set_setting(view, "shell-sidebar-surface", "soft")
+    assert has_element?(view, ~s(#playground-shell[data-sidebar-surface="soft"]))
+
+    set_setting(view, "shell-header-surface", "strong")
+
+    assert has_element?(
+             view,
+             ~s(#playground-shell [data-part="header"] [data-element="header"][data-surface="strong"])
+           )
+
     set_setting(view, "shell-measure", "bleed")
     assert has_element?(view, ~s(#playground-shell[data-container]))
     assert has_element?(view, ~s(#playground-shell [data-element="header"][data-container]))
@@ -178,8 +203,11 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     set_setting(view, "shell-banner", "true")
     assert has_element?(view, ~s(#playground-shell [data-part="banner"]))
 
-    set_setting(view, "shell-footer", "true")
+    set_setting(view, "shell-footer", "internal")
     assert has_element?(view, ~s(#playground-shell [data-part="footer"]))
+
+    set_setting(view, "shell-footer-surface", "soft")
+    assert has_element?(view, ~s(#playground-shell[data-footer-surface="soft"]))
 
     # The mobile drawer toggle targets the generated sidebar id.
     assert has_element?(
@@ -215,13 +243,51 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
            )
   end
 
-  test "an external bar renders above the shell and replaces the header slot", %{conn: conn} do
+  test "header external renders the bar above the shell and replaces the slot", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/playground/shell")
 
-    set_setting(view, "shell-external-bar", "true")
+    set_setting(view, "shell-header", "external")
 
     assert has_element?(view, "#playground-bar[data-element='header']")
     refute has_element?(view, ~s(#playground-shell [data-part="column"] > [data-part="header"]))
+
+    # The bar carries the header surface, like the in-column header does.
+    set_setting(view, "shell-header-surface", "strong")
+    assert has_element?(view, ~s(#playground-bar[data-surface="strong"]))
+
+    # With no rails the bar keeps the content gutter; with rails present it
+    # matches their inline padding on both sides.
+    refute has_element?(view, ~s(#playground-bar[style*="--fl-header-padding-inline"]))
+
+    set_setting(view, "shell-rails", "sidebar")
+
+    assert has_element?(view, ~s(#playground-bar[style*="--fl-header-padding-inline"])),
+           "expected the bar to carry the rail inline padding"
+
+    # The footer follows its own setting, never the header's: internal renders
+    # in the content column even with the external bar up.
+    set_setting(view, "shell-footer", "internal")
+
+    assert has_element?(view, ~s(#playground-shell[data-footer-position="column"]))
+
+    assert has_element?(
+             view,
+             ~s(#playground-shell [data-part="column"] > [data-part="footer"])
+           )
+
+    refute has_element?(view, ~s(#playground-shell[style*="--fl-shell-footer-padding-inline"]))
+
+    # Footer external stays full-width below the body and mimics the bar's padding.
+    set_setting(view, "shell-footer", "external")
+
+    assert has_element?(view, ~s(#playground-shell[data-footer-position="full"]))
+
+    assert has_element?(
+             view,
+             ~s(#playground-shell[data-footer-position="full"][style*="--fl-shell-footer-padding-inline"])
+           )
+
+    assert has_element?(view, ~s(#playground-shell > [data-part="footer"]))
 
     # The bar spans over the rails: it renders before the shell root.
     html = render(view)
@@ -229,13 +295,32 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     assert :binary.match(html, "playground-bar") |> elem(0) <
              :binary.match(html, "playground-shell") |> elem(0)
 
-    set_setting(view, "shell-external-bar", "false")
+    # The banner stays the topmost chrome: hoisted above the bar, out of the shell.
+    set_setting(view, "shell-banner", "true")
+    refute has_element?(view, ~s(#playground-shell [data-part="banner"]))
+    assert has_element?(view, ~s([data-element="alert"]))
+
+    html = render(view)
+
+    assert :binary.match(html, ~s(data-element="alert")) |> elem(0) <
+             :binary.match(html, ~s(id="playground-bar")) |> elem(0)
+
+    # Header internal brings the slot back and the banner returns to it; the
+    # footer's external setting is untouched by the header change.
+    set_setting(view, "shell-header", "internal")
     refute has_element?(view, "#playground-bar")
+    assert has_element?(view, ~s(#playground-shell [data-part="banner"]))
+    assert has_element?(view, ~s(#playground-shell[data-footer-position="full"]))
 
     assert has_element?(
              view,
              ~s(#playground-shell [data-part="column"] > [data-part="header"])
            )
+
+    # Header off renders neither bar nor slot, and disables the sticky checkbox.
+    set_setting(view, "shell-header", "off")
+    refute has_element?(view, ~s(#playground-shell [data-part="column"] > [data-part="header"]))
+    assert has_element?(view, ~s(#shell-sticky-header[disabled]))
   end
 
   test "the preset select switches between Default and Custom", %{conn: conn} do
@@ -272,6 +357,64 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="default"]))
   end
 
+  test "the theme select re-skins the page without touching the shell config", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/playground/shell")
+
+    # The select offers the shipped presets, and the default theme renders no attribute.
+    assert has_element?(view, ~s(#shell-theme [data-part="option"][data-value="default"]))
+    assert has_element?(view, ~s(#shell-theme [data-part="option"][data-value="mono"]))
+    refute has_element?(view, ~s(#shell-playground[data-playground-theme]))
+
+    payload = set_setting(view, "shell-theme", "mono")
+    assert payload["theme"] == "mono"
+    # The hook mirrors this attribute onto <html>, where presets fully apply.
+    assert has_element?(view, ~s(#shell-playground[data-playground-theme="mono"]))
+
+    # Component props follow the preset as well: Paper renders soft cards.
+    set_setting(view, "shell-theme", "paper")
+    assert has_element?(view, ~s(#shell-preview [data-element="card"][data-variant="soft"]))
+
+    # The shell preset stays Default: the theme only re-skins the preview.
+    assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="default"]))
+
+    # The generated snippet is unaffected by the preview theme.
+    refute snippet_text(view) =~ "mono"
+
+    # The URL restores the theme on a fresh visit.
+    {:ok, view, _html} = live(conn, "/playground/shell?theme=mono")
+    assert has_element?(view, ~s(#shell-playground[data-playground-theme="mono"]))
+
+    # Reset clears the theme along with the config.
+    view |> element("#shell-reset") |> render_click()
+    assert assert_patch(view) == "/playground/shell"
+    refute has_element?(view, ~s(#shell-playground[data-playground-theme]))
+  end
+
+  test "the scheme select forces light or dark across the whole playground", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/playground/shell")
+
+    assert has_element?(view, ~s(#shell-scheme [data-part="option"][data-value="system"]))
+    assert has_element?(view, ~s(#shell-scheme [data-part="option"][data-value="dark"]))
+    assert has_element?(view, ~s(#shell-playground[data-color-scheme="system"]))
+
+    payload = set_setting(view, "shell-scheme", "dark")
+    assert payload["scheme"] == "dark"
+    assert has_element?(view, ~s(#shell-playground[data-color-scheme="dark"]))
+
+    # The shell preset stays Default and the snippet is unaffected.
+    assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="default"]))
+    refute snippet_text(view) =~ "color-scheme"
+
+    # The URL restores the scheme on a fresh visit.
+    {:ok, view, _html} = live(conn, "/playground/shell?scheme=dark")
+    assert has_element?(view, ~s(#shell-playground[data-color-scheme="dark"]))
+
+    # Reset restores the system scheme along with the config.
+    view |> element("#shell-reset") |> render_click()
+    assert assert_patch(view) == "/playground/shell"
+    assert has_element?(view, ~s(#shell-playground[data-color-scheme="system"]))
+  end
+
   test "restores the config from URL params", %{conn: conn} do
     {:ok, view, _html} =
       live(conn, "/playground/shell?measure=bleed&rails=sidebar&sticky_header=true")
@@ -286,7 +429,7 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="custom"]))
 
     {:ok, view, _html} =
-      live(conn, "/playground/shell?layout=app&gap=lg&footer=true&rails=aside")
+      live(conn, "/playground/shell?layout=app&gap=lg&footer=internal&rails=aside")
 
     assert has_element?(view, ~s(#playground-shell[data-layout="app"][data-gap="lg"][data-aside]))
     assert has_element?(view, ~s(#playground-shell [data-part="footer"]))
@@ -348,7 +491,7 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     assert snippet =~ ~s(data-drawer-toggle="app-shell-sidebar")
     assert snippet =~ "<:sidebar>"
 
-    set_setting(view, "shell-external-bar", "true")
+    set_setting(view, "shell-header", "external")
     snippet = snippet_text(view)
     assert snippet =~ ~s(<.header id="app-bar")
     refute snippet =~ "<:header>"

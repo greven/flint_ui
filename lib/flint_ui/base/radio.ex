@@ -94,14 +94,9 @@ defmodule FlintUI.Base.Radio do
         %{
           name: "[data-part]",
           value: "indicator",
-          doc:
-            "The decorative circle around the native input. The theme paints the circle and dot,
-            the native input stays focusable above it."
-        },
-        %{
-          name: "aria-hidden",
-          value: "true",
-          doc: "The indicator is decorative; the native radio carries the semantics."
+          doc: "The circle around the native input. The theme paints the circle and dot,
+            the native input stays focusable above it. It wraps the focusable control,
+            so it must not carry `aria-hidden`."
         }
       ],
       control: [
@@ -232,8 +227,7 @@ defmodule FlintUI.Base.Radio do
         "for" => Map.get(assigns, :id)
       },
       indicator: %{
-        "data-part" => "indicator",
-        "aria-hidden" => "true"
+        "data-part" => "indicator"
       },
       control: %{
         "data-part" => "control"

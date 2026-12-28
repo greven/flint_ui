@@ -200,11 +200,16 @@
     --fl-gutter: var(--fl-spacing-lg);
 }
 
-/* Force a scheme for the whole document. */
+/* Force a scheme for a subtree; `system` restores OS-following inside a
+ * subtree that inherited a forced scheme. */
 [data-color-scheme="light"] {
     color-scheme: light;
 }
 
 [data-color-scheme="dark"] {
     color-scheme: dark;
+}
+
+[data-color-scheme="system"] {
+    color-scheme: light dark;
 }

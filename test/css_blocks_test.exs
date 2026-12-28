@@ -589,8 +589,8 @@ defmodule FlintUI.CSSBlocksTest do
     assert css =~ "--fl-shell-offset: 0px;"
 
     assert css =~
-             ~s|        [data-element="header"][data-collapse="xl"] > [data-part="bar"],
-        [data-element="header"][data-collapse="2xl"] > [data-part="bar"] {|
+             ~s|        [data-element="header"][data-collapse="xl"]:has(> [data-part="bar"] > :is([data-part="nav"], [data-part="mobile"])) > [data-part="bar"],
+        [data-element="header"][data-collapse="2xl"]:has(> [data-part="bar"] > :is([data-part="nav"], [data-part="mobile"])) > [data-part="bar"] {|
 
     assert css =~
              ~s| [data-element="header"]:is([data-collapse="sm"], [data-collapse="md"], [data-collapse="lg"], [data-collapse="xl"], [data-collapse="2xl"])|

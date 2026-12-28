@@ -13,11 +13,15 @@
         flex-direction: column;
         gap: var(--fl-page-header-spacing);
         inset-block-start: var(--fl-page-header-offset);
-        padding-block: var(--fl-page-header-padding-block);
+        padding-block-end: var(--fl-page-header-padding-block);
         background: var(--fl-page-header-surface);
         border-block-end: 1px solid var(--fl-page-header-border);
         font-family: var(--fl-font-heading, var(--fl-font-sans));
         color: var(--fl-color-text);
+    }
+
+    [data-element="page_header"]:not(:first-child) {
+        padding-block-start: var(--fl-page-header-padding-block);
     }
 
     [data-element="page_header"][data-surface="transparent"] {

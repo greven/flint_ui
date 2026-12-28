@@ -43,8 +43,10 @@ defmodule FlintUI.Base.Shell do
   menu. They only render when `:sidebar` is present, and they use the drawer's
   own header and footer parts so the nav can scroll between them.
 
-  `:footer` is optional. The inner block is the main content and is always
-  rendered.
+  `:footer` is optional and renders below the body at full width by default;
+  `footer_position="column"` renders it inside the content column after main,
+  between the rails like the header slot. The inner block is the main content
+  and is always rendered.
 
   ## Page gutter
 
@@ -159,6 +161,11 @@ defmodule FlintUI.Base.Shell do
           name: "[data-collapse]",
           value: "\"always\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\" | \"never\"",
           doc: "The breakpoint below which the sidebar becomes a drawer."
+        },
+        %{
+          name: "[data-footer-position]",
+          value: "\"column\" | \"full\"",
+          doc: "Where the footer region renders, from `footer_position`."
         }
       ],
       skip: [
@@ -229,7 +236,12 @@ defmodule FlintUI.Base.Shell do
         %{name: "aria-label", value: "string", doc: "The accessible name from `aside_label`."}
       ],
       footer: [
-        %{name: "[data-part]", value: "footer", doc: "The optional footer region."}
+        %{
+          name: "[data-part]",
+          value: "footer",
+          doc:
+            "The optional footer region. A direct child of the root at full width, or inside the content column after main with `footer_position=\"column\"`."
+        }
       ]
     ],
     states: [
@@ -296,7 +308,8 @@ defmodule FlintUI.Base.Shell do
         "data-sidebar-footer" => assigns.sidebar_footer != [],
         "data-aside" => aside?,
         "data-sidebar-position" => assigns.sidebar_position,
-        "data-collapse" => assigns.collapse
+        "data-collapse" => assigns.collapse,
+        "data-footer-position" => assigns.footer_position
       },
       skip: %{
         "href" => "##{id}-main",
@@ -362,6 +375,14 @@ defmodule FlintUI.Base.Shell do
           "The main region element. Keep `main` in an app; use `div` when the shell is nested inside an existing main."
       },
       %{name: :footer_as, type: :string, default: "footer", doc: "The footer region element."},
+      %{
+        name: :footer_position,
+        type: :string,
+        values: ~w(column full),
+        default: "full",
+        doc:
+          "Where the footer region renders. `full` places it below the body, spanning the full width;\n        `column` renders it inside the content column after main, between the rails like the header slot."
+      },
       %{
         name: :aside_as,
         type: :string,
@@ -459,7 +480,8 @@ defmodule FlintUI.Base.Shell do
       },
       %{
         name: :footer,
-        doc: "An optional footer region.",
+        doc:
+          "An optional footer region. Renders below the body at full width by default, or inside the\n          content column after main between the rails with `footer_position=\"column\"`.",
         attrs: [%{name: :class, type: :any, doc: "Additional classes for the footer wrapper."}]
       },
       %{name: :inner_block, required: true, doc: "The primary content."}
@@ -508,6 +530,14 @@ defmodule FlintUI.Base.Shell do
           <.dynamic_tag tag_name={@main_as} {@flint_parts[:main]}>
             {render_slot(@inner_block)}
           </.dynamic_tag>
+
+          <.dynamic_tag
+            :if={@footer != [] and @footer_position == "column"}
+            tag_name={@footer_as}
+            {@flint_parts[:footer]}
+          >
+            {render_slot(@footer)}
+          </.dynamic_tag>
         </div>
 
         <.dynamic_tag
@@ -538,7 +568,11 @@ defmodule FlintUI.Base.Shell do
         </.sidebar>
       </div>
 
-      <.dynamic_tag :if={@footer != []} tag_name={@footer_as} {@flint_parts[:footer]}>
+      <.dynamic_tag
+        :if={@footer != [] and @footer_position == "full"}
+        tag_name={@footer_as}
+        {@flint_parts[:footer]}
+      >
         {render_slot(@footer)}
       </.dynamic_tag>
     </.dynamic_tag>

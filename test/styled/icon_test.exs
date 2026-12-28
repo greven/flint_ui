@@ -27,6 +27,12 @@ defmodule FlintUI.Styled.IconTest do
         <.icon name="lucide-bell" variant="soft" class="fl-animate-spin" />
         """
       end
+
+      def subtle(assigns) do
+        ~H"""
+        <.icon name="lucide-bell" variant="subtle" shape="circle" color="primary" />
+        """
+      end
       ''')
 
     %{wrapper: wrapper}
@@ -72,5 +78,13 @@ defmodule FlintUI.Styled.IconTest do
            |> LazyHTML.query(~s([data-element="icon"][data-variant] > [data-element="icon"]))
            |> LazyHTML.attribute("class")
            |> Enum.any?(&(&1 =~ "fl-animate-spin"))
+  end
+
+  test "maps the subtle variant onto the root hooks", %{wrapper: wrapper} do
+    document = render(wrapper, :subtle)
+
+    assert attr(document, :icon, "data-variant") == ["subtle"]
+    assert attr(document, :icon, "data-shape") == ["circle"]
+    assert attr(document, :icon, "data-color") == ["primary"]
   end
 end

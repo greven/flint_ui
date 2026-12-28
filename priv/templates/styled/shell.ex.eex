@@ -3,7 +3,7 @@ Renders a styled shell.
 
 Part of `FlintUI.Styled` — import with `use FlintUI`. Theming lives in the packaged theme stylesheet; this wrapper
 maps `layout`, `sidebar_position`, `sidebar_size`, `aside_size`, `gap`, `surface`,
-`sidebar_surface`, `aside_surface`, `inset`, `dividers`, `outline`, `collapse`,
+`sidebar_surface`, `aside_surface`, `footer_surface`, `footer_position`, `inset`, `dividers`, `outline`, `collapse`,
 and `container` onto the matching `data-*` hooks. `:banner`, `:header`,
 `:sidebar`, `:aside`, and `:footer` map onto the headless regions, and the inner
 block is the main content. Each region slot accepts a `class` that is merged
@@ -42,12 +42,14 @@ def <%= @name %>(assigns) do
     data-surface={@surface}
     data-sidebar-surface={@sidebar_surface}
     data-aside-surface={@aside_surface}
+    data-footer-surface={@footer_surface}
     data-inset={@inset != "none" && @inset}
     data-container={@container}
     data-dividers={@dividers}
     data-outline={@outline}
     sidebar_position={@sidebar_position}
     collapse={@collapse}
+    footer_position={@footer_position}
     sidebar_label={@sidebar_label}
     class={@class}
     {@rest}
