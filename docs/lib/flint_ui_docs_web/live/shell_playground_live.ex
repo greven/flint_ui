@@ -4,6 +4,7 @@ defmodule FlintUIDocsWeb.ShellLive do
   use FlintUIDocsWeb, :live_view
 
   alias FlintUIDocs.ShellPlayground
+  alias FlintUIDocsWeb.DocsComponents
 
   @impl true
   def mount(_params, _session, socket) do
@@ -29,8 +30,8 @@ defmodule FlintUIDocsWeb.ShellLive do
     end
   end
 
-  # Radio rows push through their form; the channel decodes `_target` into the
-  # keyspace list, so a flat field name arrives as `[name]`.
+  # Radio rows and switch rows push through their form; the channel decodes
+  # `_target` into the keyspace list, so a flat field name arrives as `[name]`.
   def handle_event("shell_setting", %{"_target" => [name]} = params, socket)
       when is_binary(name) do
     case field_for_name(name) do
@@ -146,10 +147,7 @@ defmodule FlintUIDocsWeb.ShellLive do
               outline={@props.shell.outline}
             >
               <:brand>
-                <span class="fl-cluster fl-items-center fl-gap-sm fl-font-semibold">
-                  <.icon name="ph-cube-duotone" class="fl-text-toned fl-size-5" />
-                  <span>BoxInc<span class="fl-text-primary">.</span></span>
-                </span>
+                <DocsComponents.brand_mock />
               </:brand>
 
               <:actions>
@@ -198,10 +196,7 @@ defmodule FlintUIDocsWeb.ShellLive do
                     class={@props.toggle_class}
                     data-drawer-toggle="playground-shell-sidebar"
                   />
-                  <span class="fl-cluster fl-items-center fl-gap-sm fl-font-semibold">
-                    <.icon name="ph-cube-duotone" class="fl-text-toned fl-size-5" />
-                    <span>BoxInc<span class="fl-text-primary">.</span></span>
-                  </span>
+                  <DocsComponents.brand_mock />
                 </:brand>
                 <:actions>
                   <.button size="sm" variant="surface">Share</.button>
@@ -230,7 +225,11 @@ defmodule FlintUIDocsWeb.ShellLive do
               <.text size="sm" color="muted" class="fl-p-md">© 2025 Acme Inc</.text>
             </:footer>
 
-            <.page_header title="Overview" description="A demo page inside the shell.">
+            <.page_header
+              title="Dashboard"
+              description="A demo page inside the shell."
+              description_class="-fl-mt-xs fl-text-sm"
+            >
               <:actions>
                 <.button size="sm" variant="solid" color="primary">New report</.button>
               </:actions>
@@ -355,7 +354,7 @@ defmodule FlintUIDocsWeb.ShellLive do
           <.separator bleed />
 
           <div class="fl-flex fl-flex-col fl-gap-lg">
-            <span class="fl-text-xs fl-font-medium fl-text-default">Rails</span>
+            <span class="fl-text-xs fl-font-medium fl-text-default">Regions</span>
 
             <.setting_row field="shell-rails" label="Rails" label_for="shell-rails-combobox">
               <.select
@@ -459,20 +458,18 @@ defmodule FlintUIDocsWeb.ShellLive do
               />
             </.setting_row>
 
-            <.setting_radio
+            <.setting_switch
               field="shell-dividers"
               label="Dividers"
               name="dividers"
-              value={@config.dividers}
-              options={@opts.dividers}
+              checked={@config.dividers == "true"}
             />
 
-            <.setting_radio
+            <.setting_switch
               field="shell-outline"
               label="Outline"
               name="outline"
-              value={@config.outline}
-              options={@opts.outline}
+              checked={@config.outline == "true"}
             />
           </div>
 
@@ -481,44 +478,39 @@ defmodule FlintUIDocsWeb.ShellLive do
           <div class="fl-flex fl-flex-col fl-gap-lg">
             <span class="fl-text-xs fl-font-medium fl-text-default">Chrome</span>
 
-            <.setting_radio
+            <.setting_switch
               field="shell-banner"
               label="Banner"
               name="banner"
-              value={@config.banner}
-              options={@opts.banner}
+              checked={@config.banner == "true"}
             />
 
-            <.setting_radio
+            <.setting_switch
               field="shell-header"
               label="Header"
               name="header"
-              value={@config.header}
-              options={@opts.header}
+              checked={@config.header == "true"}
             />
 
-            <.setting_radio
+            <.setting_switch
               field="shell-external-bar"
               label="Ext. bar"
               name="external_bar"
-              value={@config.external_bar}
-              options={@opts.external_bar}
+              checked={@config.external_bar == "true"}
             />
 
-            <.setting_radio
+            <.setting_switch
               field="shell-footer"
               label="Footer"
               name="footer"
-              value={@config.footer}
-              options={@opts.footer}
+              checked={@config.footer == "true"}
             />
 
-            <.setting_radio
+            <.setting_switch
               field="shell-sticky-header"
               label="Sticky"
               name="sticky_header"
-              value={@config.sticky_header}
-              options={@opts.sticky_header}
+              checked={@config.sticky_header == "true"}
             />
           </div>
         </div>
@@ -571,7 +563,6 @@ defmodule FlintUIDocsWeb.ShellLive do
         </div>
 
         <:footer>
-          <.button phx-click={FlintUI.Base.close_modal("shell-code-modal")}>Close</.button>
           <.copy_button
             id="shell-copy-url"
             value={@share_url}
@@ -633,6 +624,23 @@ defmodule FlintUIDocsWeb.ShellLive do
         >
           <:radio :for={option <- @options} value={option.value} label={option.label} />
         </.radio_group>
+      </form>
+    </.setting_row>
+    """
+  end
+
+  attr :field, :string, required: true
+  attr :label, :string, required: true
+  attr :name, :string, required: true
+  attr :checked, :boolean, required: true
+  attr :event, :string, default: "shell_setting"
+
+  # Native checkboxes only push phx-change through their form
+  defp setting_switch(assigns) do
+    ~H"""
+    <.setting_row field={@field} label={@label} label_for={@field}>
+      <form id={"#{@field}-form"} phx-change={@event} class="fl-flex fl-justify-end">
+        <.switch id={@field} name={@name} checked={@checked} size="sm" />
       </form>
     </.setting_row>
     """

@@ -1,6 +1,11 @@
 import { FlintHook } from "../lib/core";
 import { focusFirst } from "../lib/focus";
-import { registerOverlay, rememberOpener, restoreOpener, unregisterOverlay } from "../lib/overlay";
+import {
+  registerOverlay,
+  rememberOpener,
+  restoreOpener,
+  unregisterOverlay,
+} from "../lib/overlay";
 import { lockScroll, unlockScroll } from "../lib/scroll-lock";
 import { awaitAnimationsPromise } from "../lib/util";
 import { contracts } from "../contracts.gen";
@@ -54,12 +59,12 @@ export class Modal extends FlintHook {
   }
 
   private findToggles(): HTMLElement[] {
-    return Array.from(document.querySelectorAll<HTMLElement>("[data-modal-toggle]")).filter(
-      (toggle) => {
-        const value = toggle.getAttribute("data-modal-toggle");
-        return value === this.el.id || (value === "" && this.el.contains(toggle));
-      },
-    );
+    return Array.from(
+      document.querySelectorAll<HTMLElement>("[data-modal-toggle]"),
+    ).filter((toggle) => {
+      const value = toggle.getAttribute("data-modal-toggle");
+      return value === this.el.id || (value === "" && this.el.contains(toggle));
+    });
   }
 
   private bindToggles(): void {
@@ -78,8 +83,13 @@ export class Modal extends FlintHook {
 
   private syncToggles(): void {
     for (const toggle of this.toggleEls) {
-      if (this.el.id) this.js().setAttribute(toggle, "aria-controls", this.el.id);
-      this.js().setAttribute(toggle, "aria-expanded", this.state === "open" ? "true" : "false");
+      if (this.el.id)
+        this.js().setAttribute(toggle, "aria-controls", this.el.id);
+      this.js().setAttribute(
+        toggle,
+        "aria-expanded",
+        this.state === "open" ? "true" : "false",
+      );
     }
   }
 
@@ -244,15 +254,24 @@ export class Modal extends FlintHook {
 
   protected commands() {
     return {
-      open: (_payload: Record<string, unknown>, context: { notify: boolean }) => {
+      open: (
+        _payload: Record<string, unknown>,
+        context: { notify: boolean },
+      ) => {
         this.show({ emit: context.notify });
         return { ok: true as const };
       },
-      close: (_payload: Record<string, unknown>, context: { notify: boolean }) => {
+      close: (
+        _payload: Record<string, unknown>,
+        context: { notify: boolean },
+      ) => {
         this.hide({ emit: context.notify });
         return { ok: true as const };
       },
-      toggle: (_payload: Record<string, unknown>, context: { notify: boolean }) => {
+      toggle: (
+        _payload: Record<string, unknown>,
+        context: { notify: boolean },
+      ) => {
         if (this.state === "open") {
           this.hide({ emit: context.notify });
         } else {
@@ -265,6 +284,10 @@ export class Modal extends FlintHook {
 
   mounted() {
     super.mounted();
+
+    // `open` is hook-owned (showModal/close); the server never renders it.
+    // Keep morphdom from stripping it mid-patch.
+    this.js().ignoreAttributes(this.el, ["open"]);
 
     this.readConfig();
     this.bindToggles();

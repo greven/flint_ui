@@ -4,7 +4,12 @@ Renders a styled page header.
 Part of `FlintUI.Styled` — import with `use FlintUI`. Theming lives in the packaged theme stylesheet; this
 wrapper maps `sticky`, `surface`, `outline`, and `align` onto the matching
 `data-*` hooks, forwards the title and description, and passes the breadcrumb,
-action, metadata, and tabs slots through to the headless component.
+action, metadata, and tabs slots through to the headless component. The theme
+scales the title, description, and headline type down with `title_as` — `h1`
+keeps the display size, lower levels step down the type scale and tighten the
+gaps one spacing step — while the leading and actions controls keep their own
+size. Pass `title_class` or `description_class` with an `fl-text-*` utility to
+override a text size at every level, or target a part in the app stylesheet.
 """
 <%= @attrs %>
 <%= @slots %>

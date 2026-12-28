@@ -64,6 +64,12 @@ defmodule FlintUI.Registry.PageHeader do
           name: "--fl-page-header-offset",
           default: "0px",
           doc: "The sticky offset from the top of the scroll container."
+        ),
+        Var.new(
+          name: "--fl-page-header-spacing",
+          default: "var(--fl-spacing-xs)",
+          doc: "The gap between the header's elements and the margin above the description,
+            so the title-to-description rhythm follows the same spacing."
         )
       ],
       related: [:header, :headline, :tabs]

@@ -41,6 +41,7 @@ defmodule FlintUI.JIT.CSS do
     |> String.replace(":", "\\:")
     |> String.replace("=", "\\=")
     |> String.replace("/", "\\/")
+    |> String.replace("!", "\\!")
   end
 
   defp escape_leading_digit(<<digit, rest::binary>>) when digit in ?0..?9 do

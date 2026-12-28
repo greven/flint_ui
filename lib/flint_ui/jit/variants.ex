@@ -29,17 +29,20 @@ defmodule FlintUI.JIT.Variants do
     {base, variants} = List.pop_at(parts, -1)
 
     with true <- is_binary(base) and base != "",
+         {:ok, base, important} <- split_important(base),
          {:ok, breakpoint, states} <- classify(variants) do
       states = Enum.sort_by(states, &state_rank/1)
       breakpoint_name = breakpoint_name(breakpoint)
+      token_base = if important, do: base <> "!", else: base
 
       canonical =
-        (List.wrap(breakpoint_name) ++ states ++ [base])
+        (List.wrap(breakpoint_name) ++ states ++ [token_base])
         |> Enum.join(":")
 
       {:ok,
        %{
          base: base,
+         important: important,
          breakpoint: breakpoint,
          breakpoint_name: breakpoint_name,
          states: states,
@@ -52,9 +55,20 @@ defmodule FlintUI.JIT.Variants do
     end
   end
 
+  # A trailing `!` marks the utility important (Tailwind v4 syntax). It is a
+  # token-level modifier: the base resolves without it, and only the JIT
+  # emits the important rule — the static sheet never contains one.
+  defp split_important(base) do
+    case String.split(base, "!", parts: 2) do
+      [stripped, ""] when stripped != "" -> {:ok, stripped, true}
+      [^base] -> {:ok, base, false}
+      _ -> :error
+    end
+  end
+
   def base(token) do
     case List.pop_at(String.split(token, ":"), -1) do
-      {base, _variants} -> base
+      {base, _variants} -> String.trim_trailing(base, "!")
       _ -> token
     end
   end
@@ -63,7 +77,7 @@ defmodule FlintUI.JIT.Variants do
     token = parsed.canonical
 
     cond do
-      parsed.breakpoint == nil and parsed.states == [] ->
+      parsed.breakpoint == nil and parsed.states == [] and not parsed.important ->
         [put_order(rule, parsed.rank, token)]
 
       not contains_class?(rule.selector, parsed.base) ->
@@ -73,15 +87,17 @@ defmodule FlintUI.JIT.Variants do
         apply_scheme(rule, parsed)
 
       parsed.states == [] ->
-        selector = rename_class(rule.selector, parsed.base, token)
+        selector = rename_selector(rule.selector, parsed)
         media = combine_media(rule[:media], breakpoint_media(parsed.breakpoint))
 
         [
-          Map.merge(rule, %{
+          rule
+          |> Map.merge(%{
             selector: selector,
             media: media,
             order: order(rule, parsed.rank, token)
           })
+          |> mark_important(parsed)
         ]
 
       true ->
@@ -103,15 +119,39 @@ defmodule FlintUI.JIT.Variants do
             |> Enum.reduce(nil, &combine_media/2)
 
           [
-            Map.merge(rule, %{
+            rule
+            |> Map.merge(%{
               selector: selector,
               media: media,
               order: order(rule, parsed.rank, token)
             })
+            |> mark_important(parsed)
           ]
         end
     end
   end
+
+  # Important tokens narrow grouped selectors to the marked class, so the
+  # `!important` declarations never leak onto sibling classes sharing a rule.
+  defp rename_selector(selector, parsed) do
+    if parsed.important do
+      selector
+      |> split_selectors()
+      |> Enum.filter(&contains_class?(&1, parsed.base))
+      |> Enum.map(&rename_class(&1, parsed.base, parsed.canonical))
+      |> Enum.join(", ")
+    else
+      rename_class(selector, parsed.base, parsed.canonical)
+    end
+  end
+
+  defp mark_important(rule, %{important: true}) do
+    Map.update!(rule, :declarations, fn declarations ->
+      Enum.map(declarations, fn {property, value} -> {property, value <> " !important"} end)
+    end)
+  end
+
+  defp mark_important(rule, _parsed), do: rule
 
   # Scheme variants (dark:/light:) are standalone — they do not compose with
   # breakpoints or other states. Each emits two rules: one targeting the
@@ -122,7 +162,7 @@ defmodule FlintUI.JIT.Variants do
     scheme = if "dark" in parsed.states, do: "dark", else: "light"
     other = if scheme == "dark", do: "light", else: "dark"
 
-    renamed = rename_class(rule.selector, parsed.base, token)
+    renamed = rename_selector(rule.selector, parsed)
 
     explicit =
       [renamed]
@@ -132,16 +172,20 @@ defmodule FlintUI.JIT.Variants do
     system = ":root:not([data-color-scheme=\"#{other}\"]) #{renamed}"
 
     [
-      Map.merge(rule, %{
+      rule
+      |> Map.merge(%{
         selector: explicit,
         media: nil,
         order: order(rule, parsed.rank, token)
-      }),
-      Map.merge(rule, %{
+      })
+      |> mark_important(parsed),
+      rule
+      |> Map.merge(%{
         selector: system,
         media: "(prefers-color-scheme: #{scheme})",
         order: order(rule, parsed.rank, token)
       })
+      |> mark_important(parsed)
     ]
   end
 

@@ -57,7 +57,7 @@ defmodule FlintUI.Styled.CopyButtonTest do
     assert attr(document, :copy_button, "data-copy_button") == [""]
     assert attr(document, :copy_button, "data-variant") == ["ghost"]
     assert attr(document, :copy_button, "data-color") == ["neutral"]
-    assert attr(document, :copy_button, "data-size") == ["sm"]
+    assert attr(document, :copy_button, "data-size") == ["md"]
     assert attr(document, :copy_button, "data-copy-from") == ["install-command"]
     assert attr(document, :copy_button, "aria-label") == ["Copy"]
   end

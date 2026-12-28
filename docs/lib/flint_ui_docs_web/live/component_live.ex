@@ -107,7 +107,11 @@ defmodule FlintUIDocsWeb.ComponentLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_path={@current_path}>
-      <.page_header title={@document.title} description={@document.summary}>
+      <.page_header
+        title={@document.title}
+        description={@document.summary}
+        style="--fl-page-header-spacing: var(--fl-spacing-sm);"
+      >
         <:headline>Component</:headline>
 
         <:meta>

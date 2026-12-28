@@ -5,9 +5,11 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
 
   alias FlintUIDocs.ShellPlayground
 
-  # Fields rendered as native radio groups push through their form: `_target`
-  # arrives as the keyspace list `[field]`. The rest are selects with hook payloads.
-  @radio_fields ~w(layout sidebar_position sidebar_surface dividers outline banner header external_bar footer sticky_header)
+  # Choice fields render as native radio groups and boolean fields as switches;
+  # both push through their form, so `_target` arrives as the keyspace list
+  # `[field]`. The rest are selects with hook payloads.
+  @radio_fields ~w(layout sidebar_position sidebar_surface)
+  @switch_fields ~w(dividers outline banner header external_bar footer sticky_header)
 
   defp set_setting(view, id, value) do
     render_hook(view, "shell_setting", setting_params(id, value))
@@ -17,7 +19,7 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
   defp setting_params(id, value) do
     field = id |> String.replace_prefix("shell-", "") |> String.replace("-", "_")
 
-    if field in @radio_fields do
+    if field in @radio_fields or field in @switch_fields do
       %{"_target" => [field], field => value}
     else
       %{"id" => id, "value" => value}
@@ -101,16 +103,31 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     assert has_element?(view, ~s(#shell-rails input[type="hidden"][value="none"]))
     assert has_element?(view, ~s(#shell-gap input[type="hidden"][value="none"]))
     assert has_element?(view, ~s(#shell-collapse input[type="hidden"][value="lg"]))
-    assert has_element?(view, ~s(input[name="header"][value="true"][checked]))
+
+    # Boolean fields are switches: the checkbox carries the on value and a
+    # hidden mirror carries the off value, so the form always submits a value.
+    assert has_element?(
+             view,
+             ~s([data-element="switch"] input[name="header"][value="true"][checked])
+           )
+
+    assert has_element?(view, ~s{[data-element="switch"] input[name="banner"]:not([checked])})
+    assert has_element?(view, ~s(input[type="hidden"][name="banner"][value="false"]))
 
     for field <- ShellPlayground.fields() do
       name = Atom.to_string(field)
       id = "shell-#{String.replace(name, "_", "-")}"
 
-      if name in @radio_fields do
-        assert has_element?(view, "##{id}-0"), "missing control for #{field}"
-      else
-        assert has_element?(view, "##{id}"), "missing control for #{field}"
+      cond do
+        name in @radio_fields ->
+          assert has_element?(view, "##{id}-0"), "missing control for #{field}"
+
+        name in @switch_fields ->
+          assert has_element?(view, "[data-element=\"switch\"] ##{id}[type=\"checkbox\"]"),
+                 "missing switch for #{field}"
+
+        true ->
+          assert has_element?(view, "##{id}"), "missing control for #{field}"
       end
     end
 

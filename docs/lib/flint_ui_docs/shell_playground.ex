@@ -70,7 +70,7 @@ defmodule FlintUIDocs.ShellPlayground do
       "none" => "None",
       "sidebar" => "Sidebar",
       "aside" => "Aside",
-      "both" => "Sidebar + aside"
+      "both" => "Sidebar + Aside"
     },
     sidebar_position: %{"start" => "Start", "end" => "End"},
     sidebar_size: %{

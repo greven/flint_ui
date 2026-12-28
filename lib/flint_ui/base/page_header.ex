@@ -45,6 +45,12 @@ defmodule FlintUI.Base.PageHeader do
   pass `as="div"` when the surrounding page already provides a `header`
   landmark and this region should not add another one.
 
+  The root carries the level as `data-title-as`, and the styled theme scales
+  the title, description, and headline type down with it: `h1` keeps the
+  display size, and each lower level steps down the type scale and tightens
+  the gaps one spacing step, so a nested header reads as subordinate to the
+  page title. The leading and actions controls keep their own size.
+
   ## Accessibility
 
   The root is the element chosen by `as`, a `header` by default. A `header`
@@ -61,7 +67,15 @@ defmodule FlintUI.Base.PageHeader do
   The theme styles the parts through their `data-part` hooks. Reach for a
   component variable first, such as `--fl-page-header-padding-block`; when the
   theme does not expose a value, target the part in the app stylesheet. The
-  title's type scale is the usual case, because it belongs to the app:
+  text sizes override through classes: `title_class` and `description_class`
+  land on the title and description parts, and the `fl-text-*` utilities set
+  the size with its paired line-height. Utilities live in a layer after the
+  component layer, so they win over every level's rules:
+
+      <.page_header title="Dashboard" title_class="fl-text-2xl" />
+
+  Off-scale values still target the part in unlayered app CSS, which beats the
+  component layer:
 
       .app-page-header [data-part="title"] {
           font-size: 2.25rem;
@@ -86,6 +100,12 @@ defmodule FlintUI.Base.PageHeader do
         %{name: "id", value: "string", doc: "Unique component DOM id. Generated when omitted."},
         %{name: "[data-element]", value: "page_header", doc: "Identifies the component type."},
         %{name: "[data-part]", value: "root", doc: "Identifies the page header root."},
+        %{
+          name: "[data-title-as]",
+          value: "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\"",
+          doc:
+            "The title heading level, from `title_as`; the styled theme scales the text parts with it."
+        },
         %{
           name: "aria-label",
           value: "string",
@@ -177,14 +197,15 @@ defmodule FlintUI.Base.PageHeader do
         "id" => id,
         "data-element" => "page_header",
         "data-part" => "root",
+        "data-title-as" => assigns.title_as,
         "aria-label" => assigns.aria_label
       },
       headline: %{"data-part" => "headline"},
       row: %{"data-part" => "row"},
       leading: %{"data-part" => "leading"},
       heading: %{"data-part" => "heading"},
-      title: %{"data-part" => "title"},
-      description: %{"data-part" => "description"},
+      title: %{"data-part" => "title", "class" => assigns.title_class},
+      description: %{"data-part" => "description", "class" => assigns.description_class},
       meta: %{"data-part" => "meta"},
       actions: %{"data-part" => "actions"},
       tabs: %{"data-part" => "tabs"}
@@ -223,13 +244,27 @@ defmodule FlintUI.Base.PageHeader do
         values: ~w(h1 h2 h3 h4 h5 h6),
         default: "h1",
         doc:
-          "The heading element for the title. Keep `h1` for a page; use `h2` when the header is nested under another `h1`."
+          "The heading element for the title, mirrored on the root as `data-title-as`. Keep `h1` for a page; use `h2` when the header is nested under another `h1`. The styled theme scales the text type down with the level."
+      },
+      %{
+        name: :title_class,
+        type: :any,
+        default: nil,
+        doc:
+          "Additional classes for the title part, such as an `fl-text-*` utility to override its size."
       },
       %{
         name: :description,
         type: :string,
         default: nil,
         doc: "Supporting text rendered under the title."
+      },
+      %{
+        name: :description_class,
+        type: :any,
+        default: nil,
+        doc:
+          "Additional classes for the description part, such as an `fl-text-*` utility to override its size."
       },
       %{
         name: :aria_label,

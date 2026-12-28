@@ -21,6 +21,13 @@ defmodule FlintUI.Utilities do
   with a custom property or add a class in your own `@layer utilities` when the
   catalogue is not enough.
 
+  A trailing `!` marks a utility important, mirroring Tailwind v4 (`fl-flex!`,
+  `md:fl-flex!`). The marker is resolved by the JIT only — the static sheet
+  ships no important variants — and it composes with breakpoints and state
+  variants. Rules with grouped selectors are narrowed to the marked class, so
+  the `!important` declarations never leak onto sibling classes that share the
+  rule.
+
   Radius utilities (`fl-rounded-*`) target plain elements, not controls. A
   control's corner radius comes from its `radius` or `pill` prop: the control's
   top rim, hover overlay, and focus ring read `--fl-control-radius`, which only

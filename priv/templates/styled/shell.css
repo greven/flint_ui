@@ -98,7 +98,8 @@
 
     /* flint:blocks */
 
-    /* The skip link is visually tucked above the shell until focused. */
+    /* The skip link is tucked above the shell until focused; the clip keeps it
+from painting over content rendered above the shell, such as an external bar. */
     [data-element="shell"] > [data-part="skip"] {
         position: absolute;
         inset-block-start: var(--fl-spacing-sm);
@@ -111,13 +112,17 @@
         color: var(--fl-color-text);
         box-shadow: var(--fl-shadow-md);
         transform: translateY(-200%);
-        transition: transform var(--fl-duration-fast) var(--fl-ease-out);
+        clip-path: inset(0 0 100% 0);
+        transition:
+            transform var(--fl-duration-fast) var(--fl-ease-out),
+            clip-path var(--fl-duration-fast) var(--fl-ease-out);
     }
 
     [data-element="shell"] > [data-part="skip"]:focus-visible {
         outline: none;
         border-color: var(--fl-focus-border-color, revert-layer);
         transform: translateY(0);
+        clip-path: inset(0);
     }
 
     /* The body is a pure grid; a page gutter here would stack with the rail padding. */

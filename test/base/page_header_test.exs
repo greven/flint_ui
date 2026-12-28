@@ -31,6 +31,17 @@ defmodule FlintUI.Base.PageHeaderTest do
       <.page_header title="Reports" title_as="h2" as="div" />
       """
     end
+
+    def classes(assigns) do
+      ~H"""
+      <.page_header
+        title="Reports"
+        title_class="fl-text-2xl"
+        description="Daily numbers"
+        description_class="fl-text-md"
+      />
+      """
+    end
   end
 
   defp render(fun) do
@@ -44,6 +55,7 @@ defmodule FlintUI.Base.PageHeaderTest do
     assert LazyHTML.tag(root) == ["header"]
     assert TestDOM.attr(document, ~s([data-element="page_header"]), "data-part") == "root"
     assert TestDOM.attr(document, ~s([data-element="page_header"]), "id") == "page-header"
+    assert TestDOM.attr(document, ~s([data-element="page_header"]), "data-title-as") == "h1"
 
     assert TestDOM.attr(document, ~s([data-element="page_header"]), "aria-label") ==
              "Dashboard page"
@@ -81,16 +93,25 @@ defmodule FlintUI.Base.PageHeaderTest do
 
     assert LazyHTML.tag(root) == ["div"]
     assert TestDOM.attr(document, ~s([data-element="page_header"]), "aria-label") == nil
+    assert TestDOM.attr(document, ~s([data-element="page_header"]), "data-title-as") == "h2"
     assert LazyHTML.tag(TestDOM.part(document, "title")) == ["h2"]
     assert TestDOM.text(document, ~s([data-part="title"])) == "Reports"
     assert TestDOM.empty?(document, ~s([data-part="description"]))
     assert TestDOM.empty?(document, ~s([data-part="headline"]))
   end
 
+  test "merges title_class and description_class onto their parts" do
+    document = render(&TestComponent.classes/1)
+
+    assert TestDOM.attr(document, ~s([data-part="title"]), "class") == "fl-text-2xl"
+    assert TestDOM.attr(document, ~s([data-part="description"]), "class") == "fl-text-md"
+  end
+
   test "every rendered part attribute is declared in the schema" do
     scenarios = [
       {&TestComponent.full/1, ["class"]},
-      {&TestComponent.minimal/1, []}
+      {&TestComponent.minimal/1, []},
+      {&TestComponent.classes/1, ["class"]}
     ]
 
     for {fun, ignore} <- scenarios do

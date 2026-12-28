@@ -78,6 +78,7 @@ function setup(options: SetupOptions = {}) {
       node.setAttribute(name, value),
     ),
     removeAttribute: vi.fn((node: HTMLElement, name: string) => node.removeAttribute(name)),
+    ignoreAttributes: vi.fn(),
   };
   vi.spyOn(hook, "js").mockReturnValue(js as never);
 
@@ -122,6 +123,14 @@ describe("Modal hook", () => {
     expect(el.dataset.state).toBe("closed");
     expect(el.hasAttribute("open")).toBe(false);
     expect(document.documentElement.style.overflow).toBe("");
+  });
+
+  it("keeps the native open attribute hook-owned across server patches", () => {
+    const { el, js } = setup();
+
+    // morphdom must leave `open` alone, or updated() reads its absence as a
+    // server-driven close while the dialog stays in the top layer.
+    expect(js.ignoreAttributes).toHaveBeenCalledWith(el, ["open"]);
   });
 
   it("wires a matching toggle and starts closed", () => {

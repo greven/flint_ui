@@ -23,6 +23,9 @@ defmodule FlintUI.Styled.PageHeaderTest do
           id="page-header"
           title="Reports"
           title_as="h2"
+          title_class="fl-text-2xl"
+          description="Daily numbers"
+          description_class="fl-text-md"
           sticky={false}
           surface="transparent"
           outline={false}
@@ -47,6 +50,7 @@ defmodule FlintUI.Styled.PageHeaderTest do
     assert attr(document, :page_header, "data-surface") == ["transparent"]
     assert attr(document, :page_header, "data-outline") == []
     assert attr(document, :page_header, "data-align") == ["center"]
+    assert attr(document, :page_header, "data-title-as") == ["h1"]
   end
 
   test "maps styled prop overrides onto the root hooks", %{wrapper: wrapper} do
@@ -56,6 +60,7 @@ defmodule FlintUI.Styled.PageHeaderTest do
     assert attr(document, :page_header, "data-surface") == ["transparent"]
     assert attr(document, :page_header, "data-outline") == []
     assert attr(document, :page_header, "data-align") == ["start"]
+    assert attr(document, :page_header, "data-title-as") == ["h2"]
     assert attr(document, :page_header, "class") == ["custom"]
   end
 
@@ -63,6 +68,8 @@ defmodule FlintUI.Styled.PageHeaderTest do
     document = render(wrapper, :props)
 
     assert LazyHTML.tag(part(document, "title")) == ["h2"]
+    assert part_attr(document, "title", "class") == ["fl-text-2xl"]
+    assert part_attr(document, "description", "class") == ["fl-text-md"]
     assert part_attr(document, "leading", "class") == ["leading-class"]
     assert part_attr(document, "actions", "class") == ["actions-class"]
   end

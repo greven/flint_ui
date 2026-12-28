@@ -1,15 +1,17 @@
 @layer components {
     /* Page header. Inputs: `--fl-page-header-surface`, `--fl-page-header-border`,
-    * `-padding-block`, `--fl-page-header-offset`. */
+    * `--fl-page-header-padding-block`, `--fl-page-header-offset`,
+    * `--fl-page-header-spacing`. */
     [data-element="page_header"] {
         --fl-page-header-surface: var(--fl-color-surface);
         --fl-page-header-border: var(--fl-color-border);
         --fl-page-header-padding-block: var(--fl-spacing-md);
         --fl-page-header-offset: 0px;
+        --fl-page-header-spacing: var(--fl-spacing-xs);
 
         display: flex;
         flex-direction: column;
-        gap: var(--fl-spacing-sm);
+        gap: var(--fl-page-header-spacing);
         inset-block-start: var(--fl-page-header-offset);
         padding-block: var(--fl-page-header-padding-block);
         background: var(--fl-page-header-surface);
@@ -75,7 +77,7 @@
 
     [data-element="page_header"] > [data-part="row"] > [data-part="heading"] > [data-part="description"] {
         max-inline-size: 65ch;
-        margin-top: var(--fl-spacing-sm);
+        margin-top: var(--fl-page-header-spacing);
         color: var(--fl-color-text-toned);
         font-size: var(--fl-font-size-lg);
         line-height: var(--fl-line-height-sm);
@@ -99,5 +101,91 @@
 
     [data-element="page_header"] > [data-part="tabs"] {
         min-inline-size: 0;
+    }
+
+    /* The title level scales the text parts down from the `h1` display size. */
+    /* Below `h1` the smaller type tightens the rhythm one spacing step. */
+    [data-element="page_header"]:is([data-title-as="h2"], [data-title-as="h3"], [data-title-as="h4"], [data-title-as="h5"], [data-title-as="h6"])
+        > [data-part="row"] {
+        gap: var(--fl-spacing-sm);
+    }
+
+    [data-element="page_header"]:is([data-title-as="h2"], [data-title-as="h3"], [data-title-as="h4"], [data-title-as="h5"], [data-title-as="h6"])
+        > [data-part="row"]
+        > [data-part="heading"] {
+        gap: var(--fl-spacing-xs);
+    }
+
+    [data-element="page_header"]:is([data-title-as="h2"], [data-title-as="h3"], [data-title-as="h4"], [data-title-as="h5"], [data-title-as="h6"])
+        > [data-part="row"]
+        > [data-part="heading"]
+        > [data-part="description"] {
+        margin-top: 0;
+    }
+
+    [data-element="page_header"][data-title-as="h2"] > [data-part="row"] > [data-part="heading"] > [data-part="title"] {
+        font-size: var(--fl-font-size-2xl);
+        line-height: var(--fl-line-height-2xl);
+    }
+
+    [data-element="page_header"][data-title-as="h2"] > [data-part="row"] > [data-part="heading"] > [data-part="description"] {
+        font-size: var(--fl-font-size-md);
+        line-height: var(--fl-line-height-md);
+    }
+
+    [data-element="page_header"][data-title-as="h3"] > [data-part="row"] > [data-part="heading"] > [data-part="title"] {
+        font-size: var(--fl-font-size-xl);
+        line-height: var(--fl-line-height-xl);
+    }
+
+    [data-element="page_header"][data-title-as="h3"] > [data-part="row"] > [data-part="heading"] > [data-part="description"] {
+        font-size: var(--fl-font-size-sm);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="page_header"][data-title-as="h3"] > [data-part="headline"] {
+        font-size: var(--fl-font-size-xs);
+    }
+
+    [data-element="page_header"][data-title-as="h4"] > [data-part="row"] > [data-part="heading"] > [data-part="title"] {
+        font-size: var(--fl-font-size-lg);
+        line-height: var(--fl-line-height-lg);
+    }
+
+    [data-element="page_header"][data-title-as="h4"] > [data-part="row"] > [data-part="heading"] > [data-part="description"] {
+        font-size: var(--fl-font-size-sm);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="page_header"][data-title-as="h4"] > [data-part="headline"] {
+        font-size: var(--fl-font-size-xs);
+    }
+
+    [data-element="page_header"][data-title-as="h5"] > [data-part="row"] > [data-part="heading"] > [data-part="title"] {
+        font-size: var(--fl-font-size-md);
+        line-height: var(--fl-line-height-md);
+    }
+
+    [data-element="page_header"][data-title-as="h5"] > [data-part="row"] > [data-part="heading"] > [data-part="description"] {
+        font-size: var(--fl-font-size-xs);
+        line-height: var(--fl-line-height-xs);
+    }
+
+    [data-element="page_header"][data-title-as="h5"] > [data-part="headline"] {
+        font-size: var(--fl-font-size-xs);
+    }
+
+    [data-element="page_header"][data-title-as="h6"] > [data-part="row"] > [data-part="heading"] > [data-part="title"] {
+        font-size: var(--fl-font-size-sm);
+        line-height: var(--fl-line-height-sm);
+    }
+
+    [data-element="page_header"][data-title-as="h6"] > [data-part="row"] > [data-part="heading"] > [data-part="description"] {
+        font-size: var(--fl-font-size-xs);
+        line-height: var(--fl-line-height-xs);
+    }
+
+    [data-element="page_header"][data-title-as="h6"] > [data-part="headline"] {
+        font-size: var(--fl-font-size-xs);
     }
 }

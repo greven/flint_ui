@@ -97,9 +97,9 @@ defmodule FlintUI.Registry.CopyButton do
         Prop.new(
           name: :size,
           values: ["xs", "sm", "md", "lg", "xl"],
-          default: "sm",
+          default: "md",
           primitive: :control,
-          doc: "The control size. Defaults to `sm` for a compact copy action."
+          doc: "The control size. Defaults to `md`."
         ),
         Prop.new(
           name: :radius,

@@ -120,6 +120,7 @@ function setup(options: SetupOptions = {}) {
       node.setAttribute(name, value),
     ),
     removeAttribute: vi.fn((node: HTMLElement, name: string) => node.removeAttribute(name)),
+    ignoreAttributes: vi.fn(),
   };
   vi.spyOn(hook, "js").mockReturnValue(js as never);
 
@@ -183,6 +184,14 @@ describe("Drawer hook", () => {
     expect(el.dataset.state).toBe("closed");
     expect(toggle.getAttribute("aria-controls")).toBe("drawer-panel");
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("keeps the native open attribute hook-owned across server patches", () => {
+    const { el, js } = setup();
+
+    // morphdom must leave `open` alone, or syncLayer re-shows the dialog on
+    // every patch and showModal's focusing steps steal focus mid-interaction.
+    expect(js.ignoreAttributes).toHaveBeenCalledWith(el, ["open"]);
   });
 
   it("opens in the native top layer from a toggle and moves focus", () => {

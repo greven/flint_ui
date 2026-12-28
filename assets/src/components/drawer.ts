@@ -84,14 +84,19 @@ export class Drawer extends FlintHook {
     this.lockScroll = this.el.hasAttribute("data-lock-scroll");
     this.side = (this.el.getAttribute("data-side") as DrawerSide) ?? "end";
     this.drag = (this.el.getAttribute("data-drag") as DrawerDrag) ?? "dismiss";
-    this.closeThreshold = Number(this.el.getAttribute("data-close-threshold") ?? 0.25);
+    this.closeThreshold = Number(
+      this.el.getAttribute("data-close-threshold") ?? 0.25,
+    );
     this.offset = Number(this.el.getAttribute("data-offset") ?? 0) || 0;
 
     try {
-      const parsed = JSON.parse(this.el.getAttribute("data-snap-points") ?? "[]");
+      const parsed = JSON.parse(
+        this.el.getAttribute("data-snap-points") ?? "[]",
+      );
       this.snapPoints = Array.isArray(parsed)
         ? parsed.filter(
-            (point): point is number => typeof point === "number" && point > 0 && point <= 1,
+            (point): point is number =>
+              typeof point === "number" && point > 0 && point <= 1,
           )
         : [];
     } catch {
@@ -143,12 +148,12 @@ export class Drawer extends FlintHook {
   }
 
   private findToggles(): HTMLElement[] {
-    return Array.from(document.querySelectorAll<HTMLElement>("[data-drawer-toggle]")).filter(
-      (toggle) => {
-        const value = toggle.getAttribute("data-drawer-toggle");
-        return value === this.el.id || (value === "" && this.el.contains(toggle));
-      },
-    );
+    return Array.from(
+      document.querySelectorAll<HTMLElement>("[data-drawer-toggle]"),
+    ).filter((toggle) => {
+      const value = toggle.getAttribute("data-drawer-toggle");
+      return value === this.el.id || (value === "" && this.el.contains(toggle));
+    });
   }
 
   private bindToggles(): void {
@@ -170,7 +175,11 @@ export class Drawer extends FlintHook {
 
     for (const toggle of this.toggleEls) {
       if (panel?.id) this.js().setAttribute(toggle, "aria-controls", panel.id);
-      this.js().setAttribute(toggle, "aria-expanded", this.state === "open" ? "true" : "false");
+      this.js().setAttribute(
+        toggle,
+        "aria-expanded",
+        this.state === "open" ? "true" : "false",
+      );
     }
   }
 
@@ -225,9 +234,16 @@ export class Drawer extends FlintHook {
     if (!dialog) return;
 
     const desired: typeof this.nativeMode =
-      !this.overlay || this.state !== "open" ? "none" : this.modal ? "modal" : "nonmodal";
+      !this.overlay || this.state !== "open"
+        ? "none"
+        : this.modal
+          ? "modal"
+          : "nonmodal";
 
-    if (desired === this.nativeMode && (desired === "none" ? !dialog.open : dialog.open)) {
+    if (
+      desired === this.nativeMode &&
+      (desired === "none" ? !dialog.open : dialog.open)
+    ) {
       return;
     }
 
@@ -288,7 +304,9 @@ export class Drawer extends FlintHook {
   private availableHeight(): number {
     const panel = this.panel;
     const style = panel ? window.getComputedStyle(panel) : null;
-    const inset = Number.parseFloat(style?.getPropertyValue("--fl-drawer-inset") ?? "") || 0;
+    const inset =
+      Number.parseFloat(style?.getPropertyValue("--fl-drawer-inset") ?? "") ||
+      0;
     const gap = Math.max(inset, this.offset);
 
     return Math.max(window.innerHeight - gap * 2, 0);
@@ -302,15 +320,20 @@ export class Drawer extends FlintHook {
     const panel = this.panel;
     if (!panel) return;
 
-    panel.style.setProperty("--_fl-drawer-height", `${this.snapHeight(point)}px`);
+    panel.style.setProperty(
+      "--_fl-drawer-height",
+      `${this.snapHeight(point)}px`,
+    );
   }
 
   // Scrim opacity: opaque at the largest snap, zero at the dismiss height.
   private snapOpacity(height: number): number {
-    const largest = this.snapPoints.length > 0 ? Math.max(...this.snapPoints) : 1;
+    const largest =
+      this.snapPoints.length > 0 ? Math.max(...this.snapPoints) : 1;
     const available = this.availableHeight();
     const max = largest * available;
-    const smallest = this.snapPoints.length > 0 ? Math.min(...this.snapPoints) : 0;
+    const smallest =
+      this.snapPoints.length > 0 ? Math.min(...this.snapPoints) : 0;
     const closeBelow = smallest * available * (1 - this.closeThreshold);
     const span = max - closeBelow;
 
@@ -338,7 +361,8 @@ export class Drawer extends FlintHook {
     if (this.snapPoints.length === 0) return null;
 
     return this.snapPoints.reduce((nearest, point) =>
-      Math.abs(this.snapHeight(point) - height) < Math.abs(this.snapHeight(nearest) - height)
+      Math.abs(this.snapHeight(point) - height) <
+      Math.abs(this.snapHeight(nearest) - height)
         ? point
         : nearest,
     );
@@ -375,7 +399,8 @@ export class Drawer extends FlintHook {
 
     if (vertical && !target.closest('[data-part="handle"]')) {
       // With the handle hidden the header becomes the drag affordance.
-      const headerDrag = !this.parts.handle && Boolean(target.closest('[data-part="header"]'));
+      const headerDrag =
+        !this.parts.handle && Boolean(target.closest('[data-part="header"]'));
       if (!headerDrag) return;
     }
 
@@ -401,7 +426,9 @@ export class Drawer extends FlintHook {
       velocity: 0,
     };
 
-    window.addEventListener("pointermove", this.handlePointerMove, { passive: false });
+    window.addEventListener("pointermove", this.handlePointerMove, {
+      passive: false,
+    });
     window.addEventListener("pointerup", this.handlePointerUp);
     window.addEventListener("pointercancel", this.handlePointerCancel);
   };
@@ -428,8 +455,14 @@ export class Drawer extends FlintHook {
 
     event.preventDefault();
 
-    if (this.drag === "snap" && (drag.side === "top" || drag.side === "bottom")) {
-      const raw = drag.side === "bottom" ? drag.startHeight - delta : drag.startHeight + delta;
+    if (
+      this.drag === "snap" &&
+      (drag.side === "top" || drag.side === "bottom")
+    ) {
+      const raw =
+        drag.side === "bottom"
+          ? drag.startHeight - delta
+          : drag.startHeight + delta;
       drag.height = Math.min(Math.max(raw, 0), this.availableHeight());
       this.panel?.style.setProperty("--_fl-drawer-height", `${drag.height}px`);
       this.setBackdropOpacity(this.snapOpacity(drag.height));
@@ -451,7 +484,8 @@ export class Drawer extends FlintHook {
       }
 
       const closeAt = drag.extent * this.closeThreshold;
-      const progress = closeAt > 0 ? Math.min(Math.abs(drag.offset) / closeAt, 1) : 1;
+      const progress =
+        closeAt > 0 ? Math.min(Math.abs(drag.offset) / closeAt, 1) : 1;
       this.setBackdropOpacity(1 - progress);
     }
 
@@ -470,9 +504,14 @@ export class Drawer extends FlintHook {
 
     if (!drag.started) return;
 
-    if (this.drag === "snap" && (drag.side === "top" || drag.side === "bottom")) {
-      const smallest = this.snapPoints.length > 0 ? Math.min(...this.snapPoints) : 0;
-      const closeBelow = smallest * this.availableHeight() * (1 - this.closeThreshold);
+    if (
+      this.drag === "snap" &&
+      (drag.side === "top" || drag.side === "bottom")
+    ) {
+      const smallest =
+        this.snapPoints.length > 0 ? Math.min(...this.snapPoints) : 0;
+      const closeBelow =
+        smallest * this.availableHeight() * (1 - this.closeThreshold);
 
       if (drag.height < closeBelow) {
         this.hide(true, true);
@@ -511,7 +550,9 @@ export class Drawer extends FlintHook {
     if (drag?.started) {
       if (this.drag === "snap" && this.currentSnap !== null) {
         this.applySnapHeight(this.currentSnap);
-        this.setBackdropOpacity(this.snapOpacity(this.snapHeight(this.currentSnap)));
+        this.setBackdropOpacity(
+          this.snapOpacity(this.snapHeight(this.currentSnap)),
+        );
       } else {
         this.setBackdropOpacity(1);
       }
@@ -540,8 +581,12 @@ export class Drawer extends FlintHook {
     this.setState("open");
     this.setBackdropOpacity(1);
 
-    if (this.drag === "snap" && (this.side === "top" || this.side === "bottom")) {
-      const initial = this.snapPoints.length > 0 ? Math.max(...this.snapPoints) : null;
+    if (
+      this.drag === "snap" &&
+      (this.side === "top" || this.side === "bottom")
+    ) {
+      const initial =
+        this.snapPoints.length > 0 ? Math.max(...this.snapPoints) : null;
       this.currentSnap = initial;
 
       if (initial !== null) this.applySnapHeight(initial);
@@ -595,15 +640,24 @@ export class Drawer extends FlintHook {
 
   protected commands() {
     return {
-      open: (_payload: Record<string, unknown>, context: { notify: boolean }) => {
+      open: (
+        _payload: Record<string, unknown>,
+        context: { notify: boolean },
+      ) => {
         this.show(context.notify, true);
         return { ok: true as const };
       },
-      close: (_payload: Record<string, unknown>, context: { notify: boolean }) => {
+      close: (
+        _payload: Record<string, unknown>,
+        context: { notify: boolean },
+      ) => {
         this.hide(context.notify, true);
         return { ok: true as const };
       },
-      toggle: (_payload: Record<string, unknown>, context: { notify: boolean }) => {
+      toggle: (
+        _payload: Record<string, unknown>,
+        context: { notify: boolean },
+      ) => {
         if (this.state === "open") {
           this.hide(context.notify, true);
         } else {
@@ -619,7 +673,8 @@ export class Drawer extends FlintHook {
     const target = event.target;
 
     // The dialog root covers the viewport, so the inset gap is also an outside click.
-    this.pointerDownOnBackdrop = target === this.el || Boolean(backdrop && target === backdrop);
+    this.pointerDownOnBackdrop =
+      target === this.el || Boolean(backdrop && target === backdrop);
   };
 
   private handleClick = (event: MouseEvent): void => {
@@ -632,7 +687,8 @@ export class Drawer extends FlintHook {
     if (!(target instanceof Element)) return;
 
     const backdrop = this.backdrop;
-    const outside = target === this.el || Boolean(backdrop && target === backdrop);
+    const outside =
+      target === this.el || Boolean(backdrop && target === backdrop);
 
     if (startedOnBackdrop && outside && this.closeOnBackdrop) {
       this.hide(true, true);
@@ -731,6 +787,10 @@ export class Drawer extends FlintHook {
   mounted(): void {
     super.mounted();
 
+    // `open` is hook-owned (showModal/close); the server never renders it.
+    // Keep morphdom from stripping it mid-patch.
+    this.js().ignoreAttributes(this.el, ["open"]);
+
     this.readConfig();
     this.bindToggles();
     this.setupMedia();
@@ -769,7 +829,12 @@ export class Drawer extends FlintHook {
 
     if (!this.overlay && this.state === "open") {
       this.hide(true, false);
-    } else if (!wasOverlay && this.overlay && this.state !== "open" && this.syncedOpened) {
+    } else if (
+      !wasOverlay &&
+      this.overlay &&
+      this.state !== "open" &&
+      this.syncedOpened
+    ) {
       this.show(false, true);
     }
 
@@ -798,7 +863,10 @@ export class Drawer extends FlintHook {
     this.el.removeEventListener("click", this.handleClick);
 
     document.removeEventListener("keydown", this.handleKeydown);
-    document.removeEventListener("phx:page-loading-start", this.handlePageLoading);
+    document.removeEventListener(
+      "phx:page-loading-start",
+      this.handlePageLoading,
+    );
 
     this.media?.removeEventListener("change", this.handleMediaChange);
 
