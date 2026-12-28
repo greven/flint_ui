@@ -73,6 +73,15 @@
         block-size: var(--fl-scroll-area-size);
     }
 
+    /* When both axes overflow, each bar ends at the corner so the thumb caps stay whole. */
+    [data-element="scroll_area"][data-enhanced][data-overflow-x][data-overflow-y] > [data-part="scrollbar"][data-orientation="vertical"] {
+        inset-block-end: var(--fl-scroll-area-size);
+    }
+
+    [data-element="scroll_area"][data-enhanced][data-overflow-x][data-overflow-y] > [data-part="scrollbar"][data-orientation="horizontal"] {
+        inset-inline-end: var(--fl-scroll-area-size);
+    }
+
     [data-element="scroll_area"] > [data-part="scrollbar"] > [data-part="thumb"] {
         position: absolute;
         border-radius: var(--fl-radius-full);
@@ -105,7 +114,6 @@
         display: none;
         inline-size: var(--fl-scroll-area-size);
         block-size: var(--fl-scroll-area-size);
-        background: var(--fl-color-surface);
         pointer-events: none;
     }
 

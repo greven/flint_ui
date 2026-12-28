@@ -653,5 +653,45 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
       assert snippet =~ "<.page_header"
       assert snippet =~ "<.page_content>"
     end
+
+    test "tailwind flavor replaces fl-* utilities with Tailwind equivalents" do
+      config = ShellPlayground.defaults()
+      snippet = ShellPlayground.snippet(config, :tailwind)
+      quote = <<34>>
+
+      # No fl-* utility classes remain in class attributes.
+      # Split on quotes to extract class attribute values.
+      class_attrs =
+        snippet
+        |> String.split(quote)
+        |> Enum.with_index()
+        |> Enum.filter(fn {_part, idx} -> rem(idx, 2) == 1 end)
+        |> Enum.map(fn {part, _idx} -> part end)
+        |> Enum.filter(&String.contains?(&1, " "))
+
+      for attr <- class_attrs do
+        refute attr =~ "fl-stack"
+        refute attr =~ "fl-grid"
+        refute attr =~ "fl-cluster"
+        refute attr =~ "fl-gap-"
+        refute attr =~ "fl-text-"
+        refute attr =~ "fl-font-"
+        refute attr =~ "fl-items-"
+        refute attr =~ "fl-uppercase"
+      end
+
+      # Key transformations are present
+      assert snippet =~ "flex flex-col"
+      assert snippet =~ "font-semibold"
+      assert snippet =~ "text-xs"
+      assert snippet =~ "gap-3"
+    end
+
+    test "flint flavor keeps fl-* utilities (default)" do
+      config = ShellPlayground.defaults()
+      assert ShellPlayground.snippet(config) == ShellPlayground.snippet(config, :flint)
+      assert ShellPlayground.snippet(config, :flint) =~ "fl-stack"
+      assert ShellPlayground.snippet(config, :flint) =~ "fl-font-semibold"
+    end
   end
 end

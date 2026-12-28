@@ -1,6 +1,6 @@
 defmodule FlintUIDocs.ShellPlayground do
   @moduledoc """
-  The pure composition layer behind the shell playground.
+  Composition layer behind the shell playground.
 
   Maps a playground config (a flat map of string values, so it round-trips
   through query params) to the props of the styled `shell`, `header`, and the
@@ -14,6 +14,7 @@ defmodule FlintUIDocs.ShellPlayground do
   @fields [
     theme: Enum.map(FlintUI.Theme.presets(), &Atom.to_string/1),
     scheme: ~w(system light dark),
+    content: ~w(dashboard),
     layout: ~w(page app),
     measure: ~w(fluid bleed inset-body inset-main),
     rails: ~w(none sidebar aside both),
@@ -41,6 +42,7 @@ defmodule FlintUIDocs.ShellPlayground do
   @defaults %{
     theme: "default",
     scheme: "system",
+    content: "dashboard",
     layout: "page",
     measure: "fluid",
     rails: "none",
@@ -64,25 +66,56 @@ defmodule FlintUIDocs.ShellPlayground do
 
   @on_off %{"true" => "On", "false" => "Off"}
 
-  # The demo KPI cards for the main region
-  @stats [
-    %{
-      icon: "lucide-circle-dollar-sign",
-      label: "Revenue",
-      value: "$4,815",
-      delta: "+16%",
-      trend: :up
-    },
-    %{
-      icon: "lucide-shopping-cart",
-      label: "Orders",
-      value: "1623",
-      delta: "+8%",
-      trend: :up
-    },
-    %{icon: "lucide-users", label: "Customers", value: "815", delta: "+23%", trend: :up},
-    %{icon: "lucide-chart-pie", label: "Refunds", value: "16", delta: "-8%", trend: :down}
-  ]
+  # Demo content per content type. Each entry provides the page header, the
+  # sidebar nav items, the aside card, the footer text, and the main region
+  # cards. Presets set `content` to swap the entire demo scene.
+  @content %{
+    "dashboard" => %{
+      page_title: "Dashboard",
+      page_description: "A demo page inside the shell.",
+      page_action: "New Order",
+      page_action_icon: "lucide-plus",
+      nav_label: "Main",
+      nav_items: [
+        %{label: "Overview", active: true},
+        %{label: "Reports", active: false},
+        %{label: "Settings", active: false}
+      ],
+      aside_title: "Details",
+      aside_description: "Supplementary content.",
+      footer_text: "© 2025 Box Inc.",
+      cards: [
+        %{
+          icon: "lucide-circle-euro",
+          label: "Revenue",
+          value: "€4,815",
+          delta: "+4%",
+          trend: :up
+        },
+        %{
+          icon: "lucide-shopping-cart",
+          label: "Orders",
+          value: "1623",
+          delta: "+8%",
+          trend: :up
+        },
+        %{
+          icon: "lucide-users",
+          label: "Customers",
+          value: "815",
+          delta: "+23%",
+          trend: :up
+        },
+        %{
+          icon: "lucide-circle-dollar-sign-off",
+          label: "Refunds",
+          value: "16",
+          delta: "-42%",
+          trend: :down
+        }
+      ]
+    }
+  }
 
   # The surface ladder, shared by every region surface field.
   @surface_labels %{
@@ -94,6 +127,7 @@ defmodule FlintUIDocs.ShellPlayground do
 
   @labels %{
     scheme: %{"system" => "System", "light" => "Light", "dark" => "Dark"},
+    content: %{"dashboard" => "Dashboard"},
     theme:
       Map.new(FlintUI.Theme.presets(), fn name ->
         label = name |> Atom.to_string() |> String.replace("_", " ") |> String.capitalize()
@@ -154,12 +188,23 @@ defmodule FlintUIDocs.ShellPlayground do
   def fields, do: @field_keys
   def values(field), do: Map.get(@values, field)
 
-  @doc "The demo KPI stats, each with its trend badge color."
-  def stats do
-    Enum.map(@stats, fn stat ->
-      Map.put(stat, :color, if(stat.trend == :up, do: "success", else: "danger"))
-    end)
+  @doc "The demo content for a content type, with trend badge colors resolved."
+  def content(type) when is_binary(type) do
+    case Map.get(@content, type) do
+      nil ->
+        content("dashboard")
+
+      data ->
+        cards =
+          Enum.map(data.cards, fn card ->
+            Map.put(card, :color, if(card.trend == :up, do: "success", else: "danger"))
+          end)
+
+        %{data | cards: cards}
+    end
   end
+
+  def content(_type), do: content("dashboard")
 
   def valid_value?(field, value) when is_atom(field) and is_binary(value),
     do: value in Map.get(@values, field, [])
@@ -334,20 +379,28 @@ defmodule FlintUIDocs.ShellPlayground do
   end
 
   @doc "Renders the config as a copy-pasteable HEEx snippet (styled layer)."
-  def snippet(config) do
-    props = shell_props(config)
+  def snippet(config, flavor \\ :flint)
 
-    []
-    |> maybe_external_bar(props)
-    |> Kernel.++(["<.shell id=\"app-shell\"#{shell_attrs(props)}>"])
-    |> maybe_banner(props)
-    |> maybe_header_slot(props)
-    |> maybe_sidebar(props)
-    |> maybe_aside(props)
-    |> maybe_footer(props)
-    |> Kernel.++(main_content())
-    |> Kernel.++(["</.shell>"])
-    |> Enum.join("\n")
+  def snippet(config, flavor) do
+    props = shell_props(config)
+    demo = content(config.content)
+
+    snippet =
+      []
+      |> maybe_external_bar(props)
+      |> Kernel.++(["<.shell id=\"app-shell\"#{shell_attrs(props)}>"])
+      |> maybe_banner(props)
+      |> maybe_header_slot(props)
+      |> maybe_sidebar(props, demo)
+      |> maybe_aside(props, demo)
+      |> maybe_footer(props, demo)
+      |> Kernel.++(main_content(demo))
+      |> Kernel.++(["</.shell>"])
+      |> Enum.join("\n")
+
+    if flavor == :tailwind,
+      do: FlintUIDocs.SnippetUtilities.to_tailwind(snippet),
+      else: snippet
   end
 
   # The three measures compose from `container` (shell + header pair) and
@@ -512,15 +565,21 @@ defmodule FlintUIDocs.ShellPlayground do
     end
   end
 
-  defp maybe_sidebar(lines, props) do
+  defp maybe_sidebar(lines, props, demo) do
     if props.slots.sidebar? do
+      nav_items =
+        Enum.map(demo.nav_items, fn item ->
+          active = if item.active, do: " active", else: ""
+          "      <.navlist_item#{active}>#{item.label}</.navlist_item>"
+        end)
+
       lines ++
         [
           "  <:sidebar>",
-          "    <.navlist label=\"Main\">",
-          "      <.navlist_item active>Overview</.navlist_item>",
-          "      <.navlist_item>Reports</.navlist_item>",
-          "      <.navlist_item>Settings</.navlist_item>",
+          "    <.navlist label=\"#{demo.nav_label}\">"
+        ] ++
+        nav_items ++
+        [
           "    </.navlist>",
           "  </:sidebar>",
           ""
@@ -530,15 +589,15 @@ defmodule FlintUIDocs.ShellPlayground do
     end
   end
 
-  defp maybe_aside(lines, props) do
+  defp maybe_aside(lines, props, demo) do
     if props.slots.aside? do
       lines ++
         [
           "  <:aside>",
           "    <.stack gap=\"md\" class=\"fl-p-md\">",
           "      <.card>",
-          "        <:title>Details</:title>",
-          "        <:description>Supplementary content.</:description>",
+          "        <:title>#{demo.aside_title}</:title>",
+          "        <:description>#{demo.aside_description}</:description>",
           "      </.card>",
           "    </.stack>",
           "  </:aside>",
@@ -549,12 +608,12 @@ defmodule FlintUIDocs.ShellPlayground do
     end
   end
 
-  defp maybe_footer(lines, props) do
+  defp maybe_footer(lines, props, demo) do
     if props.slots.footer? do
       lines ++
         [
           "  <:footer>",
-          "    <.text size=\"sm\" color=\"muted\" class=\"fl-p-md\">© 2025 Box Inc.</.text>",
+          "    <.text size=\"sm\" color=\"muted\" class=\"fl-p-md\">#{demo.footer_text}</.text>",
           "  </:footer>",
           ""
         ]
@@ -563,18 +622,18 @@ defmodule FlintUIDocs.ShellPlayground do
     end
   end
 
-  defp main_content do
+  defp main_content(demo) do
     [
-      "  <.page_header title=\"Overview\" description=\"A demo page inside the shell.\">",
+      "  <.page_header title=\"#{demo.page_title}\" description=\"#{demo.page_description}\">",
       "    <:actions>",
-      "      <.button size=\"sm\" variant=\"solid\" color=\"primary\">New report</.button>",
+      "      <.button size=\"sm\" variant=\"solid\" color=\"primary\">#{demo.page_action}</.button>",
       "    </:actions>",
       "  </.page_header>",
       "",
       "  <.page_content>",
       "    <div class=\"fl-grid\">"
     ] ++
-      Enum.flat_map(stats(), &stat_card_snippet/1) ++
+      Enum.flat_map(demo.cards, &stat_card_snippet/1) ++
       [
         "    </div>",
         "  </.page_content>"
@@ -582,16 +641,16 @@ defmodule FlintUIDocs.ShellPlayground do
   end
 
   # The demo KPI cards, inlined per card so the snippet pastes as-is.
-  defp stat_card_snippet(stat) do
+  defp stat_card_snippet(card) do
     [
       "      <.card>",
       "        <div class=\"fl-stack fl-gap-md\">",
-      "          <.icon name=\"#{stat.icon}\" variant=\"soft\" shape=\"circle\" color=\"success\" size=\"lg\" />",
+      "          <.icon name=\"#{card.icon}\" variant=\"soft\" shape=\"circle\" color=\"success\" size=\"lg\" />",
       "          <div class=\"fl-stack fl-gap-xs\">",
-      "            <span class=\"fl-text-xs fl-font-medium fl-text-muted fl-uppercase\">#{stat.label}</span>",
+      "            <span class=\"fl-text-xs fl-font-medium fl-text-muted fl-uppercase\">#{card.label}</span>",
       "            <div class=\"fl-cluster fl-items-center fl-gap-sm\">",
-      "              <span class=\"fl-text-2xl fl-font-bold\">#{stat.value}</span>",
-      "              <.badge color=\"#{stat.color}\" size=\"sm\" pill>#{stat.delta}</.badge>",
+      "              <span class=\"fl-text-2xl fl-font-bold\">#{card.value}</span>",
+      "              <.badge color=\"#{card.color}\" size=\"sm\" pill>#{card.delta}</.badge>",
       "            </div>",
       "          </div>",
       "        </div>",

@@ -76,11 +76,11 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
 
     assert has_element?(view, "#shell-reset[disabled]")
 
-    # The select at the top of the settings drawer offers Default and Custom;
-    # the default config shows Default.
+    # The select at the top of the settings drawer offers Basic and Custom;
+    # the default config shows Basic.
     assert has_element?(view, "#shell-preset")
-    assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="default"]))
-    assert has_element?(view, ~s(#shell-preset [data-part="option"][data-value="default"]))
+    assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="basic"]))
+    assert has_element?(view, ~s(#shell-preset [data-part="option"][data-value="basic"]))
     assert has_element?(view, ~s(#shell-preset [data-part="option"][data-value="custom"]))
 
     # The default config: page layout, no rails, fluid measure, header slot.
@@ -129,7 +129,8 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     # and a hidden mirror carries the off value, so the form always submits.
     assert has_element?(view, ~s([data-element="switch"] input[name="dividers"][checked]))
 
-    for field <- ShellPlayground.fields() do
+    # `content` is set by presets, not directly editable in the drawer.
+    for field <- ShellPlayground.fields() -- [:content] do
       name = Atom.to_string(field)
       id = "shell-#{String.replace(name, "_", "-")}"
 
@@ -323,7 +324,7 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     assert has_element?(view, ~s(#shell-sticky-header[disabled]))
   end
 
-  test "the preset select switches between Default and Custom", %{conn: conn} do
+  test "the preset select switches between Basic and Custom", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/playground/shell")
 
     # Editing a control turns the select to Custom and enables reset.
@@ -336,16 +337,16 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     render_hook(view, "shell_preset", %{"id" => "shell-preset", "value" => "custom"})
     refute_patched(view)
 
-    # Selecting Default restores the defaults and patches a clean URL.
-    render_hook(view, "shell_preset", %{"id" => "shell-preset", "value" => "default"})
+    # Selecting Basic restores the defaults and patches a clean URL.
+    render_hook(view, "shell_preset", %{"id" => "shell-preset", "value" => "basic"})
     assert assert_patch(view) == "/playground/shell"
 
     assert has_element?(view, ~s(#playground-shell[data-layout="page"]))
-    assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="default"]))
+    assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="basic"]))
     assert has_element?(view, ~s(#shell-reset[disabled]))
 
-    # Selecting Default again is a no-op.
-    render_hook(view, "shell_preset", %{"id" => "shell-preset", "value" => "default"})
+    # Selecting Basic again is a no-op.
+    render_hook(view, "shell_preset", %{"id" => "shell-preset", "value" => "basic"})
     refute_patched(view)
 
     # The reset button does the same.
@@ -354,7 +355,7 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     assert assert_patch(view) == "/playground/shell"
     assert has_element?(view, ~s(#playground-shell[data-layout="page"]))
     assert has_element?(view, ~s(#shell-reset[disabled]))
-    assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="default"]))
+    assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="basic"]))
   end
 
   test "the theme select re-skins the page without touching the shell config", %{conn: conn} do
@@ -374,8 +375,8 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     set_setting(view, "shell-theme", "paper")
     assert has_element?(view, ~s(#shell-preview [data-element="card"][data-variant="soft"]))
 
-    # The shell preset stays Default: the theme only re-skins the preview.
-    assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="default"]))
+    # The shell preset stays Basic: the theme only re-skins the preview.
+    assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="basic"]))
 
     # The generated snippet is unaffected by the preview theme.
     refute snippet_text(view) =~ "mono"
@@ -401,8 +402,8 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     assert payload["scheme"] == "dark"
     assert has_element?(view, ~s(#shell-playground[data-color-scheme="dark"]))
 
-    # The shell preset stays Default and the snippet is unaffected.
-    assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="default"]))
+    # The shell preset stays Basic and the snippet is unaffected.
+    assert has_element?(view, ~s(#shell-preset input[type="hidden"][value="basic"]))
     refute snippet_text(view) =~ "color-scheme"
 
     # The URL restores the scheme on a fresh visit.

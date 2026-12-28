@@ -13,6 +13,7 @@ defmodule FlintUIDocsWeb.ShellLive do
        page_title: "Shell Playground",
        share_base: share_base(socket.host_uri),
        preset_options: preset_options(),
+       snippet_flavor: :flint,
        opts: options()
      )}
   end
@@ -48,10 +49,17 @@ defmodule FlintUIDocsWeb.ShellLive do
 
   def handle_event("shell_setting", _params, socket), do: {:noreply, socket}
 
-  def handle_event("shell_preset", %{"value" => "default"}, socket),
+  def handle_event("shell_preset", %{"value" => "basic"}, socket),
     do: {:noreply, reset_config(socket)}
 
   def handle_event("shell_preset", _params, socket), do: {:noreply, socket}
+
+  def handle_event("snippet_flavor", %{"value" => flavor}, socket)
+      when flavor in ~w(flint tailwind) do
+    {:noreply, assign(socket, :snippet_flavor, String.to_existing_atom(flavor))}
+  end
+
+  def handle_event("snippet_flavor", _params, socket), do: {:noreply, socket}
 
   def handle_event("shell_reset", _params, socket),
     do: {:noreply, reset_config(socket)}
@@ -63,7 +71,7 @@ defmodule FlintUIDocsWeb.ShellLive do
   end
 
   defp preset_options do
-    [%{value: "default", label: "Default"}, %{value: "custom", label: "Custom"}]
+    [%{value: "basic", label: "Basic"}, %{value: "custom", label: "Custom"}]
   end
 
   defp field_for_id(id) when is_binary(id) do
@@ -116,7 +124,7 @@ defmodule FlintUIDocsWeb.ShellLive do
   defp active_preset(config) do
     if Map.drop(config, [:theme, :scheme]) ==
          Map.drop(ShellPlayground.defaults(), [:theme, :scheme]),
-       do: "default",
+       do: "basic",
        else: "custom"
   end
 
@@ -137,8 +145,8 @@ defmodule FlintUIDocsWeb.ShellLive do
     assigns =
       assigns
       |> assign(:props, ShellPlayground.shell_props(config))
-      |> assign(:snippet, ShellPlayground.snippet(config))
-      |> assign(:stats, ShellPlayground.stats())
+      |> assign(:snippet, ShellPlayground.snippet(config, assigns.snippet_flavor))
+      |> assign(:demo, ShellPlayground.content(config.content))
       |> assign(:theme_props, ShellPlayground.theme_props(config))
       |> assign(:share_url, share_url(config, assigns.share_base))
       |> assign(:active_preset, active_preset(config))
@@ -346,40 +354,40 @@ defmodule FlintUIDocsWeb.ShellLive do
             </:header>
 
             <:sidebar :if={@props.slots.sidebar?}>
-              <.navlist label="Main">
-                <.navlist_item active>Overview</.navlist_item>
-                <.navlist_item>Reports</.navlist_item>
-                <.navlist_item>Settings</.navlist_item>
+              <.navlist label={@demo.nav_label}>
+                <.navlist_item :for={item <- @demo.nav_items} active={item.active}>
+                  {item.label}
+                </.navlist_item>
               </.navlist>
             </:sidebar>
 
             <:aside :if={@props.slots.aside?}>
               <.stack gap="md">
                 <.card variant={@theme_props.card_variant} depth={@theme_props.card_depth}>
-                  <:title>Details</:title>
-                  <:description>Supplementary content.</:description>
+                  <:title>{@demo.aside_title}</:title>
+                  <:description>{@demo.aside_description}</:description>
                 </.card>
               </.stack>
             </:aside>
 
             <:footer :if={@props.slots.footer?}>
-              <.text size="sm" color="muted">© 2025 Box Inc.</.text>
+              <.text size="sm" color="muted">{@demo.footer_text}</.text>
             </:footer>
 
             <.page_header
-              title="Dashboard"
-              description="A demo page inside the shell."
+              title={@demo.page_title}
+              description={@demo.page_description}
               description_class="-fl-mt-xs fl-text-sm"
             >
               <:actions>
                 <.button
                   size="sm"
                   variant="solid"
-                  icon="lucide-plus"
+                  icon={@demo.page_action_icon}
                   depth={@theme_props.button_depth}
                   uppercase={@theme_props.button_uppercase}
                 >
-                  New Order
+                  {@demo.page_action}
                 </.button>
               </:actions>
             </.page_header>
@@ -387,13 +395,13 @@ defmodule FlintUIDocsWeb.ShellLive do
             <.page_content class="fl-mt-md">
               <div class="fl-grid">
                 <.card
-                  :for={stat <- @stats}
+                  :for={card <- @demo.cards}
                   variant={@theme_props.card_variant}
                   depth={@theme_props.card_depth}
                 >
                   <div class="fl-stack fl-gap-md">
                     <.icon
-                      name={stat.icon}
+                      name={card.icon}
                       variant="subtle"
                       shape="circle"
                       color="primary"
@@ -401,11 +409,11 @@ defmodule FlintUIDocsWeb.ShellLive do
                     />
                     <div class="fl-stack fl-gap-xs">
                       <span class="fl-text-xs fl-font-medium fl-text-muted fl-uppercase">
-                        {stat.label}
+                        {card.label}
                       </span>
                       <div class="fl-cluster fl-items-center fl-gap-sm">
-                        <span class="fl-text-2xl fl-font-medium">{stat.value}</span>
-                        <.badge color={stat.color} size="sm">{stat.delta}</.badge>
+                        <span class="fl-text-2xl fl-font-medium">{card.value}</span>
+                        <.badge color={card.color} size="sm">{card.delta}</.badge>
                       </div>
                     </div>
                   </div>
@@ -780,7 +788,7 @@ defmodule FlintUIDocsWeb.ShellLive do
       </.drawer>
 
       <.modal id="shell-code-modal" size="lg">
-        <:title>View code</:title>
+        <:title>View Code</:title>
         <:description>
           Share this URL to restore the configuration, or copy the HEEx for the current shell.
         </:description>
@@ -798,12 +806,35 @@ defmodule FlintUIDocsWeb.ShellLive do
         />
 
         <div class="fl-stack fl-gap-sm fl-mt-md">
-          <span id="shell-snippet-label" class="fl-text-xs fl-font-medium fl-text-toned">HEEx</span>
-          <pre
-            id="shell-snippet"
-            aria-labelledby="shell-snippet-label"
-            class="fl-text-xs fl-font-mono fl-overflow-auto fl-rounded-md fl-border fl-border-default fl-bg-subtle fl-p-md"
-          >{@snippet}</pre>
+          <div class="fl-cluster fl-justify-between fl-items-center">
+            <span id="shell-snippet-label" class="fl-text-xs fl-font-medium fl-text-toned">HEEx</span>
+            <form phx-change="snippet_flavor">
+              <.radio_group
+                id="shell-snippet-flavor"
+                name="value"
+                value={Atom.to_string(@snippet_flavor)}
+                orientation="horizontal"
+                size="sm"
+                aria-label="Snippet utility flavor"
+              >
+                <:radio value="flint" label="Flint UI" />
+                <:radio value="tailwind" label="Tailwind" />
+              </.radio_group>
+            </form>
+          </div>
+          <.scroll_area
+            id="shell-snippet-scroll"
+            orientation="both"
+            fade
+            class="fl-rounded-md fl-border fl-border-default fl-bg-subtle"
+            style="block-size: 20rem"
+          >
+            <pre
+              id="shell-snippet"
+              aria-labelledby="shell-snippet-label"
+              class="fl-text-xs fl-font-mono fl-p-md"
+            >{@snippet}</pre>
+          </.scroll_area>
         </div>
 
         <:footer>
