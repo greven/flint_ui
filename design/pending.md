@@ -84,3 +84,33 @@ Remaining gaps, not fixed:
    content. A `navlist` collapsed mode — or a documented CSS pattern keyed off
    the root hook — is the follow-up so consumers get icon rails without hand
    rolling selectors.
+
+## Split top bar (validated, structural follow-up open)
+
+The popular split top bar — a sidebar header cell sharing one row height with
+the internal main header, divider running through — was validated in the
+playground with option A (fixed shared height). The preview header runs at one
+fixed row height in **every** configuration (shell root and external bar
+alike), so toggling the **Split bar** switch in the Header section never
+resizes the bar; the switch spawns the `:sidebar_header` cell and moves the
+demo brand into the rail cell. Browser-verified: both cells render at the same
+y and height, adjacent.
+
+The continuous bottom hairline needed care: the header root's 1px border lives
+*outside* its bar part while the cell is border-box (border inside), so a
+naive `fl-border-b` jogs the line 1px at the rail edge. The demo sets
+`--fl-header-height: calc(3.5rem - 1px)` (bar = row minus the border) and gives
+the cell `fl-h-14 fl-border-b` plus a color class that follows the header
+surface (`fl-border-default`/`-subtle`/`-strong`) and clears with the Outline
+switch — both hairlines then land on the same pixel row, verified by
+measurement and screenshot. The row height is the utility step nearest the
+bar's natural 3.125rem that still fits the cell — the scale has no 13 step,
+and the drawer padding plus brand needs 3.5rem.
+
+Option A's limits, visible in the demo: two literals that must agree
+(`--fl-header-height` vs the `fl-h-*` step), fixed height only, and the cell
+inherits the drawer panel's padding rather than the header gutter. The
+structural follow-up (option C) is a shared body-grid row with the drawer
+panel subgridded so `:sidebar_header` lands in the header row — same height by
+construction, content-driven. Decide after presets whether the look earns a
+first-class shell feature (opt-in attr, symmetric `:aside_header`).

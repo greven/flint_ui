@@ -550,14 +550,104 @@ from painting over content rendered above the shell, such as an external bar. */
         overflow: hidden;
     }
 
-    /* `always` is an overlay at every width, so the sidebar spans no column. */
+    /* `always` overlays at every width, so the sidebar spans no column; push
+     * mode keeps the rail column at every width instead. */
     [data-element="shell"][data-collapse="always"] > [data-part="body"] {
-        grid-template-columns: minmax(0, 1fr);
         --fl-shell-offset: 0px;
+    }
+
+    [data-element="shell"][data-collapse="always"]:not([data-collapse-mode="push"]):not([data-collapse-mode="mini"]) > [data-part="body"],
+    [data-element="shell"][data-collapse="always"][data-collapse-mode="push"]:not([data-sidebar]) > [data-part="body"] {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     [data-element="shell"][data-collapse="always"] > [data-part="body"] > [data-part="aside"] {
         display: none;
+    }
+
+    /* Push mode at every width: the column opens from zero to the drawer size. */
+    [data-element="shell"][data-collapse="always"][data-collapse-mode="push"][data-sidebar] > [data-part="body"] {
+        --_fl-shell-sidebar-column: 0px;
+        column-gap: 0px;
+        transition:
+            grid-template-columns var(--fl-duration-base) var(--fl-ease-in-out),
+            column-gap var(--fl-duration-base) var(--fl-ease-in-out);
+    }
+
+    [data-element="shell"][data-collapse="always"][data-collapse-mode="push"][data-sidebar] > [data-part="body"]:has(> [data-part="sidebar"][data-state="open"]) {
+        --_fl-shell-sidebar-column: var(--fl-shell-sidebar-drawer-size);
+        column-gap: var(--fl-shell-gap);
+    }
+
+    [data-element="shell"][data-collapse="always"][data-collapse-mode="push"][data-sidebar][data-sidebar-position="start"] > [data-part="body"] {
+        grid-template-columns: var(--_fl-shell-sidebar-column) minmax(0, 1fr);
+    }
+
+    [data-element="shell"][data-collapse="always"][data-collapse-mode="push"][data-sidebar][data-sidebar-position="end"] > [data-part="body"] {
+        grid-template-columns: minmax(0, 1fr) var(--_fl-shell-sidebar-column);
+    }
+
+    [data-element="shell"][data-collapse="always"][data-collapse-mode="push"][data-sidebar] > [data-part="body"] > [data-part="sidebar"] {
+        position: sticky;
+        inset: auto;
+        inset-block-start: 0px;
+        z-index: auto;
+        align-self: start;
+        block-size: 100dvh;
+        max-block-size: 100dvh;
+        overflow: hidden;
+        --fl-drawer-surface: var(--fl-shell-sidebar-surface);
+    }
+
+    [data-element="shell"][data-collapse="always"][data-collapse-mode="push"][data-sidebar][data-layout="app"] > [data-part="body"] > [data-part="sidebar"] {
+        position: relative;
+        align-self: stretch;
+        block-size: auto;
+        max-block-size: none;
+    }
+
+    [data-element="shell"][data-collapse="always"][data-collapse-mode="push"][data-sidebar] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+        max-inline-size: none;
+        box-shadow: none;
+    }
+
+    /* Mini mode at every width: the drawer remains in flow as a mini rail,
+     * mirroring the in-flow rail. The column width follows the root's
+     * `data-sidebar-collapsed` hook, so a manual toggle can widen the rail. */
+    [data-element="shell"][data-collapse="always"][data-collapse-mode="mini"][data-sidebar] > [data-part="body"] > [data-part="sidebar"] {
+        position: relative;
+        inset: auto;
+        z-index: auto;
+        visibility: visible;
+        pointer-events: auto;
+        --fl-drawer-surface: var(--fl-shell-sidebar-surface);
+    }
+
+    [data-element="shell"][data-collapse="always"][data-collapse-mode="mini"][data-sidebar] > [data-part="body"] > [data-part="sidebar"] > [data-part="backdrop"],
+    [data-element="shell"][data-collapse="always"][data-collapse-mode="mini"][data-sidebar] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] > [data-part="handle"],
+    [data-element="shell"][data-collapse="always"][data-collapse-mode="mini"][data-sidebar] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] > [data-part="close"] {
+        display: none;
+    }
+
+    [data-element="shell"][data-collapse="always"][data-collapse-mode="mini"][data-sidebar] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+        position: relative;
+        inset: auto;
+        inline-size: auto;
+        max-inline-size: none;
+        block-size: auto;
+        max-block-size: none;
+        border-radius: 0;
+        box-shadow: none;
+        transform: none;
+        transition: none;
+    }
+
+    [data-element="shell"][data-collapse="always"][data-collapse-mode="mini"][data-sidebar][data-layout="page"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
+        position: sticky;
+        inset-block-start: var(--fl-shell-offset);
+        min-block-size: calc(100dvh - var(--fl-shell-offset));
+        max-block-size: calc(100dvh - var(--fl-shell-offset));
+        overflow-y: auto;
     }
 
     /* flint:blocks collapse_min */

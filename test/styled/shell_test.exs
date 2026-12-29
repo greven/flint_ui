@@ -78,6 +78,24 @@ defmodule FlintUI.Styled.ShellTest do
         </.shell>
         """
       end
+
+      def push(assigns) do
+        ~H"""
+        <.shell id="app" collapse_mode="push">
+          <:sidebar>Nav</:sidebar>
+          Main
+        </.shell>
+        """
+      end
+
+      def mini(assigns) do
+        ~H"""
+        <.shell id="app" collapse_mode="mini">
+          <:sidebar>Nav</:sidebar>
+          Main
+        </.shell>
+        """
+      end
       ''')
 
     %{wrapper: wrapper}
@@ -104,6 +122,7 @@ defmodule FlintUI.Styled.ShellTest do
     assert attr(document, :shell, "data-aside") == [""]
     assert attr(document, :shell, "data-sidebar-position") == ["start"]
     assert attr(document, :shell, "data-collapse") == ["lg"]
+    assert attr(document, :shell, "data-collapse-mode") == ["overlay"]
   end
 
   test "maps custom props onto the root hooks", %{wrapper: wrapper} do
@@ -171,5 +190,26 @@ defmodule FlintUI.Styled.ShellTest do
     document = render(wrapper, :close_override)
     assert FlintUI.TestDOM.count(document, ~s(#{close} [data-test="custom-close"])) == 1
     assert FlintUI.TestDOM.empty?(document, ~s(#{close} [data-element="icon"]))
+  end
+
+  test "collapse_mode push renders the hook and a non-modal sidebar drawer", %{wrapper: wrapper} do
+    sidebar = ~s([data-element="drawer"][data-part="sidebar"])
+
+    document = render(wrapper, :push)
+    assert attr(document, :shell, "data-collapse-mode") == ["push"]
+    assert FlintUI.TestDOM.attr(document, sidebar, "data-modal") == nil
+    assert FlintUI.TestDOM.attr(document, sidebar, "data-collapse") == "lg"
+
+    document = render(wrapper, :defaults)
+    assert FlintUI.TestDOM.attr(document, sidebar, "data-modal") == ""
+  end
+
+  test "collapse_mode mini renders the hook and a non-modal sidebar drawer", %{wrapper: wrapper} do
+    sidebar = ~s([data-element="drawer"][data-part="sidebar"])
+
+    document = render(wrapper, :mini)
+    assert attr(document, :shell, "data-collapse-mode") == ["mini"]
+    assert FlintUI.TestDOM.attr(document, sidebar, "data-modal") == nil
+    assert FlintUI.TestDOM.attr(document, sidebar, "data-collapse") == "lg"
   end
 end

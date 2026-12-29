@@ -22,6 +22,15 @@ interface DragState {
 
 const KEY_STEP = 16;
 
+/** Max-width media per collapse breakpoint, mirroring the generated CSS. */
+const BREAKPOINTS: Record<string, string> = {
+  sm: "39.999rem",
+  md: "47.999rem",
+  lg: "63.999rem",
+  xl: "79.999rem",
+  "2xl": "95.999rem",
+};
+
 const DRAG_VAR: Record<Rail, string> = {
   sidebar: "--_fl-shell-sidebar-drag-size",
   aside: "--_fl-shell-aside-drag-size",
@@ -41,23 +50,37 @@ const MAX_VAR: Record<Rail, string> = {
  * Client half of a shell: drag and keyboard rail resizing with clamp limits and
  * reset, plus the mini-rail collapse. Dragged widths are published as private
  * CSS vars on the root, so they survive LiveView patches and never fight the
- * declarative size props.
+ * declarative size props. The mini rail writes `data-sidebar-collapsed` with
+ * plain DOM APIs — LiveView treats attributes written through JS commands as
+ * sticky and re-applies them after every patch, which would let a client
+ * toggle override the server-bound `sidebar_collapsed` forever. In `mini`
+ * collapse mode the hook also sets the attribute below the collapse breakpoint
+ * (tracked with matchMedia), so rail content renders its icon-only form while
+ * the mode keeps the rail in flow.
  */
 export class Shell extends FlintHook {
   static component = "shell";
 
   private dragState: DragState | null = null;
-  private collapsed = false;
+  /** The last server-rendered baseline; a change between patches is new server intent. */
+  private serverCollapsed = false;
+  /** Client command override; null follows the server baseline and the responsive mini rail. */
+  private manualOverride: boolean | null = null;
+  /** Mini mode below the collapse breakpoint keeps the rail in flow, collapsed. */
+  private responsiveMini = false;
+  private media: MediaQueryList | null = null;
+  private lastMode: string | null = null;
+  private lastCollapse: string | null = null;
   private declarativeSizes: Record<Rail, string> = { sidebar: "", aside: "" };
 
   protected commands() {
     return {
       expand_sidebar: (_payload: Record<string, unknown>, context: CommandContext) =>
-        this.setCollapsed(false, context),
+        this.setManualOverride(false, context),
       collapse_sidebar: (_payload: Record<string, unknown>, context: CommandContext) =>
-        this.setCollapsed(true, context),
+        this.setManualOverride(true, context),
       toggle_sidebar: (_payload: Record<string, unknown>, context: CommandContext) =>
-        this.setCollapsed(!this.collapsed, context),
+        this.setManualOverride(!this.effectiveCollapsed(), context),
       reset_sidebar_size: (_payload: Record<string, unknown>, context: CommandContext) =>
         this.resetSize("sidebar", context.notify),
       reset_aside_size: (_payload: Record<string, unknown>, context: CommandContext) =>
@@ -67,24 +90,28 @@ export class Shell extends FlintHook {
 
   mounted(): void {
     super.mounted();
-    this.collapsed = this.el.hasAttribute("data-sidebar-collapsed");
+    this.serverCollapsed = this.el.hasAttribute("data-sidebar-collapsed");
     this.declarativeSizes = {
       sidebar: this.declarativeSize("sidebar"),
       aside: this.declarativeSize("aside"),
     };
+    this.setupMedia();
+    this.applyCollapsed();
     this.bindHandles();
   }
 
   updated(): void {
     super.updated();
-    // The server wins on patch: re-read the bindable attr and rebind handles.
-    this.collapsed = this.el.hasAttribute("data-sidebar-collapsed");
+    this.setupMedia();
+    this.syncCollapsed();
     this.bindHandles();
     this.syncDeclarativeSizes();
   }
 
   destroyed(): void {
     super.destroyed();
+    this.media?.removeEventListener("change", this.handleMediaChange);
+    this.media = null;
     this.endDrag();
   }
 
@@ -304,15 +331,108 @@ export class Shell extends FlintHook {
     if (event) this.pushEvent(event, { id: this.el.id, size: rounded });
   }
 
-  private setCollapsed(collapsed: boolean, context: CommandContext): CommandResult {
-    if (collapsed === this.collapsed) return { ok: true, result: { collapsed } };
-    this.collapsed = collapsed;
-
-    if (collapsed) {
-      this.js().setAttribute(this.el, "data-sidebar-collapsed", "");
-    } else {
-      this.js().removeAttribute(this.el, "data-sidebar-collapsed");
+  /**
+   * Reconciles the mini rail with the server after a patch. Plain DOM writes
+   * leave the server-rendered attribute in the DOM, so a changed baseline is
+   * new server intent and wins, clearing any manual override; an echo patch
+   * that wiped a client-driven collapse restores the client state instead.
+   * The responsive mini rail (mini mode below the breakpoint) rides on top.
+   */
+  private syncCollapsed(): void {
+    const baseline = this.el.hasAttribute("data-sidebar-collapsed");
+    if (baseline !== this.serverCollapsed) {
+      this.serverCollapsed = baseline;
+      this.manualOverride = null;
     }
+    this.applyCollapsed();
+  }
+
+  /** The visible collapse state: manual override, else server baseline or responsive mini. */
+  private effectiveCollapsed(): boolean {
+    return this.manualOverride ?? (this.serverCollapsed || this.responsiveMini);
+  }
+
+  private applyCollapsed(): void {
+    const collapsed = this.effectiveCollapsed();
+    if (collapsed) {
+      this.el.setAttribute("data-sidebar-collapsed", "");
+    } else {
+      this.el.removeAttribute("data-sidebar-collapsed");
+    }
+    this.syncMiniToggle(collapsed);
+  }
+
+  /**
+   * Swaps the glyph of an optional mini-rail toggle button inside the shell
+   * (marked with data-shell-mini-toggle) to match the visible state. The
+   * button carries both icon classes in data-icon-collapsed/expanded so the
+   * hook stays icon-set agnostic; patches reset the class and this re-applies.
+   */
+  private syncMiniToggle(collapsed: boolean): void {
+    const button = this.el.querySelector<HTMLElement>("[data-shell-mini-toggle]");
+    const icon = button?.querySelector<HTMLElement>("[data-shell-mini-icon]");
+    if (!button || !icon) return;
+
+    const next = collapsed ? button.dataset.iconCollapsed : button.dataset.iconExpanded;
+    const prev = collapsed ? button.dataset.iconExpanded : button.dataset.iconCollapsed;
+    if (next && prev && next !== prev) {
+      icon.classList.remove(prev);
+      icon.classList.add(next);
+    }
+    button.setAttribute("aria-pressed", String(collapsed));
+  }
+
+  /**
+   * Mini mode below the collapse breakpoint keeps the sidebar in flow as a
+   * mini rail, so the root carries `data-sidebar-collapsed` for rail content
+   * to render its icon-only form. A mode or breakpoint change resets any
+   * manual toggle override, so the mode radio stays the single source of truth.
+   */
+  private setupMedia(): void {
+    this.media?.removeEventListener("change", this.handleMediaChange);
+    this.media = null;
+
+    const mode = this.el.getAttribute("data-collapse-mode") ?? "overlay";
+    const collapse = this.el.getAttribute("data-collapse") ?? "lg";
+
+    if (mode !== this.lastMode || collapse !== this.lastCollapse) {
+      this.manualOverride = null;
+      this.lastMode = mode;
+      this.lastCollapse = collapse;
+    }
+
+    if (mode !== "mini" || collapse === "never") {
+      this.responsiveMini = false;
+      return;
+    }
+
+    if (collapse === "always") {
+      this.responsiveMini = true;
+      return;
+    }
+
+    const width = BREAKPOINTS[collapse];
+    if (!width || typeof window.matchMedia !== "function") {
+      this.responsiveMini = false;
+      return;
+    }
+
+    this.media = window.matchMedia(`(max-width: ${width})`);
+    this.responsiveMini = this.media.matches;
+    this.media.addEventListener("change", this.handleMediaChange);
+  }
+
+  private handleMediaChange = (event: MediaQueryListEvent): void => {
+    this.responsiveMini = event.matches;
+    this.applyCollapsed();
+  };
+
+  private setManualOverride(override: boolean, context: CommandContext): CommandResult {
+    const previous = this.effectiveCollapsed();
+    this.manualOverride = override;
+    const collapsed = this.effectiveCollapsed();
+    if (collapsed === previous) return { ok: true, result: { collapsed } };
+    this.applyCollapsed();
 
     this.el.dispatchEvent(
       new CustomEvent(Events.SidebarCollapse, { bubbles: true, detail: { collapsed } }),

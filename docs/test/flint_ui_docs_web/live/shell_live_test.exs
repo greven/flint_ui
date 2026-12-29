@@ -9,8 +9,8 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
   # `_target` arrives as the keyspace list `[field]`. Switches do the same
   # through their own forms. The rest are selects with hook payloads. Region
   # section switches push through the dedicated `shell_section` event.
-  @radio_fields ~w(layout sidebar_position header footer)
-  @switch_fields ~w(dividers outline sidebar_resizable aside_resizable sidebar_collapsed sticky_header banner)
+  @radio_fields ~w(layout sidebar_position header footer collapse_mode)
+  @switch_fields ~w(dividers outline sidebar_resizable aside_resizable sticky_header banner split_bar)
 
   defp set_setting(view, id, value) do
     render_hook(view, "shell_setting", setting_params(id, value))
@@ -128,6 +128,7 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
 
     refute has_element?(view, ~s(#shell-sticky-header[checked]))
     refute has_element?(view, ~s(#shell-banner[checked]))
+    refute has_element?(view, ~s(#shell-split-bar[checked]))
 
     # Sections that are off disable their controls: the sidebar selects carry
     # the disabled hook while the header selects stay enabled.
@@ -185,18 +186,16 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     set_setting(view, "shell-sidebar-size", "sm")
     assert has_element?(view, ~s(#playground-shell[data-sidebar-size="sm"]))
 
-    # The rail interaction switches render the resize handles and the mini rail.
+    # The rail interaction switches render the resize handles; the mini rail
+    # folds into the mode radio.
     set_setting(view, "shell-sidebar-resizable", "true")
     assert has_element?(view, ~s(#playground-shell [data-part="sidebar-resize-handle"]))
 
     set_setting(view, "shell-aside-resizable", "true")
     assert has_element?(view, ~s(#playground-shell [data-part="aside-resize-handle"]))
 
-    set_setting(view, "shell-sidebar-collapsed", "true")
-    assert has_element?(view, ~s(#playground-shell[data-sidebar-collapsed]))
-
-    set_setting(view, "shell-sidebar-collapsed", "false")
-    refute has_element?(view, ~s(#playground-shell[data-sidebar-collapsed]))
+    set_setting(view, "shell-collapse-mode", "mini")
+    assert has_element?(view, ~s(#playground-shell[data-collapse-mode="mini"]))
 
     set_setting(view, "shell-gap", "lg")
     assert has_element?(view, ~s(#playground-shell[data-gap="lg"]))
@@ -249,6 +248,158 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     refute_patched(view)
   end
 
+  test "collapse_mode push renders the push hook and a non-modal sidebar drawer", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/playground/shell")
+
+    set_section(view, "section_sidebar", true)
+
+    # Overlay is the default: the sidebar drawer is modal.
+    assert has_element?(view, ~s(#playground-shell[data-collapse-mode="overlay"]))
+    assert has_element?(view, ~s(#playground-shell [data-part="sidebar"][data-modal]))
+
+    payload = set_setting(view, "shell-collapse-mode", "push")
+    assert payload["collapse_mode"] == "push"
+    assert has_element?(view, ~s(#playground-shell[data-collapse-mode="push"]))
+    refute has_element?(view, ~s(#playground-shell [data-part="sidebar"][data-modal]))
+
+    # The mode control disables when the sidebar never becomes a drawer.
+    set_setting(view, "shell-collapse", "never")
+    assert has_element?(view, ~s(fieldset[disabled] input[name="collapse_mode"]))
+  end
+
+  test "collapse_mode mini renders the mini hook and a non-modal sidebar drawer", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/playground/shell")
+
+    set_section(view, "section_sidebar", true)
+
+    payload = set_setting(view, "shell-collapse-mode", "mini")
+    assert payload["collapse_mode"] == "mini"
+    assert has_element?(view, ~s(#playground-shell[data-collapse-mode="mini"]))
+    refute has_element?(view, ~s(#playground-shell [data-part="sidebar"][data-modal]))
+
+    # The mode radio carries the three collapse behaviors.
+    assert has_element?(view, ~s(input[name="collapse_mode"][value="overlay"]))
+    assert has_element?(view, ~s(input[name="collapse_mode"][value="push"]))
+    assert has_element?(view, ~s(input[name="collapse_mode"][value="mini"]))
+
+    # Mini mode shows the client-side mini rail toggle in the header.
+    assert has_element?(
+             view,
+             ~s(#shell-mini-toggle[data-shell-mini-toggle][aria-label="Toggle mini rail"][data-variant="ghost"])
+           )
+
+    assert has_element?(
+             view,
+             ~s(#shell-mini-toggle [data-shell-mini-icon])
+           )
+
+    # The drawer toggle is also always ghost variant.
+    assert has_element?(
+             view,
+             ~s([data-drawer-toggle="playground-shell-sidebar"][data-variant="ghost"])
+           )
+
+    # Switching back to overlay drops the mini toggle again.
+    set_setting(view, "shell-collapse-mode", "overlay")
+    refute has_element?(view, "#shell-mini-toggle")
+  end
+
+  test "the mode radio form round-trips between all three modes", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/playground/shell?rails=sidebar&collapse_mode=mini")
+
+    # Drive the real form the way a browser click pushes it, _target included.
+    for {mode, expected_params} <- [
+          {"overlay", %{"rails" => "sidebar"}},
+          {"push", %{"rails" => "sidebar", "collapse_mode" => "push"}},
+          {"mini", %{"rails" => "sidebar", "collapse_mode" => "mini"}}
+        ] do
+      view
+      |> form("#shell-collapse-mode-form")
+      |> render_change(%{"_target" => ["collapse_mode"], "collapse_mode" => mode})
+
+      assert patch_params(assert_patch(view)) == expected_params
+      assert has_element?(view, ~s(#playground-shell[data-collapse-mode="#{mode}"]))
+    end
+  end
+
+  test "a stale sidebar_collapsed URL param is ignored and cleaned", %{conn: conn} do
+    # URLs from before the mini rail folded into the mode radio must not
+    # force the manual collapsed state over the mode.
+    {:ok, view, _html} =
+      live(conn, ~p"/playground/shell?rails=sidebar&sidebar_collapsed=true")
+
+    refute has_element?(view, ~s(#playground-shell[data-sidebar-collapsed]))
+    assert has_element?(view, ~s(#playground-shell[data-collapse-mode="overlay"]))
+
+    # The config self-heals: the share URL no longer carries the stale param.
+    share_url = view |> element("#shell-code-url") |> render()
+    assert share_url =~ "playground/shell?rails=sidebar"
+    refute share_url =~ "sidebar_collapsed"
+  end
+
+  test "the drawer toggle follows the sidebar position", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/playground/shell")
+
+    set_section(view, "section_sidebar", true)
+    toggle = ~s([data-drawer-toggle="playground-shell-sidebar"])
+
+    # A start sidebar keeps the toggle on the header's leading brand side.
+    assert has_element?(view, ~s([data-part="brand"] #{toggle}))
+    refute has_element?(view, ~s([data-part="actions"] #{toggle}))
+
+    set_setting(view, "shell-sidebar-position", "end")
+
+    # An end sidebar moves the toggle to the header's trailing actions side.
+    refute has_element?(view, ~s([data-part="brand"] #{toggle}))
+    assert has_element?(view, ~s([data-part="actions"] #{toggle}))
+  end
+
+  test "split bar aligns the sidebar header cell with the header bar", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/playground/shell")
+
+    # The control needs a rail to host the cell.
+    assert has_element?(view, ~s(#shell-split-bar[disabled]))
+
+    set_section(view, "section_sidebar", true)
+    refute has_element?(view, ~s(#shell-split-bar[disabled]))
+
+    # The header height is constant across configurations, so enabling the
+    # split bar never resizes the bar.
+    assert has_element?(
+             view,
+             ~s{#playground-shell[style*="--fl-header-height: calc(3.5rem - 1px)"]}
+           )
+
+    payload = set_setting(view, "shell-split-bar", "true")
+    assert payload["split_bar"] == "true"
+
+    # The rail spawns its header cell carrying the brand.
+
+    cell = ~s(#playground-shell [data-part="sidebar"] [data-part="header"])
+    assert has_element?(view, cell)
+
+    document = view |> render() |> LazyHTML.from_fragment()
+    assert document |> LazyHTML.query(cell) |> LazyHTML.text() =~ "BoxInc"
+
+    # The brand moves from the header bar into the rail cell.
+    brand = ~s(#playground-shell [data-part="brand"])
+    refute document |> LazyHTML.query(brand) |> LazyHTML.text() =~ "BoxInc"
+
+    # The cell's hairline continues the bar's border and follows Outline.
+    cell_border = ~s([data-part="sidebar"] [data-part="header"].fl-border-b)
+    assert has_element?(view, cell_border)
+
+    set_setting(view, "shell-outline", "false")
+    refute has_element?(view, cell_border)
+    set_setting(view, "shell-outline", "true")
+
+    # An external bar has nothing to align with: the cell stays out and the
+    # control disables, while the config value is kept.
+    set_setting(view, "shell-header", "external")
+    assert has_element?(view, ~s(#shell-split-bar[disabled]))
+    refute has_element?(view, cell)
+  end
+
   test "the region section switches spawn and omit their regions", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/playground/shell")
 
@@ -290,23 +441,6 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     assert has_element?(view, ~s(#shell-section-footer[checked]))
     assert has_element?(view, ~s(#shell-sticky-header[disabled]))
     refute has_element?(view, ~s(#shell-footer-surface[data-disabled]))
-  end
-
-  test "the preview mini rail button syncs the config through the server callback", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/playground/shell?rails=sidebar")
-
-    assert has_element?(view, "#shell-mini-toggle")
-    refute has_element?(view, ~s(#playground-shell[data-sidebar-collapsed]))
-
-    # The Shell hook pushes the toggled state back; the config and URL follow.
-    render_hook(view, "shell_mini_toggled", %{"id" => "playground-shell", "collapsed" => true})
-    assert patch_params(assert_patch(view))["sidebar_collapsed"] == "true"
-    assert has_element?(view, ~s(#playground-shell[data-sidebar-collapsed]))
-    assert snippet_text(view) =~ " sidebar_collapsed"
-
-    render_hook(view, "shell_mini_toggled", %{"id" => "playground-shell", "collapsed" => false})
-    assert patch_params(assert_patch(view)) == %{"rails" => "sidebar"}
-    refute has_element?(view, ~s(#playground-shell[data-sidebar-collapsed]))
   end
 
   test "a sticky header puts the sticky utilities on the header slot wrapper", %{conn: conn} do

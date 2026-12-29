@@ -155,6 +155,19 @@ defmodule FlintUI.Registry.Shell do
             keeps the drawer at every width; `never` keeps the sidebar in flow and hides the toggle behavior."
         ),
         Prop.new(
+          name: :collapse_mode,
+          values: ~w(overlay push mini),
+          default: "overlay",
+          doc:
+            "How the sidebar behaves below the `collapse` breakpoint. `overlay` slides the drawer over the
+            content as a modal with a scrim; `push` keeps the sidebar in flow and opens its grid column from
+            zero to `--fl-shell-sidebar-drawer-size`, pushing the content aside non-modally (no scrim, no
+            scroll lock, `Escape` still closes). The pushed rail keeps the in-flow surface and borders.
+            `mini` keeps the sidebar in flow as a mini rail narrowed to `--fl-shell-sidebar-collapsed-size`
+            instead of letting it leave; the root carries `data-sidebar-collapsed` below the breakpoint so
+            rail content renders its icon-only form. No effect with `collapse=\"never\"`."
+        ),
+        Prop.new(
           name: :sidebar_collapsed,
           values: [true, false],
           default: false,
@@ -472,8 +485,17 @@ defmodule FlintUI.Registry.Shell do
             selector: ~s|[{marker}]:is({values_from})|,
             declarations: [{"--fl-shell-offset", "0px"}]
           },
+          # Overlay mode collapses the body to one column below the breakpoint;
+          # push mode keeps the rail column and drives it from the drawer state;
+          # mini mode keeps the rail column at the collapsed size.
           %{
-            selector: ~s|[{marker}]:is({values_from}) > [data-part="body"]|,
+            selector:
+              ~s|[{marker}]:is({values_from}):not([data-collapse-mode="push"]):not([data-collapse-mode="mini"]) > [data-part="body"]|,
+            declarations: [{"grid-template-columns", "minmax(0, 1fr)"}]
+          },
+          %{
+            selector:
+              ~s|[{marker}][data-collapse-mode="push"]:not([data-sidebar]):is({values_from}) > [data-part="body"]|,
             declarations: [{"grid-template-columns", "minmax(0, 1fr)"}]
           },
           %{
@@ -481,18 +503,156 @@ defmodule FlintUI.Registry.Shell do
             declarations: [{"display", "none"}]
           },
           %{
-            selector: ~s|[{marker}][data-layout="app"]:is({values_from}) > [data-part="body"]|,
+            selector:
+              ~s|[{marker}][data-layout="app"]:is({values_from}):not([data-collapse-mode="push"]):not([data-collapse-mode="mini"]) > [data-part="body"]|,
             declarations: [{"overflow-y", "auto"}]
           },
           %{
             selector:
-              ~s|[{marker}][data-layout="app"]:is({values_from}) > [data-part="body"] > [data-part="column"] > [data-part="main"]|,
+              ~s|[{marker}][data-collapse-mode="push"]:not([data-sidebar])[data-layout="app"]:is({values_from}) > [data-part="body"]|,
+            declarations: [{"overflow-y", "auto"}]
+          },
+          %{
+            selector:
+              ~s|[{marker}][data-layout="app"]:is({values_from}):not([data-collapse-mode="push"]):not([data-collapse-mode="mini"]) > [data-part="body"] > [data-part="column"] > [data-part="main"]|,
+            declarations: [{"overflow", "visible"}]
+          },
+          %{
+            selector:
+              ~s|[{marker}][data-collapse-mode="push"]:not([data-sidebar])[data-layout="app"]:is({values_from}) > [data-part="body"] > [data-part="column"] > [data-part="main"]|,
             declarations: [{"overflow", "visible"}]
           },
           %{
             selector:
               ~s|[{marker}]:is({values_from}) > [data-part="body"] > [data-part="sidebar-resize-handle"], [{marker}]:is({values_from}) > [data-part="body"] > [data-part="aside-resize-handle"]|,
             declarations: [{"display", "none"}]
+          },
+          # Push mode: the sidebar column opens from zero to the drawer size,
+          # pushing the content aside; the gap rides along so the closed shell
+          # keeps no leading strip.
+          %{
+            selector:
+              ~s|[{marker}][data-collapse-mode="push"][data-sidebar]:is({values_from}) > [data-part="body"]|,
+            declarations: [
+              {"--_fl-shell-sidebar-column", "0px"},
+              {"column-gap", "0px"},
+              {"transition",
+               "grid-template-columns var(--fl-duration-base) var(--fl-ease-in-out), column-gap var(--fl-duration-base) var(--fl-ease-in-out)"}
+            ]
+          },
+          %{
+            selector:
+              ~s|[{marker}][data-collapse-mode="push"][data-sidebar]:is({values_from}) > [data-part="body"]:has(> [data-part="sidebar"][data-state="open"])|,
+            declarations: [
+              {"--_fl-shell-sidebar-column", "var(--fl-shell-sidebar-drawer-size)"},
+              {"column-gap", "var(--fl-shell-gap)"}
+            ]
+          },
+          %{
+            selector:
+              ~s|[{marker}][data-collapse-mode="push"][data-sidebar][data-sidebar-position="start"]:is({values_from}) > [data-part="body"]|,
+            declarations: [
+              {"grid-template-columns", "var(--_fl-shell-sidebar-column) minmax(0, 1fr)"}
+            ]
+          },
+          %{
+            selector:
+              ~s|[{marker}][data-collapse-mode="push"][data-sidebar][data-sidebar-position="end"]:is({values_from}) > [data-part="body"]|,
+            declarations: [
+              {"grid-template-columns", "minmax(0, 1fr) var(--_fl-shell-sidebar-column)"}
+            ]
+          },
+          # The drawer stays in flow as the rail column and clips its sliding
+          # panel; the panel keeps the overlay slide transform.
+          %{
+            selector:
+              ~s|[{marker}][data-collapse-mode="push"][data-sidebar]:is({values_from}) > [data-part="body"] > [data-part="sidebar"]|,
+            declarations: [
+              {"position", "sticky"},
+              {"inset", "auto"},
+              {"inset-block-start", "0px"},
+              {"z-index", "auto"},
+              {"overflow", "hidden"},
+              {"--fl-drawer-surface", "var(--fl-shell-sidebar-surface)"}
+            ]
+          },
+          %{
+            selector:
+              ~s|[{marker}][data-collapse-mode="push"][data-sidebar][data-layout="page"]:is({values_from}) > [data-part="body"] > [data-part="sidebar"]|,
+            declarations: [
+              {"align-self", "start"},
+              {"block-size", "100dvh"},
+              {"max-block-size", "100dvh"}
+            ]
+          },
+          %{
+            selector:
+              ~s|[{marker}][data-collapse-mode="push"][data-sidebar][data-layout="app"]:is({values_from}) > [data-part="body"] > [data-part="sidebar"]|,
+            declarations: [
+              {"position", "relative"},
+              {"align-self", "stretch"},
+              {"block-size", "auto"},
+              {"max-block-size", "none"}
+            ]
+          },
+          %{
+            selector:
+              ~s|[{marker}][data-collapse-mode="push"][data-sidebar]:is({values_from}) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"]|,
+            declarations: [
+              {"max-inline-size", "none"},
+              {"box-shadow", "none"}
+            ]
+          },
+          # Mini mode: the sidebar never leaves — below the breakpoint the
+          # drawer stays in flow as a mini rail. The column width follows the
+          # root's `data-sidebar-collapsed` hook (set by the Shell hook below
+          # the breakpoint), so a manual toggle can widen the rail. The rules
+          # mirror the in-flow rail above the breakpoint: the root and panel
+          # lose their off-canvas positioning, the drawer chrome hides, and
+          # the page layout keeps the sticky full-height panel.
+          %{
+            selector:
+              ~s|[{marker}][data-collapse-mode="mini"][data-sidebar]:is({values_from}) > [data-part="body"] > [data-part="sidebar"]|,
+            declarations: [
+              {"position", "relative"},
+              {"inset", "auto"},
+              {"z-index", "auto"},
+              {"visibility", "visible"},
+              {"pointer-events", "auto"},
+              {"--fl-drawer-surface", "var(--fl-shell-sidebar-surface)"}
+            ]
+          },
+          %{
+            selector:
+              ~s|[{marker}][data-collapse-mode="mini"][data-sidebar]:is({values_from}) > [data-part="body"] > [data-part="sidebar"] > [data-part="backdrop"], [{marker}][data-collapse-mode="mini"][data-sidebar]:is({values_from}) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] > [data-part="handle"], [{marker}][data-collapse-mode="mini"][data-sidebar]:is({values_from}) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] > [data-part="close"]|,
+            declarations: [{"display", "none"}]
+          },
+          %{
+            selector:
+              ~s|[{marker}][data-collapse-mode="mini"][data-sidebar]:is({values_from}) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"]|,
+            declarations: [
+              {"position", "relative"},
+              {"inset", "auto"},
+              {"inline-size", "auto"},
+              {"max-inline-size", "none"},
+              {"block-size", "auto"},
+              {"max-block-size", "none"},
+              {"border-radius", "0"},
+              {"box-shadow", "none"},
+              {"transform", "none"},
+              {"transition", "none"}
+            ]
+          },
+          %{
+            selector:
+              ~s|[{marker}][data-collapse-mode="mini"][data-sidebar][data-layout="page"]:is({values_from}) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"]|,
+            declarations: [
+              {"position", "sticky"},
+              {"inset-block-start", "var(--fl-shell-offset)"},
+              {"min-block-size", "calc(100dvh - var(--fl-shell-offset))"},
+              {"max-block-size", "calc(100dvh - var(--fl-shell-offset))"},
+              {"overflow-y", "auto"}
+            ]
           }
         ]
       )

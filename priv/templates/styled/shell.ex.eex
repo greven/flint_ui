@@ -5,7 +5,7 @@ Part of `FlintUI.Styled` — import with `use FlintUI`. Theming lives in the pac
 maps `layout`, `sidebar_position`, `sidebar_size`, `aside_size`, `sidebar_resizable`,
 `aside_resizable`, `sidebar_collapsed`, `gap`, `surface`,
 `sidebar_surface`, `aside_surface`, `footer_surface`, `footer_position`, `inset`, `dividers`, `outline`, `collapse`,
-and `container` onto the matching `data-*` hooks. `:banner`, `:header`,
+`collapse_mode`, and `container` onto the matching `data-*` hooks. `:banner`, `:header`,
 `:sidebar`, `:aside`, and `:footer` map onto the headless regions, and the inner
 block is the main content. Each region slot accepts a `class` that is merged
 onto its wrapper so you can hide or restyle a region without an extra element.
@@ -52,6 +52,7 @@ def <%= @name %>(assigns) do
     data-outline={@outline}
     sidebar_position={@sidebar_position}
     collapse={@collapse}
+    collapse_mode={@collapse_mode}
     sidebar_resizable={@sidebar_resizable}
     aside_resizable={@aside_resizable}
     sidebar_collapsed={@sidebar_collapsed}

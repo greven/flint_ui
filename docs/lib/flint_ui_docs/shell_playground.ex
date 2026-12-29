@@ -23,7 +23,6 @@ defmodule FlintUIDocs.ShellPlayground do
     aside_size: ~w(sm md lg 320 20rem),
     sidebar_resizable: ~w(true false),
     aside_resizable: ~w(true false),
-    sidebar_collapsed: ~w(true false),
     gap: ~w(none sm md lg),
     surface: ~w(solid soft strong transparent),
     sidebar_surface: ~w(solid soft strong transparent),
@@ -33,10 +32,12 @@ defmodule FlintUIDocs.ShellPlayground do
     dividers: ~w(true false),
     outline: ~w(true false),
     collapse: ~w(always sm md lg xl 2xl never),
+    collapse_mode: ~w(overlay push mini),
     banner: ~w(true false),
     header: ~w(off external internal),
     footer: ~w(off external internal),
-    sticky_header: ~w(true false)
+    sticky_header: ~w(true false),
+    split_bar: ~w(true false)
   ]
 
   @field_keys Keyword.keys(@fields)
@@ -54,7 +55,6 @@ defmodule FlintUIDocs.ShellPlayground do
     aside_size: "md",
     sidebar_resizable: "false",
     aside_resizable: "false",
-    sidebar_collapsed: "false",
     gap: "none",
     surface: "transparent",
     sidebar_surface: "solid",
@@ -64,10 +64,12 @@ defmodule FlintUIDocs.ShellPlayground do
     dividers: "true",
     outline: "true",
     collapse: "lg",
+    collapse_mode: "overlay",
     banner: "false",
     header: "internal",
     footer: "off",
-    sticky_header: "false"
+    sticky_header: "false",
+    split_bar: "false"
   }
 
   @on_off %{"true" => "On", "false" => "Off"}
@@ -83,9 +85,9 @@ defmodule FlintUIDocs.ShellPlayground do
       page_action_icon: "lucide-plus",
       nav_label: "Main",
       nav_items: [
-        %{label: "Overview", active: true},
-        %{label: "Reports", active: false},
-        %{label: "Settings", active: false}
+        %{label: "Overview", icon: "lucide-house", active: true},
+        %{label: "Reports", icon: "lucide-chart-no-axes-column", active: false},
+        %{label: "Settings", icon: "lucide-settings", active: false}
       ],
       aside_title: "Details",
       aside_description: "Supplementary content.",
@@ -169,7 +171,6 @@ defmodule FlintUIDocs.ShellPlayground do
     },
     sidebar_resizable: @on_off,
     aside_resizable: @on_off,
-    sidebar_collapsed: @on_off,
     gap: %{"none" => "None", "sm" => "SM", "md" => "MD", "lg" => "LG"},
     surface: @surface_labels,
     sidebar_surface: @surface_labels,
@@ -187,10 +188,12 @@ defmodule FlintUIDocs.ShellPlayground do
       "2xl" => "2XL",
       "never" => "Never"
     },
+    collapse_mode: %{"overlay" => "Overlay", "push" => "Push", "mini" => "Mini Rail"},
     banner: @on_off,
     header: %{"off" => "Off", "external" => "External", "internal" => "Internal"},
     footer: %{"off" => "Off", "external" => "External", "internal" => "Internal"},
-    sticky_header: @on_off
+    sticky_header: @on_off,
+    split_bar: @on_off
   }
 
   def defaults, do: @defaults
@@ -308,6 +311,19 @@ defmodule FlintUIDocs.ShellPlayground do
   slot wrapper, the mobile drawer toggle visibility, and the preview pane
   bound for the `app` layout).
   """
+  # The preview header runs at one fixed height in every configuration, so
+  # toggling the split bar or switching layout never resizes the bar. The
+  # header root's 1px bottom border lives outside its bar part, so the bar
+  # itself is the shared 3.5rem row minus that border; the sidebar header
+  # cell carries the same hairline inside its border-box height
+  # (`fl-h-14` = 14 × --fl-spacing), landing both borders on the same pixel
+  # row for the continuous line. The step is the one nearest the bar's
+  # natural 3.125rem that still fits the cell (the scale mirrors Tailwind's
+  # steps, so there is no 13, and the drawer padding plus brand needs the
+  # row). A structural alignment (shared grid row) would retire the literals.
+  @header_height "calc(3.5rem - 1px)"
+  @split_bar_cell_class "fl-h-14"
+
   def shell_props(config) do
     external_bar? = config.header == "external"
     footer? = config.footer != "off"
@@ -316,6 +332,10 @@ defmodule FlintUIDocs.ShellPlayground do
     aside? = config.rails in ~w(aside both)
     {container?, inset} = measure_props(config.measure)
     sticky? = config.sticky_header == "true"
+
+    # The split bar needs a rail to host its cell and an internal header to
+    # align with; the config value stays as set either way.
+    split_bar? = config.split_bar == "true" and sidebar? and config.header == "internal"
 
     # The external bar spans the rails, so its inline padding matches theirs
     # (--fl-shell-padding) on both sides instead of the gutter.
@@ -347,13 +367,14 @@ defmodule FlintUIDocs.ShellPlayground do
         # external keeps it full-width below the body, mimicking the bar.
         footer_position: if(config.footer == "internal", do: "column", else: "full"),
         footer_padding_inline: footer_padding_inline,
+        style: shell_style(footer_padding_inline),
         inset: inset,
         dividers: config.dividers == "true",
         outline: config.outline == "true",
         collapse: config.collapse,
+        collapse_mode: config.collapse_mode,
         sidebar_resizable: config.sidebar_resizable == "true",
         aside_resizable: config.aside_resizable == "true",
-        sidebar_collapsed: config.sidebar_collapsed == "true",
         container: container?
       },
       slots: %{
@@ -368,6 +389,8 @@ defmodule FlintUIDocs.ShellPlayground do
         footer?: footer?
       },
       external_bar?: external_bar?,
+      split_bar?: split_bar?,
+      split_bar_cell_class: split_bar_cell_class(config),
       # The banner stays the topmost chrome: with an external bar it renders
       # above the bar instead of inside the shell.
       banner_above?: external_bar? and config.banner == "true",
@@ -375,7 +398,8 @@ defmodule FlintUIDocs.ShellPlayground do
         container: container?,
         sticky?: sticky?,
         surface: config.header_surface,
-        bar_padding_inline: bar_padding_inline
+        bar_padding_inline: bar_padding_inline,
+        style: header_style(bar_padding_inline)
       },
       # Inside a shell the `:header` slot is a plain wrapper, so the sticky
       # positioning goes on the slot and the header itself stays static.
@@ -383,15 +407,51 @@ defmodule FlintUIDocs.ShellPlayground do
         if(sticky? and not external_bar? and config.header == "internal",
           do: "fl-sticky fl-top-0 fl-z-20"
         ),
-      # The mobile drawer toggle shows below the collapse breakpoint.
-      toggle_class: toggle_class(config.collapse),
-      # The mini rail toggle applies only while the sidebar is in flow, so it
-      # hides below the collapse breakpoint — the inverse of the drawer toggle.
-      mini_toggle_class: mini_toggle_class(config.collapse),
+      # The mobile drawer toggle shows below the collapse breakpoint — except
+      # in mini mode, where the collapsed rail stays in flow and needs no toggle.
+      toggle_class: toggle_class(config),
       # `app` fills the viewport, so the preview bounds it to its pane; `page`
       # grows with its content and lets the pane scroll.
       shell_class: if(config.layout == "app", do: "fl-flex-1 fl-min-h-0", else: "fl-flex-1")
     }
+  end
+
+  # The shell root style carries the fixed preview header height plus the
+  # region padding overrides; the external bar carries the same height since
+  # it renders outside the shell root.
+  defp shell_style(footer_padding_inline) do
+    join_style([
+      "--fl-header-height: #{@header_height}",
+      footer_padding_inline &&
+        "--fl-shell-footer-padding-inline: #{footer_padding_inline}"
+    ])
+  end
+
+  defp header_style(bar_padding_inline) do
+    join_style([
+      "--fl-header-height: #{@header_height}",
+      bar_padding_inline && "--fl-header-padding-inline: #{bar_padding_inline}"
+    ])
+  end
+
+  defp join_style(decls), do: decls |> Enum.reject(&is_nil/1) |> Enum.join("; ")
+
+  # The cell's bottom hairline continues the header bar's border across the
+  # rail. Its color follows the header surface so the line stays continuous,
+  # and the Outline switch clears it like the bar's own border.
+  defp split_bar_cell_class(config) do
+    if config.outline == "true" do
+      color =
+        case config.header_surface do
+          "soft" -> "fl-border-subtle"
+          "strong" -> "fl-border-strong"
+          _ -> "fl-border-default"
+        end
+
+      "#{@split_bar_cell_class} fl-border-b #{color}"
+    else
+      @split_bar_cell_class
+    end
   end
 
   # Prop fields whose preset values encode booleans as strings.
@@ -457,21 +517,16 @@ defmodule FlintUIDocs.ShellPlayground do
   # Literal strings per breakpoint: the JIT scans sources for class tokens, so
   # an interpolated "#{breakpoint}:fl-hidden" would never be generated unless
   # the literal happened to appear elsewhere.
-  defp toggle_class("always"), do: nil
-  defp toggle_class("never"), do: "fl-hidden"
-  defp toggle_class("sm"), do: "sm:fl-hidden"
-  defp toggle_class("md"), do: "md:fl-hidden"
-  defp toggle_class("lg"), do: "lg:fl-hidden"
-  defp toggle_class("xl"), do: "xl:fl-hidden"
-  defp toggle_class("2xl"), do: "2xl:fl-hidden"
+  defp toggle_class(%{collapse_mode: "mini"}), do: "fl-hidden"
+  defp toggle_class(%{collapse: collapse}), do: breakpoint_toggle_class(collapse)
 
-  defp mini_toggle_class("always"), do: "fl-hidden"
-  defp mini_toggle_class("never"), do: nil
-  defp mini_toggle_class("sm"), do: "fl-hidden sm:fl-inline-flex"
-  defp mini_toggle_class("md"), do: "fl-hidden md:fl-inline-flex"
-  defp mini_toggle_class("lg"), do: "fl-hidden lg:fl-inline-flex"
-  defp mini_toggle_class("xl"), do: "fl-hidden xl:fl-inline-flex"
-  defp mini_toggle_class("2xl"), do: "fl-hidden 2xl:fl-inline-flex"
+  defp breakpoint_toggle_class("always"), do: nil
+  defp breakpoint_toggle_class("never"), do: "fl-hidden"
+  defp breakpoint_toggle_class("sm"), do: "sm:fl-hidden"
+  defp breakpoint_toggle_class("md"), do: "md:fl-hidden"
+  defp breakpoint_toggle_class("lg"), do: "lg:fl-hidden"
+  defp breakpoint_toggle_class("xl"), do: "xl:fl-hidden"
+  defp breakpoint_toggle_class("2xl"), do: "2xl:fl-hidden"
 
   defp shell_attrs(props) do
     shell = props.shell
@@ -493,9 +548,9 @@ defmodule FlintUIDocs.ShellPlayground do
       attr("dividers", shell.dividers, true),
       attr("outline", shell.outline, true),
       attr("collapse", shell.collapse, "lg"),
+      attr("collapse_mode", shell.collapse_mode, "overlay", sidebar?),
       attr("sidebar_resizable", shell.sidebar_resizable, false, sidebar?),
       attr("aside_resizable", shell.aside_resizable, false, aside?),
-      attr("sidebar_collapsed", shell.sidebar_collapsed, false, sidebar?),
       attr("container", shell.container, false),
       footer_style(props)
     ]
@@ -589,22 +644,22 @@ defmodule FlintUIDocs.ShellPlayground do
               class -> " class=\"#{class}\""
             end
 
-          mini_class =
-            case props.mini_toggle_class do
-              nil -> ""
-              class -> " class=\"#{class}\""
+          # In mini mode the rail stays in flow, so the drawer toggle hides
+          # and a client-side mini rail toggle takes its place.
+          mini_toggle =
+            if props.shell.collapse_mode == "mini" do
+              [
+                "        <.button aria-label=\"Toggle mini rail\" square size=\"sm\" variant=\"ghost\" phx-click={FlintUI.Base.toggle_shell_sidebar(\"app-shell\")} data-shell-mini-toggle data-icon-collapsed=\"fl-icon-panel-open\" data-icon-expanded=\"fl-icon-panel-close\">",
+                "          <.icon name=\"fl-icon-panel-close\" data-shell-mini-icon />",
+                "        </.button>"
+              ]
+            else
+              []
             end
 
-          mini_icon =
-            if props.shell.sidebar_collapsed,
-              do: "fl-icon-panel-open",
-              else: "fl-icon-panel-close"
-
           [
-            "        <.button icon=\"fl-icon-menu\" aria-label=\"Open navigation\" square size=\"sm\"#{toggle_class} data-drawer-toggle=\"app-shell-sidebar\" />",
-            "        <.button icon=\"#{mini_icon}\" aria-label=\"Toggle mini rail\" square size=\"sm\"#{mini_class} phx-click={FlintUI.Base.toggle_shell_sidebar(\"app-shell\")} />",
-            "        <span class=\"fl-font-semibold\">Box Inc.</span>"
-          ]
+            "        <.button icon=\"fl-icon-menu\" aria-label=\"Open navigation\" square size=\"sm\" variant=\"ghost\"#{toggle_class} data-drawer-toggle=\"app-shell-sidebar\" />"
+          ] ++ mini_toggle ++ ["        <span class=\"fl-font-semibold\">Box Inc.</span>"]
         else
           ["        <span class=\"fl-font-semibold\">Box Inc.</span>"]
         end
@@ -633,9 +688,15 @@ defmodule FlintUIDocs.ShellPlayground do
   defp maybe_sidebar(lines, props, demo) do
     if props.slots.sidebar? do
       nav_items =
-        Enum.map(demo.nav_items, fn item ->
+        Enum.flat_map(demo.nav_items, fn item ->
           active = if item.active, do: " active", else: ""
-          "      <.navlist_item#{active}>#{item.label}</.navlist_item>"
+
+          [
+            "      <.navlist_item#{active} aria-label=\"#{item.label}\">",
+            "        <.icon name=\"#{item.icon}\" />",
+            "        <span class=\"data-sidebar-collapsed:fl-hidden\">#{item.label}</span>",
+            "      </.navlist_item>"
+          ]
         end)
 
       lines ++

@@ -21,7 +21,23 @@ defmodule FlintUIDocsWeb.ShellLive do
 
   @impl true
   def handle_params(params, _uri, socket) do
-    {:noreply, assign(socket, :config, ShellPlayground.from_params(params))}
+    config = ShellPlayground.from_params(params)
+    socket = assign(socket, :config, config)
+
+    # Query params the playground no longer knows (such as sidebar_collapsed
+    # from before the mini rail folded into the mode radio) are dropped from
+    # the address bar, so stale links self-heal instead of overriding the
+    # current config.
+    known = Enum.map(ShellPlayground.fields(), &Atom.to_string/1)
+
+    if connected?(socket) and Map.keys(params) -- known != [] do
+      case config |> ShellPlayground.to_params() |> URI.encode_query() do
+        "" -> {:noreply, push_patch(socket, to: ~p"/playground/shell", replace: true)}
+        query -> {:noreply, push_patch(socket, to: "/playground/shell?#{query}", replace: true)}
+      end
+    else
+      {:noreply, socket}
+    end
   end
 
   @impl true
@@ -89,12 +105,6 @@ defmodule FlintUIDocsWeb.ShellLive do
 
   def handle_event("shell_reset", _params, socket),
     do: {:noreply, reset_config(socket)}
-
-  # The preview's mini rail button toggles client-side through the Shell hook.
-  def handle_event("shell_mini_toggled", %{"collapsed" => collapsed}, socket)
-      when is_boolean(collapsed) do
-    {:noreply, put_setting(socket, :sidebar_collapsed, if(collapsed, do: "true", else: "false"))}
-  end
 
   defp options do
     Map.new(ShellPlayground.fields(), fn field ->
@@ -302,10 +312,7 @@ defmodule FlintUIDocsWeb.ShellLive do
               container={@props.header.container}
               surface={@props.header.surface}
               outline={@props.shell.outline}
-              style={
-                @props.header.bar_padding_inline &&
-                  "--fl-header-padding-inline: #{@props.header.bar_padding_inline}"
-              }
+              style={@props.header.style}
             >
               <:brand>
                 <DocsComponents.brand_mock />
@@ -336,18 +343,14 @@ defmodule FlintUIDocsWeb.ShellLive do
             aside_surface={@props.shell.aside_surface}
             footer_surface={@props.shell.footer_surface}
             footer_position={@props.shell.footer_position}
-            style={
-              @props.shell.footer_padding_inline &&
-                "--fl-shell-footer-padding-inline: #{@props.shell.footer_padding_inline}"
-            }
+            style={@props.shell.style}
             inset={@props.shell.inset}
             dividers={@props.shell.dividers}
             outline={@props.shell.outline}
             collapse={@props.shell.collapse}
+            collapse_mode={@props.shell.collapse_mode}
             sidebar_resizable={@props.shell.sidebar_resizable}
             aside_resizable={@props.shell.aside_resizable}
-            sidebar_collapsed={@props.shell.sidebar_collapsed}
-            on_sidebar_collapse="shell_mini_toggled"
             container={@props.shell.container}
             class={@props.shell_class}
           >
@@ -363,34 +366,27 @@ defmodule FlintUIDocsWeb.ShellLive do
                 outline={@props.shell.outline}
               >
                 <:brand>
-                  <.button
-                    :if={@props.slots.sidebar?}
-                    icon={icon_alias(:menu)}
-                    aria-label="Open navigation"
-                    square
-                    size="sm"
-                    variant={@theme_props.button_variant}
-                    depth={@theme_props.button_depth}
-                    class={@props.toggle_class}
-                    data-drawer-toggle="playground-shell-sidebar"
+                  <.drawer_toggle
+                    :if={@props.slots.sidebar? and @config.sidebar_position == "start"}
+                    theme_props={@theme_props}
+                    toggle_class={@props.toggle_class}
                   />
-                  <.button
-                    :if={@props.slots.sidebar?}
-                    id="shell-mini-toggle"
-                    icon={
-                      icon_alias(
-                        if(@config.sidebar_collapsed == "true", do: :panel_open, else: :panel_close)
-                      )
+                  <.mini_toggle
+                    :if={
+                      @props.slots.sidebar? and @config.collapse_mode == "mini" and
+                        @config.sidebar_position == "start"
                     }
-                    aria-label="Toggle mini rail"
-                    square
-                    size="sm"
-                    variant={@theme_props.button_variant}
-                    depth={@theme_props.button_depth}
-                    class={@props.mini_toggle_class}
-                    phx-click={FlintUI.Base.toggle_shell_sidebar("playground-shell")}
+                    theme_props={@theme_props}
                   />
-                  <DocsComponents.brand_mock />
+                  <%!-- The brand hides when the sidebar collapses: the shell
+                        root's data-sidebar-collapsed drives the variant.
+                        fl-shrink-0 keeps it from squishing mid-transition. --%>
+                  <span
+                    :if={not @props.split_bar?}
+                    class="fl-shrink-0 data-sidebar-collapsed:fl-hidden"
+                  >
+                    <DocsComponents.brand_mock />
+                  </span>
                 </:brand>
                 <:actions>
                   <.button
@@ -401,14 +397,39 @@ defmodule FlintUIDocsWeb.ShellLive do
                   >
                     Share
                   </.button>
+                  <.drawer_toggle
+                    :if={@props.slots.sidebar? and @config.sidebar_position == "end"}
+                    theme_props={@theme_props}
+                    toggle_class={@props.toggle_class}
+                  />
+                  <.mini_toggle
+                    :if={
+                      @props.slots.sidebar? and @config.collapse_mode == "mini" and
+                        @config.sidebar_position == "end"
+                    }
+                    theme_props={@theme_props}
+                  />
                 </:actions>
               </.header>
             </:header>
 
+            <:sidebar_header :if={@props.split_bar?} class={@props.split_bar_cell_class}>
+              <div class="fl-flex fl-flex-1 fl-items-center">
+                <span class="fl-shrink-0 data-sidebar-collapsed:fl-hidden">
+                  <DocsComponents.brand_mock />
+                </span>
+              </div>
+            </:sidebar_header>
+
             <:sidebar :if={@props.slots.sidebar?}>
               <.navlist label={@demo.nav_label}>
-                <.navlist_item :for={item <- @demo.nav_items} active={item.active}>
-                  {item.label}
+                <.navlist_item
+                  :for={item <- @demo.nav_items}
+                  active={item.active}
+                  aria-label={item.label}
+                >
+                  <.icon name={item.icon} />
+                  <span class="data-sidebar-collapsed:fl-hidden">{item.label}</span>
                 </.navlist_item>
               </.navlist>
             </:sidebar>
@@ -689,6 +710,14 @@ defmodule FlintUIDocsWeb.ShellLive do
               checked={@config.sticky_header == "true"}
               disabled={!header_on}
             />
+
+            <.setting_switch
+              field="shell-split-bar"
+              label="Split Bar"
+              name="split_bar"
+              checked={@config.split_bar == "true"}
+              disabled={!header_on or @config.header != "internal" or !sidebar_on}
+            />
           </div>
 
           <.separator bleed />
@@ -708,6 +737,16 @@ defmodule FlintUIDocsWeb.ShellLive do
               value={@config.sidebar_position}
               options={@opts.sidebar_position}
               disabled={!sidebar_on}
+            />
+
+            <.setting_radio
+              field="shell-collapse-mode"
+              label="Mode"
+              name="collapse_mode"
+              value={@config.collapse_mode}
+              options={@opts.collapse_mode}
+              aria_label="Sidebar collapse mode"
+              disabled={!sidebar_on or @config.collapse == "never"}
             />
 
             <.setting_row
@@ -762,14 +801,6 @@ defmodule FlintUIDocsWeb.ShellLive do
               label="Resize"
               name="sidebar_resizable"
               checked={@config.sidebar_resizable == "true"}
-              disabled={!sidebar_on}
-            />
-
-            <.setting_switch
-              field="shell-sidebar-collapsed"
-              label="Mini Rail"
-              name="sidebar_collapsed"
-              checked={@config.sidebar_collapsed == "true"}
               disabled={!sidebar_on}
             />
           </div>
@@ -1041,6 +1072,52 @@ defmodule FlintUIDocsWeb.ShellLive do
         <.switch id={@field} name={@name} checked={@checked} size="sm" disabled={@disabled} />
       </form>
     </.setting_row>
+    """
+  end
+
+  # The mobile drawer toggle follows the sidebar position: the header's
+  # leading side for a start sidebar, its trailing side for an end sidebar.
+  attr :theme_props, :map, required: true
+  attr :toggle_class, :string, required: true
+
+  defp drawer_toggle(assigns) do
+    ~H"""
+    <.button
+      icon={icon_alias(:menu)}
+      aria-label="Open navigation"
+      square
+      size="sm"
+      variant="ghost"
+      depth={@theme_props.button_depth}
+      class={@toggle_class}
+      data-drawer-toggle="playground-shell-sidebar"
+    />
+    """
+  end
+
+  # The mini rail toggle appears only in mini mode, where it replaces the
+  # drawer toggle. It flips the rail client-side through the shell command;
+  # the shell hook swaps the glyph (data-icon-collapsed/expanded) and
+  # aria-pressed to match the visible state, so no server round-trip or
+  # config field is involved.
+  attr :theme_props, :map, required: true
+
+  defp mini_toggle(assigns) do
+    ~H"""
+    <.button
+      id="shell-mini-toggle"
+      aria-label="Toggle mini rail"
+      square
+      size="sm"
+      variant="ghost"
+      depth={@theme_props.button_depth}
+      phx-click={FlintUI.Base.toggle_shell_sidebar("playground-shell")}
+      data-shell-mini-toggle
+      data-icon-collapsed={icon_alias(:panel_open)}
+      data-icon-expanded={icon_alias(:panel_close)}
+    >
+      <.icon name={icon_alias(:panel_close)} data-shell-mini-icon />
+    </.button>
     """
   end
 

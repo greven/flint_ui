@@ -102,7 +102,21 @@ defmodule FlintUI.Base.Shell do
   above the breakpoint and an off-canvas panel below it. Point a control at the
   generated sidebar id with `data-drawer-toggle="app-shell-sidebar"`; the Drawer
   hook owns opening, focus, the backdrop, `Escape`, and returning above the
-  breakpoint. Use `sidebar_label` to name the panel.
+  breakpoint. Use `sidebar_label` to name the panel. Place the toggle on the same
+  side as the sidebar — in the header's `:leading` slot for a `start` sidebar, its
+  `:trailing` slot for an `end` sidebar.
+
+  `collapse_mode` chooses how the sidebar behaves below the breakpoint. The
+  default `overlay` slides the drawer over the content as a modal with a scrim.
+  `push` keeps the sidebar in flow instead: opening it grows the sidebar grid
+  column from zero to `--fl-shell-sidebar-drawer-size`, pushing the content aside
+  like a drag resize does, non-modally — no scrim, no scroll lock, and `Escape`
+  still closes it. The pushed rail keeps the in-flow surface and borders.
+  `mini` also keeps the sidebar in flow, but as a mini rail: below the
+  breakpoint the grid column narrows to `--fl-shell-sidebar-collapsed-size`
+  instead of the sidebar leaving, and the root carries `data-sidebar-collapsed`
+  so rail content renders its icon-only form. No drawer toggle is needed in
+  this mode — the rail is always there.
 
   With scripting disabled, the sidebar stays in flow above the main content and
   remains reachable. The aside is supplementary and is hidden below the collapse
@@ -241,6 +255,11 @@ defmodule FlintUI.Base.Shell do
           name: "[data-collapse]",
           value: "\"always\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\" | \"never\"",
           doc: "The breakpoint below which the sidebar becomes a drawer."
+        },
+        %{
+          name: "[data-collapse-mode]",
+          value: "\"overlay\" | \"push\"",
+          doc: "How the sidebar behaves below the collapse breakpoint, from `collapse_mode`."
         },
         %{
           name: "[data-footer-position]",
@@ -395,6 +414,16 @@ defmodule FlintUI.Base.Shell do
     states: [
       {"collapsed",
        attr: "[data-sidebar-collapsed]", doc: "The sidebar is collapsed to its mini rail."},
+      {"push",
+       attr: "data-collapse-mode",
+       value: "push",
+       doc:
+         "The sidebar pushes the content below the collapse breakpoint instead of overlaying it."},
+      {"mini",
+       attr: "data-collapse-mode",
+       value: "mini",
+       doc:
+         "The sidebar stays in flow as a mini rail below the collapse breakpoint instead of leaving."},
       {"open",
        selector: "[data-element=\"shell\"] [data-element=\"drawer\"][data-state=\"open\"]",
        doc: "The sidebar drawer is expanded."},
@@ -486,6 +515,7 @@ defmodule FlintUI.Base.Shell do
           "data-sidebar-position" => assigns.sidebar_position,
           "data-sidebar-collapsed" => assigns.sidebar_collapsed,
           "data-collapse" => assigns.collapse,
+          "data-collapse-mode" => assigns.collapse_mode,
           "data-footer-position" => assigns.footer_position
         }
         |> Map.merge(server_callback_attrs(assigns)),
@@ -633,6 +663,17 @@ defmodule FlintUI.Base.Shell do
           the drawer at every width; `never` keeps the sidebar in flow and hides the toggle behavior."
       },
       %{
+        name: :collapse_mode,
+        type: :string,
+        values: ~w(overlay push mini),
+        default: "overlay",
+        doc:
+          "How the sidebar behaves below the `collapse` breakpoint. `overlay` slides the drawer over the
+          content as a modal with a scrim; `push` keeps the sidebar in flow and opens its grid column,
+          pushing the content aside non-modally; `mini` keeps the sidebar in flow as a mini rail narrowed
+          to `--fl-shell-sidebar-collapsed-size` instead of letting it leave. No effect with `collapse=\"never\"`."
+      },
+      %{
         name: :sidebar_resizable,
         type: :boolean,
         default: false,
@@ -772,6 +813,7 @@ defmodule FlintUI.Base.Shell do
           side="start"
           open={@open}
           collapse={@collapse}
+          collapse_mode={@collapse_mode}
           close_label={@close_label}
           sidebar_label={@sidebar_label}
         >
@@ -834,6 +876,7 @@ defmodule FlintUI.Base.Shell do
           side="end"
           open={@open}
           collapse={@collapse}
+          collapse_mode={@collapse_mode}
           close_label={@close_label}
           sidebar_label={@sidebar_label}
         >
@@ -875,6 +918,7 @@ defmodule FlintUI.Base.Shell do
       %{name: :side, type: :string, required: true},
       %{name: :open, type: :boolean, default: false},
       %{name: :collapse, type: :string, required: true},
+      %{name: :collapse_mode, type: :string, required: true},
       %{name: :close_label, type: :string, required: true},
       %{name: :sidebar_label, type: :string, required: true}
     ],
@@ -894,6 +938,7 @@ defmodule FlintUI.Base.Shell do
       opened={@open}
       side={@side}
       collapse={@collapse}
+      modal={@collapse_mode == "overlay"}
       drag="none"
       show_close
       close_label={@close_label}

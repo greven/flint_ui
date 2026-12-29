@@ -205,6 +205,48 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
       end
     end
 
+    test "collapse mode reaches the shell prop" do
+      base = %{ShellPlayground.defaults() | rails: "sidebar"}
+
+      assert ShellPlayground.shell_props(base).shell.collapse_mode == "overlay"
+
+      assert ShellPlayground.shell_props(%{base | collapse_mode: "push"}).shell.collapse_mode ==
+               "push"
+
+      assert ShellPlayground.shell_props(%{base | collapse_mode: "mini"}).shell.collapse_mode ==
+               "mini"
+    end
+
+    test "split bar gates on a rail and an internal header" do
+      base = ShellPlayground.defaults()
+
+      # The preview header height is constant across configurations, on the
+      # shell root and the external bar alike.
+      default_props = ShellPlayground.shell_props(base)
+      assert default_props.shell.style =~ "--fl-header-height: calc(3.5rem - 1px)"
+      assert default_props.header.style =~ "--fl-header-height: calc(3.5rem - 1px)"
+
+      refute default_props.split_bar?
+
+      on = %{base | split_bar: "true"}
+      refute ShellPlayground.shell_props(on).split_bar?
+
+      with_rail = %{on | rails: "sidebar"}
+      props = ShellPlayground.shell_props(with_rail)
+      assert props.split_bar?
+      assert props.split_bar_cell_class == "fl-h-14 fl-border-b fl-border-default"
+
+      # The cell hairline follows the header surface and the Outline switch.
+      assert ShellPlayground.shell_props(%{with_rail | header_surface: "soft"}).split_bar_cell_class =~
+               "fl-border-subtle"
+
+      assert ShellPlayground.shell_props(%{with_rail | outline: "false"}).split_bar_cell_class ==
+               "fl-h-14"
+
+      refute ShellPlayground.shell_props(%{with_rail | header: "external"}).split_bar?
+      refute ShellPlayground.shell_props(%{with_rail | header: "off"}).split_bar?
+    end
+
     test "rail sizes accept presets, pixel numbers, and CSS lengths" do
       base = %{ShellPlayground.defaults() | rails: "both"}
 
@@ -222,31 +264,16 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
       default = ShellPlayground.shell_props(ShellPlayground.defaults())
       refute default.shell.sidebar_resizable
       refute default.shell.aside_resizable
-      refute default.shell.sidebar_collapsed
 
       props =
         ShellPlayground.shell_props(%{
           ShellPlayground.defaults()
           | sidebar_resizable: "true",
-            aside_resizable: "true",
-            sidebar_collapsed: "true"
+            aside_resizable: "true"
         })
 
       assert props.shell.sidebar_resizable
       assert props.shell.aside_resizable
-      assert props.shell.sidebar_collapsed
-    end
-
-    test "the mini rail toggle hides below the collapse breakpoint" do
-      base = ShellPlayground.defaults()
-
-      assert ShellPlayground.shell_props(%{base | collapse: "always"}).mini_toggle_class ==
-               "fl-hidden"
-
-      assert ShellPlayground.shell_props(%{base | collapse: "never"}).mini_toggle_class == nil
-
-      assert ShellPlayground.shell_props(%{base | collapse: "lg"}).mini_toggle_class ==
-               "fl-hidden lg:fl-inline-flex"
     end
 
     test "gap, surfaces, dividers, outline, and collapse map to shell props" do
@@ -448,6 +475,10 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
 
       assert ShellPlayground.shell_props(%{base | collapse: "2xl"}).toggle_class ==
                "2xl:fl-hidden"
+
+      # Mini mode keeps the collapsed rail in flow, so the drawer toggle never shows.
+      assert ShellPlayground.shell_props(%{base | collapse_mode: "mini"}).toggle_class ==
+               "fl-hidden"
     end
 
     test "the app layout is bounded to the preview pane" do
@@ -535,6 +566,52 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
       assert snippet =~ " container"
       assert snippet =~ "dividers={false}"
       assert snippet =~ ~s(collapse="always")
+      refute snippet =~ "collapse_mode="
+    end
+
+    test "renders the push collapse mode with the sidebar" do
+      snippet =
+        ShellPlayground.snippet(%{
+          ShellPlayground.defaults()
+          | rails: "sidebar",
+            collapse_mode: "push"
+        })
+
+      assert snippet =~ ~s(collapse_mode="push")
+
+      # Without a sidebar the mode is meaningless and stays out of the snippet.
+      refute ShellPlayground.snippet(%{ShellPlayground.defaults() | collapse_mode: "push"}) =~
+               "collapse_mode="
+    end
+
+    test "renders the mini collapse mode with the sidebar" do
+      snippet =
+        ShellPlayground.snippet(%{
+          ShellPlayground.defaults()
+          | rails: "sidebar",
+            collapse_mode: "mini"
+        })
+
+      assert snippet =~ ~s(collapse_mode="mini")
+
+      # Mini mode emits the client-side mini rail toggle in the header brand.
+      assert snippet =~ ~s(aria-label="Toggle mini rail")
+      assert snippet =~ "data-shell-mini-toggle"
+      assert snippet =~ ~s|phx-click={FlintUI.Base.toggle_shell_sidebar("app-shell")}|
+      assert snippet =~ ~s(data-icon-collapsed="fl-icon-panel-open")
+      assert snippet =~ ~s(data-icon-expanded="fl-icon-panel-close")
+      assert snippet =~ ~s(<.icon name="fl-icon-panel-close" data-shell-mini-icon />)
+
+      # Both sidebar toggle buttons are always ghost variant.
+      assert snippet =~ ~s(aria-label="Toggle mini rail" square size="sm" variant="ghost")
+      assert snippet =~ ~s(aria-label="Open navigation" square size="sm" variant="ghost")
+
+      # Other modes keep the drawer toggle only.
+      refute ShellPlayground.snippet(%{
+               ShellPlayground.defaults()
+               | rails: "sidebar",
+                 collapse_mode: "overlay"
+             }) =~ "Toggle mini rail"
     end
 
     test "omits rail props when the rails are absent" do
@@ -568,41 +645,31 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
       assert snippet =~ "<.navlist"
     end
 
-    test "renders the rail interaction props and the mini rail toggle" do
+    test "renders the rail interaction props" do
       snippet =
         ShellPlayground.snippet(%{
           ShellPlayground.defaults()
           | rails: "both",
             sidebar_resizable: "true",
-            aside_resizable: "true",
-            sidebar_collapsed: "true"
+            aside_resizable: "true"
         })
 
       assert snippet =~ " sidebar_resizable"
       assert snippet =~ " aside_resizable"
-      assert snippet =~ " sidebar_collapsed"
-      assert snippet =~ "phx-click={FlintUI.Base.toggle_shell_sidebar(\"app-shell\")}"
-      # The collapsed state shows the expand glyph.
-      assert snippet =~ "fl-icon-panel-open"
 
-      # Expanded shows the collapse glyph, and absent rails omit everything.
+      # Absent rails omit the interaction props.
       expanded = ShellPlayground.snippet(%{ShellPlayground.defaults() | rails: "sidebar"})
-      assert expanded =~ "fl-icon-panel-close"
       refute expanded =~ "sidebar_resizable"
-      refute expanded =~ "sidebar_collapsed"
 
       plain =
         ShellPlayground.snippet(%{
           ShellPlayground.defaults()
           | sidebar_resizable: "true",
-            aside_resizable: "true",
-            sidebar_collapsed: "true"
+            aside_resizable: "true"
         })
 
       refute plain =~ "sidebar_resizable"
       refute plain =~ "aside_resizable"
-      refute plain =~ "sidebar_collapsed"
-      refute plain =~ "toggle_shell_sidebar"
     end
 
     test "renders the external bar above the shell and omits the header slot" do

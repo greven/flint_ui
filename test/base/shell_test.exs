@@ -70,6 +70,24 @@ defmodule FlintUI.Base.ShellTest do
       """
     end
 
+    def push(assigns) do
+      ~H"""
+      <.shell id="app-shell" collapse_mode="push">
+        <:sidebar>Sidebar</:sidebar>
+        Main
+      </.shell>
+      """
+    end
+
+    def mini(assigns) do
+      ~H"""
+      <.shell id="app-shell" collapse_mode="mini">
+        <:sidebar>Sidebar</:sidebar>
+        Main
+      </.shell>
+      """
+    end
+
     def footer_column(assigns) do
       ~H"""
       <.shell id="app-shell" footer_position="column">
@@ -160,7 +178,26 @@ defmodule FlintUI.Base.ShellTest do
     assert TestDOM.attr(document, root, "data-aside") == ""
     assert TestDOM.attr(document, root, "data-sidebar-position") == "start"
     assert TestDOM.attr(document, root, "data-collapse") == "lg"
+    assert TestDOM.attr(document, root, "data-collapse-mode") == "overlay"
     assert TestDOM.attr(document, root, "data-footer-position") == "full"
+  end
+
+  test "collapse_mode push renders the hook and a non-modal sidebar drawer" do
+    root = ~s([data-element="shell"])
+    sidebar = ~s([data-element="drawer"][data-part="sidebar"])
+
+    overlay = render(&TestComponent.full/1)
+    assert TestDOM.attr(overlay, sidebar, "data-modal") == ""
+
+    push = render(&TestComponent.push/1)
+    assert TestDOM.attr(push, root, "data-collapse-mode") == "push"
+    assert TestDOM.attr(push, sidebar, "data-modal") == nil
+    assert TestDOM.attr(push, sidebar, "data-collapse") == "lg"
+
+    mini = render(&TestComponent.mini/1)
+    assert TestDOM.attr(mini, root, "data-collapse-mode") == "mini"
+    assert TestDOM.attr(mini, sidebar, "data-modal") == nil
+    assert TestDOM.attr(mini, sidebar, "data-collapse") == "lg"
   end
 
   test "renders the skip link targeting main and all regions" do
@@ -326,6 +363,8 @@ defmodule FlintUI.Base.ShellTest do
       {&TestComponent.resizable_end/1, drawer_attrs},
       {&TestComponent.resizable_always/1, drawer_attrs},
       {&TestComponent.collapsed/1, drawer_attrs},
+      {&TestComponent.push/1, drawer_attrs},
+      {&TestComponent.mini/1, drawer_attrs},
       {&TestComponent.callbacks/1, drawer_attrs}
     ]
 
@@ -354,5 +393,15 @@ defmodule FlintUI.Base.ShellTest do
 
     collapsed = render(&TestComponent.collapsed/1)
     PartsContract.assert_state(shell, collapsed, "collapsed")
+
+    PartsContract.assert_state(shell, full, "push", false)
+
+    push = render(&TestComponent.push/1)
+    PartsContract.assert_state(shell, push, "push")
+
+    PartsContract.assert_state(shell, full, "mini", false)
+
+    mini = render(&TestComponent.mini/1)
+    PartsContract.assert_state(shell, mini, "mini")
   end
 end
