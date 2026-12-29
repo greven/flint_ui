@@ -28,7 +28,8 @@ defmodule FlintUI.Base.Image do
   applies and the fallback stays hidden.
 
   `width` and `height` are required so the browser reserves the image's space
-  before it loads, preventing layout shift. `class` applies to the root;
+  before it loads, preventing layout shift. Both take an integer or a digit
+  string, like the HTML attributes. `class` applies to the root;
   `rest` applies to the `<img>`, so any image attribute such as `loading`,
   `decoding`, `fetchpriority`, `srcset`, or `sizes` is supported.
 
@@ -76,12 +77,12 @@ defmodule FlintUI.Base.Image do
         },
         %{
           name: "width",
-          value: "integer",
+          value: "integer | string",
           doc: "The width from `width`, so the placeholder reserves the same box."
         },
         %{
           name: "height",
-          value: "integer",
+          value: "integer | string",
           doc: "The height from `height`, so the placeholder reserves the same box."
         },
         %{
@@ -94,8 +95,16 @@ defmodule FlintUI.Base.Image do
         %{name: "[data-part]", value: "image", doc: "Identifies the image element."},
         %{name: "src", value: "string", doc: "The image URL."},
         %{name: "alt", value: "string", doc: "The image alternative text from `alt`."},
-        %{name: "width", value: "integer", doc: "The image width in pixels from `width`."},
-        %{name: "height", value: "integer", doc: "The image height in pixels from `height`."},
+        %{
+          name: "width",
+          value: "integer | string",
+          doc: "The image width in pixels from `width`."
+        },
+        %{
+          name: "height",
+          value: "integer | string",
+          doc: "The image height in pixels from `height`."
+        },
         %{
           name: "hidden",
           value: "boolean",
@@ -160,15 +169,17 @@ defmodule FlintUI.Base.Image do
       },
       %{
         name: :width,
-        type: :integer,
+        type: :any,
         required: true,
-        doc: "The image width in pixels, reserving space before the image loads."
+        doc:
+          "The image width in pixels, as an integer or a digit string like the HTML attribute. Reserves space before the image loads."
       },
       %{
         name: :height,
-        type: :integer,
+        type: :any,
         required: true,
-        doc: "The image height in pixels, reserving space before the image loads."
+        doc:
+          "The image height in pixels, as an integer or a digit string like the HTML attribute. Reserves space before the image loads."
       },
       %{
         name: :placeholder_src,

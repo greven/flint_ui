@@ -74,6 +74,12 @@ defmodule FlintUI.Base.ImageTest do
       />
       """
     end
+
+    def string_dimensions(assigns) do
+      ~H"""
+      <.image src="https://example.com/photo.jpg" alt="A mountain lake" width="1280" height="720" />
+      """
+    end
   end
 
   defp render(fun) do
@@ -155,6 +161,14 @@ defmodule FlintUI.Base.ImageTest do
     assert TestDOM.attr(document, ~s([data-element="image"]), "class") == "rounded"
   end
 
+  test "accepts digit-string dimensions like the HTML attributes" do
+    document = render(&TestComponent.string_dimensions/1)
+    image = ~s([data-part="image"])
+
+    assert TestDOM.attr(document, image, "width") == "1280"
+    assert TestDOM.attr(document, image, "height") == "720"
+  end
+
   test "every rendered part attribute is declared in the schema" do
     # class and style are styling pass-throughs; rest attributes (loading,
     # decoding) are caller globals, not part of the component's metadata
@@ -165,7 +179,8 @@ defmodule FlintUI.Base.ImageTest do
       {&TestComponent.with_sources/1, ["class", "style"]},
       {&TestComponent.with_fallback/1, ["class", "style"]},
       {&TestComponent.decorative/1, ["class", "style"]},
-      {&TestComponent.with_class/1, ["class", "style"]}
+      {&TestComponent.with_class/1, ["class", "style"]},
+      {&TestComponent.string_dimensions/1, ["class", "style"]}
     ]
 
     for {fun, ignore} <- scenarios do

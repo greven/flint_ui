@@ -59,6 +59,12 @@ defmodule FlintUI.Styled.ImageTest do
         />
         """
       end
+
+      def string_dimensions(assigns) do
+        ~H"""
+        <.image src="https://example.com/photo.jpg" alt="A mountain lake" width="1280" height="720" />
+        """
+      end
       ''')
 
     %{wrapper: wrapper}
@@ -117,5 +123,13 @@ defmodule FlintUI.Styled.ImageTest do
 
     assert TestDOM.attr(document, ~s([data-part="image"]), "loading") == "lazy"
     assert attr(document, :image, "class") == ["fl-w-full"]
+  end
+
+  test "accepts digit-string dimensions like the HTML attributes", %{wrapper: wrapper} do
+    document = render(wrapper, :string_dimensions)
+
+    image = part(document, "image")
+    assert LazyHTML.attribute(image, "width") == ["1280"]
+    assert LazyHTML.attribute(image, "height") == ["720"]
   end
 end

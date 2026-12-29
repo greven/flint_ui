@@ -25,6 +25,10 @@ Implementation notes:
 - The base gained a `root_attrs` connector (doc: false), the avatar pattern,
   so the styled wrapper can set its `data-image`/`data-fit`/`data-radius`
   hooks on the root.
+- `width`/`height` are typed `:any` (integer or digit string), matching the
+  HTML attributes; Phoenix validates literals against the declared type, and
+  only `:any` accepts both `width={1280}` and `width="1280"`. The styled
+  wrapper already accepted both through its global `rest`.
 
 ## Problem
 
