@@ -486,7 +486,6 @@ defmodule FlintUIDocsWeb.ShellLive do
         preset_options={@preset_options}
         active_preset={@active_preset}
         region_layout_options={@region_layout_options}
-        split_bar?={@props.split_bar?}
       />
 
       <.code_modal share_url={@share_url} snippet={@snippet} snippet_flavor={@snippet_flavor} />
@@ -499,7 +498,6 @@ defmodule FlintUIDocsWeb.ShellLive do
   attr :preset_options, :list, required: true
   attr :active_preset, :string, required: true
   attr :region_layout_options, :list, required: true
-  attr :split_bar?, :boolean, required: true
 
   # The settings drawer: all playground controls grouped by region. Extracted
   # from the render function — the drawer is self-contained and takes only
@@ -749,22 +747,6 @@ defmodule FlintUIDocsWeb.ShellLive do
               disabled={!sidebar_on}
             />
           </.setting_row>
-
-          <.setting_switch
-            field="shell-sidebar-header"
-            label="Header"
-            name="sidebar_header"
-            checked={@config.sidebar_header == "true"}
-            disabled={!sidebar_on or @split_bar?}
-          />
-
-          <.setting_switch
-            field="shell-sidebar-footer"
-            label="Footer"
-            name="sidebar_footer"
-            checked={@config.sidebar_footer == "true"}
-            disabled={!sidebar_on}
-          />
 
           <.setting_row field="shell-collapse" label="Collapse" label_for="shell-collapse-combobox">
             <.select
