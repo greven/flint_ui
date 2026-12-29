@@ -98,19 +98,22 @@ y and height, adjacent.
 
 The continuous bottom hairline needed care: the header root's 1px border lives
 *outside* its bar part while the cell is border-box (border inside), so a
-naive `fl-border-b` jogs the line 1px at the rail edge. The demo sets
-`--fl-header-height: calc(3.5rem - 1px)` (bar = row minus the border) and gives
-the cell `fl-h-14 fl-border-b` plus a color class that follows the header
-surface (`fl-border-default`/`-subtle`/`-strong`) and clears with the Outline
-switch — both hairlines then land on the same pixel row, verified by
-measurement and screenshot. The row height is the utility step nearest the
-bar's natural 3.125rem that still fits the cell — the scale has no 13 step,
-and the drawer padding plus brand needs 3.5rem.
+naive `fl-border-b` jogs the line 1px at the rail edge. The shell now gives
+every pinned rail header a `min-block-size` of
+`calc(var(--fl-header-height, 3.125rem) + 1px)` — the +1 because the cell's
+hairline sits inside its box while the bar's sits outside — so the cell's
+bottom edge reaches the bar root's bottom edge and the lines coincide; taller
+content pushes past the bar. The demo sets `--fl-header-height: 3.5rem` (bar
+56px, root 57px) and the cell carries only border utilities — a color class
+that follows the header surface (`fl-border-default`/`-subtle`/`-strong`),
+cleared with the Outline switch via `fl-border-b-0` — with no fixed height.
+Both hairlines land on the same pixel row, verified by measurement and
+screenshot.
 
-Option A's limits, visible in the demo: two literals that must agree
-(`--fl-header-height` vs the `fl-h-*` step), fixed height only, and the cell
-inherits the drawer panel's padding rather than the header gutter. The
-structural follow-up (option C) is a shared body-grid row with the drawer
-panel subgridded so `:sidebar_header` lands in the header row — same height by
-construction, content-driven. Decide after presets whether the look earns a
-first-class shell feature (opt-in attr, symmetric `:aside_header`).
+Option A's limits, visible in the demo: the min-height matches the bar only
+while neither side's content pushes past it, and the cell inherits the drawer
+panel's padding rather than the header gutter. The structural follow-up
+(option C) is a shared body-grid row with the drawer panel subgridded so
+`:sidebar_header` lands in the header row — same height by construction,
+content-driven. Decide after presets whether the look earns a first-class
+shell feature (opt-in attr, symmetric `:aside_header`).

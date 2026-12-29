@@ -10,7 +10,7 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
   # through their own forms. The rest are selects with hook payloads. Region
   # section switches push through the dedicated `shell_section` event.
   @radio_fields ~w(layout sidebar_position header footer collapse_mode)
-  @switch_fields ~w(dividers outline sidebar_resizable aside_resizable sticky_header banner split_bar)
+  @switch_fields ~w(dividers outline sidebar_resizable aside_resizable sticky_header banner split_bar sidebar_header sidebar_footer)
 
   defp set_setting(view, id, value) do
     render_hook(view, "shell_setting", setting_params(id, value))
@@ -141,7 +141,9 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
 
     # `content` is set by presets, not directly editable in the drawer, and
     # `rails` is driven by the sidebar/aside section switches covered above.
-    for field <- ShellPlayground.fields() -- [:content, :rails] do
+    # Nav rail and icon-only are preset features too: they stay valid config
+    # (URL round-trip, props, snippet) but carry no drawer control.
+    for field <- ShellPlayground.fields() -- [:content, :rails, :navlist_rail, :navlist_icon_only] do
       name = Atom.to_string(field)
       id = "shell-#{String.replace(name, "_", "-")}"
 
@@ -315,10 +317,12 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     set_setting(view, "shell-navlist-size", "lg")
     assert has_element?(view, ~s|#playground-shell [data-element="navlist"][data-size="lg"]|)
 
-    set_setting(view, "shell-navlist-rail", "true")
-    assert has_element?(view, ~s|#playground-shell [data-element="navlist"][data-rail]|)
+    # Rail and icon-only carry no drawer control — presets set them, and they
+    # still arrive through the URL like any config field.
+    {:ok, view, _html} =
+      live(conn, ~p"/playground/shell?rails=sidebar&navlist_rail=true&navlist_icon_only=true")
 
-    set_setting(view, "shell-navlist-icon-only", "true")
+    assert has_element?(view, ~s|#playground-shell [data-element="navlist"][data-rail]|)
     assert has_element?(view, ~s|#playground-shell [data-element="navlist"][data-icon-only]|)
   end
 
@@ -385,7 +389,7 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     # split bar never resizes the bar.
     assert has_element?(
              view,
-             ~s{#playground-shell[style*="--fl-header-height: calc(3.5rem - 1px)"]}
+             ~s{#playground-shell[style*="--fl-header-height: 3.5rem"]}
            )
 
     payload = set_setting(view, "shell-split-bar", "true")
@@ -744,5 +748,59 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     snippet = snippet_text(view)
     assert snippet =~ ~s(<.header id="app-bar")
     refute snippet =~ "<:header>"
+  end
+
+  test "the sidebar header and footer switches pin regions around the nav", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/playground/shell")
+
+    header = ~s(#playground-shell [data-part="sidebar"] [data-part="header"])
+    footer = ~s(#playground-shell [data-part="sidebar"] [data-part="footer"])
+
+    # The controls need a rail, and the regions stay out by default.
+    assert has_element?(view, ~s(#shell-sidebar-header[disabled]))
+    assert has_element?(view, ~s(#shell-sidebar-footer[disabled]))
+    refute has_element?(view, header)
+    refute has_element?(view, footer)
+
+    set_section(view, "section_sidebar", true)
+    refute has_element?(view, ~s(#shell-sidebar-header[disabled]))
+
+    assert set_setting(view, "shell-sidebar-header", "true") == %{
+             "rails" => "sidebar",
+             "sidebar_header" => "true"
+           }
+
+    assert has_element?(view, ~s(#playground-shell[data-sidebar-header]))
+    assert has_element?(view, header)
+
+    document = view |> render() |> LazyHTML.from_fragment()
+    assert document |> LazyHTML.query(header) |> LazyHTML.text() =~ "BoxInc"
+
+    assert set_setting(view, "shell-sidebar-footer", "true") == %{
+             "rails" => "sidebar",
+             "sidebar_header" => "true",
+             "sidebar_footer" => "true"
+           }
+
+    assert has_element?(view, ~s(#playground-shell[data-sidebar-footer]))
+    assert has_element?(view, footer)
+
+    document = view |> render() |> LazyHTML.from_fragment()
+    assert document |> LazyHTML.query(footer) |> LazyHTML.text() =~ "John Doe"
+
+    # The snippet carries both slots.
+    snippet = snippet_text(view)
+    assert snippet =~ "<:sidebar_header>"
+    assert snippet =~ "<:sidebar_footer>"
+
+    # The split bar takes the header slot over: the switch disables and the
+    # brand row yields to the split cell, config value kept.
+    set_setting(view, "shell-split-bar", "true")
+    assert has_element?(view, ~s(#shell-sidebar-header[disabled]))
+    assert has_element?(view, ~s(#playground-shell[data-sidebar-header]))
+
+    document = view |> render() |> LazyHTML.from_fragment()
+    assert document |> LazyHTML.query(header) |> LazyHTML.text() =~ "BoxInc"
+    assert has_element?(view, ~s([data-part="sidebar"] [data-part="header"].fl-border-b))
   end
 end

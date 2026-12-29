@@ -105,6 +105,20 @@ defmodule FlintUI.Styled.ShellTest do
         </.shell>
         """
       end
+
+      def rail_regions(assigns) do
+        ~H"""
+        <.shell id="app">
+          <:sidebar_header>Brand</:sidebar_header>
+          <:sidebar>Nav</:sidebar>
+          <:sidebar_footer>User</:sidebar_footer>
+          <:aside_header>Filters</:aside_header>
+          <:aside>Aside</:aside>
+          <:aside_footer>Summary</:aside_footer>
+          Main
+        </.shell>
+        """
+      end
       ''')
 
     %{wrapper: wrapper}
@@ -224,5 +238,29 @@ defmodule FlintUI.Styled.ShellTest do
     assert attr(document, :shell, "data-collapse-mode") == ["mini"]
     assert FlintUI.TestDOM.attr(document, sidebar, "data-modal") == nil
     assert FlintUI.TestDOM.attr(document, sidebar, "data-collapse") == "lg"
+  end
+
+  test "passes the rail header and footer slots through to the base", %{wrapper: wrapper} do
+    document = render(wrapper, :rail_regions)
+
+    assert attr(document, :shell, "data-sidebar-header") == [""]
+    assert attr(document, :shell, "data-sidebar-footer") == [""]
+    assert attr(document, :shell, "data-aside-header") == [""]
+    assert attr(document, :shell, "data-aside-footer") == [""]
+
+    sidebar = ~s([data-part="sidebar"])
+    assert FlintUI.TestDOM.text(document, ~s(#{sidebar} [data-part="header"])) == "Brand"
+    assert FlintUI.TestDOM.text(document, ~s(#{sidebar} [data-part="footer"])) == "User"
+
+    aside = ~s([data-part="aside"])
+    assert FlintUI.TestDOM.text(document, ~s(#{aside} > [data-part="aside-header"])) == "Filters"
+    assert FlintUI.TestDOM.text(document, ~s(#{aside} > [data-part="aside-body"])) == "Aside"
+    assert FlintUI.TestDOM.text(document, ~s(#{aside} > [data-part="aside-footer"])) == "Summary"
+
+    # Without the slots the hooks stay absent.
+    default = render(wrapper, :defaults)
+    assert attr(default, :shell, "data-sidebar-header") == []
+    assert attr(default, :shell, "data-aside-header") == []
+    assert attr(default, :shell, "data-aside-footer") == []
   end
 end

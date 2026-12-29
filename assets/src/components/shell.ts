@@ -70,6 +70,7 @@ export class Shell extends FlintHook {
   private lastMode: string | null = null;
   private lastCollapse: string | null = null;
   private declarativeSizes: Record<Rail, string> = { sidebar: "", aside: "" };
+  private collapseTimer: number | null = null;
 
   protected commands() {
     return {
@@ -94,6 +95,7 @@ export class Shell extends FlintHook {
       aside: this.declarativeSize("aside"),
     };
     this.setupMedia();
+    this.el.addEventListener("transitionend", this.handleTransitionEnd);
     this.applyCollapsed();
     this.bindHandles();
   }
@@ -110,6 +112,8 @@ export class Shell extends FlintHook {
     super.destroyed();
     this.media?.removeEventListener("change", this.handleMediaChange);
     this.media = null;
+    this.el.removeEventListener("transitionend", this.handleTransitionEnd);
+    this.clearCollapseTransition();
     this.endDrag();
   }
 
@@ -352,13 +356,40 @@ export class Shell extends FlintHook {
 
   private applyCollapsed(): void {
     const collapsed = this.effectiveCollapsed();
-    if (collapsed) {
-      this.el.setAttribute("data-sidebar-collapsed", "");
-    } else {
-      this.el.removeAttribute("data-sidebar-collapsed");
+    if (collapsed !== this.el.hasAttribute("data-sidebar-collapsed")) {
+      if (collapsed) {
+        this.el.setAttribute("data-sidebar-collapsed", "");
+      } else {
+        this.el.removeAttribute("data-sidebar-collapsed");
+      }
+      this.trackCollapseTransition();
     }
     this.syncMiniToggle(collapsed);
   }
+
+  /**
+   * Marks the column animation so the CSS keeps the panel's regions at their
+   * expanded layout width and the panel wipes them instead of reflowing them.
+   * The mark clears when the grid transition ends, with a timeout fallback for
+   * interrupted or reduced-motion transitions.
+   */
+  private trackCollapseTransition(): void {
+    this.el.setAttribute("data-sidebar-transitioning", "");
+    if (this.collapseTimer !== null) window.clearTimeout(this.collapseTimer);
+    this.collapseTimer = window.setTimeout(() => this.clearCollapseTransition(), 600);
+  }
+
+  private clearCollapseTransition(): void {
+    this.el.removeAttribute("data-sidebar-transitioning");
+    if (this.collapseTimer !== null) {
+      window.clearTimeout(this.collapseTimer);
+      this.collapseTimer = null;
+    }
+  }
+
+  private handleTransitionEnd = (event: TransitionEvent): void => {
+    if (event.propertyName === "grid-template-columns") this.clearCollapseTransition();
+  };
 
   /**
    * Swaps the glyph of an optional mini-rail toggle button inside the shell

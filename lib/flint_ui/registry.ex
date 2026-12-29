@@ -346,6 +346,7 @@ defmodule FlintUI.Registry do
     FlintUI.Registry.Header,
     FlintUI.Registry.Heading,
     FlintUI.Registry.Icon,
+    FlintUI.Registry.Image,
     FlintUI.Registry.Indicator,
     FlintUI.Registry.Input,
     FlintUI.Registry.Intersect,

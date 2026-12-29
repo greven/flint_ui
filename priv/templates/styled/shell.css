@@ -28,7 +28,8 @@
         --fl-shell-sidebar-resize-max: 24rem;
         --fl-shell-sidebar-collapsed-size: 4.5rem;
         /* The drag var is written by the Shell hook; unset it falls back to the ladder. */
-        --_fl-shell-sidebar-column: var(--_fl-shell-sidebar-drag-size, var(--fl-shell-sidebar-size));
+        --_fl-shell-sidebar-expanded: var(--_fl-shell-sidebar-drag-size, var(--fl-shell-sidebar-size));
+        --_fl-shell-sidebar-column: var(--_fl-shell-sidebar-expanded);
         --fl-shell-sidebar-drawer-size: var(--fl-shell-sidebar-size);
         --fl-shell-sidebar-drawer-surface: var(--fl-color-surface);
 
@@ -128,6 +129,16 @@
     /* The mini rail narrows the sidebar column; it wins over the size ladder and any drag. */
     [data-element="shell"][data-sidebar-collapsed] {
         --_fl-shell-sidebar-column: var(--fl-shell-sidebar-collapsed-size);
+    }
+
+    /* While the mini-rail column animates, the panel's header and footer
+       keep the expanded layout width and the panel clips them, so the
+       transition wipes content in and out instead of reflowing it. The body
+       stays unpinned: the navlist's icon-only form centers in the true rail
+       width. The hook marks the animation with data-sidebar-transitioning. */
+    [data-element="shell"][data-sidebar-transitioning] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] > :is([data-part="header"], [data-part="footer"]) {
+        inline-size: var(--_fl-shell-sidebar-expanded);
+        max-inline-size: none;
     }
 
     /* flint:blocks columns */
@@ -361,21 +372,59 @@ from painting over content rendered above the shell, such as an external bar. */
         border-inline-end: 0;
     }
 
+    /* A pinned sidebar header carries the same hairline as the footer and
+       matches the header bar at minimum. The cell's hairline lives inside
+       its border-box while the bar's lives outside its bar part, so the
+       cell's bottom edge reaches one pixel past the bar for the lines to
+       coincide; taller content pushes past the bar. */
+    [data-element="shell"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] > [data-part="header"] {
+        min-block-size: calc(var(--fl-header-height, 3.125rem) + 1px);
+        border-block-end: 1px solid var(--fl-shell-divider);
+    }
+
+    [data-element="shell"]:not([data-dividers]) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] > [data-part="header"],
     [data-element="shell"]:not([data-dividers]) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] > [data-part="footer"] {
-        border-block-start: 0;
+        border-block: 0;
     }
 
     [data-element="shell"][data-collapse="never"]:not([data-dividers]) > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] {
         border-inline: 0;
     }
 
+    /* The aside is a flex column: pinned header and footer around the
+       scrolling body, mirroring the sidebar drawer's anatomy. */
     [data-element="shell"] > [data-part="body"] > [data-part="aside"] {
         box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
         min-block-size: 0;
         min-inline-size: 0;
-        padding: var(--fl-shell-padding);
         background: var(--fl-shell-aside-surface);
+    }
+
+    [data-element="shell"] > [data-part="body"] > [data-part="aside"] > [data-part="aside-header"],
+    [data-element="shell"] > [data-part="body"] > [data-part="aside"] > [data-part="aside-body"],
+    [data-element="shell"] > [data-part="body"] > [data-part="aside"] > [data-part="aside-footer"] {
+        box-sizing: border-box;
+        padding: var(--fl-shell-padding);
+    }
+
+    [data-element="shell"] > [data-part="body"] > [data-part="aside"] > [data-part="aside-header"] {
+        flex: none;
+        min-block-size: calc(var(--fl-header-height, 3.125rem) + 1px);
+        border-block-end: 1px solid var(--fl-shell-divider);
+    }
+
+    [data-element="shell"] > [data-part="body"] > [data-part="aside"] > [data-part="aside-body"] {
+        flex: 1 1 auto;
+        min-block-size: 0;
         overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    [data-element="shell"] > [data-part="body"] > [data-part="aside"] > [data-part="aside-footer"] {
+        flex: none;
+        border-block-start: 1px solid var(--fl-shell-divider);
     }
 
     [data-element="shell"][data-sidebar-position="start"] > [data-part="body"] > [data-part="aside"] {
@@ -389,6 +438,11 @@ from painting over content rendered above the shell, such as an external bar. */
 
     [data-element="shell"]:not([data-dividers]) > [data-part="body"] > [data-part="aside"] {
         border-inline: 0;
+    }
+
+    [data-element="shell"]:not([data-dividers]) > [data-part="body"] > [data-part="aside"] > [data-part="aside-header"],
+    [data-element="shell"]:not([data-dividers]) > [data-part="body"] > [data-part="aside"] > [data-part="aside-footer"] {
+        border-block: 0;
     }
 
     [data-element="shell"] > [data-part="body"] > [data-part="column"] > [data-part="main"] {
@@ -456,7 +510,7 @@ from painting over content rendered above the shell, such as an external bar. */
 
     /* Page flow hands overscroll to the document; app layout contains it within each rail. */
     [data-element="shell"][data-layout="page"] > [data-part="body"] > [data-part="sidebar"] > [data-part="panel"] > [data-part="body"],
-    [data-element="shell"][data-layout="page"] > [data-part="body"] > [data-part="aside"] {
+    [data-element="shell"][data-layout="page"] > [data-part="body"] > [data-part="aside"] > [data-part="aside-body"] {
         overscroll-behavior: auto;
     }
 

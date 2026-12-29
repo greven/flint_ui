@@ -1,10 +1,12 @@
 import { installAvatarFallback } from "./lib/avatar-fallback";
 import { installCopy } from "./lib/copy";
+import { installImageState } from "./lib/image";
 import { installIndeterminate } from "./lib/indeterminate";
 import { installPendingGuard } from "./lib/pending";
 
 installPendingGuard();
 installAvatarFallback();
+installImageState();
 installIndeterminate();
 installCopy();
 

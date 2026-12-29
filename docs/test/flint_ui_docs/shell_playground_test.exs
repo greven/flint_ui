@@ -223,8 +223,8 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
       # The preview header height is constant across configurations, on the
       # shell root and the external bar alike.
       default_props = ShellPlayground.shell_props(base)
-      assert default_props.shell.style =~ "--fl-header-height: calc(3.5rem - 1px)"
-      assert default_props.header.style =~ "--fl-header-height: calc(3.5rem - 1px)"
+      assert default_props.shell.style =~ "--fl-header-height: 3.5rem"
+      assert default_props.header.style =~ "--fl-header-height: 3.5rem"
 
       refute default_props.split_bar?
 
@@ -234,17 +234,41 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
       with_rail = %{on | rails: "sidebar"}
       props = ShellPlayground.shell_props(with_rail)
       assert props.split_bar?
-      assert props.split_bar_cell_class == "fl-h-14 fl-border-b fl-border-default"
+      assert props.split_bar_cell_class == "fl-border-b fl-border-default"
 
-      # The cell hairline follows the header surface and the Outline switch.
+      # The cell hairline follows the header surface and the Outline switch;
+      # without an outline it clears the shell's own header divider so the
+      # line stays continuous with the borderless bar.
       assert ShellPlayground.shell_props(%{with_rail | header_surface: "soft"}).split_bar_cell_class =~
                "fl-border-subtle"
 
       assert ShellPlayground.shell_props(%{with_rail | outline: "false"}).split_bar_cell_class ==
-               "fl-h-14"
+               "fl-border-b-0"
 
       refute ShellPlayground.shell_props(%{with_rail | header: "external"}).split_bar?
       refute ShellPlayground.shell_props(%{with_rail | header: "off"}).split_bar?
+    end
+
+    test "sidebar header and footer slots gate on the rail and the split bar" do
+      base = ShellPlayground.defaults()
+
+      refute ShellPlayground.shell_props(base).slots.sidebar_header?
+      refute ShellPlayground.shell_props(base).slots.sidebar_footer?
+
+      on = %{base | rails: "sidebar", sidebar_header: "true", sidebar_footer: "true"}
+      props = ShellPlayground.shell_props(on)
+      assert props.slots.sidebar_header?
+      assert props.slots.sidebar_footer?
+
+      # No rail, no regions, whatever the switches say.
+      refute ShellPlayground.shell_props(%{on | rails: "none"}).slots.sidebar_header?
+      refute ShellPlayground.shell_props(%{on | rails: "aside"}).slots.sidebar_footer?
+
+      # The split bar owns the header slot while it is on; the footer is
+      # independent.
+      split = %{on | split_bar: "true"}
+      refute ShellPlayground.shell_props(split).slots.sidebar_header?
+      assert ShellPlayground.shell_props(split).slots.sidebar_footer?
     end
 
     test "rail sizes accept presets, pixel numbers, and CSS lengths" do
@@ -631,6 +655,31 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
                | rails: "sidebar",
                  collapse_mode: "overlay"
              }) =~ "Toggle mini rail"
+    end
+
+    test "renders the sidebar header and footer slots when enabled" do
+      snippet =
+        ShellPlayground.snippet(%{
+          ShellPlayground.defaults()
+          | rails: "sidebar",
+            sidebar_header: "true",
+            sidebar_footer: "true"
+        })
+
+      assert snippet =~ "<:sidebar_header>"
+      assert snippet =~ "<:sidebar_footer>"
+      assert snippet =~ "John Doe"
+
+      # Off by default, and gated on the rail like every sidebar prop.
+      plain = ShellPlayground.snippet(%{ShellPlayground.defaults() | rails: "sidebar"})
+      refute plain =~ "<:sidebar_header>"
+      refute plain =~ "<:sidebar_footer>"
+
+      refute ShellPlayground.snippet(%{
+               ShellPlayground.defaults()
+               | sidebar_header: "true",
+                 sidebar_footer: "true"
+             }) =~ "<:sidebar_header>"
     end
 
     test "omits rail props when the rails are absent" do

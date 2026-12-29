@@ -1,0 +1,57 @@
+@layer components {
+    /* Image. Input: `--fl-image-placeholder-blur`. The root stacks its parts in
+     * one grid cell: the placeholder and the image carry the same `width` and
+     * `height` attributes, so the cell keeps the reserved box while the image
+     * loads and when it fails. */
+    [data-element="image"][data-image] {
+        --fl-image-placeholder-blur: 16px;
+        --_image-radius: 0;
+        box-sizing: border-box;
+        display: inline-grid;
+        max-inline-size: 100%;
+        overflow: clip;
+        border-radius: var(--_image-radius);
+        vertical-align: middle;
+    }
+
+    [data-element="image"][data-image] > [data-part="placeholder"],
+    [data-element="image"][data-image] > picture,
+    [data-element="image"][data-image] > [data-part="image"],
+    [data-element="image"][data-image] > [data-part="fallback"] {
+        grid-area: 1 / 1;
+    }
+
+    [data-element="image"][data-image] > [data-part="placeholder"],
+    [data-element="image"][data-image] [data-part="image"] {
+        display: block;
+        max-inline-size: 100%;
+        block-size: auto;
+    }
+
+    [data-element="image"][data-image] > [data-part="placeholder"] {
+        object-fit: cover;
+        filter: blur(var(--fl-image-placeholder-blur));
+        /* Scale past the cell so the blurred edges stay clipped out of view. */
+        transform: scale(1.05);
+    }
+
+    [data-element="image"][data-image] > [data-part="fallback"] {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        padding: var(--fl-spacing-md);
+        background: var(--fl-color-surface-subtle);
+        color: var(--fl-color-text-muted);
+        text-align: center;
+    }
+
+    /* The component toggles `hidden` from JS; keep it authoritative over the display values above. */
+    [data-element="image"][data-image] > [data-part="placeholder"][hidden],
+    [data-element="image"][data-image] [data-part="image"][hidden],
+    [data-element="image"][data-image] > [data-part="fallback"][hidden] {
+        display: none;
+    }
+
+    /* flint:blocks */
+}

@@ -76,6 +76,7 @@ defmodule FlintUI.Base do
     {:header, []},
     {:heading, []},
     {:icon, []},
+    {:image, []},
     {:indicator, []},
     {:input, []},
     {:intersect, []},

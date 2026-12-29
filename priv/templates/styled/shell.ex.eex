@@ -7,8 +7,11 @@ maps `layout`, `sidebar_position`, `sidebar_size`, `aside_size`, `sidebar_resiza
 `sidebar_surface`, `aside_surface`, `footer_surface`, `footer_position`, `inset`, `dividers`, `outline`, `collapse`,
 `collapse_mode`, and `container` onto the matching `data-*` hooks. `:banner`, `:header`,
 `:sidebar`, `:aside`, and `:footer` map onto the headless regions, and the inner
-block is the main content. Each region slot accepts a `class` that is merged
-onto its wrapper so you can hide or restyle a region without an extra element.
+block is the main content. `:sidebar_header`/`:sidebar_footer` pin regions inside
+the sidebar drawer around its scrolling nav; `:aside_header`/`:aside_footer` mirror
+them for the aside around its scrolling body. Each region slot accepts a `class`
+that is merged onto its wrapper so you can hide or restyle a region without an
+extra element.
 The sidebar drawer's close control renders the `close` semantic icon unless
 `:sidebar_close` supplies replacement content.
 Headless structure comes from `FlintUI.Base.shell`; the sidebar itself is a
@@ -80,9 +83,15 @@ def <%= @name %>(assigns) do
       {render_slot(@sidebar_close)}
       <FlintUI.Base.icon :if={@sidebar_close in [nil, []]} name="fl-icon-close" />
     </:sidebar_close>
+    <:aside_header :if={@aside_header != []} class={shell_slot_class(@aside_header)}>
+      {render_slot(@aside_header)}
+    </:aside_header>
     <:aside :if={@aside != []} class={shell_slot_class(@aside)}>
       {render_slot(@aside)}
     </:aside>
+    <:aside_footer :if={@aside_footer != []} class={shell_slot_class(@aside_footer)}>
+      {render_slot(@aside_footer)}
+    </:aside_footer>
     <:footer :if={@footer != []} class={shell_slot_class(@footer)}>
       {render_slot(@footer)}
     </:footer>

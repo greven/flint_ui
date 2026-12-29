@@ -425,8 +425,9 @@ defmodule FlintUI.Registry.Shell do
           %{
             selector: ~s([{marker}]),
             declarations: [
-              {"--_fl-shell-sidebar-column",
+              {"--_fl-shell-sidebar-expanded",
                "var(--_fl-shell-sidebar-drag-size, var(--fl-shell-sidebar-size-{value}))"},
+              {"--_fl-shell-sidebar-column", "var(--_fl-shell-sidebar-expanded)"},
               {"--_fl-shell-aside-column",
                "var(--_fl-shell-aside-drag-size, var(--fl-shell-aside-size-{value}))"}
             ]

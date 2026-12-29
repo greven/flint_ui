@@ -45,6 +45,11 @@ defmodule FlintUI.Base.Shell do
   `:sidebar_close` supplies the drawer close control's content, normally an
   icon; without it the base fallback cross renders.
 
+  `:aside_header` and `:aside_footer` mirror them for the aside region. The
+  aside is not a drawer, so the shell wraps the `:aside` content in a scrolling
+  `aside-body` part between the two pinned regions; the regions only render
+  when `:aside` is present.
+
   `:footer` is optional and renders below the body at full width by default;
   `footer_position="column"` renders it inside the content column after main,
   between the rails like the header slot. The inner block is the main content
@@ -148,6 +153,12 @@ defmodule FlintUI.Base.Shell do
   content's job, not the shell's. The mini rail applies only while the sidebar
   is in flow; below the collapse breakpoint the drawer takes over.
 
+  While the rail's column animates, the panel's header and footer keep the
+  expanded layout width and the panel clips them, so the width transition
+  wipes content in and out instead of reflowing it. The hook marks the
+  animation with `data-sidebar-transitioning`; the scrolling body stays
+  unpinned so the navlist's icon-only form centers in the true rail width.
+
   ## Accessibility
 
   The main region gets a generated id and `tabindex="-1"`, and the optional skip
@@ -247,6 +258,16 @@ defmodule FlintUI.Base.Shell do
           doc: "Present when an `:aside` slot is supplied."
         },
         %{
+          name: "[data-aside-header]",
+          value: "boolean",
+          doc: "Present when an `:aside_header` slot is supplied."
+        },
+        %{
+          name: "[data-aside-footer]",
+          value: "boolean",
+          doc: "Present when an `:aside_footer` slot is supplied."
+        },
+        %{
           name: "[data-sidebar-position]",
           value: "\"start\" | \"end\"",
           doc: "The side the sidebar occupies."
@@ -275,6 +296,12 @@ defmodule FlintUI.Base.Shell do
           name: "[data-sidebar-collapsed]",
           value: "boolean",
           doc: "Present when the sidebar is collapsed to its mini rail."
+        },
+        %{
+          name: "[data-sidebar-transitioning]",
+          value: "boolean",
+          doc:
+            "Present while the mini-rail column animates, set by the hook, so the panel's header and footer keep their expanded layout width and the transition wipes them instead of reflowing."
         },
         %{
           name: "[data-on-sidebar-resize]",
@@ -363,6 +390,27 @@ defmodule FlintUI.Base.Shell do
             "The supplementary rail. Sits opposite the sidebar and is hidden below the collapse breakpoint."
         },
         %{name: "aria-label", value: "string", doc: "The accessible name from `aside_label`."}
+      ],
+      aside_header: [
+        %{
+          name: "[data-part]",
+          value: "aside-header",
+          doc: "The pinned region above the scrolling aside body, from the `:aside_header` slot."
+        }
+      ],
+      aside_body: [
+        %{
+          name: "[data-part]",
+          value: "aside-body",
+          doc: "The scrolling aside content between the pinned header and footer."
+        }
+      ],
+      aside_footer: [
+        %{
+          name: "[data-part]",
+          value: "aside-footer",
+          doc: "The pinned region below the scrolling aside body, from the `:aside_footer` slot."
+        }
       ],
       footer: [
         %{
@@ -512,6 +560,8 @@ defmodule FlintUI.Base.Shell do
           "data-sidebar-header" => assigns.sidebar_header != [],
           "data-sidebar-footer" => assigns.sidebar_footer != [],
           "data-aside" => aside?,
+          "data-aside-header" => assigns.aside_header != [],
+          "data-aside-footer" => assigns.aside_footer != [],
           "data-sidebar-position" => assigns.sidebar_position,
           "data-sidebar-collapsed" => assigns.sidebar_collapsed,
           "data-collapse" => assigns.collapse,
@@ -542,6 +592,9 @@ defmodule FlintUI.Base.Shell do
         "tabindex" => "-1"
       },
       aside: slot_class(aside_attrs, assigns, :aside),
+      aside_header: %{"data-part" => "aside-header"},
+      aside_body: %{"data-part" => "aside-body"},
+      aside_footer: %{"data-part" => "aside-footer"},
       footer: slot_class(%{"data-part" => "footer"}, assigns, :footer),
       sidebar_resize_handle: %{
         "role" => "separator",
@@ -773,10 +826,26 @@ defmodule FlintUI.Base.Shell do
           "Content for the sidebar drawer's close control, normally an icon. The styled wrapper\n          supplies the themed close icon; without it the base fallback cross renders."
       },
       %{
+        name: :aside_header,
+        doc:
+          "A pinned region above the scrolling aside body, such as a filter row or a title.\n          Only renders when `:aside` is present.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the aside header region."}
+        ]
+      },
+      %{
         name: :aside,
         doc:
           "A supplementary rail opposite the sidebar. It is hidden below the collapse breakpoint.",
         attrs: [%{name: :class, type: :any, doc: "Additional classes for the aside wrapper."}]
+      },
+      %{
+        name: :aside_footer,
+        doc:
+          "A pinned region below the scrolling aside body, such as a summary or an action.\n          Only renders when `:aside` is present.",
+        attrs: [
+          %{name: :class, type: :any, doc: "Additional classes for the aside footer region."}
+        ]
       },
       %{
         name: :footer,
@@ -802,7 +871,21 @@ defmodule FlintUI.Base.Shell do
           tag_name={@aside_as}
           {@flint_parts[:aside]}
         >
-          {render_slot(@aside)}
+          <div
+            :if={@aside_header != []}
+            {@flint_parts[:aside_header]}
+            class={slot_class_value(@aside_header)}
+          >
+            {render_slot(@aside_header)}
+          </div>
+          <div {@flint_parts[:aside_body]}>{render_slot(@aside)}</div>
+          <div
+            :if={@aside_footer != []}
+            {@flint_parts[:aside_footer]}
+            class={slot_class_value(@aside_footer)}
+          >
+            {render_slot(@aside_footer)}
+          </div>
         </.dynamic_tag>
 
         <div
@@ -866,7 +949,21 @@ defmodule FlintUI.Base.Shell do
           tag_name={@aside_as}
           {@flint_parts[:aside]}
         >
-          {render_slot(@aside)}
+          <div
+            :if={@aside_header != []}
+            {@flint_parts[:aside_header]}
+            class={slot_class_value(@aside_header)}
+          >
+            {render_slot(@aside_header)}
+          </div>
+          <div {@flint_parts[:aside_body]}>{render_slot(@aside)}</div>
+          <div
+            :if={@aside_footer != []}
+            {@flint_parts[:aside_footer]}
+            class={slot_class_value(@aside_footer)}
+          >
+            {render_slot(@aside_footer)}
+          </div>
         </.dynamic_tag>
 
         <div

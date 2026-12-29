@@ -326,12 +326,23 @@ defmodule FlintUIDocsWeb.ShellLive do
               </.header>
             </:header>
 
-            <:sidebar_header :if={@props.split_bar?} class={@props.split_bar_cell_class}>
-              <div class="fl-flex fl-flex-1 fl-items-center">
+            <%!-- The split bar owns the header slot while it is on; otherwise
+                  the brand row switch renders a plain pinned header. --%>
+            <:sidebar_header
+              :if={@props.split_bar? or @props.slots.sidebar_header?}
+              class={if @props.split_bar?, do: @props.split_bar_cell_class}
+            >
+              <%= if @props.split_bar? do %>
+                <div class="fl-flex fl-flex-1 fl-items-center">
+                  <span class="fl-shrink-0 data-sidebar-collapsed:fl-hidden">
+                    <DocsComponents.brand_mock />
+                  </span>
+                </div>
+              <% else %>
                 <span class="fl-shrink-0 data-sidebar-collapsed:fl-hidden">
                   <DocsComponents.brand_mock />
                 </span>
-              </div>
+              <% end %>
             </:sidebar_header>
 
             <:sidebar :if={@props.slots.sidebar?}>
@@ -351,6 +362,18 @@ defmodule FlintUIDocsWeb.ShellLive do
                 </.navlist_item>
               </.navlist>
             </:sidebar>
+
+            <:sidebar_footer :if={@props.slots.sidebar_footer?}>
+              <div class="fl-cluster fl-items-center fl-gap-sm">
+                <span class="fl-flex fl-size-8 fl-items-center fl-justify-center fl-rounded-full fl-bg-subtle fl-text-xs fl-font-medium">
+                  {@demo.user_initials}
+                </span>
+                <div class="fl-stack fl-gap-0 fl-min-w-0 data-sidebar-collapsed:fl-hidden">
+                  <span class="fl-text-sm fl-font-medium">{@demo.user_name}</span>
+                  <span class="fl-text-xs fl-text-muted">{@demo.user_email}</span>
+                </div>
+              </div>
+            </:sidebar_footer>
 
             <:aside :if={@props.slots.aside?}>
               <.stack gap="md">
@@ -463,6 +486,7 @@ defmodule FlintUIDocsWeb.ShellLive do
         preset_options={@preset_options}
         active_preset={@active_preset}
         region_layout_options={@region_layout_options}
+        split_bar?={@props.split_bar?}
       />
 
       <.code_modal share_url={@share_url} snippet={@snippet} snippet_flavor={@snippet_flavor} />
@@ -475,6 +499,7 @@ defmodule FlintUIDocsWeb.ShellLive do
   attr :preset_options, :list, required: true
   attr :active_preset, :string, required: true
   attr :region_layout_options, :list, required: true
+  attr :split_bar?, :boolean, required: true
 
   # The settings drawer: all playground controls grouped by region. Extracted
   # from the render function — the drawer is self-contained and takes only
@@ -725,6 +750,22 @@ defmodule FlintUIDocsWeb.ShellLive do
             />
           </.setting_row>
 
+          <.setting_switch
+            field="shell-sidebar-header"
+            label="Header"
+            name="sidebar_header"
+            checked={@config.sidebar_header == "true"}
+            disabled={!sidebar_on or @split_bar?}
+          />
+
+          <.setting_switch
+            field="shell-sidebar-footer"
+            label="Footer"
+            name="sidebar_footer"
+            checked={@config.sidebar_footer == "true"}
+            disabled={!sidebar_on}
+          />
+
           <.setting_row field="shell-collapse" label="Collapse" label_for="shell-collapse-combobox">
             <.select
               id="shell-collapse"
@@ -760,22 +801,6 @@ defmodule FlintUIDocsWeb.ShellLive do
             label="Resize"
             name="sidebar_resizable"
             checked={@config.sidebar_resizable == "true"}
-            disabled={!sidebar_on}
-          />
-
-          <.setting_switch
-            field="shell-navlist-rail"
-            label="Nav Rail"
-            name="navlist_rail"
-            checked={@config.navlist_rail == "true"}
-            disabled={!sidebar_on}
-          />
-
-          <.setting_switch
-            field="shell-navlist-icon-only"
-            label="Icon Only"
-            name="navlist_icon_only"
-            checked={@config.navlist_icon_only == "true"}
             disabled={!sidebar_on}
           />
         </div>

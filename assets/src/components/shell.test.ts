@@ -176,6 +176,36 @@ describe("Shell hook mini rail", () => {
     expect(events).toEqual([true, false]);
   });
 
+  it("marks the column animation so regions wipe instead of reflowing", () => {
+    vi.useFakeTimers();
+    try {
+      const { el } = setup();
+      expect(el.hasAttribute("data-sidebar-transitioning")).toBe(false);
+
+      dispatchCommand(el, "shell", "toggle_sidebar");
+      expect(el.hasAttribute("data-sidebar-transitioning")).toBe(true);
+
+      // The mark clears when the grid transition ends.
+      const ended = new Event("transitionend");
+      Object.defineProperty(ended, "propertyName", { value: "grid-template-columns" });
+      el.dispatchEvent(ended);
+      expect(el.hasAttribute("data-sidebar-transitioning")).toBe(false);
+
+      // Unrelated property transitions leave the mark alone.
+      dispatchCommand(el, "shell", "toggle_sidebar");
+      const other = new Event("transitionend");
+      Object.defineProperty(other, "propertyName", { value: "opacity" });
+      el.dispatchEvent(other);
+      expect(el.hasAttribute("data-sidebar-transitioning")).toBe(true);
+
+      // A timeout fallback clears it when no transitionend arrives.
+      vi.advanceTimersByTime(600);
+      expect(el.hasAttribute("data-sidebar-transitioning")).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("supports explicit expand and collapse commands", () => {
     const { el } = setup({ collapsed: true });
 

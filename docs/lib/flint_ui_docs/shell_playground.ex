@@ -25,6 +25,8 @@ defmodule FlintUIDocs.ShellPlayground do
     aside_size: ~w(sm md lg 320 20rem),
     sidebar_resizable: ~w(true false),
     aside_resizable: ~w(true false),
+    sidebar_header: ~w(true false),
+    sidebar_footer: ~w(true false),
     gap: ~w(none sm md lg),
     surface: ~w(solid soft strong transparent),
     sidebar_surface: ~w(solid soft strong transparent),
@@ -60,6 +62,8 @@ defmodule FlintUIDocs.ShellPlayground do
     aside_size: "md",
     sidebar_resizable: "false",
     aside_resizable: "false",
+    sidebar_header: "false",
+    sidebar_footer: "false",
     gap: "none",
     surface: "transparent",
     sidebar_surface: "solid",
@@ -83,8 +87,9 @@ defmodule FlintUIDocs.ShellPlayground do
   @on_off %{"true" => "On", "false" => "Off"}
 
   # Demo content per content type. Each entry provides the page header, the
-  # sidebar nav items, the aside card, the footer text, and the main region
-  # cards. Presets set `content` to swap the entire demo scene.
+  # sidebar nav items, the sidebar user card, the aside card, the footer text,
+  # and the main region cards. Presets set `content` to swap the entire demo
+  # scene.
   @content %{
     "dashboard" => %{
       page_title: "Dashboard",
@@ -100,6 +105,9 @@ defmodule FlintUIDocs.ShellPlayground do
       aside_title: "Details",
       aside_description: "Supplementary content.",
       footer_text: "© 2025 Box Inc.",
+      user_name: "John Doe",
+      user_email: "john@example.com",
+      user_initials: "JD",
       cards: [
         %{
           icon: "lucide-circle-euro",
@@ -187,6 +195,8 @@ defmodule FlintUIDocs.ShellPlayground do
     aside_size: @size_labels,
     sidebar_resizable: @on_off,
     aside_resizable: @on_off,
+    sidebar_header: @on_off,
+    sidebar_footer: @on_off,
     gap: %{"none" => "None", "sm" => "SM", "md" => "MD", "lg" => "LG"},
     surface: @surface_labels,
     sidebar_surface: @surface_labels,
@@ -330,10 +340,9 @@ defmodule FlintUIDocs.ShellPlayground do
   slot wrapper, the mobile drawer toggle visibility, and the preview pane
   bound for the `app` layout).
   """
-  # Fixed preview header height; see design/documentation.md for the rationale
-  # behind the literal values (border-box alignment, scale steps).
-  @header_height "calc(3.5rem - 1px)"
-  @split_bar_cell_class "fl-h-14"
+  # The preview header height, shared by the bar and — through the shell's
+  # min-height rule — the pinned rail headers, so their hairlines align.
+  @header_height "3.5rem"
 
   def shell_props(config) do
     external_bar? = config.header == "external"
@@ -391,6 +400,10 @@ defmodule FlintUIDocs.ShellPlayground do
         # both would put two bars in the content column.
         header?: config.header == "internal",
         sidebar?: sidebar?,
+        # The split bar owns the sidebar header slot while it is on, so the
+        # brand row switch yields to it; the config value stays as set.
+        sidebar_header?: sidebar? and config.sidebar_header == "true" and not split_bar?,
+        sidebar_footer?: sidebar? and config.sidebar_footer == "true",
         aside?: aside?,
         footer?: footer?
       },
@@ -444,7 +457,10 @@ defmodule FlintUIDocs.ShellPlayground do
 
   # The cell's bottom hairline continues the header bar's border across the
   # rail. Its color follows the header surface so the line stays continuous,
-  # and the Outline switch clears it like the bar's own border.
+  # and the Outline switch clears it like the bar's own border. The cell's
+  # height is not fixed here: the shell's min-height rule matches the bar,
+  # and the borderless case clears the shell's own header hairline
+  # explicitly with fl-border-b-0.
   defp split_bar_cell_class(config) do
     if config.outline == "true" do
       color =
@@ -454,9 +470,9 @@ defmodule FlintUIDocs.ShellPlayground do
           _ -> "fl-border-default"
         end
 
-      "#{@split_bar_cell_class} fl-border-b #{color}"
+      "fl-border-b #{color}"
     else
-      @split_bar_cell_class
+      "fl-border-b-0"
     end
   end
 
@@ -679,6 +695,10 @@ defmodule FlintUIDocs.ShellPlayground do
       </.header>
     </:header>
 
+  <% end %><%= if @props.slots.sidebar_header? do %>  <:sidebar_header>
+    <span class="fl-font-semibold">Box Inc.</span>
+  </:sidebar_header>
+
   <% end %><%= if @props.slots.sidebar? do %>  <:sidebar>
       <.navlist label="<%= @demo.nav_label %>"<%= @navlist_attrs %>>
   <%= for item <- @demo.nav_items do %>        <.navlist_item icon="<%= item.icon %>"<%= if item.active,
@@ -687,6 +707,10 @@ defmodule FlintUIDocs.ShellPlayground do
         </.navlist_item>
   <% end %>      </.navlist>
     </:sidebar>
+
+  <% end %><%= if @props.slots.sidebar_footer? do %>  <:sidebar_footer>
+    <.text size="sm" color="muted"><%= @demo.user_name %></.text>
+  </:sidebar_footer>
 
   <% end %><%= if @props.slots.aside? do %>  <:aside>
       <.stack gap="md" class="fl-p-md">

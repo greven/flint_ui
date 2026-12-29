@@ -1,0 +1,36 @@
+@doc """
+Renders a styled image.
+
+Part of `FlintUI.Styled` — import with `use FlintUI`. Theming lives in the packaged theme stylesheet; this wrapper
+maps `fit` and `radius` onto the matching `data-*` hooks. The required `width` and `height` attributes reserve the
+image box, and layout stays utility-first: size the root with `class` or `style`. Headless behavior (load states,
+placeholder, fallback, `<picture>` sources) comes from `FlintUI.Base.image`.
+"""
+<%= @attrs %>
+<%= @slots %>
+
+def <%= @name %>(assigns) do
+  root_attrs =
+    %{
+      "data-image" => true,
+      "data-fit" => assigns.fit,
+      "data-radius" => assigns.radius
+    }
+    |> Enum.reject(fn {_key, value} -> is_nil(value) or value == false end)
+    |> Map.new()
+
+  assigns = assign(assigns, :root_attrs, root_attrs)
+
+  ~H"""
+  <FlintUI.Base.image root_attrs={@root_attrs} class={@class} {@rest}>
+    <:source
+      :for={source <- @source}
+      type={source[:type]}
+      srcset={source[:srcset]}
+      sizes={source[:sizes]}
+      media={source[:media]}
+    />
+    <:fallback :if={@fallback != []}>{render_slot(@fallback)}</:fallback>
+  </FlintUI.Base.image>
+  """
+end

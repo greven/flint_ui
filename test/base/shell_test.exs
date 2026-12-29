@@ -17,7 +17,9 @@ defmodule FlintUI.Base.ShellTest do
         <:sidebar_header class="sb-header-class">Sidebar header</:sidebar_header>
         <:sidebar class="sidebar-class">Sidebar</:sidebar>
         <:sidebar_footer class="sb-footer-class">Sidebar footer</:sidebar_footer>
+        <:aside_header class="as-header-class">Aside header</:aside_header>
         <:aside class="aside-class">Aside</:aside>
+        <:aside_footer class="as-footer-class">Aside footer</:aside_footer>
         <p>Main</p>
         <:footer class="footer-class">Footer</:footer>
       </.shell>
@@ -176,6 +178,8 @@ defmodule FlintUI.Base.ShellTest do
     assert TestDOM.attr(document, root, "data-sidebar-header") == ""
     assert TestDOM.attr(document, root, "data-sidebar-footer") == ""
     assert TestDOM.attr(document, root, "data-aside") == ""
+    assert TestDOM.attr(document, root, "data-aside-header") == ""
+    assert TestDOM.attr(document, root, "data-aside-footer") == ""
     assert TestDOM.attr(document, root, "data-sidebar-position") == "start"
     assert TestDOM.attr(document, root, "data-collapse") == "lg"
     assert TestDOM.attr(document, root, "data-collapse-mode") == "overlay"
@@ -225,6 +229,31 @@ defmodule FlintUI.Base.ShellTest do
 
     assert TestDOM.count(document, ~s([data-part="sidebar"] [data-part="header"])) == 1
     assert TestDOM.count(document, ~s([data-part="sidebar"] [data-part="footer"])) == 1
+  end
+
+  test "renders the aside with pinned header and footer around a scrolling body" do
+    document = render(&TestComponent.full/1)
+    aside = ~s([data-part="aside"])
+
+    parts =
+      document
+      |> TestDOM.query(~s(#{aside} > [data-part]))
+      |> LazyHTML.attribute("data-part")
+
+    assert parts == ["aside-header", "aside-body", "aside-footer"]
+    assert TestDOM.text(document, ~s(#{aside} > [data-part="aside-header"])) == "Aside header"
+    assert TestDOM.text(document, ~s(#{aside} > [data-part="aside-body"])) == "Aside"
+    assert TestDOM.text(document, ~s(#{aside} > [data-part="aside-footer"])) == "Aside footer"
+
+    # Without the slots only the scrolling body renders.
+    plain = render(&TestComponent.no_sidebar/1)
+    root = ~s([data-element="shell"])
+
+    assert TestDOM.count(plain, ~s(#{aside} > [data-part="aside-body"])) == 1
+    assert TestDOM.empty?(plain, ~s([data-part="aside-header"]))
+    assert TestDOM.empty?(plain, ~s([data-part="aside-footer"]))
+    assert TestDOM.attr(plain, root, "data-aside-header") == nil
+    assert TestDOM.attr(plain, root, "data-aside-footer") == nil
   end
 
   test "renders sidebar_close content only when show_close is set" do
