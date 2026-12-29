@@ -13,13 +13,18 @@ defmodule FlintUI.Base.MenuMark do
   The mark has three rounded bars, each exactly two units tall. They sit on a
   16×12 grid, so every bar renders at the same thickness at the default size.
   The styled wrapper animates it: the top and bottom bars fold into an X and
-  the middle bar fades while the nearest ancestor carries
-  `data-state="open"`. The mark itself stays stateless, so it works inside a
-  header, a drawer, a collapsible, or any wrapper that publishes that state:
+  the middle bar fades while the nearest ancestor carries `data-state="open"`
+  or `aria-expanded="true"` (the standard toggle-button state, set by drawer
+  and collapsible hooks). The mark itself stays stateless, so it works inside
+  a header, a drawer, a collapsible, or any wrapper that publishes that state:
 
       <div data-state="open">
         <.menu_mark />
       </div>
+
+      <button aria-expanded="true" aria-controls="nav" aria-label="Menu">
+        <.menu_mark />
+      </button>
 
   The styled wrapper also reads `--fl-menu-mark-size` for the box; the default
   is the shared control icon size.

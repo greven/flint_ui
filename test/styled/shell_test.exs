@@ -71,9 +71,18 @@ defmodule FlintUI.Styled.ShellTest do
 
       def close_override(assigns) do
         ~H"""
-        <.shell id="app">
+        <.shell id="app" show_close>
           <:sidebar>Nav</:sidebar>
           <:sidebar_close><span data-test="custom-close">x</span></:sidebar_close>
+          Main
+        </.shell>
+        """
+      end
+
+      def with_close(assigns) do
+        ~H"""
+        <.shell id="app" show_close>
+          <:sidebar>Nav</:sidebar>
           Main
         </.shell>
         """
@@ -178,12 +187,16 @@ defmodule FlintUI.Styled.ShellTest do
     assert attr(document, :shell, "data-sidebar-collapsed") == []
   end
 
-  test "renders the themed close icon in the sidebar drawer unless overridden", %{
+  test "renders the themed close icon only when show_close is set", %{
     wrapper: wrapper
   } do
     close = ~s([data-part="sidebar"] [data-element="close_button"])
 
+    # Default: no close button — the header toggle, backdrop, and Escape close the drawer.
     document = render(wrapper, :defaults)
+    assert FlintUI.TestDOM.empty?(document, close)
+
+    document = render(wrapper, :with_close)
     assert FlintUI.TestDOM.count(document, ~s(#{close} [data-element="icon"].fl-icon-close)) == 1
     assert FlintUI.TestDOM.empty?(document, ~s(#{close} [data-part="close-icon"]))
 

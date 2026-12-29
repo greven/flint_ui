@@ -27,6 +27,7 @@ import { Socket } from "phoenix";
 import { LiveSocket } from "phoenix_live_view";
 import { hooks as colocatedHooks } from "phoenix-colocated/flint_ui_docs";
 import { hooks as flintHooks } from "../../../priv/static/flint.js";
+import { ShellPlayground } from "./shell_playground.js";
 // import { hooks as soundHooks } from "../../../priv/static/flint-sound.js";
 import topbar from "../vendor/topbar.cjs";
 
@@ -37,7 +38,7 @@ const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: { _csrf_token: csrfToken },
   // hooks: { ...colocatedHooks, ...flintHooks, ...soundHooks },
-  hooks: { ...colocatedHooks, ...flintHooks },
+  hooks: { ...colocatedHooks, ...flintHooks, ShellPlayground },
 });
 
 // Show progress bar on live navigation and form submits

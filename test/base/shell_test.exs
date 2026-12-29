@@ -62,7 +62,7 @@ defmodule FlintUI.Base.ShellTest do
 
     def sidebar_close(assigns) do
       ~H"""
-      <.shell id="app-shell">
+      <.shell id="app-shell" show_close>
         <:sidebar>Sidebar</:sidebar>
         <:sidebar_close><span data-test="custom-close">x</span></:sidebar_close>
         Main
@@ -227,15 +227,16 @@ defmodule FlintUI.Base.ShellTest do
     assert TestDOM.count(document, ~s([data-part="sidebar"] [data-part="footer"])) == 1
   end
 
-  test "renders sidebar_close content in the drawer close button instead of the fallback" do
+  test "renders sidebar_close content only when show_close is set" do
     close = ~s([data-part="sidebar"] [data-element="close_button"])
+
+    # Default: no close button — the header toggle, backdrop, and Escape close the drawer.
+    default = render(&TestComponent.full/1)
+    assert TestDOM.empty?(default, close)
 
     document = render(&TestComponent.sidebar_close/1)
     assert TestDOM.count(document, ~s(#{close} [data-test="custom-close"])) == 1
     assert TestDOM.empty?(document, ~s(#{close} [data-part="close-icon"]))
-
-    fallback = render(&TestComponent.full/1)
-    assert TestDOM.count(fallback, ~s(#{close} svg[data-part="close-icon"])) == 1
   end
 
   test "keeps DOM order in step with the sidebar position" do

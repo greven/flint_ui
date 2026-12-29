@@ -304,6 +304,24 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     refute has_element?(view, "#shell-mini-toggle")
   end
 
+  test "navlist props reach the preview navlist", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/playground/shell?rails=sidebar")
+
+    # Defaults: size is always rendered, rail and icon-only are absent.
+    assert has_element?(view, ~s|#playground-shell [data-element="navlist"][data-size="md"]|)
+    refute has_element?(view, ~s|#playground-shell [data-element="navlist"][data-rail]|)
+    refute has_element?(view, ~s|#playground-shell [data-element="navlist"][data-icon-only]|)
+
+    set_setting(view, "shell-navlist-size", "lg")
+    assert has_element?(view, ~s|#playground-shell [data-element="navlist"][data-size="lg"]|)
+
+    set_setting(view, "shell-navlist-rail", "true")
+    assert has_element?(view, ~s|#playground-shell [data-element="navlist"][data-rail]|)
+
+    set_setting(view, "shell-navlist-icon-only", "true")
+    assert has_element?(view, ~s|#playground-shell [data-element="navlist"][data-icon-only]|)
+  end
+
   test "the mode radio form round-trips between all three modes", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/playground/shell?rails=sidebar&collapse_mode=mini")
 

@@ -89,6 +89,24 @@
         display: none;
     }
 
+    /* A collapsed shell sidebar gives its navlist the same icon-only treatment
+     * as the static prop, so rail content reacts to the root's hook without
+     * per-label utility classes. */
+    [data-element="shell"][data-sidebar-collapsed] [data-element="navlist"]
+        > [data-part="list"]
+        > [data-element="navlist_item"]
+        > [data-part="content"] {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    [data-element="shell"][data-sidebar-collapsed] [data-element="navlist"]
+        > [data-part="list"]
+        > [data-element="navlist_item"]
+        [data-part="label"] {
+        display: none;
+    }
+
     [data-element="navlist_item"][data-navlist_item] [data-element="icon"] {
         flex: none;
         --fl-icon-size: var(--fl-control-icon-sm);

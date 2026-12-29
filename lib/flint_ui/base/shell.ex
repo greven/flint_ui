@@ -639,10 +639,18 @@ defmodule FlintUI.Base.Shell do
       },
       %{name: :skip_label, type: :string, default: "Skip to content", doc: "The skip link text."},
       %{
+        name: :show_close,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the sidebar drawer renders its built-in close button. Default `false`: the header\n          toggle, backdrop click, and Escape all close the drawer, so a separate close button is\n          usually redundant. Set `true` when the drawer can open without those affordances."
+      },
+      %{
         name: :close_label,
         type: :string,
         default: "Close navigation",
-        doc: "The accessible name of the built-in drawer close button."
+        doc:
+          "The accessible name of the built-in drawer close button. Only used when `show_close` is true."
       },
       %{
         name: :sidebar_position,
@@ -814,6 +822,7 @@ defmodule FlintUI.Base.Shell do
           open={@open}
           collapse={@collapse}
           collapse_mode={@collapse_mode}
+          show_close={@show_close}
           close_label={@close_label}
           sidebar_label={@sidebar_label}
         >
@@ -877,6 +886,7 @@ defmodule FlintUI.Base.Shell do
           open={@open}
           collapse={@collapse}
           collapse_mode={@collapse_mode}
+          show_close={@show_close}
           close_label={@close_label}
           sidebar_label={@sidebar_label}
         >
@@ -919,7 +929,8 @@ defmodule FlintUI.Base.Shell do
       %{name: :open, type: :boolean, default: false},
       %{name: :collapse, type: :string, required: true},
       %{name: :collapse_mode, type: :string, required: true},
-      %{name: :close_label, type: :string, required: true},
+      %{name: :show_close, type: :boolean, default: false},
+      %{name: :close_label, type: :string, default: "Close navigation"},
       %{name: :sidebar_label, type: :string, required: true}
     ],
     slots: [
@@ -940,7 +951,7 @@ defmodule FlintUI.Base.Shell do
       collapse={@collapse}
       modal={@collapse_mode == "overlay"}
       drag="none"
-      show_close
+      show_close={@show_close}
       close_label={@close_label}
       aria_label={@sidebar_label}
     >

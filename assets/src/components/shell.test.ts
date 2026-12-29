@@ -329,6 +329,32 @@ describe("Shell hook mini rail", () => {
     expect(media.addEventListener).not.toHaveBeenCalled();
   });
 
+  it("uses the correct breakpoint media queries", () => {
+    const matchMedia = vi.fn(() => ({
+      matches: false,
+      media: "",
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    vi.stubGlobal("matchMedia", matchMedia);
+
+    // Each collapse breakpoint maps to its max-width media query. These values
+    // mirror the registry's collapse_max block; this test catches drift.
+    const expected: Record<string, string> = {
+      sm: "(max-width: 39.999rem)",
+      md: "(max-width: 47.999rem)",
+      lg: "(max-width: 63.999rem)",
+      xl: "(max-width: 79.999rem)",
+      "2xl": "(max-width: 95.999rem)",
+    };
+
+    for (const [collapse, query] of Object.entries(expected)) {
+      matchMedia.mockClear();
+      setup({ collapse, collapseMode: "mini" });
+      expect(matchMedia).toHaveBeenCalledWith(query);
+    }
+  });
+
   it("keeps the server baseline when mini mode ends", () => {
     const media = {
       matches: true,

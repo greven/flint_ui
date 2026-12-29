@@ -276,6 +276,25 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
       assert props.shell.aside_resizable
     end
 
+    test "navlist props reach the props map" do
+      default = ShellPlayground.shell_props(ShellPlayground.defaults())
+      assert default.navlist.size == "md"
+      refute default.navlist.rail
+      refute default.navlist.icon_only
+
+      props =
+        ShellPlayground.shell_props(%{
+          ShellPlayground.defaults()
+          | navlist_size: "lg",
+            navlist_rail: "true",
+            navlist_icon_only: "true"
+        })
+
+      assert props.navlist.size == "lg"
+      assert props.navlist.rail
+      assert props.navlist.icon_only
+    end
+
     test "gap, surfaces, dividers, outline, and collapse map to shell props" do
       props =
         ShellPlayground.shell_props(%{
@@ -670,6 +689,28 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
 
       refute plain =~ "sidebar_resizable"
       refute plain =~ "aside_resizable"
+    end
+
+    test "renders navlist props on the navlist element" do
+      snippet =
+        ShellPlayground.snippet(%{
+          ShellPlayground.defaults()
+          | rails: "sidebar",
+            navlist_size: "lg",
+            navlist_rail: "true",
+            navlist_icon_only: "true"
+        })
+
+      assert snippet =~ ~s(<.navlist label="Main" size="lg" rail icon_only>)
+
+      # Defaults are omitted: the navlist opens with just the label.
+      default = ShellPlayground.snippet(%{ShellPlayground.defaults() | rails: "sidebar"})
+      assert default =~ ~s(<.navlist label="Main">)
+      refute default =~ ~s(size="lg" rail)
+
+      # Without a sidebar, no navlist is rendered.
+      no_rail = ShellPlayground.snippet(%{ShellPlayground.defaults() | navlist_size: "lg"})
+      refute no_rail =~ "<.navlist"
     end
 
     test "renders the external bar above the shell and omits the header slot" do

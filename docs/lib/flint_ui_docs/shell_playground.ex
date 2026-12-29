@@ -1,4 +1,6 @@
 defmodule FlintUIDocs.ShellPlayground do
+  require EEx
+
   @moduledoc """
   Composition layer behind the shell playground.
 
@@ -33,6 +35,9 @@ defmodule FlintUIDocs.ShellPlayground do
     outline: ~w(true false),
     collapse: ~w(always sm md lg xl 2xl never),
     collapse_mode: ~w(overlay push mini),
+    navlist_size: ~w(sm md lg),
+    navlist_rail: ~w(true false),
+    navlist_icon_only: ~w(true false),
     banner: ~w(true false),
     header: ~w(off external internal),
     footer: ~w(off external internal),
@@ -65,6 +70,9 @@ defmodule FlintUIDocs.ShellPlayground do
     outline: "true",
     collapse: "lg",
     collapse_mode: "overlay",
+    navlist_size: "md",
+    navlist_rail: "false",
+    navlist_icon_only: "false",
     banner: "false",
     header: "internal",
     footer: "off",
@@ -133,6 +141,26 @@ defmodule FlintUIDocs.ShellPlayground do
     "transparent" => "Transparent"
   }
 
+  # Rail size labels, shared by sidebar_size and aside_size.
+  @size_labels %{
+    "sm" => "SM",
+    "md" => "MD",
+    "lg" => "LG",
+    "320" => "320 px",
+    "20rem" => "20 rem"
+  }
+
+  # Scale labels (sm/md/lg only), shared by navlist_size.
+  @scale_labels %{"sm" => "SM", "md" => "MD", "lg" => "LG"}
+
+  # Mini rail toggle button attributes, pre-computed so the template line
+  # stays short. All static — the button only renders in mini mode.
+  @mini_toggle_attrs ~s| aria-label="Toggle mini rail" square size="sm" variant="ghost"| <>
+                       ~s| phx-click={FlintUI.Base.toggle_shell_sidebar("app-shell")}| <>
+                       ~s| data-shell-mini-toggle| <>
+                       ~s| data-icon-collapsed="fl-icon-panel-open"| <>
+                       ~s| data-icon-expanded="fl-icon-panel-close"|
+
   @labels %{
     scheme: %{"system" => "System", "light" => "Light", "dark" => "Dark"},
     content: %{"dashboard" => "Dashboard"},
@@ -155,20 +183,8 @@ defmodule FlintUIDocs.ShellPlayground do
       "both" => "Sidebar + Aside"
     },
     sidebar_position: %{"start" => "Start", "end" => "End"},
-    sidebar_size: %{
-      "sm" => "SM",
-      "md" => "MD",
-      "lg" => "LG",
-      "320" => "320 px",
-      "20rem" => "20 rem"
-    },
-    aside_size: %{
-      "sm" => "SM",
-      "md" => "MD",
-      "lg" => "LG",
-      "320" => "320 px",
-      "20rem" => "20 rem"
-    },
+    sidebar_size: @size_labels,
+    aside_size: @size_labels,
     sidebar_resizable: @on_off,
     aside_resizable: @on_off,
     gap: %{"none" => "None", "sm" => "SM", "md" => "MD", "lg" => "LG"},
@@ -189,6 +205,9 @@ defmodule FlintUIDocs.ShellPlayground do
       "never" => "Never"
     },
     collapse_mode: %{"overlay" => "Overlay", "push" => "Push", "mini" => "Mini Rail"},
+    navlist_size: @scale_labels,
+    navlist_rail: @on_off,
+    navlist_icon_only: @on_off,
     banner: @on_off,
     header: %{"off" => "Off", "external" => "External", "internal" => "Internal"},
     footer: %{"off" => "Off", "external" => "External", "internal" => "Internal"},
@@ -311,16 +330,8 @@ defmodule FlintUIDocs.ShellPlayground do
   slot wrapper, the mobile drawer toggle visibility, and the preview pane
   bound for the `app` layout).
   """
-  # The preview header runs at one fixed height in every configuration, so
-  # toggling the split bar or switching layout never resizes the bar. The
-  # header root's 1px bottom border lives outside its bar part, so the bar
-  # itself is the shared 3.5rem row minus that border; the sidebar header
-  # cell carries the same hairline inside its border-box height
-  # (`fl-h-14` = 14 × --fl-spacing), landing both borders on the same pixel
-  # row for the continuous line. The step is the one nearest the bar's
-  # natural 3.125rem that still fits the cell (the scale mirrors Tailwind's
-  # steps, so there is no 13, and the drawer padding plus brand needs the
-  # row). A structural alignment (shared grid row) would retire the literals.
+  # Fixed preview header height; see design/documentation.md for the rationale
+  # behind the literal values (border-box alignment, scale steps).
   @header_height "calc(3.5rem - 1px)"
   @split_bar_cell_class "fl-h-14"
 
@@ -337,20 +348,15 @@ defmodule FlintUIDocs.ShellPlayground do
     # align with; the config value stays as set either way.
     split_bar? = config.split_bar == "true" and sidebar? and config.header == "internal"
 
-    # The external bar spans the rails, so its inline padding matches theirs
-    # (--fl-shell-padding) on both sides instead of the gutter.
-    bar_padding_inline =
-      if(external_bar? and (sidebar? or aside?),
+    # The external bar and external footer both span the rails, so their inline
+    # padding matches the rails' (--fl-shell-padding) instead of the gutter.
+    rail_padding = fn condition ->
+      if condition and (sidebar? or aside?),
         do: "var(--fl-shell-padding, var(--fl-spacing-lg))"
-      )
+    end
 
-    # The footer's External setting mirrors the bar independently of the
-    # header: no rail insets, and the bar's inline padding when rails are
-    # present. Internal keeps the column alignment.
-    footer_padding_inline =
-      if(footer_external? and (sidebar? or aside?),
-        do: "var(--fl-shell-padding, var(--fl-spacing-lg))"
-      )
+    bar_padding_inline = rail_padding.(external_bar?)
+    footer_padding_inline = rail_padding.(footer_external?)
 
     %{
       shell: %{
@@ -367,7 +373,7 @@ defmodule FlintUIDocs.ShellPlayground do
         # external keeps it full-width below the body, mimicking the bar.
         footer_position: if(config.footer == "internal", do: "column", else: "full"),
         footer_padding_inline: footer_padding_inline,
-        style: shell_style(footer_padding_inline),
+        style: region_style("--fl-shell-footer-padding-inline", footer_padding_inline),
         inset: inset,
         dividers: config.dividers == "true",
         outline: config.outline == "true",
@@ -399,7 +405,7 @@ defmodule FlintUIDocs.ShellPlayground do
         sticky?: sticky?,
         surface: config.header_surface,
         bar_padding_inline: bar_padding_inline,
-        style: header_style(bar_padding_inline)
+        style: region_style("--fl-header-padding-inline", bar_padding_inline)
       },
       # Inside a shell the `:header` slot is a plain wrapper, so the sticky
       # positioning goes on the slot and the header itself stays static.
@@ -410,27 +416,27 @@ defmodule FlintUIDocs.ShellPlayground do
       # The mobile drawer toggle shows below the collapse breakpoint — except
       # in mini mode, where the collapsed rail stays in flow and needs no toggle.
       toggle_class: toggle_class(config),
+      # Navlist content props: the sidebar rail's own appearance, independent
+      # of the shell's collapse behavior.
+      navlist: %{
+        size: config.navlist_size,
+        rail: config.navlist_rail == "true",
+        icon_only: config.navlist_icon_only == "true"
+      },
       # `app` fills the viewport, so the preview bounds it to its pane; `page`
       # grows with its content and lets the pane scroll.
       shell_class: if(config.layout == "app", do: "fl-flex-1 fl-min-h-0", else: "fl-flex-1")
     }
   end
 
-  # The shell root style carries the fixed preview header height plus the
-  # region padding overrides; the external bar carries the same height since
-  # it renders outside the shell root.
-  defp shell_style(footer_padding_inline) do
+  # The shell root style carries the fixed preview header height plus an
+  # optional region padding override; the external bar carries the same height
+  # since it renders outside the shell root. The padding CSS var name differs
+  # per region.
+  defp region_style(padding_var, padding_value) do
     join_style([
       "--fl-header-height: #{@header_height}",
-      footer_padding_inline &&
-        "--fl-shell-footer-padding-inline: #{footer_padding_inline}"
-    ])
-  end
-
-  defp header_style(bar_padding_inline) do
-    join_style([
-      "--fl-header-height: #{@header_height}",
-      bar_padding_inline && "--fl-header-padding-inline: #{bar_padding_inline}"
+      padding_value && "#{padding_var}: #{padding_value}"
     ])
   end
 
@@ -481,17 +487,19 @@ defmodule FlintUIDocs.ShellPlayground do
     demo = content(config.content)
 
     snippet =
-      []
-      |> maybe_external_bar(props)
-      |> Kernel.++(["<.shell id=\"app-shell\"#{shell_attrs(props)}>"])
-      |> maybe_banner(props)
-      |> maybe_header_slot(props)
-      |> maybe_sidebar(props, demo)
-      |> maybe_aside(props, demo)
-      |> maybe_footer(props, demo)
-      |> Kernel.++(main_content(demo))
-      |> Kernel.++(["</.shell>"])
-      |> Enum.join("\n")
+      render_snippet(
+        props: props,
+        demo: demo,
+        shell_attrs: shell_attrs(props),
+        navlist_attrs: navlist_attrs(props),
+        external_bar_attrs: external_bar_attrs(props),
+        header_attrs: header_attrs(props),
+        header_slot_class_attr: class_attr(props.header_slot_class),
+        toggle_class_attr: class_attr(props.toggle_class),
+        bar_style_attr: bar_style(props.header.bar_padding_inline),
+        drawer_toggle_attrs: drawer_toggle_attrs(props),
+        mini_toggle_attrs: @mini_toggle_attrs
+      )
 
     if flavor == :tailwind,
       do: FlintUIDocs.SnippetUtilities.to_tailwind(snippet),
@@ -575,212 +583,148 @@ defmodule FlintUIDocs.ShellPlayground do
   defp attr(name, value, _default, true) when is_integer(value), do: " #{name}={#{value}}"
   defp attr(name, value, _default, true), do: " #{name}=\"#{value}\""
 
-  defp maybe_external_bar(lines, props) do
-    if props.external_bar? do
-      sticky = attr("sticky", props.header.sticky?, true)
-      container = attr("container", props.header.container, false)
-      surface = attr("surface", props.header.surface, "solid")
-      style = bar_style(props.header.bar_padding_inline)
-
-      # The banner stays above the bar, outside the shell.
-      banner = if props.banner_above?, do: banner_alert("") ++ [""], else: []
-
-      lines ++
-        banner ++
-        [
-          "<.header id=\"app-bar\"#{sticky}#{container}#{surface}#{style}>",
-          "  <:brand>",
-          "    <span class=\"fl-font-semibold\">Box Inc.</span>",
-          "  </:brand>",
-          "  <:actions>",
-          "    <.button size=\"sm\" variant=\"surface\">Share</.button>",
-          "  </:actions>",
-          "</.header>",
-          ""
-        ]
-    else
-      lines
-    end
-  end
-
   # The bar spans the rails, so its inline padding matches theirs on both sides.
   defp bar_style(nil), do: ""
   defp bar_style(value), do: " style=\"--fl-header-padding-inline: #{value}\""
 
-  # The announcement alert at a given indentation; the banner slot wraps it
-  # in-shell, an external bar hoists it above the bar.
-  defp banner_alert(indent) do
+  # A class attribute fragment, or empty string when there is no class.
+  defp class_attr(nil), do: ""
+  defp class_attr(class), do: " class=\"#{class}\""
+
+  # Navlist content props as an attribute string.
+  defp navlist_attrs(props) do
     [
-      "#{indent}<.alert intent=\"info\" title=\"Scheduled maintenance\">",
-      "#{indent}  The playground is read-only on Sunday.",
-      "#{indent}</.alert>"
+      attr("size", props.navlist.size, "md"),
+      attr("rail", props.navlist.rail, false),
+      attr("icon_only", props.navlist.icon_only, false)
     ]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.join()
   end
 
-  defp maybe_banner(lines, props) do
-    if props.slots.banner? do
-      lines ++ ["  <:banner>"] ++ banner_alert("    ") ++ ["  </:banner>", ""]
-    else
-      lines
-    end
-  end
-
-  defp maybe_header_slot(lines, props) do
-    if props.slots.header? do
-      slot_class =
-        case props.header_slot_class do
-          nil -> ""
-          class -> " class=\"#{class}\""
-        end
-
-      container = attr("container", props.header.container, false)
-      surface = attr("surface", props.header.surface, "solid")
-
-      brand =
-        if props.slots.sidebar? do
-          toggle_class =
-            case props.toggle_class do
-              nil -> ""
-              class -> " class=\"#{class}\""
-            end
-
-          # In mini mode the rail stays in flow, so the drawer toggle hides
-          # and a client-side mini rail toggle takes its place.
-          mini_toggle =
-            if props.shell.collapse_mode == "mini" do
-              [
-                "        <.button aria-label=\"Toggle mini rail\" square size=\"sm\" variant=\"ghost\" phx-click={FlintUI.Base.toggle_shell_sidebar(\"app-shell\")} data-shell-mini-toggle data-icon-collapsed=\"fl-icon-panel-open\" data-icon-expanded=\"fl-icon-panel-close\">",
-                "          <.icon name=\"fl-icon-panel-close\" data-shell-mini-icon />",
-                "        </.button>"
-              ]
-            else
-              []
-            end
-
-          [
-            "        <.button icon=\"fl-icon-menu\" aria-label=\"Open navigation\" square size=\"sm\" variant=\"ghost\"#{toggle_class} data-drawer-toggle=\"app-shell-sidebar\" />"
-          ] ++ mini_toggle ++ ["        <span class=\"fl-font-semibold\">Box Inc.</span>"]
-        else
-          ["        <span class=\"fl-font-semibold\">Box Inc.</span>"]
-        end
-
-      lines ++
-        [
-          "  <:header#{slot_class}>",
-          "    <.header sticky={false}#{container}#{surface}>",
-          "      <:brand>"
-        ] ++
-        brand ++
-        [
-          "      </:brand>",
-          "      <:actions>",
-          "        <.button size=\"sm\" variant=\"surface\">Share</.button>",
-          "      </:actions>",
-          "    </.header>",
-          "  </:header>",
-          ""
-        ]
-    else
-      lines
-    end
-  end
-
-  defp maybe_sidebar(lines, props, demo) do
-    if props.slots.sidebar? do
-      nav_items =
-        Enum.flat_map(demo.nav_items, fn item ->
-          active = if item.active, do: " active", else: ""
-
-          [
-            "      <.navlist_item#{active} aria-label=\"#{item.label}\">",
-            "        <.icon name=\"#{item.icon}\" />",
-            "        <span class=\"data-sidebar-collapsed:fl-hidden\">#{item.label}</span>",
-            "      </.navlist_item>"
-          ]
-        end)
-
-      lines ++
-        [
-          "  <:sidebar>",
-          "    <.navlist label=\"#{demo.nav_label}\">"
-        ] ++
-        nav_items ++
-        [
-          "    </.navlist>",
-          "  </:sidebar>",
-          ""
-        ]
-    else
-      lines
-    end
-  end
-
-  defp maybe_aside(lines, props, demo) do
-    if props.slots.aside? do
-      lines ++
-        [
-          "  <:aside>",
-          "    <.stack gap=\"md\" class=\"fl-p-md\">",
-          "      <.card>",
-          "        <:title>#{demo.aside_title}</:title>",
-          "        <:description>#{demo.aside_description}</:description>",
-          "      </.card>",
-          "    </.stack>",
-          "  </:aside>",
-          ""
-        ]
-    else
-      lines
-    end
-  end
-
-  defp maybe_footer(lines, props, demo) do
-    if props.slots.footer? do
-      lines ++
-        [
-          "  <:footer>",
-          "    <.text size=\"sm\" color=\"muted\" class=\"fl-p-md\">#{demo.footer_text}</.text>",
-          "  </:footer>",
-          ""
-        ]
-    else
-      lines
-    end
-  end
-
-  defp main_content(demo) do
+  # External bar attributes: sticky, container, surface, and inline padding.
+  defp external_bar_attrs(props) do
     [
-      "  <.page_header title=\"#{demo.page_title}\" description=\"#{demo.page_description}\">",
-      "    <:actions>",
-      "      <.button size=\"sm\" variant=\"solid\" color=\"primary\">#{demo.page_action}</.button>",
-      "    </:actions>",
-      "  </.page_header>",
-      "",
-      "  <.page_content>",
-      "    <div class=\"fl-grid\">"
-    ] ++
-      Enum.flat_map(demo.cards, &stat_card_snippet/1) ++
-      [
-        "    </div>",
-        "  </.page_content>"
-      ]
-  end
-
-  # The demo KPI cards, inlined per card so the snippet pastes as-is.
-  defp stat_card_snippet(card) do
-    [
-      "      <.card>",
-      "        <div class=\"fl-stack fl-gap-md\">",
-      "          <.icon name=\"#{card.icon}\" variant=\"soft\" shape=\"circle\" color=\"success\" size=\"lg\" />",
-      "          <div class=\"fl-stack fl-gap-xs\">",
-      "            <span class=\"fl-text-xs fl-font-medium fl-text-muted fl-uppercase\">#{card.label}</span>",
-      "            <div class=\"fl-cluster fl-items-center fl-gap-sm\">",
-      "              <span class=\"fl-text-2xl fl-font-bold\">#{card.value}</span>",
-      "              <.badge color=\"#{card.color}\" size=\"sm\" pill>#{card.delta}</.badge>",
-      "            </div>",
-      "          </div>",
-      "        </div>",
-      "      </.card>"
+      attr("sticky", props.header.sticky?, true),
+      attr("container", props.header.container, false),
+      attr("surface", props.header.surface, "solid"),
+      bar_style(props.header.bar_padding_inline)
     ]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.join()
   end
+
+  # Internal header attributes: container and surface.
+  defp header_attrs(props) do
+    [
+      attr("container", props.header.container, false),
+      attr("surface", props.header.surface, "solid")
+    ]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.join()
+  end
+
+  # Drawer toggle button attributes, pre-computed so the template line stays
+  # short. The toggle class is dynamic (breakpoint-dependent).
+  defp drawer_toggle_attrs(props) do
+    [
+      ~s( aria-label="Open navigation"),
+      " square",
+      ~s( size="sm"),
+      ~s( variant="ghost"),
+      class_attr(props.toggle_class),
+      ~s( data-drawer-toggle="app-shell-sidebar")
+    ]
+    |> Enum.join()
+  end
+
+  # The snippet template. Compiled into `render_snippet/1` at compile time;
+  # the `<%= if %>` / `<% end %>` pairs sit on content lines so conditionals
+  # emit no stray blank lines. Section separators are explicit blank lines.
+  @snippet_template """
+  <%= if @props.external_bar? do %><%= if @props.banner_above? do %><.alert intent="info" title="Scheduled maintenance">
+    The playground is read-only on Sunday.
+  </.alert>
+
+  <% end %><.header id="app-bar"<%= @external_bar_attrs %>>
+    <:brand>
+      <span class="fl-font-semibold">Box Inc.</span>
+    </:brand>
+    <:actions>
+      <.button size="sm" variant="surface">Share</.button>
+    </:actions>
+  </.header>
+
+  <% end %><.shell id="app-shell"<%= @shell_attrs %>>
+  <%= if @props.slots.banner? do %>  <:banner>
+      <.alert intent="info" title="Scheduled maintenance">
+        The playground is read-only on Sunday.
+      </.alert>
+    </:banner>
+
+  <% end %><%= if @props.slots.header? do %>  <:header<%= @header_slot_class_attr %>>
+      <.header sticky={false}<%= @header_attrs %>>
+        <:brand>
+  <%= if @props.slots.sidebar? do %>          <.button<%= @drawer_toggle_attrs %>>
+            <.menu_mark class="fl-text-muted" />
+          </.button>
+  <%= if @props.shell.collapse_mode == "mini" do %>          <.button<%= @mini_toggle_attrs %>>
+            <.icon name="fl-icon-panel-close" data-shell-mini-icon />
+          </.button>
+  <% end %><% end %>          <span class="fl-font-semibold">Box Inc.</span>
+        </:brand>
+        <:actions>
+          <.button size="sm" variant="surface">Share</.button>
+        </:actions>
+      </.header>
+    </:header>
+
+  <% end %><%= if @props.slots.sidebar? do %>  <:sidebar>
+      <.navlist label="<%= @demo.nav_label %>"<%= @navlist_attrs %>>
+  <%= for item <- @demo.nav_items do %>        <.navlist_item icon="<%= item.icon %>"<%= if item.active,
+       do: " active" %> aria-label="<%= item.label %>">
+          <%= item.label %>
+        </.navlist_item>
+  <% end %>      </.navlist>
+    </:sidebar>
+
+  <% end %><%= if @props.slots.aside? do %>  <:aside>
+      <.stack gap="md" class="fl-p-md">
+        <.card>
+          <:title><%= @demo.aside_title %></:title>
+          <:description><%= @demo.aside_description %></:description>
+        </.card>
+      </.stack>
+    </:aside>
+
+  <% end %><%= if @props.slots.footer? do %>  <:footer>
+      <.text size="sm" color="muted" class="fl-p-md"><%= @demo.footer_text %></.text>
+    </:footer>
+
+  <% end %>  <.page_header title="<%= @demo.page_title %>" description="<%= @demo.page_description %>">
+      <:actions>
+        <.button size="sm" variant="solid" color="primary"><%= @demo.page_action %></.button>
+      </:actions>
+    </.page_header>
+
+    <.page_content>
+      <div class="fl-grid">
+  <%= for card <- @demo.cards do %>        <.card>
+          <div class="fl-stack fl-gap-md">
+            <.icon name="<%= card.icon %>" variant="soft" shape="circle" color="success" size="lg" />
+            <div class="fl-stack fl-gap-xs">
+              <span class="fl-text-xs fl-font-medium fl-text-muted fl-uppercase"><%= card.label %></span>
+              <div class="fl-cluster fl-items-center fl-gap-sm">
+                <span class="fl-text-2xl fl-font-bold"><%= card.value %></span>
+                <.badge color="<%= card.color %>" size="sm" pill><%= card.delta %></.badge>
+              </div>
+            </div>
+          </div>
+        </.card>
+  <% end %>      </div>
+    </.page_content>
+  </.shell>
+  """
+
+  EEx.function_from_string(:defp, :render_snippet, @snippet_template, [:assigns])
 end

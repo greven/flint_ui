@@ -42,7 +42,7 @@ defmodule FlintUIDocsWeb.ShellLive do
 
   @impl true
   def handle_event("shell_setting", %{"id" => id, "value" => value}, socket) do
-    case field_for_id(id) do
+    case field_for_key(id) do
       nil -> {:noreply, socket}
       field -> {:noreply, put_setting(socket, field, value)}
     end
@@ -83,7 +83,7 @@ defmodule FlintUIDocsWeb.ShellLive do
   # `_target` into the keyspace list, so a flat field name arrives as `[name]`.
   def handle_event("shell_setting", %{"_target" => [name]} = params, socket)
       when is_binary(name) do
-    case field_for_name(name) do
+    case field_for_key(name) do
       nil -> {:noreply, socket}
       field -> {:noreply, put_setting(socket, field, Map.get(params, name))}
     end
@@ -116,17 +116,17 @@ defmodule FlintUIDocsWeb.ShellLive do
     [%{value: "basic", label: "Basic"}, %{value: "custom", label: "Custom"}]
   end
 
-  defp field_for_id(id) when is_binary(id) do
+  # Maps a form key to a config field. Accepts both the bare field name
+  # ("sidebar_size", from form `_target`) and the DOM id format
+  # ("shell-sidebar-size", from select `id` attributes).
+  defp field_for_key(key) when is_binary(key) do
     Enum.find_value(ShellPlayground.fields(), fn field ->
-      if id == "shell-#{field |> Atom.to_string() |> String.replace("_", "-")}", do: field
+      name = Atom.to_string(field)
+      if key == name or key == "shell-#{String.replace(name, "_", "-")}", do: field
     end)
   end
 
-  defp field_for_id(_id), do: nil
-
-  defp field_for_name(name) when is_binary(name) do
-    Enum.find(ShellPlayground.fields(), &(Atom.to_string(&1) == name))
-  end
+  defp field_for_key(_key), do: nil
 
   defp put_setting(socket, field, value) do
     config = socket.assigns.config
@@ -140,11 +140,19 @@ defmodule FlintUIDocsWeb.ShellLive do
     end
   end
 
+  # Encodes the config as a query string, or nil when it matches the defaults.
+  defp config_query(config) do
+    case config |> ShellPlayground.to_params() |> URI.encode_query() do
+      "" -> nil
+      query -> query
+    end
+  end
+
   # The address bar always links to the current config; replace keeps the
   # history clean while tweaking controls.
   defp patch_url(socket) do
-    case socket.assigns.config |> ShellPlayground.to_params() |> URI.encode_query() do
-      "" -> push_patch(socket, to: ~p"/playground/shell", replace: true)
+    case config_query(socket.assigns.config) do
+      nil -> push_patch(socket, to: ~p"/playground/shell", replace: true)
       query -> push_patch(socket, to: "/playground/shell?#{query}", replace: true)
     end
   end
@@ -156,8 +164,8 @@ defmodule FlintUIDocsWeb.ShellLive do
   defp share_base(_host_uri), do: url(~p"/playground/shell")
 
   defp share_url(config, share_base) do
-    case config |> ShellPlayground.to_params() |> URI.encode_query() do
-      "" -> share_base
+    case config_query(config) do
+      nil -> share_base
       query -> "#{share_base}?#{query}"
     end
   end
@@ -178,11 +186,12 @@ defmodule FlintUIDocsWeb.ShellLive do
     end
   end
 
-  defp icon_alias(key), do: FlintUI.Icons.icon_name(key)
-
   @impl true
   def render(assigns) do
     config = assigns.config
+    sidebar? = config.rails in ~w(sidebar both)
+    mini? = config.collapse_mode == "mini"
+    start? = config.sidebar_position == "start"
 
     assigns =
       assigns
@@ -192,105 +201,15 @@ defmodule FlintUIDocsWeb.ShellLive do
       |> assign(:theme_props, ShellPlayground.theme_props(config))
       |> assign(:share_url, share_url(config, assigns.share_base))
       |> assign(:active_preset, active_preset(config))
+      |> assign(:show_drawer_toggle_start, sidebar? and start?)
+      |> assign(:show_drawer_toggle_end, sidebar? and not start?)
+      |> assign(:show_mini_toggle_start, sidebar? and mini? and start?)
+      |> assign(:show_mini_toggle_end, sidebar? and mini? and not start?)
 
     ~H"""
-    <script :type={Phoenix.LiveView.ColocatedHook} name=".ShellPlayground">
-      export default {
-        mounted() {
-          this.controller = new AbortController()
-          const root = document.documentElement
-          this.previousInline = root.style.cssText
-
-          const defaults = this.themeData().defaults
-          const storedAttr = (key, fallback) => {
-            const stored = localStorage.getItem(key)
-            return stored && stored !== fallback ? stored : null
-          }
-          this.previousAttrs = [
-            ["data-theme", storedAttr("phx:preset", defaults.theme)],
-            ["data-color-scheme", storedAttr("phx:scheme", defaults.scheme)],
-            ["data-palette", storedAttr("phx:palette", defaults.palette)],
-            ["data-icon-set", storedAttr("phx:icon-set", defaults.icon_set)],
-          ]
-          this.applyTheme()
-
-          window.addEventListener(
-            "keydown",
-            (event) => {
-              const target = event.target
-              if (
-                target instanceof HTMLElement &&
-                (target.isContentEditable ||
-                  ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
-              ) {
-                return
-              }
-
-              if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.repeat) {
-                return
-              }
-
-              const key = event.key.toLowerCase()
-
-              if (key === "d") {
-                event.preventDefault()
-                const current =
-                  document.querySelector("#shell-playground")?.getAttribute("data-color-scheme") ||
-                  "system"
-                const resolved =
-                  current === "system"
-                    ? window.matchMedia("(prefers-color-scheme: dark)").matches
-                      ? "dark"
-                      : "light"
-                    : current
-                this.pushEvent("shell_setting", {
-                  id: "shell-scheme",
-                  value: resolved === "dark" ? "light" : "dark",
-                })
-              } else if (key === "s") {
-                event.preventDefault()
-                document.querySelector("#shell-settings-trigger")?.click()
-              }
-            },
-            { signal: this.controller.signal },
-          )
-        },
-        updated() {
-          this.applyTheme()
-        },
-        destroyed() {
-          this.controller.abort()
-          const root = document.documentElement
-          root.style.cssText = this.previousInline
-          for (const [attr, value] of this.previousAttrs) {
-            if (value === null) {
-              root.removeAttribute(attr)
-            } else {
-              root.setAttribute(attr, value)
-            }
-          }
-        },
-        applyTheme() {
-          const theme = this.el.getAttribute("data-playground-theme") || "default"
-          if (theme === this.appliedTheme) return
-          this.appliedTheme = theme
-          const data = this.themeData()
-          const settings = { ...(data.themePresets[theme] || data.themePresets.default) }
-          // The playground scopes its own scheme control to its root element,
-          // so leave the page's scheme and icon set untouched.
-          const root = document.documentElement
-          settings.scheme = root.getAttribute("data-color-scheme") || settings.scheme
-          settings.icon_set = root.getAttribute("data-icon-set") || settings.icon_set
-          window.dispatchEvent(new CustomEvent("phx:preview-theme", { detail: settings }))
-        },
-        themeData() {
-          return JSON.parse(document.getElementById("flint-theme-data").textContent)
-        },
-      }
-    </script>
     <div
       id="shell-playground"
-      phx-hook=".ShellPlayground"
+      phx-hook="ShellPlayground"
       class="fl-flex fl-flex-col fl-h-dvh"
       data-playground-theme={if @config.theme == "default", do: nil, else: @config.theme}
       data-color-scheme={@config.scheme}
@@ -367,15 +286,12 @@ defmodule FlintUIDocsWeb.ShellLive do
               >
                 <:brand>
                   <.drawer_toggle
-                    :if={@props.slots.sidebar? and @config.sidebar_position == "start"}
+                    :if={@show_drawer_toggle_start}
                     theme_props={@theme_props}
                     toggle_class={@props.toggle_class}
                   />
                   <.mini_toggle
-                    :if={
-                      @props.slots.sidebar? and @config.collapse_mode == "mini" and
-                        @config.sidebar_position == "start"
-                    }
+                    :if={@show_mini_toggle_start}
                     theme_props={@theme_props}
                   />
                   <%!-- The brand hides when the sidebar collapses: the shell
@@ -398,15 +314,12 @@ defmodule FlintUIDocsWeb.ShellLive do
                     Share
                   </.button>
                   <.drawer_toggle
-                    :if={@props.slots.sidebar? and @config.sidebar_position == "end"}
+                    :if={@show_drawer_toggle_end}
                     theme_props={@theme_props}
                     toggle_class={@props.toggle_class}
                   />
                   <.mini_toggle
-                    :if={
-                      @props.slots.sidebar? and @config.collapse_mode == "mini" and
-                        @config.sidebar_position == "end"
-                    }
+                    :if={@show_mini_toggle_end}
                     theme_props={@theme_props}
                   />
                 </:actions>
@@ -422,14 +335,19 @@ defmodule FlintUIDocsWeb.ShellLive do
             </:sidebar_header>
 
             <:sidebar :if={@props.slots.sidebar?}>
-              <.navlist label={@demo.nav_label}>
+              <.navlist
+                label={@demo.nav_label}
+                size={@props.navlist.size}
+                rail={@props.navlist.rail}
+                icon_only={@props.navlist.icon_only}
+              >
                 <.navlist_item
                   :for={item <- @demo.nav_items}
                   active={item.active}
+                  icon={item.icon}
                   aria-label={item.label}
                 >
-                  <.icon name={item.icon} />
-                  <span class="data-sidebar-collapsed:fl-hidden">{item.label}</span>
+                  {item.label}
                 </.navlist_item>
               </.navlist>
             </:sidebar>
@@ -512,7 +430,7 @@ defmodule FlintUIDocsWeb.ShellLive do
           <.button
             id="shell-back-to-docs"
             navigate={~p"/"}
-            icon={icon_alias(:arrow_left)}
+            icon={FlintUI.Icons.icon_name(:arrow_left)}
             variant="ghost"
             size="sm"
           >
@@ -528,7 +446,7 @@ defmodule FlintUIDocsWeb.ShellLive do
           </.button>
           <.button
             id="shell-settings-trigger"
-            icon={icon_alias(:menu)}
+            icon={FlintUI.Icons.icon_name(:menu)}
             aria-label="Open settings"
             variant="solid"
             size="sm"
@@ -539,449 +457,515 @@ defmodule FlintUIDocsWeb.ShellLive do
         </.group>
       </div>
 
-      <.drawer
-        id="shell-settings"
-        side="end"
-        size="md"
-        drag="none"
-        close_label="Close Settings"
-      >
-        <:title>Shell Playground Settings</:title>
-        <:description>Compose the preview shell from attributes.</:description>
+      <.settings_panel
+        config={@config}
+        opts={@opts}
+        preset_options={@preset_options}
+        active_preset={@active_preset}
+        region_layout_options={@region_layout_options}
+      />
 
-        <div class="fl-flex fl-flex-col fl-gap-xl">
-          <% header_on = @config.header != "off" %>
-          <% sidebar_on = @config.rails in ~w(sidebar both) %>
-          <% aside_on = @config.rails in ~w(aside both) %>
-          <% footer_on = @config.footer != "off" %>
+      <.code_modal share_url={@share_url} snippet={@snippet} snippet_flavor={@snippet_flavor} />
+    </div>
+    """
+  end
 
-          <div class="fl-flex fl-flex-col fl-gap-lg">
-            <.setting_section_title title="Settings" />
+  attr :config, :map, required: true
+  attr :opts, :map, required: true
+  attr :preset_options, :list, required: true
+  attr :active_preset, :string, required: true
+  attr :region_layout_options, :list, required: true
 
-            <.setting_row field="shell-preset" label="Preset" label_for="shell-preset-combobox">
-              <.select
-                id="shell-preset"
-                name="preset"
-                aria-label="Layout preset"
-                size="sm"
-                value={@active_preset}
-                options={@preset_options}
-                on_change="shell_preset"
-              />
-            </.setting_row>
+  # The settings drawer: all playground controls grouped by region. Extracted
+  # from the render function — the drawer is self-contained and takes only
+  # config-derived assigns.
+  defp settings_panel(assigns) do
+    ~H"""
+    <.drawer
+      id="shell-settings"
+      side="end"
+      size="md"
+      drag="none"
+      close_label="Close Settings"
+    >
+      <:title>Shell Playground Settings</:title>
+      <:description>Compose the preview shell from attributes.</:description>
 
-            <.setting_row field="shell-theme" label="Theme" label_for="shell-theme-combobox">
-              <.select
-                id="shell-theme"
-                name="theme"
-                aria-label="Theme"
-                size="sm"
-                value={@config.theme}
-                options={@opts.theme}
-                on_change="shell_setting"
-              />
-            </.setting_row>
+      <div class="fl-flex fl-flex-col fl-gap-xl">
+        <% header_on = @config.header != "off" %>
+        <% sidebar_on = @config.rails in ~w(sidebar both) %>
+        <% aside_on = @config.rails in ~w(aside both) %>
+        <% footer_on = @config.footer != "off" %>
 
-            <.setting_row field="shell-scheme" label="Scheme" label_for="shell-scheme-combobox">
-              <.select
-                id="shell-scheme"
-                name="scheme"
-                aria-label="Color scheme"
-                size="sm"
-                value={@config.scheme}
-                options={@opts.scheme}
-                on_change="shell_setting"
-              />
-            </.setting_row>
+        <div class="fl-flex fl-flex-col fl-gap-lg">
+          <.setting_section_title title="Settings" />
 
-            <.setting_row field="shell-surface" label="Background" label_for="shell-surface-combobox">
-              <.select
-                id="shell-surface"
-                name="surface"
-                aria-label="Shell surface"
-                size="sm"
-                value={@config.surface}
-                options={@opts.surface}
-                on_change="shell_setting"
-              />
-            </.setting_row>
-
-            <.setting_switch
-              field="shell-dividers"
-              label="Dividers"
-              name="dividers"
-              checked={@config.dividers == "true"}
+          <.setting_row field="shell-preset" label="Preset" label_for="shell-preset-combobox">
+            <.select
+              id="shell-preset"
+              name="preset"
+              aria-label="Layout preset"
+              size="sm"
+              value={@active_preset}
+              options={@preset_options}
+              on_change="shell_preset"
             />
+          </.setting_row>
 
-            <.setting_switch
-              field="shell-outline"
-              label="Outline"
-              name="outline"
-              checked={@config.outline == "true"}
+          <.setting_row field="shell-theme" label="Theme" label_for="shell-theme-combobox">
+            <.select
+              id="shell-theme"
+              name="theme"
+              aria-label="Theme"
+              size="sm"
+              value={@config.theme}
+              options={@opts.theme}
+              on_change="shell_setting"
             />
-          </div>
+          </.setting_row>
 
-          <.separator bleed />
-
-          <div class="fl-flex fl-flex-col fl-gap-lg">
-            <.setting_section_title title="Layout" />
-
-            <.setting_radio
-              field="shell-layout"
-              label="Layout"
-              name="layout"
-              value={@config.layout}
-              options={@opts.layout}
+          <.setting_row field="shell-scheme" label="Scheme" label_for="shell-scheme-combobox">
+            <.select
+              id="shell-scheme"
+              name="scheme"
+              aria-label="Color scheme"
+              size="sm"
+              value={@config.scheme}
+              options={@opts.scheme}
+              on_change="shell_setting"
             />
+          </.setting_row>
 
-            <.setting_row field="shell-measure" label="Measure" label_for="shell-measure-combobox">
-              <.select
-                id="shell-measure"
-                name="measure"
-                aria-label="Measure"
-                size="sm"
-                value={@config.measure}
-                options={@opts.measure}
-                on_change="shell_setting"
-              />
-            </.setting_row>
-
-            <.setting_row field="shell-gap" label="Gap" label_for="shell-gap-combobox">
-              <.select
-                id="shell-gap"
-                name="gap"
-                aria-label="Gap"
-                size="sm"
-                value={@config.gap}
-                options={@opts.gap}
-                on_change="shell_setting"
-              />
-            </.setting_row>
-
-            <.setting_switch
-              field="shell-banner"
-              label="Banner"
-              name="banner"
-              checked={@config.banner == "true"}
+          <.setting_row field="shell-surface" label="Background" label_for="shell-surface-combobox">
+            <.select
+              id="shell-surface"
+              name="surface"
+              aria-label="Shell surface"
+              size="sm"
+              value={@config.surface}
+              options={@opts.surface}
+              on_change="shell_setting"
             />
-          </div>
+          </.setting_row>
 
-          <.separator bleed />
+          <.setting_switch
+            field="shell-dividers"
+            label="Dividers"
+            name="dividers"
+            checked={@config.dividers == "true"}
+          />
 
-          <div class="fl-flex fl-flex-col fl-gap-lg">
-            <.setting_section_title
-              title="Header"
-              switch_id="shell-section-header"
-              switch_name="section_header"
-              checked={header_on}
+          <.setting_switch
+            field="shell-outline"
+            label="Outline"
+            name="outline"
+            checked={@config.outline == "true"}
+          />
+        </div>
+
+        <.separator bleed />
+
+        <div class="fl-flex fl-flex-col fl-gap-lg">
+          <.setting_section_title title="Layout" />
+
+          <.setting_radio
+            field="shell-layout"
+            label="Layout"
+            name="layout"
+            value={@config.layout}
+            options={@opts.layout}
+          />
+
+          <.setting_row field="shell-measure" label="Measure" label_for="shell-measure-combobox">
+            <.select
+              id="shell-measure"
+              name="measure"
+              aria-label="Measure"
+              size="sm"
+              value={@config.measure}
+              options={@opts.measure}
+              on_change="shell_setting"
             />
+          </.setting_row>
 
-            <.setting_radio
-              field="shell-header"
-              label="Layout"
-              name="header"
-              value={if(header_on, do: @config.header, else: "internal")}
-              options={@region_layout_options}
-              aria_label="Header layout"
+          <.setting_row field="shell-gap" label="Gap" label_for="shell-gap-combobox">
+            <.select
+              id="shell-gap"
+              name="gap"
+              aria-label="Gap"
+              size="sm"
+              value={@config.gap}
+              options={@opts.gap}
+              on_change="shell_setting"
+            />
+          </.setting_row>
+
+          <.setting_switch
+            field="shell-banner"
+            label="Banner"
+            name="banner"
+            checked={@config.banner == "true"}
+          />
+        </div>
+
+        <.separator bleed />
+
+        <div class="fl-flex fl-flex-col fl-gap-lg">
+          <.setting_section_title
+            title="Header"
+            switch_id="shell-section-header"
+            switch_name="section_header"
+            checked={header_on}
+          />
+
+          <.setting_radio
+            field="shell-header"
+            label="Layout"
+            name="header"
+            value={if(header_on, do: @config.header, else: "internal")}
+            options={@region_layout_options}
+            aria_label="Header layout"
+            disabled={!header_on}
+          />
+
+          <.setting_row
+            field="shell-header-surface"
+            label="Surface"
+            label_for="shell-header-surface-combobox"
+          >
+            <.select
+              id="shell-header-surface"
+              name="header_surface"
+              aria-label="Header surface"
+              size="sm"
+              value={@config.header_surface}
+              options={@opts.header_surface}
+              on_change="shell_setting"
               disabled={!header_on}
             />
+          </.setting_row>
 
-            <.setting_row
-              field="shell-header-surface"
-              label="Surface"
-              label_for="shell-header-surface-combobox"
-            >
-              <.select
-                id="shell-header-surface"
-                name="header_surface"
-                aria-label="Header surface"
-                size="sm"
-                value={@config.header_surface}
-                options={@opts.header_surface}
-                on_change="shell_setting"
-                disabled={!header_on}
-              />
-            </.setting_row>
+          <.setting_switch
+            field="shell-sticky-header"
+            label="Sticky"
+            name="sticky_header"
+            checked={@config.sticky_header == "true"}
+            disabled={!header_on}
+          />
 
-            <.setting_switch
-              field="shell-sticky-header"
-              label="Sticky"
-              name="sticky_header"
-              checked={@config.sticky_header == "true"}
-              disabled={!header_on}
-            />
+          <.setting_switch
+            field="shell-split-bar"
+            label="Split Bar"
+            name="split_bar"
+            checked={@config.split_bar == "true"}
+            disabled={!header_on or @config.header != "internal" or !sidebar_on}
+          />
+        </div>
 
-            <.setting_switch
-              field="shell-split-bar"
-              label="Split Bar"
-              name="split_bar"
-              checked={@config.split_bar == "true"}
-              disabled={!header_on or @config.header != "internal" or !sidebar_on}
-            />
-          </div>
+        <.separator bleed />
 
-          <.separator bleed />
+        <div class="fl-flex fl-flex-col fl-gap-lg">
+          <.setting_section_title
+            title="Sidebar"
+            switch_id="shell-section-sidebar"
+            switch_name="section_sidebar"
+            checked={sidebar_on}
+          />
 
-          <div class="fl-flex fl-flex-col fl-gap-lg">
-            <.setting_section_title
-              title="Sidebar"
-              switch_id="shell-section-sidebar"
-              switch_name="section_sidebar"
-              checked={sidebar_on}
-            />
+          <.setting_radio
+            field="shell-sidebar-position"
+            label="Position"
+            name="sidebar_position"
+            value={@config.sidebar_position}
+            options={@opts.sidebar_position}
+            disabled={!sidebar_on}
+          />
 
-            <.setting_radio
-              field="shell-sidebar-position"
-              label="Position"
-              name="sidebar_position"
-              value={@config.sidebar_position}
-              options={@opts.sidebar_position}
+          <.setting_radio
+            field="shell-collapse-mode"
+            label="Mode"
+            name="collapse_mode"
+            value={@config.collapse_mode}
+            options={@opts.collapse_mode}
+            aria_label="Sidebar collapse mode"
+            disabled={!sidebar_on or @config.collapse == "never"}
+          />
+
+          <.setting_row
+            field="shell-sidebar-size"
+            label="Size"
+            label_for="shell-sidebar-size-combobox"
+          >
+            <.select
+              id="shell-sidebar-size"
+              name="sidebar_size"
+              aria-label="Sidebar size"
+              size="sm"
+              value={@config.sidebar_size}
+              options={@opts.sidebar_size}
+              on_change="shell_setting"
               disabled={!sidebar_on}
             />
+          </.setting_row>
 
-            <.setting_radio
-              field="shell-collapse-mode"
-              label="Mode"
-              name="collapse_mode"
-              value={@config.collapse_mode}
-              options={@opts.collapse_mode}
-              aria_label="Sidebar collapse mode"
-              disabled={!sidebar_on or @config.collapse == "never"}
-            />
-
-            <.setting_row
-              field="shell-sidebar-size"
-              label="Size"
-              label_for="shell-sidebar-size-combobox"
-            >
-              <.select
-                id="shell-sidebar-size"
-                name="sidebar_size"
-                aria-label="Sidebar size"
-                size="sm"
-                value={@config.sidebar_size}
-                options={@opts.sidebar_size}
-                on_change="shell_setting"
-                disabled={!sidebar_on}
-              />
-            </.setting_row>
-
-            <.setting_row
-              field="shell-sidebar-surface"
-              label="Surface"
-              label_for="shell-sidebar-surface-combobox"
-            >
-              <.select
-                id="shell-sidebar-surface"
-                name="sidebar_surface"
-                aria-label="Sidebar surface"
-                size="sm"
-                value={@config.sidebar_surface}
-                options={@opts.sidebar_surface}
-                on_change="shell_setting"
-                disabled={!sidebar_on}
-              />
-            </.setting_row>
-
-            <.setting_row field="shell-collapse" label="Collapse" label_for="shell-collapse-combobox">
-              <.select
-                id="shell-collapse"
-                name="collapse"
-                aria-label="Collapse breakpoint"
-                size="sm"
-                value={@config.collapse}
-                options={@opts.collapse}
-                on_change="shell_setting"
-                disabled={!sidebar_on}
-              />
-            </.setting_row>
-
-            <.setting_switch
-              field="shell-sidebar-resizable"
-              label="Resize"
-              name="sidebar_resizable"
-              checked={@config.sidebar_resizable == "true"}
+          <.setting_row
+            field="shell-sidebar-surface"
+            label="Surface"
+            label_for="shell-sidebar-surface-combobox"
+          >
+            <.select
+              id="shell-sidebar-surface"
+              name="sidebar_surface"
+              aria-label="Sidebar surface"
+              size="sm"
+              value={@config.sidebar_surface}
+              options={@opts.sidebar_surface}
+              on_change="shell_setting"
               disabled={!sidebar_on}
             />
-          </div>
+          </.setting_row>
 
-          <.separator bleed />
-
-          <div class="fl-flex fl-flex-col fl-gap-lg">
-            <.setting_section_title
-              title="Aside"
-              switch_id="shell-section-aside"
-              switch_name="section_aside"
-              checked={aside_on}
+          <.setting_row field="shell-collapse" label="Collapse" label_for="shell-collapse-combobox">
+            <.select
+              id="shell-collapse"
+              name="collapse"
+              aria-label="Collapse breakpoint"
+              size="sm"
+              value={@config.collapse}
+              options={@opts.collapse}
+              on_change="shell_setting"
+              disabled={!sidebar_on}
             />
+          </.setting_row>
 
-            <.setting_row field="shell-aside-size" label="Size" label_for="shell-aside-size-combobox">
-              <.select
-                id="shell-aside-size"
-                name="aside_size"
-                aria-label="Aside size"
-                size="sm"
-                value={@config.aside_size}
-                options={@opts.aside_size}
-                on_change="shell_setting"
-                disabled={!aside_on}
-              />
-            </.setting_row>
+          <.setting_row
+            field="shell-navlist-size"
+            label="Nav Size"
+            label_for="shell-navlist-size-combobox"
+          >
+            <.select
+              id="shell-navlist-size"
+              name="navlist_size"
+              aria-label="Navlist row size"
+              size="sm"
+              value={@config.navlist_size}
+              options={@opts.navlist_size}
+              on_change="shell_setting"
+              disabled={!sidebar_on}
+            />
+          </.setting_row>
 
-            <.setting_row
-              field="shell-aside-surface"
-              label="Surface"
-              label_for="shell-aside-surface-combobox"
-            >
-              <.select
-                id="shell-aside-surface"
-                name="aside_surface"
-                aria-label="Aside surface"
-                size="sm"
-                value={@config.aside_surface}
-                options={@opts.aside_surface}
-                on_change="shell_setting"
-                disabled={!aside_on}
-              />
-            </.setting_row>
+          <.setting_switch
+            field="shell-sidebar-resizable"
+            label="Resize"
+            name="sidebar_resizable"
+            checked={@config.sidebar_resizable == "true"}
+            disabled={!sidebar_on}
+          />
 
-            <.setting_switch
-              field="shell-aside-resizable"
-              label="Resize"
-              name="aside_resizable"
-              checked={@config.aside_resizable == "true"}
+          <.setting_switch
+            field="shell-navlist-rail"
+            label="Nav Rail"
+            name="navlist_rail"
+            checked={@config.navlist_rail == "true"}
+            disabled={!sidebar_on}
+          />
+
+          <.setting_switch
+            field="shell-navlist-icon-only"
+            label="Icon Only"
+            name="navlist_icon_only"
+            checked={@config.navlist_icon_only == "true"}
+            disabled={!sidebar_on}
+          />
+        </div>
+
+        <.separator bleed />
+
+        <div class="fl-flex fl-flex-col fl-gap-lg">
+          <.setting_section_title
+            title="Aside"
+            switch_id="shell-section-aside"
+            switch_name="section_aside"
+            checked={aside_on}
+          />
+
+          <.setting_row field="shell-aside-size" label="Size" label_for="shell-aside-size-combobox">
+            <.select
+              id="shell-aside-size"
+              name="aside_size"
+              aria-label="Aside size"
+              size="sm"
+              value={@config.aside_size}
+              options={@opts.aside_size}
+              on_change="shell_setting"
               disabled={!aside_on}
             />
-          </div>
+          </.setting_row>
 
-          <.separator bleed />
-
-          <div class="fl-flex fl-flex-col fl-gap-lg">
-            <.setting_section_title
-              title="Footer"
-              switch_id="shell-section-footer"
-              switch_name="section_footer"
-              checked={footer_on}
+          <.setting_row
+            field="shell-aside-surface"
+            label="Surface"
+            label_for="shell-aside-surface-combobox"
+          >
+            <.select
+              id="shell-aside-surface"
+              name="aside_surface"
+              aria-label="Aside surface"
+              size="sm"
+              value={@config.aside_surface}
+              options={@opts.aside_surface}
+              on_change="shell_setting"
+              disabled={!aside_on}
             />
+          </.setting_row>
 
-            <.setting_radio
-              field="shell-footer"
-              label="Layout"
-              name="footer"
-              value={if(footer_on, do: @config.footer, else: "internal")}
-              options={@region_layout_options}
-              aria_label="Footer layout"
+          <.setting_switch
+            field="shell-aside-resizable"
+            label="Resize"
+            name="aside_resizable"
+            checked={@config.aside_resizable == "true"}
+            disabled={!aside_on}
+          />
+        </div>
+
+        <.separator bleed />
+
+        <div class="fl-flex fl-flex-col fl-gap-lg">
+          <.setting_section_title
+            title="Footer"
+            switch_id="shell-section-footer"
+            switch_name="section_footer"
+            checked={footer_on}
+          />
+
+          <.setting_radio
+            field="shell-footer"
+            label="Layout"
+            name="footer"
+            value={if(footer_on, do: @config.footer, else: "internal")}
+            options={@region_layout_options}
+            aria_label="Footer layout"
+            disabled={!footer_on}
+          />
+
+          <.setting_row
+            field="shell-footer-surface"
+            label="Surface"
+            label_for="shell-footer-surface-combobox"
+          >
+            <.select
+              id="shell-footer-surface"
+              name="footer_surface"
+              aria-label="Footer surface"
+              size="sm"
+              value={@config.footer_surface}
+              options={@opts.footer_surface}
+              on_change="shell_setting"
               disabled={!footer_on}
             />
-
-            <.setting_row
-              field="shell-footer-surface"
-              label="Surface"
-              label_for="shell-footer-surface-combobox"
-            >
-              <.select
-                id="shell-footer-surface"
-                name="footer_surface"
-                aria-label="Footer surface"
-                size="sm"
-                value={@config.footer_surface}
-                options={@opts.footer_surface}
-                on_change="shell_setting"
-                disabled={!footer_on}
-              />
-            </.setting_row>
-          </div>
+          </.setting_row>
         </div>
+      </div>
 
-        <:footer>
-          <.button
-            id="shell-reset"
-            variant="surface"
-            size="sm"
-            phx-click="shell_reset"
-            disabled={@config == ShellPlayground.defaults()}
-          >
-            Reset
-          </.button>
-          <.button
-            variant="solid"
-            color="primary"
-            size="sm"
-            phx-click={FlintUI.Base.close_drawer("shell-settings")}
-          >
-            Done
-          </.button>
-        </:footer>
-      </.drawer>
-
-      <.modal id="shell-code-modal" size="lg">
-        <:title>View Code</:title>
-        <:description>
-          Share this URL to restore the configuration, or copy the HEEx for the current shell.
-        </:description>
-
-        <.textarea
-          id="shell-code-url"
-          name="shell_url"
-          label="Share URL"
-          value={@share_url}
-          readonly
-          autogrow
-          resize="none"
+      <:footer>
+        <.button
+          id="shell-reset"
+          variant="surface"
           size="sm"
-          class="fl-font-mono"
-        />
+          phx-click="shell_reset"
+          disabled={@config == ShellPlayground.defaults()}
+        >
+          Reset
+        </.button>
+        <.button
+          variant="solid"
+          color="primary"
+          size="sm"
+          phx-click={FlintUI.Base.close_drawer("shell-settings")}
+        >
+          Done
+        </.button>
+      </:footer>
+    </.drawer>
+    """
+  end
 
-        <div class="fl-stack fl-gap-sm fl-mt-md">
-          <div class="fl-cluster fl-justify-between fl-items-center">
-            <span id="shell-snippet-label" class="fl-text-xs fl-font-medium fl-text-toned">HEEx</span>
-            <form phx-change="snippet_flavor">
-              <.radio_group
-                id="shell-snippet-flavor"
-                name="value"
-                value={Atom.to_string(@snippet_flavor)}
-                orientation="horizontal"
-                size="sm"
-                aria-label="Snippet utility flavor"
-              >
-                <:radio value="flint" label="Flint UI" />
-                <:radio value="tailwind" label="Tailwind" />
-              </.radio_group>
-            </form>
-          </div>
-          <.scroll_area
-            id="shell-snippet-scroll"
-            orientation="both"
-            fade
-            class="fl-rounded-md fl-border fl-border-default fl-bg-subtle"
-            style="block-size: 20rem"
-          >
-            <pre
-              id="shell-snippet"
-              aria-labelledby="shell-snippet-label"
-              class="fl-text-xs fl-font-mono fl-p-md"
-            >{@snippet}</pre>
-          </.scroll_area>
+  attr :share_url, :string, required: true
+  attr :snippet, :string, required: true
+  attr :snippet_flavor, :atom, required: true
+
+  # The "View Code" modal: share URL, HEEx snippet with flavor switcher, and
+  # copy buttons. Extracted from the render function to keep it surveyable.
+  defp code_modal(assigns) do
+    ~H"""
+    <.modal id="shell-code-modal" size="lg">
+      <:title>View Code</:title>
+      <:description>
+        Share this URL to restore the configuration, or copy the HEEx for the current shell.
+      </:description>
+
+      <.textarea
+        id="shell-code-url"
+        name="shell_url"
+        label="Share URL"
+        value={@share_url}
+        readonly
+        autogrow
+        resize="none"
+        size="sm"
+        class="fl-font-mono"
+      />
+
+      <div class="fl-stack fl-gap-sm fl-mt-md">
+        <div class="fl-cluster fl-justify-between fl-items-center">
+          <span id="shell-snippet-label" class="fl-text-xs fl-font-medium fl-text-toned">HEEx</span>
+          <form phx-change="snippet_flavor">
+            <.radio_group
+              id="shell-snippet-flavor"
+              name="value"
+              value={Atom.to_string(@snippet_flavor)}
+              orientation="horizontal"
+              size="sm"
+              aria-label="Snippet utility flavor"
+            >
+              <:radio value="flint" label="Flint UI" />
+              <:radio value="tailwind" label="Tailwind" />
+            </.radio_group>
+          </form>
         </div>
+        <.scroll_area
+          id="shell-snippet-scroll"
+          orientation="both"
+          fade
+          class="fl-rounded-md fl-border fl-border-default fl-bg-subtle"
+          style="block-size: 20rem"
+        >
+          <pre
+            id="shell-snippet"
+            aria-labelledby="shell-snippet-label"
+            class="fl-text-xs fl-font-mono fl-p-md"
+          >{@snippet}</pre>
+        </.scroll_area>
+      </div>
 
-        <:footer>
-          <.copy_button
-            id="shell-copy-url"
-            value={@share_url}
-            text="Copy URL"
-            variant="surface"
-          />
-          <.copy_button
-            id="shell-copy-snippet"
-            from="shell-snippet"
-            text="Copy HEEx"
-            variant="solid"
-            color="primary"
-            success_color="success"
-          />
-        </:footer>
-      </.modal>
-    </div>
+      <:footer>
+        <.copy_button
+          id="shell-copy-url"
+          value={@share_url}
+          text="Copy URL"
+          variant="surface"
+        />
+        <.copy_button
+          id="shell-copy-snippet"
+          from="shell-snippet"
+          text="Copy HEEx"
+          variant="solid"
+          color="primary"
+          success_color="success"
+        />
+      </:footer>
+    </.modal>
     """
   end
 
@@ -1077,21 +1061,24 @@ defmodule FlintUIDocsWeb.ShellLive do
 
   # The mobile drawer toggle follows the sidebar position: the header's
   # leading side for a start sidebar, its trailing side for an end sidebar.
+  # Uses the animated menu_mark, which morphs into a close icon when the
+  # drawer hook sets aria-expanded="true" on this button.
   attr :theme_props, :map, required: true
   attr :toggle_class, :string, required: true
 
   defp drawer_toggle(assigns) do
     ~H"""
     <.button
-      icon={icon_alias(:menu)}
-      aria-label="Open navigation"
       square
       size="sm"
       variant="ghost"
       depth={@theme_props.button_depth}
       class={@toggle_class}
+      aria-label="Open navigation"
       data-drawer-toggle="playground-shell-sidebar"
-    />
+    >
+      <.menu_mark class="fl-text-muted" />
+    </.button>
     """
   end
 
@@ -1113,10 +1100,10 @@ defmodule FlintUIDocsWeb.ShellLive do
       depth={@theme_props.button_depth}
       phx-click={FlintUI.Base.toggle_shell_sidebar("playground-shell")}
       data-shell-mini-toggle
-      data-icon-collapsed={icon_alias(:panel_open)}
-      data-icon-expanded={icon_alias(:panel_close)}
+      data-icon-collapsed={FlintUI.Icons.icon_name(:panel_open)}
+      data-icon-expanded={FlintUI.Icons.icon_name(:panel_close)}
     >
-      <.icon name={icon_alias(:panel_close)} data-shell-mini-icon />
+      <.icon name={FlintUI.Icons.icon_name(:panel_close)} data-shell-mini-icon />
     </.button>
     """
   end

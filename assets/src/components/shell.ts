@@ -31,19 +31,17 @@ const BREAKPOINTS: Record<string, string> = {
   "2xl": "95.999rem",
 };
 
-const DRAG_VAR: Record<Rail, string> = {
-  sidebar: "--_fl-shell-sidebar-drag-size",
-  aside: "--_fl-shell-aside-drag-size",
-};
-
-const MIN_VAR: Record<Rail, string> = {
-  sidebar: "--fl-shell-sidebar-resize-min",
-  aside: "--fl-shell-aside-resize-min",
-};
-
-const MAX_VAR: Record<Rail, string> = {
-  sidebar: "--fl-shell-sidebar-resize-max",
-  aside: "--fl-shell-aside-resize-max",
+const RAIL_VARS: Record<Rail, { drag: string; min: string; max: string }> = {
+  sidebar: {
+    drag: "--_fl-shell-sidebar-drag-size",
+    min: "--fl-shell-sidebar-resize-min",
+    max: "--fl-shell-sidebar-resize-max",
+  },
+  aside: {
+    drag: "--_fl-shell-aside-drag-size",
+    min: "--fl-shell-aside-resize-min",
+    max: "--fl-shell-aside-resize-max",
+  },
 };
 
 /**
@@ -168,7 +166,7 @@ export class Shell extends FlintHook {
       const next = this.declarativeSize(rail);
       if (next === this.declarativeSizes[rail]) continue;
       this.declarativeSizes[rail] = next;
-      this.clearOwnedStyle(this.el, DRAG_VAR[rail]);
+      this.clearOwnedStyle(this.el, RAIL_VARS[rail].drag);
       const handle = this.handleElement(rail);
       if (handle) this.syncAria(handle, rail);
     }
@@ -203,8 +201,8 @@ export class Shell extends FlintHook {
 
   private limits(rail: Rail): { min: number; max: number } {
     return {
-      min: this.resolveLength(MIN_VAR[rail], 0),
-      max: this.resolveLength(MAX_VAR[rail], Number.POSITIVE_INFINITY),
+      min: this.resolveLength(RAIL_VARS[rail].min, 0),
+      max: this.resolveLength(RAIL_VARS[rail].max, Number.POSITIVE_INFINITY),
     };
   }
 
@@ -223,7 +221,7 @@ export class Shell extends FlintHook {
 
   private applySize(rail: Rail, size: number): void {
     const rounded = Math.round(size);
-    this.setOwnedStyle(this.el, DRAG_VAR[rail], `${rounded}px`);
+    this.setOwnedStyle(this.el, RAIL_VARS[rail].drag, `${rounded}px`);
     this.handleElement(rail)?.setAttribute("aria-valuenow", String(rounded));
   }
 
@@ -307,7 +305,7 @@ export class Shell extends FlintHook {
 
   /** Clears the dragged width so the declarative size applies again. */
   private resetSize(rail: Rail, notify: boolean): CommandResult {
-    this.clearOwnedStyle(this.el, DRAG_VAR[rail]);
+    this.clearOwnedStyle(this.el, RAIL_VARS[rail].drag);
     const railEl = this.railElement(rail);
     const size = railEl ? railEl.getBoundingClientRect().width : 0;
     const handle = this.handleElement(rail);
