@@ -89,7 +89,7 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
     end
   end
 
-  describe "rails checkbox group" do
+  describe "rails selection" do
     test "rails_selection maps each config state to the checked values" do
       assert ShellPlayground.rails_selection(%{rails: "none"}) == []
       assert ShellPlayground.rails_selection(%{rails: "sidebar"}) == ["sidebar"]
@@ -111,6 +111,30 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
         assert ShellPlayground.rails_from_selection(selection) == rails
         assert ShellPlayground.rails_from_selection(["" | selection]) == rails
       end
+    end
+
+    test "set_rail toggles one rail and keeps the other" do
+      assert ShellPlayground.set_rail("none", :sidebar, true) == "sidebar"
+      assert ShellPlayground.set_rail("none", :aside, true) == "aside"
+      assert ShellPlayground.set_rail("sidebar", :aside, true) == "both"
+      assert ShellPlayground.set_rail("aside", :sidebar, true) == "both"
+      assert ShellPlayground.set_rail("both", :sidebar, false) == "aside"
+      assert ShellPlayground.set_rail("both", :aside, false) == "sidebar"
+      assert ShellPlayground.set_rail("sidebar", :sidebar, false) == "none"
+      assert ShellPlayground.set_rail("aside", :aside, false) == "none"
+
+      # Re-applying the current state is stable.
+      assert ShellPlayground.set_rail("both", :sidebar, true) == "both"
+      assert ShellPlayground.set_rail("none", :aside, false) == "none"
+    end
+  end
+
+  describe "region_layout_options/0" do
+    test "carries the two spawned layouts, internal first, without the off state" do
+      assert ShellPlayground.region_layout_options() == [
+               %{value: "internal", label: "Internal"},
+               %{value: "external", label: "External"}
+             ]
     end
   end
 

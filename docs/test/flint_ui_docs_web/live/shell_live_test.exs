@@ -6,35 +6,29 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
   alias FlintUIDocs.ShellPlayground
 
   # Choice fields render as native radio groups and push through their form, so
-  # `_target` arrives as the keyspace list `[field]`. The sticky checkbox does
-  # the same through its own form. Rails is a checkbox group that submits its
-  # checked values as a list. Dividers and outline are switches. The rest are
-  # selects with hook payloads.
-  @radio_fields ~w(layout sidebar_position header footer banner)
-  @switch_fields ~w(dividers outline sidebar_resizable aside_resizable sidebar_collapsed)
+  # `_target` arrives as the keyspace list `[field]`. Switches do the same
+  # through their own forms. The rest are selects with hook payloads. Region
+  # section switches push through the dedicated `shell_section` event.
+  @radio_fields ~w(layout sidebar_position header footer)
+  @switch_fields ~w(dividers outline sidebar_resizable aside_resizable sidebar_collapsed sticky_header banner)
 
   defp set_setting(view, id, value) do
     render_hook(view, "shell_setting", setting_params(id, value))
     patch_params(assert_patch(view))
   end
 
+  defp set_section(view, name, enabled) do
+    render_hook(view, "shell_section", %{"_target" => [name], name => to_string(enabled)})
+    patch_params(assert_patch(view))
+  end
+
   defp setting_params(id, value) do
     field = id |> String.replace_prefix("shell-", "") |> String.replace("-", "_")
 
-    cond do
-      field == "rails" ->
-        # The group submits the checked values plus the empty entry from its
-        # hidden mirror input.
-        %{
-          "_target" => ["rails"],
-          "rails" => ["" | ShellPlayground.rails_selection(%{rails: value})]
-        }
-
-      field in @radio_fields or field in @switch_fields or field == "sticky_header" ->
-        %{"_target" => [field], field => value}
-
-      true ->
-        %{"id" => id, "value" => value}
+    if field in @radio_fields or field in @switch_fields do
+      %{"_target" => [field], field => value}
+    else
+      %{"id" => id, "value" => value}
     end
   end
 
@@ -112,30 +106,46 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     # The controls carry the default config.
     assert has_element?(view, ~s(input[name="layout"][value="page"][checked]))
     assert has_element?(view, ~s(#shell-measure input[type="hidden"][value="fluid"]))
-    # The rails checkboxes: neither rail is checked in the default config.
-    assert has_element?(view, ~s{input[name="rails[]"][value="sidebar"]:not([checked])})
-    assert has_element?(view, ~s{input[name="rails[]"][value="aside"]:not([checked])})
     assert has_element?(view, ~s(#shell-gap input[type="hidden"][value="none"]))
     assert has_element?(view, ~s(#shell-collapse input[type="hidden"][value="lg"]))
 
-    # Chrome controls carry the default config: header internal, footer off,
-    # banner off, sticky unchecked.
+    # The region section switches carry the default config: header on,
+    # sidebar, aside, and footer off.
+    assert has_element?(view, ~s(#shell-section-header[checked]))
+    refute has_element?(view, ~s(#shell-section-sidebar[checked]))
+    refute has_element?(view, ~s(#shell-section-aside[checked]))
+    refute has_element?(view, ~s(#shell-section-footer[checked]))
+
+    # Region controls carry the default config: header layout internal,
+    # footer layout internal but disabled with its section off, banner and
+    # sticky off.
     assert has_element?(view, ~s(input[name="header"][value="internal"][checked]))
-    assert has_element?(view, ~s(input[name="footer"][value="off"][checked]))
-    assert has_element?(view, ~s(input[name="banner"][value="false"][checked]))
+
+    assert has_element?(
+             view,
+             ~s(fieldset[disabled] input[name="footer"][value="internal"][checked])
+           )
+
     refute has_element?(view, ~s(#shell-sticky-header[checked]))
+    refute has_element?(view, ~s(#shell-banner[checked]))
+
+    # Sections that are off disable their controls: the sidebar selects carry
+    # the disabled hook while the header selects stay enabled.
+    assert has_element?(view, ~s(#shell-sidebar-size[data-disabled]))
+    refute has_element?(view, ~s(#shell-header-surface[data-disabled]))
 
     # Dividers and outline remain switches: the checkbox carries the on value
     # and a hidden mirror carries the off value, so the form always submits.
     assert has_element?(view, ~s([data-element="switch"] input[name="dividers"][checked]))
 
-    # `content` is set by presets, not directly editable in the drawer.
-    for field <- ShellPlayground.fields() -- [:content] do
+    # `content` is set by presets, not directly editable in the drawer, and
+    # `rails` is driven by the sidebar/aside section switches covered above.
+    for field <- ShellPlayground.fields() -- [:content, :rails] do
       name = Atom.to_string(field)
       id = "shell-#{String.replace(name, "_", "-")}"
 
       cond do
-        name in @radio_fields or name == "rails" ->
+        name in @radio_fields ->
           assert has_element?(view, "##{id}-0"), "missing control for #{field}"
 
         name in @switch_fields ->
@@ -162,7 +172,8 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     assert payload["layout"] == "app"
     assert has_element?(view, ~s(#playground-shell[data-layout="app"]))
 
-    set_setting(view, "shell-rails", "both")
+    set_section(view, "section_sidebar", true)
+    set_section(view, "section_aside", true)
     assert has_element?(view, ~s(#playground-shell[data-sidebar]))
     assert has_element?(view, ~s(#playground-shell[data-aside]))
     assert has_element?(view, ~s(#playground-shell [data-part="sidebar"]))
@@ -238,6 +249,49 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     refute_patched(view)
   end
 
+  test "the region section switches spawn and omit their regions", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/playground/shell")
+
+    # The rail switches recombine the rails value, keeping the other rail.
+    assert set_section(view, "section_sidebar", true) == %{"rails" => "sidebar"}
+    assert has_element?(view, ~s(#playground-shell[data-sidebar]))
+    refute has_element?(view, ~s(#shell-sidebar-size[data-disabled]))
+
+    assert set_section(view, "section_aside", true) == %{"rails" => "both"}
+    assert has_element?(view, ~s(#playground-shell[data-aside]))
+
+    assert set_section(view, "section_sidebar", false) == %{"rails" => "aside"}
+    refute has_element?(view, ~s(#playground-shell[data-sidebar]))
+    assert has_element?(view, ~s(#playground-shell[data-aside]))
+    assert has_element?(view, ~s(#shell-sidebar-size[data-disabled]))
+    refute has_element?(view, ~s(#shell-aside-size[data-disabled]))
+
+    assert set_section(view, "section_aside", false) == %{}
+    refute has_element?(view, ~s(#playground-shell[data-aside]))
+
+    # The footer switch spawns the footer at the internal layout, and its
+    # layout radio picks external without touching the header.
+    assert set_section(view, "section_footer", true) == %{"footer" => "internal"}
+    assert has_element?(view, ~s(#playground-shell [data-part="footer"]))
+    refute has_element?(view, ~s(fieldset[disabled] input[name="footer"]))
+
+    assert set_setting(view, "shell-footer", "external") == %{"footer" => "external"}
+    assert has_element?(view, ~s(#playground-shell[data-footer-position="full"]))
+    assert has_element?(view, ~s(input[name="header"][value="internal"][checked]))
+
+    assert set_section(view, "section_footer", false) == %{}
+    refute has_element?(view, ~s(#playground-shell [data-part="footer"]))
+
+    # The URL restores the section states on a fresh visit.
+    {:ok, view, _html} = live(conn, "/playground/shell?rails=both&header=off&footer=external")
+    refute has_element?(view, ~s(#shell-section-header[checked]))
+    assert has_element?(view, ~s(#shell-section-sidebar[checked]))
+    assert has_element?(view, ~s(#shell-section-aside[checked]))
+    assert has_element?(view, ~s(#shell-section-footer[checked]))
+    assert has_element?(view, ~s(#shell-sticky-header[disabled]))
+    refute has_element?(view, ~s(#shell-footer-surface[data-disabled]))
+  end
+
   test "the preview mini rail button syncs the config through the server callback", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/playground/shell?rails=sidebar")
 
@@ -290,7 +344,7 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     # matches their inline padding on both sides.
     refute has_element?(view, ~s(#playground-bar[style*="--fl-header-padding-inline"]))
 
-    set_setting(view, "shell-rails", "sidebar")
+    set_section(view, "section_sidebar", true)
 
     assert has_element?(view, ~s(#playground-bar[style*="--fl-header-padding-inline"])),
            "expected the bar to carry the rail inline padding"
@@ -348,10 +402,22 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
              ~s(#playground-shell [data-part="column"] > [data-part="header"])
            )
 
-    # Header off renders neither bar nor slot, and disables the sticky checkbox.
-    set_setting(view, "shell-header", "off")
+    # Header off via its section switch renders neither bar nor slot and
+    # disables the section's controls. The banner lives in the Layout
+    # section, so it stays enabled and independent of the header.
+    set_section(view, "section_header", false)
     refute has_element?(view, ~s(#playground-shell [data-part="column"] > [data-part="header"]))
+    refute has_element?(view, "#playground-bar")
     assert has_element?(view, ~s(#shell-sticky-header[disabled]))
+    refute has_element?(view, ~s(#shell-banner[disabled]))
+    assert has_element?(view, ~s(#shell-header-surface[data-disabled]))
+    assert has_element?(view, ~s(fieldset[disabled] input[name="header"]))
+
+    # The switch turns the header back on at the internal layout.
+    set_section(view, "section_header", true)
+    assert has_element?(view, ~s(#playground-shell [data-part="column"] > [data-part="header"]))
+    assert has_element?(view, ~s(input[name="header"][value="internal"][checked]))
+    refute has_element?(view, ~s(#shell-sticky-header[disabled]))
   end
 
   test "the preset select switches between Basic and Custom", %{conn: conn} do
@@ -513,7 +579,7 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     refute snippet =~ ~s(data-drawer-toggle)
 
     set_setting(view, "shell-layout", "app")
-    set_setting(view, "shell-rails", "sidebar")
+    set_section(view, "section_sidebar", true)
     set_setting(view, "shell-sidebar-position", "end")
 
     snippet = snippet_text(view)

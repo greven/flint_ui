@@ -228,21 +228,17 @@ defmodule FlintUIDocs.ShellPlayground do
   end
 
   @doc """
-  The rail values checked in the rails checkbox group for a config.
-
-  Two checkboxes cover the four `rails` states: each rail is checked when the
-  config names it alone or paired (`both`).
+  The rail values present in a config: each rail is listed when the config
+  names it alone or paired (`both`).
   """
   def rails_selection(%{rails: rails}) do
     Enum.filter(~w(sidebar aside), &(rails == &1 or rails == "both"))
   end
 
   @doc """
-  The `rails` config value for a checkbox group submission.
+  The `rails` config value for a list of rail names.
 
-  The group submits the checked values as a list, plus an empty entry from its
-  hidden mirror input. Unrecognized values map to `nil` so the caller rejects
-  them.
+  Unrecognized values map to `nil` so the caller rejects them.
   """
   def rails_from_selection(values) when is_list(values) do
     case values |> Enum.reject(&(&1 == "")) |> Enum.sort() do
@@ -252,6 +248,30 @@ defmodule FlintUIDocs.ShellPlayground do
       ["aside", "sidebar"] -> "both"
       _ -> nil
     end
+  end
+
+  @doc """
+  The `rails` config value with one rail enabled or disabled, keeping the
+  other rail's state. The region section switches drive the rails through
+  this instead of a checkbox group.
+  """
+  def set_rail(rails, rail, enabled) when rail in [:sidebar, :aside] and is_boolean(enabled) do
+    name = Atom.to_string(rail)
+    selection = rails_selection(%{rails: rails})
+
+    selection =
+      if enabled, do: Enum.uniq([name | selection]), else: List.delete(selection, name)
+
+    rails_from_selection(selection)
+  end
+
+  @doc """
+  The Internal/External options for a region's layout radio, internal first.
+  The region's section switch owns the off state, so the radio only carries
+  the two spawned layouts.
+  """
+  def region_layout_options do
+    [%{value: "internal", label: "Internal"}, %{value: "external", label: "External"}]
   end
 
   @doc """

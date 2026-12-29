@@ -14,7 +14,8 @@ defmodule FlintUIDocsWeb.ShellLive do
        share_base: share_base(socket.host_uri),
        preset_options: preset_options(),
        snippet_flavor: :flint,
-       opts: options()
+       opts: options(),
+       region_layout_options: ShellPlayground.region_layout_options()
      )}
   end
 
@@ -31,11 +32,36 @@ defmodule FlintUIDocsWeb.ShellLive do
     end
   end
 
-  # The rails checkbox group submits both rail selections as one list, plus
-  # the empty entry from its hidden mirror input.
-  def handle_event("shell_setting", %{"rails" => values}, socket) when is_list(values) do
-    {:noreply, put_setting(socket, :rails, ShellPlayground.rails_from_selection(values))}
+  # Region section switches spawn or omit their region and disable the
+  # section's controls. The mapping to config values is not a plain field
+  # write, so it lives here: the header/footer switches own the off state
+  # their layout radio no longer carries, and the rail switches recombine
+  # the rails value keeping the other rail's state.
+  def handle_event("shell_section", %{"_target" => [name]} = params, socket)
+      when is_binary(name) do
+    enabled = Map.get(params, name) == "true"
+    rails = socket.assigns.config.rails
+
+    case name do
+      "section_header" ->
+        {:noreply, put_setting(socket, :header, if(enabled, do: "internal", else: "off"))}
+
+      "section_footer" ->
+        {:noreply, put_setting(socket, :footer, if(enabled, do: "internal", else: "off"))}
+
+      "section_sidebar" ->
+        {:noreply,
+         put_setting(socket, :rails, ShellPlayground.set_rail(rails, :sidebar, enabled))}
+
+      "section_aside" ->
+        {:noreply, put_setting(socket, :rails, ShellPlayground.set_rail(rails, :aside, enabled))}
+
+      _ ->
+        {:noreply, socket}
+    end
   end
+
+  def handle_event("shell_section", _params, socket), do: {:noreply, socket}
 
   # Radio rows and switch rows push through their form; the channel decodes
   # `_target` into the keyspace list, so a flat field name arrives as `[name]`.
@@ -503,8 +529,13 @@ defmodule FlintUIDocsWeb.ShellLive do
         <:description>Compose the preview shell from attributes.</:description>
 
         <div class="fl-flex fl-flex-col fl-gap-xl">
+          <% header_on = @config.header != "off" %>
+          <% sidebar_on = @config.rails in ~w(sidebar both) %>
+          <% aside_on = @config.rails in ~w(aside both) %>
+          <% footer_on = @config.footer != "off" %>
+
           <div class="fl-flex fl-flex-col fl-gap-lg">
-            <span class="fl-text-xs fl-font-medium fl-text-default">Preset</span>
+            <.setting_section_title title="Settings" />
 
             <.setting_row field="shell-preset" label="Preset" label_for="shell-preset-combobox">
               <.select
@@ -541,12 +572,38 @@ defmodule FlintUIDocsWeb.ShellLive do
                 on_change="shell_setting"
               />
             </.setting_row>
+
+            <.setting_row field="shell-surface" label="Background" label_for="shell-surface-combobox">
+              <.select
+                id="shell-surface"
+                name="surface"
+                aria-label="Shell surface"
+                size="sm"
+                value={@config.surface}
+                options={@opts.surface}
+                on_change="shell_setting"
+              />
+            </.setting_row>
+
+            <.setting_switch
+              field="shell-dividers"
+              label="Dividers"
+              name="dividers"
+              checked={@config.dividers == "true"}
+            />
+
+            <.setting_switch
+              field="shell-outline"
+              label="Outline"
+              name="outline"
+              checked={@config.outline == "true"}
+            />
           </div>
 
           <.separator bleed />
 
           <div class="fl-flex fl-flex-col fl-gap-lg">
-            <span class="fl-text-xs fl-font-medium fl-text-default">Layout</span>
+            <.setting_section_title title="Layout" />
 
             <.setting_radio
               field="shell-layout"
@@ -579,119 +636,38 @@ defmodule FlintUIDocsWeb.ShellLive do
                 on_change="shell_setting"
               />
             </.setting_row>
+
+            <.setting_switch
+              field="shell-banner"
+              label="Banner"
+              name="banner"
+              checked={@config.banner == "true"}
+            />
           </div>
 
           <.separator bleed />
 
           <div class="fl-flex fl-flex-col fl-gap-lg">
-            <span class="fl-text-xs fl-font-medium fl-text-default">Regions</span>
-
-            <.setting_row field="shell-rails" label="Rails">
-              <form id="shell-rails-form" phx-change="shell_setting">
-                <.checkbox_group
-                  id="shell-rails"
-                  name="rails"
-                  value={ShellPlayground.rails_selection(@config)}
-                  orientation="horizontal"
-                  size="sm"
-                  aria-label="Rails"
-                >
-                  <:checkbox value="sidebar" label="Sidebar" />
-                  <:checkbox value="aside" label="Aside" />
-                </.checkbox_group>
-              </form>
-            </.setting_row>
+            <.setting_section_title
+              title="Header"
+              switch_id="shell-section-header"
+              switch_name="section_header"
+              checked={header_on}
+            />
 
             <.setting_radio
-              field="shell-sidebar-position"
-              label="Position"
-              name="sidebar_position"
-              value={@config.sidebar_position}
-              options={@opts.sidebar_position}
+              field="shell-header"
+              label="Layout"
+              name="header"
+              value={if(header_on, do: @config.header, else: "internal")}
+              options={@region_layout_options}
+              aria_label="Header layout"
+              disabled={!header_on}
             />
-
-            <.setting_row
-              field="shell-sidebar-size"
-              label="Sidebar"
-              label_for="shell-sidebar-size-combobox"
-            >
-              <.select
-                id="shell-sidebar-size"
-                name="sidebar_size"
-                aria-label="Sidebar size"
-                size="sm"
-                value={@config.sidebar_size}
-                options={@opts.sidebar_size}
-                on_change="shell_setting"
-              />
-            </.setting_row>
-
-            <.setting_row field="shell-aside-size" label="Aside" label_for="shell-aside-size-combobox">
-              <.select
-                id="shell-aside-size"
-                name="aside_size"
-                aria-label="Aside size"
-                size="sm"
-                value={@config.aside_size}
-                options={@opts.aside_size}
-                on_change="shell_setting"
-              />
-            </.setting_row>
-
-            <.setting_switch
-              field="shell-sidebar-resizable"
-              label="Sidebar resize"
-              name="sidebar_resizable"
-              checked={@config.sidebar_resizable == "true"}
-            />
-
-            <.setting_switch
-              field="shell-aside-resizable"
-              label="Aside resize"
-              name="aside_resizable"
-              checked={@config.aside_resizable == "true"}
-            />
-
-            <.setting_switch
-              field="shell-sidebar-collapsed"
-              label="Mini rail"
-              name="sidebar_collapsed"
-              checked={@config.sidebar_collapsed == "true"}
-            />
-
-            <.setting_row field="shell-collapse" label="Collapse" label_for="shell-collapse-combobox">
-              <.select
-                id="shell-collapse"
-                name="collapse"
-                aria-label="Collapse breakpoint"
-                size="sm"
-                value={@config.collapse}
-                options={@opts.collapse}
-                on_change="shell_setting"
-              />
-            </.setting_row>
-          </div>
-
-          <.separator bleed />
-
-          <div class="fl-flex fl-flex-col fl-gap-lg">
-            <span class="fl-text-xs fl-font-medium fl-text-default">Surfaces</span>
-
-            <.setting_row field="shell-surface" label="Background" label_for="shell-surface-combobox">
-              <.select
-                id="shell-surface"
-                name="surface"
-                aria-label="Shell surface"
-                size="sm"
-                value={@config.surface}
-                options={@opts.surface}
-                on_change="shell_setting"
-              />
-            </.setting_row>
 
             <.setting_row
               field="shell-header-surface"
-              label="Header"
+              label="Surface"
               label_for="shell-header-surface-combobox"
             >
               <.select
@@ -702,12 +678,58 @@ defmodule FlintUIDocsWeb.ShellLive do
                 value={@config.header_surface}
                 options={@opts.header_surface}
                 on_change="shell_setting"
+                disabled={!header_on}
+              />
+            </.setting_row>
+
+            <.setting_switch
+              field="shell-sticky-header"
+              label="Sticky"
+              name="sticky_header"
+              checked={@config.sticky_header == "true"}
+              disabled={!header_on}
+            />
+          </div>
+
+          <.separator bleed />
+
+          <div class="fl-flex fl-flex-col fl-gap-lg">
+            <.setting_section_title
+              title="Sidebar"
+              switch_id="shell-section-sidebar"
+              switch_name="section_sidebar"
+              checked={sidebar_on}
+            />
+
+            <.setting_radio
+              field="shell-sidebar-position"
+              label="Position"
+              name="sidebar_position"
+              value={@config.sidebar_position}
+              options={@opts.sidebar_position}
+              disabled={!sidebar_on}
+            />
+
+            <.setting_row
+              field="shell-sidebar-size"
+              label="Size"
+              label_for="shell-sidebar-size-combobox"
+            >
+              <.select
+                id="shell-sidebar-size"
+                name="sidebar_size"
+                aria-label="Sidebar size"
+                size="sm"
+                value={@config.sidebar_size}
+                options={@opts.sidebar_size}
+                on_change="shell_setting"
+                disabled={!sidebar_on}
               />
             </.setting_row>
 
             <.setting_row
               field="shell-sidebar-surface"
-              label="Sidebar"
+              label="Surface"
               label_for="shell-sidebar-surface-combobox"
             >
               <.select
@@ -718,12 +740,66 @@ defmodule FlintUIDocsWeb.ShellLive do
                 value={@config.sidebar_surface}
                 options={@opts.sidebar_surface}
                 on_change="shell_setting"
+                disabled={!sidebar_on}
+              />
+            </.setting_row>
+
+            <.setting_row field="shell-collapse" label="Collapse" label_for="shell-collapse-combobox">
+              <.select
+                id="shell-collapse"
+                name="collapse"
+                aria-label="Collapse breakpoint"
+                size="sm"
+                value={@config.collapse}
+                options={@opts.collapse}
+                on_change="shell_setting"
+                disabled={!sidebar_on}
+              />
+            </.setting_row>
+
+            <.setting_switch
+              field="shell-sidebar-resizable"
+              label="Resize"
+              name="sidebar_resizable"
+              checked={@config.sidebar_resizable == "true"}
+              disabled={!sidebar_on}
+            />
+
+            <.setting_switch
+              field="shell-sidebar-collapsed"
+              label="Mini Rail"
+              name="sidebar_collapsed"
+              checked={@config.sidebar_collapsed == "true"}
+              disabled={!sidebar_on}
+            />
+          </div>
+
+          <.separator bleed />
+
+          <div class="fl-flex fl-flex-col fl-gap-lg">
+            <.setting_section_title
+              title="Aside"
+              switch_id="shell-section-aside"
+              switch_name="section_aside"
+              checked={aside_on}
+            />
+
+            <.setting_row field="shell-aside-size" label="Size" label_for="shell-aside-size-combobox">
+              <.select
+                id="shell-aside-size"
+                name="aside_size"
+                aria-label="Aside size"
+                size="sm"
+                value={@config.aside_size}
+                options={@opts.aside_size}
+                on_change="shell_setting"
+                disabled={!aside_on}
               />
             </.setting_row>
 
             <.setting_row
               field="shell-aside-surface"
-              label="Aside"
+              label="Surface"
               label_for="shell-aside-surface-combobox"
             >
               <.select
@@ -734,12 +810,42 @@ defmodule FlintUIDocsWeb.ShellLive do
                 value={@config.aside_surface}
                 options={@opts.aside_surface}
                 on_change="shell_setting"
+                disabled={!aside_on}
               />
             </.setting_row>
 
+            <.setting_switch
+              field="shell-aside-resizable"
+              label="Resize"
+              name="aside_resizable"
+              checked={@config.aside_resizable == "true"}
+              disabled={!aside_on}
+            />
+          </div>
+
+          <.separator bleed />
+
+          <div class="fl-flex fl-flex-col fl-gap-lg">
+            <.setting_section_title
+              title="Footer"
+              switch_id="shell-section-footer"
+              switch_name="section_footer"
+              checked={footer_on}
+            />
+
+            <.setting_radio
+              field="shell-footer"
+              label="Layout"
+              name="footer"
+              value={if(footer_on, do: @config.footer, else: "internal")}
+              options={@region_layout_options}
+              aria_label="Footer layout"
+              disabled={!footer_on}
+            />
+
             <.setting_row
               field="shell-footer-surface"
-              label="Footer"
+              label="Surface"
               label_for="shell-footer-surface-combobox"
             >
               <.select
@@ -750,66 +856,9 @@ defmodule FlintUIDocsWeb.ShellLive do
                 value={@config.footer_surface}
                 options={@opts.footer_surface}
                 on_change="shell_setting"
+                disabled={!footer_on}
               />
             </.setting_row>
-
-            <.setting_switch
-              field="shell-dividers"
-              label="Dividers"
-              name="dividers"
-              checked={@config.dividers == "true"}
-            />
-
-            <.setting_switch
-              field="shell-outline"
-              label="Outline"
-              name="outline"
-              checked={@config.outline == "true"}
-            />
-          </div>
-
-          <.separator bleed />
-
-          <div class="fl-flex fl-flex-col fl-gap-lg">
-            <span class="fl-text-xs fl-font-medium fl-text-default">Chrome</span>
-
-            <.setting_row field="shell-header" label="Header">
-              <form id="shell-header-form" phx-change="shell_setting">
-                <.radio_group
-                  id="shell-header"
-                  name="header"
-                  value={@config.header}
-                  orientation="horizontal"
-                  size="sm"
-                  aria-label="Header"
-                >
-                  <:radio :for={option <- @opts.header} value={option.value} label={option.label} />
-                </.radio_group>
-              </form>
-            </.setting_row>
-
-            <.setting_radio
-              field="shell-footer"
-              label="Footer"
-              name="footer"
-              value={@config.footer}
-              options={@opts.footer}
-            />
-
-            <.setting_radio
-              field="shell-banner"
-              label="Banner"
-              name="banner"
-              value={@config.banner}
-              options={@opts.banner}
-            />
-
-            <.setting_switch
-              field="shell-sticky-header"
-              label="Sticky Header"
-              name="sticky_header"
-              checked={@config.sticky_header == "true"}
-            />
           </div>
         </div>
 
@@ -953,6 +1002,8 @@ defmodule FlintUIDocsWeb.ShellLive do
   attr :value, :string, required: true
   attr :options, :list, required: true
   attr :event, :string, default: "shell_setting"
+  attr :aria_label, :string, default: nil
+  attr :disabled, :boolean, default: false
 
   # Native radios only push phx-change through their form
   defp setting_radio(assigns) do
@@ -965,7 +1016,8 @@ defmodule FlintUIDocsWeb.ShellLive do
           value={@value}
           orientation="horizontal"
           size="sm"
-          aria-label={@label}
+          aria-label={@aria_label || @label}
+          disabled={@disabled}
         >
           <:radio :for={option <- @options} value={option.value} label={option.label} />
         </.radio_group>
@@ -979,15 +1031,41 @@ defmodule FlintUIDocsWeb.ShellLive do
   attr :name, :string, required: true
   attr :checked, :boolean, required: true
   attr :event, :string, default: "shell_setting"
+  attr :disabled, :boolean, default: false
 
   # Native checkboxes only push phx-change through their form
   defp setting_switch(assigns) do
     ~H"""
     <.setting_row field={@field} label={@label} label_for={@field}>
       <form id={"#{@field}-form"} phx-change={@event} class="fl-flex fl-justify-start">
-        <.switch id={@field} name={@name} checked={@checked} size="sm" />
+        <.switch id={@field} name={@name} checked={@checked} size="sm" disabled={@disabled} />
       </form>
     </.setting_row>
+    """
+  end
+
+  attr :title, :string, required: true
+  attr :switch_id, :string, default: nil
+  attr :switch_name, :string, default: nil
+  attr :checked, :boolean, default: false
+
+  # A section title; region sections carry a master switch that spawns or
+  # omits the region and disables the section's controls. The title labels
+  # the switch, so clicking it toggles the region too.
+  defp setting_section_title(assigns) do
+    ~H"""
+    <div class="fl-flex fl-items-center fl-justify-between fl-gap-lg">
+      <%= if @switch_id do %>
+        <.label for={@switch_id} size="sm" class="fl-text-xs fl-font-medium fl-text-default">
+          {@title}
+        </.label>
+        <form id={"#{@switch_id}-form"} phx-change="shell_section" class="fl-flex">
+          <.switch id={@switch_id} name={@switch_name} checked={@checked} size="sm" />
+        </form>
+      <% else %>
+        <span class="fl-text-xs fl-font-medium fl-text-default">{@title}</span>
+      <% end %>
+    </div>
     """
   end
 end
