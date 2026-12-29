@@ -58,6 +58,26 @@ defmodule FlintUI.Styled.ShellTest do
         </.shell>
         """
       end
+
+      def interactive(assigns) do
+        ~H"""
+        <.shell id="app" sidebar_resizable aside_resizable sidebar_collapsed>
+          <:sidebar>Nav</:sidebar>
+          <:aside>Aside</:aside>
+          Main
+        </.shell>
+        """
+      end
+
+      def close_override(assigns) do
+        ~H"""
+        <.shell id="app">
+          <:sidebar>Nav</:sidebar>
+          <:sidebar_close><span data-test="custom-close">x</span></:sidebar_close>
+          Main
+        </.shell>
+        """
+      end
       ''')
 
     %{wrapper: wrapper}
@@ -120,5 +140,36 @@ defmodule FlintUI.Styled.ShellTest do
 
     assert attr(document, :shell, "data-sidebar") == []
     assert attr(document, :shell, "data-aside") == [""]
+  end
+
+  test "maps the interactive props onto hooks and handle parts", %{wrapper: wrapper} do
+    document = render(wrapper, :interactive)
+
+    assert attr(document, :shell, "data-sidebar-collapsed") == [""]
+    assert attr(document, :shell, "phx-hook") == ["FlintUI.Shell"]
+    assert count_part(document, "sidebar-resize-handle") == 1
+    assert count_part(document, "aside-resize-handle") == 1
+  end
+
+  test "renders no resize handles by default", %{wrapper: wrapper} do
+    document = render(wrapper, :defaults)
+
+    assert count_part(document, "sidebar-resize-handle") == 0
+    assert count_part(document, "aside-resize-handle") == 0
+    assert attr(document, :shell, "data-sidebar-collapsed") == []
+  end
+
+  test "renders the themed close icon in the sidebar drawer unless overridden", %{
+    wrapper: wrapper
+  } do
+    close = ~s([data-part="sidebar"] [data-element="close_button"])
+
+    document = render(wrapper, :defaults)
+    assert FlintUI.TestDOM.count(document, ~s(#{close} [data-element="icon"].fl-icon-close)) == 1
+    assert FlintUI.TestDOM.empty?(document, ~s(#{close} [data-part="close-icon"]))
+
+    document = render(wrapper, :close_override)
+    assert FlintUI.TestDOM.count(document, ~s(#{close} [data-test="custom-close"])) == 1
+    assert FlintUI.TestDOM.empty?(document, ~s(#{close} [data-element="icon"]))
   end
 end

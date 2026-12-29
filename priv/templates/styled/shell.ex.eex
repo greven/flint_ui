@@ -2,12 +2,15 @@
 Renders a styled shell.
 
 Part of `FlintUI.Styled` — import with `use FlintUI`. Theming lives in the packaged theme stylesheet; this wrapper
-maps `layout`, `sidebar_position`, `sidebar_size`, `aside_size`, `gap`, `surface`,
+maps `layout`, `sidebar_position`, `sidebar_size`, `aside_size`, `sidebar_resizable`,
+`aside_resizable`, `sidebar_collapsed`, `gap`, `surface`,
 `sidebar_surface`, `aside_surface`, `footer_surface`, `footer_position`, `inset`, `dividers`, `outline`, `collapse`,
 and `container` onto the matching `data-*` hooks. `:banner`, `:header`,
 `:sidebar`, `:aside`, and `:footer` map onto the headless regions, and the inner
 block is the main content. Each region slot accepts a `class` that is merged
 onto its wrapper so you can hide or restyle a region without an extra element.
+The sidebar drawer's close control renders the `close` semantic icon unless
+`:sidebar_close` supplies replacement content.
 Headless structure comes from `FlintUI.Base.shell`; the sidebar itself is a
 `FlintUI.Base.drawer`.
 """
@@ -49,6 +52,9 @@ def <%= @name %>(assigns) do
     data-outline={@outline}
     sidebar_position={@sidebar_position}
     collapse={@collapse}
+    sidebar_resizable={@sidebar_resizable}
+    aside_resizable={@aside_resizable}
+    sidebar_collapsed={@sidebar_collapsed}
     footer_position={@footer_position}
     sidebar_label={@sidebar_label}
     class={@class}
@@ -69,6 +75,10 @@ def <%= @name %>(assigns) do
     <:sidebar_footer :if={@sidebar_footer != []} class={shell_slot_class(@sidebar_footer)}>
       {render_slot(@sidebar_footer)}
     </:sidebar_footer>
+    <:sidebar_close>
+      {render_slot(@sidebar_close)}
+      <FlintUI.Base.icon :if={@sidebar_close in [nil, []]} name="fl-icon-close" />
+    </:sidebar_close>
     <:aside :if={@aside != []} class={shell_slot_class(@aside)}>
       {render_slot(@aside)}
     </:aside>

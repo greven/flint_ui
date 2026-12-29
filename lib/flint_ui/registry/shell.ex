@@ -57,6 +57,20 @@ defmodule FlintUI.Registry.Shell do
             accepts `base`, `sm`, `md`, `lg`, `xl`, and `2xl`."
         ),
         Prop.new(
+          name: :sidebar_resizable,
+          values: [true, false],
+          default: false,
+          doc:
+            "Whether the sidebar renders a drag handle on its inline edge. Dragging writes a runtime width\n            that wins over `sidebar_size` until reset; double-clicking the handle restores the declarative size.\n            The clamp limits are `--fl-shell-sidebar-resize-min` and `--fl-shell-sidebar-resize-max`.\n            No handle renders with `collapse=\"always\"` or below the collapse breakpoint."
+        ),
+        Prop.new(
+          name: :aside_resizable,
+          values: [true, false],
+          default: false,
+          doc:
+            "Whether the aside renders a drag handle on its inline edge. The clamp limits are\n            `--fl-shell-aside-resize-min` and `--fl-shell-aside-resize-max`. No handle renders with\n            `collapse=\"always\"` or below the collapse breakpoint."
+        ),
+        Prop.new(
           name: :gap,
           values: ~w(none sm md lg),
           default: "none",
@@ -139,6 +153,13 @@ defmodule FlintUI.Registry.Shell do
           doc:
             "The breakpoint below which the sidebar becomes a drawer and the aside is hidden. `always`
             keeps the drawer at every width; `never` keeps the sidebar in flow and hides the toggle behavior."
+        ),
+        Prop.new(
+          name: :sidebar_collapsed,
+          values: [true, false],
+          default: false,
+          doc:
+            "Whether the sidebar is collapsed to its mini rail, sized by `--fl-shell-sidebar-collapsed-size`.\n            Drive it with the `toggle_shell_sidebar/2` command helpers or bind it to an assign; the root\n            carries `data-sidebar-collapsed` so rail contents can render their icon-only form. Applies only\n            while the sidebar is in flow."
         ),
         Prop.new(
           name: :container,
@@ -230,6 +251,33 @@ defmodule FlintUI.Registry.Shell do
           name: "--fl-shell-aside-size-2xl",
           default: "var(--fl-shell-aside-size-xl)",
           doc: "The aside size from the `2xl` breakpoint."
+        ),
+        Var.new(
+          name: "--fl-shell-sidebar-resize-min",
+          default: "12rem",
+          doc:
+            "The smallest width the sidebar resize handle drags to. The Shell hook clamps the dragged\n            width between this and `--fl-shell-sidebar-resize-max`."
+        ),
+        Var.new(
+          name: "--fl-shell-sidebar-resize-max",
+          default: "24rem",
+          doc: "The largest width the sidebar resize handle drags to."
+        ),
+        Var.new(
+          name: "--fl-shell-sidebar-collapsed-size",
+          default: "4.5rem",
+          doc:
+            "The inline size of the sidebar column while `sidebar_collapsed` is set — the mini rail width.\n            Rail contents render their icon-only form from the root's `data-sidebar-collapsed` hook."
+        ),
+        Var.new(
+          name: "--fl-shell-aside-resize-min",
+          default: "12rem",
+          doc: "The smallest width the aside resize handle drags to."
+        ),
+        Var.new(
+          name: "--fl-shell-aside-resize-max",
+          default: "24rem",
+          doc: "The largest width the aside resize handle drags to."
         ),
         Var.new(
           name: "--fl-shell-gap",
@@ -364,8 +412,10 @@ defmodule FlintUI.Registry.Shell do
           %{
             selector: ~s([{marker}]),
             declarations: [
-              {"--_fl-shell-sidebar-column", "var(--fl-shell-sidebar-size-{value})"},
-              {"--_fl-shell-aside-column", "var(--fl-shell-aside-size-{value})"}
+              {"--_fl-shell-sidebar-column",
+               "var(--_fl-shell-sidebar-drag-size, var(--fl-shell-sidebar-size-{value}))"},
+              {"--_fl-shell-aside-column",
+               "var(--_fl-shell-aside-drag-size, var(--fl-shell-aside-size-{value}))"}
             ]
           }
         ]
@@ -438,6 +488,11 @@ defmodule FlintUI.Registry.Shell do
             selector:
               ~s|[{marker}][data-layout="app"]:is({values_from}) > [data-part="body"] > [data-part="column"] > [data-part="main"]|,
             declarations: [{"overflow", "visible"}]
+          },
+          %{
+            selector:
+              ~s|[{marker}]:is({values_from}) > [data-part="body"] > [data-part="sidebar-resize-handle"], [{marker}]:is({values_from}) > [data-part="body"] > [data-part="aside-resize-handle"]|,
+            declarations: [{"display", "none"}]
           }
         ]
       )

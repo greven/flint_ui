@@ -154,4 +154,11 @@
         outline: var(--fl-focus-ring-width) var(--fl-focus-ring-style) color-mix(in oklab, var(--fl-focus-ring-color) var(--fl-focus-ring-alpha), transparent);
         outline-offset: var(--fl-focus-ring-offset);
     }
+
+    /* The resize handle is a thin strip on the rail edge; an inset ring stays visible. */
+    [data-element="shell"] > [data-part="body"] > [data-part="sidebar-resize-handle"]:focus-visible,
+    [data-element="shell"] > [data-part="body"] > [data-part="aside-resize-handle"]:focus-visible {
+        outline: var(--fl-focus-ring-width) var(--fl-focus-ring-style) color-mix(in oklab, var(--fl-focus-ring-color) var(--fl-focus-ring-alpha), transparent);
+        outline-offset: calc(var(--fl-focus-ring-offset) * -1);
+    }
 }

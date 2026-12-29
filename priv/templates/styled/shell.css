@@ -2,7 +2,8 @@
     /* Shell. Inputs: `--fl-shell-sidebar-size` (`-sm`..`-2xl`), `-aside-size` (`-sm`..`-2xl`),
      * `-gap`, `-padding`, `-offset`, `-surface`, `-sidebar-surface`, `-sidebar-drawer-surface`,
      * `-aside-surface`, `-footer-surface`, `-divider`, `-inset`, `-container-size`,
-     * `-main-padding-inline`, `-main-padding-block`. */
+     * `-main-padding-inline`, `-main-padding-block`, `-sidebar-resize-min`, `-sidebar-resize-max`,
+     * `-aside-resize-min`, `-aside-resize-max`, `-sidebar-collapsed-size`. */
     [data-element="shell"] {
         --fl-shell-gap: var(--fl-spacing-md);
         --fl-shell-padding: var(--fl-spacing-lg);
@@ -23,7 +24,11 @@
         --fl-shell-sidebar-size-xl: var(--fl-shell-sidebar-size-lg);
         --fl-shell-sidebar-size-2xl: var(--fl-shell-sidebar-size-xl);
         --fl-shell-sidebar-surface: var(--fl-color-surface);
-        --_fl-shell-sidebar-column: var(--fl-shell-sidebar-size);
+        --fl-shell-sidebar-resize-min: 12rem;
+        --fl-shell-sidebar-resize-max: 24rem;
+        --fl-shell-sidebar-collapsed-size: 4.5rem;
+        /* The drag var is written by the Shell hook; unset it falls back to the ladder. */
+        --_fl-shell-sidebar-column: var(--_fl-shell-sidebar-drag-size, var(--fl-shell-sidebar-size));
         --fl-shell-sidebar-drawer-size: var(--fl-shell-sidebar-size);
         --fl-shell-sidebar-drawer-surface: var(--fl-color-surface);
 
@@ -34,7 +39,9 @@
         --fl-shell-aside-size-xl: var(--fl-shell-aside-size-lg);
         --fl-shell-aside-size-2xl: var(--fl-shell-aside-size-xl);
         --fl-shell-aside-surface: var(--fl-color-surface-subtle);
-        --_fl-shell-aside-column: var(--fl-shell-aside-size);
+        --fl-shell-aside-resize-min: 12rem;
+        --fl-shell-aside-resize-max: 24rem;
+        --_fl-shell-aside-column: var(--_fl-shell-aside-drag-size, var(--fl-shell-aside-size));
 
         --fl-shell-footer-surface: var(--fl-color-surface);
         --fl-shell-footer-padding-inline: var(--fl-gutter, var(--fl-shell-padding));
@@ -118,6 +125,11 @@
         --fl-shell-aside-size: 20rem;
     }
 
+    /* The mini rail narrows the sidebar column; it wins over the size ladder and any drag. */
+    [data-element="shell"][data-sidebar-collapsed] {
+        --_fl-shell-sidebar-column: var(--fl-shell-sidebar-collapsed-size);
+    }
+
     /* flint:blocks columns */
 
     /* flint:blocks */
@@ -158,6 +170,12 @@ from painting over content rendered above the shell, such as an external bar. */
         gap: var(--fl-shell-gap);
         min-block-size: 0;
         min-inline-size: 0;
+        transition: grid-template-columns var(--fl-duration-base) var(--fl-ease-out);
+    }
+
+    /* A drag must track the pointer exactly, so the column transition pauses while dragging. */
+    [data-element="shell"][data-dragging] > [data-part="body"] {
+        transition: none;
     }
 
     /* The content column holds the header region and main in the flexible grid
@@ -199,6 +217,113 @@ from painting over content rendered above the shell, such as an external bar. */
         grid-template-columns:
             var(--_fl-shell-aside-column) minmax(0, 1fr)
             var(--_fl-shell-sidebar-column);
+    }
+
+    /* Rails take explicit grid columns so the resize handles can share their
+     * cells; without this the explicitly-placed handles would displace the
+     * auto-placed rails into the wrong columns. Off-canvas (fixed) rails are
+     * not grid items, so their placement is ignored below the collapse
+     * breakpoint and with `collapse="always"`. */
+    [data-element="shell"][data-sidebar-position="start"] > [data-part="body"] > [data-part="sidebar"] {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    [data-element="shell"][data-sidebar-position="end"] > [data-part="body"] > [data-part="sidebar"] {
+        grid-column: -2;
+        grid-row: 1;
+    }
+
+    [data-element="shell"][data-sidebar-position="end"] > [data-part="body"] > [data-part="aside"] {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    [data-element="shell"]:not([data-sidebar-position="end"]) > [data-part="body"] > [data-part="aside"] {
+        grid-column: -2;
+        grid-row: 1;
+    }
+
+    /* Resize handles are grid items overlapping their rail's cell, straddling the
+     * inline edge, so the grab strip stays aligned with the rail at any scroll
+     * position. In page flow they stick like the rail panel; in app layout they
+     * stretch the viewport-height body. */
+    [data-element="shell"] > [data-part="body"] > [data-part="sidebar-resize-handle"],
+    [data-element="shell"] > [data-part="body"] > [data-part="aside-resize-handle"] {
+        position: relative;
+        z-index: 10;
+        grid-row: 1;
+        inline-size: 0.75rem;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: col-resize;
+        touch-action: none;
+    }
+
+    [data-element="shell"][data-layout="page"] > [data-part="body"] > [data-part="sidebar-resize-handle"],
+    [data-element="shell"][data-layout="page"] > [data-part="body"] > [data-part="aside-resize-handle"] {
+        position: sticky;
+        inset-block-start: var(--fl-shell-offset);
+        align-self: start;
+        block-size: calc(100dvh - var(--fl-shell-offset));
+    }
+
+    [data-element="shell"][data-layout="app"] > [data-part="body"] > [data-part="sidebar-resize-handle"],
+    [data-element="shell"][data-layout="app"] > [data-part="body"] > [data-part="aside-resize-handle"] {
+        align-self: stretch;
+    }
+
+    /* The sidebar handle straddles the sidebar's content edge; the aside handle
+     * straddles the aside's, which sits opposite the sidebar (at the end when
+     * there is no sidebar). Negative lines count from the explicit grid's end. */
+    [data-element="shell"][data-sidebar-position="start"] > [data-part="body"] > [data-part="sidebar-resize-handle"] {
+        grid-column: 1;
+        justify-self: end;
+        margin-inline-end: -0.375rem;
+    }
+
+    [data-element="shell"][data-sidebar-position="end"] > [data-part="body"] > [data-part="sidebar-resize-handle"] {
+        grid-column: -2;
+        justify-self: start;
+        margin-inline-start: -0.375rem;
+    }
+
+    [data-element="shell"][data-sidebar-position="end"] > [data-part="body"] > [data-part="aside-resize-handle"] {
+        grid-column: 1;
+        justify-self: end;
+        margin-inline-end: -0.375rem;
+    }
+
+    [data-element="shell"]:not([data-sidebar-position="end"]) > [data-part="body"] > [data-part="aside-resize-handle"] {
+        grid-column: -2;
+        justify-self: start;
+        margin-inline-start: -0.375rem;
+    }
+
+    /* The grab hairline appears on hover, focus, and drag. */
+    [data-element="shell"] > [data-part="body"] > [data-part="sidebar-resize-handle"]::after,
+    [data-element="shell"] > [data-part="body"] > [data-part="aside-resize-handle"]::after {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: calc(50% - 0.5px);
+        inline-size: 1px;
+        background: var(--fl-color-border-strong);
+        opacity: 0;
+        transition: opacity var(--fl-duration-fast) var(--fl-ease-out);
+    }
+
+    [data-element="shell"] > [data-part="body"] > [data-part="sidebar-resize-handle"]:is(:hover, :focus-visible)::after,
+    [data-element="shell"] > [data-part="body"] > [data-part="aside-resize-handle"]:is(:hover, :focus-visible)::after,
+    [data-element="shell"][data-dragging] > [data-part="body"] > [data-part="sidebar-resize-handle"]::after,
+    [data-element="shell"][data-dragging] > [data-part="body"] > [data-part="aside-resize-handle"]::after {
+        opacity: 1;
+    }
+
+    /* A collapsed sidebar has no drag handle. */
+    [data-element="shell"][data-sidebar-collapsed] > [data-part="body"] > [data-part="sidebar-resize-handle"] {
+        display: none;
     }
 
     /* The sidebar is a Drawer; give it the rail width and let its body carry the padding. */

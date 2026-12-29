@@ -11,7 +11,7 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
   # checked values as a list. Dividers and outline are switches. The rest are
   # selects with hook payloads.
   @radio_fields ~w(layout sidebar_position header footer banner)
-  @switch_fields ~w(dividers outline)
+  @switch_fields ~w(dividers outline sidebar_resizable aside_resizable sidebar_collapsed)
 
   defp set_setting(view, id, value) do
     render_hook(view, "shell_setting", setting_params(id, value))
@@ -174,6 +174,19 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
     set_setting(view, "shell-sidebar-size", "sm")
     assert has_element?(view, ~s(#playground-shell[data-sidebar-size="sm"]))
 
+    # The rail interaction switches render the resize handles and the mini rail.
+    set_setting(view, "shell-sidebar-resizable", "true")
+    assert has_element?(view, ~s(#playground-shell [data-part="sidebar-resize-handle"]))
+
+    set_setting(view, "shell-aside-resizable", "true")
+    assert has_element?(view, ~s(#playground-shell [data-part="aside-resize-handle"]))
+
+    set_setting(view, "shell-sidebar-collapsed", "true")
+    assert has_element?(view, ~s(#playground-shell[data-sidebar-collapsed]))
+
+    set_setting(view, "shell-sidebar-collapsed", "false")
+    refute has_element?(view, ~s(#playground-shell[data-sidebar-collapsed]))
+
     set_setting(view, "shell-gap", "lg")
     assert has_element?(view, ~s(#playground-shell[data-gap="lg"]))
 
@@ -223,6 +236,23 @@ defmodule FlintUIDocsWeb.ShellLiveTest do
 
     render_hook(view, "shell_setting", %{"id" => "shell-nope", "value" => "app"})
     refute_patched(view)
+  end
+
+  test "the preview mini rail button syncs the config through the server callback", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/playground/shell?rails=sidebar")
+
+    assert has_element?(view, "#shell-mini-toggle")
+    refute has_element?(view, ~s(#playground-shell[data-sidebar-collapsed]))
+
+    # The Shell hook pushes the toggled state back; the config and URL follow.
+    render_hook(view, "shell_mini_toggled", %{"id" => "playground-shell", "collapsed" => true})
+    assert patch_params(assert_patch(view))["sidebar_collapsed"] == "true"
+    assert has_element?(view, ~s(#playground-shell[data-sidebar-collapsed]))
+    assert snippet_text(view) =~ " sidebar_collapsed"
+
+    render_hook(view, "shell_mini_toggled", %{"id" => "playground-shell", "collapsed" => false})
+    assert patch_params(assert_patch(view)) == %{"rails" => "sidebar"}
+    refute has_element?(view, ~s(#playground-shell[data-sidebar-collapsed]))
   end
 
   test "a sticky header puts the sticky utilities on the header slot wrapper", %{conn: conn} do

@@ -136,6 +136,13 @@ export const contracts = {
     events: { on_search: "on_search", on_create: "on_create", on_load_more: "on_load_more", on_change: "on_change", on_highlight: "on_highlight", on_close: "on_close", change: "fl:select:change", highlight: "fl:select:highlight", close: "fl:select:close" },
     callbacks: { on_search: "onSearch", on_create: "onCreate", on_load_more: "onLoadMore", on_change: "onChange", on_highlight: "onHighlight", on_close: "onClose" },
   },
+  shell: {
+    component: "shell",
+    hook: "FlintUI.Shell",
+    commands: ["expand_sidebar", "collapse_sidebar", "toggle_sidebar", "reset_sidebar_size", "reset_aside_size"],
+    events: { resize: "fl:shell:resize", sidebar_collapse: "fl:shell:sidebar-collapse" },
+    callbacks: { on_sidebar_resize: "onSidebarResize", on_aside_resize: "onAsideResize", on_sidebar_collapse: "onSidebarCollapse" },
+  },
   slider: {
     component: "slider",
     hook: "FlintUI.Slider",

@@ -194,6 +194,37 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
       assert ShellPlayground.shell_props(%{base | aside_size: "320"}).shell.aside_size == 320
     end
 
+    test "rail interaction fields reach the shell props" do
+      default = ShellPlayground.shell_props(ShellPlayground.defaults())
+      refute default.shell.sidebar_resizable
+      refute default.shell.aside_resizable
+      refute default.shell.sidebar_collapsed
+
+      props =
+        ShellPlayground.shell_props(%{
+          ShellPlayground.defaults()
+          | sidebar_resizable: "true",
+            aside_resizable: "true",
+            sidebar_collapsed: "true"
+        })
+
+      assert props.shell.sidebar_resizable
+      assert props.shell.aside_resizable
+      assert props.shell.sidebar_collapsed
+    end
+
+    test "the mini rail toggle hides below the collapse breakpoint" do
+      base = ShellPlayground.defaults()
+
+      assert ShellPlayground.shell_props(%{base | collapse: "always"}).mini_toggle_class ==
+               "fl-hidden"
+
+      assert ShellPlayground.shell_props(%{base | collapse: "never"}).mini_toggle_class == nil
+
+      assert ShellPlayground.shell_props(%{base | collapse: "lg"}).mini_toggle_class ==
+               "fl-hidden lg:fl-inline-flex"
+    end
+
     test "gap, surfaces, dividers, outline, and collapse map to shell props" do
       props =
         ShellPlayground.shell_props(%{
@@ -511,6 +542,43 @@ defmodule FlintUIDocs.ShellPlaygroundTest do
       assert snippet =~ ~s(data-drawer-toggle="app-shell-sidebar")
       assert snippet =~ ~s(class="lg:fl-hidden")
       assert snippet =~ "<.navlist"
+    end
+
+    test "renders the rail interaction props and the mini rail toggle" do
+      snippet =
+        ShellPlayground.snippet(%{
+          ShellPlayground.defaults()
+          | rails: "both",
+            sidebar_resizable: "true",
+            aside_resizable: "true",
+            sidebar_collapsed: "true"
+        })
+
+      assert snippet =~ " sidebar_resizable"
+      assert snippet =~ " aside_resizable"
+      assert snippet =~ " sidebar_collapsed"
+      assert snippet =~ "phx-click={FlintUI.Base.toggle_shell_sidebar(\"app-shell\")}"
+      # The collapsed state shows the expand glyph.
+      assert snippet =~ "fl-icon-panel-open"
+
+      # Expanded shows the collapse glyph, and absent rails omit everything.
+      expanded = ShellPlayground.snippet(%{ShellPlayground.defaults() | rails: "sidebar"})
+      assert expanded =~ "fl-icon-panel-close"
+      refute expanded =~ "sidebar_resizable"
+      refute expanded =~ "sidebar_collapsed"
+
+      plain =
+        ShellPlayground.snippet(%{
+          ShellPlayground.defaults()
+          | sidebar_resizable: "true",
+            aside_resizable: "true",
+            sidebar_collapsed: "true"
+        })
+
+      refute plain =~ "sidebar_resizable"
+      refute plain =~ "aside_resizable"
+      refute plain =~ "sidebar_collapsed"
+      refute plain =~ "toggle_shell_sidebar"
     end
 
     test "renders the external bar above the shell and omits the header slot" do

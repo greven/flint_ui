@@ -21,6 +21,9 @@ defmodule FlintUIDocs.ShellPlayground do
     sidebar_position: ~w(start end),
     sidebar_size: ~w(sm md lg 320 20rem),
     aside_size: ~w(sm md lg 320 20rem),
+    sidebar_resizable: ~w(true false),
+    aside_resizable: ~w(true false),
+    sidebar_collapsed: ~w(true false),
     gap: ~w(none sm md lg),
     surface: ~w(solid soft strong transparent),
     sidebar_surface: ~w(solid soft strong transparent),
@@ -49,6 +52,9 @@ defmodule FlintUIDocs.ShellPlayground do
     sidebar_position: "start",
     sidebar_size: "md",
     aside_size: "md",
+    sidebar_resizable: "false",
+    aside_resizable: "false",
+    sidebar_collapsed: "false",
     gap: "none",
     surface: "transparent",
     sidebar_surface: "solid",
@@ -161,6 +167,9 @@ defmodule FlintUIDocs.ShellPlayground do
       "320" => "320 px",
       "20rem" => "20 rem"
     },
+    sidebar_resizable: @on_off,
+    aside_resizable: @on_off,
+    sidebar_collapsed: @on_off,
     gap: %{"none" => "None", "sm" => "SM", "md" => "MD", "lg" => "LG"},
     surface: @surface_labels,
     sidebar_surface: @surface_labels,
@@ -322,6 +331,9 @@ defmodule FlintUIDocs.ShellPlayground do
         dividers: config.dividers == "true",
         outline: config.outline == "true",
         collapse: config.collapse,
+        sidebar_resizable: config.sidebar_resizable == "true",
+        aside_resizable: config.aside_resizable == "true",
+        sidebar_collapsed: config.sidebar_collapsed == "true",
         container: container?
       },
       slots: %{
@@ -353,6 +365,9 @@ defmodule FlintUIDocs.ShellPlayground do
         ),
       # The mobile drawer toggle shows below the collapse breakpoint.
       toggle_class: toggle_class(config.collapse),
+      # The mini rail toggle applies only while the sidebar is in flow, so it
+      # hides below the collapse breakpoint — the inverse of the drawer toggle.
+      mini_toggle_class: mini_toggle_class(config.collapse),
       # `app` fills the viewport, so the preview bounds it to its pane; `page`
       # grows with its content and lets the pane scroll.
       shell_class: if(config.layout == "app", do: "fl-flex-1 fl-min-h-0", else: "fl-flex-1")
@@ -419,9 +434,24 @@ defmodule FlintUIDocs.ShellPlayground do
     end
   end
 
+  # Literal strings per breakpoint: the JIT scans sources for class tokens, so
+  # an interpolated "#{breakpoint}:fl-hidden" would never be generated unless
+  # the literal happened to appear elsewhere.
   defp toggle_class("always"), do: nil
   defp toggle_class("never"), do: "fl-hidden"
-  defp toggle_class(breakpoint), do: "#{breakpoint}:fl-hidden"
+  defp toggle_class("sm"), do: "sm:fl-hidden"
+  defp toggle_class("md"), do: "md:fl-hidden"
+  defp toggle_class("lg"), do: "lg:fl-hidden"
+  defp toggle_class("xl"), do: "xl:fl-hidden"
+  defp toggle_class("2xl"), do: "2xl:fl-hidden"
+
+  defp mini_toggle_class("always"), do: "fl-hidden"
+  defp mini_toggle_class("never"), do: nil
+  defp mini_toggle_class("sm"), do: "fl-hidden sm:fl-inline-flex"
+  defp mini_toggle_class("md"), do: "fl-hidden md:fl-inline-flex"
+  defp mini_toggle_class("lg"), do: "fl-hidden lg:fl-inline-flex"
+  defp mini_toggle_class("xl"), do: "fl-hidden xl:fl-inline-flex"
+  defp mini_toggle_class("2xl"), do: "fl-hidden 2xl:fl-inline-flex"
 
   defp shell_attrs(props) do
     shell = props.shell
@@ -443,6 +473,9 @@ defmodule FlintUIDocs.ShellPlayground do
       attr("dividers", shell.dividers, true),
       attr("outline", shell.outline, true),
       attr("collapse", shell.collapse, "lg"),
+      attr("sidebar_resizable", shell.sidebar_resizable, false, sidebar?),
+      attr("aside_resizable", shell.aside_resizable, false, aside?),
+      attr("sidebar_collapsed", shell.sidebar_collapsed, false, sidebar?),
       attr("container", shell.container, false),
       footer_style(props)
     ]
@@ -536,8 +569,20 @@ defmodule FlintUIDocs.ShellPlayground do
               class -> " class=\"#{class}\""
             end
 
+          mini_class =
+            case props.mini_toggle_class do
+              nil -> ""
+              class -> " class=\"#{class}\""
+            end
+
+          mini_icon =
+            if props.shell.sidebar_collapsed,
+              do: "fl-icon-panel-open",
+              else: "fl-icon-panel-close"
+
           [
             "        <.button icon=\"fl-icon-menu\" aria-label=\"Open navigation\" square size=\"sm\"#{toggle_class} data-drawer-toggle=\"app-shell-sidebar\" />",
+            "        <.button icon=\"#{mini_icon}\" aria-label=\"Toggle mini rail\" square size=\"sm\"#{mini_class} phx-click={FlintUI.Base.toggle_shell_sidebar(\"app-shell\")} />",
             "        <span class=\"fl-font-semibold\">Box Inc.</span>"
           ]
         else

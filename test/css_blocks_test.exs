@@ -595,7 +595,9 @@ defmodule FlintUI.CSSBlocksTest do
     assert css =~
              ~s| [data-element="header"]:is([data-collapse="sm"], [data-collapse="md"], [data-collapse="lg"], [data-collapse="xl"], [data-collapse="2xl"])|
 
-    assert css =~ "--_fl-shell-sidebar-column: var(--fl-shell-sidebar-size-2xl);"
+    assert css =~
+             "--_fl-shell-sidebar-column: var(--_fl-shell-sidebar-drag-size, var(--fl-shell-sidebar-size-2xl));"
+
     refute css =~ "flint:blocks"
   end
 

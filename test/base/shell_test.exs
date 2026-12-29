@@ -60,6 +60,16 @@ defmodule FlintUI.Base.ShellTest do
       """
     end
 
+    def sidebar_close(assigns) do
+      ~H"""
+      <.shell id="app-shell">
+        <:sidebar>Sidebar</:sidebar>
+        <:sidebar_close><span data-test="custom-close">x</span></:sidebar_close>
+        Main
+      </.shell>
+      """
+    end
+
     def footer_column(assigns) do
       ~H"""
       <.shell id="app-shell" footer_position="column">
@@ -68,6 +78,61 @@ defmodule FlintUI.Base.ShellTest do
         <:aside>Aside</:aside>
         <p>Main</p>
         <:footer>Footer</:footer>
+      </.shell>
+      """
+    end
+
+    def resizable(assigns) do
+      ~H"""
+      <.shell id="app-shell" sidebar_resizable aside_resizable>
+        <:sidebar>Sidebar</:sidebar>
+        <:aside>Aside</:aside>
+        Main
+      </.shell>
+      """
+    end
+
+    def resizable_always(assigns) do
+      ~H"""
+      <.shell id="app-shell" collapse="always" sidebar_resizable aside_resizable>
+        <:sidebar>Sidebar</:sidebar>
+        <:aside>Aside</:aside>
+        Main
+      </.shell>
+      """
+    end
+
+    def resizable_end(assigns) do
+      ~H"""
+      <.shell id="app-shell" sidebar_position="end" sidebar_resizable aside_resizable>
+        <:sidebar>Sidebar</:sidebar>
+        <:aside>Aside</:aside>
+        Main
+      </.shell>
+      """
+    end
+
+    def collapsed(assigns) do
+      ~H"""
+      <.shell id="app-shell" sidebar_collapsed>
+        <:sidebar>Sidebar</:sidebar>
+        Main
+      </.shell>
+      """
+    end
+
+    def callbacks(assigns) do
+      ~H"""
+      <.shell
+        id="app-shell"
+        sidebar_resizable
+        on_sidebar_resize="sidebar_resized"
+        on_aside_resize="aside_resized"
+        on_sidebar_collapse="sidebar_collapsed"
+      >
+        <:sidebar>Sidebar</:sidebar>
+        <:aside>Aside</:aside>
+        Main
       </.shell>
       """
     end
@@ -125,6 +190,17 @@ defmodule FlintUI.Base.ShellTest do
     assert TestDOM.count(document, ~s([data-part="sidebar"] [data-part="footer"])) == 1
   end
 
+  test "renders sidebar_close content in the drawer close button instead of the fallback" do
+    close = ~s([data-part="sidebar"] [data-element="close_button"])
+
+    document = render(&TestComponent.sidebar_close/1)
+    assert TestDOM.count(document, ~s(#{close} [data-test="custom-close"])) == 1
+    assert TestDOM.empty?(document, ~s(#{close} [data-part="close-icon"]))
+
+    fallback = render(&TestComponent.full/1)
+    assert TestDOM.count(fallback, ~s(#{close} svg[data-part="close-icon"])) == 1
+  end
+
   test "keeps DOM order in step with the sidebar position" do
     assert render(&TestComponent.full/1) |> body_parts() == ["sidebar", "column", "aside"]
     assert render(&TestComponent.sidebar_end/1) |> body_parts() == ["aside", "column", "sidebar"]
@@ -173,6 +249,62 @@ defmodule FlintUI.Base.ShellTest do
     assert TestDOM.count(document, ~s([data-part="main"])) == 1
   end
 
+  test "renders resize handles as focusable separators beside their rails" do
+    document = render(&TestComponent.resizable/1)
+
+    sidebar_handle = ~s([data-part="sidebar-resize-handle"])
+    assert TestDOM.attr(document, sidebar_handle, "role") == "separator"
+    assert TestDOM.attr(document, sidebar_handle, "aria-orientation") == "vertical"
+    assert TestDOM.attr(document, sidebar_handle, "aria-label") == "Resize sidebar"
+    assert TestDOM.attr(document, sidebar_handle, "tabindex") == "0"
+
+    aside_handle = ~s([data-part="aside-resize-handle"])
+    assert TestDOM.attr(document, aside_handle, "role") == "separator"
+    assert TestDOM.attr(document, aside_handle, "aria-label") == "Resize aside"
+
+    assert body_parts(document) == [
+             "sidebar",
+             "sidebar-resize-handle",
+             "column",
+             "aside",
+             "aside-resize-handle"
+           ]
+
+    assert render(&TestComponent.resizable_end/1) |> body_parts() == [
+             "aside",
+             "aside-resize-handle",
+             "column",
+             "sidebar",
+             "sidebar-resize-handle"
+           ]
+  end
+
+  test "omits resize handles when collapse is always" do
+    document = render(&TestComponent.resizable_always/1)
+
+    assert TestDOM.empty?(document, ~s([data-part="sidebar-resize-handle"]))
+    assert TestDOM.empty?(document, ~s([data-part="aside-resize-handle"]))
+  end
+
+  test "omits resize handles when the rails are not resizable" do
+    document = render(&TestComponent.full/1)
+
+    assert TestDOM.empty?(document, ~s([data-part="sidebar-resize-handle"]))
+    assert TestDOM.empty?(document, ~s([data-part="aside-resize-handle"]))
+  end
+
+  test "renders the collapsed hook and the server callback attrs" do
+    document = render(&TestComponent.collapsed/1)
+    assert TestDOM.attr(document, ~s([data-element="shell"]), "data-sidebar-collapsed") == ""
+
+    document = render(&TestComponent.callbacks/1)
+    root = ~s([data-element="shell"])
+    assert TestDOM.attr(document, root, "data-on-sidebar-resize") == "sidebar_resized"
+    assert TestDOM.attr(document, root, "data-on-aside-resize") == "aside_resized"
+    assert TestDOM.attr(document, root, "data-on-sidebar-collapse") == "sidebar_collapsed"
+    assert TestDOM.attr(document, root, "phx-hook") == "FlintUI.Shell"
+  end
+
   test "every rendered part attribute is declared in the schema" do
     # The sidebar part is the nested drawer's root element, and the drawer's
     # header/footer/body parts sit inside it; their attributes are declared in
@@ -188,7 +320,13 @@ defmodule FlintUI.Base.ShellTest do
       {&TestComponent.no_sidebar/1, []},
       {&TestComponent.minimal/1, []},
       {&TestComponent.open/1, drawer_attrs},
-      {&TestComponent.footer_column/1, drawer_attrs}
+      {&TestComponent.sidebar_close/1, drawer_attrs},
+      {&TestComponent.footer_column/1, drawer_attrs},
+      {&TestComponent.resizable/1, drawer_attrs},
+      {&TestComponent.resizable_end/1, drawer_attrs},
+      {&TestComponent.resizable_always/1, drawer_attrs},
+      {&TestComponent.collapsed/1, drawer_attrs},
+      {&TestComponent.callbacks/1, drawer_attrs}
     ]
 
     for {fun, ignore} <- scenarios do
@@ -211,5 +349,10 @@ defmodule FlintUI.Base.ShellTest do
     no_sidebar = render(&TestComponent.no_sidebar/1)
     PartsContract.assert_state(shell, no_sidebar, "open", false)
     PartsContract.assert_state(shell, no_sidebar, "closed", false)
+
+    PartsContract.assert_state(shell, full, "collapsed", false)
+
+    collapsed = render(&TestComponent.collapsed/1)
+    PartsContract.assert_state(shell, collapsed, "collapsed")
   end
 end

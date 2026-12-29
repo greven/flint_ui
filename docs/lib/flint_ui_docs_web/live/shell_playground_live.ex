@@ -64,6 +64,12 @@ defmodule FlintUIDocsWeb.ShellLive do
   def handle_event("shell_reset", _params, socket),
     do: {:noreply, reset_config(socket)}
 
+  # The preview's mini rail button toggles client-side through the Shell hook.
+  def handle_event("shell_mini_toggled", %{"collapsed" => collapsed}, socket)
+      when is_boolean(collapsed) do
+    {:noreply, put_setting(socket, :sidebar_collapsed, if(collapsed, do: "true", else: "false"))}
+  end
+
   defp options do
     Map.new(ShellPlayground.fields(), fn field ->
       {field, ShellPlayground.options(field)}
@@ -312,6 +318,10 @@ defmodule FlintUIDocsWeb.ShellLive do
             dividers={@props.shell.dividers}
             outline={@props.shell.outline}
             collapse={@props.shell.collapse}
+            sidebar_resizable={@props.shell.sidebar_resizable}
+            aside_resizable={@props.shell.aside_resizable}
+            sidebar_collapsed={@props.shell.sidebar_collapsed}
+            on_sidebar_collapse="shell_mini_toggled"
             container={@props.shell.container}
             class={@props.shell_class}
           >
@@ -337,6 +347,22 @@ defmodule FlintUIDocsWeb.ShellLive do
                     depth={@theme_props.button_depth}
                     class={@props.toggle_class}
                     data-drawer-toggle="playground-shell-sidebar"
+                  />
+                  <.button
+                    :if={@props.slots.sidebar?}
+                    id="shell-mini-toggle"
+                    icon={
+                      icon_alias(
+                        if(@config.sidebar_collapsed == "true", do: :panel_open, else: :panel_close)
+                      )
+                    }
+                    aria-label="Toggle mini rail"
+                    square
+                    size="sm"
+                    variant={@theme_props.button_variant}
+                    depth={@theme_props.button_depth}
+                    class={@props.mini_toggle_class}
+                    phx-click={FlintUI.Base.toggle_shell_sidebar("playground-shell")}
                   />
                   <DocsComponents.brand_mock />
                 </:brand>
@@ -611,6 +637,27 @@ defmodule FlintUIDocsWeb.ShellLive do
                 on_change="shell_setting"
               />
             </.setting_row>
+
+            <.setting_switch
+              field="shell-sidebar-resizable"
+              label="Sidebar resize"
+              name="sidebar_resizable"
+              checked={@config.sidebar_resizable == "true"}
+            />
+
+            <.setting_switch
+              field="shell-aside-resizable"
+              label="Aside resize"
+              name="aside_resizable"
+              checked={@config.aside_resizable == "true"}
+            />
+
+            <.setting_switch
+              field="shell-sidebar-collapsed"
+              label="Mini rail"
+              name="sidebar_collapsed"
+              checked={@config.sidebar_collapsed == "true"}
+            />
 
             <.setting_row field="shell-collapse" label="Collapse" label_for="shell-collapse-combobox">
               <.select

@@ -7,6 +7,7 @@ import { Header } from "./header";
 import { Modal } from "./modal";
 import { Popover } from "./popover";
 import { ScrollArea } from "./scroll_area";
+import { Shell } from "./shell";
 import { Slider } from "./slider";
 import { Sound } from "./sound";
 import { Tabs } from "./tabs";
@@ -22,6 +23,7 @@ export {
   Modal,
   Popover,
   ScrollArea,
+  Shell,
   Slider,
   Sound,
   Tabs,

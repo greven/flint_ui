@@ -166,6 +166,16 @@ export abstract class FlintHook extends ViewHook {
     this.ownedPresentation.clear(element);
   }
 
+  /** Drops one hook-owned style property and removes it from the element. */
+  protected clearOwnedStyle(element: HTMLElement, property: string): void {
+    this.ownedPresentation.clearStyle(element, property);
+  }
+
+  /** Drops one hook-owned attribute and removes it from the element. */
+  protected clearOwnedAttribute(element: HTMLElement, name: string): void {
+    this.ownedPresentation.clearAttribute(element, name);
+  }
+
   protected restoreOwnedPresentation(): void {
     this.ownedPresentation.restore();
   }

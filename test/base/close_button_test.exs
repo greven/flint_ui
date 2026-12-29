@@ -52,10 +52,10 @@ defmodule FlintUI.Base.CloseButtonTest do
 
   test "falls back to a decorative glyph when the slot is empty" do
     document = render(&TestComponent.default/1)
-    icon = ~s([data-part="close-icon"])
+    icon = ~s(svg[data-part="close-icon"])
 
+    assert TestDOM.count(document, icon) == 1
     assert TestDOM.attr(document, icon, "aria-hidden") == "true"
-    assert TestDOM.text(document, icon) == "×"
   end
 
   test "forwards the custom label" do

@@ -42,6 +42,8 @@ defmodule FlintUI.Base.Shell do
   bottom of the panel. Use them for a brand row, a workspace switcher, or a user
   menu. They only render when `:sidebar` is present, and they use the drawer's
   own header and footer parts so the nav can scroll between them.
+  `:sidebar_close` supplies the drawer close control's content, normally an
+  icon; without it the base fallback cross renders.
 
   `:footer` is optional and renders below the body at full width by default;
   `footer_position="column"` renders it inside the content column after main,
@@ -106,12 +108,42 @@ defmodule FlintUI.Base.Shell do
   remains reachable. The aside is supplementary and is hidden below the collapse
   breakpoint.
 
+  ## Resizable rails
+
+  `sidebar_resizable` and `aside_resizable` render a drag handle on the rail's
+  inline edge. Dragging writes a runtime width that wins over the declarative
+  size until it is reset; double-clicking the handle, pressing `Enter` on it, or
+  calling `reset_shell_sidebar_size/2` restores the declarative size. A
+  server-driven change to the size prop also clears the dragged width, while
+  unrelated patches leave it in place. The clamp
+  limits are `--fl-shell-sidebar-resize-min` and `--fl-shell-sidebar-resize-max`
+  (aside: `--fl-shell-aside-resize-min` and `--fl-shell-aside-resize-max`). Set
+  `on_sidebar_resize` or `on_aside_resize` to push the final pixel size to the
+  server, and listen for `fl:shell:resize` to persist it anywhere else. Handles
+  render only while the rail is in flow: none render with `collapse="always"`,
+  and the collapse breakpoint hides them along with the rails.
+
+  ## Mini rail
+
+  `sidebar_collapsed` narrows the sidebar to `--fl-shell-sidebar-collapsed-size`,
+  an icon-rail width. Drive it with `toggle_shell_sidebar/2`,
+  `collapse_shell_sidebar/2`, and `expand_shell_sidebar/2`, or bind the attr to
+  an assign to make the server the source of truth; `on_sidebar_collapse` pushes
+  toggles to the server. The root carries `data-sidebar-collapsed`, so rail
+  contents style their icon-only form from that hook — hiding labels is the
+  content's job, not the shell's. The mini rail applies only while the sidebar
+  is in flow; below the collapse breakpoint the drawer takes over.
+
   ## Accessibility
 
   The main region gets a generated id and `tabindex="-1"`, and the optional skip
   link targets it. The Drawer panel is focusable as a fallback when it contains
   no focusable content. While the drawer is open, the Drawer hook makes the
   other regions inert, keeps focus inside the sidebar, and locks scroll.
+
+  Resize handles are focusable `separator`s with `aria-orientation="vertical"`;
+  the hook maintains `aria-valuenow`, `aria-valuemin`, and `aria-valuemax` from
+  the computed rail width and the clamp limits.
 
   The aside renders as an `aside` with `aside_label` as its accessible name.
   Pass `aside_as` when the region should not be a complementary landmark.
@@ -122,9 +154,57 @@ defmodule FlintUI.Base.Shell do
     while the drawer is open.
   - `Enter` / `Space` - activates a drawer toggle or the built-in close button.
   - `Escape` - closes the drawer and returns focus to the toggle.
+  - `Arrow Left` / `Arrow Right` - moves a focused resize handle inline by one step.
+  - `Enter` - resets a focused resize handle to the declarative rail size.
   """
 
   use FlintUI.Component
+
+  use FlintUI.Behavior,
+    hook: "FlintUI.Shell",
+    commands: [
+      expand_sidebar: [
+        doc: "Expands the sidebar from its mini rail to its full size.",
+        result: "`collapsed` boolean state.",
+        helper: :expand_shell_sidebar
+      ],
+      collapse_sidebar: [
+        doc: "Collapses the sidebar to its mini rail.",
+        result: "`collapsed` boolean state.",
+        helper: :collapse_shell_sidebar
+      ],
+      toggle_sidebar: [
+        doc: "Toggles the sidebar between its mini rail and full size.",
+        result: "`collapsed` boolean state.",
+        helper: :toggle_shell_sidebar
+      ],
+      reset_sidebar_size: [
+        doc: "Clears a dragged sidebar width, restoring the declarative `sidebar_size`.",
+        helper: :reset_shell_sidebar_size
+      ],
+      reset_aside_size: [
+        doc: "Clears a dragged aside width, restoring the declarative `aside_size`.",
+        helper: :reset_shell_aside_size
+      ]
+    ],
+    events: [
+      resize: [
+        source: :client,
+        doc:
+          "Dispatched on the shell when a rail resize ends, whether by pointer drag or keyboard.\nBubbles up the DOM. The event `detail` is a map with `rail` (`\"sidebar\"` or `\"aside\"`) and `size` in pixels."
+      ],
+      sidebar_collapse: [
+        name: "fl:shell:sidebar-collapse",
+        source: :client,
+        doc:
+          "Dispatched on the shell when the mini rail toggles. Bubbles up the DOM. The event `detail`\nis a map with a `collapsed` boolean."
+      ]
+    ],
+    server_callbacks: [
+      on_sidebar_resize: [payload: [:id, :size]],
+      on_aside_resize: [payload: [:id, :size]],
+      on_sidebar_collapse: [payload: [:id, :collapsed]]
+    ]
 
   @flint_schema [
     parts: [
@@ -166,6 +246,36 @@ defmodule FlintUI.Base.Shell do
           name: "[data-footer-position]",
           value: "\"column\" | \"full\"",
           doc: "Where the footer region renders, from `footer_position`."
+        },
+        %{
+          name: "phx-hook",
+          value: "FlintUI.Shell",
+          doc: "The JS hook that powers rail resizing and the mini rail."
+        },
+        %{
+          name: "[data-sidebar-collapsed]",
+          value: "boolean",
+          doc: "Present when the sidebar is collapsed to its mini rail."
+        },
+        %{
+          name: "[data-on-sidebar-resize]",
+          value: "string",
+          doc: "Server event pushed when a sidebar resize ends."
+        },
+        %{
+          name: "[data-on-aside-resize]",
+          value: "string",
+          doc: "Server event pushed when an aside resize ends."
+        },
+        %{
+          name: "[data-on-sidebar-collapse]",
+          value: "string",
+          doc: "Server event pushed when the mini rail toggles."
+        },
+        %{
+          name: "[data-dragging]",
+          value: "boolean",
+          doc: "Present while a pointer drags a resize handle, set by the hook."
         }
       ],
       skip: [
@@ -242,9 +352,49 @@ defmodule FlintUI.Base.Shell do
           doc:
             "The optional footer region. A direct child of the root at full width, or inside the content column after main with `footer_position=\"column\"`."
         }
+      ],
+      sidebar_resize_handle: [
+        %{name: "role", value: "separator", doc: "The window-splitter separator role."},
+        %{
+          name: "aria-orientation",
+          value: "vertical",
+          doc: "The handle separates inline-adjacent regions."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name from `sidebar_resize_label`."
+        },
+        %{name: "tabindex", value: "0", doc: "The handle is focusable for keyboard resizing."},
+        %{
+          name: "[data-part]",
+          value: "sidebar-resize-handle",
+          doc: "The sidebar drag handle, straddling the rail's inline edge."
+        }
+      ],
+      aside_resize_handle: [
+        %{name: "role", value: "separator", doc: "The window-splitter separator role."},
+        %{
+          name: "aria-orientation",
+          value: "vertical",
+          doc: "The handle separates inline-adjacent regions."
+        },
+        %{
+          name: "aria-label",
+          value: "string",
+          doc: "The accessible name from `aside_resize_label`."
+        },
+        %{name: "tabindex", value: "0", doc: "The handle is focusable for keyboard resizing."},
+        %{
+          name: "[data-part]",
+          value: "aside-resize-handle",
+          doc: "The aside drag handle, straddling the rail's inline edge."
+        }
       ]
     ],
     states: [
+      {"collapsed",
+       attr: "[data-sidebar-collapsed]", doc: "The sidebar is collapsed to its mini rail."},
       {"open",
        selector: "[data-element=\"shell\"] [data-element=\"drawer\"][data-state=\"open\"]",
        doc: "The sidebar drawer is expanded."},
@@ -279,6 +429,30 @@ defmodule FlintUI.Base.Shell do
       %Meta.Keyboard{
         keys: "Escape",
         description: "Closes the drawer and returns focus to the toggle that opened it."
+      },
+      %Meta.Keyboard{
+        keys: "Arrow Left / Arrow Right",
+        description: "Moves the focused rail resize handle inline by one step."
+      },
+      %Meta.Keyboard{
+        keys: "Enter",
+        description: "Resets the focused resize handle to the declarative rail size."
+      }
+    ]
+  end
+
+  @impl true
+  def css_vars do
+    [
+      %Meta.CSSVar{
+        name: "--_fl-shell-sidebar-drag-size",
+        description:
+          "Runtime-only sidebar width in pixels, published by the Shell hook while resizing.\nWins over the declarative size until reset."
+      },
+      %Meta.CSSVar{
+        name: "--_fl-shell-aside-drag-size",
+        description:
+          "Runtime-only aside width in pixels, published by the Shell hook while resizing.\nWins over the declarative size until reset."
       }
     ]
   end
@@ -299,18 +473,22 @@ defmodule FlintUI.Base.Shell do
       end
 
     %{
-      root: %{
-        "id" => id,
-        "data-element" => "shell",
-        "data-part" => "root",
-        "data-sidebar" => sidebar?,
-        "data-sidebar-header" => assigns.sidebar_header != [],
-        "data-sidebar-footer" => assigns.sidebar_footer != [],
-        "data-aside" => aside?,
-        "data-sidebar-position" => assigns.sidebar_position,
-        "data-collapse" => assigns.collapse,
-        "data-footer-position" => assigns.footer_position
-      },
+      root:
+        %{
+          "id" => id,
+          "phx-hook" => hook_name(),
+          "data-element" => "shell",
+          "data-part" => "root",
+          "data-sidebar" => sidebar?,
+          "data-sidebar-header" => assigns.sidebar_header != [],
+          "data-sidebar-footer" => assigns.sidebar_footer != [],
+          "data-aside" => aside?,
+          "data-sidebar-position" => assigns.sidebar_position,
+          "data-sidebar-collapsed" => assigns.sidebar_collapsed,
+          "data-collapse" => assigns.collapse,
+          "data-footer-position" => assigns.footer_position
+        }
+        |> Map.merge(server_callback_attrs(assigns)),
       skip: %{
         "href" => "##{id}-main",
         "data-part" => "skip"
@@ -334,7 +512,21 @@ defmodule FlintUI.Base.Shell do
         "tabindex" => "-1"
       },
       aside: slot_class(aside_attrs, assigns, :aside),
-      footer: slot_class(%{"data-part" => "footer"}, assigns, :footer)
+      footer: slot_class(%{"data-part" => "footer"}, assigns, :footer),
+      sidebar_resize_handle: %{
+        "role" => "separator",
+        "aria-orientation" => "vertical",
+        "aria-label" => assigns.sidebar_resize_label,
+        "tabindex" => "0",
+        "data-part" => "sidebar-resize-handle"
+      },
+      aside_resize_handle: %{
+        "role" => "separator",
+        "aria-orientation" => "vertical",
+        "aria-label" => assigns.aside_resize_label,
+        "tabindex" => "0",
+        "data-part" => "aside-resize-handle"
+      }
     }
   end
 
@@ -440,6 +632,60 @@ defmodule FlintUI.Base.Shell do
           "The breakpoint below which the sidebar becomes a drawer and the aside is hidden. `always` keeps
           the drawer at every width; `never` keeps the sidebar in flow and hides the toggle behavior."
       },
+      %{
+        name: :sidebar_resizable,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the sidebar renders a drag handle for resizing. The clamp limits come from\n          `--fl-shell-sidebar-resize-min` and `--fl-shell-sidebar-resize-max`; double-clicking the handle\n          or pressing `Enter` on it resets to the declarative size. No handle renders when `collapse` is `\"always\"`."
+      },
+      %{
+        name: :aside_resizable,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the aside renders a drag handle for resizing. The clamp limits come from\n          `--fl-shell-aside-resize-min` and `--fl-shell-aside-resize-max`. No handle renders when `collapse` is `\"always\"`."
+      },
+      %{
+        name: :sidebar_collapsed,
+        type: :boolean,
+        default: false,
+        doc:
+          "Whether the sidebar is collapsed to its mini rail, sized by `--fl-shell-sidebar-collapsed-size`.\n          Bind it to an assign to make the server the source of truth, or drive it client-side with\n          `toggle_shell_sidebar/2`. Hiding labels is the rail content's job: the root carries\n          `data-sidebar-collapsed` for contents to style from."
+      },
+      %{
+        name: :sidebar_resize_label,
+        type: :string,
+        default: "Resize sidebar",
+        doc: "The accessible name of the sidebar resize handle."
+      },
+      %{
+        name: :aside_resize_label,
+        type: :string,
+        default: "Resize aside",
+        doc: "The accessible name of the aside resize handle."
+      },
+      %{
+        name: :on_sidebar_resize,
+        type: :string,
+        default: nil,
+        doc:
+          "The event pushed to the server when a sidebar resize ends. Receives a map with the shell's\n          `id` and the `size` in pixels."
+      },
+      %{
+        name: :on_aside_resize,
+        type: :string,
+        default: nil,
+        doc:
+          "The event pushed to the server when an aside resize ends. Receives a map with the shell's\n          `id` and the `size` in pixels."
+      },
+      %{
+        name: :on_sidebar_collapse,
+        type: :string,
+        default: nil,
+        doc:
+          "The event pushed to the server when the mini rail toggles. Receives a map with the shell's\n          `id` and the `collapsed` boolean."
+      },
       %{name: :rest, type: :global, doc: "Additional HTML attributes."}
     ],
     slots: [
@@ -471,6 +717,11 @@ defmodule FlintUI.Base.Shell do
         attrs: [
           %{name: :class, type: :any, doc: "Additional classes for the sidebar footer region."}
         ]
+      },
+      %{
+        name: :sidebar_close,
+        doc:
+          "Content for the sidebar drawer's close control, normally an icon. The styled wrapper\n          supplies the themed close icon; without it the base fallback cross renders."
       },
       %{
         name: :aside,
@@ -505,6 +756,15 @@ defmodule FlintUI.Base.Shell do
           {render_slot(@aside)}
         </.dynamic_tag>
 
+        <div
+          :if={
+            @aside != [] and @sidebar != [] and @sidebar_position == "end" and @aside_resizable and
+              @collapse != "always"
+          }
+          {@flint_parts[:aside_resize_handle]}
+        >
+        </div>
+
         <.sidebar
           :if={@sidebar != [] and @sidebar_position == "start"}
           flint_parts={@flint_parts}
@@ -522,7 +782,17 @@ defmodule FlintUI.Base.Shell do
           <:sidebar_footer :if={@sidebar_footer != []} class={slot_class_value(@sidebar_footer)}>
             {render_slot(@sidebar_footer)}
           </:sidebar_footer>
+          <:close :if={@sidebar_close != []}>{render_slot(@sidebar_close)}</:close>
         </.sidebar>
+
+        <div
+          :if={
+            @sidebar != [] and @sidebar_position == "start" and @sidebar_resizable and
+              @collapse != "always"
+          }
+          {@flint_parts[:sidebar_resize_handle]}
+        >
+        </div>
 
         <div {@flint_parts[:column]}>
           <div :if={@header != []} {@flint_parts[:header]}>{render_slot(@header)}</div>
@@ -548,6 +818,15 @@ defmodule FlintUI.Base.Shell do
           {render_slot(@aside)}
         </.dynamic_tag>
 
+        <div
+          :if={
+            @aside != [] and (@sidebar == [] or @sidebar_position == "start") and
+              @aside_resizable and @collapse != "always"
+          }
+          {@flint_parts[:aside_resize_handle]}
+        >
+        </div>
+
         <.sidebar
           :if={@sidebar != [] and @sidebar_position == "end"}
           flint_parts={@flint_parts}
@@ -565,7 +844,17 @@ defmodule FlintUI.Base.Shell do
           <:sidebar_footer :if={@sidebar_footer != []} class={slot_class_value(@sidebar_footer)}>
             {render_slot(@sidebar_footer)}
           </:sidebar_footer>
+          <:close :if={@sidebar_close != []}>{render_slot(@sidebar_close)}</:close>
         </.sidebar>
+
+        <div
+          :if={
+            @sidebar != [] and @sidebar_position == "end" and @sidebar_resizable and
+              @collapse != "always"
+          }
+          {@flint_parts[:sidebar_resize_handle]}
+        >
+        </div>
       </div>
 
       <.dynamic_tag
@@ -592,7 +881,8 @@ defmodule FlintUI.Base.Shell do
     slots: [
       %{name: :sidebar_header, attrs: [%{name: :class, type: :any}]},
       %{name: :content, required: true},
-      %{name: :sidebar_footer, attrs: [%{name: :class, type: :any}]}
+      %{name: :sidebar_footer, attrs: [%{name: :class, type: :any}]},
+      %{name: :close}
     ]
   )
 
@@ -612,6 +902,7 @@ defmodule FlintUI.Base.Shell do
       <:header :if={@sidebar_header != []} class={slot_class_value(@sidebar_header)}>
         {render_slot(@sidebar_header)}
       </:header>
+      <:close :if={@close != []}>{render_slot(@close)}</:close>
       {render_slot(@content)}
       <:footer :if={@sidebar_footer != []} class={slot_class_value(@sidebar_footer)}>
         {render_slot(@sidebar_footer)}

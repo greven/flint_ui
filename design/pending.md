@@ -77,3 +77,10 @@ Remaining gaps, not fixed:
    (body scrolls, main overflow visible) and a sticky `page_header` under a
    sticky site header (`--fl-page-header-offset`). The server-rendered hooks
    are tested; a human browser pass at narrow widths is still owed.
+6. **Mini-rail icon-only rendering is the rail content's job.**
+   `sidebar_collapsed` (with the `toggle_shell_sidebar/2` command helpers)
+   narrows the sidebar to `--fl-shell-sidebar-collapsed-size` and exposes
+   `data-sidebar-collapsed` on the root, but hiding labels is up to the rail
+   content. A `navlist` collapsed mode — or a documented CSS pattern keyed off
+   the root hook — is the follow-up so consumers get icon rails without hand
+   rolling selectors.

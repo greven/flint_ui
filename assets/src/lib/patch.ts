@@ -103,6 +103,26 @@ export class OwnedPresentation {
     }
   }
 
+  /** Drops one owned style property and removes it from the element. */
+  clearStyle(element: HTMLElement, property: string): void {
+    const owned = this.entries.get(element);
+    if (owned) {
+      owned.delete(`style:${property}`);
+      if (owned.size === 0) this.entries.delete(element);
+    }
+    element.style.removeProperty(property);
+  }
+
+  /** Drops one owned attribute and removes it from the element. */
+  clearAttribute(element: HTMLElement, name: string): void {
+    const owned = this.entries.get(element);
+    if (owned) {
+      owned.delete(`attribute:${name}`);
+      if (owned.size === 0) this.entries.delete(element);
+    }
+    element.removeAttribute(name);
+  }
+
   restore(): void {
     for (const [element, owned] of this.entries) {
       if (!element.isConnected) {

@@ -9,7 +9,8 @@ defmodule FlintUI.Base.CloseButton do
 
       <.close_button label="Close settings" phx-click={FlintUI.Base.close_modal("settings")} />
 
-  The default content is a decorative multiplication glyph. Pass an icon as the
+  The default content is a decorative inline SVG cross, centered by geometry
+  rather than font metrics so it sits true in any context. Pass an icon as the
   default slot to replace it; the styled wrapper supplies a close icon unless
   the slot is set. Keep the label specific when several close controls share a
   page ("Close dialog" vs "Close notification").
@@ -116,7 +117,7 @@ defmodule FlintUI.Base.CloseButton do
       %{
         name: :inner_block,
         doc:
-          "The visible content, normally an icon. The base falls back to a decorative multiplication glyph,
+          "The visible content, normally an icon. The base falls back to a decorative SVG cross,
           the styled wrapper supplies a close icon when the slot is empty."
       }
     ]
@@ -130,7 +131,19 @@ defmodule FlintUI.Base.CloseButton do
       <%= if present?(content) do %>
         {content}
       <% else %>
-        <span {@flint_parts[:close_icon]}>&times;</span>
+        <svg
+          {@flint_parts[:close_icon]}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          width="1em"
+          height="1em"
+        >
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
       <% end %>
     </button>
     """

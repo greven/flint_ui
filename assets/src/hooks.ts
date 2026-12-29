@@ -16,6 +16,7 @@ import { PinInput } from "./components/pin_input";
 import { Popover } from "./components/popover";
 import { ScrollArea } from "./components/scroll_area";
 import { Select } from "./components/select";
+import { Shell } from "./components/shell";
 import { Slider } from "./components/slider";
 import { Tabs } from "./components/tabs";
 import { ToggleGroup } from "./components/toggle_group";
@@ -41,6 +42,7 @@ export const hooks = {
   "FlintUI.Popover": Popover,
   "FlintUI.ScrollArea": ScrollArea,
   "FlintUI.Select": Select,
+  "FlintUI.Shell": Shell,
   "FlintUI.Slider": Slider,
   "FlintUI.Tabs": Tabs,
   "FlintUI.ToggleGroup": ToggleGroup,
